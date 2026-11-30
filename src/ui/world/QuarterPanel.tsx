@@ -60,6 +60,7 @@ export function QuarterPanel(props: {
   onTravel: () => void;
   /** Targets the nearest known town (plans.ts, headForTown). */
   onNearestTown: () => void;
+  destination: { label: string; hexes: number } | null;
   /** Why Travel on last stopped, or where Nearest town headed, while it still applies. */
   travelled: string | null;
   onHike: () => void;
@@ -82,6 +83,13 @@ export function QuarterPanel(props: {
           {plan.kind === 'hike' ? 'Hike' : 'Camp'} for the quarter
         </button>
       </div>
+      {props.destination && (
+        <p>
+          Destination: {props.destination.label}
+          {props.destination.hexes > 0 &&
+            ` · ${props.destination.hexes} hex${props.destination.hexes === 1 ? '' : 'es'} along the route`}
+        </p>
+      )}
       <div class="actions">
         {props.canHike && (
           <button type="button" aria-keyshortcuts="G" onClick={props.onTravel}>
@@ -100,7 +108,11 @@ export function QuarterPanel(props: {
           </p>
         </>
       )}
-      {props.travelled && <p class="bump">{props.travelled}</p>}
+      {props.travelled && (
+        <p class="bump" role="status">
+          {props.travelled}
+        </p>
+      )}
       <div class="tabs" role="radiogroup" aria-label="Plan">
         <button
           type="button"

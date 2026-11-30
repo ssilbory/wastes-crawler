@@ -1,11 +1,15 @@
+import { lazy, Suspense } from 'preact/compat';
 import { slotSummary } from '../../render/save-view.ts';
 import { data } from '../builder/data.ts';
 import { ConfirmButton } from '../confirm.tsx';
 import { activeSlot, loadWorldText } from '../storage.ts';
 import { launchHash } from '../world/launch.ts';
 import { setMode, useMode } from '../mode.ts';
-import { ChromeTitle } from './ChromeTitle.tsx';
 import './title.css';
+
+const ChromeTitle = lazy(() =>
+  import('./ChromeTitle.tsx').then(({ ChromeTitle }) => ({ default: ChromeTitle })),
+);
 
 const go = (hash: string) => {
   location.hash = hash;
@@ -29,7 +33,13 @@ export function TitleApp() {
             Chrome Wastes
           </button>
         </div>
-        {mode === 'chrome' ? <ChromeTitle /> : <FantasyTitle />}
+        {mode === 'chrome' ? (
+          <Suspense fallback={<p role="status">Loading Chrome Wastes…</p>}>
+            <ChromeTitle />
+          </Suspense>
+        ) : (
+          <FantasyTitle />
+        )}
         <p class="title-more">
           <a href="#/help">Help</a> ·{' '}
           {mode === 'fantasy' && (

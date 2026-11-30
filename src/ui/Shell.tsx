@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'preact/compat';
 import { useEffect, useState } from 'preact/hooks';
 import { AboutApp } from './about/AboutApp.tsx';
 import { AppMenu, type Route } from './AppMenu.tsx';
@@ -5,13 +6,16 @@ import { HelpApp } from './help/HelpApp.tsx';
 import { HintSheet } from './hint.tsx';
 import { ArenaApp } from './arena/ArenaApp.tsx';
 import { CharactersApp } from './builder/CharactersApp.tsx';
-import { ChromeApp } from './chrome/ChromeApp.tsx';
 import { EditorApp } from './editor/EditorApp.tsx';
 import { MapEditorApp } from './map-editor/MapEditorApp.tsx';
 import { SettingsApp } from './settings/SettingsApp.tsx';
 import { TitleApp } from './title/TitleApp.tsx';
 import { WorldApp } from './world/WorldApp.tsx';
 import { setMode } from './mode.ts';
+
+const ChromeApp = lazy(() =>
+  import('./chrome/ChromeApp.tsx').then(({ ChromeApp }) => ({ default: ChromeApp })),
+);
 
 /** Screens that belong to one game switch the menu to it; the shared ones leave it be. */
 const FANTASY_ONLY: readonly Route[] = ['builder', 'arena', 'world', 'editor', 'maps'];
@@ -77,7 +81,9 @@ export function Shell() {
       ) : route === 'builder' ? (
         <CharactersApp />
       ) : route === 'chrome' ? (
-        <ChromeApp />
+        <Suspense fallback={<p role="status">Loading Chrome Wastes…</p>}>
+          <ChromeApp />
+        </Suspense>
       ) : (
         <TitleApp />
       )}
