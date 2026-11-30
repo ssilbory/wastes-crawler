@@ -14,6 +14,33 @@ import { ctx, operator, tiny, tinyCtx } from './helpers.ts';
 
 const fresh = (ops = [operator('a')]) => newWastesWorld(tinyCtx, ops, createRng('t'));
 
+it('stops driving when the last operator turns, before meeting the scouted foes', () => {
+  const w = fresh();
+  w.steps = 1;
+  w.infected = ['a'];
+  w.strain = { a: 100 };
+  w.scouted = { '2,1': 0 };
+  expect(driveTo(tinyCtx, w, { col: 3, row: 1 }, scriptedRng([]))).toBeNull();
+  expect(w).toMatchObject({ over: true, encounter: null, position: { col: 2, row: 1 } });
+});
+
+it('can recover a disabled rig without a Tool Rack at a workshop', () => {
+  const rng = createRng('repair');
+  const w = newWastesWorld(tinyCtx, [operator('a')], rng, false, 'wastes', {
+    model: 'car',
+    fittings: [],
+    weapons: [],
+  });
+  w.rig.hp = 0;
+  w.position = { col: 2, row: 1 };
+  expect(step(tinyCtx, w, { col: 1, row: 1 }, rng)).toMatch(/needs a Tool Rack or a workshop/);
+  expect(camp(tinyCtx, w, rng)).toBeNull();
+  expect(w.rig.hp).toBe(0);
+  w.position = { col: 1, row: 1 };
+  expect(camp(tinyCtx, w, rng)).toBeNull();
+  expect(w.rig.hp).toBe(1);
+});
+
 describe('the map', () => {
   it('reads terrain, danger, sites, and exits', () => {
     const v = viewOf(tiny, 'tiny');

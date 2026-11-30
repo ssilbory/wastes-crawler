@@ -1,4 +1,5 @@
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
+import { canFieldFix } from '../../game/cwn/wastes/road.ts';
 import { fittingsOf } from '../../game/cwn/vehicles.ts';
 import { modsOf } from '../../game/cwn/vehicle-mods.ts';
 import { rigDesign, rigStats, rigTank, type WastesContext } from '../../game/cwn/wastes/world.ts';
@@ -8,6 +9,8 @@ export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
   const { ctx, world: w } = props;
   const d = rigDesign(ctx, w);
   const s = rigStats(ctx, w);
+  const disabled = w.rig.hp === 0;
+  const recovery = canFieldFix(ctx, w) ? 'make camp to fix it' : 'needs a Tool Rack or workshop';
   const chassis = ctx.data.vehicles.find((v) => v.id === d.model)?.name ?? d.model;
   const fitting = (id: string) => fittingsOf(ctx.data, ctx.rules.vehicles).find((f) => f.id === id);
   const gun = (id: string) => ctx.data.weapons.find((x) => x.id === id)?.name ?? id;
@@ -25,10 +28,7 @@ export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
         {ctx.rules.vehicles.rig.name}: {chassis}
       </h2>
       <dl class="rig-stats">
-        {row(
-          'Hit points',
-          `${w.rig.hp}/${s.hp}${w.rig.hp === 0 ? ' (disabled: make camp to fix it)' : ''}`,
-        )}
+        {row('Hit points', `${w.rig.hp}/${s.hp}${disabled ? ` (disabled: ${recovery})` : ''}`)}
         {row('Speed', String(s.speed))}
         {row('AC', String(s.ac))}
         {row('Armor', String(s.armor))}

@@ -18,6 +18,7 @@ import type { Combatant } from '../combat/types.ts';
 import { vehicleStats } from '../vehicles.ts';
 import { bringBackCrew } from './aftermath.ts';
 import { viewOf } from './map.ts';
+import { siteHere } from './sites.ts';
 import { crewSide, footFoes } from './road-fight.ts';
 import { addLog, rigStats, type WastesContext } from './world.ts';
 
@@ -115,6 +116,7 @@ export function driveOff(ctx: WastesContext, w: WastesWorld, rng: Rng): string |
     addLog(w, 'The rig is stopped, and the crew must fight on foot.');
   }
   if (w.crew.length === 0) {
+    w.encounter = null;
     w.over = true;
     addLog(w, 'The crew is lost in the wastes.');
   }
@@ -125,6 +127,10 @@ export function driveOff(ctx: WastesContext, w: WastesWorld, rng: Rng): string |
 const scrounger = (w: WastesWorld) =>
   w.crew.some((o) => o.foci.some((f) => f.id === 'ace-driver' || f.id === 'roamer'));
 
+/** A Tool Rack or a workshop can get a disabled rig running (Chrome Wastes: Field fix). */
+export const canFieldFix = (ctx: WastesContext, w: WastesWorld): boolean =>
+  rigStats(ctx, w).services.includes('tool-rack') || siteHere(ctx, w)?.services.workshop != null;
+
 /**
  * A day at camp spent on the rig. Disabled: a day's work with its Tool Rack brings it to 1 HP.
  * Otherwise the best technician mends 1 + Fix + Drive HP (3.9.1), paying $200 an HP in scrap
@@ -133,7 +139,7 @@ const scrounger = (w: WastesWorld) =>
 export function repairRig(ctx: WastesContext, w: WastesWorld): void {
   const stats = rigStats(ctx, w);
   if (w.rig.hp === 0) {
-    if (!stats.services.includes('tool-rack')) return;
+    if (!canFieldFix(ctx, w)) return;
     w.rig.hp = fieldFix(w.rig.hp);
     addLog(w, 'The crew spends the day getting the rig running again.');
     return;

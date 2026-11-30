@@ -28,9 +28,8 @@ export function servicesOf(site: WastesSite): string[] {
 }
 
 /** The drive there from the rig: hexes, eighths of the day, days, and fuel. */
-function drive(ctx: WastesContext, w: WastesWorld, h: Hex): string {
+function drive(ctx: WastesContext, w: WastesWorld, path: readonly Hex[] | null): string {
   const view = viewOf(ctx.content, w.map);
-  const path = route(view, w.position, h, ctx.content.travel);
   if (!path) return 'No way there from here.';
   const t = ctx.content.travel;
   const steps = path.reduce((n, x) => n + hexSteps(view.danger(x) === 'road', t), 0);
@@ -39,11 +38,24 @@ function drive(ctx: WastesContext, w: WastesWorld, h: Hex): string {
   return `${path.length} hex${path.length === 1 ? '' : 'es'} away: ${steps} eighths of driving (${days.toFixed(1)} days), about ${fuel.toFixed(1)} fuel.`;
 }
 
-export function wastesHexInfo(ctx: WastesContext, w: WastesWorld, h: Hex): HexInfo {
+export function wastesHexInfo(
+  ctx: WastesContext,
+  w: WastesWorld,
+  h: Hex,
+  preview?: readonly Hex[] | null,
+): HexInfo {
   const view = viewOf(ctx.content, w.map);
   const key = hexKey(h);
   const here = key === hexKey(w.position);
-  const where = here ? ['The rig is here.'] : [drive(ctx, w, h)];
+  const where = here
+    ? ['The rig is here.']
+    : [
+        drive(
+          ctx,
+          w,
+          preview === undefined ? route(view, w.position, h, ctx.content.travel) : preview,
+        ),
+      ];
   if (!(w.explored[w.map] ?? []).includes(key))
     return { title: 'Unexplored', lines: ['No one in the crew has seen this land.', ...where] };
   const terrain = view.terrain(h);

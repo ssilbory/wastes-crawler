@@ -32,6 +32,9 @@ describe('hex info', () => {
       '2 hexes away: 2 eighths of driving (0.3 days), about 2.5 fuel.',
     );
     expect(wastesHexInfo(tinyCtx, w, { col: 2, row: 1 }).lines.at(-1)).toMatch(/^1 hex away/);
+    const target = { col: 3, row: 1 };
+    const preview = [{ col: 2, row: 1 }, target];
+    expect(wastesHexInfo(tinyCtx, w, target, preview)).toEqual(wastesHexInfo(tinyCtx, w, target));
   });
 
   it('marks impassable land, exits, danger, and what a scout saw', () => {

@@ -27,6 +27,25 @@ const ctx = wastesCtx;
 
 /** `#/chrome/wastes`: the Chrome Wastes game: the map, the rig, and what waits on the road. */
 export function WastesApp(props: { operators: readonly Operator[]; seed: string | null }) {
+  const [unsaved, setUnsaved] = useState(false);
+  return (
+    <>
+      {unsaved && (
+        <p class="errors unsaved" role="alert">
+          Browser storage is full or blocked. Progress is only available in this tab until a save
+          succeeds.
+        </p>
+      )}
+      <WastesCampaign {...props} onSaved={(ok) => setUnsaved(!ok)} />
+    </>
+  );
+}
+
+function WastesCampaign(props: {
+  operators: readonly Operator[];
+  seed: string | null;
+  onSaved: (ok: boolean) => void;
+}) {
   const [world, setWorld] = useState<WastesWorld | null>(loadWastesWorld);
   const [battle, setBattle] = useState<Battle | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -36,13 +55,13 @@ export function WastesApp(props: { operators: readonly Operator[]; seed: string 
   const [cyber, setCyber] = useState(false);
 
   /** Runs a world action with the world's own dice, then saves. */
-  const play = (fn: (w: WastesWorld, rng: Rng) => string | null) => {
+  const play = (fn: (w: WastesWorld, rng: Rng) => string | null, dice?: Rng) => {
     if (!world) return;
-    const rng = rngFromState(world.rng);
+    const rng = dice ?? rngFromState(world.rng);
     const why = fn(world, rng);
     world.rng = rng.state() as WastesWorld['rng'];
     setMessage(typeof why === 'string' ? why : null);
-    saveWastesWorld(world);
+    props.onSaved(saveWastesWorld(world));
     redraw((n) => n + 1);
   };
 
@@ -53,7 +72,7 @@ export function WastesApp(props: { operators: readonly Operator[]; seed: string 
         operators={props.operators}
         seed={props.seed}
         onStart={(w) => {
-          saveWastesWorld(w);
+          props.onSaved(saveWastesWorld(w));
           setWorld(w);
         }}
       />
@@ -68,19 +87,20 @@ export function WastesApp(props: { operators: readonly Operator[]; seed: string 
     setBattle(b);
   };
 
-  if (battle && fightRng.current) {
+  const battleRng = fightRng.current;
+  if (battle && battleRng) {
     return (
-      <BattleView title="Fight" battle={battle} rng={fightRng.current}>
+      <BattleView title="Fight" battle={battle} rng={battleRng}>
         <button
           type="button"
           class="create"
           onClick={() => {
-            play((w) => {
-              if (w.crawl) endCrawlFight(ctx, w, battle, fightRng.current as Rng);
-              else endFight(ctx, w, battle, fightRng.current as Rng);
-              w.rng = (fightRng.current as Rng).state() as WastesWorld['rng'];
+            play((w, rng) => {
+              if (w.crawl) endCrawlFight(ctx, w, battle, rng);
+              else endFight(ctx, w, battle, rng);
               return null;
-            });
+            }, battleRng);
+            fightRng.current = null;
             setBattle(null);
           }}
         >
@@ -136,6 +156,7 @@ export function WastesApp(props: { operators: readonly Operator[]; seed: string 
       />
       {shown === 'map' && (
         <WastesMapScreen
+          key={world.map}
           ctx={ctx}
           world={world}
           play={play}
@@ -143,8 +164,9 @@ export function WastesApp(props: { operators: readonly Operator[]; seed: string 
           onFight={() => startFight((w, rng) => beginFight(ctx, w, rng))}
           onTown={town ? () => setScreen('town') : null}
           onRestart={() => {
-            saveWastesWorld(null);
-            setWorld(null);
+            const removed = saveWastesWorld(null);
+            props.onSaved(removed);
+            if (removed) setWorld(null);
           }}
         />
       )}
