@@ -3,3 +3,4 @@ vendor/
 pnpm-lock.yaml
 data/srd/
 coverage/
+data/cwn-srd/

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "level-1",
+    "level": 1,
+    "vehicle": 5000,
+    "drone": 1000
+  },
+  {
+    "id": "level-2",
+    "level": 2,
+    "vehicle": 10000,
+    "drone": 5000
+  },
+  {
+    "id": "level-3",
+    "level": 3,
+    "vehicle": 15000,
+    "drone": 10000
+  },
+  {
+    "id": "level-4",
+    "level": 4,
+    "vehicle": 20000,
+    "drone": 15000
+  },
+  {
+    "id": "level-5",
+    "level": 5,
+    "vehicle": 30000,
+    "drone": 20000
+  },
+  {
+    "id": "level-6",
+    "level": 6,
+    "vehicle": 40000,
+    "drone": 25000
+  },
+  {
+    "id": "level-7",
+    "level": 7,
+    "vehicle": 60000,
+    "drone": 35000
+  },
+  {
+    "id": "level-8",
+    "level": 8,
+    "vehicle": 80000,
+    "drone": 45000
+  },
+  {
+    "id": "level-9",
+    "level": 9,
+    "vehicle": 100000,
+    "drone": 60000
+  },
+  {
+    "id": "level-10",
+    "level": 10,
+    "vehicle": 200000,
+    "drone": 80000
+  }
+]

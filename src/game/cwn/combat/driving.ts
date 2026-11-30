@@ -1,0 +1,95 @@
+// Driving for range in a road fight (Sam's calls, 2026-11-29, docs/rules-adaptation.md, Chrome
+// Wastes: Driving for range). The SRD keeps vehicle movement abstract (vendor/cwn-srd/ 2.4.8); here
+// a driver's stunt (2.4.8.4), made with the Main action spent at the wheel, closes in on a foe or
+// pulls back from it, one band, on an opposed Dex/Drive check with each vehicle's Speed. Vehicles
+// keep to close, far, and extreme; pulling back from extreme gets away.
+import { distance, nearer, rangeModifier, step, type Band } from '../../../rules/cwn/bands.ts';
+import type { Rng } from '../../../rules/rng.ts';
+import { driverOf, isUp } from './attack.ts';
+import type { Battle, Combatant } from './types.ts';
+import { driveCheck } from './vehicles.ts';
+
+/** The bands a vehicle can be in, nearest first. */
+export const ROAD_BANDS: readonly Band[] = ['close', 'far', 'extreme'];
+
+/** Moves a vehicle to a band, with everyone aboard. */
+export function moveVehicle(b: Battle, v: Combatant, band: Band): void {
+  v.band = band;
+  for (const c of b.combatants.filter((x) => x.aboard === v.id)) c.band = band;
+}
+
+/** How far a vehicle is from a foe. */
+export const gapTo = (v: Combatant, target: Combatant): Band => distance(v.band, target.band);
+
+/** Why a driver can't close in on (or pull back from) a target now, or null. */
+export function driveWhyNot(v: Combatant, target: Combatant, toward: boolean): string | null {
+  if (toward && gapTo(v, target) === 'close') return 'already at close range';
+  return null;
+}
+
+/**
+ * The stunt: the driver's check against the target's driver, who must be beaten; a target on
+ * foot, or a vehicle with no one at the wheel, can't outdrive them. Closing in brings both to the
+ * nearer band; pulling back takes the vehicle out a band, and from extreme, out of the fight.
+ */
+export function drive(
+  b: Battle,
+  rng: Rng,
+  driver: Combatant,
+  target: Combatant,
+  toward: boolean,
+): void {
+  const mine = b.combatants.find((c) => c.id === driver.aboard) as Combatant;
+  const theirs =
+    target.kind === 'vehicle' ? driveCheck(b, rng, driverOf(b, target.id), target) : -Infinity;
+  const ours = driveCheck(b, rng, driver, mine);
+  if (ours <= theirs) {
+    b.log.push(`${driver.name} ${toward ? 'can’t catch' : 'can’t shake'} ${target.name}.`);
+    return;
+  }
+  const gap = gapTo(mine, target);
+  if (!toward && mine.band === 'extreme') {
+    escape(b, mine);
+    return;
+  }
+  const band = step(gap, toward, 'close', 'extreme');
+  moveVehicle(b, mine, band);
+  if (toward && nearer(band, target.band)) {
+    if (target.kind === 'vehicle') moveVehicle(b, target, band);
+    else target.band = band;
+  }
+  b.log.push(
+    toward
+      ? `${driver.name} closes in on ${target.name}: ${band} range.`
+      : `${driver.name} pulls ${mine.name} back from ${target.name}: ${band} range.`,
+  );
+}
+
+/** A vehicle gets away with everyone aboard; when it's the crew's, the fight may end for them. */
+function escape(b: Battle, v: Combatant): void {
+  for (const c of [v, ...b.combatants.filter((x) => x.aboard === v.id && isUp(x))])
+    c.status = 'fled';
+  if (v.side === 'party') b.escaped = true;
+  b.log.push(`${v.name} gets away.`);
+}
+
+/** How well a vehicle's guns, mounted and in hand, do at a band: 2 a gun in range, 1 at -2. */
+function gunScore(b: Battle, v: Combatant, band: Band): number {
+  const riders = b.combatants.filter((c) => c.aboard === v.id && isUp(c) && !c.driving);
+  const guns = [...v.weapons, ...riders.flatMap((r) => r.weapons.filter((w) => !w.melee))];
+  return guns.reduce((s, w) => {
+    const r = w.range ? rangeModifier(w.range, band) : { ok: false as const };
+    return s + (r.ok ? (r.modifier === 0 ? 2 : 1) : 0);
+  }, 0);
+}
+
+/**
+ * Where a foe driver (or the crew's, on auto-resolve) wants to be (Sam's call): close to ram,
+ * else the band its guns do best at, staying put on a tie, else the nearer.
+ */
+export function wantedGap(b: Battle, v: Combatant, now: Band, toRam: boolean): Band {
+  if (toRam) return 'close';
+  const best = Math.max(...ROAD_BANDS.map((band) => gunScore(b, v, band)));
+  const top = ROAD_BANDS.filter((band) => gunScore(b, v, band) === best);
+  return top.includes(now) ? now : (top[0] as Band);
+}

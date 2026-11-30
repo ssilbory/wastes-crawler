@@ -1,0 +1,191 @@
+{
+  "rules": {
+    "roundsPerMinute": 10,
+    "wirelessRange": 3,
+    "fraggedMinutes": 60,
+    "unconsciousMinutes": 10,
+    "sellPercent": 50,
+    "remoteLinkCost": 1000,
+    "coreBonus": 2
+  },
+  "networks": [
+    {
+      "site": "transit-hub",
+      "server": "alpha",
+      "security": 8,
+      "demons": [
+        {
+          "demon": "tripwire",
+          "lines": ["alert", "stun"]
+        }
+      ],
+      "watchdog": null,
+      "barriers": [],
+      "paydata": {
+        "files": 1,
+        "value": 500,
+        "encrypted": false
+      },
+      "hacksDrones": false
+    },
+    {
+      "site": "saint-agnes",
+      "server": "alpha",
+      "security": 8,
+      "demons": [
+        {
+          "demon": "mastiff",
+          "lines": ["alert", "stun"]
+        }
+      ],
+      "watchdog": null,
+      "barriers": ["sentry"],
+      "paydata": {
+        "files": 1,
+        "value": 1000,
+        "encrypted": false
+      },
+      "hacksDrones": false
+    },
+    {
+      "site": "the-silo",
+      "server": "gamma",
+      "security": 10,
+      "demons": [
+        {
+          "demon": "siren",
+          "lines": ["alert", "stun"]
+        },
+        {
+          "demon": "cataphract",
+          "lines": ["stun", "alert"]
+        }
+      ],
+      "watchdog": null,
+      "barriers": ["sentry", "door"],
+      "paydata": {
+        "files": 2,
+        "value": 4000,
+        "encrypted": true
+      },
+      "hacksDrones": false
+    },
+    {
+      "site": "chop-shop",
+      "server": "alpha",
+      "security": 8,
+      "demons": [
+        {
+          "demon": "tripwire",
+          "lines": ["alert", "stun"]
+        }
+      ],
+      "watchdog": null,
+      "barriers": [],
+      "paydata": {
+        "files": 1,
+        "value": 1000,
+        "encrypted": false
+      },
+      "hacksDrones": false
+    },
+    {
+      "site": "the-kennel",
+      "server": "beta",
+      "security": 8,
+      "demons": [
+        {
+          "demon": "mastiff",
+          "lines": ["alert", "stun"]
+        },
+        {
+          "demon": "tripwire",
+          "lines": ["alert", "stun"]
+        }
+      ],
+      "watchdog": null,
+      "barriers": ["sentry"],
+      "paydata": {
+        "files": 1,
+        "value": 2000,
+        "encrypted": false
+      },
+      "hacksDrones": false
+    },
+    {
+      "site": "relay-station",
+      "server": "gamma",
+      "security": 9,
+      "demons": [
+        {
+          "demon": "cataphract",
+          "lines": ["alert", "stun"]
+        },
+        {
+          "demon": "siren",
+          "lines": ["alert", "stun"]
+        }
+      ],
+      "watchdog": {
+        "watchdog": "veteran-tech",
+        "lines": ["alert", "stun"]
+      },
+      "barriers": ["sentry", "safe"],
+      "paydata": {
+        "files": 2,
+        "value": 5000,
+        "encrypted": true
+      },
+      "hacksDrones": false
+    },
+    {
+      "site": "fort-rattlesnake",
+      "server": "beta",
+      "security": 9,
+      "demons": [
+        {
+          "demon": "mastiff",
+          "lines": ["alert", "stun"]
+        },
+        {
+          "demon": "ogre",
+          "lines": ["stun", "alert"]
+        }
+      ],
+      "watchdog": null,
+      "barriers": ["sentry"],
+      "paydata": {
+        "files": 1,
+        "value": 3000,
+        "encrypted": false
+      },
+      "hacksDrones": false
+    },
+    {
+      "site": "site-zero",
+      "server": "epsilon",
+      "security": 12,
+      "demons": [
+        {
+          "demon": "headsman",
+          "lines": ["alert", "stun", "kill-unconscious"]
+        },
+        {
+          "demon": "hydra",
+          "lines": ["stun", "alert"]
+        }
+      ],
+      "watchdog": {
+        "watchdog": "talented-pro",
+        "lines": ["stun", "kill-unconscious", "alert"]
+      },
+      "barriers": ["sentry", "door", "safe"],
+      "paydata": {
+        "files": 2,
+        "value": 10000,
+        "encrypted": true
+      },
+      "hacksDrones": true
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// The Chrome Wastes game's save, in browser storage under a key of its own.
+import { WastesWorldSchema, type WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import { migrateOperator } from '../roster.ts';
+
+export function parseWastesWorld(text: string | null): WastesWorld | null {
+  if (text === null) return null;
+  try {
+    const raw = JSON.parse(text) as { crew?: unknown };
+    // The world keeps its own copies of the operators, saved at their version then.
+    const crew = Array.isArray(raw.crew) ? raw.crew.map(migrateOperator) : raw.crew;
+    const parsed = WastesWorldSchema.safeParse({ ...raw, crew });
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export const wastesWorldText = (w: WastesWorld): string => JSON.stringify(w);

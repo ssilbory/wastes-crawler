@@ -1,0 +1,1217 @@
+{
+  "start": {
+    "map": "blight-edge",
+    "col": 3,
+    "row": 12
+  },
+  "maps": [
+    {
+      "id": "blight-edge",
+      "name": "The Blighted Edge",
+      "terrain": [
+        "MMSSSSSSSSSsssssssLLLssSSSSSSSpp",
+        "MMSSSSSSSsssssssssssssssSSSSSSpS",
+        "MMSSSSSSssLsssssssssssssssSSSSSS",
+        "MMSSSSSSsLSLsssssssssSssssSSSSSS",
+        "MMSSSSSssLLssssSsssssSsssssSSSSS",
+        "MMSSSSssssLsssSSSssssSssSSsSSSSS",
+        "MMSSSSssssssSSSSSssssSssLLssSSSS",
+        "MMSSSSSSssssSSSSSSsssSsssLssSSSS",
+        "MMSSSSSSSsssSSSSSSSSsSssssssSSSS",
+        "MMSSSSSSSsssSSSSSSSSSSssssssSSSS",
+        "MMSSSSSSSSsSSSSpSSSSSSssssssSSSS",
+        "MMSSSSSSSSSSSSSppSSSSSSssssSSsss",
+        "MMSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+        "MMSSSSSSSSsssSSSSppSSSSsssssssSs",
+        "MMsSSSSSSssssSSSSSpSSSSsssssssLs",
+        "MMssSSSSssLssSSSSSSSSSSsLLLsssLs",
+        "MMssSSSSsssssSSSSSSSSSSSssssssLs",
+        "MMssSSSSssssSSSSSSSSSSSSSSSSssLL",
+        "MMsssSSssssSSSSSSSSSSSSSSSSSSsLL",
+        "MMssSSSSssssSSssssssssSSSpSSSssL",
+        "MMssSSSSSssssssssssLLLsSSppSSSss",
+        "MMSSSSSSSsssssssssssLLsSSpSSSSss",
+        "MMSSSSSSSsssssssssssssSSSSSSSSss",
+        "MMSSSSSSSsssssSSSSSssSSSSSSSSSss"
+      ],
+      "overlay": [
+        "..!!!..................!!!!!!...",
+        "..!!....................!!!!!!..",
+        "...!.......!!.............!!!!..",
+        "........!!!!!!.......!....!!!!..",
+        "...!....!!!!.........!.....!....",
+        "...!!!!!!!!.........!!..........",
+        "...!!!!!!!........!!!!..........",
+        "....!!!!!!......................",
+        "........!!!.....................",
+        "........!!!!!!!...............!!",
+        "...........!!!!...............!!",
+        "!!!........!!!!.!!!...........!!",
+        "!!==============================",
+        "!!!!!!!.....!!...!!!............",
+        "..!!!!!.....!....!!!....!.......",
+        "...!!!!.....!.....!!...!!!......",
+        "...!!!......!.....!.....!.......",
+        "...!!.............!.....!.......",
+        "...!!...................!.....!.",
+        "...!..........................!.",
+        "...!............................",
+        ".........!.................!!...",
+        "...........................!....",
+        "................................"
+      ],
+      "sites": [
+        {
+          "id": "last-haven",
+          "name": "Last Haven",
+          "kind": "settlement",
+          "col": 3,
+          "row": 12,
+          "services": {
+            "fuel": true,
+            "credits": false,
+            "workshop": {
+              "rentPerDay": 500
+            },
+            "trade": {
+              "weapons": 6,
+              "armor": 3,
+              "gear": 6,
+              "restrictedOdds": 0,
+              "decks": 1,
+              "deckMaxCost": 5000
+            },
+            "doc": {
+              "name": "Mother Agathe",
+              "skill": 2,
+              "tools": 0,
+              "cyberStock": 4
+            },
+            "codesmith": true
+          }
+        },
+        {
+          "id": "mirefold",
+          "name": "Mirefold",
+          "kind": "settlement",
+          "col": 16,
+          "row": 6,
+          "services": {
+            "fuel": true,
+            "credits": false,
+            "workshop": null,
+            "trade": {
+              "weapons": 6,
+              "armor": 3,
+              "gear": 6,
+              "restrictedOdds": 0,
+              "decks": 1,
+              "deckMaxCost": 5000
+            },
+            "doc": null,
+            "codesmith": false
+          }
+        },
+        {
+          "id": "arcology-annex-site",
+          "name": "The Arcology Annex",
+          "kind": "crawl",
+          "col": 10,
+          "row": 18,
+          "services": {
+            "fuel": false,
+            "credits": false,
+            "workshop": null,
+            "trade": null,
+            "doc": null,
+            "codesmith": false
+          },
+          "crawl": "arcology-annex"
+        },
+        {
+          "id": "charnel-mall-site",
+          "name": "The Charnel Mall",
+          "kind": "crawl",
+          "col": 24,
+          "row": 4,
+          "services": {
+            "fuel": false,
+            "credits": false,
+            "workshop": null,
+            "trade": null,
+            "doc": null,
+            "codesmith": false
+          },
+          "crawl": "charnel-mall"
+        }
+      ],
+      "exits": [
+        {
+          "name": "the highway east to the Hollow Reach",
+          "col": 31,
+          "row": 12,
+          "to": {
+            "map": "hollow-reach",
+            "col": 0,
+            "row": 12
+          }
+        }
+      ],
+      "markup": 0,
+      "encounterOdds": {
+        "road": 12,
+        "ordinary": 8,
+        "dangerous": 4
+      },
+      "encounters": [
+        {
+          "kind": "creature",
+          "id": "cannibal-zombie",
+          "count": {
+            "count": 2,
+            "sides": 4,
+            "modifier": 0
+          },
+          "weight": 4,
+          "bullets": null,
+          "scrap": {
+            "count": 1,
+            "sides": 2,
+            "modifier": -1
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "zombie-dog",
+          "count": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": null,
+          "scrap": null,
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "rage-zombie",
+          "count": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": null,
+          "scrap": null,
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "vr-shambler",
+          "count": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "orc-raider",
+          "count": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 1
+          },
+          "weight": 2,
+          "bullets": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "scrap": null,
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": -1
+          }
+        },
+        {
+          "kind": "npc",
+          "id": "gang-member",
+          "count": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": null,
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "petty-mage",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "street-summoner",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "graced-brawler",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "road-witch",
+          "count": 1,
+          "ride": {
+            "model": "car",
+            "fittings": [],
+            "weapons": [],
+            "crew": 2
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "hollow-reach",
+      "name": "The Hollow Reach",
+      "terrain": [
+        "hhhhppphhhhhhhhhhhhhhhhhhhhhhbbb",
+        "phhhhhhhhhhhhhhhhhhhhhhhbhhhhbbb",
+        "phhhhhhhhhhhhhhhhhhhbbbbbbhhhbbb",
+        "phhhhbbbhhhhhhhhhhhbbbbbdbhhhbbb",
+        "phhhbbbbhhhhhhpphhbbdddddbbhhbbb",
+        "phhbbdbbhhphhhpphbbdhhhpLdbbbbbb",
+        "phhbbbbbhhhhhhhphbdLhhhpdbbhhhhb",
+        "phhbbbbbhhhhhhhphbbdhhddbbhhhhhh",
+        "phbbbbbbbhbbhhhphhbdLLdbhhhhhhph",
+        "hhbbbbbbbbbbhhhphhhbddbhhphhppph",
+        "hbbbbbbbbddbbhhphhbbdbbhhppppppp",
+        "bbbbbbbbbbdbbhhhhbbbdbbbhhhhhpph",
+        "pppppppppppppppppppppppppppppppp",
+        "bbbbbbbbbbbbbbbbbddddbbbbbbbbbbb",
+        "bbbbbhhhbbbbbbddddLdbbbddbbbbbbb",
+        "bbbbbhhhbbbbbdLhhhLdbbbddddbdddd",
+        "bbbbhhhhhbbbbddLLLLdbbbddddbdddd",
+        "bbbhhhhhhhhbbbbddddddbdddddbdddd",
+        "bbhhhhhhhhhbbbbbbdddddddddbbbddd",
+        "bbhhhphhhhhhbbbbbddddddddddddddd",
+        "bbhhhpphhhhhhhbbbbddddddddLLdddd",
+        "bbhhhpphhhhhhbbdbbbbdddbbdLhLLdd",
+        "dbhhhpphhhhhhbbdbbbbbbbbbddhLddd",
+        "dbbhhpphhhhbbbbbbbbbbbbbbbdLddbb"
+      ],
+      "overlay": [
+        "!!!!!.......!!!!!..!!!!!!.......",
+        "!!!.........!!!...!!!!!.........",
+        "!!........!!!!...!!!!!!.........",
+        "!.....!!!!!!!....!!!!!!.........",
+        "!.....!!..........!!!!..........",
+        "................................",
+        "..............................!.",
+        "...............!..............!.",
+        "!..............!!...............",
+        "!!....!!!!.....!!!!!....!.......",
+        "!.....!!.......!!!!....!!.......",
+        ".....!!.......!!!!.....!!.....!.",
+        "================================",
+        "............!!!!!!!....!!.....!.",
+        "............!!!!!!!!!.........!.",
+        "!.............!!!!!!!!!.........",
+        "!...................!!!!........",
+        ".....................!!!!!!!....",
+        "...!.................!!!!!!!....",
+        "!!...................!!....!....",
+        "!!...................!..........",
+        "!!................!!............",
+        "!!!.................!!..........",
+        "!!!!!!!........!....!!.........."
+      ],
+      "sites": [
+        {
+          "id": "gristmill",
+          "name": "Gristmill",
+          "kind": "settlement",
+          "col": 14,
+          "row": 12,
+          "services": {
+            "fuel": true,
+            "credits": false,
+            "workshop": {
+              "rentPerDay": 500
+            },
+            "trade": {
+              "weapons": 6,
+              "armor": 3,
+              "gear": 6,
+              "restrictedOdds": 0,
+              "decks": 1,
+              "deckMaxCost": 15000
+            },
+            "doc": {
+              "name": "Brother Silt",
+              "skill": 3,
+              "tools": 0,
+              "cyberStock": 4
+            },
+            "codesmith": false
+          }
+        },
+        {
+          "id": "orc-hold-site",
+          "name": "Skullgate Hold",
+          "kind": "crawl",
+          "col": 22,
+          "row": 5,
+          "services": {
+            "fuel": false,
+            "credits": false,
+            "workshop": null,
+            "trade": null,
+            "doc": null,
+            "codesmith": false
+          },
+          "crawl": "orc-hold"
+        },
+        {
+          "id": "vr-farm-site",
+          "name": "The Dream Farm",
+          "kind": "crawl",
+          "col": 6,
+          "row": 18,
+          "services": {
+            "fuel": false,
+            "credits": false,
+            "workshop": null,
+            "trade": null,
+            "doc": null,
+            "codesmith": false
+          },
+          "crawl": "vr-farm"
+        }
+      ],
+      "exits": [
+        {
+          "name": "the highway west to the Blighted Edge",
+          "col": 0,
+          "row": 12,
+          "to": {
+            "map": "blight-edge",
+            "col": 31,
+            "row": 12
+          }
+        },
+        {
+          "name": "the highway east to the Dragon Wastes",
+          "col": 31,
+          "row": 12,
+          "to": {
+            "map": "dragon-wastes",
+            "col": 0,
+            "row": 12
+          }
+        }
+      ],
+      "markup": 25,
+      "encounterOdds": {
+        "road": 8,
+        "ordinary": 6,
+        "dangerous": 3
+      },
+      "encounters": [
+        {
+          "kind": "creature",
+          "id": "orc-raider",
+          "count": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "weight": 3,
+          "bullets": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "scrap": null,
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": -1
+          }
+        },
+        {
+          "kind": "creature",
+          "id": "orc-warrior",
+          "count": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "weight": 3,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": null,
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "orc-veteran",
+          "count": {
+            "count": 1,
+            "sides": 3,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": {
+            "count": 2,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "troll",
+          "count": 1,
+          "weight": 1,
+          "bullets": null,
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "trioxin-corpse",
+          "count": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": null,
+          "scrap": null,
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "vr-drone",
+          "count": {
+            "count": 1,
+            "sides": 3,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "vr-trooper",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 2,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "cannibal-zombie",
+          "count": {
+            "count": 2,
+            "sides": 4,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": null,
+          "scrap": null,
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "rage-zombie",
+          "count": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "weight": 1,
+          "bullets": null,
+          "scrap": null,
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "tribal-shaman",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "skilled-sorcerer",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "spirit-caller",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "graced-duelist",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "road-witch",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "ride": {
+            "model": "car",
+            "fittings": [],
+            "weapons": [],
+            "crew": 2
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          }
+        },
+        {
+          "kind": "creature",
+          "id": "wheel-caller",
+          "count": 1,
+          "ride": {
+            "model": "car",
+            "fittings": [],
+            "weapons": [],
+            "crew": 1
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "dragon-wastes",
+      "name": "The Dragon Wastes",
+      "terrain": [
+        "aaaabbaauuduuuabaauuduuuaaaauudd",
+        "aaaabbaauuuuuuaaaauuuuuaaaaaaudu",
+        "aabbbbaauuuuuuaaauuuuuaaabbbauuu",
+        "aabbbauuaauuauuuuuuaaaaaabbbbaua",
+        "aaabaaaaaaaaauuuuuaaaaaabbbbbbab",
+        "aaabaaaaabbaauuduuaaabbbbbbbbbbb",
+        "uaabbaaaaaaauuuduuuaaaaabbaabbbb",
+        "uaaaaaaaaaauuuuuuuuuuaaaabaaaabb",
+        "aaaaaaaauuuuuuuuuuauuuaaabaaaaaa",
+        "aauuaaaauuuuuuaaaaauuuuaabbaaaua",
+        "aaaaabauuddduuuauuuudduuaaaauuuu",
+        "aaaaaaauudduuaaauuuudduuaaauuudu",
+        "dddddddddddddddddddddddddddddddd",
+        "bbaaaaauuuuuaaaaaauuuuuuuauuuuuu",
+        "bbaaaaaaauuaaabbbaauuuuuuuuauuuu",
+        "bbauuaaaaaaaabbdbbaaaauuduuaaaau",
+        "baauuuaauuuuaabdbbaauuuuuuuaaaaa",
+        "baaauuuuuuuuuabbbaaauuuuuuaaaaba",
+        "aaaauuuuddduuabbbauuuuuuuuaaabba",
+        "baauuuuuuuduuuabbaaaaauuuuaaabba",
+        "baauudduuuddduaaaaaaaauuuuuaabba",
+        "bauuddduuuuuuuabbbbbbauudduaaaaa",
+        "aaudddduuuuuuuabbbbbbaauuduuaaaa",
+        "auuddddduuuuuaabbbbbbaauuuuuuaau"
+      ],
+      "overlay": [
+        "...............!!.......!.......",
+        "...............!........!.......",
+        "!..............!...........!!...",
+        "!.....!...................!!!!!!",
+        "!..............!...........!!!!.",
+        "!..............!!..........!!!..",
+        "..............!!!!!.............",
+        "!..............!!!!.............",
+        "!!....!........!!!!.............",
+        "!!!.!!!!!!.......!!.............",
+        "!!....!!!!......................",
+        "!!.....!!!......................",
+        "================================",
+        "!.....!!!!......................",
+        ".....!!!!!......................",
+        "..!!!!!!!!............!!!.......",
+        ".....!!!!!...........!!!!.......",
+        ".....................!!!..!!....",
+        "...........!!........!!!..!!....",
+        "...........................!....",
+        "................................",
+        "...............!................",
+        "...!..........!!................",
+        "...!!........!!!!..............."
+      ],
+      "sites": [
+        {
+          "id": "last-light",
+          "name": "Last Light",
+          "kind": "settlement",
+          "col": 16,
+          "row": 12,
+          "services": {
+            "fuel": true,
+            "credits": false,
+            "workshop": {
+              "rentPerDay": 500
+            },
+            "trade": {
+              "weapons": 6,
+              "armor": 3,
+              "gear": 6,
+              "restrictedOdds": 0,
+              "decks": 1,
+              "deckMaxCost": 30000
+            },
+            "doc": {
+              "name": "The Ashen Doctor",
+              "skill": 4,
+              "tools": 1,
+              "cyberStock": 6
+            },
+            "codesmith": false
+          }
+        },
+        {
+          "id": "dragon-roost-site",
+          "name": "The Roost",
+          "kind": "crawl",
+          "col": 26,
+          "row": 6,
+          "services": {
+            "fuel": false,
+            "credits": false,
+            "workshop": null,
+            "trade": null,
+            "doc": null,
+            "codesmith": false
+          },
+          "crawl": "dragon-roost"
+        },
+        {
+          "id": "troll-bridge-site",
+          "name": "Troll Bridge",
+          "kind": "crawl",
+          "col": 8,
+          "row": 18,
+          "services": {
+            "fuel": false,
+            "credits": false,
+            "workshop": null,
+            "trade": null,
+            "doc": null,
+            "codesmith": false
+          },
+          "crawl": "troll-bridge"
+        }
+      ],
+      "exits": [
+        {
+          "name": "the highway west to the Hollow Reach",
+          "col": 0,
+          "row": 12,
+          "to": {
+            "map": "hollow-reach",
+            "col": 31,
+            "row": 12
+          }
+        }
+      ],
+      "markup": 50,
+      "encounterOdds": {
+        "road": 6,
+        "ordinary": 4,
+        "dangerous": 2
+      },
+      "encounters": [
+        {
+          "kind": "creature",
+          "id": "orc-veteran",
+          "count": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": {
+            "count": 2,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "orc-warboss",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 3,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "troll",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": null,
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "troll-brute",
+          "count": 1,
+          "weight": 1,
+          "bullets": null,
+          "scrap": {
+            "count": 2,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "drake",
+          "count": 1,
+          "weight": 1,
+          "bullets": null,
+          "scrap": {
+            "count": 2,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "dragon",
+          "count": 1,
+          "weight": 1,
+          "bullets": null,
+          "scrap": {
+            "count": 3,
+            "sides": 6,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "vr-enforcer",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 3,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "vr-overseer",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 3,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 2,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "trioxin-corpse",
+          "count": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": null,
+          "scrap": null,
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "rage-zombie",
+          "count": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "weight": 1,
+          "bullets": null,
+          "scrap": null,
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "master-wizard",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "arch-mage",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "spirit-caller",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "graced-duelist",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "road-warlock",
+          "count": 1,
+          "ride": {
+            "model": "car",
+            "fittings": [],
+            "weapons": [],
+            "crew": 2
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          }
+        },
+        {
+          "kind": "creature",
+          "id": "wheel-caller",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "ride": {
+            "model": "car",
+            "fittings": [],
+            "weapons": [],
+            "crew": 1
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          }
+        }
+      ]
+    }
+  ]
+}

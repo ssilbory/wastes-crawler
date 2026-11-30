@@ -1,0 +1,164 @@
+[
+  {
+    "id": "mouse",
+    "name": "Mouse",
+    "source": {
+      "section": "3.8.1"
+    },
+    "cost": 500,
+    "ac": 13,
+    "traumaTarget": 6,
+    "hp": 1,
+    "fittings": 0,
+    "move": {
+      "meters": 5,
+      "mode": "ground"
+    },
+    "hardpoints": 0,
+    "encumbrance": 1
+  },
+  {
+    "id": "roach",
+    "name": "Roach",
+    "source": {
+      "section": "3.8.1"
+    },
+    "cost": 1000,
+    "ac": 13,
+    "traumaTarget": 6,
+    "hp": 8,
+    "fittings": 3,
+    "move": {
+      "meters": 10,
+      "mode": "ground"
+    },
+    "hardpoints": 0,
+    "encumbrance": 3
+  },
+  {
+    "id": "hummingbird",
+    "name": "Hummingbird",
+    "source": {
+      "section": "3.8.1"
+    },
+    "cost": 2000,
+    "ac": 15,
+    "traumaTarget": 6,
+    "hp": 5,
+    "fittings": 2,
+    "move": {
+      "meters": 10,
+      "mode": "fly"
+    },
+    "hardpoints": 0,
+    "encumbrance": 3
+  },
+  {
+    "id": "sunfish",
+    "name": "Sunfish",
+    "source": {
+      "section": "3.8.1"
+    },
+    "cost": 1000,
+    "ac": 15,
+    "traumaTarget": 6,
+    "hp": 8,
+    "fittings": 3,
+    "move": {
+      "meters": 10,
+      "mode": "swim"
+    },
+    "hardpoints": 0,
+    "encumbrance": 3
+  },
+  {
+    "id": "pitbull",
+    "name": "Pitbull",
+    "source": {
+      "section": "3.8.1"
+    },
+    "cost": 5000,
+    "ac": 15,
+    "traumaTarget": 8,
+    "hp": 15,
+    "fittings": 5,
+    "move": {
+      "meters": 20,
+      "mode": "ground"
+    },
+    "hardpoints": 1,
+    "encumbrance": 5
+  },
+  {
+    "id": "javelin",
+    "name": "Javelin",
+    "source": {
+      "section": "3.8.1"
+    },
+    "cost": 10000,
+    "ac": 16,
+    "traumaTarget": 6,
+    "hp": 12,
+    "fittings": 5,
+    "move": {
+      "meters": 20,
+      "mode": "fly"
+    },
+    "hardpoints": 1,
+    "encumbrance": 6
+  },
+  {
+    "id": "kerberos",
+    "name": "Kerberos",
+    "source": {
+      "section": "3.8.1"
+    },
+    "cost": 15000,
+    "ac": 18,
+    "traumaTarget": 8,
+    "hp": 25,
+    "fittings": 6,
+    "move": {
+      "meters": 20,
+      "mode": "ground"
+    },
+    "hardpoints": 3,
+    "encumbrance": null
+  },
+  {
+    "id": "kraken",
+    "name": "Kraken",
+    "source": {
+      "section": "3.8.1"
+    },
+    "cost": 10000,
+    "ac": 16,
+    "traumaTarget": 8,
+    "hp": 20,
+    "fittings": 5,
+    "move": {
+      "meters": 15,
+      "mode": "swim"
+    },
+    "hardpoints": 2,
+    "encumbrance": null
+  },
+  {
+    "id": "shrike",
+    "name": "Shrike",
+    "source": {
+      "section": "3.8.1"
+    },
+    "cost": 25000,
+    "ac": 18,
+    "traumaTarget": 8,
+    "hp": 20,
+    "fittings": 6,
+    "move": {
+      "meters": 30,
+      "mode": "fly"
+    },
+    "hardpoints": 2,
+    "encumbrance": null
+  }
+]

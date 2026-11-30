@@ -1,0 +1,299 @@
+[
+  {
+    "id": "active-hearing-protection",
+    "name": "Active hearing protection",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 250,
+    "encumbrance": 1,
+    "freeWhenWorn": false,
+    "description": "This headset protects the wearer from disorientation due to loud noises. It passes along conversational-level speech without difficulty."
+  },
+  {
+    "id": "ammunition-empty-magazine",
+    "name": "Ammunition, empty magazine",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 10,
+    "encumbrance": 1,
+    "freeWhenWorn": false,
+    "description": "Individual rounds are loaded into empty magazines that are specific to individual firearms."
+  },
+  {
+    "id": "ammunition-per-round",
+    "name": "Ammunition, per round",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 1,
+    "encumbrance": null,
+    "freeWhenWorn": false,
+    "description": "Individual rounds are loaded into empty magazines that are specific to individual firearms."
+  },
+  {
+    "id": "backpack-or-gear-harness",
+    "name": "Backpack or gear harness",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 25,
+    "encumbrance": 1,
+    "freeWhenWorn": true,
+    "description": "Backpacks, gear harnesses, and other such kit may add some bulk to an operator’s burden, but without them the GM is perfectly justified in asking how a PC is fitting their entire loadout in their jacket pockets."
+  },
+  {
+    "id": "binoculars",
+    "name": "Binoculars",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 100,
+    "encumbrance": 1,
+    "freeWhenWorn": false,
+    "description": "Most modern binocs have low-light functionality and magnification sufficient to bring targets as much as a kilometer distant into view."
+  },
+  {
+    "id": "bus-pass-monthly",
+    "name": "Bus pass, monthly",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 50,
+    "encumbrance": null,
+    "freeWhenWorn": false,
+    "description": null
+  },
+  {
+    "id": "climbing-kit",
+    "name": "Climbing kit",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 150,
+    "encumbrance": 2,
+    "freeWhenWorn": false,
+    "description": "Ultralight cord, a grapnel, some grip handholds, and a fast-acting, ultra-strong wall adhesive make up this kit."
+  },
+  {
+    "id": "clothing-fashionable",
+    "name": "Clothing, fashionable",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 500,
+    "encumbrance": 1,
+    "freeWhenWorn": true,
+    "description": "Clothing has no Encumbrance when worn, but it’s sometimes prudent to have a spare outfit in your pack."
+  },
+  {
+    "id": "clothing-haute-couture",
+    "name": "Clothing, haute couture",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 10000,
+    "encumbrance": 1,
+    "freeWhenWorn": true,
+    "description": "Clothing has no Encumbrance when worn, but it’s sometimes prudent to have a spare outfit in your pack."
+  },
+  {
+    "id": "clothing-ordinary",
+    "name": "Clothing, ordinary",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 25,
+    "encumbrance": 1,
+    "freeWhenWorn": true,
+    "description": "Clothing has no Encumbrance when worn, but it’s sometimes prudent to have a spare outfit in your pack."
+  },
+  {
+    "id": "gas-mask",
+    "name": "Gas mask",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 1000,
+    "encumbrance": 1,
+    "freeWhenWorn": false,
+    "description": "Bulky and uncomfortable, but once Readied it leaves the user immune to most inhaled gases, including tear gas grenades."
+  },
+  {
+    "id": "goggles-anti-flash",
+    "name": "Goggles, Anti-Flash",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 100,
+    "encumbrance": 1,
+    "freeWhenWorn": false,
+    "description": "Basic anti-flash goggles defuse the visual threat of flashbangs and similar dazzlers. IR goggles include anti-flash tech, but also give the user effective IR vision out to 50 meters in most environments."
+  },
+  {
+    "id": "goggles-ir",
+    "name": "Goggles, IR",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 1000,
+    "encumbrance": 1,
+    "freeWhenWorn": false,
+    "description": "Basic anti-flash goggles defuse the visual threat of flashbangs and similar dazzlers. IR goggles include anti-flash tech, but also give the user effective IR vision out to 50 meters in most environments."
+  },
+  {
+    "id": "kit-basic-tools",
+    "name": "Kit, Basic Tools",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 100,
+    "encumbrance": 2,
+    "freeWhenWorn": false,
+    "description": "These bundles of gear are carefully packed for minimal weight. Toolkits give a tech the gear they need for basic repairs and construction, while medical kits provide first aid implements. Cyberdoc kits contain everything medical kits do, as well as gear for cyber maintenance or even emergency implantation. Survival kits are for badlands operations, with water filtration, firemaking tools, and other such gear for extended wilderness stays."
+  },
+  {
+    "id": "kit-cyberdoc",
+    "name": "Kit, Cyberdoc",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 500,
+    "encumbrance": 2,
+    "freeWhenWorn": false,
+    "description": "These bundles of gear are carefully packed for minimal weight. Toolkits give a tech the gear they need for basic repairs and construction, while medical kits provide first aid implements. Cyberdoc kits contain everything medical kits do, as well as gear for cyber maintenance or even emergency implantation. Survival kits are for badlands operations, with water filtration, firemaking tools, and other such gear for extended wilderness stays."
+  },
+  {
+    "id": "kit-medkit",
+    "name": "Kit, Medkit",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 100,
+    "encumbrance": 1,
+    "freeWhenWorn": false,
+    "description": "These bundles of gear are carefully packed for minimal weight. Toolkits give a tech the gear they need for basic repairs and construction, while medical kits provide first aid implements. Cyberdoc kits contain everything medical kits do, as well as gear for cyber maintenance or even emergency implantation. Survival kits are for badlands operations, with water filtration, firemaking tools, and other such gear for extended wilderness stays."
+  },
+  {
+    "id": "kit-survival",
+    "name": "Kit, Survival",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 100,
+    "encumbrance": 2,
+    "freeWhenWorn": false,
+    "description": "These bundles of gear are carefully packed for minimal weight. Toolkits give a tech the gear they need for basic repairs and construction, while medical kits provide first aid implements. Cyberdoc kits contain everything medical kits do, as well as gear for cyber maintenance or even emergency implantation. Survival kits are for badlands operations, with water filtration, firemaking tools, and other such gear for extended wilderness stays."
+  },
+  {
+    "id": "lockpicks",
+    "name": "Lockpicks",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 100,
+    "encumbrance": 1,
+    "freeWhenWorn": false,
+    "description": "Both manual lockpicks and a selection of useful electronic shims sufficient to threaten most modern locks."
+  },
+  {
+    "id": "military-ration-per-day",
+    "name": "Military ration, per day",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 20,
+    "encumbrance": 1,
+    "freeWhenWorn": false,
+    "description": null
+  },
+  {
+    "id": "portable-video-camera",
+    "name": "Portable video camera",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 300,
+    "encumbrance": 1,
+    "freeWhenWorn": false,
+    "description": "Palm-sized and discreet, this camera can record up to twelve hours of high-def video before its internal memory is filled."
+  },
+  {
+    "id": "radio-handheld",
+    "name": "Radio, handheld",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 50,
+    "encumbrance": 1,
+    "freeWhenWorn": false,
+    "description": "Both conventional handheld radios and ultra-convenient headset or collar-tab radios can be had. Ranges are one kilometer in the city and six in an open, flat area."
+  },
+  {
+    "id": "radio-ultralight-tab",
+    "name": "Radio, ultralight tab",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 500,
+    "encumbrance": 0,
+    "freeWhenWorn": false,
+    "description": "Both conventional handheld radios and ultra-convenient headset or collar-tab radios can be had. Ranges are one kilometer in the city and six in an open, flat area."
+  },
+  {
+    "id": "smartphone-service-plan-month",
+    "name": "Smartphone service plan/month",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 10,
+    "encumbrance": null,
+    "freeWhenWorn": false,
+    "description": "Corp-approved media devices are cheap and ubiquitous, but few operators trust them with sensitive information."
+  },
+  {
+    "id": "smartphone-basic",
+    "name": "Smartphone, basic",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 50,
+    "encumbrance": null,
+    "freeWhenWorn": false,
+    "description": "Corp-approved media devices are cheap and ubiquitous, but few operators trust them with sensitive information."
+  },
+  {
+    "id": "smartphone-fashionable",
+    "name": "Smartphone, fashionable",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 2000,
+    "encumbrance": null,
+    "freeWhenWorn": false,
+    "description": "Corp-approved media devices are cheap and ubiquitous, but few operators trust them with sensitive information."
+  },
+  {
+    "id": "vr-crown-cheap",
+    "name": "VR crown, cheap",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 50,
+    "encumbrance": 1,
+    "freeWhenWorn": false,
+    "description": "A cheap headset for a VR addict or a hacker too poor for a cranial jack."
+  },
+  {
+    "id": "wearable-light",
+    "name": "Wearable light",
+    "source": {
+      "section": "3.1.0"
+    },
+    "cost": 25,
+    "encumbrance": 1,
+    "freeWhenWorn": true,
+    "description": "These clip-on lights can illuminate up to 30 meters ahead of the wearer."
+  }
+]

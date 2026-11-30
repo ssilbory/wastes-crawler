@@ -1,0 +1,302 @@
+[
+  {
+    "id": "advanced-sensors",
+    "name": "Advanced Sensors",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 8000,
+    "power": 1,
+    "mass": 0,
+    "minSize": "small",
+    "text": "The vehicle is equipped with night vision, infrared sensors, and short-range radar good up to twenty kilometers of airspace. It can be driven safely even in pitch darkness."
+  },
+  {
+    "id": "afterburners",
+    "name": "Afterburners",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 5000,
+    "power": 1,
+    "mass": 2,
+    "minSize": "small",
+    "text": "Once per scene, as an On Turn action, boost the vehicle’s Speed by 1 for five rounds."
+  },
+  {
+    "id": "armor-plating",
+    "name": "Armor Plating",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 5000,
+    "power": 0,
+    "mass": 3,
+    "minSize": "small",
+    "text": "Increase the vehicle’s Armor rating by 3 points. Medium vehicles can apply this fitting twice, and Large ones can apply it three times."
+  },
+  {
+    "id": "cargo-space",
+    "name": "Cargo Space",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 0,
+    "power": 0,
+    "mass": 1,
+    "minSize": "small",
+    "text": "This fitting can be taken multiple times. Each time it adds 50 kg of protected cargo space for Small vehicles, 500 kg for Medium ones, and 2 metric tons for Large ones."
+  },
+  {
+    "id": "crash-pod",
+    "name": "Crash Pod",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 2500,
+    "power": 0,
+    "mass": 2,
+    "minSize": "medium",
+    "text": "If the vehicle crashes, the occupants can each reroll one failed crash save. If they make any of their saves, their HP can’t be reduced below 1 point by the crash."
+  },
+  {
+    "id": "ecm-emitter",
+    "name": "ECM Emitter",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 10000,
+    "power": 2,
+    "mass": 0,
+    "minSize": "medium",
+    "text": "On a successful hit roll by a headshot pod, rocket launcher, or other long-range guided projectile, the driver can make an opposed Int or Dex/Drive skill check against the attacker’s combat skill. On a success, the attacker must reroll their hit roll and take the worst result."
+  },
+  {
+    "id": "emissions-cloaking",
+    "name": "Emissions Cloaking",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 10000,
+    "power": 1,
+    "mass": 2,
+    "minSize": "small",
+    "text": "Once per day, for one hour, the vehicle can become almost invisible to infrared or radar. This cloak becomes useless if the vehicle is visually spotted by defenders."
+  },
+  {
+    "id": "extra-durability",
+    "name": "Extra Durability",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 5000,
+    "power": 0,
+    "mass": 4,
+    "minSize": "medium",
+    "text": "The vehicle’s maximum hit points increase by 25%, rounded up."
+  },
+  {
+    "id": "extra-passengers",
+    "name": "Extra Passengers",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 2500,
+    "power": 0,
+    "mass": 2,
+    "minSize": "small",
+    "text": "Small vehicles add 1 Crew, Medium ones add 2, and Large ones add 4. This fitting can be taken multiple times, and any vehicle amenities such as crash pods or living quarters extend to these additional Crew as well."
+  },
+  {
+    "id": "field-portable",
+    "name": "Field Portable",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 1000,
+    "power": 0,
+    "mass": 2,
+    "minSize": "small",
+    "text": "Only Small or Medium vehicles can take this option, allowing them to be broken down into easily-portable parts packages. Small vehicles turn into 30 items of Encumbrance and Medium ones into 150. Disassembly takes 30 minutes for a Small vehicle and 3 hours for a Medium one, with reassembly taking four times as long."
+  },
+  {
+    "id": "ghost-driver",
+    "name": "Ghost Driver",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 2500,
+    "power": 1,
+    "mass": 1,
+    "minSize": "small",
+    "text": "The driver can order the vehicle directly or by radio or phone to go to particular places at particular times or perform other simple, direct actions on a given schedule. The onboard expert system can handle traffic-related challenges, but has no real intelligence to process more complicated problems."
+  },
+  {
+    "id": "hardpoint-support",
+    "name": "Hardpoint Support",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 5000,
+    "power": 1,
+    "mass": 1,
+    "minSize": "medium",
+    "text": "Additional power and structural support enable the addition of a hardpoint."
+  },
+  {
+    "id": "jack-control-port",
+    "name": "Jack Control Port",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 5000,
+    "power": 2,
+    "mass": 0,
+    "minSize": "small",
+    "text": "The vehicle is wired to be controlled through a plugged-in cranial jack as well as a conventional wheel. While jacked in, the driver need only use a Move Action to control the vehicle rather than a Main Action."
+  },
+  {
+    "id": "limpet-mount-small",
+    "name": "Limpet Mount (Small)",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 5000,
+    "power": 0,
+    "mass": 3,
+    "minSize": "medium",
+    "text": "An entire second vehicle can be mounted with this fitting, Medium vehicles taking Small parasites and Large ones taking Small or Medium. Adding a mount for a Small vehicle takes up 3 Mass while a Medium one takes 6. Modifying a vehicle to be mounted adds 10% to its base cost, but it can be launched even while the parent vehicle is underway. These parasite vehicles are destroyed if the parent is; otherwise, they take only half the damage the parent takes."
+  },
+  {
+    "id": "limpet-mount-medium",
+    "name": "Limpet Mount (Medium)",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 10000,
+    "power": 0,
+    "mass": 6,
+    "minSize": "medium",
+    "text": "An entire second vehicle can be mounted with this fitting, Medium vehicles taking Small parasites and Large ones taking Small or Medium. Adding a mount for a Small vehicle takes up 3 Mass while a Medium one takes 6. Modifying a vehicle to be mounted adds 10% to its base cost, but it can be launched even while the parent vehicle is underway. These parasite vehicles are destroyed if the parent is; otherwise, they take only half the damage the parent takes."
+  },
+  {
+    "id": "living-quarters",
+    "name": "Living Quarters",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 8000,
+    "power": 0,
+    "mass": 4,
+    "minSize": "large",
+    "text": "Basic, cramped quarters are provided for sleeping, sanitation, and cooking for all crew. Permanent living in a vehicle costs and counts as a slum lifestyle, though occupants with the Ace Driver or Roamer Focus can treat it as middle-class for the same price."
+  },
+  {
+    "id": "medbay",
+    "name": "Medbay",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 10000,
+    "power": 1,
+    "mass": 2,
+    "minSize": "medium",
+    "text": "Surgical tools and medical support are provided for up to one critically-injured patient at a time. A medbay counts as an emergency clinic for purposes of treating Major Injuries, if someone with at least Heal-0 is available to tend to the patient."
+  },
+  {
+    "id": "offroad-package",
+    "name": "Offroad Package",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 5000,
+    "power": 1,
+    "mass": 3,
+    "minSize": "large",
+    "text": "While any modern vehicle can handle abandoned roads and mostly-flat terrain, this package includes winches, tire armor, chassis reinforcement, and other upgrades needed to go through all but the most impassible terrain."
+  },
+  {
+    "id": "power-system-small",
+    "name": "Power System, Small",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 1000,
+    "power": -2,
+    "mass": 2,
+    "minSize": "small",
+    "text": "These fittings add extra Power in battery capacity and computing support at the cost of an additional Mass burden."
+  },
+  {
+    "id": "power-system-medium",
+    "name": "Power System, Medium",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 5000,
+    "power": -4,
+    "mass": 3,
+    "minSize": "medium",
+    "text": "These fittings add extra Power in battery capacity and computing support at the cost of an additional Mass burden."
+  },
+  {
+    "id": "power-system-large",
+    "name": "Power System, Large",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 10000,
+    "power": -8,
+    "mass": 5,
+    "minSize": "large",
+    "text": "These fittings add extra Power in battery capacity and computing support at the cost of an additional Mass burden."
+  },
+  {
+    "id": "sealed-atmosphere",
+    "name": "Sealed Atmosphere",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 5000,
+    "power": 1,
+    "mass": 1,
+    "minSize": "medium",
+    "text": "For up to two hours per day the vehicle can seal itself entirely from the outside atmosphere, with internal air tanks and positive pressure to keep out external toxins. At all times it can maintain a comfortable interior temperature in any terrestrial climate. Aircraft do not need this fitting to function normally at high altitudes."
+  },
+  {
+    "id": "smugglers-hold",
+    "name": "Smuggler’s Hold",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 1000,
+    "power": 0,
+    "mass": 1,
+    "minSize": "small",
+    "text": "This fitting can be taken more than once, and adds 10 kg of concealed cargo space in Small vehicles, 100 kg in Medium ones, and 400 kg in Large ones. It can be detected only by taking the vehicle apart or by an acute, careful inspection with a difficulty 12 Wis/Notice or Wis/Drive skill check."
+  },
+  {
+    "id": "targeting-board",
+    "name": "Targeting Board",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 2500,
+    "power": 1,
+    "mass": 1,
+    "minSize": "medium",
+    "text": "A single unified targeting board allows one gunner to manage up to three vehicle weapons instead of the one gun per gunner that would usually be allowed."
+  },
+  {
+    "id": "tool-rack",
+    "name": "Tool Rack",
+    "source": {
+      "section": "3.9.2"
+    },
+    "cost": 2500,
+    "power": 0,
+    "mass": 2,
+    "minSize": "medium",
+    "text": "Any vehicle can carry a toolkit in the trunk, but this rack is equipped with welders, heavy tooling, winches, and room for up 40 HP worth of spare parts. It can repair any vehicle and can be used as a makeshift workshop for related efforts."
+  }
+]

@@ -1,0 +1,192 @@
+import { useState } from 'preact/hooks';
+import type { Attribute } from '../../data/schemas/index.ts';
+import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
+import {
+  boostAttribute,
+  grantChoices,
+  raiseSkill,
+  takeEdge,
+  takeFocus,
+  type Result,
+} from '../../game/cwn/advance.ts';
+import { nextRung, rungOf, seeEnding } from '../../game/cwn/crawl/ladder.ts';
+import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import type { Rng } from '../../rules/rng.ts';
+import { Select } from '../builder/Field.tsx';
+
+type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
+
+/** The next boss to hunt, and what the beaten ones gave away. */
+export function LeadsPanel(props: { ctx: WastesContext; world: WastesWorld }) {
+  const { ctx, world } = props;
+  const next = nextRung(ctx, world);
+  const site = next && ctx.crawl.sites.find((s) => s.id === next.site);
+  const map = next && ctx.content.maps.find((m) => m.sites.some((s) => s.crawl === next.site));
+  return (
+    <section class="sheet" aria-label="Leads">
+      <h2>Leads</h2>
+      {next ? (
+        <p>
+          <strong>{next.boss?.name ?? 'The Warden'}</strong>, at {site?.name} ({map?.name}):{' '}
+          {next.briefing}
+        </p>
+      ) : (
+        <p>The Warden is dead. The wastes are yours to roam.</p>
+      )}
+      {world.ladder.beaten.length > 0 && (
+        <ol>
+          {world.ladder.beaten.map((id) => (
+            <li key={id}>{rungOf(ctx, id).intel}</li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+const ATTRS: Attribute[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+
+/** One operator's level-up choices: skill points, attribute boosts, Focus and Edge picks. */
+function LevelUp(props: { ctx: WastesContext; o: Operator; play: Play }) {
+  const { ctx, o, play } = props;
+  const skills = ctx.data.skills.filter((s) => o.magic || !s.magic);
+  const [skill, setSkill] = useState(skills[0]?.id ?? '');
+  const [attr, setAttr] = useState<Attribute>('str');
+  const [focus, setFocus] = useState(ctx.data.foci[0]?.id ?? '');
+  const [edge, setEdge] = useState('');
+  const [bonus, setBonus] = useState('');
+  const apply = (fn: (o: Operator) => Result) =>
+    play((w) => {
+      const r = fn(w.crew.find((x) => x.id === o.id) as Operator);
+      if (!r.ok) return r.reason;
+      w.crew = w.crew.map((x) => (x.id === o.id ? r.operator : x));
+      return null;
+    });
+  const picked = ctx.data.foci.find((f) => f.id === focus);
+  const pickedEdge = ctx.data.edges.find((e) => e.id === edge);
+  const open = [...(picked?.bonusSkills ?? []), ...(pickedEdge?.bonusSkills ?? [])]
+    .map((g) => grantChoices(ctx.data, g, o.magic))
+    .find((c) => c.length > 1);
+  return (
+    <div role="group" aria-label={`${o.name} levels up`}>
+      <h3>
+        {o.name}, level {o.level}: {o.skillPoints} skill points
+        {o.pendingFoci > 0 ? `, ${o.pendingFoci} Focus pick` : ''}
+        {o.pendingEdges > 0 ? `, an Edge pick` : ''}
+      </h3>
+      <div class="actions">
+        <Select
+          label="Skill"
+          value={skill}
+          options={skills.map((s) => ({
+            value: s.id,
+            label: `${s.name} (${o.skills[s.id] ?? '-'})`,
+          }))}
+          onChange={setSkill}
+        />
+        <button type="button" onClick={() => apply((x) => raiseSkill(x, skill))}>
+          Raise skill
+        </button>
+        <Select
+          label="Attribute"
+          value={attr}
+          options={ATTRS.map((a) => ({ value: a, label: `${a} ${o.scores[a]}` }))}
+          onChange={(v) => setAttr(v as Attribute)}
+        />
+        <button type="button" onClick={() => apply((x) => boostAttribute(x, attr))}>
+          Boost (+1)
+        </button>
+      </div>
+      {open && (
+        <Select
+          label="Bonus skill"
+          value={bonus}
+          options={[{ value: '', label: 'choose…' }, ...open.map((s) => ({ value: s, label: s }))]}
+          onChange={setBonus}
+        />
+      )}
+      {o.pendingFoci > 0 && (
+        <div class="actions">
+          <Select
+            label="Focus"
+            value={focus}
+            options={ctx.data.foci.map((f) => ({ value: f.id, label: f.name }))}
+            onChange={setFocus}
+          />
+          <button
+            type="button"
+            onClick={() => apply((x) => takeFocus(ctx.data, x, focus, bonus || null))}
+          >
+            Take Focus
+          </button>
+        </div>
+      )}
+      {o.pendingEdges > 0 && (
+        <div class="actions">
+          <Select
+            label="Edge"
+            value={edge}
+            options={[
+              { value: '', label: 'choose…' },
+              ...ctx.data.edges
+                .filter((e) => !e.magic)
+                .map((e) => ({ value: e.id, label: e.name })),
+            ]}
+            onChange={setEdge}
+          />
+          <button
+            type="button"
+            onClick={() => apply((x) => takeEdge(ctx.data, x, edge, bonus || null))}
+          >
+            Take Edge
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Level-ups waiting at the rig (CWN 2.7.1). */
+export function LevelUpPanel(props: { ctx: WastesContext; world: WastesWorld; play: Play }) {
+  const ready = props.world.crew.filter(
+    (o) => o.skillPoints > 0 || o.pendingFoci > 0 || o.pendingEdges > 0,
+  );
+  if (ready.length === 0) return null;
+  return (
+    <section class="sheet" aria-label="Level ups">
+      <h2>Level ups</h2>
+      {ready.map((o) => (
+        <LevelUp key={o.id} ctx={props.ctx} o={o} play={props.play} />
+      ))}
+    </section>
+  );
+}
+
+/** The ending (Sam's call): read once, then the crew roams on. */
+export function EndingScreen(props: { ctx: WastesContext; play: Play }) {
+  const { ending } = props.ctx.ladder;
+  return (
+    <div class="builder chrome-list">
+      <main>
+        <section class="sheet" aria-label="The ending">
+          <h1>{ending.title}</h1>
+          {ending.text.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+          <button
+            type="button"
+            class="create"
+            onClick={() =>
+              props.play((w) => {
+                seeEnding(w);
+                return null;
+              })
+            }
+          >
+            Keep roaming
+          </button>
+        </section>
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "level-1",
+    "level": 1,
+    "points": 2
+  },
+  {
+    "id": "level-2",
+    "level": 2,
+    "points": 1
+  },
+  {
+    "id": "level-3",
+    "level": 3,
+    "points": 1
+  },
+  {
+    "id": "level-4",
+    "level": 4,
+    "points": 2
+  },
+  {
+    "id": "level-5",
+    "level": 5,
+    "points": 0
+  },
+  {
+    "id": "level-6",
+    "level": 6,
+    "points": 1
+  },
+  {
+    "id": "level-7",
+    "level": 7,
+    "points": 0
+  },
+  {
+    "id": "level-8",
+    "level": 8,
+    "points": 2
+  },
+  {
+    "id": "level-9",
+    "level": 9,
+    "points": 1
+  },
+  {
+    "id": "level-10",
+    "level": 10,
+    "points": 1
+  }
+]

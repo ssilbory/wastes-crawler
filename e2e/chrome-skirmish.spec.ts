@@ -1,0 +1,118 @@
+import { expect, test } from '@playwright/test';
+
+// Chrome Wastes phase 6a: a practice fight on the CWN combat engine, in range bands.
+const ROSTER =
+  '{"kind":"chrome-wastes-roster","operators":[{"version":4,"id":"rook","name":"Rook","goal":"Get a car","level":1,"xp":0,"scores":{"str":14,"dex":12,"con":11,"int":10,"wis":9,"cha":7},"modifierBonuses":{},"underdog":false,"background":"soldier","skills":{"shoot":0,"exert":0,"notice":1,"stab":0,"drive":0},"edges":["hard-to-kill","on-target"],"prodigy":null,"foci":[{"id":"alert","level":1}],"cyber":[],"syndromes":[],"alienation":0,"maxHp":8,"hp":8,"worn":"street-leathers","inventory":[{"kind":"armor","id":"street-leathers","quantity":1},{"kind":"weapon","id":"knife","quantity":2},{"kind":"weapon","id":"rifle","quantity":1}],"cash":210,"drones":[],"vehicles":[]}]}';
+
+test('fights a skirmish: orders, an end turn, then auto-resolve', async ({ page }, testInfo) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  await page.goto('/#/chrome');
+  await expect(page.getByRole('button', { name: 'Skirmish' })).toBeVisible();
+  // A fixed seed: the party wins initiative.
+  await page.goto('/#/chrome/skirmish/seed/e2e-2');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('combobox', { name: 'Foes 1' }).selectOption('veteran-gang-gunman');
+  await page.getByRole('combobox', { name: 'How many (1)' }).selectOption('2');
+  await page.getByRole('combobox', { name: 'Starting range' }).selectOption('far');
+  await page.getByRole('button', { name: 'Fight' }).click();
+
+  await expect(page.getByRole('heading', { name: /Skirmish, round/ })).toBeVisible();
+  const crew = page.getByRole('region', { name: 'Your crew' });
+  // Each fighter's card spells everything out in its tooltip.
+  await expect(crew.getByTitle('Rook · far · HP 8/8')).toBeVisible();
+  const orders = page.getByRole('region', { name: "Rook's orders" });
+  // The rifle reaches 50 meters; the gunmen's combat rifles do too. Each weapon is its own order,
+  // with the roll to hit the target.
+  const rifle = orders.getByRole('button', { name: 'Rifle (d20 +1)' });
+  await expect(rifle).toBeEnabled();
+  await orders.getByRole('button', { name: 'Take cover' }).click();
+  await expect(crew.getByTitle(/in cover/)).toBeVisible();
+  // Number keys give the orders: the rifle is the first.
+  await page.keyboard.press('1');
+  await expect(page.getByRole('region', { name: 'Fight log' })).toContainText(
+    /Rook (hits|misses) Veteran Gang Gunman/,
+  );
+  await expect(rifle).toBeDisabled();
+  await expect(rifle).toHaveAttribute('title', 'the Main action is spent');
+  await page.screenshot({ path: testInfo.outputPath('skirmish.png'), fullPage: true });
+  // With this seed, a gunman's burst brings Rook down once the foes act.
+  await page.getByRole('button', { name: 'End turn' }).click();
+  await expect(page.getByRole('status')).toHaveText('Defeat.');
+  await expect(crew).toContainText('mortally wounded');
+
+  await page.getByRole('button', { name: 'New skirmish' }).click();
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Fight' }).click();
+  await page.getByRole('button', { name: 'Auto-resolve' }).click();
+  await expect(page.getByRole('status')).toHaveText(/Victory\.|Defeat\./);
+});
+
+// A road skirmish (Sam's calls, 2026-11-29): a rig of the crew's design against foe vehicles.
+test('runs a road skirmish: a car, a gang, a chase, then the fight', async ({ page }, testInfo) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  await page.goto('/#/chrome/skirmish/seed/road-1');
+  await page.getByRole('button', { name: 'On the road' }).click();
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  const rig = page.getByRole('group', { name: 'Your rig' });
+  await rig.getByRole('combobox', { name: 'Chassis' }).selectOption('car');
+  await expect(rig).toContainText('with no budget to keep to');
+  const foes = page.getByRole('group', { name: 'Foe vehicles 1' });
+  await expect(foes.getByRole('combobox', { name: 'Who rides (1)' })).toHaveValue(
+    'npc:gang-member',
+  );
+  await page.getByRole('button', { name: 'Add foe vehicles' }).click();
+  const more = page.getByRole('group', { name: 'Foe vehicles 2' });
+  await more
+    .getByRole('combobox', { name: 'Road gang (2)' })
+    .selectOption({ label: 'Gang Member in a Car with guns' });
+  await expect(
+    more.getByRole('group', { name: 'Their vehicle (2)' }).getByRole('combobox', {
+      name: 'Gun mount 1',
+    }),
+  ).toHaveValue('rifle');
+  await page.screenshot({ path: testInfo.outputPath('road-setup.png'), fullPage: true });
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  const chase = page.getByRole('region', { name: 'Chase' });
+  await expect(chase).toContainText('They are at close range.');
+  await expect(chase.getByRole('img')).toHaveAccessibleName(/close range/);
+  await chase.getByRole('button', { name: 'Run' }).click();
+  await expect(chase).toContainText(/Rook floors it: a pace of \d+\./);
+  await expect(chase).toContainText(/Motorcycle 2 rolls \d+/);
+  await expect(chase).toContainText(/Car 1 rolls \d+/);
+  await page.screenshot({ path: testInfo.outputPath('road-chase.png'), fullPage: true });
+  const fight = chase.getByRole('button', { name: 'Fight' });
+  if ((await fight.count()) === 0) {
+    await expect(chase.getByRole('status')).toHaveText('The rig gets away.');
+    return;
+  }
+  await fight.click();
+  await expect(page.getByRole('heading', { name: /Skirmish, round/ })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'The road' })).toContainText('The Rig');
+  await page.getByRole('button', { name: 'Auto-resolve' }).click();
+  await expect(page.getByRole('status')).toHaveText(/Victory\.|Defeat\./);
+});
+
+test('goes straight to a road fight', async ({ page }) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  await page.goto('/#/chrome/skirmish/seed/road-2');
+  await page.getByRole('button', { name: 'On the road' }).click();
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('combobox', { name: 'Opening' }).selectOption('fight');
+  await page.getByRole('combobox', { name: 'Starting range' }).selectOption('far');
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await expect(page.getByRole('heading', { name: /Skirmish, round/ })).toBeVisible();
+  const road = page.getByRole('group', { name: 'The road' });
+  await expect(road).toContainText('Motorcycle 2');
+  // Driving for range: the rig's driver pulls back, on an opposed check.
+  await page.getByRole('group', { name: 'Acting' }).getByRole('button', { name: /^Rook/ }).click();
+  await page.getByRole('button', { name: 'Pull back from Motorcycle 1' }).click();
+  await expect(page.getByRole('region', { name: 'Fight log' })).toContainText(
+    /Rook (pulls The Rig back from Motorcycle 1: extreme range|can’t shake Motorcycle 1)\./,
+  );
+});

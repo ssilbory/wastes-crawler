@@ -1,0 +1,959 @@
+{
+  "creatures": [
+    {
+      "mage": null,
+      "summoner": null,
+      "arts": [],
+      "id": "orc-raider",
+      "name": "Orc Raider",
+      "text": "Young orcs out of the arcology ruins, looking for trouble and loot.",
+      "line": {
+        "source": "Thug or Militia",
+        "hd": 1,
+        "ac": 13,
+        "hit": 1,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 0,
+        "shock": null,
+        "morale": 8,
+        "skill": 1,
+        "save": 15
+      },
+      "attack": "Claws",
+      "weapons": ["spear", "light-pistol"],
+      "armor": "street-leathers",
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "zombie": null
+    },
+    {
+      "mage": null,
+      "summoner": null,
+      "arts": [],
+      "id": "orc-warrior",
+      "name": "Orc Warrior",
+      "text": "A blooded orc with a blade and a scattergun.",
+      "line": {
+        "source": "Barbarian Fighter",
+        "hd": 1,
+        "ac": 13,
+        "hit": 2,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 1,
+        "shock": null,
+        "morale": 8,
+        "skill": 1,
+        "save": 15
+      },
+      "attack": "Claws",
+      "weapons": ["sword", "shotgun"],
+      "armor": "street-leathers",
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "zombie": null
+    },
+    {
+      "mage": null,
+      "summoner": null,
+      "arts": [],
+      "id": "orc-veteran",
+      "name": "Orc Veteran",
+      "text": "Scarred, steady, and armored in salvage plate.",
+      "line": {
+        "source": "Skilled Veteran",
+        "hd": 2,
+        "ac": 15,
+        "hit": 3,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 1,
+        "shock": null,
+        "morale": 9,
+        "skill": 1,
+        "save": 14
+      },
+      "attack": "Claws",
+      "weapons": ["big-sword", "rifle"],
+      "armor": "armored-clothing",
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "zombie": null
+    },
+    {
+      "mage": null,
+      "summoner": null,
+      "arts": [],
+      "id": "orc-warboss",
+      "name": "Orc Warboss",
+      "text": "A warband’s chief, in heavy plate, with a war-rifle.",
+      "line": {
+        "source": "Elites or Special Guards",
+        "hd": 3,
+        "ac": 18,
+        "hit": 4,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 2,
+        "shock": null,
+        "morale": 10,
+        "skill": 2,
+        "save": 14
+      },
+      "attack": "Claws",
+      "weapons": ["advanced-big-sword", "combat-rifle"],
+      "armor": "medium-armored-suit",
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "zombie": null
+    },
+    {
+      "mage": null,
+      "summoner": null,
+      "arts": [],
+      "id": "troll",
+      "name": "Troll",
+      "text": "Grey-hided and patient, it waits under the overpasses for anything that stops.",
+      "line": {
+        "source": "Predator, Large Vicious",
+        "hd": 6,
+        "ac": 13,
+        "hit": 7,
+        "attacks": 2,
+        "damage": {
+          "count": 2,
+          "sides": 6,
+          "modifier": 0
+        },
+        "damageBonus": 0,
+        "shock": {
+          "damage": 2,
+          "maxAc": 15
+        },
+        "morale": 9,
+        "skill": 2,
+        "save": 13
+      },
+      "attack": "Claws",
+      "weapons": [],
+      "armor": null,
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "zombie": null
+    },
+    {
+      "mage": null,
+      "summoner": null,
+      "arts": [],
+      "id": "troll-brute",
+      "name": "Troll Brute",
+      "text": "An old troll the size of a truck, hide like armor plate.",
+      "line": {
+        "source": "Predator, Hulking",
+        "hd": 10,
+        "ac": 15,
+        "hit": 12,
+        "attacks": 2,
+        "damage": {
+          "count": 2,
+          "sides": 6,
+          "modifier": 3
+        },
+        "damageBonus": 0,
+        "shock": {
+          "damage": 6,
+          "maxAc": 15
+        },
+        "morale": 10,
+        "skill": 1,
+        "save": 10
+      },
+      "attack": "Fists",
+      "weapons": [],
+      "armor": null,
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "zombie": null
+    },
+    {
+      "mage": null,
+      "summoner": null,
+      "arts": [],
+      "id": "drake",
+      "name": "Drake",
+      "text": "A wingless young dragon, all teeth and appetite.",
+      "line": {
+        "source": "Terrible Warbeast",
+        "hd": 8,
+        "ac": 15,
+        "hit": 10,
+        "attacks": 2,
+        "damage": {
+          "count": 2,
+          "sides": 6,
+          "modifier": 4
+        },
+        "damageBonus": 0,
+        "shock": {
+          "damage": 7,
+          "maxAc": 15
+        },
+        "morale": 9,
+        "skill": 2,
+        "save": 11
+      },
+      "attack": "Bite",
+      "weapons": [],
+      "armor": null,
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "zombie": null
+    },
+    {
+      "mage": null,
+      "summoner": null,
+      "arts": [],
+      "id": "dragon",
+      "name": "Dragon",
+      "text": "A true dragon of the new world, armored in scales that turn bullets.",
+      "line": {
+        "source": "Predator, Hellbeast",
+        "hd": 10,
+        "ac": 18,
+        "hit": 12,
+        "attacks": 4,
+        "damage": {
+          "count": 1,
+          "sides": 10,
+          "modifier": 5
+        },
+        "damageBonus": 0,
+        "shock": {
+          "damage": 6,
+          "maxAc": null
+        },
+        "morale": 11,
+        "skill": 3,
+        "save": 10
+      },
+      "attack": "Claws and bite",
+      "weapons": [],
+      "armor": null,
+      "soak": 5,
+      "mindless": false,
+      "hackable": false,
+      "zombie": null
+    },
+    {
+      "mage": null,
+      "summoner": null,
+      "arts": [],
+      "id": "cannibal-zombie",
+      "name": "Cannibal Zombie",
+      "text": "Slow, stupid, and dangerous in packs; its bite turns the living.",
+      "line": {
+        "source": "Sam's Cannibal Zombie",
+        "hd": 1,
+        "ac": 10,
+        "hit": 1,
+        "attacks": 1,
+        "damage": {
+          "count": 1,
+          "sides": 3,
+          "modifier": 0
+        },
+        "damageBonus": 0,
+        "shock": null,
+        "morale": 12,
+        "skill": 0,
+        "save": 17
+      },
+      "attack": "Bite",
+      "weapons": [],
+      "armor": null,
+      "soak": 0,
+      "mindless": true,
+      "hackable": false,
+      "zombie": {
+        "undead": true,
+        "infects": true,
+        "fearsFire": true
+      }
+    },
+    {
+      "mage": null,
+      "summoner": null,
+      "arts": [],
+      "id": "trioxin-corpse",
+      "name": "Trioxin Corpse",
+      "text": "Fast, clever, and after brains; it keeps coming in pieces.",
+      "line": {
+        "source": "Sam's Living Dead (Trioxin Corpse)",
+        "hd": 2,
+        "ac": 10,
+        "hit": 2,
+        "attacks": 1,
+        "damage": {
+          "count": 1,
+          "sides": 3,
+          "modifier": 0
+        },
+        "damageBonus": 0,
+        "shock": null,
+        "morale": 12,
+        "skill": 1,
+        "save": 14
+      },
+      "attack": "Bite",
+      "weapons": [],
+      "armor": null,
+      "soak": 0,
+      "mindless": true,
+      "hackable": false,
+      "zombie": {
+        "undead": true,
+        "infects": false,
+        "fearsFire": false
+      }
+    },
+    {
+      "mage": null,
+      "summoner": null,
+      "arts": [],
+      "id": "rage-zombie",
+      "name": "Rage Zombie",
+      "text": "Alive, infected, and murderous; it runs.",
+      "line": {
+        "source": "Sam's Rage Zombie",
+        "hd": 2,
+        "ac": 11,
+        "hit": 2,
+        "attacks": 1,
+        "damage": {
+          "count": 1,
+          "sides": 3,
+          "modifier": 0
+        },
+        "damageBonus": 0,
+        "shock": null,
+        "morale": 12,
+        "skill": 0,
+        "save": 16
+      },
+      "attack": "Bite and claws",
+      "weapons": [],
+      "armor": null,
+      "soak": 0,
+      "mindless": true,
+      "hackable": false,
+      "zombie": {
+        "undead": false,
+        "infects": true,
+        "fearsFire": false
+      }
+    },
+    {
+      "mage": null,
+      "summoner": null,
+      "arts": [],
+      "id": "zombie-dog",
+      "name": "Zombie Dog",
+      "text": "A dead pack hunter, faster and hungrier than it ever was alive.",
+      "line": {
+        "source": "Sam's Animal Zombie on Small Pack Predator",
+        "hd": 1,
+        "ac": 14,
+        "hit": 2,
+        "attacks": 1,
+        "damage": {
+          "count": 1,
+          "sides": 6,
+          "modifier": 0
+        },
+        "damageBonus": 0,
+        "shock": {
+          "damage": 1,
+          "maxAc": 13
+        },
+        "morale": 12,
+        "skill": 1,
+        "save": 15
+      },
+      "attack": "Bite",
+      "weapons": [],
+      "armor": null,
+      "soak": 0,
+      "mindless": true,
+      "hackable": false,
+      "zombie": {
+        "undead": true,
+        "infects": false,
+        "fearsFire": true
+      }
+    },
+    {
+      "mage": null,
+      "summoner": null,
+      "arts": [],
+      "id": "vr-shambler",
+      "name": "VR Shambler",
+      "text": "A burned-out sim addict, its rig still driving the body.",
+      "line": {
+        "source": "Automaton, Humanlike",
+        "hd": 2,
+        "ac": 13,
+        "hit": 2,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 0,
+        "shock": null,
+        "morale": 12,
+        "skill": 1,
+        "save": 14
+      },
+      "attack": "Claws",
+      "weapons": ["light-pistol"],
+      "armor": null,
+      "soak": 0,
+      "mindless": true,
+      "hackable": true,
+      "zombie": null
+    },
+    {
+      "mage": null,
+      "summoner": null,
+      "arts": [],
+      "id": "vr-drone",
+      "name": "VR Drone",
+      "text": "Subdermal plating and a rifle; the headset never comes off.",
+      "line": {
+        "source": "Automaton, Humanlike",
+        "hd": 3,
+        "ac": 13,
+        "hit": 3,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 1,
+        "shock": null,
+        "morale": 12,
+        "skill": 1,
+        "save": 14
+      },
+      "attack": "Claws",
+      "weapons": ["rifle"],
+      "armor": null,
+      "soak": 2,
+      "mindless": true,
+      "hackable": true,
+      "zombie": null
+    },
+    {
+      "mage": null,
+      "summoner": null,
+      "arts": [],
+      "id": "vr-trooper",
+      "name": "VR Trooper",
+      "text": "A corp security body riding a dead feed, in full plate.",
+      "line": {
+        "source": "Automaton, Humanlike",
+        "hd": 4,
+        "ac": 13,
+        "hit": 5,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 1,
+        "shock": null,
+        "morale": 12,
+        "skill": 1,
+        "save": 13
+      },
+      "attack": "Claws",
+      "weapons": ["combat-rifle"],
+      "armor": "heavy-armored-suit",
+      "soak": 2,
+      "mindless": true,
+      "hackable": true,
+      "zombie": null
+    },
+    {
+      "mage": null,
+      "summoner": null,
+      "arts": [],
+      "id": "vr-enforcer",
+      "name": "VR Enforcer",
+      "text": "Military chrome and a hard link to something still running.",
+      "line": {
+        "source": "Automaton, Humanlike",
+        "hd": 6,
+        "ac": 13,
+        "hit": 7,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 2,
+        "shock": null,
+        "morale": 12,
+        "skill": 1,
+        "save": 12
+      },
+      "attack": "Claws",
+      "weapons": ["automatic-rifle"],
+      "armor": "heavy-armored-suit",
+      "soak": 5,
+      "mindless": true,
+      "hackable": true,
+      "zombie": null
+    },
+    {
+      "mage": null,
+      "summoner": null,
+      "arts": [],
+      "id": "vr-overseer",
+      "name": "VR Overseer",
+      "text": "The node a VR herd answers to: dermal armor, reflex wiring, two weapons.",
+      "line": {
+        "source": "Automaton, Humanlike",
+        "hd": 8,
+        "ac": 13,
+        "hit": 9,
+        "attacks": 2,
+        "damage": null,
+        "damageBonus": 2,
+        "shock": null,
+        "morale": 12,
+        "skill": 1,
+        "save": 11
+      },
+      "attack": "Claws",
+      "weapons": ["automatic-rifle", "advanced-sword"],
+      "armor": null,
+      "soak": 10,
+      "mindless": true,
+      "hackable": true,
+      "zombie": null
+    },
+    {
+      "id": "petty-mage",
+      "name": "Hedge Mage",
+      "text": "A self-taught caster who sells curses and muscle.",
+      "line": {
+        "source": "Petty Mage",
+        "hd": 2,
+        "ac": 10,
+        "hit": 1,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 0,
+        "shock": null,
+        "morale": 8,
+        "skill": 1,
+        "save": 14
+      },
+      "attack": "Claws",
+      "weapons": ["light-pistol"],
+      "armor": null,
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "mage": {
+        "cast": 1,
+        "effort": 3,
+        "spells": ["blast", "stun"]
+      },
+      "summoner": null,
+      "arts": [],
+      "zombie": null
+    },
+    {
+      "id": "tribal-shaman",
+      "name": "Wasteland Shaman",
+      "text": "A road-clan holy one, painted and feared.",
+      "line": {
+        "source": "Tribal Shaman",
+        "hd": 4,
+        "ac": 10,
+        "hit": 3,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 1,
+        "shock": null,
+        "morale": 9,
+        "skill": 1,
+        "save": 13
+      },
+      "attack": "Claws",
+      "weapons": ["spear"],
+      "armor": null,
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "mage": {
+        "cast": 1,
+        "effort": 3,
+        "spells": ["curse", "blast", "slow"]
+      },
+      "summoner": null,
+      "arts": [],
+      "zombie": null
+    },
+    {
+      "id": "skilled-sorcerer",
+      "name": "Sorcerer",
+      "text": "A trained mage who hires out to whoever pays in grimoires.",
+      "line": {
+        "source": "Skilled Sorcerer",
+        "hd": 5,
+        "ac": 10,
+        "hit": 1,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 0,
+        "shock": null,
+        "morale": 9,
+        "skill": 2,
+        "save": 13
+      },
+      "attack": "Claws",
+      "weapons": ["heavy-pistol"],
+      "armor": "armored-clothing",
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "mage": {
+        "cast": 2,
+        "effort": 4,
+        "spells": ["dispel", "blast", "stun"]
+      },
+      "summoner": null,
+      "arts": [],
+      "zombie": null
+    },
+    {
+      "id": "master-wizard",
+      "name": "Master Wizard",
+      "text": "An old power of the new world, with apprentices and grudges.",
+      "line": {
+        "source": "Master Wizard",
+        "hd": 8,
+        "ac": 13,
+        "hit": 1,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 0,
+        "shock": null,
+        "morale": 9,
+        "skill": 2,
+        "save": 11
+      },
+      "attack": "Claws",
+      "weapons": ["heavy-pistol"],
+      "armor": null,
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "mage": {
+        "cast": 2,
+        "effort": 4,
+        "spells": ["dispel", "blastwave", "paralysis", "slow"]
+      },
+      "summoner": null,
+      "arts": [],
+      "zombie": null
+    },
+    {
+      "id": "arch-mage",
+      "name": "Arch-Mage",
+      "text": "One of the few who walked through the collapse and came out stronger.",
+      "line": {
+        "source": "Famous Arch-Mage",
+        "hd": 10,
+        "ac": 13,
+        "hit": 2,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 0,
+        "shock": null,
+        "morale": 9,
+        "skill": 3,
+        "save": 10
+      },
+      "attack": "Claws",
+      "weapons": ["heavy-pistol"],
+      "armor": null,
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "mage": {
+        "cast": 3,
+        "effort": 5,
+        "spells": ["dispel", "blastwave", "compulsion", "paralysis"]
+      },
+      "summoner": null,
+      "arts": [],
+      "zombie": null
+    },
+    {
+      "id": "street-summoner",
+      "name": "Street Summoner",
+      "text": "A gang’s summoner, with a spirit hound at heel.",
+      "line": {
+        "source": "Petty Mage",
+        "hd": 2,
+        "ac": 10,
+        "hit": 1,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 0,
+        "shock": null,
+        "morale": 8,
+        "skill": 1,
+        "save": 14
+      },
+      "attack": "Claws",
+      "weapons": ["light-pistol"],
+      "armor": null,
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "mage": null,
+      "summoner": {
+        "summon": 1,
+        "effort": 3,
+        "spirits": [
+          {
+            "id": "hound",
+            "name": "Hound",
+            "form": "physical-form-i",
+            "powers": ["violent-will"]
+          }
+        ]
+      },
+      "arts": [],
+      "zombie": null
+    },
+    {
+      "id": "spirit-caller",
+      "name": "Spirit Caller",
+      "text": "A summoner of the old roads, never without a spirit or two.",
+      "line": {
+        "source": "Skilled Sorcerer",
+        "hd": 5,
+        "ac": 10,
+        "hit": 1,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 0,
+        "shock": null,
+        "morale": 9,
+        "skill": 2,
+        "save": 13
+      },
+      "attack": "Claws",
+      "weapons": ["heavy-pistol"],
+      "armor": null,
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "mage": null,
+      "summoner": {
+        "summon": 2,
+        "effort": 4,
+        "spirits": [
+          {
+            "id": "reaver",
+            "name": "Reaver",
+            "form": "physical-form-i",
+            "powers": ["violent-will", "hideous-talons"]
+          },
+          {
+            "id": "hex",
+            "name": "Hex",
+            "form": "spirit-form-i",
+            "powers": ["curse"]
+          }
+        ]
+      },
+      "arts": [],
+      "zombie": null
+    },
+    {
+      "id": "graced-brawler",
+      "name": "Graced Brawler",
+      "text": "Fists like steel and skin like plate; no chrome on them anywhere.",
+      "line": {
+        "source": "Skilled Veteran (Skin of Steel, Hand of Doom)",
+        "hd": 2,
+        "ac": 16,
+        "hit": 3,
+        "attacks": 1,
+        "damage": {
+          "count": 1,
+          "sides": 10,
+          "modifier": 0
+        },
+        "damageBonus": 0,
+        "shock": {
+          "damage": 2,
+          "maxAc": 15
+        },
+        "morale": 9,
+        "skill": 1,
+        "save": 14
+      },
+      "attack": "Hand of Doom",
+      "weapons": [],
+      "armor": null,
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "mage": null,
+      "summoner": null,
+      "arts": ["hand-of-doom", "skin-of-steel", "martial-instinct"],
+      "zombie": null
+    },
+    {
+      "id": "graced-duelist",
+      "name": "Graced Duelist",
+      "text": "A magic-born blade who shrugs off spells and gets back up.",
+      "line": {
+        "source": "Knight or Minor Hero (Skin of Steel)",
+        "hd": 4,
+        "ac": 17,
+        "hit": 6,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 2,
+        "shock": null,
+        "morale": 10,
+        "skill": 2,
+        "save": 13
+      },
+      "attack": "Claws",
+      "weapons": ["advanced-sword"],
+      "armor": null,
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "mage": null,
+      "summoner": null,
+      "arts": ["skin-of-steel", "occult-pavis", "refulgent-vitality", "martial-instinct"],
+      "zombie": null
+    },
+    {
+      "id": "road-witch",
+      "name": "Road Witch",
+      "text": "A raider-gang caster who hexes engines and rusts armor from the passenger seat.",
+      "line": {
+        "source": "Petty Mage",
+        "hd": 2,
+        "ac": 10,
+        "hit": 1,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 0,
+        "shock": null,
+        "morale": 8,
+        "skill": 1,
+        "save": 14
+      },
+      "attack": "Claws",
+      "weapons": ["light-pistol"],
+      "armor": null,
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "mage": {
+        "cast": 1,
+        "effort": 3,
+        "spells": ["engine-hex", "rust-bolt", "road-curse"]
+      },
+      "summoner": null,
+      "arts": [],
+      "zombie": null
+    },
+    {
+      "id": "road-warlock",
+      "name": "Road Warlock",
+      "text": "A convoy-breaker who rides at the head of the pack, iron in their spells.",
+      "line": {
+        "source": "Skilled Sorcerer",
+        "hd": 5,
+        "ac": 10,
+        "hit": 1,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 0,
+        "shock": null,
+        "morale": 9,
+        "skill": 2,
+        "save": 13
+      },
+      "attack": "Claws",
+      "weapons": ["heavy-pistol"],
+      "armor": "armored-clothing",
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "mage": {
+        "cast": 2,
+        "effort": 4,
+        "spells": ["dispel", "engine-hex", "rust-bolt", "blast"]
+      },
+      "summoner": null,
+      "arts": [],
+      "zombie": null
+    },
+    {
+      "id": "wheel-caller",
+      "name": "Wheel Caller",
+      "text": "A summoner whose spirits run as bikes and live in the engine.",
+      "line": {
+        "source": "Skilled Sorcerer",
+        "hd": 5,
+        "ac": 10,
+        "hit": 1,
+        "attacks": 1,
+        "damage": null,
+        "damageBonus": 0,
+        "shock": null,
+        "morale": 9,
+        "skill": 2,
+        "save": 13
+      },
+      "attack": "Claws",
+      "weapons": ["heavy-pistol"],
+      "armor": null,
+      "soak": 0,
+      "mindless": false,
+      "hackable": false,
+      "mage": null,
+      "summoner": {
+        "summon": 2,
+        "effort": 4,
+        "spirits": [
+          {
+            "id": "howler",
+            "name": "Howler",
+            "form": "road-form-i",
+            "powers": ["violent-will"]
+          },
+          {
+            "id": "gremlin",
+            "name": "Gremlin",
+            "form": "spirit-form-i",
+            "powers": ["ghost-in-the-machine"]
+          }
+        ]
+      },
+      "arts": [],
+      "zombie": null
+    }
+  ]
+}

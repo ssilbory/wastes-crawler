@@ -1,0 +1,1549 @@
+[
+  {
+    "id": "light-pistol",
+    "name": "Light Pistol",
+    "source": {
+      "section": "3.4.2"
+    },
+    "category": "firearm",
+    "damage": {
+      "count": 1,
+      "sides": 6,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 10,
+      "max": 80
+    },
+    "cost": 200,
+    "restricted": false,
+    "magazine": 15,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 8,
+        "modifier": 0
+      },
+      "rating": 2
+    },
+    "shock": null
+  },
+  {
+    "id": "heavy-pistol",
+    "name": "Heavy Pistol",
+    "source": {
+      "section": "3.4.2"
+    },
+    "category": "firearm",
+    "damage": {
+      "count": 1,
+      "sides": 8,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 10,
+      "max": 100
+    },
+    "cost": 200,
+    "restricted": false,
+    "magazine": 8,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 6,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": null
+  },
+  {
+    "id": "advanced-bow",
+    "name": "Advanced Bow",
+    "source": {
+      "section": "3.4.2"
+    },
+    "category": "firearm",
+    "damage": {
+      "count": 1,
+      "sides": 8,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 30,
+      "max": 200
+    },
+    "cost": 500,
+    "restricted": false,
+    "magazine": 1,
+    "quickReload": true,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 2,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 8,
+        "modifier": 1
+      },
+      "rating": 3
+    },
+    "shock": null
+  },
+  {
+    "id": "rifle",
+    "name": "Rifle",
+    "source": {
+      "section": "3.4.2"
+    },
+    "category": "firearm",
+    "damage": {
+      "count": 1,
+      "sides": 10,
+      "modifier": 2
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 200,
+      "max": 400
+    },
+    "cost": 1000,
+    "restricted": false,
+    "magazine": 6,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 2,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 8,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": null
+  },
+  {
+    "id": "combat-rifle",
+    "name": "Combat Rifle",
+    "source": {
+      "section": "3.4.2"
+    },
+    "category": "firearm",
+    "damage": {
+      "count": 1,
+      "sides": 12,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": true,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 100,
+      "max": 300
+    },
+    "cost": 2500,
+    "restricted": true,
+    "magazine": 30,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 2,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 8,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": null
+  },
+  {
+    "id": "submachine-gun",
+    "name": "Submachine Gun",
+    "source": {
+      "section": "3.4.2"
+    },
+    "category": "firearm",
+    "damage": {
+      "count": 1,
+      "sides": 8,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": true,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 30,
+      "max": 100
+    },
+    "cost": 2000,
+    "restricted": true,
+    "magazine": 20,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 6,
+        "modifier": 0
+      },
+      "rating": 2
+    },
+    "shock": null
+  },
+  {
+    "id": "shotgun",
+    "name": "Shotgun",
+    "source": {
+      "section": "3.4.2"
+    },
+    "category": "firearm",
+    "damage": {
+      "count": 3,
+      "sides": 4,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 10,
+      "max": 30
+    },
+    "cost": 200,
+    "restricted": false,
+    "magazine": 2,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 2,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 10,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": null
+  },
+  {
+    "id": "semi-auto-shotgun",
+    "name": "Semi-Auto Shotgun",
+    "source": {
+      "section": "3.4.2"
+    },
+    "category": "firearm",
+    "damage": {
+      "count": 3,
+      "sides": 4,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 10,
+      "max": 30
+    },
+    "cost": 1000,
+    "restricted": false,
+    "magazine": 6,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 2,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 10,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": null
+  },
+  {
+    "id": "combat-shotgun",
+    "name": "Combat Shotgun",
+    "source": {
+      "section": "3.4.2"
+    },
+    "category": "firearm",
+    "damage": {
+      "count": 3,
+      "sides": 4,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": true,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 10,
+      "max": 30
+    },
+    "cost": 3000,
+    "restricted": true,
+    "magazine": 12,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 2,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 10,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": null
+  },
+  {
+    "id": "sniper-rifle",
+    "name": "Sniper Rifle",
+    "source": {
+      "section": "3.4.2"
+    },
+    "category": "firearm",
+    "damage": {
+      "count": 2,
+      "sides": 8,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": true,
+    "vsMachines": false,
+    "range": {
+      "normal": 1000,
+      "max": 2000
+    },
+    "cost": 3000,
+    "restricted": false,
+    "magazine": 1,
+    "quickReload": true,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 2,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 10,
+        "modifier": 0
+      },
+      "rating": 4
+    },
+    "shock": null
+  },
+  {
+    "id": "taser-pistol",
+    "name": "Taser Pistol",
+    "source": {
+      "section": "3.4.2"
+    },
+    "category": "firearm",
+    "damage": {
+      "count": 1,
+      "sides": 8,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 10,
+      "max": 15
+    },
+    "cost": 500,
+    "restricted": false,
+    "magazine": 2,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": null,
+    "shock": null
+  },
+  {
+    "id": "automatic-rifle",
+    "name": "Automatic Rifle",
+    "source": {
+      "section": "3.4.2"
+    },
+    "category": "firearm",
+    "damage": {
+      "count": 2,
+      "sides": 8,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": true,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 200,
+      "max": 400
+    },
+    "cost": 10000,
+    "restricted": true,
+    "magazine": 10,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 4,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 10,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": null
+  },
+  {
+    "id": "unarmed-attack",
+    "name": "Unarmed Attack",
+    "source": {
+      "section": "3.4.3"
+    },
+    "category": "melee",
+    "damage": {
+      "count": 1,
+      "sides": 2,
+      "modifier": 0
+    },
+    "nonLethal": true,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": null,
+    "cost": null,
+    "restricted": false,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [
+      "str",
+      "dex"
+    ],
+    "encumbrance": null,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 6,
+        "modifier": 0
+      },
+      "rating": 1
+    },
+    "shock": null
+  },
+  {
+    "id": "knife",
+    "name": "Knife",
+    "source": {
+      "section": "3.4.3"
+    },
+    "category": "melee",
+    "damage": {
+      "count": 1,
+      "sides": 4,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 10,
+      "max": 20
+    },
+    "cost": 20,
+    "restricted": false,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [
+      "str",
+      "dex"
+    ],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 6,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": {
+      "damage": 1,
+      "maxAc": 15
+    }
+  },
+  {
+    "id": "club",
+    "name": "Club",
+    "source": {
+      "section": "3.4.3"
+    },
+    "category": "melee",
+    "damage": {
+      "count": 1,
+      "sides": 4,
+      "modifier": 0
+    },
+    "nonLethal": true,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 10,
+      "max": 20
+    },
+    "cost": null,
+    "restricted": false,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [
+      "str"
+    ],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 6,
+        "modifier": 0
+      },
+      "rating": 2
+    },
+    "shock": {
+      "damage": 1,
+      "maxAc": 18
+    }
+  },
+  {
+    "id": "spear",
+    "name": "Spear",
+    "source": {
+      "section": "3.4.3"
+    },
+    "category": "melee",
+    "damage": {
+      "count": 1,
+      "sides": 6,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 10,
+      "max": 20
+    },
+    "cost": 50,
+    "restricted": false,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [
+      "str",
+      "dex"
+    ],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 8,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": {
+      "damage": 2,
+      "maxAc": 13
+    }
+  },
+  {
+    "id": "sword",
+    "name": "Sword",
+    "source": {
+      "section": "3.4.3"
+    },
+    "category": "melee",
+    "damage": {
+      "count": 1,
+      "sides": 8,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": null,
+    "cost": 200,
+    "restricted": false,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [
+      "str",
+      "dex"
+    ],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 8,
+        "modifier": 0
+      },
+      "rating": 2
+    },
+    "shock": {
+      "damage": 2,
+      "maxAc": 13
+    }
+  },
+  {
+    "id": "big-sword",
+    "name": "Big Sword",
+    "source": {
+      "section": "3.4.3"
+    },
+    "category": "melee",
+    "damage": {
+      "count": 2,
+      "sides": 6,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": null,
+    "cost": 500,
+    "restricted": false,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [
+      "str"
+    ],
+    "encumbrance": 2,
+    "twoHanded": true,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 8,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": {
+      "damage": 2,
+      "maxAc": 15
+    }
+  },
+  {
+    "id": "big-club",
+    "name": "Big Club",
+    "source": {
+      "section": "3.4.3"
+    },
+    "category": "melee",
+    "damage": {
+      "count": 1,
+      "sides": 10,
+      "modifier": 0
+    },
+    "nonLethal": true,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": null,
+    "cost": 100,
+    "restricted": false,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [
+      "str"
+    ],
+    "encumbrance": 2,
+    "twoHanded": true,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 8,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": {
+      "damage": 2,
+      "maxAc": 18
+    }
+  },
+  {
+    "id": "advanced-knife",
+    "name": "Advanced Knife",
+    "source": {
+      "section": "3.4.3"
+    },
+    "category": "melee",
+    "damage": {
+      "count": 1,
+      "sides": 6,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 10,
+      "max": 20
+    },
+    "cost": 200,
+    "restricted": false,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [
+      "str",
+      "dex"
+    ],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 8,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": {
+      "damage": 2,
+      "maxAc": 15
+    }
+  },
+  {
+    "id": "advanced-sword",
+    "name": "Advanced Sword",
+    "source": {
+      "section": "3.4.3"
+    },
+    "category": "melee",
+    "damage": {
+      "count": 1,
+      "sides": 10,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": null,
+    "cost": 1000,
+    "restricted": false,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [
+      "str",
+      "dex"
+    ],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 8,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": {
+      "damage": 3,
+      "maxAc": 15
+    }
+  },
+  {
+    "id": "advanced-big-sword",
+    "name": "Advanced Big Sword",
+    "source": {
+      "section": "3.4.3"
+    },
+    "category": "melee",
+    "damage": {
+      "count": 2,
+      "sides": 8,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": null,
+    "cost": 2500,
+    "restricted": false,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [
+      "str"
+    ],
+    "encumbrance": 2,
+    "twoHanded": true,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 8,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": {
+      "damage": 4,
+      "maxAc": 15
+    }
+  },
+  {
+    "id": "advanced-club",
+    "name": "Advanced Club",
+    "source": {
+      "section": "3.4.3"
+    },
+    "category": "melee",
+    "damage": {
+      "count": 1,
+      "sides": 8,
+      "modifier": 0
+    },
+    "nonLethal": true,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": null,
+    "cost": 500,
+    "restricted": false,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [
+      "str"
+    ],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 8,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": {
+      "damage": 2,
+      "maxAc": 18
+    }
+  },
+  {
+    "id": "grenade-flash",
+    "name": "Grenade, Flash",
+    "source": {
+      "section": "3.4.3"
+    },
+    "category": "melee",
+    "damage": null,
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 10,
+      "max": 30
+    },
+    "cost": 50,
+    "restricted": false,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": null,
+    "shock": null
+  },
+  {
+    "id": "grenade-frag",
+    "name": "Grenade, Frag",
+    "source": {
+      "section": "3.4.3"
+    },
+    "category": "melee",
+    "damage": {
+      "count": 2,
+      "sides": 6,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 10,
+      "max": 30
+    },
+    "cost": 100,
+    "restricted": true,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 8,
+        "modifier": 0
+      },
+      "rating": 2
+    },
+    "shock": null
+  },
+  {
+    "id": "grenade-gas",
+    "name": "Grenade, Gas",
+    "source": {
+      "section": "3.4.3"
+    },
+    "category": "melee",
+    "damage": {
+      "count": 1,
+      "sides": 10,
+      "modifier": 0
+    },
+    "nonLethal": true,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 10,
+      "max": 30
+    },
+    "cost": 50,
+    "restricted": false,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": null,
+    "shock": null
+  },
+  {
+    "id": "grenade-smoke",
+    "name": "Grenade, Smoke",
+    "source": {
+      "section": "3.4.3"
+    },
+    "category": "melee",
+    "damage": null,
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 10,
+      "max": 30
+    },
+    "cost": 25,
+    "restricted": false,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": null,
+    "shock": null
+  },
+  {
+    "id": "anti-materiel-rifle",
+    "name": "Anti-Materiel Rifle",
+    "source": {
+      "section": "3.4.4"
+    },
+    "category": "heavy",
+    "damage": {
+      "count": 3,
+      "sides": 8,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": true,
+    "vsMachines": true,
+    "range": {
+      "normal": 1000,
+      "max": 2000
+    },
+    "cost": 8000,
+    "restricted": true,
+    "magazine": 5,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 3,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 12,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": null
+  },
+  {
+    "id": "grnd-launcher",
+    "name": "Grnd. Launcher",
+    "source": {
+      "section": "3.4.4"
+    },
+    "category": "heavy",
+    "damage": null,
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 150,
+      "max": 350
+    },
+    "cost": 3000,
+    "restricted": true,
+    "magazine": 3,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": null,
+    "shock": null
+  },
+  {
+    "id": "demo-charge",
+    "name": "Demo Charge",
+    "source": {
+      "section": "3.4.4"
+    },
+    "category": "heavy",
+    "damage": {
+      "count": 3,
+      "sides": 10,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": true,
+    "range": {
+      "normal": 20,
+      "max": 20
+    },
+    "cost": 1000,
+    "restricted": true,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 10,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": null
+  },
+  {
+    "id": "hvy-machine-gun",
+    "name": "Hvy Machine Gun",
+    "source": {
+      "section": "3.4.4"
+    },
+    "category": "heavy",
+    "damage": {
+      "count": 3,
+      "sides": 6,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": true,
+    "restRequired": true,
+    "vsMachines": true,
+    "range": {
+      "normal": 500,
+      "max": 2000
+    },
+    "cost": 10000,
+    "restricted": true,
+    "magazine": 10,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 3,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 12,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": null
+  },
+  {
+    "id": "mortar",
+    "name": "Mortar",
+    "source": {
+      "section": "3.4.4"
+    },
+    "category": "heavy",
+    "damage": {
+      "count": 3,
+      "sides": 6,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 1000,
+      "max": 2000
+    },
+    "cost": 5000,
+    "restricted": true,
+    "magazine": 1,
+    "quickReload": false,
+    "attributes": [
+      "wis"
+    ],
+    "encumbrance": 3,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 12,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": null
+  },
+  {
+    "id": "rocket-launcher",
+    "name": "Rocket Launcher",
+    "source": {
+      "section": "3.4.4"
+    },
+    "category": "heavy",
+    "damage": {
+      "count": 3,
+      "sides": 10,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": true,
+    "range": {
+      "normal": 2000,
+      "max": 4000
+    },
+    "cost": 5000,
+    "restricted": true,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": 2,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 10,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": null
+  },
+  {
+    "id": "land-mine-anti-pers",
+    "name": "Land Mine, Anti-Pers.",
+    "source": {
+      "section": "3.4.4"
+    },
+    "category": "heavy",
+    "damage": {
+      "count": 1,
+      "sides": 8,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": null,
+    "cost": 150,
+    "restricted": true,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [],
+    "encumbrance": 1,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 10,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": null
+  },
+  {
+    "id": "land-mine-anti-vehc",
+    "name": "Land Mine, Anti-Vehc.",
+    "source": {
+      "section": "3.4.4"
+    },
+    "category": "heavy",
+    "damage": {
+      "count": 3,
+      "sides": 8,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": true,
+    "range": null,
+    "cost": 1000,
+    "restricted": true,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [],
+    "encumbrance": 2,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 20,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": null
+  },
+  {
+    "id": "drone-cannon",
+    "name": "Drone Cannon",
+    "source": {
+      "section": "3.9.3.1"
+    },
+    "category": "vehicle",
+    "damage": {
+      "count": 2,
+      "sides": 8,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": true,
+    "range": {
+      "normal": 200,
+      "max": 1000
+    },
+    "cost": 5000,
+    "restricted": true,
+    "magazine": 10,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": null,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 10,
+        "modifier": 0
+      },
+      "rating": 3
+    },
+    "shock": null
+  },
+  {
+    "id": "headshot-pod",
+    "name": "Headshot Pod",
+    "source": {
+      "section": "3.9.3.1"
+    },
+    "category": "vehicle",
+    "damage": {
+      "count": 4,
+      "sides": 6,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": true,
+    "range": {
+      "normal": 1000,
+      "max": 2000
+    },
+    "cost": 20000,
+    "restricted": true,
+    "magazine": 1,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": null,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 20,
+        "modifier": 0
+      },
+      "rating": 4
+    },
+    "shock": null
+  },
+  {
+    "id": "main-tank-gun",
+    "name": "Main Tank Gun",
+    "source": {
+      "section": "3.9.3.1"
+    },
+    "category": "vehicle",
+    "damage": {
+      "count": 4,
+      "sides": 12,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": false,
+    "restRequired": false,
+    "vsMachines": true,
+    "range": {
+      "normal": 1000,
+      "max": 3000
+    },
+    "cost": 100000,
+    "restricted": true,
+    "magazine": 1,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": null,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 20,
+        "modifier": 0
+      },
+      "rating": 4
+    },
+    "shock": null
+  },
+  {
+    "id": "mounted-autogun",
+    "name": "Mounted Autogun",
+    "source": {
+      "section": "3.9.3.1"
+    },
+    "category": "vehicle",
+    "damage": {
+      "count": 3,
+      "sides": 8,
+      "modifier": 0
+    },
+    "nonLethal": false,
+    "burst": false,
+    "suppress": true,
+    "restRequired": false,
+    "vsMachines": true,
+    "range": {
+      "normal": 500,
+      "max": 2000
+    },
+    "cost": 15000,
+    "restricted": true,
+    "magazine": 10,
+    "quickReload": false,
+    "attributes": [
+      "dex"
+    ],
+    "encumbrance": null,
+    "twoHanded": false,
+    "trauma": {
+      "die": {
+        "count": 1,
+        "sides": 12,
+        "modifier": 0
+      },
+      "rating": 2
+    },
+    "shock": null
+  },
+  {
+    "id": "shrieker-gun",
+    "name": "Shrieker Gun",
+    "source": {
+      "section": "3.9.3.1"
+    },
+    "category": "vehicle",
+    "damage": {
+      "count": 2,
+      "sides": 6,
+      "modifier": 0
+    },
+    "nonLethal": true,
+    "burst": false,
+    "suppress": true,
+    "restRequired": false,
+    "vsMachines": false,
+    "range": {
+      "normal": 100,
+      "max": 400
+    },
+    "cost": 10000,
+    "restricted": true,
+    "magazine": null,
+    "quickReload": false,
+    "attributes": [],
+    "encumbrance": null,
+    "twoHanded": false,
+    "trauma": null,
+    "shock": null
+  }
+]

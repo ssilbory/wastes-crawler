@@ -1,0 +1,129 @@
+// What a crawl site does to the crew (Sam's calls, docs/rules-adaptation.md, Chrome Wastes:
+// Wandering foes, Traps): mission time and its wandering-foe checks (2.2.3), and traps that hit the
+// lead for their damage, an Evasion save for half (2.3.0). Hurt outside a fight, the dying get one
+// try at stabilizing (2.5.1).
+import type { CrawlTrap, WastesEncounter, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import { checksDue, trapDamage } from '../../../rules/cwn/crawl.ts';
+import { cwnSave, cwnSkillCheck } from '../../../rules/cwn/core.ts';
+import { cwnStabilizeDifficulty } from '../../../rules/cwn/injury.ts';
+import { encounterCheck, weightedPick } from '../../../rules/cwn/wastes.ts';
+import { roll } from '../../../rules/dice.ts';
+import type { Rng } from '../../../rules/rng.ts';
+import { MEDKITS } from '../combat/setup.ts';
+import { operatorSheet } from '../sheet.ts';
+import { artSkillBonus, hasArt } from '../graced.ts';
+import { addLog, type WastesContext } from '../wastes/world.ts';
+import { crawlSite, type Crawl } from './levels.ts';
+import { sealedLevel } from '../net/effects.ts';
+
+/** How many of a group: a fixed number or dice, at least one. */
+export const groupSize = (rng: Rng, e: WastesEncounter): number =>
+  typeof e.count === 'number' ? e.count : Math.max(1, roll(rng, e.count).total);
+
+/** Mission time passes; each wandering-foe check that falls due may bring the site's wanderers. */
+export function spend(ctx: WastesContext, w: WastesWorld, rng: Rng, minutes: number): void {
+  const crawl = w.crawl as Crawl;
+  const due = checksDue(crawl.minutes, crawl.minutes + minutes, ctx.crawl.rules.checkEveryMinutes);
+  crawl.minutes += minutes;
+  for (let i = 0; i < due; i++) wanderCheck(ctx, w, rng);
+}
+
+/** One wandering-foe check: 1 in N, or 1 in M once a camera has seen the crew. */
+export function wanderCheck(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
+  const crawl = w.crawl as Crawl;
+  // A level the hacker sealed keeps wanderers out (Sam's call, Networks).
+  if (crawl.fight || sealedLevel(w, crawl.site, crawl.level)) return;
+  const r = ctx.crawl.rules;
+  if (!encounterCheck(rng, crawl.alerted ? r.alertOdds : r.wanderOdds)) return;
+  const site = crawlSite(ctx, crawl.site);
+  const foes = site.wanderers[
+    weightedPick(
+      rng,
+      site.wanderers.map((e) => e.weight),
+    )
+  ] as WastesEncounter;
+  crawl.fight = { key: null, foes, sentry: null, rung: null, count: groupSize(rng, foes) };
+  addLog(w, 'Footsteps: something is coming.');
+}
+
+/**
+ * Damage to an operator outside a fight. At 0 HP the Frail die (2.5.1); others get one try at
+ * stabilizing from the best medic, coming to on 1 HP and Frail, or die.
+ */
+export function harm(
+  ctx: WastesContext,
+  w: WastesWorld,
+  rng: Rng,
+  id: string,
+  damage: number,
+): void {
+  const o = w.crew.find((x) => x.id === id);
+  if (!o || damage <= 0) return;
+  if (o.hp > damage) {
+    w.crew = w.crew.map((x) => (x.id === id ? { ...x, hp: x.hp - damage } : x));
+    return;
+  }
+  const frail = w.frail.some((f) => f.id === id);
+  const medics = w.crew.filter((x) => x.id !== id && x.skills.heal !== undefined);
+  const top = Math.max(...medics.map((x) => x.skills.heal as number));
+  const medic = medics.find((x) => x.skills.heal === top);
+  // Arcane Skill in Heal stands in for the medkit (6.3.1.1).
+  const kit =
+    medic !== undefined &&
+    (medic.inventory.some((i) => i.kind === 'gear' && MEDKITS.includes(i.id)) ||
+      artSkillBonus(ctx.data, medic, 'heal') > 0);
+  // 6.3.1.1 Refulgent Vitality: stable at once.
+  if (!frail && hasArt(ctx.data, o, 'refulgent-vitality')) {
+    w.crew = w.crew.map((x) => (x.id === id ? { ...x, hp: 1 } : x));
+    w.frail = [...w.frail, { id, tried: false }];
+    addLog(w, `${o.name} goes down, and their flesh knits. ${o.name} is Frail.`);
+    return;
+  }
+  const saved =
+    !frail &&
+    medic !== undefined &&
+    cwnSkillCheck(
+      rng,
+      medic.skills.heal as number,
+      Math.max(
+        ...(['int', 'dex'] as const).map(
+          (a) => operatorSheet(ctx.data, ctx.rules, medic).modifiers[a],
+        ),
+      ) + artSkillBonus(ctx.data, medic, 'heal'),
+      cwnStabilizeDifficulty(0, kit),
+    ).success;
+  if (saved) {
+    w.crew = w.crew.map((x) => (x.id === id ? { ...x, hp: 1 } : x));
+    w.frail = [...w.frail, { id, tried: false }];
+    addLog(w, `${o.name} goes down, and ${medic.name} stabilizes them. ${o.name} is Frail.`);
+    return;
+  }
+  w.crew = w.crew.filter((x) => x.id !== id);
+  w.frail = w.frail.filter((f) => f.id !== id);
+  addLog(w, `${o.name} is dead.`);
+  if (w.crew.length === 0) {
+    w.over = true;
+    w.crawl = null;
+    addLog(w, 'The crew is lost in the wastes.');
+  }
+}
+
+/** A trap goes off on an operator: its damage, an Evasion save for half (2.3.0). */
+export function springTrap(
+  ctx: WastesContext,
+  w: WastesWorld,
+  rng: Rng,
+  trap: CrawlTrap,
+  id: string,
+): void {
+  // Traps go off on the lead or on whoever was disarming them: always a living operator.
+  const o = w.crew.find((x) => x.id === id) as WastesWorld['crew'][number];
+  const evasion = operatorSheet(ctx.data, ctx.rules, o).numbers.saves.evasion;
+  const saved = cwnSave(rng, evasion).success;
+  const damage = trapDamage(Math.max(0, roll(rng, trap.damage).total), saved);
+  addLog(
+    w,
+    `A ${trap.name.toLowerCase()} goes off on ${o.name}${saved ? ', who dodges the worst of it' : ''}: ${damage} damage.`,
+  );
+  harm(ctx, w, rng, id, damage);
+}

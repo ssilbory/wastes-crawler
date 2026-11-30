@@ -1,0 +1,178 @@
+// Playing a combatant automatically: the foes, autonomous drones (3.8.4.1), and the party when
+// the player asks for auto-resolve. Plain tactics: tend the dying, ram and man the guns aboard a
+// vehicle (2.4.8), shoot what's in reach, reload, close in with blades.
+import type { Rng } from '../../../rules/rng.ts';
+import { act, find, type Action } from './actions.ts';
+import { bestAttack, bestMount } from './targeting.ts';
+
+export { bestAttack, bestMount } from './targeting.ts';
+import { aim, attack, foesOf, isUp } from './attack.ts';
+import { endPrograms, heldAct, wardenTurn } from './hacking.ts';
+import { checkMorale, checkWinner, endTurn } from './round.ts';
+import { roundSaves, spellTurn } from './conditions.ts';
+import { releaseSpirits } from './spirits.ts';
+import { spiritsAct } from './spirit-ai.ts';
+import { foeMagic } from './foe-magic.ts';
+import type { Battle, Combatant } from './types.ts';
+import { gapTo, wantedGap } from './driving.ts';
+import { nearer } from '../../../rules/cwn/bands.ts';
+
+/** After every action: foes may break, and the fight may be over (5.2.1). */
+export function settle(b: Battle, rng: Rng): void {
+  // A hacker who goes down drops their programs (4.3.0); spirits fade with their summoner (6.2.3).
+  endPrograms(b);
+  releaseSpirits(b);
+  checkMorale(b, rng);
+  checkWinner(b);
+}
+
+/**
+ * Aboard a vehicle: the driver rams a vehicle no heavier than their own (2.4.8.4), and a passenger
+ * takes a free mounted gun before their own.
+ */
+function roadTurn(b: Battle, c: Combatant, tryAct: (a: Action) => boolean): void {
+  const vehicle = find(b, c.aboard as string) as Combatant;
+  if (c.driving) {
+    driverTurn(b, c, vehicle, tryAct);
+    return;
+  }
+  const shot = bestMount(b, c, vehicle);
+  if (shot) tryAct(shot);
+  const empty = vehicle.weapons.findIndex((w) => w.loaded === 0);
+  if (!c.mainUsed && empty >= 0) tryAct({ kind: 'reload-mount', actor: c.id, mount: empty });
+}
+
+/**
+ * The driver's stunt (Driving for range): ram a vehicle no heavier than their own (2.4.8.4) from
+ * close range, else close in or pull back toward the range their guns like best.
+ */
+function driverTurn(
+  b: Battle,
+  c: Combatant,
+  vehicle: Combatant,
+  tryAct: (a: Action) => boolean,
+): void {
+  const foes = foesOf(b, c).filter((f) => isUp(f) && !f.aboard);
+  const prey = foes.find((f) => f.kind === 'vehicle' && f.maxHp <= vehicle.maxHp);
+  const target = prey ?? foes.find((f) => f.kind === 'vehicle') ?? foes[0];
+  if (!target) return;
+  const gap = gapTo(vehicle, target);
+  if (prey && gap === 'close') {
+    tryAct({ kind: 'ram', actor: c.id, target: target.id });
+    return;
+  }
+  const want = wantedGap(b, vehicle, gap, prey !== undefined);
+  if (want !== gap)
+    tryAct({ kind: 'drive', actor: c.id, target: target.id, toward: nearer(want, gap) });
+}
+
+/** Plays one combatant's turn: Main and Move, in whatever order suits. */
+export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
+  const tryAct = (a: Action) => {
+    if (b.winner || !isUp(c)) return false;
+    const done = act(b, rng, a) === null;
+    if (done) settle(b, rng);
+    return done;
+  };
+  // A Deluded machine fires at phantoms (4.3.4).
+  if (c.deluded) {
+    b.log.push(`${c.name} fires at nothing.`);
+    return;
+  }
+  // Compulsion and Slow take their toll first (6.1.3.5).
+  if (spellTurn(b, rng, c)) {
+    settle(b, rng);
+    return;
+  }
+  const dying = b.combatants.find((x) => x.side === c.side && x.status === 'mortal');
+  if (dying && c.skills.heal !== undefined)
+    tryAct({ kind: 'first-aid', actor: c.id, target: dying.id });
+  if (c.aboard) roadTurn(b, c, tryAct);
+  // Foe mages and summoners use their magic first (8f3).
+  if (c.side === 'enemy') foeMagic(b, c, tryAct);
+  for (let i = 0; i < 3 && !c.mainUsed && !b.winner && isUp(c); i++) {
+    const shot = bestAttack(b, c);
+    if (shot) {
+      tryAct(shot);
+      break;
+    }
+    const empty = c.weapons.findIndex((w) => w.loaded === 0);
+    if (empty >= 0 && tryAct({ kind: 'reload', actor: c.id, weapon: empty })) continue;
+    if (!tryAct({ kind: 'move', actor: c.id, toward: true })) break;
+  }
+  if (
+    !c.aboard &&
+    !c.moveUsed &&
+    !c.cover &&
+    c.band !== 'melee' &&
+    !c.weapons.some((w) => w.melee && w.id !== 'unarmed-attack')
+  ) {
+    tryAct({ kind: 'cover', actor: c.id });
+  }
+}
+
+/** 3.8.4.1: drones under Command Deck/Kill fire every gun at a foe on their own. */
+function autonomousDrones(b: Battle, rng: Rng): void {
+  for (const d of b.combatants.filter(
+    (x) =>
+      x.kind === 'drone' && x.autonomous && x.side === 'party' && x.hijackedBy === null && isUp(x),
+  )) {
+    const target = foesOf(b, d).find((f) => isUp(f) && d.weapons.some((w) => aim(b, d, w, f).ok));
+    for (const w of d.weapons) {
+      if (target && isUp(target) && !b.winner && aim(b, d, w, target).ok) {
+        attack(b, rng, d, w, target);
+        settle(b, rng);
+      }
+    }
+  }
+}
+
+/** Plays every fighter on the acting side (operators, foes), then ends its turn. */
+export function playSide(b: Battle, rng: Rng): void {
+  const side = b.turn;
+  if (side === 'enemy') wardenTurn(b, rng);
+  for (const c of b.combatants.filter(
+    (x) =>
+      x.side === side &&
+      x.kind !== 'drone' &&
+      x.kind !== 'vehicle' &&
+      x.kind !== 'spirit' &&
+      isUp(x),
+  )) {
+    autoTurn(b, rng, c);
+  }
+  finishTurn(b, rng);
+}
+
+/** Ends the acting side's turn, letting autonomous drones fire first on the party's. */
+export function finishTurn(b: Battle, rng: Rng): void {
+  if (b.turn === 'party') {
+    heldAct(b, rng, 'party');
+    autonomousDrones(b, rng);
+  }
+  // Spirits act on their summoner's initiative (6.2.6).
+  spiritsAct(b, rng, settle);
+  // The round ends with this turn: the Cursed and Slowed try to throw it off (6.1.3.5).
+  if (b.turn !== b.first && !b.winner) roundSaves(b, rng);
+  endTurn(b);
+}
+
+/** Plays the foes until the party acts or the fight ends: at the start, when they won initiative. */
+export function toPartyTurn(b: Battle, rng: Rng): void {
+  while (!b.winner && b.turn === 'enemy') playSide(b, rng);
+}
+
+/** Ends the party's turn and plays the foes until the party acts again or the fight ends. */
+export function advance(b: Battle, rng: Rng): void {
+  finishTurn(b, rng);
+  toPartyTurn(b, rng);
+}
+
+/** Auto-resolves the fight: both sides play themselves until one wins, or a round limit. */
+export function autoResolve(b: Battle, rng: Rng, maxRounds = 50): void {
+  toPartyTurn(b, rng);
+  while (!b.winner && b.round <= maxRounds) {
+    playSide(b, rng);
+    toPartyTurn(b, rng);
+  }
+}

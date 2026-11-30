@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+import { board } from '../../src/game/cwn/combat/vehicles.ts';
+import { commandsFor, oddsOf } from '../../src/render/cwn-commands.ts';
+import { battle, fighter, foe, knife, weapon } from '../game/cwn/combat/helpers.ts';
+
+// The numbered orders menu (Sam's ask, 2026-11-29).
+const labels = (xs: { label: string }[]) => xs.map((x) => x.label);
+
+describe('orders on foot', () => {
+  it('attacks with each weapon at the target, then moves and defends', () => {
+    const a = fighter('a', {
+      weapons: [
+        weapon({ burst: true }),
+        knife(),
+        weapon({ id: 'bow', name: 'Bow', magazine: null }),
+      ],
+    });
+    const t = foe('t', { name: 'T' });
+    const b = battle([a, t]);
+    const cmds = commandsFor(b, a, t);
+    expect(labels(cmds)).toEqual([
+      'Heavy Pistol (d20 +1)',
+      'Burst: Heavy Pistol',
+      'Reload Heavy Pistol',
+      'Knife',
+      'Charge: Knife',
+      'Bow (d20 +1)',
+      'Move in',
+      'Move back',
+      'Fighting withdrawal',
+      'Take cover',
+      'Total defense',
+    ]);
+    expect(cmds.find((c) => c.label === 'Knife')?.why).toBe('not in melee');
+    expect(cmds.find((c) => c.label === 'Reload Heavy Pistol')?.why).toBe('nothing to reload');
+    expect(labels(commandsFor(b, a, undefined))).toEqual([
+      'Reload Heavy Pistol',
+      'Move in',
+      'Move back',
+      'Fighting withdrawal',
+      'Take cover',
+      'Total defense',
+    ]);
+  });
+
+  it('stabilizes the dying and flies drones', () => {
+    const a = fighter('a', { weapons: [] });
+    const d = fighter('d', { kind: 'drone', pilot: 'a', name: 'Bee' });
+    const down = fighter('down', { name: 'Kit', status: 'mortal' });
+    const t = foe('t');
+    const b = battle([a, d, down, t]);
+    expect(labels(commandsFor(b, a, t)).slice(5)).toEqual([
+      'Stabilize Kit',
+      'Bee: attack',
+      'Bee: move in',
+      'Bee: move back',
+    ]);
+    expect(labels(commandsFor(b, a, undefined)).slice(6)).toEqual([
+      'Bee: move in',
+      'Bee: move back',
+    ]);
+  });
+});
+
+describe('orders aboard', () => {
+  const road = (band: 'close' | 'extreme' = 'close') => {
+    const v = fighter('v', {
+      name: 'Rig',
+      kind: 'vehicle',
+      band,
+      weapons: [weapon({ mounted: true })],
+    });
+    const d = fighter('d', { name: 'D' });
+    const g = fighter('g', { gunnery: 4, weapons: [weapon(), knife()] });
+    board(v, [d, g]);
+    const car = foe('car', { name: 'Car', kind: 'vehicle' });
+    const w = foe('w', { name: 'W' });
+    return { v, d, g, car, w, b: battle([v, d, g, car, w]) };
+  };
+
+  it('gives the driver the stunts, getting away from extreme', () => {
+    const { b, d, car, w } = road();
+    expect(labels(commandsFor(b, d, car))).toEqual([
+      'Close in on Car',
+      'Pull back from Car',
+      'Ram Car',
+      'Bail out of Rig',
+    ]);
+    expect(labels(commandsFor(b, d, w))).toEqual([
+      'Close in on W',
+      'Pull back from W',
+      'Bail out of Rig',
+    ]);
+    expect(labels(commandsFor(b, d, undefined))).toEqual(['Bail out of Rig']);
+    const far = road('extreme');
+    expect(labels(commandsFor(far.b, far.d, far.car))[1]).toBe('Get away from Car');
+  });
+
+  it('gives passengers the mounted guns and their own guns, but no blades', () => {
+    const { b, g, car } = road();
+    expect(labels(commandsFor(b, g, car))).toEqual([
+      'Fire mounted Heavy Pistol (d20 +4)',
+      'Reload mounted Heavy Pistol',
+      'Heavy Pistol (d20 -3)',
+      'Bail out of Rig',
+    ]);
+    expect(labels(commandsFor(b, g, undefined))).toEqual([
+      'Reload mounted Heavy Pistol',
+      'Bail out of Rig',
+    ]);
+  });
+
+  it('fights on foot once the vehicle is gone', () => {
+    const { b, g, v } = road();
+    v.status = 'destroyed';
+    expect(labels(commandsFor(b, g, undefined))).toContain('Move in');
+  });
+});
+
+describe('odds', () => {
+  it('is null when the target can’t be aimed at', () => {
+    const a = fighter('a');
+    const t = foe('t', { band: 'far' });
+    const b = battle([a, t]);
+    expect(oddsOf(b, a, knife(), t)).toBeNull();
+  });
+});

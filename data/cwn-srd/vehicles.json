@@ -1,0 +1,212 @@
+[
+  {
+    "id": "motorcycle",
+    "name": "Motorcycle",
+    "source": {
+      "section": "3.9.0"
+    },
+    "cost": 1000,
+    "restricted": false,
+    "speed": 1,
+    "armor": 4,
+    "immunity": "none",
+    "traumaTarget": 10,
+    "ac": 13,
+    "hp": 10,
+    "crew": 1,
+    "power": 1,
+    "mass": 3,
+    "size": "small",
+    "hardpoints": 0,
+    "description": "Fast, cheap, and nimble, both gangers and operators find these vehicles handy for making escapes down alleys and over terrain that larger vehicles can’t navigate."
+  },
+  {
+    "id": "micro-flyer",
+    "name": "Micro Flyer",
+    "source": {
+      "section": "3.9.0"
+    },
+    "cost": 3000,
+    "restricted": false,
+    "speed": 0,
+    "armor": 0,
+    "immunity": "none",
+    "traumaTarget": 6,
+    "ac": 13,
+    "hp": 10,
+    "crew": 1,
+    "power": 1,
+    "mass": 4,
+    "size": "small",
+    "hardpoints": 0,
+    "description": "One of a class of featherlight aircraft, a flyer is woven of the lightest, thinnest, strongest materials available at its price point, and can provide cheap aerial recon or transit over rough terrain for its single occupant. Such flyers are light enough to be broken down into components that can be easily transported by a pickup truck."
+  },
+  {
+    "id": "car",
+    "name": "Car",
+    "source": {
+      "section": "3.9.0"
+    },
+    "cost": 5000,
+    "restricted": false,
+    "speed": 0,
+    "armor": 6,
+    "immunity": "none",
+    "traumaTarget": 12,
+    "ac": 11,
+    "hp": 30,
+    "crew": 5,
+    "power": 3,
+    "mass": 7,
+    "size": "medium",
+    "hardpoints": 1,
+    "description": "An urban luxury, private cars are for the middle class and better, or those rough-edged slum entrepreneurs who are clever enough to keep some salvaged hulk running. This vehicle class also includes small pickup trucks and SUVs."
+  },
+  {
+    "id": "truck",
+    "name": "Truck",
+    "source": {
+      "section": "3.9.0"
+    },
+    "cost": 7500,
+    "restricted": false,
+    "speed": 0,
+    "armor": 6,
+    "immunity": "none",
+    "traumaTarget": 12,
+    "ac": 11,
+    "hp": 35,
+    "crew": 2,
+    "power": 3,
+    "mass": 14,
+    "size": "large",
+    "hardpoints": 1,
+    "description": "More commonly found among corp employees, these flatbed trucks, delivery vans, panel vans, and other large work vehicles earn their keep in a hundred ways each day."
+  },
+  {
+    "id": "helicopter",
+    "name": "Helicopter",
+    "source": {
+      "section": "3.9.0"
+    },
+    "cost": 50000,
+    "restricted": false,
+    "speed": 3,
+    "armor": 6,
+    "immunity": "none",
+    "traumaTarget": 10,
+    "ac": 14,
+    "hp": 20,
+    "crew": 6,
+    "power": 4,
+    "mass": 9,
+    "size": "medium",
+    "hardpoints": 1,
+    "description": "A typical civilian helicopter, used for elite transit between city districts or the quick dispatch of personnel to some hotspot. Their ability to weave through the obstacles of urban high-rises is sometimes valuable when evading hostile pursuit."
+  },
+  {
+    "id": "tank",
+    "name": "Tank",
+    "source": {
+      "section": "3.9.0"
+    },
+    "cost": 500000,
+    "restricted": true,
+    "speed": 0,
+    "armor": 0,
+    "immunity": "tank",
+    "traumaTarget": 12,
+    "ac": 18,
+    "hp": 40,
+    "crew": 3,
+    "power": 8,
+    "mass": 15,
+    "size": "large",
+    "hardpoints": 3,
+    "description": "A military classic, this model is relatively low-tech but more than enough to deal with any civilian vehicle. Tanks are seldom found in urban areas without a protective screen of infantry to keep hostiles with demo charges or rocket launchers from getting uncomfortable close."
+  },
+  {
+    "id": "apc",
+    "name": "APC",
+    "source": {
+      "section": "3.9.0"
+    },
+    "cost": 60000,
+    "restricted": true,
+    "speed": -1,
+    "armor": 0,
+    "immunity": "heavy-only",
+    "traumaTarget": 10,
+    "ac": 16,
+    "hp": 30,
+    "crew": 16,
+    "power": 5,
+    "mass": 14,
+    "size": "large",
+    "hardpoints": 1,
+    "description": "Armored personnel carriers are often custom-built for city law enforcement, the better to dump a squad of cops where they’re most needed. The mounted weapon on most of them helps pacify a hot zone before the occupants dismount."
+  },
+  {
+    "id": "gev",
+    "name": "GEV",
+    "source": {
+      "section": "3.9.0"
+    },
+    "cost": 100000,
+    "restricted": true,
+    "speed": 1,
+    "armor": 0,
+    "immunity": "heavy-only",
+    "traumaTarget": 10,
+    "ac": 16,
+    "hp": 30,
+    "crew": 3,
+    "power": 6,
+    "mass": 10,
+    "size": "large",
+    "hardpoints": 2,
+    "description": "Ground effect vehicles have evolved considerably from their 20th-century ancestors, and their armored pneumatic skirts and high-efficiency engines can send them over terrain that might defeat a tracked tank. The sacrifice in armor weight is generally deemed acceptable, given the usual opposition these vehicles face."
+  },
+  {
+    "id": "casra",
+    "name": "CASRA",
+    "source": {
+      "section": "3.9.0"
+    },
+    "cost": 200000,
+    "restricted": true,
+    "speed": 2,
+    "armor": 10,
+    "immunity": "none",
+    "traumaTarget": 10,
+    "ac": 18,
+    "hp": 35,
+    "crew": 2,
+    "power": 7,
+    "mass": 10,
+    "size": "large",
+    "hardpoints": 2,
+    "description": "The “Close Air Support Rotorwing Aircraft” of corporate R&D comes in a half-dozen different configurations, from multirotor helicopters to rotor-in-wing strike craft. Light and vicious, they’re favored by city SWAT teams who need military-grade firepower capable of maneuvering through city airspace. When a CASRA shows up, minigun rounds are seldom far behind."
+  },
+  {
+    "id": "dropcraft",
+    "name": "Dropcraft",
+    "source": {
+      "section": "3.9.0"
+    },
+    "cost": 1000000,
+    "restricted": true,
+    "speed": 3,
+    "armor": 12,
+    "immunity": "none",
+    "traumaTarget": 12,
+    "ac": 16,
+    "hp": 40,
+    "crew": 13,
+    "power": 8,
+    "mass": 12,
+    "size": "large",
+    "hardpoints": 2,
+    "description": "One of a family of armored military air transports, dropcraft are used when a squad needs to be inserted under heavy fire. Thick armor, a heavy gun, and VTOL engines combine with considerable loitering ability to make an excellent tool for pacifying corporate enemies."
+  }
+]

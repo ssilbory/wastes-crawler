@@ -1,0 +1,61 @@
+import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
+import { foeName, passBy } from '../../game/cwn/wastes/encounters.ts';
+import { viewOf } from '../../game/cwn/wastes/map.ts';
+import { driveOff, run } from '../../game/cwn/wastes/road.ts';
+import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import type { Rng } from '../../rules/rng.ts';
+
+type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
+
+/** What waits on the road: who, whether they mean harm, and fighting, running, or passing by. */
+export function EncounterPanel(props: {
+  ctx: WastesContext;
+  world: WastesWorld;
+  play: Play;
+  onFight: () => void;
+  /** Runs from foes in vehicles some other way (the chase screen keeps the dice). */
+  onRun?: () => void;
+}) {
+  const { ctx, world, play, onFight } = props;
+  const enc = world.encounter;
+  if (!enc) return null;
+  const line = viewOf(ctx.content, world.map).map.encounters[
+    enc.entry
+  ] as WastesContext['content']['maps'][number]['encounters'][number];
+  return (
+    <div role="group" aria-label="Encounter">
+      <p>
+        <strong>
+          {enc.count} × {foeName(ctx, line)}
+        </strong>{' '}
+        {enc.caught
+          ? 'have the rig.'
+          : enc.hostile
+            ? `come at the rig${line.ride ? ' in their vehicles' : ' on foot'}.`
+            : 'watch the rig pass.'}
+      </p>
+      <div class="actions">
+        <button type="button" class="create" onClick={onFight}>
+          {enc.hostile ? 'Fight' : 'Attack them'}
+        </button>
+        {enc.hostile && !enc.caught && world.rig.hp > 0 && (
+          <button
+            type="button"
+            onClick={() =>
+              line.ride && props.onRun
+                ? props.onRun()
+                : play((w, rng) => (line.ride ? run(ctx, w, rng) : driveOff(ctx, w, rng)))
+            }
+          >
+            {line.ride ? 'Run' : 'Drive off'}
+          </button>
+        )}
+        {!enc.hostile && (
+          <button type="button" onClick={() => play((w) => passBy(w))}>
+            Drive on
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

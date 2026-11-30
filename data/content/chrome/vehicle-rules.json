@@ -1,0 +1,281 @@
+{
+  "fittings": [
+    {
+      "id": "armor-plating",
+      "armor": 3,
+      "maxBySize": {
+        "small": 1,
+        "medium": 2,
+        "large": 3
+      }
+    },
+    {
+      "id": "cargo-space",
+      "max": "unlimited"
+    },
+    {
+      "id": "extra-durability",
+      "hpPercent": 25
+    },
+    {
+      "id": "extra-passengers",
+      "max": "unlimited",
+      "crewBySize": {
+        "small": 1,
+        "medium": 2,
+        "large": 4
+      }
+    },
+    {
+      "id": "field-portable",
+      "maxSize": "medium"
+    },
+    {
+      "id": "hardpoint-support",
+      "hardpoints": 1
+    },
+    {
+      "id": "limpet-mount-medium",
+      "minSize": "large"
+    },
+    {
+      "id": "living-quarters",
+      "service": "living-quarters"
+    },
+    {
+      "id": "medbay",
+      "service": "medbay"
+    },
+    {
+      "id": "smugglers-hold",
+      "max": "unlimited"
+    },
+    {
+      "id": "tool-rack",
+      "service": "tool-rack"
+    },
+    {
+      "id": "ram-plate",
+      "ramPlate": true
+    }
+  ],
+  "houseFittings": [
+    {
+      "id": "ram-plate",
+      "name": "Ram Plate",
+      "source": {
+        "section": "3.9.2"
+      },
+      "cost": 2500,
+      "power": 0,
+      "mass": 2,
+      "minSize": "small",
+      "text": "A welded wedge of scrap steel across the front. When this vehicle rams another, it takes half the ram damage, after its Armor. It does nothing when the vehicle is rammed. (A house rule; the SRD has no such fitting.)"
+    }
+  ],
+  "mods": [
+    {
+      "id": "augmented-armor",
+      "armor": 3
+    },
+    {
+      "id": "drone-hub",
+      "maxBySize": {
+        "large": 2
+      }
+    },
+    {
+      "id": "extra-seating",
+      "crewBySize": {
+        "small": 1,
+        "medium": 2,
+        "large": 4
+      }
+    },
+    {
+      "id": "power-system-upgrade",
+      "powerBySize": {
+        "small": 2,
+        "medium": 3,
+        "large": 4
+      }
+    },
+    {
+      "id": "reactive-defenses",
+      "ac": 2,
+      "armor": -2
+    },
+    {
+      "id": "reinforced-chassis",
+      "hpPercent": 25,
+      "mass": -2
+    },
+    {
+      "id": "supplementary-tanks",
+      "supplementaryTanks": true
+    },
+    {
+      "id": "ultralight-components",
+      "massBySize": {
+        "small": 2,
+        "medium": 3,
+        "large": 4
+      },
+      "hpPercent": -20
+    },
+    {
+      "id": "upgraded-speed",
+      "speed": 1,
+      "massPercent": -20
+    },
+    {
+      "id": "chassis-1",
+      "mass": 3,
+      "hp": 5
+    },
+    {
+      "id": "chassis-2",
+      "requires": "chassis-1",
+      "mass": 3,
+      "hp": 5
+    },
+    {
+      "id": "chassis-3",
+      "requires": "chassis-2",
+      "mass": 3,
+      "hp": 5
+    },
+    {
+      "id": "engine-1",
+      "power": 2
+    },
+    {
+      "id": "engine-2",
+      "requires": "engine-1",
+      "power": 2
+    },
+    {
+      "id": "engine-3",
+      "requires": "engine-2",
+      "power": 2,
+      "speed": 1
+    }
+  ],
+  "houseMods": [
+    {
+      "id": "chassis-1",
+      "name": "Chassis I",
+      "source": {
+        "section": "3.9.4"
+      },
+      "fix": 1,
+      "drive": 1,
+      "costPercent": 25,
+      "components": 1,
+      "text": "A reinforced frame and heavier suspension: +3 Mass and +5 maximum HP. (A house rule; the SRD has no such mod.)"
+    },
+    {
+      "id": "chassis-2",
+      "name": "Chassis II",
+      "source": {
+        "section": "3.9.4"
+      },
+      "fix": 2,
+      "drive": 1,
+      "costPercent": 50,
+      "components": 2,
+      "text": "A rebuilt frame on a second rear axle: another +3 Mass and +5 maximum HP. Needs Chassis I. (A house rule; the SRD has no such mod.)"
+    },
+    {
+      "id": "chassis-3",
+      "name": "Chassis III",
+      "source": {
+        "section": "3.9.4"
+      },
+      "fix": 3,
+      "drive": 2,
+      "costPercent": 100,
+      "components": 3,
+      "text": "A war-rig frame of salvaged military steel: another +3 Mass and +5 maximum HP. Needs Chassis II. (A house rule; the SRD has no such mod.)"
+    },
+    {
+      "id": "engine-1",
+      "name": "Engine I",
+      "source": {
+        "section": "3.9.4"
+      },
+      "fix": 1,
+      "drive": 1,
+      "costPercent": 25,
+      "components": 1,
+      "text": "A rebuilt engine with a bigger alternator: +2 Power. (A house rule; the SRD has no such mod.)"
+    },
+    {
+      "id": "engine-2",
+      "name": "Engine II",
+      "source": {
+        "section": "3.9.4"
+      },
+      "fix": 2,
+      "drive": 1,
+      "costPercent": 50,
+      "components": 2,
+      "text": "A turbocharged engine with a second generator: another +2 Power. Needs Engine I. (A house rule; the SRD has no such mod.)"
+    },
+    {
+      "id": "engine-3",
+      "name": "Engine III",
+      "source": {
+        "section": "3.9.4"
+      },
+      "fix": 3,
+      "drive": 2,
+      "costPercent": 100,
+      "components": 3,
+      "text": "A salvaged military power plant: another +2 Power and +1 Speed. Needs Engine II. (A house rule; the SRD has no such mod.)"
+    }
+  ],
+  "mounts": {
+    "rifle": {
+      "power": 0,
+      "mass": 1,
+      "minSize": "medium"
+    },
+    "heavy": {
+      "power": 1,
+      "mass": 2,
+      "minSize": "medium"
+    },
+    "vehicle": {
+      "power": 2,
+      "mass": 3,
+      "minSize": "large"
+    },
+    "only": [
+      {
+        "weapon": "main-tank-gun",
+        "vehicles": ["tank"]
+      }
+    ]
+  },
+  "fuel": {
+    "tankDays": 1,
+    "supplementaryTankDays": 3
+  },
+  "rigBudget": {
+    "dollars": 30000,
+    "models": ["car", "truck", "apc", "gev"]
+  },
+  "rig": {
+    "name": "The Rig",
+    "model": "truck",
+    "fittings": [
+      "living-quarters",
+      "tool-rack",
+      "offroad-package",
+      "extra-passengers",
+      "ram-plate"
+    ],
+    "weapons": ["rifle"]
+  }
+}

@@ -1,0 +1,38 @@
+import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
+import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import type { Rng } from '../../rules/rng.ts';
+import { GaragePanel } from './GaragePanel.tsx';
+import { RigSheet } from './RigSheet.tsx';
+import { HackingPanel } from './HackingPanel.tsx';
+import { LevelUpPanel } from './LadderPanels.tsx';
+import { MagicPanel } from './MagicPanel.tsx';
+import { TreasurePanel } from './TreasurePanel.tsx';
+import { RoadLog } from './RoadLog.tsx';
+
+type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
+
+/** The crew and the rig between fights (Sam's call, phase 9b): levels, magic, decks, and mods. */
+export function CrewScreen(props: {
+  ctx: WastesContext;
+  world: WastesWorld;
+  play: Play;
+  message: string | null;
+}) {
+  const { ctx, world, play } = props;
+  return (
+    <div class="wastes-pages">
+      {props.message && (
+        <p class="error" role="alert">
+          {props.message}
+        </p>
+      )}
+      <LevelUpPanel ctx={ctx} world={world} play={play} />
+      <MagicPanel ctx={ctx} world={world} play={play} />
+      <TreasurePanel ctx={ctx} world={world} play={play} />
+      <HackingPanel ctx={ctx} world={world} play={play} />
+      <RigSheet ctx={ctx} world={world} />
+      <GaragePanel ctx={ctx} world={world} play={play} />
+      <RoadLog world={world} lines={6} />
+    </div>
+  );
+}

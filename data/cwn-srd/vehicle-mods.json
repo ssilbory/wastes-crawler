@@ -1,0 +1,158 @@
+[
+  {
+    "id": "augmented-armor",
+    "name": "Augmented Armor",
+    "source": {
+      "section": "3.9.4"
+    },
+    "fix": 3,
+    "drive": 1,
+    "costPercent": 25,
+    "components": 1,
+    "text": "Increase the vehicle’s Armor rating by 3 points."
+  },
+  {
+    "id": "drone-hub",
+    "name": "Drone Hub",
+    "source": {
+      "section": "3.9.4"
+    },
+    "fix": 1,
+    "drive": 0,
+    "costPercent": 10,
+    "components": 0,
+    "text": "Install a housing that can hold a portable drone on Small vehicles or a non-portable drone on Medium or larger vehicles. The drone can be deployed while the vehicle is in motion. Onboard signal encryption adds +2 to the difficulty of hacking any drone controlled by someone in or adjacent to this vehicle. This fitting can be installed twice on Large vehicles."
+  },
+  {
+    "id": "extra-seating",
+    "name": "Extra Seating",
+    "source": {
+      "section": "3.9.4"
+    },
+    "fix": 0,
+    "drive": 1,
+    "costPercent": 10,
+    "components": 0,
+    "text": "Increase the maximum Crew size by 1 for Small vehicles, 2 for Medium, and 4 for Large."
+  },
+  {
+    "id": "integrated-magazines",
+    "name": "Integrated Magazines",
+    "source": {
+      "section": "3.9.4"
+    },
+    "fix": 1,
+    "drive": 0,
+    "costPercent": 10,
+    "components": 0,
+    "text": "Mounted weapons gain one extra built-in magazine for Small vehicles, two for Medium, or four for Large. Reloading one vehicle magazine takes a Main Action."
+  },
+  {
+    "id": "personalized-controls",
+    "name": "Personalized Controls",
+    "source": {
+      "section": "3.9.4"
+    },
+    "fix": 1,
+    "drive": 2,
+    "costPercent": 20,
+    "components": 0,
+    "text": "The vehicle’s controls are designed for the idiosyncrasies of a specific driver. Once per scene, as an Instant action, they can add +1 to a Drive skill check. Anyone else takes -1 to drive the vehicle."
+  },
+  {
+    "id": "power-system-upgrade",
+    "name": "Power System Upgrade",
+    "source": {
+      "section": "3.9.4"
+    },
+    "fix": 2,
+    "drive": 2,
+    "costPercent": 25,
+    "components": 1,
+    "text": "Increase the Power rating of the vehicle by 2 points for Small vehicles, 3 for Medium, and 4 for Large."
+  },
+  {
+    "id": "q-cladding",
+    "name": "Q-Cladding",
+    "source": {
+      "section": "3.9.4"
+    },
+    "fix": 1,
+    "drive": 2,
+    "costPercent": 20,
+    "components": 0,
+    "text": "Disguise the vehicle as another vehicle of the same general type, and hide its mounted weaponry. Replacing the disguise after weapons are deployed takes five minutes."
+  },
+  {
+    "id": "reactive-defenses",
+    "name": "Reactive Defenses",
+    "source": {
+      "section": "3.9.4"
+    },
+    "fix": 2,
+    "drive": 2,
+    "costPercent": 25,
+    "components": 1,
+    "text": "Increase the vehicle’s Armor Class by 2 points, but subtract 2 points from its Armor, if it has any."
+  },
+  {
+    "id": "reinforced-chassis",
+    "name": "Reinforced Chassis",
+    "source": {
+      "section": "3.9.4"
+    },
+    "fix": 2,
+    "drive": 1,
+    "costPercent": 25,
+    "components": 1,
+    "text": "Increase the vehicle’s maximum HP by 25% of its base, but subtract 2 Mass from its maximum."
+  },
+  {
+    "id": "remote-sensors",
+    "name": "Remote Sensors",
+    "source": {
+      "section": "3.9.4"
+    },
+    "fix": 1,
+    "drive": 0,
+    "costPercent": 10,
+    "components": 0,
+    "text": "The driver’s smartphone or headware can tap the vehicle’s sensors as an On Turn action, getting audio and visual from it if no special sensors are installed. This signal can reach up to two kilometers."
+  },
+  {
+    "id": "supplementary-tanks",
+    "name": "Supplementary Tanks",
+    "source": {
+      "section": "3.9.4"
+    },
+    "fix": 0,
+    "drive": 1,
+    "costPercent": 10,
+    "components": 0,
+    "text": "The vehicle can operate for up to three days of normal driving without refueling."
+  },
+  {
+    "id": "ultralight-components",
+    "name": "Ultralight Components",
+    "source": {
+      "section": "3.9.4"
+    },
+    "fix": 2,
+    "drive": 1,
+    "costPercent": 20,
+    "components": 1,
+    "text": "Increase the vehicle’s maximum Mass by 2 points for Small vehicles, 3 for Medium, or 4 for Large. Its maximum HP decreases by 20% of its base, rounded up."
+  },
+  {
+    "id": "upgraded-speed",
+    "name": "Upgraded Speed",
+    "source": {
+      "section": "3.9.4"
+    },
+    "fix": 2,
+    "drive": 3,
+    "costPercent": 25,
+    "components": 2,
+    "text": "Increase the vehicle’s Speed by 1, but lose 20% of its maximum Mass, rounded up."
+  }
+]

@@ -1,0 +1,57 @@
+[
+  {
+    "id": "tier-1",
+    "minStrain": 0,
+    "maxStrain": 0,
+    "cost": 100,
+    "recovery": {
+      "amount": 1,
+      "unit": "hour"
+    },
+    "difficulty": 7
+  },
+  {
+    "id": "tier-2",
+    "minStrain": 0.1,
+    "maxStrain": 0.5,
+    "cost": 500,
+    "recovery": {
+      "amount": 1,
+      "unit": "day"
+    },
+    "difficulty": 8
+  },
+  {
+    "id": "tier-3",
+    "minStrain": 0.6,
+    "maxStrain": 1,
+    "cost": 2500,
+    "recovery": {
+      "amount": 4,
+      "unit": "day"
+    },
+    "difficulty": 10
+  },
+  {
+    "id": "tier-4",
+    "minStrain": 1.1,
+    "maxStrain": 3,
+    "cost": 12500,
+    "recovery": {
+      "amount": 2,
+      "unit": "week"
+    },
+    "difficulty": 11
+  },
+  {
+    "id": "tier-5",
+    "minStrain": 3.1,
+    "maxStrain": null,
+    "cost": 50000,
+    "recovery": {
+      "amount": 1,
+      "unit": "month"
+    },
+    "difficulty": 12
+  }
+]

@@ -1,0 +1,226 @@
+[
+  {
+    "id": "airy-steps",
+    "name": "Airy Steps",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "The spirit can fly at its usual movement rate, though it cannot attack while flying. Physical spirits can carry up to 25 kilograms, or up to 500 if they have a Mighty Form."
+  },
+  {
+    "id": "artifice-wise",
+    "name": "Artifice-Wise",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "A spirit is capable of using daily human technology such as telephones, cars, and other common devices at an ordinary human level of skill. They are still unable to use human weapons or armor, however, including grenades, and they cannot function as hackers, technicians, or other tech-skilled professions regardless of their other powers."
+  },
+  {
+    "id": "aura-of-destruction",
+    "name": "Aura of Destruction",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "The spirit is mantled in toxic gases, bitter cold, leaping flames, crushing depression, or some other aura that causes harm to those who get too close. If the spirit can make melee attacks, it gains a damage bonus equal to half its hit dice, rounded up. If someone makes a melee attack against it, they must make an appropriate save or suffer the spirit’s hit dice+2 in damage before the attack can be made. The save type will depend on the nature of the aura. Non-lethal auras can strike a victim unconscious but will not kill them. The spirit cannot “turn off” this aura."
+  },
+  {
+    "id": "curse",
+    "name": "Curse",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "As a Main Action, the spirit can blight a visible creature’s luck, forcing a -1 to all skill checks and a -2 to all hit and damage rolls for the scene. At 7th level these penalties double. A creature can bear only one curse at a time, and the spirit can’t curse more people in a single day than its hit dice."
+  },
+  {
+    "id": "ensnare",
+    "name": "Ensnare",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "The spirit can trap human-sized targets as a Main Action, provided they’re within 30 meters and fail an Evasion save. If snared, it’s two Main Actions for an ally to cut them free, or one successful Str/Exert check against difficulty 10. Ensnared enemies can still act, but cannot move from their location until the snare fades in five minutes. The spirit can’t have more targets snared at once than its hit dice. Only spirits in physical form can take this power."
+  },
+  {
+    "id": "favor",
+    "name": "Favor",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "As a Main Action, the spirit graces a target’s luck in a particular activity related to its nature, giving them a +1 to all related skill checks for a scene. If a combat blessing is given, the subject gets a +2 to hit and damage rolls. At 7th level, these benefits double. It’s up to the GM to decide whether or not a particular activity is related to the spirit. A creature can bear only one favor at a time and a spirit cannot favor more people in a day than its hit dice."
+  },
+  {
+    "id": "feral-pact",
+    "name": "Feral Pact",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "Animals of the same general type as the spirit obey its commands, provided its commands are not contrary to their nature. This power is useless to spirits without an animal nature."
+  },
+  {
+    "id": "finned-swiftness",
+    "name": "Finned Swiftness",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "The spirit gains a swimming movement rate equal to twice its normal Move."
+  },
+  {
+    "id": "flesh-of-clay",
+    "name": "Flesh of Clay",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "The spirit is not subject to Traumatic Hits, rather than having the usual Trauma Target of 6."
+  },
+  {
+    "id": "ghostly-presence",
+    "name": "Ghostly Presence",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "The spirit is invisible to sight, including IR and similar exotic senses, until it takes a violent action, makes a disturbance, or uses a power on a target that allows a saving throw. Once this invisibility is lost, it cannot be regained for ten minutes."
+  },
+  {
+    "id": "hideous-talons",
+    "name": "Hideous Talons",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "The melee attack of Violent Will is improved. Its Shock now affects any AC and both damage and Shock are increased by +2. These benefits do not apply to any ranged attacks the spirit may make. Spirits summoned with this power always look dangerous or vicious, and cannot be disguised as something harmless."
+  },
+  {
+    "id": "iron-eidolon",
+    "name": "Iron Eidolon",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "A Physical Form spirit is now immune to non-magical weapons that aren’t Heavy. The psychic force inherent in unarmed attacks can still harm it, however, even if the assailant isn’t magically-gifted."
+  },
+  {
+    "id": "merciful-hands",
+    "name": "Merciful Hands",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "The spirit can expend its power to heal an injured victim. As a Main Action, it can heal 1d8 HP to an adjacent ally. Each use of this power inflicts 1d8 damage to the spirit and adds one System Strain to the target. A spirit with this power will willingly use it even if it faces destruction by doing so."
+  },
+  {
+    "id": "mighty-form",
+    "name": "Mighty Form",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "Requiring a physical form, this power enhances the spirit’s strength. While this strength is too slowly-deployed to be useful in combat, with a Main Action the spirit can smash down an interior wall or standard exterior door, lift and carry up to five hundred kilograms, or otherwise perform similar feats of raw strength. If used against a helpless or immobile target, the spirit must have the Violent Will power. If so, the spirit’s melee attacks against the helpless are an automatic Traumatic Hit and can cause harm even to vehicles."
+  },
+  {
+    "id": "mislead",
+    "name": "Mislead",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "Once per round, as an Instant action, the spirit can target a moving person. If the target fails a Mental save, the spirit controls their intended movement, directing it in any direction that is not obviously dangerous out to the maximum of their normal Move action. If the victim is not aware of the spirit’s interference, they will think their course was somehow their own idea and try to rationalize why they did it."
+  },
+  {
+    "id": "misty-form",
+    "name": "Misty Form",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "The spirit can flow through any barrier that isn’t watertight without impeding its movement. Even entities in Spirit Form can use this to seep through holes in barriers their manifested shape would otherwise be unable to pass."
+  },
+  {
+    "id": "mortal-disguise",
+    "name": "Mortal Disguise",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "The spirit appears to be a normal human being on casual inspection, with the appearance and clothing the summoner wishes. Specific humans cannot be duplicated by this power, and close, careful inspection of the spirit will reveal its uncanny nature."
+  },
+  {
+    "id": "myrmidons-shield",
+    "name": "Myrmidon’s Shield",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "As an Instant action, when the spirit’s summoner takes a Traumatic Hit while the spirit is within 10 meters, the spirit can change the hit to a regular one. The spirit, however, then takes the Traumatic Hit. This damage affects the spirit even if it is otherwise immune to the weapon or to Traumatic Hits. A spirit with this power will willingly use it even if it faces destruction by doing so."
+  },
+  {
+    "id": "namebearer",
+    "name": "Namebearer",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "The spirit is named by the summoner. Even if destroyed, this specific spirit can be summoned again with all the knowledge and experiences it had before its destruction. While this preserves its personality and experiences, this also means that you must summon it with the same physical or spiritual manifestation and can only ever add powers to it; once you imbue it with Hideous Talons, for example, every future summoning of it must also have that power. Namebearers are slightly more durable, gaining +2 hit points per hit die. They’re also more willful, adding +2 to the difficulty of imposing an unnatural command on them."
+  },
+  {
+    "id": "natural-immunity",
+    "name": "Natural Immunity",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "The spirit is impervious to some substance appropriate to its nature: a fire spirit could be immune to fire, a storm spirit to electricity, or so forth. This imperviousness cannot render it immune to normal weapons or attacks, and the GM rules on edge cases."
+  },
+  {
+    "id": "poltergeist",
+    "name": "Poltergeist",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "As a Main Action, the spirit can telekinetically manipulate unattended objects within 20 meters as if with two unseen hands. This manipulation can lift no more than 20 kilograms and is too imprecise to deliver effective attacks or impede a resisting subject. Actions taken with this power do not disrupt Ghostly Presence, even if they cause a disturbance."
+  },
+  {
+    "id": "skilled",
+    "name": "Skilled",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "The spirit is talented at a particular non-combat skill, gaining an additional +2 bonus to all rolls related to its use."
+  },
+  {
+    "id": "spiderlegs",
+    "name": "Spiderlegs",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "The spirit can stand or walk on sheer or overhanging surfaces as if they were flat ground."
+  },
+  {
+    "id": "spirit-of-war",
+    "name": "Spirit of War",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "A spirit with a Violent Will has the power enhanced, granting it a tremendous zeal for bloodshed. It gains a bonus to its hit roll equal to your Summon skill and no longer resists commands to engage in suicidal battles. It is incapable of inflicting non-lethal damage with its attacks, however, and will resist commands to spare downed opponents."
+  },
+  {
+    "id": "spirit-whispers",
+    "name": "Spirit Whispers",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "As a Main Action, the spirit can make a suggestion to a listener that isn’t longer than one sentence. If the suggestion is not deeply contrary to the target’s nature or interests, they must make a Mental save or else carry it out for at least one round. If not given a reason to desist, the target may carry out the suggestion until it is complete or an hour has passed. A target can be subject to Spirit Whispers only once per scene."
+  },
+  {
+    "id": "spirits-eye",
+    "name": "Spirit’s Eye",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "The spirit is capable of seeing clearly in the dark, hearing whispers at twenty meters, and identifying people by the scent they leave on objects they have recently touched. All Notice skill checks are made at +2."
+  },
+  {
+    "id": "swift-pursuit",
+    "name": "Swift Pursuit",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "The spirit’s Move rating is increased by 10m. It gains a +2 bonus on all skill checks related to chasing down a target."
+  },
+  {
+    "id": "violent-will",
+    "name": "Violent Will",
+    "source": {
+      "section": "6.2.8"
+    },
+    "text": "A Physical Form spirit gains a base attack bonus equal to its hit dice +1 and does 1d10 damage on a melee hit plus one-half its hit dice, rounded down, with a melee Shock rating equal to half its hit dice, rounded down, against AC 15. At 5th level this attack can be used at range, up to 100 meters distant. If used lethally, the attack has a Trauma Rating of 1d8/x3. The spirit acts independently on its summoner’s initiative in combat. Spirit Forms cannot take this power, and cannot directly harm creatures."
+  }
+]

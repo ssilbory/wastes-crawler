@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import {
+  dollarValue,
+  encounterCheck,
+  fuelForSteps,
+  hexSteps,
+  naturalHealing,
+  weightedPick,
+} from '../../../src/rules/cwn/wastes.ts';
+import { scriptedRng } from '../../helpers/scripted-rng.ts';
+
+describe('travel in the wastes', () => {
+  const travel = { roadSteps: 1, offroadSteps: 2 };
+
+  it('takes an eighth of a day on a highway, two off it', () => {
+    expect(hexSteps(true, travel)).toBe(1);
+    expect(hexSteps(false, travel)).toBe(2);
+  });
+
+  it('burns a tank over a day of driving', () => {
+    expect(fuelForSteps(10, 1, 8)).toBe(1.25);
+    expect(fuelForSteps(10, 8, 8)).toBe(10);
+  });
+
+  it('meets something on a 1 in N', () => {
+    expect(encounterCheck(scriptedRng([1]), 6)).toBe(true);
+    expect(encounterCheck(scriptedRng([2]), 6)).toBe(false);
+  });
+
+  it('picks by weight', () => {
+    expect(weightedPick(scriptedRng([3]), [3, 1])).toBe(0);
+    expect(weightedPick(scriptedRng([4]), [3, 1])).toBe(1);
+    expect(() => weightedPick({ ...scriptedRng([5]), int: () => 5 }, [3, 1])).toThrow(/no weights/);
+  });
+
+  it('values bullets and scrap in dollars', () => {
+    expect(dollarValue({ bullets: 5, scrap: 2 }, { bullet: 1, scrap: 10 })).toBe(25);
+  });
+
+  it('heals a level’s worth a night (CWN 2.5.3)', () => {
+    expect(naturalHealing(3)).toBe(3);
+  });
+});

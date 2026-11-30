@@ -1,0 +1,173 @@
+[
+  {
+    "id": "alacrity-basic",
+    "name": "Alacrity, Basic",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 2,
+    "text": "Your supernatural reflexes function in the same way as the Enhanced Reflexes I cyberware. You may later upgrade any level of Alacrity to its higher levels by paying the difference in point cost."
+  },
+  {
+    "id": "alacrity-improved",
+    "name": "Alacrity, Improved",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 3,
+    "text": "Your reflexes have been honed to be equivalent to Enhanced Reflexes II cyberware, with the same System Strain costs."
+  },
+  {
+    "id": "alacrity-sublime",
+    "name": "Alacrity, Sublime",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 4,
+    "text": "Your blinding haste functions as if it were Enhanced Reflexes III cyberware, with the same System Strain costs."
+  },
+  {
+    "id": "arcane-senses",
+    "name": "Arcane Senses",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 1,
+    "text": "You can see clearly in complete darkness, hear whispered conversations at twenty meters, and identify people and their belongings by scent. For any skill checks involving the acuity of your senses, you get a +1 bonus."
+  },
+  {
+    "id": "arcane-skill",
+    "name": "Arcane Skill",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 1,
+    "text": "Pick a skill you have at level-0 or better that isn’t a combat skill, Magic, or Program. Gain a +1 bonus to the skill’s checks. If it requires human-portable tools or implements to function, such as a medkit or a toolbox, your art magically substitutes for the need."
+  },
+  {
+    "id": "blades-of-will",
+    "name": "Blades of Will",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 1,
+    "text": "You can manifest arcane melee weapons of your choice as an On Turn action, using the statistics of any normally-available melee weapon. You can throw these weapons to attack, but they vanish if you merely drop them or fall unconscious. The weapons gain a bonus to hit, damage, and Shock equal to your character level divided by three, rounded down."
+  },
+  {
+    "id": "brazen-thews",
+    "name": "Brazen Thews",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 1,
+    "text": "Your muscles are supernaturally reinforced, granting a +1 bonus to your Strength modifier, up to a maximum of +3."
+  },
+  {
+    "id": "faultless-grace",
+    "name": "Faultless Grace",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 1,
+    "text": "Supernatural grace infuses your motions, and you gain a +1 bonus to your Dexterity modifier, up to a maximum of +3."
+  },
+  {
+    "id": "flying-steps",
+    "name": "Flying Steps",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 1,
+    "text": "When you move, you can leap horizontal or vertical distances up to your normal Move rating. You subtract your Move rating from any falling damage distance."
+  },
+  {
+    "id": "hand-of-doom",
+    "name": "Hand of Doom",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 1,
+    "text": "Your hands and feet have the hardness and durability of steel, and are impervious to most forms of damage. Your unarmed attacks now do 1d10 damage and Shock 2/15. They get a hit, damage, and Shock bonus equal to your level divided by three, rounded down. You may use unarmed attacks to inflict lethal damage with a 1d8 Trauma Die and a x3 Trauma Rating. The Unarmed Combatant Focus doesn’t stack with this."
+  },
+  {
+    "id": "hundred-faces",
+    "name": "Hundred Faces",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 2,
+    "text": "As a Main Action, shift your physical appearance to be that of any other humanoid between 1.5 and 2 meters in height. You can perfectly mimic people you’ve met personally, including retinal and fingerprint patterns, but not DNA. Your clothing alters its appearance as well, but armor subtlety can’t be changed. Changes revert when you die or change back as an Instant action."
+  },
+  {
+    "id": "inexhaustible-vigor",
+    "name": "Inexhaustible Vigor",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 1,
+    "text": "Your physical stamina and hardiness is enhanced, granting a +1 bonus to your Constitution modifier, up to +3."
+  },
+  {
+    "id": "martial-instinct",
+    "name": "Martial Instinct",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 1,
+    "text": "You have a number of bonus combat rolls equal to your highest combat skill, to a minimum of one. As an On Turn action, you may choose to use one of these rolls to make an additional hit roll or damage roll, rolling multiple dice for the same attack. Only the best die is used, however, so if you spend a bonus roll to make a d20 hit roll twice or a 2d8 weapon damage twice, you use only the better of your results. As this is an On Turn action, you must choose to use this bonus before you make the roll. Your rolls refresh after a night’s good sleep."
+  },
+  {
+    "id": "occult-pavis",
+    "name": "Occult Pavis",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 2,
+    "text": "You are unusually resistant to hostile magic. You may roll all saves versus spells or magical effects twice, and take the better result. This cannot help against effects without a save."
+  },
+  {
+    "id": "personal-void",
+    "name": "Personal Void",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 1,
+    "text": "You are linked with a personal extradimensional space that can contain up to 20 items of encumbrance or 50 kilos of bulk matter. Storing or retrieving one or more items takes a Main Action, and you must be holding an unattached, uncontested item to store it. Retrieved items such as weapons or armor can be Readied as part of the action if you have the strength for it. Living creatures can’t be stored, and time passes normally within the space. If you die, your stored items spill out around you."
+  },
+  {
+    "id": "refulgent-vitality",
+    "name": "Refulgent Vitality",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 1,
+    "text": "You automatically stabilize when brought to zero hit points, unless instantly killed by the damage, and you can regenerate Major Injuries with a week’s rest. You heal twice your level in hit points with each night’s rest, instead of your level alone."
+  },
+  {
+    "id": "skin-of-steel",
+    "name": "Skin of Steel",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 2,
+    "text": "Your flesh is highly resilient against harm. You gain a base armor class equal to fifteen plus half your level, rounded up, and a +1 bonus to your Trauma Target that increases to +2 at 5th level. This art does not stack with armor."
+  },
+  {
+    "id": "sorcerous-sight",
+    "name": "Sorcerous Sight",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 1,
+    "text": "By examining an object, area, or person as a Main Action, you can see any active magic or enchantments and gain a one-sentence description of their effect."
+  },
+  {
+    "id": "spiritbane",
+    "name": "Spiritbane",
+    "source": {
+      "section": "6.3.1.1"
+    },
+    "cost": 1,
+    "text": "You add your level to all damage inflicted on spirits or magical constructs, including Shock. Once per round, as an Instant action, gain one System Strain to reroll a missed attack against such creatures."
+  }
+]

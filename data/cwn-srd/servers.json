@@ -1,0 +1,74 @@
+[
+  {
+    "id": "databank",
+    "name": "Databank",
+    "source": {
+      "section": "4.5.0"
+    },
+    "cost": 2000,
+    "nodes": 0,
+    "barriers": 0,
+    "demons": 0,
+    "demonsPerNode": 0
+  },
+  {
+    "id": "alpha",
+    "name": "Alpha",
+    "source": {
+      "section": "4.5.0"
+    },
+    "cost": 10000,
+    "nodes": 10,
+    "barriers": 1,
+    "demons": 2,
+    "demonsPerNode": 1
+  },
+  {
+    "id": "beta",
+    "name": "Beta",
+    "source": {
+      "section": "4.5.0"
+    },
+    "cost": 50000,
+    "nodes": 15,
+    "barriers": 2,
+    "demons": 3,
+    "demonsPerNode": 2
+  },
+  {
+    "id": "gamma",
+    "name": "Gamma",
+    "source": {
+      "section": "4.5.0"
+    },
+    "cost": 100000,
+    "nodes": 20,
+    "barriers": 4,
+    "demons": 5,
+    "demonsPerNode": 2
+  },
+  {
+    "id": "delta",
+    "name": "Delta",
+    "source": {
+      "section": "4.5.0"
+    },
+    "cost": 500000,
+    "nodes": 25,
+    "barriers": 6,
+    "demons": 8,
+    "demonsPerNode": 2
+  },
+  {
+    "id": "epsilon",
+    "name": "Epsilon",
+    "source": {
+      "section": "4.5.0"
+    },
+    "cost": 1000000,
+    "nodes": 30,
+    "barriers": 10,
+    "demons": 12,
+    "demonsPerNode": 3
+  }
+]

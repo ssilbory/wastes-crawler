@@ -1,0 +1,57 @@
+[
+  {
+    "id": "code-drone",
+    "name": "Code Drone",
+    "source": {
+      "section": "4.4.2"
+    },
+    "hitDice": 1,
+    "program": 0,
+    "int": 1,
+    "salary": 2000
+  },
+  {
+    "id": "veteran-tech",
+    "name": "Veteran Tech",
+    "source": {
+      "section": "4.4.2"
+    },
+    "hitDice": 2,
+    "program": 1,
+    "int": 1,
+    "salary": 5000
+  },
+  {
+    "id": "talented-pro",
+    "name": "Talented Pro",
+    "source": {
+      "section": "4.4.2"
+    },
+    "hitDice": 4,
+    "program": 2,
+    "int": 1,
+    "salary": 10000
+  },
+  {
+    "id": "big-name",
+    "name": "Big Name",
+    "source": {
+      "section": "4.4.2"
+    },
+    "hitDice": 6,
+    "program": 3,
+    "int": 2,
+    "salary": 50000
+  },
+  {
+    "id": "dire-legend",
+    "name": "Dire Legend",
+    "source": {
+      "section": "4.4.2"
+    },
+    "hitDice": 9,
+    "program": 4,
+    "int": 2,
+    "salary": null
+  }
+]

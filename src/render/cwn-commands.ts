@@ -1,0 +1,122 @@
+// The orders open to one operator in a Chrome Wastes fight, as a numbered menu (Sam's ask,
+// 2026-11-29, after the fantasy fight's command menu): attacks with each weapon at the target,
+// driving stunts (Driving for range), mounted guns, moves, defense, first aid, and drones. Each
+// says why it can't be taken now, if it can't (vendor/cwn-srd/ 2.4.3, 2.4.4, 2.4.8, 3.8.4).
+import { whyNot, type Action } from '../game/cwn/combat/actions.ts';
+import { aim, isUp } from '../game/cwn/combat/attack.ts';
+import type { Battle, Combatant, CombatWeapon } from '../game/cwn/combat/types.ts';
+
+export type CommandGroup = 'Attack' | 'Drive' | 'Gun' | 'Move' | 'Defend' | 'Aid' | 'Drone';
+
+export interface Command {
+  group: CommandGroup;
+  label: string;
+  action: Action;
+  /** Why it can't be taken now, or null. */
+  why: string | null;
+}
+
+/** The d20 roll to hit the target, as "d20 +3", or null if it can't be aimed. */
+export function oddsOf(b: Battle, c: Combatant, w: CombatWeapon, t: Combatant): string | null {
+  const sighted = aim(b, c, w, t);
+  if (!sighted.ok) return null;
+  const n = (w.mounted ? c.gunnery : w.hit) + sighted.modifier;
+  return `d20 ${n >= 0 ? '+' : ''}${n}`;
+}
+
+export function commandsFor(b: Battle, c: Combatant, t: Combatant | undefined): Command[] {
+  const out: Command[] = [];
+  const add = (group: CommandGroup, label: string, action: Action) =>
+    out.push({ group, label, action, why: whyNot(b, action) });
+  const at = (w: CombatWeapon, target: Combatant) => {
+    const odds = oddsOf(b, c, w, target);
+    return odds ? ` (${odds})` : '';
+  };
+  const vehicle = b.combatants.find((v) => v.id === c.aboard && isUp(v));
+  if (vehicle && c.driving) {
+    if (t) {
+      add('Drive', `Close in on ${t.name}`, {
+        kind: 'drive',
+        actor: c.id,
+        target: t.id,
+        toward: true,
+      });
+      add('Drive', `${vehicle.band === 'extreme' ? 'Get away from' : 'Pull back from'} ${t.name}`, {
+        kind: 'drive',
+        actor: c.id,
+        target: t.id,
+        toward: false,
+      });
+      if (t.kind === 'vehicle')
+        add('Drive', `Ram ${t.name}`, { kind: 'ram', actor: c.id, target: t.id });
+    }
+  } else if (vehicle) {
+    vehicle.weapons.forEach((g, mount) => {
+      if (t)
+        add('Gun', `Fire mounted ${g.name}${at(g, t)}`, {
+          kind: 'fire-mount',
+          actor: c.id,
+          mount,
+          target: t.id,
+        });
+      add('Gun', `Reload mounted ${g.name}`, { kind: 'reload-mount', actor: c.id, mount });
+    });
+  }
+  if (!c.driving) {
+    c.weapons.forEach((w, weapon) => {
+      if (vehicle && w.melee) return;
+      if (t) {
+        add('Attack', `${w.name}${at(w, t)}`, {
+          kind: 'attack',
+          actor: c.id,
+          weapon,
+          target: t.id,
+        });
+        if (w.burst)
+          add('Attack', `Burst: ${w.name}`, {
+            kind: 'attack',
+            actor: c.id,
+            weapon,
+            target: t.id,
+            burst: true,
+          });
+        if (w.melee && !vehicle)
+          add('Attack', `Charge: ${w.name}`, { kind: 'charge', actor: c.id, weapon, target: t.id });
+      }
+      if (w.magazine !== null && !vehicle)
+        add('Gun', `Reload ${w.name}`, { kind: 'reload', actor: c.id, weapon });
+    });
+  }
+  if (vehicle) add('Move', `Bail out of ${vehicle.name}`, { kind: 'bail-out', actor: c.id });
+  else {
+    add('Move', 'Move in', { kind: 'move', actor: c.id, toward: true });
+    add('Move', 'Move back', { kind: 'move', actor: c.id, toward: false });
+    add('Move', 'Fighting withdrawal', { kind: 'withdraw', actor: c.id });
+    add('Defend', 'Take cover', { kind: 'cover', actor: c.id });
+    add('Defend', 'Total defense', { kind: 'total-defense', actor: c.id });
+  }
+  for (const d of b.combatants.filter((x) => x.side === c.side && x.status === 'mortal'))
+    add('Aid', `Stabilize ${d.name}`, { kind: 'first-aid', actor: c.id, target: d.id });
+  for (const d of b.combatants.filter((x) => x.pilot === c.id && isUp(x))) {
+    if (t)
+      add('Drone', `${d.name}: attack`, {
+        kind: 'drone-attack',
+        actor: c.id,
+        drone: d.id,
+        target: t.id,
+      });
+    add('Drone', `${d.name}: move in`, {
+      kind: 'drone-move',
+      actor: c.id,
+      drone: d.id,
+      toward: true,
+    });
+    add('Drone', `${d.name}: move back`, {
+      kind: 'drone-move',
+      actor: c.id,
+      drone: d.id,
+      toward: false,
+    });
+  }
+  return out;
+}

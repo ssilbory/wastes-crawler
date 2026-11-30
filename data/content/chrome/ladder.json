@@ -1,0 +1,386 @@
+{
+  "xp": {
+    "boss": 3,
+    "clearedSite": 1
+  },
+  "rungs": [
+    {
+      "id": "razor",
+      "boss": {
+        "name": "Razor Kane",
+        "npc": "gang-lieutenant-or-minor-boss"
+      },
+      "core": null,
+      "guards": {
+        "kind": "npc",
+        "id": "gang-member",
+        "count": 3,
+        "weight": 1,
+        "bullets": {
+          "count": 1,
+          "sides": 6,
+          "modifier": 0
+        },
+        "scrap": null,
+        "fuel": null
+      },
+      "site": "chop-shop",
+      "briefing": "Razor Kane runs the Chop Shop on the City Edge, stripping every rig that breaks down within a day of Gate Nine. Word at the gate is that she sells the parts east.",
+      "intel": "Razor's ledger names her buyer: the Dogfather, whose crew holds a fortified kennel in the Dead Suburbs.",
+      "loot": {
+        "bullets": {
+          "count": 2,
+          "sides": 6,
+          "modifier": 0
+        },
+        "scrap": {
+          "count": 2,
+          "sides": 6,
+          "modifier": 0
+        },
+        "components": {
+          "count": 1,
+          "sides": 2,
+          "modifier": -1
+        },
+        "fuel": {
+          "count": 1,
+          "sides": 3,
+          "modifier": 0
+        },
+        "items": [
+          {
+            "kind": "gear",
+            "id": "kit-medkit",
+            "odds": 4
+          },
+          {
+            "kind": "weapon",
+            "id": "shotgun",
+            "odds": 6
+          },
+          {
+            "kind": "armor",
+            "id": "armored-clothing",
+            "odds": 10
+          }
+        ],
+        "implants": [
+          {
+            "id": "cranial-jack",
+            "odds": 12
+          }
+        ]
+      }
+    },
+    {
+      "id": "dogfather",
+      "boss": {
+        "name": "The Dogfather",
+        "npc": "major-gang-boss"
+      },
+      "core": null,
+      "guards": {
+        "kind": "npc",
+        "id": "veteran-gang-bruiser",
+        "count": 2,
+        "weight": 1,
+        "bullets": {
+          "count": 1,
+          "sides": 6,
+          "modifier": 0
+        },
+        "scrap": {
+          "count": 1,
+          "sides": 2,
+          "modifier": 0
+        },
+        "fuel": null
+      },
+      "site": "the-kennel",
+      "briefing": "The Dogfather's raiders run the roads of the Dead Suburbs out of the Kennel, and their hounds wear corp hardware.",
+      "intel": "The Dogfather's hounds were paid for by Halvorsen Security, out of a relay station deeper in the Suburbs, in exchange for scrap from the feral machines.",
+      "loot": {
+        "bullets": {
+          "count": 3,
+          "sides": 6,
+          "modifier": 0
+        },
+        "scrap": {
+          "count": 3,
+          "sides": 6,
+          "modifier": 0
+        },
+        "components": {
+          "count": 1,
+          "sides": 2,
+          "modifier": 0
+        },
+        "fuel": {
+          "count": 1,
+          "sides": 4,
+          "modifier": 0
+        },
+        "items": [
+          {
+            "kind": "weapon",
+            "id": "combat-rifle",
+            "odds": 6
+          },
+          {
+            "kind": "armor",
+            "id": "light-armored-suit",
+            "odds": 8
+          },
+          {
+            "kind": "gear",
+            "id": "kit-cyberdoc",
+            "odds": 6
+          }
+        ],
+        "implants": [
+          {
+            "id": "dermal-armor-i",
+            "odds": 10
+          },
+          {
+            "id": "reaction-booster-i",
+            "odds": 12
+          }
+        ]
+      }
+    },
+    {
+      "id": "halvorsen",
+      "boss": {
+        "name": "Chief Ida Halvorsen",
+        "npc": "response-team-commander-or-swat-captain"
+      },
+      "core": null,
+      "guards": {
+        "kind": "npc",
+        "id": "veteran-corp-guard-city-cop-or-swat-team",
+        "count": 3,
+        "weight": 1,
+        "bullets": {
+          "count": 2,
+          "sides": 6,
+          "modifier": 0
+        },
+        "scrap": {
+          "count": 1,
+          "sides": 3,
+          "modifier": 0
+        },
+        "fuel": null
+      },
+      "site": "relay-station",
+      "briefing": "Halvorsen Security buys machine parts by the ton. Their relay station is the only corp site still lit this far out.",
+      "intel": "The relay's logs show Halvorsen paying tribute, not buying: the machines answer to something called the Warden, and Queen Rattlesnake's fort in the Deep Wastes guards its door.",
+      "loot": {
+        "bullets": {
+          "count": 3,
+          "sides": 6,
+          "modifier": 0
+        },
+        "scrap": {
+          "count": 3,
+          "sides": 6,
+          "modifier": 0
+        },
+        "components": {
+          "count": 1,
+          "sides": 2,
+          "modifier": 0
+        },
+        "fuel": {
+          "count": 1,
+          "sides": 4,
+          "modifier": 0
+        },
+        "items": [
+          {
+            "kind": "weapon",
+            "id": "combat-rifle",
+            "odds": 6
+          },
+          {
+            "kind": "armor",
+            "id": "light-armored-suit",
+            "odds": 8
+          },
+          {
+            "kind": "gear",
+            "id": "kit-cyberdoc",
+            "odds": 6
+          }
+        ],
+        "implants": [
+          {
+            "id": "dermal-armor-i",
+            "odds": 10
+          },
+          {
+            "id": "reaction-booster-i",
+            "odds": 12
+          }
+        ]
+      }
+    },
+    {
+      "id": "rattlesnake",
+      "boss": {
+        "name": "Queen Rattlesnake",
+        "npc": "legendary-hired-killer"
+      },
+      "core": null,
+      "guards": {
+        "kind": "npc",
+        "id": "veteran-gang-gunman",
+        "count": 3,
+        "weight": 1,
+        "bullets": {
+          "count": 2,
+          "sides": 6,
+          "modifier": 0
+        },
+        "scrap": null,
+        "fuel": null
+      },
+      "site": "fort-rattlesnake",
+      "briefing": "Queen Rattlesnake's fort sits astride the last highway into the Deep Wastes. Nothing goes in or out without her say.",
+      "intel": "Rattlesnake's keycards open Site Zero, a buried military bunker. The Warden is no gang: it's the bunker's mind, and every feral machine in the wastes is its hands.",
+      "loot": {
+        "bullets": {
+          "count": 3,
+          "sides": 6,
+          "modifier": 0
+        },
+        "scrap": {
+          "count": 3,
+          "sides": 6,
+          "modifier": 0
+        },
+        "components": {
+          "count": 1,
+          "sides": 2,
+          "modifier": 0
+        },
+        "fuel": {
+          "count": 1,
+          "sides": 4,
+          "modifier": 0
+        },
+        "items": [
+          {
+            "kind": "weapon",
+            "id": "combat-rifle",
+            "odds": 6
+          },
+          {
+            "kind": "armor",
+            "id": "light-armored-suit",
+            "odds": 8
+          },
+          {
+            "kind": "gear",
+            "id": "kit-cyberdoc",
+            "odds": 6
+          }
+        ],
+        "implants": [
+          {
+            "id": "dermal-armor-i",
+            "odds": 10
+          },
+          {
+            "id": "reaction-booster-i",
+            "odds": 12
+          }
+        ]
+      }
+    },
+    {
+      "id": "warden",
+      "boss": null,
+      "core": "ai-core",
+      "guards": {
+        "kind": "machine",
+        "id": "kerberos-sentinel",
+        "count": 2,
+        "weight": 1,
+        "bullets": {
+          "count": 1,
+          "sides": 6,
+          "modifier": 0
+        },
+        "scrap": {
+          "count": 2,
+          "sides": 4,
+          "modifier": 0
+        },
+        "fuel": null
+      },
+      "site": "site-zero",
+      "briefing": "Site Zero's core still hums. Smash it and the machines lose their master.",
+      "intel": "The Warden core goes dark. Out across the wastes, the feral machines stall, twitch, and go their own way.",
+      "loot": {
+        "bullets": {
+          "count": 3,
+          "sides": 6,
+          "modifier": 0
+        },
+        "scrap": {
+          "count": 3,
+          "sides": 6,
+          "modifier": 0
+        },
+        "components": {
+          "count": 2,
+          "sides": 4,
+          "modifier": 0
+        },
+        "fuel": {
+          "count": 1,
+          "sides": 4,
+          "modifier": 0
+        },
+        "items": [
+          {
+            "kind": "weapon",
+            "id": "combat-rifle",
+            "odds": 6
+          },
+          {
+            "kind": "armor",
+            "id": "light-armored-suit",
+            "odds": 8
+          },
+          {
+            "kind": "gear",
+            "id": "kit-cyberdoc",
+            "odds": 6
+          }
+        ],
+        "implants": [
+          {
+            "id": "dermal-armor-i",
+            "odds": 10
+          },
+          {
+            "id": "reaction-booster-i",
+            "odds": 12
+          }
+        ]
+      }
+    }
+  ],
+  "ending": {
+    "title": "The Warden falls",
+    "text": [
+      "The core of Site Zero cracks and dies, and for the first time in years the wastes are quiet at night.",
+      "The gangs will fight over what is left, and the city will never open its gates. But the road belongs to the rig now.",
+      "The crew can keep roaming: the settlements still trade, and the ruins still hold salvage."
+    ]
+  }
+}
