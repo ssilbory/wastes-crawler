@@ -219,6 +219,15 @@ test('goes into the Old Transit Hub and back out to the rig', async ({ page }, t
   await expect(page.getByRole('region', { name: 'Crawl map panel' })).toContainText(
     'The way out to the rig.',
   );
+  await expect(
+    page.getByText('An abandoned ticket terminal and an inactive sentry stand ahead.'),
+  ).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Old Transit Hub view' })).toHaveScreenshot(
+    'old-transit-hub.png',
+    {
+      animations: 'disabled',
+    },
+  );
   await page.screenshot({ path: testInfo.outputPath('crawl.png'), fullPage: true });
   await page.getByRole('button', { name: 'Turn left' }).click();
   await page.getByRole('button', { name: 'Back to the rig' }).click();

@@ -179,7 +179,7 @@
   font-size: 12px;
   text-anchor: middle;
 }
-.crawl-view .dungeon-view {
+.crawl-view:not(.transit-view) .dungeon-view {
   filter: saturate(0.4) sepia(0.25);
 }
 .crawl-map circle.foe {

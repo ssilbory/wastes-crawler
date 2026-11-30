@@ -19,7 +19,43 @@ const line = (d: string, width = 2, tone?: Part['tone']): Part => ({
 });
 const cut = (d: string, width = 1): Part => ({ kind: 'cut', d, width });
 
-const ART: Record<Furniture['kind'], Part[]> = {
+export type FurnitureKind =
+  Furniture['kind'] | 'terminal' | 'sentry' | 'camera' | 'safe' | 'transit-display';
+
+const ART: Record<FurnitureKind, Part[]> = {
+  'transit-display': [
+    fill('M4,46V29L7,26V12H22V25L25,29V46Z'),
+    fill('M9,15H20V22H9Z', 'water'),
+    cut('M6,35H23M8,30H21M9,19L18,16', 1),
+    fill('M26,46L31,36H36L43,46H38L33,39L30,46Z'),
+    fill('M26,29H37L40,31V36H26ZM38,31H46V34H38Z'),
+    cut('M30,31H36M31,36L36,29', 1),
+  ],
+  terminal: [
+    fill('M12,46V29L15,26V13H33V25L38,29V46Z'),
+    cut('M14,35H36M17,40H33', 1),
+    fill('M18,16H30V23H18Z', 'water'),
+    line('M19,19H26M19,21H23', 0.8),
+    cut('M16,30H33M20,28V32M25,28V32M30,28V32', 0.8),
+  ],
+  sentry: [
+    fill('M17,46L21,35H27L33,46H28L24,39L21,46Z'),
+    fill('M14,27H32L36,30V35H14Z'),
+    fill('M10,28H18V33H10ZM32,30H42V33H32Z'),
+    cut('M18,32H28M23,35V39', 1),
+    fill('M28,28H32V31H28Z', 'flame'),
+  ],
+  camera: [
+    fill('M22,46V23H26V46ZM18,46H30V44H18Z'),
+    fill('M14,16H32V24H14L12,21Z'),
+    cut('M18,18H28', 1),
+    fill('M13,19H17V22H13Z', 'flame'),
+  ],
+  safe: [
+    fill('M10,46V27L14,23H36L39,27V46Z'),
+    cut('M13,28H36V43H13Z', 1),
+    line('M30,32V38M27,35H33', 1.4),
+  ],
   rubble: [
     fill('M6,46L9,40L15,38L19,41L24,35L31,36L35,40L41,41L43,46Z'),
     fill('M16,46L18,43L23,42L25,46Z'),
@@ -67,7 +103,7 @@ export function furnitureParts(kind: Furniture['kind']): Part[] {
 
 /** A piece of furniture in view: its parts, and its 48-unit box in view pixels. */
 export interface FurnitureArt {
-  kind: Furniture['kind'];
+  kind: FurnitureKind;
   parts: Part[];
   x: number;
   y: number;
@@ -80,7 +116,7 @@ export interface FurnitureArt {
 }
 
 /** The furniture on the cell `depth` ahead and `lateral` across, standing in its middle. */
-export function furnitureIn(kind: Furniture['kind'], depth: number, lateral: number): FurnitureArt {
+export function furnitureIn(kind: FurnitureKind, depth: number, lateral: number): FurnitureArt {
   const { x, y, size } = standIn(depth + 0.5, lateral);
   return { kind, parts: ART[kind], x, y, size, light: lightFrom(x + size / 2), depth, lateral };
 }

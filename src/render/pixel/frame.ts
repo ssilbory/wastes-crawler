@@ -9,6 +9,7 @@ import { ceiling, flag, plate, stairs } from './floors.ts';
 import { MAT, type Mat } from './palette.ts';
 import { CLEAR, levelOf, matOf, seedOf, texel } from './texel.ts';
 import { door, dug, stone } from './walls.ts';
+import { bulkhead, conduit, tile, utilityDoor } from './transit.ts';
 
 export interface Frame {
   width: number;
@@ -54,6 +55,13 @@ const TEXTURES: Partial<Record<Panel['kind'], Texture>> = {
   darkness: () => texel(MAT.darkness, 0),
 };
 
+const TRANSIT_TEXTURES: Record<NonNullable<Panel['surface']>, Texture> = {
+  bulkhead,
+  tile,
+  'utility-door': utilityDoor,
+  conduit,
+};
+
 /** How a face turned from the party darkens: side walls and the ceiling less lit than the far wall. */
 function facing(p: Panel): number {
   if (p.kind === 'ceiling' || p.kind === 'up') return 0.72;
@@ -76,7 +84,7 @@ export function depthAt(p: Panel, u: number, v: number): number {
 
 /** Lays a textured panel into the frame; panels without a quad or a texture are left out. */
 export function drawSurface(f: Frame, p: Panel): void {
-  const tex = TEXTURES[p.kind];
+  const tex = p.surface ? TRANSIT_TEXTURES[p.surface] : TEXTURES[p.kind];
   if (!p.quad || !tex) return;
   // A trap that is only a wire has no plate (its marks are drawn as shapes).
   if (p.kind === 'trap' && !p.trap?.plate) return;

@@ -204,7 +204,7 @@ export function sandboxView(
 }
 
 /** The panels seen from a cell, given which edges look like what and which traps show. */
-function viewPanels(
+export function viewPanels(
   map: LevelMap,
   at: Cell,
   facing: Facing,
