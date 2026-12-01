@@ -55,6 +55,8 @@ test('buys a road map at Gate Nine and saves the route to Rustwater', async ({ p
   await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
     'The crew buys a road map to Rustwater.',
   );
+  await expect(shop).toContainText('Road map to ');
+  await expect(shop).not.toContainText('Rustwater');
 
   await tabs.getByRole('button', { name: 'Map', exact: true }).click();
   await expect(destination).toHaveAttribute('aria-label', /Rustwater/);
