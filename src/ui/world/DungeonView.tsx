@@ -222,6 +222,7 @@ export function VectorDungeonView(props: DungeonViewProps) {
                   {p.trap && <TrapMarks art={p.trap} />}
                   {p.detail.patches && <path class="patches" d={p.detail.patches} />}
                   {p.detail.relief && <ReliefShapes relief={p.detail.relief} />}
+                  {p.accent && <path fill="#9ae5d1" d={p.accent} />}
                   {p.detail.lines && <path class="detail" d={p.detail.lines} />}
                   {p.frame && p.leaf && (
                     <>

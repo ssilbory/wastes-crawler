@@ -14,6 +14,7 @@ export function WastesHud(props: {
   world: WastesWorld;
   screen: WastesScreen;
   town: string | null;
+  onCreateOperator: (() => void) | null;
   onScreen: (s: WastesScreen) => void;
 }) {
   const { ctx, world: w } = props;
@@ -59,6 +60,11 @@ export function WastesHud(props: {
         {tab('map', 'Map')}
         {tab('crew', 'Crew and rig')}
         {props.town && tab('town', props.town)}
+        {props.onCreateOperator && (
+          <button type="button" onClick={props.onCreateOperator}>
+            Character creation
+          </button>
+        )}
       </nav>
     </section>
   );

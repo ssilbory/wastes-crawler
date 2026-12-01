@@ -3,7 +3,6 @@ import type { Attribute } from '../../data/schemas/index.ts';
 import type {
   CwnData,
   CyberRules,
-  Cyberware,
   DroneRules,
   MagicRules,
   OperatorItem,
@@ -104,14 +103,7 @@ function evaluateCyber(
   );
   const [problem] = state.problems;
   if (problem) return { status: fail(problem), state };
-  // The Hacker Edge's Cranial Jack is free; it doesn't come out of Wired's budget.
-  const jack = startingCyber(choices).length > choices.cyber.length;
-  // Races pay more for cyber (Sam's call, 8f1).
-  const cost = racePrice(
-    chrome,
-    bg,
-    state.cost - (jack ? (data.cyberware.find((c) => c.id === CRANIAL_JACK) as Cyberware).cost : 0),
-  );
+  const cost = wiredCyberCost(data, chrome, choices);
   if (cost > WIRED_BUDGET) {
     return {
       status: fail(`that cyber costs $${cost}, more than Wired's $${WIRED_BUDGET}`),
@@ -119,6 +111,20 @@ function evaluateCyber(
     };
   }
   return { status: OK, state };
+}
+
+/** CWN SRD 1.5.2 and rules-adaptation 8f1: price Wired picks, excluding Hacker's automatic jack. */
+export function wiredCyberCost(
+  data: CwnData,
+  chrome: ChromeRules,
+  choices: OperatorChoices,
+  addedCost = 0,
+): number {
+  const listCost = choices.cyber.reduce(
+    (total, id) => total + (data.cyberware.find((system) => system.id === id)?.cost ?? 0),
+    addedCost,
+  );
+  return racePrice(chrome, choices.background?.id ?? null, listCost);
 }
 
 /**

@@ -6,7 +6,7 @@ import { distance, hexKey, type Hex } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { meet, rollEncounter } from './encounters.ts';
 import { route, viewOf } from './map.ts';
-import { repairRig } from './road.ts';
+import { canFieldFix, repairRig } from './road.ts';
 import { dailyCare } from './care.ts';
 import { refreshAccess } from './access.ts';
 import { morningMagic } from './magic.ts';
@@ -37,7 +37,11 @@ export function step(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): str
   if (stop) return stop;
   const view = viewOf(ctx.content, w.map);
   if (distance(w.position, to) !== 1 || !view.passable(to)) return 'the rig can’t go there';
-  if (w.rig.hp === 0) return 'the rig is disabled: make camp to fix it';
+  if (w.rig.hp === 0) {
+    return canFieldFix(ctx, w)
+      ? 'the rig is disabled: make camp to fix it'
+      : 'the rig is disabled and needs a Tool Rack or a workshop to be fixed';
+  }
   if (brokenDown(w)) return 'the rig has broken down: a mod went a week without upkeep';
   const steps = hexSteps(view.danger(to) === 'road', ctx.content.travel);
   if (w.steps + steps > ctx.content.travel.stepsPerDay) return DAY_SPENT;
@@ -49,6 +53,7 @@ export function step(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): str
   const fromSpare = Math.max(0, fuel - w.rig.fuel);
   w.rig.fuel = Math.max(0, w.rig.fuel - fuel);
   w.rig.spare = Math.max(0, w.rig.spare - fromSpare);
+  if (w.over) return null;
   explore(w, ctx);
   const key = hexKey(to);
   const scouted = key in w.scouted;
@@ -67,7 +72,7 @@ export function driveTo(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): 
   for (const h of path) {
     const why = step(ctx, w, h, rng);
     if (why) return why;
-    if (w.encounter) return null;
+    if (w.over || w.encounter) return null;
   }
   return null;
 }

@@ -97,9 +97,10 @@ export function leaveSite(ctx: WastesContext, w: WastesWorld): string | null {
   if (h.crawl.level !== 0 || h.map.cell(h.crawl.at) !== 'up')
     return 'the way out is the first level’s stairs up';
   const eighths = eighthsFor(h.crawl.minutes, ctx.crawl.rules.minutesPerEighth);
-  passSteps(ctx, w, Math.min(ctx.content.travel.stepsPerDay - w.steps, eighths));
   leaveNetwork(w);
   w.crawl = null;
+  passSteps(ctx, w, Math.min(ctx.content.travel.stepsPerDay - w.steps, eighths));
+  if (w.over) return null;
   addLog(w, `The crew comes back out of ${h.site.name} after ${h.crawl.minutes} minutes.`);
   return null;
 }

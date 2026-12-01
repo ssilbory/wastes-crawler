@@ -20,6 +20,10 @@ export interface Panel {
     | 'furniture'
     | 'darkness'
     | 'occupant';
+  /** Surface textures for the Old Transit Hub. */
+  surface?: 'bulkhead' | 'tile' | 'utility-door' | 'conduit';
+  /** A strip light or door indicator in the smooth-shapes view. */
+  accent?: string;
   /** SVG polygon points. */
   points: string;
   /**

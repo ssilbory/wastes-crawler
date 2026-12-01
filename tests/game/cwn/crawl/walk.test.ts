@@ -11,7 +11,7 @@ import { step } from '../../../../src/game/cwn/wastes/travel.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { scriptedRng } from '../../../helpers/scripted-rng.ts';
 import { nth } from '../combat/helpers.ts';
-import { atSite, crawlCtx } from './helpers.ts';
+import { atSite, crawlCtx, lead } from './helpers.ts';
 
 const inside = () => {
   const w = atSite();
@@ -43,6 +43,18 @@ describe('going in and out of a crawl site', () => {
     expect(enterSite(crawlCtx, busy)).toBe('deal with the encounter first');
     busy.over = true;
     expect(enterSite(crawlCtx, busy)).toBe('the game is over');
+  });
+
+  it('resolves the last operator turning from infection while leaving', () => {
+    const w = atSite([lead()]);
+    enterSite(crawlCtx, w);
+    crawl(w).minutes = crawlCtx.crawl.rules.minutesPerEighth;
+    w.steps = 1;
+    w.infected = ['a'];
+    w.strain = { a: 100 };
+    expect(leaveSite(crawlCtx, w)).toBeNull();
+    expect(w).toMatchObject({ over: true, crawl: null, crew: [] });
+    expect(w.log.at(-1)).toBe('The crew is lost in the wastes.');
   });
 
   it('leaves by the first stairs up, the time inside coming off the day', () => {

@@ -67,7 +67,6 @@ export function WastesMapScreen(props: {
   message: string | null;
   onFight: () => void;
   onTown: (() => void) | null;
-  onRestart: () => void;
 }) {
   const { ctx, world } = props;
   const [dest, setDest] = useState<Hex | null>(null);
@@ -92,14 +91,14 @@ export function WastesMapScreen(props: {
   const exit = view.exit(world.position);
   const enc = world.encounter;
   const away = dest !== null && hexKey(dest) !== hexKey(world.position);
-  const path = away ? (route(view, world.position, dest, ctx.content.travel) ?? []) : [];
-  const cells = wastesCells(world, ctx.content, path, away ? dest : null, HEX_SIZE);
+  const path = away ? route(view, world.position, dest, ctx.content.travel) : [];
+  const cells = wastesCells(world, ctx.content, path ?? [], away ? dest : null, HEX_SIZE);
   const { width, height } = wastesPixels(ctx.content, world.map, HEX_SIZE);
   const rig = cells.find((c) => c.party);
   const focus = rig ? { x: rig.cx / width, y: rig.cy / height } : null;
   // Open on the land the crew has seen, with some of the dark around it.
   const known = knownBounds(cells, { width, height }, HEX_SIZE * 6);
-  const info = wastesHexInfo(ctx, world, dest ?? world.position);
+  const info = wastesHexInfo(ctx, world, dest ?? world.position, path);
   const busy = world.over || enc !== null;
   return (
     <div class="wastes-main">
@@ -146,12 +145,10 @@ export function WastesMapScreen(props: {
           <section class="sheet" aria-label="Game over">
             <h2>The end of the road</h2>
             <p>The crew is lost in the wastes.</p>
-            <button type="button" onClick={props.onRestart}>
-              Start over
-            </button>
+            <a href="#/chrome/wastes">Overland saves</a>
           </section>
         )}
-        {enc && !shown && (
+        {enc && !shown && !world.over && (
           <section class="sheet" aria-label="On the road">
             <EncounterPanel ctx={ctx} world={world} play={play} onFight={props.onFight} />
           </section>
@@ -165,12 +162,12 @@ export function WastesMapScreen(props: {
           </ul>
           {!busy && (
             <div class="actions">
-              {away && (
+              {away && path !== null && (
                 <button type="button" onClick={() => play((w, rng) => travelTo(ctx, w, dest, rng))}>
                   Travel there
                 </button>
               )}
-              {away && (
+              {away && path !== null && (
                 <button type="button" onClick={() => play((w, rng) => driveTo(ctx, w, dest, rng))}>
                   Drive today only
                 </button>

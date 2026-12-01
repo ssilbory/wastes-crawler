@@ -9,7 +9,8 @@ test('rolls out of Gate Nine, drives the highway, and camps', async ({ page }, t
     localStorage.setItem('wastes-crawler.chrome.operators', roster);
   }, ROSTER);
   await page.goto('/#/chrome');
-  await page.getByRole('button', { name: 'Into the wastes' }).click();
+  await page.getByRole('link', { name: 'Overland' }).click();
+  await expect(page.getByRole('region', { name: 'Slot 1' })).toBeVisible();
   await page.goto('/#/chrome/wastes/seed/road-1');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
@@ -32,6 +33,157 @@ test('rolls out of Gate Nine, drives the highway, and camps', async ({ page }, t
   // The game is saved: a reload picks it up.
   await page.reload();
   await expect(page.getByRole('heading', { name: 'The City Edge: day 2' })).toBeVisible();
+});
+
+test('keeps three independent Overland saves and confirms replacement and deletion', async ({
+  page,
+}) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  // The original single-save key is immediately available as slot 1.
+  await page.goto('/#/chrome/wastes/seed/road-1');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await page.getByRole('button', { name: 'Make camp' }).click();
+  const overland = '/#/chrome/wastes';
+  await page.goto(overland);
+  const first = page.getByRole('region', { name: 'Slot 1' });
+  const second = page.getByRole('region', { name: 'Slot 2' });
+  const third = page.getByRole('region', { name: 'Slot 3' });
+  await expect(first).toContainText('day 2 · Rook');
+
+  async function rollOut() {
+    await page.getByRole('checkbox', { name: 'Rook' }).check();
+    await page.getByRole('button', { name: 'Roll out' }).click();
+    await expect(page.getByRole('heading', { name: /The City Edge: day 1/ })).toBeVisible();
+  }
+
+  await second.getByRole('button', { name: 'New game' }).click();
+  await rollOut();
+  await expect(page).toHaveURL(/slot\/2$/);
+  await page.getByRole('button', { name: 'Make camp' }).click();
+  await page.getByRole('button', { name: 'Make camp' }).click();
+  await page.goto(overland);
+  await third.getByRole('button', { name: 'New game' }).click();
+  await rollOut();
+  await expect(page).toHaveURL(/slot\/3$/);
+
+  await page.goto(overland);
+  await expect(first).toContainText('day 2 · Rook');
+  await expect(second).toContainText('day 3 · Rook');
+  await expect(third).toContainText('day 1 · Rook');
+  await second.getByRole('link', { name: 'Continue' }).click();
+  await expect(page.getByRole('heading', { name: /The City Edge: day 3/ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: /The City Edge: day 3/ })).toBeVisible();
+
+  await page.goto(overland);
+  await second.getByRole('button', { name: 'Overwrite' }).click();
+  await second.getByRole('button', { name: 'Replace slot 2' }).click();
+  await page.getByRole('button', { name: 'Back to save slots' }).click();
+  await expect(second).toContainText('day 3 · Rook');
+  await second.getByRole('button', { name: 'Overwrite' }).click();
+  await second.getByRole('button', { name: 'Replace slot 2' }).click();
+  await rollOut();
+  await page.goto(overland);
+  await third.getByRole('button', { name: 'Delete', exact: true }).click();
+  await third.getByRole('button', { name: 'Keep' }).click();
+  await expect(third.getByRole('link', { name: 'Continue' })).toBeVisible();
+  await third.getByRole('button', { name: 'Delete', exact: true }).click();
+  await third.getByRole('button', { name: 'Delete slot 3' }).click();
+  await page.reload();
+  await expect(first).toContainText('day 2 · Rook');
+  await expect(second).toContainText('day 1 · Rook');
+  await expect(third).toContainText('Empty');
+});
+
+test('recruits the starter crew and rolls out with an empty roster', async ({ page }) => {
+  await page.goto('/#/chrome/wastes');
+  await page
+    .getByRole('region', { name: 'Slot 1' })
+    .getByRole('button', { name: 'New game' })
+    .click();
+  const rollOut = page.getByRole('button', { name: 'Roll out' });
+  await expect(rollOut).toBeDisabled();
+  const recruit = page.getByRole('button', { name: 'Use the starter crew' });
+  await recruit.click();
+  await recruit.click();
+  const crew = page.getByRole('group', { name: 'Crew', exact: true });
+  await expect(crew.getByRole('checkbox')).toHaveCount(4);
+  for (const name of ['Mara Vale', 'Ives Calder', 'Nell Soto', 'Jin Park']) {
+    await expect(crew.getByRole('checkbox', { name })).toBeChecked();
+  }
+  await rollOut.click();
+  await expect(page).toHaveURL(/slot\/1$/);
+  const status = page.getByRole('region', { name: 'Status' });
+  await expect(status).toContainText('150 bullets');
+  await page.evaluate(() => {
+    const key = 'wastes-crawler.chrome.world';
+    const world = JSON.parse(localStorage.getItem(key) as string);
+    world.frail = [{ id: 'starter-mara', tried: false }];
+    localStorage.setItem(key, JSON.stringify(world));
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Crew and rig' }).click();
+  const frailty = page.getByRole('region', { name: 'Frailty' });
+  const treatment = frailty.getByRole('button', {
+    name: "Have Nell Soto treat Mara Vale's Frailty",
+  });
+  await treatment.click();
+  await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
+    /Nell Soto (cures|can't cure) Mara Vale's Frailty/,
+  );
+  await expect(treatment).toHaveCount(0);
+  await page.goto('/#/chrome');
+  await expect(page.getByRole('link', { name: 'Sheet' })).toHaveCount(4);
+});
+
+test('opens character creation from the campaign and returns to the same map', async ({ page }) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  await page.goto('/#/chrome/wastes/seed/road-1');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await page.locator('[data-hex="3,12"]').click();
+  const drive = page.getByRole('button', { name: 'Drive today only' });
+  await expect(drive).toBeVisible();
+  await page.getByRole('button', { name: 'Character creation' }).click();
+  await expect(page.getByRole('navigation', { name: 'Operator steps' })).toBeVisible();
+  await expect(drive).toBeHidden();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(drive).toBeVisible();
+  await expect(page).toHaveURL(/seed\/road-1$/);
+});
+
+test('buys a road map at Gate Nine and saves the route to Rustwater', async ({ page }) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  await page.goto('/#/chrome/wastes/seed/road-1');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  const destination = page.locator('[data-hex="14,12"]');
+  await expect(destination).toHaveAttribute('aria-label', /Unexplored/);
+
+  const tabs = page.getByRole('navigation', { name: 'Screens' });
+  await tabs.getByRole('button', { name: 'Gate Nine' }).click();
+  const shop = page.getByRole('group', { name: 'Road map' });
+  await expect(shop).toContainText('Road map to Rustwater');
+  await expect(shop.getByRole('button', { name: 'Buy for 10 bullets' })).toBeVisible();
+  await expect(shop.getByRole('button', { name: 'Buy for 1 scrap' })).toBeVisible();
+  await shop.getByRole('button', { name: 'Buy for $10 credits', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('$200');
+  await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
+    'The crew buys a road map to Rustwater.',
+  );
+
+  await tabs.getByRole('button', { name: 'Map', exact: true }).click();
+  await expect(destination).toHaveAttribute('aria-label', /Rustwater/);
+  await expect(page.locator('[data-hex="10,12"]')).toHaveAttribute('aria-label', /Desert/);
+  await page.reload();
+  await expect(destination).toHaveAttribute('aria-label', /Rustwater/);
 });
 
 test('meets a gang on the highway and fights it out', async ({ page }) => {
@@ -219,6 +371,15 @@ test('goes into the Old Transit Hub and back out to the rig', async ({ page }, t
   await expect(page.getByRole('region', { name: 'Crawl map panel' })).toContainText(
     'The way out to the rig.',
   );
+  await expect(
+    page.getByText('An abandoned ticket terminal and an inactive sentry stand ahead.'),
+  ).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Old Transit Hub view' })).toHaveScreenshot(
+    'old-transit-hub.png',
+    {
+      animations: 'disabled',
+    },
+  );
   await page.screenshot({ path: testInfo.outputPath('crawl.png'), fullPage: true });
   await page.getByRole('button', { name: 'Turn left' }).click();
   await page.getByRole('button', { name: 'Back to the rig' }).click();
@@ -293,6 +454,60 @@ test('loads programs into a deck and writes a new one', async ({ page }) => {
     'Day 7. Rook finishes Camera.',
   );
   await expect(deck).toContainText('Camera (subject, written)');
+});
+
+test('scrolls the long Crew and rig page on desktop and mobile', async ({ page }) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  await page.goto('/#/chrome/wastes/seed/road-1');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await page.evaluate(() => {
+    const key = 'wastes-crawler.chrome.world';
+    const world = JSON.parse(localStorage.getItem(key) as string);
+    const rook = world.crew[0];
+    rook.edges = ['spellcaster', 'summoner'];
+    rook.spells = ['arson', 'blast', 'blastwave', 'bless', 'cleanse-toxin', 'cloak', 'curse'];
+    rook.designs = Array.from({ length: 12 }, (_, i) => ({
+      id: `spirit-${i + 1}`,
+      name: `Spirit ${i + 1}`,
+      form: 'spirit-form-i',
+      powers: [],
+    }));
+    rook.programs = [
+      { id: 'stun', kind: 'verb', from: 'bought' },
+      { id: 'avatar', kind: 'subject', from: 'bought' },
+    ];
+    localStorage.setItem(key, JSON.stringify(world));
+  });
+
+  for (const viewport of [
+    { width: 1200, height: 600 },
+    { width: 390, height: 700 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.reload();
+    const tab = page.getByRole('button', { name: 'Crew and rig' });
+    await tab.click();
+    const crew = page.getByRole('region', { name: 'Crew and rig' });
+    const magic = crew.getByRole('region', { name: 'Magic' });
+    await expect(magic.getByRole('group', { name: "Rook's spells" })).toBeVisible();
+    await expect(magic.getByText(/Spirit 12/)).toBeAttached();
+    await expect(crew.getByRole('checkbox', { name: 'Stun (verb, bought)' })).toBeAttached();
+
+    await crew.focus();
+    const top = await magic.evaluate((el) => el.getBoundingClientRect().top);
+    await page.keyboard.press('PageDown');
+    await expect.poll(() => crew.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    await expect
+      .poll(() => magic.evaluate((el) => el.getBoundingClientRect().top))
+      .toBeLessThan(top);
+
+    await page.keyboard.press('End');
+    await expect(crew.getByRole('region', { name: 'Road log' })).toBeInViewport();
+    await expect(tab).toBeInViewport();
+  }
 });
 
 // Chrome Wastes phase 7b: jacking into a crawl site's network and running a program.

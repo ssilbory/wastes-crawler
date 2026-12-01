@@ -10,11 +10,15 @@ test('makes a Chrome Wastes operator from the title screen', async ({ page }, te
   await expect(page.getByRole('navigation', { name: 'Sections' })).toContainText('Operators');
   await expect(page.getByRole('navigation', { name: 'Sections' })).not.toContainText('Characters');
   await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('button', { name: /^New game/ }).click();
+  await page.getByRole('button', { name: /^Character creation/ }).click();
   await expect(page.getByRole('heading', { name: 'Chrome Wastes: operators' })).toHaveCount(0);
   await page.goto('/#/chrome');
   await expect(page.getByRole('heading', { name: 'Chrome Wastes: operators' })).toBeVisible();
-  await page.getByRole('button', { name: 'New operator' }).click();
+  await page.getByRole('link', { name: 'Character creation' }).click();
+  await expect(page.getByRole('link', { name: 'Character creation' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
 
   // 1. Attributes: the array, placed by hand.
   await page.getByRole('button', { name: /^Place 14/ }).click();
@@ -109,12 +113,24 @@ test('starts a Wired operator with cyber and a chrome syndrome', async ({ page }
 
   const add = (name: string) =>
     page.getByRole('button', { name: `Add ${name}`, exact: true }).click();
+  const shielding = 'Dermal Armor/Trauma Shielding';
+  await page.getByText('Body', { exact: true }).click();
+  await expect(page.getByRole('button', { name: `Add ${shielding}`, exact: true })).toBeDisabled();
+  await page.getByText('Skin', { exact: true }).click();
+  await expect(page.getByText(`${shielding} is listed under Body.`)).toBeVisible();
+  await add('Dermal Armor I');
+  await add(shielding);
+  await expect(page.getByText(/\$140,000 of \$200,000 spent/)).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Operator sheet' })).toContainText(
+    'Trauma Target 9',
+  );
+  await page.getByRole('button', { name: `Remove ${shielding}`, exact: true }).click();
+  await page.getByRole('button', { name: 'Remove Dermal Armor I', exact: true }).click();
   await page.getByText('Nerve', { exact: true }).click();
   await add('Coordination Augment I');
   // Two Strain of Nerve cyber is 4 Alienation, under a Wisdom of 9.
   await expect(page.getByText('System Strain 2 of 11; Alienation 4 of 9.')).toBeVisible();
   await add('Reaction Booster I');
-  await page.getByText('Skin', { exact: true }).click();
   await add('Dermal Armor I');
   await add('Sharkskin Electrodes');
   await page.getByText('Limb', { exact: true }).click();

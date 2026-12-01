@@ -1,0 +1,79 @@
+[
+  {
+    "id": "starter-mara",
+    "name": "Mara Vale",
+    "goal": "Find out what happened to the last convoy.",
+    "scores": { "str": 10, "dex": 14, "con": 12, "int": 7, "wis": 11, "cha": 9 },
+    "background": "soldier",
+    "learning": [1, 4],
+    "edges": ["hard-to-kill", "on-target"],
+    "focus": "alert",
+    "skillPicks": { "bg-free": "shoot", "edge-1-0": "shoot" },
+    "freeSkill": "drive",
+    "cyber": [],
+    "programs": [],
+    "bought": [
+      { "kind": "armor", "id": "street-leathers", "quantity": 1 },
+      { "kind": "gear", "id": "ammunition-per-round", "quantity": 40 }
+    ],
+    "freeItem": { "kind": "weapon", "id": "rifle" }
+  },
+  {
+    "id": "starter-ives",
+    "name": "Ives Calder",
+    "goal": "Keep the rig running long enough to map a safer road.",
+    "scores": { "str": 9, "dex": 14, "con": 12, "int": 11, "wis": 7, "cha": 10 },
+    "background": "technician",
+    "learning": [0, 6],
+    "edges": ["hard-to-kill", "wired"],
+    "focus": "ace-driver",
+    "skillPicks": {},
+    "freeSkill": "shoot",
+    "cyber": ["dermal-armor-i", "dermal-armor-trauma-shielding"],
+    "programs": [],
+    "bought": [
+      { "kind": "gear", "id": "kit-basic-tools", "quantity": 1 },
+      { "kind": "gear", "id": "ammunition-per-round", "quantity": 40 }
+    ],
+    "freeItem": { "kind": "weapon", "id": "rifle" }
+  },
+  {
+    "id": "starter-nell",
+    "name": "Nell Soto",
+    "goal": "Bring medical supplies to settlements off the highway.",
+    "scores": { "str": 7, "dex": 11, "con": 12, "int": 14, "wis": 10, "cha": 9 },
+    "background": "soldier",
+    "learning": [5, 4],
+    "edges": ["hard-to-kill", "on-target"],
+    "focus": "healer",
+    "skillPicks": { "bg-free": "shoot", "edge-1-0": "shoot" },
+    "freeSkill": "drive",
+    "cyber": [],
+    "programs": [],
+    "bought": [
+      { "kind": "armor", "id": "street-leathers", "quantity": 1 },
+      { "kind": "gear", "id": "kit-medkit", "quantity": 1 },
+      { "kind": "gear", "id": "ammunition-per-round", "quantity": 30 }
+    ],
+    "freeItem": { "kind": "weapon", "id": "rifle" }
+  },
+  {
+    "id": "starter-jin",
+    "name": "Jin Park",
+    "goal": "Recover the highway dispatch logs from the old network.",
+    "scores": { "str": 7, "dex": 12, "con": 11, "int": 14, "wis": 9, "cha": 10 },
+    "background": "technician",
+    "learning": [1, 4],
+    "edges": ["hard-to-kill", "hacker"],
+    "focus": "tinker",
+    "skillPicks": {},
+    "freeSkill": "shoot",
+    "cyber": [],
+    "programs": ["analyze", "deactivate", "stun", "avatar", "camera", "door", "drone", "turret"],
+    "bought": [
+      { "kind": "armor", "id": "street-leathers", "quantity": 1 },
+      { "kind": "gear", "id": "ammunition-per-round", "quantity": 40 }
+    ],
+    "freeItem": { "kind": "weapon", "id": "rifle" }
+  }
+]

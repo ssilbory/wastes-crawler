@@ -33,6 +33,10 @@ export const MAT = {
   blood: 24,
   gold: 25,
   fog: 26,
+  steel: 27,
+  ceramic: 28,
+  ochre: 29,
+  strip: 30,
 } as const;
 
 export type Mat = (typeof MAT)[keyof typeof MAT];
@@ -80,6 +84,10 @@ const BASES: Record<Mat, Base> = {
   [MAT.blood]: { h: 2, s: 0.72, l: 0.56 },
   [MAT.gold]: { h: 45, s: 0.78, l: 0.64 },
   [MAT.fog]: { h: 30, s: 0.22, l: 0.32 },
+  [MAT.steel]: { h: 183, s: 0.24, l: 0.71 },
+  [MAT.ceramic]: { h: 183, s: 0.16, l: 0.77 },
+  [MAT.ochre]: { h: 42, s: 0.64, l: 0.78 },
+  [MAT.strip]: { h: 167, s: 0.63, l: 0.91, glows: true },
 };
 
 /** Whether a material makes its own light. */

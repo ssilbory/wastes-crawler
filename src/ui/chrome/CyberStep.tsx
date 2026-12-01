@@ -1,7 +1,8 @@
 import { WIRED_BUDGET } from '../../game/cwn/cyber.ts';
+import { wiredCyberCost } from '../../game/cwn/evaluate.ts';
 import { Select, Step } from '../builder/Field.tsx';
 import type { StepProps } from './common.ts';
-import { cwn, cyberRules, dollars } from './data.ts';
+import { chromeRules, cwn, cyberRules, dollars } from './data.ts';
 
 const TYPES = ['body', 'head', 'skin', 'limb', 'sensory', 'nerve', 'none'] as const;
 const TYPE_NAMES = {
@@ -33,52 +34,81 @@ export function CyberStep(props: StepProps) {
     const i = choices.cyber.lastIndexOf(id);
     set({ cyber: choices.cyber.filter((_, j) => j !== i) });
   };
-  const repeatable = (id: string) =>
-    cyberRules.systems.some((s) => s.id === id && s.repeatStrain !== undefined);
+  const cost = wiredCyberCost(cwn, chromeRules, choices);
   return (
     <Step title="5. Cyber" status={ev.steps.cyber}>
       <p>
-        {dollars(state?.cost ?? 0)} of {dollars(WIRED_BUDGET)} spent. System Strain{' '}
+        {dollars(cost)} of {dollars(WIRED_BUDGET)} spent. System Strain{' '}
         {state ? `${state.strain} of ${state.strainMax}` : '—'}; Alienation{' '}
         {state ? `${state.alienation} of ${state.alienationMax}` : '—'}.
       </p>
       {TYPES.map((type) => (
         <details key={type}>
           <summary>{TYPE_NAMES[type]}</summary>
+          {type === 'skin' && (
+            <p class="hint">Dermal Armor/Trauma Shielding is listed under Body.</p>
+          )}
           <table class="shop">
             <tbody>
               {cwn.cyberware
                 .filter((c) => c.type === type)
-                .map((c) => (
-                  <tr key={c.id} title={c.description}>
-                    <td>{c.name}</td>
-                    <td>{dollars(c.cost)}</td>
-                    <td>Strain {c.strain}</td>
-                    <td>{c.concealment}</td>
-                    <td>
-                      <button
-                        type="button"
-                        aria-label={`Remove ${c.name}`}
-                        disabled={count(c.id) === 0}
-                        onClick={() => remove(c.id)}
-                      >
-                        −
-                      </button>{' '}
-                      {count(c.id)}{' '}
-                      <button
-                        type="button"
-                        aria-label={`Add ${c.name}`}
-                        disabled={
-                          (count(c.id) > 0 && !repeatable(c.id)) ||
-                          (state?.cost ?? 0) + c.cost > WIRED_BUDGET
-                        }
-                        onClick={() => set({ cyber: [...choices.cyber, c.id] })}
-                      >
-                        +
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                .map((c) => {
+                  const effect = cyberRules.systems.find((system) => system.id === c.id);
+                  const req = effect?.requires;
+                  const requiredIds =
+                    req?.type === undefined && req?.score === undefined ? req?.anyOf : undefined;
+                  const missing =
+                    requiredIds && !requiredIds.some((id) => choices.cyber.includes(id));
+                  const price = wiredCyberCost(cwn, chromeRules, choices, c.cost) - cost;
+                  const overBudget = cost + price > WIRED_BUDGET;
+                  return (
+                    <tr key={c.id} title={c.description}>
+                      <td>
+                        {c.name}
+                        {requiredIds && (
+                          <div class="hint">
+                            Requires{' '}
+                            {requiredIds
+                              .map((id) => cwn.cyberware.find((system) => system.id === id)?.name)
+                              .join(' or ')}
+                            .
+                          </div>
+                        )}
+                      </td>
+                      <td>{dollars(price)}</td>
+                      <td>Strain {c.strain}</td>
+                      <td>{c.concealment}</td>
+                      <td>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${c.name}`}
+                          disabled={count(c.id) === 0}
+                          onClick={() => remove(c.id)}
+                        >
+                          −
+                        </button>{' '}
+                        {count(c.id)}{' '}
+                        <button
+                          type="button"
+                          aria-label={`Add ${c.name}`}
+                          disabled={
+                            (count(c.id) > 0 && effect?.repeatStrain === undefined) ||
+                            missing ||
+                            overBudget
+                          }
+                          title={
+                            overBudget
+                              ? `Only ${dollars(WIRED_BUDGET - cost)} left in the Wired budget`
+                              : undefined
+                          }
+                          onClick={() => set({ cyber: [...choices.cyber, c.id] })}
+                        >
+                          +
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
             </tbody>
           </table>
         </details>

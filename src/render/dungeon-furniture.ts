@@ -4,9 +4,9 @@ import type { Furniture } from '../data/schemas/index.ts';
 import type { Cell } from '../rules/grid.ts';
 import { flatOn } from './dungeon-geometry.ts';
 import { shade, type Panel } from './dungeon-panel.ts';
-import { furnitureIn } from './furniture-art.ts';
+import { furnitureIn, type FurnitureKind } from './furniture-art.ts';
 
-export type FurnitureAt = (c: Cell) => Furniture['kind'] | null;
+export type FurnitureAt = (c: Cell) => FurnitureKind | null;
 
 /** What stands on each cell of a level. */
 export const furnitureOf =
@@ -15,7 +15,7 @@ export const furnitureOf =
     list.find((f) => f.at.x === c.x && f.at.y === c.y)?.kind ?? null;
 
 /** A piece of furniture standing in the middle of its cell, shaded like stone. */
-export function furniturePanel(kind: Furniture['kind'], depth: number, lateral: number): Panel {
+export function furniturePanel(kind: FurnitureKind, depth: number, lateral: number): Panel {
   const art = furnitureIn(kind, depth, lateral);
   return {
     key: `furniture-${depth}-${lateral}`,

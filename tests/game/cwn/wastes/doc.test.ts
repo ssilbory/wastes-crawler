@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Operator } from '../../../../src/data/schemas/cwn/index.ts';
-import { bedRest, therapy, treatFrailty } from '../../../../src/game/cwn/wastes/clinic.ts';
+import {
+  bedRest,
+  therapy,
+  treatCrewFrailty,
+  treatFrailty,
+} from '../../../../src/game/cwn/wastes/clinic.ts';
 import {
   cyberShelf,
   install,
@@ -180,6 +185,43 @@ describe('the clinic (CWN 2.5.1, 2.5.3, 3.6.8.1)', () => {
       'there’s no street doc here',
     );
     expect(bedRest(townCtx, w, createRng('x'))).toBe('rest up in a settlement');
+  });
+
+  it('lets a Healer use the best two dice and a Cyberdoc use a cyberdoc kit', () => {
+    const physician = (id: 'healer' | 'cyberdoc', kit: string) =>
+      operator(id, {
+        foci: [{ id, level: 1 }],
+        skills: { heal: 0 },
+        inventory: [{ kind: 'gear', id: kit, quantity: 1 }],
+      });
+    const w = inTown([
+      operator('a'),
+      operator('b'),
+      physician('healer', 'kit-medkit'),
+      physician('cyberdoc', 'kit-cyberdoc'),
+    ]);
+    const treat = (doc: string, patient: string, dice: number[]) =>
+      treatCrewFrailty(townCtx, w, scriptedRng(dice), doc, patient);
+    w.frail = [
+      { id: 'a', tried: false },
+      { id: 'b', tried: false },
+    ];
+    w.encounter = { entry: 0, count: 1, hostile: true, caught: false, scouted: false };
+    expect(treat('healer', 'a', [])).toMatch(/deal with the encounter/);
+    w.encounter = null;
+    expect(treat('a', 'b', [])).toMatch(/needs a Healer or Cyberdoc/);
+    expect(treat('healer', 'missing', [])).toBe('they aren’t Frail');
+    expect(treat('healer', 'a', [1, 4, 6])).toBeNull();
+    expect(w.frail).toEqual([{ id: 'b', tried: false }]);
+    expect(treat('cyberdoc', 'b', [4, 4])).toBeNull();
+    expect(w.frail).toEqual([{ id: 'b', tried: true }]);
+    expect(w.steps).toBe(2);
+    expect(w.stash.scrap).toBe(100000);
+    expect(treat('healer', 'b', [])).toMatch(/one try/);
+    expect(treatFrailty(townCtx, w, scriptedRng([]), 'b', 'scrap')).toMatch(/one try/);
+    w.frail = [{ id: 'b', tried: false }];
+    w.steps = townCtx.content.travel.stepsPerDay;
+    expect(treat('healer', 'b', [])).toMatch(/day is spent/);
   });
 
   it('lets a medic with a medkit stand in for the doc at bed rest', () => {

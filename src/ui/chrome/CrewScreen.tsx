@@ -1,6 +1,7 @@
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
+import { FrailtyPanel } from './FrailtyPanel.tsx';
 import { GaragePanel } from './GaragePanel.tsx';
 import { RigSheet } from './RigSheet.tsx';
 import { HackingPanel } from './HackingPanel.tsx';
@@ -20,12 +21,13 @@ export function CrewScreen(props: {
 }) {
   const { ctx, world, play } = props;
   return (
-    <div class="wastes-pages">
+    <section class="wastes-pages" aria-label="Crew and rig" tabIndex={0}>
       {props.message && (
         <p class="error" role="alert">
           {props.message}
         </p>
       )}
+      <FrailtyPanel ctx={ctx} world={world} play={play} />
       <LevelUpPanel ctx={ctx} world={world} play={play} />
       <MagicPanel ctx={ctx} world={world} play={play} />
       <TreasurePanel ctx={ctx} world={world} play={play} />
@@ -33,6 +35,6 @@ export function CrewScreen(props: {
       <RigSheet ctx={ctx} world={world} />
       <GaragePanel ctx={ctx} world={world} play={play} />
       <RoadLog world={world} lines={6} />
-    </div>
+    </section>
   );
 }

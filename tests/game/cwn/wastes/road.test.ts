@@ -256,6 +256,7 @@ describe('mending the rig (CWN 3.9.1)', () => {
       },
     };
     const n = at(0, undefined, bare);
+    n.position = { col: 2, row: 1 };
     repairRig(bare, n);
     expect(n.rig.hp).toBe(0);
   });

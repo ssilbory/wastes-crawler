@@ -38,6 +38,8 @@ import magicWorld from '../../data/content/chrome/magic-world.json';
 import crawl from '../../data/content/chrome/crawl.json';
 import ladder from '../../data/content/chrome/ladder.json';
 import networks from '../../data/content/chrome/networks.json';
+import starterCrew from '../../data/content/chrome/starter-crew.json';
+import { StarterCrewSchema, type StarterCrew } from './schemas/cwn/starter-crew.ts';
 import {
   CrawlContentSchema,
   LadderContentSchema,
@@ -173,4 +175,8 @@ export const SHIPPED_NETWORKS: unknown = networks;
 
 export function loadNetworks(): NetworkContent {
   return parseShipped(NetworkContentSchema, SHIPPED_NETWORKS) as NetworkContent;
+}
+
+export function loadStarterCrew(): StarterCrew {
+  return StarterCrewSchema.parse(starterCrew);
 }

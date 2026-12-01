@@ -1,10 +1,12 @@
 import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
+import { buyRoadMap, roadMapOffer, roadMapPrice } from '../../game/cwn/wastes/road-maps.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
 import { refuel, type Payment } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { servicesOf } from '../../render/wastes-info.ts';
 import type { Rng } from '../../rules/rng.ts';
+import { dollars } from './data.ts';
 import { DocPanel } from './DocPanel.tsx';
 import { TradePanel } from './TradePanel.tsx';
 import { RoadLog } from './RoadLog.tsx';
@@ -22,6 +24,11 @@ export function TownScreen(props: {
   const [pay, setPay] = useState<Payment>('bullets');
   const here = siteHere(ctx, world);
   if (!here) return null;
+  const mapPrice = roadMapPrice(ctx, world);
+  const roadMap = mapPrice === null ? null : roadMapOffer(ctx, world);
+  const mapPayments: Payment[] = here.services.credits
+    ? ['bullets', 'scrap', 'credits']
+    : ['bullets', 'scrap'];
   return (
     <div class="wastes-pages">
       <section class="sheet" aria-label={here.name}>
@@ -46,6 +53,25 @@ export function TownScreen(props: {
               <option value="scrap">scrap</option>
               {here.services.credits && <option value="credits">credits</option>}
             </select>
+          </div>
+        )}
+        {roadMap && mapPrice !== null && (
+          <div role="group" aria-label="Road map">
+            <h3>Road map to {roadMap.destination.name}</h3>
+            <div class="actions">
+              {mapPayments.map((payment) => (
+                <button
+                  type="button"
+                  key={payment}
+                  onClick={() => play((w) => buyRoadMap(ctx, w, roadMap.destination.id, payment))}
+                >
+                  Buy for{' '}
+                  {payment === 'credits'
+                    ? `${dollars(mapPrice)} credits`
+                    : `${Math.ceil(mapPrice / ctx.content.currency[payment === 'bullets' ? 'bullet' : 'scrap'])} ${payment}`}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         {props.message && (

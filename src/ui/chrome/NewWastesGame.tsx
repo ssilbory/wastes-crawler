@@ -1,3 +1,5 @@
+import type { Slot } from '../storage.ts';
+import { ChromeTabs } from './ChromeTabs.tsx';
 import { useState } from 'preact/hooks';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import {
@@ -6,6 +8,7 @@ import {
   type RigDesign,
   type WastesContext,
 } from '../../game/cwn/wastes/world.ts';
+import { viewOf } from '../../game/cwn/wastes/map.ts';
 import { checkRig } from '../../game/cwn/wastes/rig-design.ts';
 import { RigDesigner } from './RigDesigner.tsx';
 import { createRng } from '../../rules/rng.ts';
@@ -20,7 +23,11 @@ export function NewGame(props: {
   operators: readonly Operator[];
   seed: string | null;
   onStart: (w: WastesWorld) => void;
+  saveSlot?: { number: Slot; replacing: boolean; error: string | null };
+  onCancel?: () => void;
+  onStarterCrew?: () => string[] | null;
 }) {
+  const [starterError, setStarterError] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const [magic, setMagic] = useState(props.ctx.content.magicByDefault);
   const [setting, setSetting] = useState<'wastes' | 'magic'>('wastes');
@@ -35,7 +42,14 @@ export function NewGame(props: {
   const allowed = (o: Operator) => magic || !o.magic;
   const crew = picked.filter((id) => props.operators.some((o) => o.id === id && allowed(o)));
   const team = props.operators.filter((o) => crew.includes(o.id));
-  const rigProblem = checkRig(props.ctx, design, team).problem;
+  const rig = checkRig(props.ctx, design, team);
+  const start =
+    setting === 'magic'
+      ? (props.ctx.content.magicStart ?? props.ctx.content.start)
+      : props.ctx.content.start;
+  const startName =
+    viewOf(props.ctx.content, start.map).site(start)?.name ?? 'the starting settlement';
+  const spare = props.ctx.content.fuel.spareUnits;
   // The stock rig as it stands is saved as no design at all.
   const isStock =
     design.model === stock.model &&
@@ -43,12 +57,20 @@ export function NewGame(props: {
     design.weapons.join() === stock.weapons.join();
   return (
     <div class="builder chrome-list">
+      {props.saveSlot && <ChromeTabs current="overland" />}
       <main>
-        <h1>Into the wastes</h1>
+        <h1>
+          {props.saveSlot ? `New campaign in slot ${props.saveSlot.number}` : 'Into the wastes'}
+        </h1>
+        {props.saveSlot?.replacing && <p>Rolling out replaces the existing save in this slot.</p>}
+        {props.saveSlot?.error && (
+          <p class="error" role="alert">
+            {props.saveSlot.error}
+          </p>
+        )}
         <p class="hint">
-          Pick a crew of up to {limit} for the rig. The crew rolls out of the city's Gate Nine with
-          a full tank and three spare days of fuel in jerrycans. Bullets and scrap are the money out
-          here; the gate also takes credits.
+          Pick a crew of up to {limit}. The rig leaves {startName} with a full tank and {spare}{' '}
+          spare fuel units. Bullets and scrap are the money in the wastes.
         </p>
         {magicWorld && (
           <fieldset>
@@ -91,6 +113,26 @@ export function NewGame(props: {
         </label>
         <fieldset>
           <legend>Crew</legend>
+          {props.onStarterCrew && (
+            <>
+              <p class="hint">Recruit a rifle specialist, a driver, a medic, and a hacker.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  const ids = props.onStarterCrew?.() ?? null;
+                  setStarterError(ids === null);
+                  if (ids) setPicked(ids);
+                }}
+              >
+                Use the starter crew
+              </button>
+              {starterError && (
+                <p class="error" role="alert">
+                  The starter crew could not be saved to the operator roster.
+                </p>
+              )}
+            </>
+          )}
           {props.operators.map((o) => (
             <label key={o.id} class="check">
               <input
@@ -111,31 +153,43 @@ export function NewGame(props: {
           ))}
         </fieldset>
         <RigDesigner ctx={props.ctx} crew={team} design={design} onChange={setDesign} />
+        {!rig.stats.services.includes('tool-rack') && (
+          <p class="hint">
+            Fit a Tool Rack to get the rig moving again at camp after it is disabled.
+          </p>
+        )}
         {crew.length > limit && (
           <p class="error" role="alert">
             That rig carries {limit}.
           </p>
         )}
-        <button
-          type="button"
-          class="create"
-          disabled={crew.length === 0 || crew.length > limit || rigProblem !== null}
-          onClick={() => {
-            const rng = props.seed ? createRng(props.seed) : freshRng();
-            props.onStart(
-              newWastesWorld(
-                props.ctx,
-                props.operators.filter((o) => crew.includes(o.id)),
-                rng,
-                magic,
-                setting,
-                isStock ? null : design,
-              ),
-            );
-          }}
-        >
-          Roll out
-        </button>
+        <div class="actions">
+          <button
+            type="button"
+            class="create"
+            disabled={crew.length === 0 || crew.length > limit || rig.problem !== null}
+            onClick={() => {
+              const rng = props.seed ? createRng(props.seed) : freshRng();
+              props.onStart(
+                newWastesWorld(
+                  props.ctx,
+                  props.operators.filter((o) => crew.includes(o.id)),
+                  rng,
+                  magic,
+                  setting,
+                  isStock ? null : design,
+                ),
+              );
+            }}
+          >
+            Roll out
+          </button>
+          {props.onCancel && (
+            <button type="button" onClick={props.onCancel}>
+              Back to save slots
+            </button>
+          )}
+        </div>
       </main>
     </div>
   );
