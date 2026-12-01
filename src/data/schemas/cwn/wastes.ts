@@ -239,6 +239,7 @@ export const WastesContentSchema = z.strictObject({
   cyberCare: z.strictObject({ intervalDays: z.int().min(1), wiredFirstDays: z.int().min(1) }),
   /** Dollars a bullet and a unit of scrap are worth. */
   currency: z.strictObject({ bullet: z.int().min(1), scrap: z.int().min(1) }),
+  roadMapPrice: z.int().positive().optional(),
   /** Whether a new game here starts with magic on; the player may change it before starting. */
   magicByDefault: z.boolean(),
 });

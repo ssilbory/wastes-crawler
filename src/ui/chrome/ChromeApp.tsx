@@ -7,11 +7,16 @@ import './chrome.css';
 import { backgroundName, chromeRules, cwn, dollars, edgeName, focusName } from './data.ts';
 import { OperatorBuilder } from './OperatorBuilder.tsx';
 import { SkirmishApp } from './SkirmishApp.tsx';
+import { SLOTS, type Slot } from '../storage.ts';
+import { ChromeTabs } from './ChromeTabs.tsx';
+import { WastesSlots } from './WastesSlots.tsx';
 import { WastesApp } from './WastesApp.tsx';
 import { vehicleLine } from './VehiclesStep.tsx';
 import { fittingsOf, vehicleStats } from '../../game/cwn/vehicles.ts';
 import { OperatorSheet, type SheetView } from './OperatorSheet.tsx';
 import { loadOperators, saveOperators } from './storage.ts';
+import { loadStarterCrew } from '../../data/cwn.ts';
+import { recruitStarterCrew } from '../../game/cwn/starter-crew.ts';
 import { operatorSheet } from '../../game/cwn/sheet.ts';
 
 const rigStats = vehicleStats(cwn, chromeRules.vehicles, chromeRules.vehicles.rig);
@@ -20,7 +25,8 @@ type View =
   | { kind: 'list' }
   | { kind: 'new' }
   | { kind: 'skirmish'; seed: string | null }
-  | { kind: 'wastes'; seed: string | null }
+  | { kind: 'slots' }
+  | { kind: 'wastes'; slot: Slot; seed: string | null }
   | { kind: 'sheet'; id: string };
 
 /** `#/chrome` lists operators, `#/chrome/new` makes one, `#/chrome/sheet/<id>` shows one. */
@@ -28,8 +34,11 @@ function viewOf(hash: string): View {
   if (hash === '#/chrome/new') return { kind: 'new' };
   const skirmish = /^#\/chrome\/skirmish(?:\/seed\/([\w-]+))?$/.exec(hash);
   if (skirmish) return { kind: 'skirmish', seed: skirmish[1] ?? null };
-  const game = /^#\/chrome\/wastes(?:\/seed\/([\w-]+))?$/.exec(hash);
-  if (game) return { kind: 'wastes', seed: game[1] ?? null };
+  if (hash === '#/chrome/wastes') return { kind: 'slots' };
+  const slot = SLOTS.find((n) => hash === `#/chrome/wastes/slot/${n}`);
+  if (slot !== undefined) return { kind: 'wastes', slot, seed: null };
+  const game = /^#\/chrome\/wastes\/seed\/([\w-]+)$/.exec(hash);
+  if (game) return { kind: 'wastes', slot: 1, seed: game[1] ?? null };
   const sheet = /^#\/chrome\/sheet\/([a-z0-9-]+)$/.exec(hash);
   return sheet?.[1] ? { kind: 'sheet', id: sheet[1] } : { kind: 'list' };
 }
@@ -87,24 +96,50 @@ export function ChromeApp() {
     if (!saveOperators(next)) return false;
     setLoaded({ operators: next, errors: loaded.errors });
     setStatus(message);
-    go('#/chrome');
     return true;
   };
 
-  if (view.kind === 'new') {
+  const operatorBuilder = (onDone: () => void, inCampaign = false) => (
+    <OperatorBuilder
+      taken={operators.map((o) => o.id)}
+      inCampaign={inCampaign}
+      onSave={(o) => {
+        if (!store([...operators, o], `${o.name} joined the crew.`)) return false;
+        onDone();
+        return true;
+      }}
+      onCancel={onDone}
+    />
+  );
+
+  if (view.kind === 'new') return operatorBuilder(() => go('#/chrome'));
+  if (view.kind === 'skirmish') return <SkirmishApp operators={operators} seed={view.seed} />;
+  if (view.kind === 'slots')
     return (
-      <OperatorBuilder
-        taken={operators.map((o) => o.id)}
-        onSave={(o) => store([...operators, o], `${o.name} joined the crew.`)}
-        onCancel={() => go('#/chrome')}
+      <WastesSlots
+        operators={operators}
+        onStarterCrew={() => {
+          const recruited = recruitStarterCrew(cwn, chromeRules, loadStarterCrew(), operators);
+          return store(recruited.roster, 'The starter crew joined the roster.')
+            ? recruited.crew
+            : null;
+        }}
       />
     );
-  }
-  if (view.kind === 'skirmish') return <SkirmishApp operators={operators} seed={view.seed} />;
-  if (view.kind === 'wastes') return <WastesApp operators={operators} seed={view.seed} />;
+  if (view.kind === 'wastes')
+    return (
+      <WastesApp
+        key={location.hash}
+        operators={operators}
+        seed={view.seed}
+        slot={view.slot}
+        renderOperatorBuilder={(onDone) => operatorBuilder(onDone, true)}
+      />
+    );
   const shown = view.kind === 'sheet' ? operators.find((o) => o.id === view.id) : undefined;
   return (
     <div class="builder chrome-list">
+      <ChromeTabs current="operators" />
       <main>
         <h1>Chrome Wastes: operators</h1>
         <p class="hint">
@@ -118,14 +153,6 @@ export function ChromeApp() {
           </p>
         ))}
         <div class="actions">
-          <button type="button" onClick={() => go('#/chrome/new')}>
-            New operator
-          </button>
-          {operators.length > 0 && (
-            <button type="button" onClick={() => go('#/chrome/wastes')}>
-              Into the wastes
-            </button>
-          )}
           {operators.length > 0 && (
             <button type="button" onClick={() => go('#/chrome/skirmish')}>
               Skirmish
@@ -156,7 +183,7 @@ export function ChromeApp() {
                         )
                       ) {
                         setStatus('Browser storage is unavailable, so nothing was deleted.');
-                      }
+                      } else go('#/chrome');
                     }}
                   >
                     Delete

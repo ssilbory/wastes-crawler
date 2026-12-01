@@ -1,8 +1,35 @@
 /* Chrome Wastes pages: the operator list leaves room for the ☰ button and keeps sheets narrow. */
 /* Clear of the ☰ menu button in the corner: the builder's own padding would put it on top. */
 .builder.chrome-list,
-.chrome-list {
+.chrome-list,
+.builder.chrome-builder {
   padding-top: 3.5rem;
+}
+
+.chrome-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.chrome-tabs a {
+  padding: 0.3rem 0.5rem;
+}
+
+.chrome-tabs [aria-current='page'] {
+  color: var(--accent-ink);
+  background: var(--accent);
+  text-decoration: none;
+}
+
+.wastes-save-slot {
+  margin-bottom: 10px;
+}
+
+.wastes-save-slot :is(h2, p) {
+  margin: 0 0 6px;
 }
 
 .chrome-list .sheet {
@@ -40,6 +67,9 @@
   gap: 8px;
   padding: 8px 10px 10px;
   overflow: hidden;
+}
+.wastes-screen[hidden] {
+  display: none;
 }
 .wastes-hud {
   display: flex;
@@ -148,8 +178,12 @@
   max-width: none;
   margin: 0;
 }
+.wastes-screen-crew .wastes-pages > .sheet {
+  position: static;
+  min-width: 0;
+}
 @media (max-width: 760px) {
-  .wastes-screen {
+  .wastes-screen:not(.wastes-screen-crew) {
     height: auto;
     overflow: visible;
   }

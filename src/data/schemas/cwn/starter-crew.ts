@@ -1,0 +1,33 @@
+import { z } from 'zod';
+import { IdSchema } from '../common.ts';
+import { OperatorItemSchema } from './operator.ts';
+
+export const StarterCrewSchema = z
+  .array(
+    z.strictObject({
+      id: IdSchema,
+      name: z.string().min(1).max(60),
+      goal: z.string().min(1).max(200),
+      scores: z.strictObject({
+        str: z.int(),
+        dex: z.int(),
+        con: z.int(),
+        int: z.int(),
+        wis: z.int(),
+        cha: z.int(),
+      }),
+      background: IdSchema,
+      learning: z.tuple([z.int().min(0), z.int().min(0)]),
+      edges: z.tuple([IdSchema, IdSchema]),
+      focus: IdSchema,
+      skillPicks: z.record(z.string(), IdSchema),
+      freeSkill: IdSchema,
+      cyber: z.array(IdSchema),
+      programs: z.array(IdSchema),
+      bought: z.array(OperatorItemSchema),
+      freeItem: OperatorItemSchema.omit({ quantity: true }),
+    }),
+  )
+  .length(4);
+
+export type StarterCrew = z.infer<typeof StarterCrewSchema>;

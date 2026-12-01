@@ -18,6 +18,7 @@ import { DronesStep } from './DronesStep.tsx';
 import { VehiclesStep } from './VehiclesStep.tsx';
 import { chromeRules, cwn } from './data.ts';
 import { FreeSkillStep, GearStep, IdentityStep } from './EndSteps.tsx';
+import { ChromeTabs } from './ChromeTabs.tsx';
 import { OperatorSheet } from './OperatorSheet.tsx';
 import { AttributesStep, BackgroundStep } from './OriginSteps.tsx';
 import { EdgesStep, FociStep } from './PickSteps.tsx';
@@ -67,6 +68,7 @@ export function OperatorBuilder(props: {
   taken: readonly string[];
   onSave: (operator: Operator) => boolean;
   onCancel: () => void;
+  inCampaign?: boolean;
 }) {
   const rng = useRef(freshRng());
   const [choices, setChoices] = useState<OperatorChoices>(emptyOperatorChoices);
@@ -122,24 +124,27 @@ export function OperatorBuilder(props: {
   };
 
   return (
-    <div class="builder wizard">
-      <nav class="step-nav" aria-label="Operator steps">
-        <ol>
-          {OPERATOR_STEPS.map((s, i) => (
-            <li key={s}>
-              <button
-                type="button"
-                class={`step-link step-link-${ev.steps[s].state}`}
-                aria-current={i === at ? 'step' : undefined}
-                onClick={() => setAt(i)}
-              >
-                <span class="step-num">{i + 1}</span> {NAMES[s]}
-                {MARK[ev.steps[s].state]}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
+    <div class="builder wizard chrome-builder">
+      <div>
+        {!props.inCampaign && <ChromeTabs current="creation" />}
+        <nav class="step-nav" aria-label="Operator steps">
+          <ol>
+            {OPERATOR_STEPS.map((s, i) => (
+              <li key={s}>
+                <button
+                  type="button"
+                  class={`step-link step-link-${ev.steps[s].state}`}
+                  aria-current={i === at ? 'step' : undefined}
+                  onClick={() => setAt(i)}
+                >
+                  <span class="step-num">{i + 1}</span> {NAMES[s]}
+                  {MARK[ev.steps[s].state]}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
       <div class="wizard-body">
         <div class="wizard-pages" ref={pages}>
           {pagesFor[current]()}

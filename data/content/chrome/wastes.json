@@ -1592,6 +1592,7 @@
     "intervalDays": 30,
     "wiredFirstDays": 60
   },
+  "roadMapPrice": 10,
   "currency": {
     "bullet": 1,
     "scrap": 10

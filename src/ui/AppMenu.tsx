@@ -35,6 +35,7 @@ const CHROME: Entry[] = [
   { href: '#/title', label: 'Title screen' },
   { href: '#/chrome/wastes', label: 'The wastes' },
   { href: '#/chrome', label: 'Operators' },
+  { href: '#/chrome/new', label: 'Character creation' },
   { href: '#/chrome/skirmish', label: 'Skirmish' },
   { href: '#/settings', label: 'Settings' },
   { href: '#/help', label: 'Help' },

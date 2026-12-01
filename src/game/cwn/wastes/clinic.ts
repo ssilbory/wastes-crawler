@@ -7,14 +7,17 @@ import {
   THERAPY_DAYS,
   THERAPY_WEEK_COST,
 } from '../../../rules/cwn/settlements.ts';
+import { cwnSkillCheck } from '../../../rules/cwn/core.ts';
+import { rollDice } from '../../../rules/dice.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { MEDKITS } from '../combat/setup.ts';
 import { cyberState } from '../cyber.ts';
 import { docHere, surgery } from './doc.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
-import { passDay } from './travel.ts';
-import { cureInfection } from './infection.ts';
+import { DAY_SPENT, passDay } from './travel.ts';
+import { operatorSheet } from '../sheet.ts';
+import { cureInfection, passSteps } from './infection.ts';
 import { addLog, type WastesContext } from './world.ts';
 
 const opIn = (w: WastesWorld, id: string) => w.crew.find((o) => o.id === id);
@@ -45,13 +48,68 @@ export function treatFrailty(
   if (unpaid) return unpaid;
   const name = (opIn(w, operatorId) as Operator).name;
   const cured = surgery(rng, doc, 0) - doc.tools >= FRAILTY_DIFFICULTY;
+  resolveFrailty(w, operatorId, name, doc.name, cured);
+  return null;
+}
+
+function resolveFrailty(
+  w: WastesWorld,
+  id: string,
+  patient: string,
+  physician: string,
+  cured: boolean,
+) {
   w.frail = cured
-    ? w.frail.filter((f) => f.id !== operatorId)
-    : w.frail.map((f) => (f.id === operatorId ? { ...f, tried: true } : f));
+    ? w.frail.filter((f) => f.id !== id)
+    : w.frail.map((f) => (f.id === id ? { ...f, tried: true } : f));
   addLog(
     w,
-    cured ? `${doc.name} cures ${name}'s Frailty.` : `${doc.name} can't cure ${name}'s Frailty.`,
+    cured
+      ? `${physician} cures ${patient}'s Frailty.`
+      : `${physician} can't cure ${patient}'s Frailty.`,
   );
+}
+
+export function frailtyPhysicians(w: WastesWorld): Operator[] {
+  return w.crew.filter(
+    (o) =>
+      o.skills.heal !== undefined &&
+      o.foci.some((f) => f.id === 'healer' || f.id === 'cyberdoc') &&
+      o.inventory.some((i) => i.kind === 'gear' && MEDKITS.includes(i.id)),
+  );
+}
+
+/** CWN SRD 2.5.1 (physician's cure), 1.6.1 (Healer and Cyberdoc), and 3.6.1.2 (cyberdoc kits). */
+export function treatCrewFrailty(
+  ctx: WastesContext,
+  w: WastesWorld,
+  rng: Rng,
+  physicianId: string,
+  patientId: string,
+): string | null {
+  const why = busy(w);
+  if (why) return why;
+  const physician = frailtyPhysicians(w).find((o) => o.id === physicianId);
+  if (!physician) return 'treatment needs a Healer or Cyberdoc with a medical kit';
+  const frail = w.frail.find((f) => f.id === patientId);
+  const patient = opIn(w, patientId);
+  if (!frail || !patient) return 'they aren’t Frail';
+  if (frail.tried) return 'a physician has had their one try: bed rest it is';
+  if (w.steps >= ctx.content.travel.stepsPerDay) return DAY_SPENT;
+
+  const { modifiers } = operatorSheet(ctx.data, ctx.rules, physician);
+  const attribute = Math.max(modifiers.int, modifiers.dex);
+  const heal = physician.skills.heal ?? 0;
+  const healer = physician.foci.some((f) => f.id === 'healer');
+  const cured = healer
+    ? rollDice(rng, 3, 6)
+        .sort((a, b) => b - a)
+        .slice(0, 2)
+        .reduce((sum, die) => sum + die, heal + attribute) >= FRAILTY_DIFFICULTY
+    : cwnSkillCheck(rng, heal, attribute, FRAILTY_DIFFICULTY).success;
+
+  resolveFrailty(w, patientId, patient.name, physician.name, cured);
+  passSteps(ctx, w, 1);
   return null;
 }
 

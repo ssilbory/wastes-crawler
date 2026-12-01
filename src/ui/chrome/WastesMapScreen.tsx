@@ -67,7 +67,6 @@ export function WastesMapScreen(props: {
   message: string | null;
   onFight: () => void;
   onTown: (() => void) | null;
-  onRestart: () => void;
 }) {
   const { ctx, world } = props;
   const [dest, setDest] = useState<Hex | null>(null);
@@ -146,9 +145,7 @@ export function WastesMapScreen(props: {
           <section class="sheet" aria-label="Game over">
             <h2>The end of the road</h2>
             <p>The crew is lost in the wastes.</p>
-            <button type="button" onClick={props.onRestart}>
-              Start over
-            </button>
+            <a href="#/chrome/wastes">Overland saves</a>
           </section>
         )}
         {enc && !shown && !world.over && (
