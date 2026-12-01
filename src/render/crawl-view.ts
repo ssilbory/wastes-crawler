@@ -1,4 +1,4 @@
-// Chrome crawl drawing data. The Transit Hub display is scenery at the entrance.
+// Chrome crawl drawing data. A site's entry display is scenery inside the way in.
 import { inSight, liveAt, type Here } from '../game/cwn/crawl/levels.ts';
 import { ahead, cellKey, FACINGS, type Cell } from '../rules/grid.ts';
 import { inset, line, shape, type Quad } from './dungeon-quad.ts';
@@ -6,7 +6,8 @@ import { walkLight, type LightView } from './dungeon-light.ts';
 import { viewPanels, type Panel } from './dungeon-view.ts';
 import type { FurnitureKind } from './furniture-art.ts';
 
-export const isTransitHub = (h: Here): boolean => h.site.id === 'transit-hub';
+/** How the site is drawn in first person, or null for the plain look. */
+export const viewStyle = (h: Here): 'transit' | null => h.site.view?.style ?? null;
 
 const TRANSIT_LIGHT: LightView = {
   source: 'lantern',
@@ -25,7 +26,7 @@ const DEVICES: Partial<Record<string, FurnitureKind>> = {
 };
 
 function displayCell(h: Here): string | null {
-  if (!isTransitHub(h) || h.crawl.level !== 0) return null;
+  if (h.site.view?.entry === undefined || h.crawl.level !== 0) return null;
   const { map } = h;
   for (let y = 0; y < map.height; y++) {
     for (let x = 0; x < map.width; x++) {
@@ -89,7 +90,7 @@ function transitPanel(p: Panel): Panel {
 }
 
 export function crawlView(h: Here): { panels: Panel[]; light: LightView } {
-  const transit = isTransitHub(h);
+  const transit = viewStyle(h) === 'transit';
   const exhibit = displayCell(h);
   const visible = new Set(inSight(h, h.crawl.at, 3).map(cellKey));
   const propAt = (c: Cell): FurnitureKind | null => {

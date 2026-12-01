@@ -112,6 +112,11 @@ test('recruits the starter crew and rolls out with an empty roster', async ({ pa
     .click();
   const rollOut = page.getByRole('button', { name: 'Roll out' });
   await expect(rollOut).toBeDisabled();
+  await expect(
+    page.getByText(
+      'Recruit the starter crew: Mara Vale (rifle specialist), Ives Calder (driver), Nell Soto (medic), and Jin Park (hacker).',
+    ),
+  ).toBeVisible();
   const recruit = page.getByRole('button', { name: 'Use the starter crew' });
   await recruit.click();
   await recruit.click();

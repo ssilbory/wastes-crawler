@@ -155,6 +155,7 @@
       }
     }
   ],
+  "listedElsewhere": [{ "under": "skin", "system": "dermal-armor-trauma-shielding" }],
   "syndromes": [
     {
       "id": "fearless",

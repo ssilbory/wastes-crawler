@@ -276,6 +276,10 @@
       "id": "transit-hub",
       "name": "Old Transit Hub",
       "kind": "ruin",
+      "view": {
+        "style": "transit",
+        "entry": "An abandoned ticket terminal and an inactive sentry stand ahead."
+      },
       "levels": [],
       "profile": {
         "levels": 2,

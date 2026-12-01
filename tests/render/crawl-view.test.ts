@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseLevelMap } from '../../src/data/dungeon-map.ts';
 import { here } from '../../src/game/cwn/crawl/levels.ts';
 import { enterSite } from '../../src/game/cwn/crawl/walk.ts';
-import { crawlView } from '../../src/render/crawl-view.ts';
+import { crawlView, viewStyle } from '../../src/render/crawl-view.ts';
 import { drawSurface, newFrame } from '../../src/render/pixel/frame.ts';
 import { MAT } from '../../src/render/pixel/palette.ts';
 import { matOf } from '../../src/render/pixel/texel.ts';
@@ -15,10 +15,20 @@ function scene() {
   return here(crawlCtx, w);
 }
 
+const ENTRY = 'A dead kiosk stands ahead.';
+const transitScene = (entry: string | null = ENTRY) => {
+  const h = scene();
+  const view =
+    entry === null ? { style: 'transit' as const } : { style: 'transit' as const, entry };
+  return { ...h, site: { ...h.site, id: 'freight-depot', view } };
+};
+const hasDisplay = (art: ReturnType<typeof crawlView>) =>
+  art.panels.some((p) => p.furniture?.kind === 'transit-display');
+
 describe('Chrome crawl view', () => {
-  it('gives the Hub steel, tile, utility doors and conduits, with entrance scenery', () => {
-    const h = scene();
-    const hub = { ...h, site: { ...h.site, id: 'transit-hub' } };
+  it('gives a transit site steel, tile, utility doors and conduits, with entrance scenery', () => {
+    const hub = transitScene();
+    expect(viewStyle(hub)).toBe('transit');
     const art = crawlView(hub);
     expect(art.light).toMatchObject({ tint: '#bceee8', flicker: false });
     const surfaces = new Set(art.panels.map((p) => p.surface));
@@ -29,11 +39,27 @@ describe('Chrome crawl view', () => {
     expect(frame.mat).toContain(MAT.ceramic);
     expect(frame.mat).toContain(MAT.strip);
     expect(art.panels.some((p) => p.accent)).toBe(true);
-    expect(art.panels.some((p) => p.furniture?.kind === 'transit-display')).toBe(true);
+    expect(hasDisplay(art)).toBe(true);
     const lower = { ...hub, crawl: { ...hub.crawl, level: 1 } };
-    expect(crawlView(lower).panels.some((p) => p.furniture?.kind === 'transit-display')).toBe(
-      false,
-    );
+    expect(hasDisplay(crawlView(lower))).toBe(false);
+  });
+
+  it('draws the transit look without a display when the site gives no entry note', () => {
+    const art = crawlView(transitScene(null));
+    expect(art.light).toMatchObject({ tint: '#bceee8' });
+    expect(art.panels.some((p) => p.surface === 'bulkhead')).toBe(true);
+    expect(hasDisplay(art)).toBe(false);
+  });
+
+  it('draws the plain look for a site without a view, whatever its id', () => {
+    const h = scene();
+    const plain = { ...h, site: { ...h.site, id: 'transit-hub' } };
+    expect(plain.site.view).toBeUndefined();
+    expect(viewStyle(plain)).toBeNull();
+    const art = crawlView(plain);
+    expect(art.light.source).toBe('torch');
+    expect(art.panels.some((p) => p.surface === 'bulkhead')).toBe(false);
+    expect(hasDisplay(art)).toBe(false);
   });
 
   it('shows live devices down open corridors and hides completed or obstructed ones', () => {
@@ -54,13 +80,12 @@ describe('Chrome crawl view', () => {
   });
 
   it('supports a transit view with no reachable entrance display', () => {
-    const h = scene();
-    const hub = { ...h, site: { ...h.site, id: 'transit-hub' } };
+    const hub = transitScene();
     for (const row of ['|<|', '|T|']) {
       const parsed = parseLevelMap(['+-+', row, '+-+']);
       if (!parsed.ok) throw new Error('test map failed to parse');
       const art = crawlView({ ...hub, map: parsed.map });
-      expect(art.panels.some((p) => p.furniture?.kind === 'transit-display')).toBe(false);
+      expect(hasDisplay(art)).toBe(false);
     }
   });
 });

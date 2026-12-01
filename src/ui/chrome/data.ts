@@ -7,6 +7,7 @@ import {
   loadCrawl,
   loadLadder,
   loadNetworks,
+  loadStarterCrew,
   loadWastes,
   withHouseMagic,
 } from '../../data/cwn.ts';
@@ -57,6 +58,8 @@ export const wastes = loadWastes();
 export const crawlContent = loadCrawl();
 export const ladderContent = loadLadder();
 export const networkContent = loadNetworks();
+/** The shipped starter crew (data/content/chrome/starter-crew.json). */
+export const starterCrew = loadStarterCrew();
 
 /** Everything the wastes game reads: the SRD, the rules, and the authored content. */
 export const wastesCtx: WastesContext = {

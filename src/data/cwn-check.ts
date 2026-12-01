@@ -8,7 +8,7 @@ import type {
   WastesContent,
 } from './schemas/cwn/index.ts';
 
-/** Problems with data/content/chrome/cyber-rules.json: unknown or repeated ids. */
+/** Problems with data/content/chrome/cyber-rules.json: unknown or repeated ids, needless pointers. */
 export function cyberRulesProblems(cwn: CwnData, rules: CyberRules): string[] {
   const systems = new Set(cwn.cyberware.map((c) => c.id));
   const syndromes = new Set(cwn['chrome-syndromes'].map((s) => s.id));
@@ -20,6 +20,12 @@ export function cyberRulesProblems(cwn: CwnData, rules: CyberRules): string[] {
     for (const ref of [s.id, ...(s.halvedBy ?? []), ...(s.requires?.anyOf ?? [])]) {
       if (!systems.has(ref)) problems.push(`systems/${s.id}: unknown cyber ${ref}`);
     }
+  }
+  for (const l of rules.listedElsewhere) {
+    const system = cwn.cyberware.find((c) => c.id === l.system);
+    if (!system) problems.push(`listedElsewhere: unknown cyber ${l.system}`);
+    else if (system.type === l.under)
+      problems.push(`listedElsewhere/${l.system}: already listed under ${l.under}`);
   }
   for (const s of rules.syndromes) {
     if (!syndromes.has(s.id)) problems.push(`syndromes: unknown syndrome ${s.id}`);

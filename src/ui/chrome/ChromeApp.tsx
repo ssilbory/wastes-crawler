@@ -4,7 +4,15 @@ import { ConfirmButton } from '../confirm.tsx';
 import '../builder/builder.css';
 import '../builder/wizard.css';
 import './chrome.css';
-import { backgroundName, chromeRules, cwn, dollars, edgeName, focusName } from './data.ts';
+import {
+  backgroundName,
+  chromeRules,
+  cwn,
+  dollars,
+  edgeName,
+  focusName,
+  starterCrew,
+} from './data.ts';
 import { OperatorBuilder } from './OperatorBuilder.tsx';
 import { SkirmishApp } from './SkirmishApp.tsx';
 import { SLOTS, type Slot } from '../storage.ts';
@@ -15,7 +23,6 @@ import { vehicleLine } from './VehiclesStep.tsx';
 import { fittingsOf, vehicleStats } from '../../game/cwn/vehicles.ts';
 import { OperatorSheet, type SheetView } from './OperatorSheet.tsx';
 import { loadOperators, saveOperators } from './storage.ts';
-import { loadStarterCrew } from '../../data/cwn.ts';
 import { recruitStarterCrew } from '../../game/cwn/starter-crew.ts';
 import { operatorSheet } from '../../game/cwn/sheet.ts';
 
@@ -119,7 +126,7 @@ export function ChromeApp() {
       <WastesSlots
         operators={operators}
         onStarterCrew={() => {
-          const recruited = recruitStarterCrew(cwn, chromeRules, loadStarterCrew(), operators);
+          const recruited = recruitStarterCrew(cwn, chromeRules, starterCrew, operators);
           return store(recruited.roster, 'The starter crew joined the roster.')
             ? recruited.crew
             : null;

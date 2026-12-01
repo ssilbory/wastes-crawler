@@ -45,9 +45,18 @@ export function CyberStep(props: StepProps) {
       {TYPES.map((type) => (
         <details key={type}>
           <summary>{TYPE_NAMES[type]}</summary>
-          {type === 'skin' && (
-            <p class="hint">Dermal Armor/Trauma Shielding is listed under Body.</p>
-          )}
+          {cyberRules.listedElsewhere
+            .filter((l) => l.under === type)
+            .map((l) => {
+              const system = cwn.cyberware.find((c) => c.id === l.system);
+              return (
+                system && (
+                  <p key={l.system} class="hint">
+                    {`${system.name} is listed under ${TYPE_NAMES[system.type]}.`}
+                  </p>
+                )
+              );
+            })}
           <table class="shop">
             <tbody>
               {cwn.cyberware

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AttributeSchema, IdSchema } from '../common.ts';
+import { CyberwareSchema } from './cyber.ts';
 
 /**
  * What a cyber system does to the sheet and to installing it, read from its CWN 3.6.7 text
@@ -55,8 +56,16 @@ export const SyndromeEffectSchema = z.strictObject({
 });
 export type SyndromeEffect = z.infer<typeof SyndromeEffectSchema>;
 
+/** A system players look for under another type's heading, where the creation step points to it. */
+export const ListedElsewhereSchema = z.strictObject({
+  under: CyberwareSchema.shape.type,
+  system: IdSchema,
+});
+export type ListedElsewhere = z.infer<typeof ListedElsewhereSchema>;
+
 export const CyberRulesSchema = z.strictObject({
   systems: z.array(CyberEffectSchema),
+  listedElsewhere: z.array(ListedElsewhereSchema),
   syndromes: z.array(SyndromeEffectSchema),
 });
 export type CyberRules = z.infer<typeof CyberRulesSchema>;
