@@ -1,0 +1,1446 @@
+[
+  {
+    "id": "bum",
+    "name": "Bum",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "skill",
+      "skill": "survive"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "skill",
+        "skill": "survive"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "any-combat"
+      },
+      {
+        "kind": "skill",
+        "skill": "survive"
+      },
+      {
+        "kind": "skill",
+        "skill": "connect"
+      },
+      {
+        "kind": "skill",
+        "skill": "sneak"
+      },
+      {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      {
+        "kind": "skill",
+        "skill": "talk"
+      },
+      {
+        "kind": "skill",
+        "skill": "fix"
+      },
+      {
+        "kind": "skill",
+        "skill": "trade"
+      }
+    ]
+  },
+  {
+    "id": "bureaucrat",
+    "name": "Bureaucrat",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "skill",
+      "skill": "administer"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "skill",
+        "skill": "administer"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "skill",
+        "skill": "administer"
+      },
+      {
+        "kind": "skill",
+        "skill": "know"
+      },
+      {
+        "kind": "skill",
+        "skill": "talk"
+      },
+      {
+        "kind": "skill",
+        "skill": "program"
+      },
+      {
+        "kind": "skill",
+        "skill": "lead"
+      },
+      {
+        "kind": "skill",
+        "skill": "trade"
+      },
+      {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ]
+  },
+  {
+    "id": "clergy",
+    "name": "Clergy",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "skill",
+      "skill": "lead"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "skill",
+        "skill": "connect"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "skill",
+        "skill": "lead"
+      },
+      {
+        "kind": "skill",
+        "skill": "talk"
+      },
+      {
+        "kind": "skill",
+        "skill": "connect"
+      },
+      {
+        "kind": "skill",
+        "skill": "perform"
+      },
+      {
+        "kind": "skill",
+        "skill": "know"
+      },
+      {
+        "kind": "skill",
+        "skill": "heal"
+      },
+      {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ]
+  },
+  {
+    "id": "coder",
+    "name": "Coder",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "skill",
+      "skill": "program"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "skill",
+        "skill": "program"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "skill",
+        "skill": "program"
+      },
+      {
+        "kind": "skill",
+        "skill": "administer"
+      },
+      {
+        "kind": "skill",
+        "skill": "fix"
+      },
+      {
+        "kind": "skill",
+        "skill": "talk"
+      },
+      {
+        "kind": "skill",
+        "skill": "connect"
+      },
+      {
+        "kind": "skill",
+        "skill": "know"
+      },
+      {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ]
+  },
+  {
+    "id": "corp-security",
+    "name": "Corp Security",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "any-combat"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "any-combat"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "any-combat"
+      },
+      {
+        "kind": "skill",
+        "skill": "administer"
+      },
+      {
+        "kind": "skill",
+        "skill": "connect"
+      },
+      {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      {
+        "kind": "skill",
+        "skill": "exert"
+      },
+      {
+        "kind": "skill",
+        "skill": "heal"
+      },
+      {
+        "kind": "skill",
+        "skill": "sneak"
+      },
+      {
+        "kind": "skill",
+        "skill": "lead"
+      }
+    ]
+  },
+  {
+    "id": "corper",
+    "name": "Corper",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "skill",
+      "skill": "work"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "any-skill"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "skill",
+        "skill": "work"
+      },
+      {
+        "kind": "skill",
+        "skill": "talk"
+      },
+      {
+        "kind": "skill",
+        "skill": "connect"
+      },
+      {
+        "kind": "any-combat"
+      },
+      {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      {
+        "kind": "skill",
+        "skill": "sneak"
+      },
+      {
+        "kind": "skill",
+        "skill": "fix"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ]
+  },
+  {
+    "id": "criminal",
+    "name": "Criminal",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "skill",
+      "skill": "sneak"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "skill",
+        "skill": "sneak"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "any-combat"
+      },
+      {
+        "kind": "skill",
+        "skill": "sneak"
+      },
+      {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      {
+        "kind": "skill",
+        "skill": "connect"
+      },
+      {
+        "kind": "skill",
+        "skill": "talk"
+      },
+      {
+        "kind": "skill",
+        "skill": "survive"
+      },
+      {
+        "kind": "skill",
+        "skill": "exert"
+      },
+      {
+        "kind": "skill",
+        "skill": "lead"
+      }
+    ]
+  },
+  {
+    "id": "doctor",
+    "name": "Doctor",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "skill",
+      "skill": "heal"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "skill",
+        "skill": "heal"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "skill",
+        "skill": "heal"
+      },
+      {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      {
+        "kind": "skill",
+        "skill": "know"
+      },
+      {
+        "kind": "skill",
+        "skill": "talk"
+      },
+      {
+        "kind": "skill",
+        "skill": "administer"
+      },
+      {
+        "kind": "skill",
+        "skill": "connect"
+      },
+      {
+        "kind": "skill",
+        "skill": "fix"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ]
+  },
+  {
+    "id": "drone-jockey",
+    "name": "Drone Jockey",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "skill",
+      "skill": "drive"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "skill",
+        "skill": "drive"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "skill",
+        "skill": "drive"
+      },
+      {
+        "kind": "skill",
+        "skill": "fix"
+      },
+      {
+        "kind": "skill",
+        "skill": "shoot"
+      },
+      {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      {
+        "kind": "skill",
+        "skill": "sneak"
+      },
+      {
+        "kind": "skill",
+        "skill": "exert"
+      },
+      {
+        "kind": "skill",
+        "skill": "program"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ]
+  },
+  {
+    "id": "ganger",
+    "name": "Ganger",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "any-combat"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "any-combat"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "any-combat"
+      },
+      {
+        "kind": "skill",
+        "skill": "connect"
+      },
+      {
+        "kind": "skill",
+        "skill": "survive"
+      },
+      {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      {
+        "kind": "skill",
+        "skill": "sneak"
+      },
+      {
+        "kind": "skill",
+        "skill": "talk"
+      },
+      {
+        "kind": "skill",
+        "skill": "fix"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ]
+  },
+  {
+    "id": "laborer",
+    "name": "Laborer",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "skill",
+      "skill": "exert"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "skill",
+        "skill": "exert"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "skill",
+        "skill": "exert"
+      },
+      {
+        "kind": "skill",
+        "skill": "work"
+      },
+      {
+        "kind": "skill",
+        "skill": "sneak"
+      },
+      {
+        "kind": "skill",
+        "skill": "trade"
+      },
+      {
+        "kind": "skill",
+        "skill": "survive"
+      },
+      {
+        "kind": "skill",
+        "skill": "fix"
+      },
+      {
+        "kind": "any-combat"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ]
+  },
+  {
+    "id": "law-enforcement",
+    "name": "Law Enforcement",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "skill",
+      "skill": "administer"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "skill",
+        "skill": "administer"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "skill",
+        "skill": "administer"
+      },
+      {
+        "kind": "any-combat"
+      },
+      {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      {
+        "kind": "skill",
+        "skill": "sneak"
+      },
+      {
+        "kind": "skill",
+        "skill": "talk"
+      },
+      {
+        "kind": "skill",
+        "skill": "connect"
+      },
+      {
+        "kind": "skill",
+        "skill": "heal"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ]
+  },
+  {
+    "id": "manager",
+    "name": "Manager",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "skill",
+      "skill": "administer"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "skill",
+        "skill": "administer"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "skill",
+        "skill": "administer"
+      },
+      {
+        "kind": "skill",
+        "skill": "talk"
+      },
+      {
+        "kind": "skill",
+        "skill": "trade"
+      },
+      {
+        "kind": "skill",
+        "skill": "connect"
+      },
+      {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      {
+        "kind": "skill",
+        "skill": "lead"
+      },
+      {
+        "kind": "skill",
+        "skill": "program"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ]
+  },
+  {
+    "id": "outlander",
+    "name": "Outlander",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "skill",
+      "skill": "survive"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "skill",
+        "skill": "survive"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "skill",
+        "skill": "survive"
+      },
+      {
+        "kind": "skill",
+        "skill": "drive"
+      },
+      {
+        "kind": "skill",
+        "skill": "fix"
+      },
+      {
+        "kind": "skill",
+        "skill": "trade"
+      },
+      {
+        "kind": "skill",
+        "skill": "sneak"
+      },
+      {
+        "kind": "skill",
+        "skill": "connect"
+      },
+      {
+        "kind": "any-combat"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ]
+  },
+  {
+    "id": "performer",
+    "name": "Performer",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "skill",
+      "skill": "perform"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "skill",
+        "skill": "perform"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "skill",
+        "skill": "perform"
+      },
+      {
+        "kind": "skill",
+        "skill": "lead"
+      },
+      {
+        "kind": "skill",
+        "skill": "connect"
+      },
+      {
+        "kind": "skill",
+        "skill": "talk"
+      },
+      {
+        "kind": "skill",
+        "skill": "trade"
+      },
+      {
+        "kind": "skill",
+        "skill": "sneak"
+      },
+      {
+        "kind": "any-combat"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ]
+  },
+  {
+    "id": "soldier",
+    "name": "Soldier",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "any-combat"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "any-combat"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "any-combat"
+      },
+      {
+        "kind": "skill",
+        "skill": "exert"
+      },
+      {
+        "kind": "skill",
+        "skill": "lead"
+      },
+      {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      {
+        "kind": "skill",
+        "skill": "survive"
+      },
+      {
+        "kind": "skill",
+        "skill": "heal"
+      },
+      {
+        "kind": "skill",
+        "skill": "administer"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ]
+  },
+  {
+    "id": "spy",
+    "name": "Spy",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "skill",
+      "skill": "sneak"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "skill",
+        "skill": "sneak"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "skill",
+        "skill": "sneak"
+      },
+      {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      {
+        "kind": "skill",
+        "skill": "talk"
+      },
+      {
+        "kind": "skill",
+        "skill": "connect"
+      },
+      {
+        "kind": "skill",
+        "skill": "program"
+      },
+      {
+        "kind": "skill",
+        "skill": "exert"
+      },
+      {
+        "kind": "any-combat"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ]
+  },
+  {
+    "id": "trader",
+    "name": "Trader",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "skill",
+      "skill": "trade"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "skill",
+        "skill": "trade"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "skill",
+        "skill": "trade"
+      },
+      {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      {
+        "kind": "skill",
+        "skill": "connect"
+      },
+      {
+        "kind": "skill",
+        "skill": "fix"
+      },
+      {
+        "kind": "skill",
+        "skill": "talk"
+      },
+      {
+        "kind": "skill",
+        "skill": "administer"
+      },
+      {
+        "kind": "any-combat"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ]
+  },
+  {
+    "id": "streetwalker",
+    "name": "Streetwalker",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "skill",
+      "skill": "talk"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "skill",
+        "skill": "talk"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "skill",
+        "skill": "talk"
+      },
+      {
+        "kind": "skill",
+        "skill": "perform"
+      },
+      {
+        "kind": "skill",
+        "skill": "connect"
+      },
+      {
+        "kind": "skill",
+        "skill": "trade"
+      },
+      {
+        "kind": "skill",
+        "skill": "sneak"
+      },
+      {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      {
+        "kind": "skill",
+        "skill": "heal"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ]
+  },
+  {
+    "id": "technician",
+    "name": "Technician",
+    "source": {
+      "section": "1.3.3"
+    },
+    "freeSkill": {
+      "kind": "skill",
+      "skill": "fix"
+    },
+    "growth": [
+      {
+        "kind": "attribute",
+        "amount": 1,
+        "pool": "any"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "physical"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "attribute",
+        "amount": 2,
+        "pool": "mental"
+      },
+      {
+        "kind": "skill",
+        "skill": "fix"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ],
+    "learning": [
+      {
+        "kind": "skill",
+        "skill": "fix"
+      },
+      {
+        "kind": "skill",
+        "skill": "program"
+      },
+      {
+        "kind": "skill",
+        "skill": "exert"
+      },
+      {
+        "kind": "skill",
+        "skill": "trade"
+      },
+      {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      {
+        "kind": "skill",
+        "skill": "connect"
+      },
+      {
+        "kind": "skill",
+        "skill": "drive"
+      },
+      {
+        "kind": "any-skill"
+      }
+    ]
+  }
+]

@@ -1,0 +1,41 @@
+// Problems with data/content/chrome/ladder.json: bosses, guards, and cores that don't exist, rungs
+// whose site doesn't hold their boss exactly once, and sites hidden behind rungs that don't exist.
+import type { CrawlContent, CwnData, LadderContent, WastesContent } from './schemas/cwn/index.ts';
+
+export function ladderProblems(
+  cwn: CwnData,
+  w: WastesContent,
+  c: CrawlContent,
+  l: LadderContent,
+): string[] {
+  const problems: string[] = [];
+  const ids = new Set(l.rungs.map((r) => r.id));
+  for (const r of l.rungs) {
+    const at = `rungs/${r.id}`;
+    if ((r.boss === null) === (r.core === null)) problems.push(`${at}: give a boss or a core`);
+    if (r.boss && !cwn.npcs.some((n) => n.id === r.boss?.npc))
+      problems.push(`${at}: unknown npc ${r.boss.npc}`);
+    if (r.core && !c.sentries.some((s) => s.id === r.core))
+      problems.push(`${at}: unknown core ${r.core}`);
+    const known =
+      r.guards.kind === 'npc'
+        ? cwn.npcs.some((n) => n.id === r.guards.id)
+        : w.machines.some((m) => m.id === r.guards.id);
+    if (!known) problems.push(`${at}: unknown guards ${r.guards.id}`);
+    const site = c.sites.find((s) => s.id === r.site);
+    const bosses = (site?.levels ?? []).flatMap((lv) =>
+      lv.features.filter((f) => f.kind === 'boss' && f.rung === r.id),
+    );
+    if (bosses.length !== 1) problems.push(`${at}: site ${r.site} must hold the boss once`);
+  }
+  for (const site of c.sites)
+    for (const lv of site.levels)
+      for (const f of lv.features)
+        if (f.kind === 'boss' && !ids.has(f.rung))
+          problems.push(`sites/${site.id}: unknown rung ${f.rung}`);
+  for (const m of w.maps)
+    for (const s of m.sites)
+      if (s.hiddenUntil !== undefined && !ids.has(s.hiddenUntil))
+        problems.push(`${m.id}: ${s.name} waits on unknown rung ${s.hiddenUntil}`);
+  return problems;
+}

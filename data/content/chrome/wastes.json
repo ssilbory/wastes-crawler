@@ -1,0 +1,1600 @@
+{
+  "terrains": [
+    {
+      "glyph": "p",
+      "art": "plains",
+      "name": "Scrubland",
+      "passable": true
+    },
+    {
+      "glyph": "d",
+      "art": "desert",
+      "name": "Desert",
+      "passable": true
+    },
+    {
+      "glyph": "u",
+      "art": "dunes",
+      "name": "Dunes",
+      "passable": true
+    },
+    {
+      "glyph": "a",
+      "art": "salt-flats",
+      "name": "Salt Flats",
+      "passable": true
+    },
+    {
+      "glyph": "b",
+      "art": "badlands",
+      "name": "Badlands",
+      "passable": true
+    },
+    {
+      "glyph": "S",
+      "art": "badlands",
+      "name": "Dead Suburbs",
+      "passable": true
+    },
+    {
+      "glyph": "h",
+      "art": "hills",
+      "name": "Broken Hills",
+      "passable": true
+    },
+    {
+      "glyph": "s",
+      "art": "swamp",
+      "name": "Toxic Marsh",
+      "passable": true
+    },
+    {
+      "glyph": "L",
+      "art": "lake",
+      "name": "Toxic Lake",
+      "passable": false
+    },
+    {
+      "glyph": "M",
+      "art": "peaks",
+      "name": "The City Wall",
+      "passable": false
+    }
+  ],
+  "maps": [
+    {
+      "id": "city-edge",
+      "name": "The City Edge",
+      "terrain": [
+        "MMpppppppppppppLLLLLppddbbbbbbbb",
+        "MMppppppppppppppLLLLppddddbbbbbh",
+        "MMppppppppppdpppLLLLppdddddddbbd",
+        "MMppppppppdddddppLLLpppddddddddd",
+        "MMpppppppddddddpppLpppppdddddddd",
+        "MMpppLLppddbbbddpppppppppppppppp",
+        "MMpppLLppddbbbddpppppppppppppppp",
+        "MMpppppppddbbbddpppppppppppppppp",
+        "MMpppppppddbbbddppppppppppppppdd",
+        "MMpppppppdddbdddppppppppppppdddd",
+        "MMppppppdddddddddppppppLLpppdddd",
+        "MMpppddddddddddddpppppLLLLppddbb",
+        "MMpppddddddddddddpppppddddppddbb",
+        "MMppppddddddddddppppppLLLLppdhbb",
+        "MMppppppddddddddppppppLLLppddhhb",
+        "MMpppppppddddddppppppppppppddhhh",
+        "MMppppLpppdddddppLLLLppppppdhhhh",
+        "MMpppLLLppdddddpLLLLLLppppddhhhh",
+        "MMpppLLLppddddppLLLLLLppppddhhhh",
+        "MMpppLLLpppdddpppLLLLpppppddhhhb",
+        "MMpppLLLLppdddpppppppppppppddhbb",
+        "MMpppLLLLpppdddppppppppLLpppdddd",
+        "MMdppLLLLpppppdddddddppLLLLppppp",
+        "MMdppLLLLLppppddddbddppLLLLLLppp"
+      ],
+      "overlay": [
+        "...!!!..........................",
+        "...............................!",
+        "................................",
+        ".....................===========",
+        "...................!=!..........",
+        "...................=!...........",
+        "..................=.............",
+        ".................=..............",
+        "..!.............=...............",
+        "..!............=................",
+        "..!...........=.................",
+        "..!!!........=..............!...",
+        "..==============================",
+        "...........................!!!..",
+        "............................!!!.",
+        "..............!!!...........!!!!",
+        "...........!!!!!!...........!!!!",
+        "............!!!!............!!!!",
+        "............................!!!!",
+        "........!...................!!!.",
+        "........................!....!..",
+        "................................",
+        "............................!...",
+        "..!!!..........................."
+      ],
+      "sites": [
+        {
+          "id": "gate-nine",
+          "name": "Gate Nine",
+          "kind": "gate",
+          "col": 2,
+          "row": 12,
+          "services": {
+            "fuel": true,
+            "credits": true,
+            "workshop": {
+              "rentPerDay": 500
+            },
+            "trade": null,
+            "doc": null,
+            "codesmith": false
+          }
+        },
+        {
+          "id": "rustwater",
+          "name": "Rustwater",
+          "kind": "settlement",
+          "col": 14,
+          "row": 12,
+          "services": {
+            "fuel": true,
+            "credits": false,
+            "workshop": {
+              "rentPerDay": 500
+            },
+            "trade": {
+              "weapons": 6,
+              "armor": 3,
+              "gear": 6,
+              "restrictedOdds": 0,
+              "decks": 1,
+              "deckMaxCost": 5000
+            },
+            "doc": {
+              "name": "Doc Okafor",
+              "skill": 2,
+              "tools": 0,
+              "cyberStock": 4
+            },
+            "codesmith": false
+          }
+        },
+        {
+          "id": "sawtooth-market",
+          "name": "Sawtooth Market",
+          "kind": "settlement",
+          "col": 20,
+          "row": 4,
+          "services": {
+            "fuel": true,
+            "credits": false,
+            "workshop": null,
+            "trade": {
+              "weapons": 8,
+              "armor": 4,
+              "gear": 8,
+              "restrictedOdds": 0,
+              "decks": 1,
+              "deckMaxCost": 5000
+            },
+            "doc": null,
+            "codesmith": false
+          }
+        },
+        {
+          "id": "the-heap-site",
+          "name": "The Heap",
+          "kind": "crawl",
+          "col": 25,
+          "row": 18,
+          "services": {
+            "fuel": false,
+            "credits": false,
+            "workshop": null,
+            "trade": null,
+            "doc": null,
+            "codesmith": false
+          },
+          "crawl": "the-heap"
+        },
+        {
+          "id": "transit-hub-site",
+          "name": "Old Transit Hub",
+          "kind": "crawl",
+          "col": 12,
+          "row": 7,
+          "services": {
+            "fuel": false,
+            "credits": false,
+            "workshop": null,
+            "trade": null,
+            "doc": null,
+            "codesmith": false
+          },
+          "crawl": "transit-hub"
+        },
+        {
+          "id": "chop-shop-site",
+          "name": "The Chop Shop",
+          "kind": "crawl",
+          "col": 10,
+          "row": 20,
+          "services": {
+            "fuel": false,
+            "credits": false,
+            "workshop": null,
+            "trade": null,
+            "doc": null,
+            "codesmith": false
+          },
+          "crawl": "chop-shop"
+        }
+      ],
+      "exits": [
+        {
+          "name": "the highway east to the Dead Suburbs",
+          "col": 31,
+          "row": 12,
+          "to": {
+            "map": "dead-suburbs",
+            "col": 0,
+            "row": 12
+          }
+        },
+        {
+          "name": "the north highway to the Dead Suburbs",
+          "col": 31,
+          "row": 3,
+          "to": {
+            "map": "dead-suburbs",
+            "col": 8,
+            "row": 0
+          }
+        }
+      ],
+      "markup": 0,
+      "encounterOdds": {
+        "road": 12,
+        "ordinary": 8,
+        "dangerous": 4
+      },
+      "encounters": [
+        {
+          "kind": "npc",
+          "id": "unaffiliated-street-thug",
+          "count": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 1
+          },
+          "weight": 3,
+          "bullets": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "scrap": null,
+          "fuel": null
+        },
+        {
+          "kind": "npc",
+          "id": "gang-member",
+          "count": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 1
+          },
+          "weight": 4,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": null,
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": -1
+          }
+        },
+        {
+          "kind": "npc",
+          "id": "vicious-guard-dog",
+          "count": {
+            "count": 1,
+            "sides": 3,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": null,
+          "scrap": null,
+          "fuel": null
+        },
+        {
+          "kind": "npc",
+          "id": "low-end-private-security-and-street-muscle",
+          "count": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "machine",
+          "id": "feral-roach",
+          "count": {
+            "count": 1,
+            "sides": 3,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": null,
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          }
+        },
+        {
+          "kind": "npc",
+          "id": "gang-member",
+          "count": {
+            "count": 1,
+            "sides": 3,
+            "modifier": 0
+          },
+          "ride": {
+            "model": "motorcycle",
+            "fittings": [],
+            "weapons": [],
+            "crew": 1
+          },
+          "weight": 2,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": null,
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          }
+        },
+        {
+          "kind": "creature",
+          "id": "rage-zombie",
+          "count": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "weight": 1,
+          "bullets": null,
+          "scrap": null,
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "petty-mage",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null,
+          "magic": true
+        },
+        {
+          "kind": "creature",
+          "id": "street-summoner",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null,
+          "magic": true
+        },
+        {
+          "kind": "creature",
+          "id": "graced-brawler",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null,
+          "magic": true
+        },
+        {
+          "kind": "creature",
+          "id": "road-witch",
+          "count": 1,
+          "ride": {
+            "model": "car",
+            "fittings": [],
+            "weapons": [],
+            "crew": 2
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "magic": true
+        }
+      ]
+    },
+    {
+      "id": "dead-suburbs",
+      "name": "The Dead Suburbs",
+      "terrain": [
+        "SSSSSSSSSSSSSSSSSSSSSSppppppppph",
+        "SSSSSSSSSSSSSSSSSSSSSSSpppppppph",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSppppp",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSShhpp",
+        "SSSSSphhSSSSSSSSSSSSSSSSSSSSShhp",
+        "SSSSpphhhSSSSSSSSSSSSSSsssSSShhp",
+        "SSSSppphhSSSSSSSSSSSSSssssSSShhh",
+        "SSSSpppphSSSSSSSSSSSSSssssSSShhh",
+        "SSSSpppppSSSSSSSSSSSSSSssSSSShhh",
+        "SSSSSpppSSSSSSSSSSSSSSSSSSSSSSSS",
+        "SSSSSpppSSSSSSSSssssSSSSSSSSSSSS",
+        "SSSSSSpSSSSSSSSssssssSSSSSSSSSSS",
+        "SSSSSSpSSSSSSSsssssssSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSssssssSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSsssssSSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSsssssSSSSSSSSSS",
+        "SSSSSSSSSSSSSSSSSSssssssssSSSSSS",
+        "ppSSSSSSSSpphpSSSSSSSssssssSSSSS",
+        "hhSSSSSSSShhhhSSSSSSSssssssSSSSS",
+        "hhSSSSSSSSShhhSSSSSSSssssssSSSSS",
+        "hSSSSSSSSSSSSSSSSSSSSSSssssSSSSS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSsssSSSSS",
+        "SSSSSSSSSSSSSSSSSpppSSSSSSSsssss",
+        "SSSSSSSSSSSssSSSSppppSSSSSSsssss"
+      ],
+      "overlay": [
+        "..!!!!!.=.!!!!!................!",
+        "..!!!!!.=.!!!!!................!",
+        "...!!!!!=!!!!!!!!!..............",
+        "......!!=!!...!!!!!........!!!..",
+        "......!!=!!...!!!!!!.......!!!!.",
+        "......!!=!!...!!!!!.......!!!!!.",
+        ".......!=!!...!!!!!...!!!!!!!!!!",
+        "........=......!!!!..!!!!!!!!!!!",
+        "........=............!!!!!!!!!!!",
+        "........=......!!!....!!!!!!!!!!",
+        "!!!!!...=.....!!!!!....!!!!!!!!!",
+        "!!!!!!..=....!!!!!!.......!!!!!!",
+        "================================",
+        "!!!!!!......!!!!!!...=.....!!!!!",
+        "!!!!!!.........!!.....=....!!!!!",
+        "...!!!!................=...!!!..",
+        "...!!!!.................=..!!!..",
+        "..!!!!!.....!............=.!!!..",
+        "!!!!!!!...!!!!!...........=.!...",
+        "!!!!!!!...!!!!!!!!!!!!!....=....",
+        "!!!!!!!...!!!!!!!!!!!!!....=....",
+        "!!!!!!!...!!!!!!!!!!!!!....=....",
+        "!!!!!!.....................=....",
+        "!!!!!!.....................=!!.."
+      ],
+      "sites": [
+        {
+          "id": "cul-de-sac-seven",
+          "name": "Cul-de-Sac Seven",
+          "kind": "settlement",
+          "col": 8,
+          "row": 7,
+          "services": {
+            "fuel": true,
+            "credits": false,
+            "workshop": null,
+            "trade": {
+              "weapons": 5,
+              "armor": 3,
+              "gear": 5,
+              "restrictedOdds": 12,
+              "decks": 1,
+              "deckMaxCost": 15000
+            },
+            "doc": {
+              "name": "Mama Kessel",
+              "skill": 3,
+              "tools": 1,
+              "cyberStock": 5
+            },
+            "codesmith": false
+          }
+        },
+        {
+          "id": "the-galleria",
+          "name": "The Galleria",
+          "kind": "settlement",
+          "col": 20,
+          "row": 12,
+          "services": {
+            "fuel": true,
+            "credits": false,
+            "workshop": {
+              "rentPerDay": 500
+            },
+            "trade": {
+              "weapons": 6,
+              "armor": 3,
+              "gear": 6,
+              "restrictedOdds": 8,
+              "decks": 1,
+              "deckMaxCost": 30000
+            },
+            "doc": null,
+            "codesmith": true
+          }
+        },
+        {
+          "id": "saint-agnes-site",
+          "name": "Saint Agnes Ruins",
+          "kind": "crawl",
+          "col": 5,
+          "row": 6,
+          "services": {
+            "fuel": false,
+            "credits": false,
+            "workshop": null,
+            "trade": null,
+            "doc": null,
+            "codesmith": false
+          },
+          "crawl": "saint-agnes"
+        },
+        {
+          "id": "the-kennel-site",
+          "name": "The Kennel",
+          "kind": "crawl",
+          "col": 26,
+          "row": 18,
+          "services": {
+            "fuel": false,
+            "credits": false,
+            "workshop": null,
+            "trade": null,
+            "doc": null,
+            "codesmith": false
+          },
+          "crawl": "the-kennel",
+          "hiddenUntil": "razor"
+        },
+        {
+          "id": "relay-station-site",
+          "name": "Halvorsen Relay Station",
+          "kind": "crawl",
+          "col": 12,
+          "row": 17,
+          "services": {
+            "fuel": false,
+            "credits": false,
+            "workshop": null,
+            "trade": null,
+            "doc": null,
+            "codesmith": false
+          },
+          "crawl": "relay-station",
+          "hiddenUntil": "dogfather"
+        }
+      ],
+      "exits": [
+        {
+          "name": "the highway west to the City Edge",
+          "col": 0,
+          "row": 12,
+          "to": {
+            "map": "city-edge",
+            "col": 31,
+            "row": 12
+          }
+        },
+        {
+          "name": "the road north to the City Edge",
+          "col": 8,
+          "row": 0,
+          "to": {
+            "map": "city-edge",
+            "col": 31,
+            "row": 3
+          }
+        },
+        {
+          "name": "the highway east to the Deep Wastes",
+          "col": 31,
+          "row": 12,
+          "to": {
+            "map": "deep-wastes",
+            "col": 0,
+            "row": 12
+          }
+        }
+      ],
+      "markup": 25,
+      "encounterOdds": {
+        "road": 8,
+        "ordinary": 6,
+        "dangerous": 3
+      },
+      "encounters": [
+        {
+          "kind": "npc",
+          "id": "gang-member",
+          "count": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 1
+          },
+          "weight": 3,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": null,
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": -1
+          }
+        },
+        {
+          "kind": "npc",
+          "id": "veteran-gang-gunman",
+          "count": {
+            "count": 1,
+            "sides": 3,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": {
+            "count": 2,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": null,
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": -1
+          }
+        },
+        {
+          "kind": "npc",
+          "id": "veteran-gang-bruiser",
+          "count": {
+            "count": 1,
+            "sides": 3,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "npc",
+          "id": "basic-corp-guard-or-city-cop",
+          "count": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": {
+            "count": 2,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 3,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "npc",
+          "id": "cybered-attack-beast",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "weight": 1,
+          "bullets": null,
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "machine",
+          "id": "feral-pitbull",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 2,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          }
+        },
+        {
+          "kind": "npc",
+          "id": "gang-member",
+          "count": 1,
+          "ride": {
+            "model": "car",
+            "fittings": ["ram-plate"],
+            "weapons": ["rifle"],
+            "crew": 3
+          },
+          "weight": 2,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 3,
+            "modifier": 0
+          }
+        },
+        {
+          "kind": "npc",
+          "id": "basic-corp-guard-or-city-cop",
+          "count": 1,
+          "ride": {
+            "model": "car",
+            "fittings": [],
+            "weapons": [],
+            "crew": 2
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 2,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 3,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 3,
+            "modifier": 0
+          }
+        },
+        {
+          "kind": "creature",
+          "id": "rage-zombie",
+          "count": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "weight": 1,
+          "bullets": null,
+          "scrap": null,
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "tribal-shaman",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null,
+          "magic": true
+        },
+        {
+          "kind": "creature",
+          "id": "skilled-sorcerer",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null,
+          "magic": true
+        },
+        {
+          "kind": "creature",
+          "id": "spirit-caller",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null,
+          "magic": true
+        },
+        {
+          "kind": "creature",
+          "id": "graced-duelist",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null,
+          "magic": true
+        },
+        {
+          "kind": "creature",
+          "id": "road-witch",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "ride": {
+            "model": "car",
+            "fittings": [],
+            "weapons": [],
+            "crew": 2
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "magic": true
+        },
+        {
+          "kind": "creature",
+          "id": "wheel-caller",
+          "count": 1,
+          "ride": {
+            "model": "car",
+            "fittings": [],
+            "weapons": [],
+            "crew": 1
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "magic": true
+        }
+      ]
+    },
+    {
+      "id": "deep-wastes",
+      "name": "The Deep Wastes",
+      "terrain": [
+        "dddduuuuudddaaaaaaaaaaaaaaaadddd",
+        "dddduuuuuddddaaaaaaaaaaaaaaddddd",
+        "dddduuuuuddddddaaaaaaadddddddddd",
+        "dddduuuuuuddddddaaaaaddddddddddd",
+        "dddduuuuuuudddddaaaaddduuuddddaa",
+        "ddduuubuuuuuuudddaaadduuduuddaaa",
+        "ddduuubuuuuuuudddaaadduddduddaaa",
+        "ddduuubbuuuuuudddaaadduuduuddaaa",
+        "ddduuddbuuuuuuddddadddduuuddddad",
+        "ddduudbbbuuuuddddddddddddddddddd",
+        "dddudbbbbuuddddddddddddddddddddd",
+        "dddubbbbbuuddddddddddddaaadddddd",
+        "dduubbbbbuuddddddddddddaaaaddddd",
+        "dddubbbbbuuddddddddddddaaadddddd",
+        "ddduuddduudddddduuuuddddadddddud",
+        "ddduuddduuddddduuuduuddddddduuuu",
+        "ddduuuuuudddddduudddduddddduuddd",
+        "dddduuuuudddaddubbddduuddduudddd",
+        "dddduuuuddddaddubbbddduddduudddd",
+        "dddduuuuuddddddubbbbbuuddduudddd",
+        "dddduuuuuddddddubbbbbuuddduudddd",
+        "dddduuduuuuddduubbbbbuddddduuddd",
+        "aaddubddduuuuuuubbbduuddddduuuuu",
+        "aadduddddduuuuubbbdduudddddduuuu"
+      ],
+      "overlay": [
+        "......!!!!.................!!!!!",
+        "......!!!!.................!!!!!",
+        "....!!!!!..................!!!!.",
+        "....!!!!!!.................!!!..",
+        "..!!!!!!!!!................!!!..",
+        "!!!!!!.!!!!!!!............!!!!..",
+        "!!.!!!.!!!!!!...................",
+        "!!......!!!.....................",
+        "!!.....!!!!.....................",
+        "!......!!!!.....................",
+        "...!...!!!......................",
+        "...!.....!......................",
+        "====================............",
+        "...!.....!......................",
+        "................!...............",
+        "...............!!!..............",
+        "...............!!...............",
+        "...............!................",
+        "....!..........!!.....!.........",
+        "...!!!........!!!!...!!!!.!.....",
+        "..!!!!!.....!!!!!!!..!!!!!!.....",
+        "...!!!........!!!!...!..!.......",
+        "....!.......!!!!!..........!!!..",
+        "..............!.............!!.."
+      ],
+      "sites": [
+        {
+          "id": "last-stop",
+          "name": "Last Stop",
+          "kind": "settlement",
+          "col": 16,
+          "row": 12,
+          "services": {
+            "fuel": true,
+            "credits": false,
+            "workshop": {
+              "rentPerDay": 500
+            },
+            "trade": {
+              "weapons": 6,
+              "armor": 3,
+              "gear": 5,
+              "restrictedOdds": 4,
+              "decks": 2,
+              "deckMaxCost": 100000
+            },
+            "doc": {
+              "name": "The Saint",
+              "skill": 4,
+              "tools": 2,
+              "cyberStock": 6
+            },
+            "codesmith": true
+          }
+        },
+        {
+          "id": "saltlick",
+          "name": "Saltlick",
+          "kind": "settlement",
+          "col": 24,
+          "row": 12,
+          "services": {
+            "fuel": true,
+            "credits": false,
+            "workshop": null,
+            "trade": {
+              "weapons": 8,
+              "armor": 4,
+              "gear": 6,
+              "restrictedOdds": 3,
+              "decks": 1,
+              "deckMaxCost": 250000
+            },
+            "doc": null,
+            "codesmith": false
+          }
+        },
+        {
+          "id": "fort-rattlesnake-site",
+          "name": "Fort Rattlesnake",
+          "kind": "crawl",
+          "col": 22,
+          "row": 5,
+          "services": {
+            "fuel": false,
+            "credits": false,
+            "workshop": null,
+            "trade": null,
+            "doc": null,
+            "codesmith": false
+          },
+          "crawl": "fort-rattlesnake",
+          "hiddenUntil": "halvorsen"
+        },
+        {
+          "id": "the-silo-site",
+          "name": "The Silo",
+          "kind": "crawl",
+          "col": 6,
+          "row": 17,
+          "services": {
+            "fuel": false,
+            "credits": false,
+            "workshop": null,
+            "trade": null,
+            "doc": null,
+            "codesmith": false
+          },
+          "crawl": "the-silo"
+        },
+        {
+          "id": "site-zero-site",
+          "name": "Site Zero",
+          "kind": "crawl",
+          "col": 28,
+          "row": 20,
+          "services": {
+            "fuel": false,
+            "credits": false,
+            "workshop": null,
+            "trade": null,
+            "doc": null,
+            "codesmith": false
+          },
+          "crawl": "site-zero",
+          "hiddenUntil": "rattlesnake"
+        }
+      ],
+      "exits": [
+        {
+          "name": "the highway west to the Dead Suburbs",
+          "col": 0,
+          "row": 12,
+          "to": {
+            "map": "dead-suburbs",
+            "col": 31,
+            "row": 12
+          }
+        }
+      ],
+      "markup": 50,
+      "encounterOdds": {
+        "road": 6,
+        "ordinary": 4,
+        "dangerous": 2
+      },
+      "encounters": [
+        {
+          "kind": "npc",
+          "id": "veteran-gang-gunman",
+          "count": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 1
+          },
+          "weight": 3,
+          "bullets": {
+            "count": 2,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": null,
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": -1
+          }
+        },
+        {
+          "kind": "npc",
+          "id": "gang-lieutenant-or-minor-boss",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 3,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          }
+        },
+        {
+          "kind": "npc",
+          "id": "breaching-team-member",
+          "count": {
+            "count": 1,
+            "sides": 3,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": {
+            "count": 2,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "npc",
+          "id": "experimental-bioweapon",
+          "count": 1,
+          "weight": 1,
+          "bullets": null,
+          "scrap": {
+            "count": 2,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        {
+          "kind": "machine",
+          "id": "feral-javelin",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "weight": 2,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 2,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          }
+        },
+        {
+          "kind": "machine",
+          "id": "kerberos-sentinel",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 2,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 3,
+            "sides": 6,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          }
+        },
+        {
+          "kind": "npc",
+          "id": "veteran-gang-gunman",
+          "count": {
+            "count": 1,
+            "sides": 3,
+            "modifier": 0
+          },
+          "ride": {
+            "model": "motorcycle",
+            "fittings": [],
+            "weapons": [],
+            "crew": 1
+          },
+          "weight": 2,
+          "bullets": {
+            "count": 2,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": null,
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          }
+        },
+        {
+          "kind": "npc",
+          "id": "veteran-gang-gunman",
+          "count": 1,
+          "ride": {
+            "model": "truck",
+            "fittings": ["extra-passengers", "ram-plate"],
+            "weapons": ["hvy-machine-gun"],
+            "crew": 4
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 2,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 2,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          }
+        },
+        {
+          "kind": "creature",
+          "id": "rage-zombie",
+          "count": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "weight": 1,
+          "bullets": null,
+          "scrap": null,
+          "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "master-wizard",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null,
+          "magic": true
+        },
+        {
+          "kind": "creature",
+          "id": "arch-mage",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null,
+          "magic": true
+        },
+        {
+          "kind": "creature",
+          "id": "spirit-caller",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null,
+          "magic": true
+        },
+        {
+          "kind": "creature",
+          "id": "graced-duelist",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null,
+          "magic": true
+        },
+        {
+          "kind": "creature",
+          "id": "road-warlock",
+          "count": 1,
+          "ride": {
+            "model": "car",
+            "fittings": [],
+            "weapons": [],
+            "crew": 2
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "magic": true
+        },
+        {
+          "kind": "creature",
+          "id": "wheel-caller",
+          "count": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "ride": {
+            "model": "car",
+            "fittings": [],
+            "weapons": [],
+            "crew": 1
+          },
+          "weight": 1,
+          "bullets": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "magic": true
+        }
+      ]
+    }
+  ],
+  "machines": [
+    {
+      "id": "feral-roach",
+      "name": "Feral Roach",
+      "drone": "roach",
+      "fittings": ["weapon-hardpoint"],
+      "weapons": ["light-pistol"]
+    },
+    {
+      "id": "feral-pitbull",
+      "name": "Feral Pitbull",
+      "drone": "pitbull",
+      "fittings": [],
+      "weapons": ["shotgun"]
+    },
+    {
+      "id": "feral-javelin",
+      "name": "Feral Javelin",
+      "drone": "javelin",
+      "fittings": [],
+      "weapons": ["rifle"]
+    },
+    {
+      "id": "kerberos-sentinel",
+      "name": "Kerberos Sentinel",
+      "drone": "kerberos",
+      "fittings": ["improved-targeting-logic"],
+      "weapons": ["combat-rifle", "combat-rifle", "shotgun"]
+    }
+  ],
+  "start": {
+    "map": "city-edge",
+    "col": 2,
+    "row": 12
+  },
+  "travel": {
+    "roadSteps": 1,
+    "offroadSteps": 2,
+    "stepsPerDay": 8,
+    "footSteps": 4
+  },
+  "fuel": {
+    "unitPrice": 10,
+    "tankUnits": {
+      "small": 2,
+      "medium": 5,
+      "large": 10
+    },
+    "spareUnits": 30
+  },
+  "salvage": {
+    "componentOdds": 6
+  },
+  "market": {
+    "restockDays": 7,
+    "sellPercent": 50
+  },
+  "living": {
+    "monthDays": 30,
+    "price": 300,
+    "strain": {
+      "squatter": -2,
+      "slum": -1,
+      "middle": 0
+    }
+  },
+  "cyberCare": {
+    "intervalDays": 30,
+    "wiredFirstDays": 60
+  },
+  "currency": {
+    "bullet": 1,
+    "scrap": 10
+  },
+  "magicByDefault": false
+}

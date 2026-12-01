@@ -1,0 +1,109 @@
+// A crawl site's levels and what the crew has done there (Sam's calls, docs/rules-adaptation.md,
+// Chrome Wastes: Crawl sites): authored levels stay as they are; generated ones are drawn from the
+// world's seed and restock every few weeks with a new layout, foes, and loot.
+import { parseLevelMap, type LevelMap } from '../../../data/dungeon-map.ts';
+import type {
+  CrawlFeature,
+  CrawlLevel,
+  CrawlSite,
+  WastesWorld,
+} from '../../../data/schemas/cwn/index.ts';
+import type { Cell, Facing } from '../../../data/schemas/index.ts';
+import { restockEpoch } from '../../../rules/cwn/crawl.ts';
+import { ahead, FACINGS } from '../../../rules/grid.ts';
+import type { WastesContext } from '../wastes/world.ts';
+import { generateLevels } from './generate.ts';
+
+export type Crawl = NonNullable<WastesWorld['crawl']>;
+export type SiteState = WastesWorld['sites'][string];
+
+/** A network nothing has touched yet. */
+export const emptyNet = (): SiteState['net'] => ({
+  devices: {},
+  alertSteps: 0,
+  botches: 0,
+  fragged: {},
+  damage: {},
+  files: {},
+  analyzed: [],
+  sealed: [],
+});
+
+export const crawlSite = (ctx: WastesContext, id: string): CrawlSite =>
+  ctx.crawl.sites.find((s) => s.id === id) as CrawlSite;
+
+/** Which stocking of the site this is: authored sites never restock. */
+export const epochOf = (ctx: WastesContext, w: WastesWorld, site: CrawlSite): number =>
+  site.profile ? restockEpoch(w.day, ctx.crawl.rules.restockDays) : 0;
+
+/** The site's levels: as written, or generated for this stocking. */
+export function levelsOf(ctx: WastesContext, w: WastesWorld, site: CrawlSite): CrawlLevel[] {
+  return site.profile
+    ? generateLevels(site, site.profile, `${w.stockSeed}:${epochOf(ctx, w, site)}`)
+    : site.levels;
+}
+
+/** A level's map; every level is checked (crawl-check.ts) or generated valid. */
+export const mapOf = (level: CrawlLevel): LevelMap =>
+  (parseLevelMap(level.rows) as { ok: true; map: LevelMap }).map;
+
+/** The site's state, started fresh for a new stocking. */
+export function siteState(ctx: WastesContext, w: WastesWorld, site: CrawlSite): SiteState {
+  const epoch = epochOf(ctx, w, site);
+  const old = w.sites[site.id];
+  const state =
+    old?.epoch === epoch
+      ? old
+      : { epoch, done: [], unlocked: [], spotted: [], cleared: false, net: emptyNet() };
+  w.sites = { ...w.sites, [site.id]: state };
+  return state;
+}
+
+export const featureKey = (level: number, f: CrawlFeature) =>
+  `${level}:${f.at.x},${f.at.y}:${f.kind}`;
+
+/** A door's key, the same from either side. */
+export function lockKey(level: number, at: Cell, side: Facing): string {
+  if (side === 'w') return `${level}:${at.x - 1},${at.y}:e`;
+  if (side === 'n') return `${level}:${at.x},${at.y - 1}:s`;
+  return `${level}:${at.x},${at.y}:${side}`;
+}
+
+export interface Here {
+  site: CrawlSite;
+  levels: CrawlLevel[];
+  level: CrawlLevel;
+  map: LevelMap;
+  state: SiteState;
+  crawl: Crawl;
+}
+
+/** Where the crew is inside a site. */
+export function here(ctx: WastesContext, w: WastesWorld): Here {
+  const crawl = w.crawl as Crawl;
+  const site = crawlSite(ctx, crawl.site);
+  const levels = levelsOf(ctx, w, site);
+  const level = levels[crawl.level] as CrawlLevel;
+  return { site, levels, level, map: mapOf(level), state: siteState(ctx, w, site), crawl };
+}
+
+/** The features on a square that haven't been dealt with yet. */
+export function liveAt(h: Here, at: Cell): CrawlFeature[] {
+  return h.level.features.filter(
+    (f) =>
+      f.at.x === at.x && f.at.y === at.y && !h.state.done.includes(featureKey(h.crawl.level, f)),
+  );
+}
+
+/** The squares in a straight, open line from a square, out to the sight range, each way. */
+export function inSight(h: Here, from: Cell, range: number): Cell[] {
+  const out: Cell[] = [from];
+  for (const f of FACINGS) {
+    let c = from;
+    for (let i = 0; i < range && h.map.edge(c, f) === 'open'; i++) {
+      c = ahead(c, f);
+      out.push(c);
+    }
+  }
+  return out;
+}

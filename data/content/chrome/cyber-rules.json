@@ -1,0 +1,175 @@
+{
+  "systems": [
+    {
+      "id": "aesthetic-augmentation-suite",
+      "attribute": {
+        "attribute": "cha",
+        "to": "fourteen-or-plus-two"
+      }
+    },
+    {
+      "id": "cybernetic-infrastructure-baseline",
+      "strainAllowance": 12
+    },
+    {
+      "id": "dermal-armor-trauma-shielding",
+      "traumaTarget": 1,
+      "requires": {
+        "anyOf": ["dermal-armor-i", "dermal-armor-ii", "dermal-armor-iii"]
+      }
+    },
+    {
+      "id": "full-body-conversion",
+      "strainCapacity": 20,
+      "traumaTarget": 6,
+      "installAs": 4
+    },
+    {
+      "id": "redundant-systems",
+      "repeatStrain": 1
+    },
+    {
+      "id": "titan-gun-system",
+      "requires": {
+        "anyOf": ["full-body-conversion"],
+        "score": {
+          "attribute": "str",
+          "min": 18
+        }
+      }
+    },
+    {
+      "id": "dermal-armor-i",
+      "baseAc": 16,
+      "traumaTarget": 1
+    },
+    {
+      "id": "dermal-armor-ii",
+      "baseAc": 18,
+      "traumaTarget": 1,
+      "ignoresFirstShock": true
+    },
+    {
+      "id": "dermal-armor-iii",
+      "baseAc": 20,
+      "traumaTarget": 2,
+      "ignoresFirstShock": true
+    },
+    {
+      "id": "muscle-fiber-replacement-i",
+      "attribute": {
+        "attribute": "str",
+        "to": "fourteen-or-plus-two"
+      }
+    },
+    {
+      "id": "muscle-fiber-replacement-ii",
+      "attribute": {
+        "attribute": "str",
+        "to": "eighteen"
+      }
+    },
+    {
+      "id": "coordination-augment-i",
+      "attribute": {
+        "attribute": "dex",
+        "to": "fourteen-or-plus-two"
+      }
+    },
+    {
+      "id": "coordination-augment-ii",
+      "attribute": {
+        "attribute": "dex",
+        "to": "eighteen"
+      }
+    },
+    {
+      "id": "zombie-wires",
+      "requires": {
+        "type": "body"
+      }
+    },
+    {
+      "id": "eye-mod-dazzler",
+      "halvedBy": ["cybereyes", "syntheyes"]
+    },
+    {
+      "id": "eye-mod-flechette-launcher",
+      "halvedBy": ["cybereyes", "syntheyes"]
+    },
+    {
+      "id": "eye-mod-impostor",
+      "halvedBy": ["cybereyes", "syntheyes"]
+    },
+    {
+      "id": "eye-mod-infrared-vision",
+      "halvedBy": ["cybereyes", "syntheyes"]
+    },
+    {
+      "id": "eye-mod-low-light-vision",
+      "halvedBy": ["cybereyes", "syntheyes"]
+    },
+    {
+      "id": "eye-mod-tactical-view",
+      "halvedBy": ["cybereyes", "syntheyes"]
+    },
+    {
+      "id": "eye-mod-zoom",
+      "halvedBy": ["cybereyes", "syntheyes"]
+    },
+    {
+      "id": "ear-mod-filter",
+      "halvedBy": ["cyberears", "synthears"]
+    },
+    {
+      "id": "ear-mod-positional-detection",
+      "halvedBy": ["cyberears", "synthears"]
+    },
+    {
+      "id": "ear-mod-sonar",
+      "halvedBy": ["cyberears", "synthears"]
+    },
+    {
+      "id": "ear-mod-tracer",
+      "halvedBy": ["cyberears", "synthears"]
+    },
+    {
+      "id": "enhanced-reflexes-i",
+      "reflexes": {
+        "uses": 1,
+        "move": false
+      }
+    },
+    {
+      "id": "enhanced-reflexes-ii",
+      "reflexes": {
+        "uses": 1,
+        "move": true
+      }
+    },
+    {
+      "id": "enhanced-reflexes-iii",
+      "reflexes": {
+        "uses": 2,
+        "move": true
+      }
+    }
+  ],
+  "syndromes": [
+    {
+      "id": "fearless",
+      "maxHpPercent": -20
+    },
+    {
+      "id": "hypervigilant",
+      "permanentStrain": 1
+    },
+    {
+      "id": "stressed",
+      "lowestModifier": {
+        "change": -1,
+        "floor": -3
+      }
+    }
+  ]
+}

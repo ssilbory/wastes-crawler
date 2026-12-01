@@ -1,0 +1,268 @@
+[
+  {
+    "id": "ordinary-clothing",
+    "name": "Ordinary Clothing",
+    "source": {
+      "section": "3.3.0"
+    },
+    "kind": "armor",
+    "rangedAc": 10,
+    "meleeAc": 10,
+    "soak": 0,
+    "encumbrance": 0,
+    "traumaTargetModifier": 0,
+    "obvious": false,
+    "cost": 25,
+    "restricted": false,
+    "heavy": false,
+    "notOnSuits": false,
+    "description": "Some bold, impoverished, or highly fashionable people still insist on wearing clothing that has no functional use as armor."
+  },
+  {
+    "id": "reinforced-clothing",
+    "name": "Reinforced Clothing",
+    "source": {
+      "section": "3.3.0"
+    },
+    "kind": "armor",
+    "rangedAc": 13,
+    "meleeAc": 10,
+    "soak": 2,
+    "encumbrance": 0,
+    "traumaTargetModifier": 0,
+    "obvious": false,
+    "cost": 100,
+    "restricted": false,
+    "heavy": false,
+    "notOnSuits": false,
+    "description": "Subtle polymer sheets and reinforced weaves are used to provide a modicum of protection in this clothing without sacrificing taste."
+  },
+  {
+    "id": "war-harness",
+    "name": "War Harness",
+    "source": {
+      "section": "3.3.0"
+    },
+    "kind": "armor",
+    "rangedAc": 13,
+    "meleeAc": 14,
+    "soak": 5,
+    "encumbrance": 1,
+    "traumaTargetModifier": 0,
+    "obvious": true,
+    "cost": 200,
+    "restricted": false,
+    "heavy": false,
+    "notOnSuits": false,
+    "description": "An upgraded form of street leathers, these outfits have sacrificed all discretion for whatever spare ballistic plates and advanced polymer weaves its owner can sew or bolt on. It’s usually the best armor that local gangs or common thugs can afford."
+  },
+  {
+    "id": "street-leathers",
+    "name": "Street Leathers",
+    "source": {
+      "section": "3.3.0"
+    },
+    "kind": "armor",
+    "rangedAc": 13,
+    "meleeAc": 12,
+    "soak": 3,
+    "encumbrance": 0,
+    "traumaTargetModifier": 0,
+    "obvious": false,
+    "cost": 250,
+    "restricted": false,
+    "heavy": false,
+    "notOnSuits": false,
+    "description": "Fashionable, aggressive, and often mismatched, “street leathers” seldom have any non-synthetic leather in their makeup, but are light and comfortable enough to wear as a habit."
+  },
+  {
+    "id": "reinforced-longcoat",
+    "name": "Reinforced Longcoat",
+    "source": {
+      "section": "3.3.0"
+    },
+    "kind": "armor",
+    "rangedAc": 15,
+    "meleeAc": 13,
+    "soak": 5,
+    "encumbrance": 1,
+    "traumaTargetModifier": 1,
+    "obvious": false,
+    "cost": 500,
+    "restricted": false,
+    "heavy": false,
+    "notOnSuits": false,
+    "description": "Long, draping clothing is bolstered with advanced fabrics and discreetly-placed absorption plates, the whole remaining deniable as armor."
+  },
+  {
+    "id": "armored-clothing",
+    "name": "Armored Clothing",
+    "source": {
+      "section": "3.3.0"
+    },
+    "kind": "armor",
+    "rangedAc": 16,
+    "meleeAc": 14,
+    "soak": 5,
+    "encumbrance": 2,
+    "traumaTargetModifier": 1,
+    "obvious": false,
+    "cost": 1000,
+    "restricted": false,
+    "heavy": false,
+    "notOnSuits": false,
+    "description": "The bulky plates and heavy ballistic weaves of this outfit are disguised as drapes and fashion elements."
+  },
+  {
+    "id": "plated-longcoat",
+    "name": "Plated Longcoat",
+    "source": {
+      "section": "3.3.0"
+    },
+    "kind": "armor",
+    "rangedAc": 17,
+    "meleeAc": 15,
+    "soak": 5,
+    "encumbrance": 3,
+    "traumaTargetModifier": 1,
+    "obvious": true,
+    "cost": 2000,
+    "restricted": false,
+    "heavy": true,
+    "notOnSuits": false,
+    "description": "An ankle-length coat, robe, or mantle is used as a substrate for numerous reinforced plates and swaths of ballistic weave. It’s heavy, bulky, and blatant, but it can absorb a lot of punishment."
+  },
+  {
+    "id": "impact-jacket",
+    "name": "Impact Jacket",
+    "source": {
+      "section": "3.3.0"
+    },
+    "kind": "armor",
+    "rangedAc": 12,
+    "meleeAc": 14,
+    "soak": 8,
+    "encumbrance": 1,
+    "traumaTargetModifier": 1,
+    "obvious": true,
+    "cost": 1000,
+    "restricted": false,
+    "heavy": false,
+    "notOnSuits": false,
+    "description": "Built to absorb the impact of various contact sports, extreme athletic pursuits, and unguided vehicle races, these jackets usually come as part of a full-body protective outfit."
+  },
+  {
+    "id": "light-armored-suit",
+    "name": "Light Armored Suit",
+    "source": {
+      "section": "3.3.0"
+    },
+    "kind": "suit",
+    "rangedAc": 16,
+    "meleeAc": 13,
+    "soak": 5,
+    "encumbrance": 2,
+    "traumaTargetModifier": 2,
+    "obvious": true,
+    "cost": 5000,
+    "restricted": true,
+    "heavy": false,
+    "notOnSuits": false,
+    "description": "Ordinary law enforcement and security guards will be wearing suits like this, usually brightly emblazoned with their corporate affiliation."
+  },
+  {
+    "id": "medium-armored-suit",
+    "name": "Medium Armored Suit",
+    "source": {
+      "section": "3.3.0"
+    },
+    "kind": "suit",
+    "rangedAc": 18,
+    "meleeAc": 14,
+    "soak": 10,
+    "encumbrance": 3,
+    "traumaTargetModifier": 2,
+    "obvious": true,
+    "cost": 10000,
+    "restricted": true,
+    "heavy": false,
+    "notOnSuits": false,
+    "description": "Heavy security usually sports armor on this level, including police rapid response teams."
+  },
+  {
+    "id": "heavy-armored-suit",
+    "name": "Heavy Armored Suit",
+    "source": {
+      "section": "3.3.0"
+    },
+    "kind": "suit",
+    "rangedAc": 20,
+    "meleeAc": 18,
+    "soak": 15,
+    "encumbrance": 3,
+    "traumaTargetModifier": 3,
+    "obvious": true,
+    "cost": 20000,
+    "restricted": true,
+    "heavy": true,
+    "notOnSuits": false,
+    "description": "A head-to-toe suit of interlocking plates and impact absorption units, these suits are reserved for high-end response teams and military operations."
+  },
+  {
+    "id": "riot-shield",
+    "name": "Riot Shield",
+    "source": {
+      "section": "3.3.0"
+    },
+    "kind": "accessory",
+    "rangedAc": 2,
+    "meleeAc": 4,
+    "soak": 0,
+    "encumbrance": 2,
+    "traumaTargetModifier": 0,
+    "obvious": true,
+    "cost": 1000,
+    "restricted": false,
+    "heavy": false,
+    "notOnSuits": false,
+    "description": "These bulky, transparent shields are most effective in fending off melee attackers. They must be Readied in one hand; users with multiple cyberarms can benefit from only one shield at a time. A shield negates the first melee Shock damage a bearer takes in a round."
+  },
+  {
+    "id": "absorption-plates",
+    "name": "Absorption Plates",
+    "source": {
+      "section": "3.3.0"
+    },
+    "kind": "accessory",
+    "rangedAc": 2,
+    "meleeAc": 2,
+    "soak": 3,
+    "encumbrance": 1,
+    "traumaTargetModifier": 0,
+    "obvious": true,
+    "cost": 500,
+    "restricted": false,
+    "heavy": true,
+    "notOnSuits": true,
+    "description": "Additional impact-absorbing buffer plates are added to the armor. Their bulk inflicts a -1 penalty to the user’s Sneak and Exert checks."
+  },
+  {
+    "id": "joint-reinforcement",
+    "name": "Joint Reinforcement",
+    "source": {
+      "section": "3.3.0"
+    },
+    "kind": "accessory",
+    "rangedAc": 1,
+    "meleeAc": 1,
+    "soak": 0,
+    "encumbrance": 0,
+    "traumaTargetModifier": 0,
+    "obvious": false,
+    "cost": 250,
+    "restricted": false,
+    "heavy": true,
+    "notOnSuits": true,
+    "description": "The weak points around limb joints are reinforced with extra layers of weave. The extra weave hinders movement, and applies a -1 penalty to the wearer’s Sneak and Exert checks."
+  }
+]

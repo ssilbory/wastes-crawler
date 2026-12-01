@@ -1,0 +1,79 @@
+// After a fight or a parting volley in the Chrome Wastes: the dying get one last try at
+// stabilizing (vendor/cwn-srd/ 2.5.1), the crew's hurts, drones, guns, and the rig go back to the
+// world.
+import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import { cwnSkillCheck } from '../../../rules/cwn/core.ts';
+import { cwnStabilizeDifficulty } from '../../../rules/cwn/injury.ts';
+import type { Rng } from '../../../rules/rng.ts';
+import type { Battle, Combatant } from '../combat/types.ts';
+import { RIG } from './road-fight.ts';
+import { artCheck } from '../combat/arts.ts';
+import { magicAfterFight } from './magic.ts';
+import { wandsAfterFight } from './magic-gear.ts';
+import { spiritsAfterFight } from './spirits.ts';
+import { addLog } from './world.ts';
+import { catchInfections } from './infection.ts';
+
+const emptied = (c: Combatant) =>
+  c.weapons.reduce((t, wp) => t + ((wp.magazine ?? 0) - (wp.loaded ?? 0)), 0);
+
+/**
+ * The dying are stabilized by the best medic or die; the stabilized and the knocked out come to
+ * on 1 HP, the stabilized Frail (2.5.1). Guns, the rig's mounts too, are topped up from the
+ * bullets left. The rig keeps its damage; the dead leave the crew.
+ */
+export function bringBackCrew(w: WastesWorld, b: Battle, rng: Rng): void {
+  const ops = b.combatants.filter((c) => c.kind === 'operator');
+  const medic = ops
+    .filter((c) => c.status === 'up' && c.skills.heal !== undefined)
+    .sort((a, z) => (z.skills.heal as number) - (a.skills.heal as number))[0];
+  for (const c of ops.filter((x) => x.status === 'mortal')) {
+    const saved =
+      medic !== undefined &&
+      cwnSkillCheck(
+        rng,
+        medic.skills.heal as number,
+        medic.intDexModifier + artCheck(medic, 'heal'),
+        cwnStabilizeDifficulty(c.mortalRounds, medic.hasMedkit),
+      ).success;
+    c.status = saved ? 'stable' : 'dead';
+    addLog(w, saved ? `${medic.name} stabilizes ${c.name}.` : `${c.name} dies of their wounds.`);
+  }
+  const rig = b.combatants.find((c) => c.id === RIG);
+  // Operators always carry a count of spare rounds; only foes have none.
+  const spare = ops.reduce((s, c) => s + (c.spareRounds as number), 0);
+  const used = ops.reduce((s, c) => s + emptied(c), rig ? emptied(rig) : 0);
+  w.stash.bullets = Math.max(0, spare - used);
+  if (rig) w.rig.hp = Math.max(0, rig.hp);
+  // Access spent hacking in the fight is gone for the day (4.1.3).
+  w.access = { ...w.access, ...b.access };
+  // The bitten save or are Infected (Sam's call, 8f2).
+  catchInfections(w, b, rng);
+  magicAfterFight(w, ops);
+  wandsAfterFight(w, ops);
+  w.crew = w.crew.flatMap((o) => {
+    const c = ops.find((x) => x.id === o.id);
+    // An operator left out of the fight (a hacker jacked in elsewhere) comes back as they were.
+    if (!c) return [o];
+    if (c.status === 'dead') {
+      addLog(w, `${o.name} is dead.`);
+      return [];
+    }
+    const drones = o.drones.map((d, j) => {
+      const dc = b.combatants.find((x) => x.id === `${o.id}-drone-${j}`);
+      return dc ? { ...d, hp: Math.max(0, dc.hp) } : d;
+    });
+    // Knocked out by overcasting, they keep their hit points (6.1.3.3).
+    const out = c.status === 'down' && c.spell.outUntil !== null;
+    const hp = c.status === 'up' || out ? c.hp : 1;
+    return [{ ...o, hp, drones }];
+  });
+  spiritsAfterFight(w, b);
+  // Heal Injury lifts Frailty (6.1.3.5).
+  const cured = (id: string) => ops.find((c) => c.id === id)?.frail === false;
+  const kept = w.frail.filter((f) => w.crew.some((o) => o.id === f.id) && !cured(f.id));
+  // 2.5.1: those brought back from Mortal Injury are Frail.
+  const frail = ops.filter((c) => c.status === 'stable' && !kept.some((f) => f.id === c.id));
+  w.frail = [...kept, ...frail.map((c) => ({ id: c.id, tried: false }))];
+  for (const c of frail) addLog(w, `${c.name} is Frail.`);
+}

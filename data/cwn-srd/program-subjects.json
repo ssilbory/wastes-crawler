@@ -1,0 +1,122 @@
+[
+  {
+    "id": "avatar",
+    "name": "Avatar",
+    "source": {
+      "section": "4.3.3"
+    },
+    "cost": 500,
+    "type": "avatar",
+    "text": "A cyberspace avatar, whether one adopted by a hacker who’s jacked into the network or a Demon program standing guard there."
+  },
+  {
+    "id": "barrier",
+    "name": "Barrier",
+    "source": {
+      "section": "4.3.3"
+    },
+    "cost": 1000,
+    "type": "data",
+    "text": "A network node barrier that blocks avatars from passing through a network connection."
+  },
+  {
+    "id": "camera",
+    "name": "Camera",
+    "source": {
+      "section": "4.3.3"
+    },
+    "cost": 500,
+    "type": "device",
+    "text": "Any device that transmits audiovisual information. Some defensive hardware has its own onboard camera, which is susceptible to this target, while others rely on a separate device’s input."
+  },
+  {
+    "id": "cyber",
+    "name": "Cyber",
+    "source": {
+      "section": "4.3.3"
+    },
+    "cost": 1000,
+    "type": "cyber",
+    "text": "A cybernetic system in a visible subject within 30 meters with no significant obstacles to line of sight. Unlike most Subjects, it’s not necessary for a hacker to manifest an avatar inside the target node to affect cyber systems; they can launch their program directly at it, and the system itself need not be visible on the target’s body. Given the difficulty of affecting cyber wirelessly, many hackers prefer to use more specific Subjects for a +1 bonus, such as Nerve Cyber or Limb Cyber."
+  },
+  {
+    "id": "datafile",
+    "name": "Datafile",
+    "source": {
+      "section": "4.3.3"
+    },
+    "cost": 500,
+    "type": "data",
+    "text": "A datafile stored within a cyberspace location. While individual files may have very little actual data in them, the autoencryption functions and anti-tamper code they’re wrapped in almost always take up a full unit of Memory per file ."
+  },
+  {
+    "id": "door",
+    "name": "Door",
+    "source": {
+      "section": "4.3.3"
+    },
+    "cost": 500,
+    "type": "device",
+    "text": "A physical door, shutter, hatch, or other barrier with an electronic lock or opening mechanism."
+  },
+  {
+    "id": "drone",
+    "name": "Drone",
+    "source": {
+      "section": "4.3.3"
+    },
+    "cost": 1000,
+    "type": "device",
+    "text": "A remote-controlled drone. The base difficulty is equal to 7 plus the operator’s level or HD/3, rounded up, or 8 if it’s not actively controlled. Like the Cyber Subject, it is not necessary to manifest in a drone’s node to hack it wirelessly."
+  },
+  {
+    "id": "machine",
+    "name": "Machine",
+    "source": {
+      "section": "4.3.3"
+    },
+    "cost": 500,
+    "type": "device",
+    "text": "Security panels, factory machinery, electronic minefields, or any other hackable device not covered under an existing Subject. Its generality applies a +1 penalty to the security difficulty."
+  },
+  {
+    "id": "program",
+    "name": "Program",
+    "source": {
+      "section": "4.3.3"
+    },
+    "cost": 500,
+    "type": "program",
+    "text": "A hostile program, used most often with the Terminate verb to end the effects of an enemy hacker’s programs prematurely."
+  },
+  {
+    "id": "sensor",
+    "name": "Sensor",
+    "source": {
+      "section": "4.3.3"
+    },
+    "cost": 500,
+    "type": "device",
+    "text": "Similar to the Camera element, this code block handles sensors of any kind, regardless of what they are intended to detect. The generality of the element decreases its efficiency, however, and it applies a +1 security difficulty penalty."
+  },
+  {
+    "id": "transmission",
+    "name": "Transmission",
+    "source": {
+      "section": "4.3.3"
+    },
+    "cost": 1000,
+    "type": "data",
+    "text": "Ambient radio transmissions can be affected with this element, most often for the purpose of tampering with local comms. A hacker need not be jacked into a cyberspace node to target local radio transmissions, but the usual -2 check penalty for wireless hacking applies."
+  },
+  {
+    "id": "turret",
+    "name": "Turret",
+    "source": {
+      "section": "4.3.3"
+    },
+    "cost": 1000,
+    "type": "device",
+    "text": "A security turret, emplaced gun, or other fixed automated weapon."
+  }
+]

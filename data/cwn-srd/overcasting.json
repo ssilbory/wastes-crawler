@@ -1,0 +1,38 @@
+[
+  {
+    "id": "1-or-less",
+    "min": null,
+    "max": 1,
+    "text": "Instant and unavoidable death"
+  },
+  {
+    "id": "2-4",
+    "min": 2,
+    "max": 4,
+    "text": "Mortally wounded and at zero HP"
+  },
+  {
+    "id": "5-8",
+    "min": 5,
+    "max": 8,
+    "text": "Gain 4 System Strain, fall unconscious for one minute"
+  },
+  {
+    "id": "9-15",
+    "min": 9,
+    "max": 15,
+    "text": "Gain 2 System Strain, stunned and unable to act for the next round"
+  },
+  {
+    "id": "16-19",
+    "min": 16,
+    "max": 19,
+    "text": "Gain 1 System Strain, lose your next round’s Main Action"
+  },
+  {
+    "id": "20-or-more",
+    "min": 20,
+    "max": null,
+    "text": "Gain 1 System Strain"
+  }
+]

@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest';
+import type { WastesSite } from '../../src/data/schemas/cwn/index.ts';
+import { servicesOf, wastesHexInfo } from '../../src/render/wastes-info.ts';
+import { newWastesWorld } from '../../src/game/cwn/wastes/world.ts';
+import { hexKey } from '../../src/rules/hex.ts';
+import { createRng } from '../../src/rules/rng.ts';
+import { operator, tiny, tinyCtx } from '../game/cwn/wastes/helpers.ts';
+
+// What the side panel says of a hex on the wastes map (Sam's call: hex info, phase 9b).
+const fresh = () => {
+  const w = newWastesWorld(tinyCtx, [operator('a')], createRng('i'));
+  w.explored = { tiny: ['1,1', '2,1', '3,1', '4,0', '5,1', '5,2'].map((k) => hexKey(toHex(k))) };
+  return w;
+};
+const toHex = (k: string) => {
+  const [col, row] = k.split(',').map(Number) as [number, number];
+  return { col, row };
+};
+
+describe('hex info', () => {
+  it('names the rig’s hex, its site, and its services', () => {
+    const w = fresh();
+    expect(wastesHexInfo(tinyCtx, w, { col: 1, row: 1 })).toEqual({
+      title: 'The Gate',
+      lines: ['Scrubland · Highway', 'Fuel, and credits taken', 'Garage', 'The rig is here.'],
+    });
+  });
+
+  it('gives the drive there: hexes, eighths, days, fuel', () => {
+    const w = fresh();
+    expect(wastesHexInfo(tinyCtx, w, { col: 3, row: 1 }).lines.at(-1)).toBe(
+      '2 hexes away: 2 eighths of driving (0.3 days), about 2.5 fuel.',
+    );
+    expect(wastesHexInfo(tinyCtx, w, { col: 2, row: 1 }).lines.at(-1)).toMatch(/^1 hex away/);
+  });
+
+  it('marks impassable land, exits, danger, and what a scout saw', () => {
+    const w = fresh();
+    expect(wastesHexInfo(tinyCtx, w, { col: 4, row: 0 })).toEqual({
+      title: 'Toxic Lake',
+      lines: ['Toxic Lake: impassable', 'No way there from here.'],
+    });
+    w.scouted = { [hexKey({ col: 5, row: 1 })]: 0, [hexKey({ col: 5, row: 2 })]: -1 };
+    const east = wastesHexInfo(tinyCtx, w, { col: 5, row: 1 }).lines;
+    expect(east).toContain('Off the map: the east road');
+    expect(east).toContain('Scouted: Unaffiliated Street Thug waiting');
+    const rough = wastesHexInfo(tinyCtx, w, { col: 5, row: 2 }).lines;
+    expect(rough[0]).toBe('Scrubland · Dangerous ground');
+    expect(rough).toContain('Scouted: nothing moving');
+    expect(wastesHexInfo(tinyCtx, w, { col: 3, row: 2 }).title).toBe('Unexplored');
+    expect(wastesHexInfo(tinyCtx, { ...w, explored: {} }, { col: 1, row: 1 }).title).toBe(
+      'Unexplored',
+    );
+  });
+
+  it('keeps a site hidden until its rung falls', () => {
+    const w = fresh();
+    const gate = tiny.maps[0]?.sites[0] as WastesSite;
+    const ctx = {
+      ...tinyCtx,
+      content: {
+        ...tiny,
+        maps: tiny.maps.map((m, i) =>
+          i === 0 ? { ...m, sites: [{ ...gate, hiddenUntil: 'rung-1' }] } : m,
+        ),
+      },
+    };
+    expect(wastesHexInfo(ctx, w, { col: 1, row: 1 }).title).toBe('Scrubland');
+    w.ladder.beaten = ['rung-1'];
+    expect(wastesHexInfo(ctx, w, { col: 1, row: 1 }).title).toBe('The Gate');
+  });
+
+  it('lists every service a site can have', () => {
+    const town = {
+      id: 't',
+      name: 'T',
+      kind: 'settlement',
+      col: 0,
+      row: 0,
+      services: {
+        fuel: true,
+        credits: false,
+        workshop: null,
+        trade: { weapons: 1, armor: 1, gear: 1, restrictedOdds: 0, decks: 0, deckMaxCost: 0 },
+        doc: { name: 'Doc', skill: 1, tools: 0, cyberStock: 1 },
+        codesmith: true,
+      },
+    } as WastesSite;
+    expect(servicesOf(town)).toEqual(['Fuel', 'Trade post', 'Street doc: Doc', 'Codesmith']);
+    expect(servicesOf({ ...town, kind: 'crawl' })).toEqual(['A site to go into']);
+    expect(servicesOf({ ...town, services: { ...town.services, fuel: false } })[0]).toBe(
+      'Trade post',
+    );
+  });
+});

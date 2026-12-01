@@ -43,3 +43,28 @@
   text-align: center;
   color: var(--muted);
 }
+
+/* The Fantasy / Chrome Wastes switch above the title: the chosen game is lit, not the first. */
+.mode-switch {
+  justify-content: center;
+}
+.actions.mode-switch > button:first-child,
+.actions.mode-switch > button:first-child:hover:not(:disabled) {
+  color: var(--ink);
+  font-weight: normal;
+  background: var(--btn-top);
+  box-shadow:
+    var(--px-frame),
+    var(--px-bevel-out),
+    inset 0 calc(-2 * var(--px)) 0 0 var(--btn-bot);
+}
+.actions.mode-switch > button[aria-pressed='true'],
+.actions.mode-switch > button[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--accent-ink);
+  font-weight: 600;
+  background: var(--accent);
+  box-shadow:
+    var(--px-frame),
+    inset var(--px) var(--px) 0 0 #ffd6a0,
+    inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 #7a4413;
+}

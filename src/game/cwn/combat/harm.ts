@@ -1,0 +1,85 @@
+// Harm in a Chrome Wastes fight: hit points lost, falling at 0 (vendor/cwn-srd/ 2.5.1, 2.5.6; the
+// Frail die),
+// and a vehicle wrecked with its passengers in it (2.4.8.1 destruction, 2.4.8.2 crashes). A party
+// vehicle at 0 is disabled, not totaled (Sam's call), but it still throws its passengers out.
+import { cwnSave } from '../../../rules/cwn/core.ts';
+import { rollMajorInjury } from '../../../rules/cwn/injury.ts';
+import { crashOutcome, wreckDamage } from '../../../rules/cwn/vehicles.ts';
+import type { Rng } from '../../../rules/rng.ts';
+import type { Battle, Combatant } from './types.ts';
+
+export const isUp = (c: Combatant) => c.status === 'up';
+
+/**
+ * 2.4.8.1 and 2.4.8.2: everyone aboard takes the hit that wrecked the vehicle (halved on a Luck
+ * save), then the crash: both Physical and Luck saves made, unhurt; one failed, half their
+ * maximum HP; both failed, Mortally Wounded. Survivors climb out into the close band.
+ */
+function wreck(b: Battle, rng: Rng, vehicle: Combatant, damage: number): void {
+  for (const c of b.combatants.filter((x) => x.aboard === vehicle.id)) {
+    c.aboard = null;
+    c.driving = false;
+    c.band = 'close';
+    if (!isUp(c)) continue;
+    hurt(b, rng, c, wreckDamage(damage, cwnSave(rng, c.luckSave).success), false);
+    if (!isUp(c)) continue;
+    const outcome = crashOutcome(
+      cwnSave(rng, c.physicalSave).success,
+      cwnSave(rng, c.luckSave).success,
+    );
+    if (outcome === 'half-hp') hurt(b, rng, c, Math.floor(c.maxHp / 2), false);
+    if (outcome === 'mortally-wounded') hurt(b, rng, c, c.hp, false);
+    if (isUp(c)) b.log.push(`${c.name} crawls out of the wreck.`);
+  }
+}
+
+/** 2.5.1, 2.5.6: what reaching 0 HP means for each kind of combatant. */
+function fall(b: Battle, rng: Rng, c: Combatant, nonLethal: boolean, damage: number): void {
+  c.hp = 0;
+  c.cover = false;
+  if (nonLethal) {
+    c.status = 'down';
+    b.log.push(`${c.name} is knocked out.`);
+  } else if (c.kind === 'vehicle') {
+    c.status = 'destroyed';
+    b.log.push(`${c.name} is ${c.side === 'party' ? 'disabled' : 'wrecked'}.`);
+    wreck(b, rng, c, damage);
+  } else if (c.kind === 'drone' || c.kind === 'machine') {
+    c.status = 'destroyed';
+    b.log.push(`${c.name} is destroyed.`);
+  } else if (c.kind === 'spirit') {
+    // 6.2.4: destroyed, it vanishes.
+    c.status = 'destroyed';
+    b.log.push(`${c.name} is destroyed and vanishes.`);
+  } else if (c.kind === 'npc') {
+    c.status = 'dead';
+    b.log.push(`${c.name} is killed.`);
+  } else if (c.frail) {
+    c.status = 'dead';
+    b.log.push(`${c.name}, still Frail, is killed.`);
+  } else {
+    const injury =
+      c.traumatized && !cwnSave(rng, c.physicalSave).success ? rollMajorInjury(rng).injury : null;
+    const with_ = injury ? `, with a major injury (${injury})` : '';
+    if (injury === 'instant-death') {
+      c.status = 'dead';
+      b.log.push(`${c.name} is killed outright.`);
+    } else if (c.graced?.vitality) {
+      // 6.3.1.1 Refulgent Vitality: stable at once, unless killed outright.
+      c.status = 'stable';
+      b.log.push(`${c.name} falls, and their flesh knits: stable${with_}.`);
+    } else {
+      c.status = 'mortal';
+      b.log.push(`${c.name} is mortally wounded${with_}.`);
+    }
+  }
+}
+
+/** Damage to hit points, falling at 0. */
+export function hurt(b: Battle, rng: Rng, c: Combatant, amount: number, nonLethal: boolean): void {
+  if (amount <= 0) return;
+  c.hp -= amount;
+  // 6.1.3.2: hurt this round, a mage can't cast.
+  c.hurtRound = b.round;
+  if (c.hp <= 0) fall(b, rng, c, nonLethal, amount);
+}

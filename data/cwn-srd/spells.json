@@ -1,0 +1,329 @@
+[
+  {
+    "id": "arson",
+    "name": "Arson",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "day"
+    ],
+    "duration": "instant",
+    "text": "Target a visible creature or flammable object. If a creature, roll a Shoot attack to hit it, adding your Cast skill as a bonus to the hit roll. If the spell hits, the target is wreathed in flames, suffering 1d8 fire damage per level. Flammable objects continue to burn normally. A target can be hit by Arson only once per scene."
+  },
+  {
+    "id": "blast",
+    "name": "Blast",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "day"
+    ],
+    "duration": "instant",
+    "text": "A single visible target, whether a creature or object, takes 1d6 damage per level in concussive impact. Creatures can make a Physical save for half damage. Each use of this spell after the first in a scene adds one System Strain to the caster."
+  },
+  {
+    "id": "blastwave",
+    "name": "Blastwave",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "day"
+    ],
+    "duration": "instant",
+    "text": "Select a visible target, whether creature or object; it and everything within five meters of it takes 1d6 damage per level in concussive impact. Creatures can make a Physical save to halve the damage. Each time you cast this spell, gain one System Strain, and it cannot be used more than once per scene unless you overcast it."
+  },
+  {
+    "id": "bless",
+    "name": "Bless",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "scene"
+    ],
+    "duration": "scene",
+    "text": "Target a visible creature. They gain a +1 bonus to all hit rolls and damage, including Shock, for one round per caster level. Only one Bless effect can be on a target at once."
+  },
+  {
+    "id": "cleanse-toxin",
+    "name": "Cleanse Toxin",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "day"
+    ],
+    "duration": "instant",
+    "text": "You touch an ally who has been poisoned; the effects of the poison immediately end, though the damage it’s already done is not cured."
+  },
+  {
+    "id": "cloak",
+    "name": "Cloak",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "day"
+    ],
+    "duration": "scene",
+    "text": "Target up to one visible creature per two caster levels, rounded up. The creature becomes nearly transparent for the rest of the scene, gaining a +2 bonus on all Sneak checks and giving most creatures no chance to spot them at all unless they are specifically vigilant for intruders or the cloaked target gets within five meters of them. The effect ends instantly if the cloaked creature moves quickly, such as by running, fighting, or casting."
+  },
+  {
+    "id": "combat-precognition",
+    "name": "Combat Precognition",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "day"
+    ],
+    "duration": "scene",
+    "text": "A single visible target is given a brief glimpse of the future while in combat, the effect lasting the rest of the scene. This precognition is enough to allow them to reroll a missed hit roll or low damage roll as an Instant action, taking the better of the two rolls. A roll may be rerolled only once, and after each use of the power the target gains System Strain equal to the number of times they’ve used it that same day."
+  },
+  {
+    "id": "compulsion",
+    "name": "Compulsion",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "scene"
+    ],
+    "duration": "scene",
+    "text": "Target a visible intelligent creature and give them a one-sentence telepathic command that isn’t extremely contrary to their wishes. They must make a Mental save or spend their next round’s actions performing your command to the best of their ability, unaware of your mental influence. If used against a target that is not in combat or feeling threatened, they might continue to obey for up to a scene if not alarmed. Victims will not realize they have been mentally attacked unless they make their saving throw. Once a save is made, a creature is immune to Compulsion for the rest of the scene."
+  },
+  {
+    "id": "curse",
+    "name": "Curse",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "scene"
+    ],
+    "duration": "round-per-level",
+    "text": "Target a visible creature. They suffer a -1 penalty to all hit rolls and damage, including Shock, for one round per caster level. They can make a Mental save at the end of each round to throw off the effect. This penalty increases to -2 at level 5, and -3 at level 9. Only one Curse can be active on a creature at once."
+  },
+  {
+    "id": "detect-target",
+    "name": "Detect Target",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "scene"
+    ],
+    "duration": "scene",
+    "text": "When preparing this spell, choose a type of target from this list: a species of living creature, a specific person you’ve met, a general class of object, intelligent creatures that currently mean to physically harm you, or enchanted objects. When cast, for the rest of the scene you can take a Move action to sense the selected target within five meters per level, gaining a basic sense of their presence and location. You may prepare this spell more than once for different targets."
+  },
+  {
+    "id": "dispel",
+    "name": "Dispel",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "day"
+    ],
+    "duration": "instant",
+    "text": "Target a visible spell effect or creature. Any spell effects on the creature or targeted area are immediately ended. If the original caster had an equal or higher Cast skill, the dispeller must succeed in an opposed Int/Cast spell check against them to dispel their magic. This spell only functions against spell effects, and not standing magical effects created by items or other methods."
+  },
+  {
+    "id": "disrupt",
+    "name": "Disrupt",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "day"
+    ],
+    "duration": "instant",
+    "text": "The next time you touch a creature or object, inflict normal unarmed damage plus 1d8 per level. Creatures can make a Physical save to negate this bonus damage. A Punch attack is necessary to touch a target in combat, but the mage may add their Cast skill to the hit roll. Only one charge of this spell may be active at once, and it dissipates if not used by the end of the scene."
+  },
+  {
+    "id": "emotion",
+    "name": "Emotion",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "scene",
+      "day"
+    ],
+    "duration": "scene",
+    "text": "Target a visible creature, choose an emotion, and optionally pick a target or subject for that emotion. The victim must make a Mental save or immediately feel that emotion for the rest of the scene, optionally directed toward that target. This emotion is strong enough to get them to act to the limit of their normal character and rationality. In combat, a powerful fear may be enough to force a Morale check. If this spell is cast with Effort for the day instead of the scene, the target and all creatures within five meters must save or be affected, all sharing an emotion and target."
+  },
+  {
+    "id": "far-senses",
+    "name": "Far Senses",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "day"
+    ],
+    "duration": "concentration",
+    "text": "Pick a location within ten meters per character level. Unless the area is shielded against magical intrusion, your unaided human senses focus on the location as if you were standing there. You maintain this clairvoyance as long as you do nothing but concentrate, up to a scene in duration."
+  },
+  {
+    "id": "glide",
+    "name": "Glide",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "scene"
+    ],
+    "duration": "instant",
+    "text": "Target a number of visible creatures equal to your character level plus three. For the rest of the scene, these creatures are immune to falling damage. When leaping from a height, they can land at any point within 5 meters for each meter of height they have, gliding at a rate of 40 meters per round."
+  },
+  {
+    "id": "haste",
+    "name": "Haste",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "day"
+    ],
+    "duration": "scene",
+    "text": "Target a visible ally. For the next 1d4+1 rounds, once per round, as an On Turn action, they can perform an extra Main Action. This bonus action cannot involve spellcasting, summoning, or activating magical items. Using this bonus action adds 0 System Strain to the user for the first use per day, 1 for the second that same day, 2 for the third, and so forth."
+  },
+  {
+    "id": "heal-injury",
+    "name": "Heal Injury",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "day"
+    ],
+    "duration": "instant",
+    "text": "You touch an ally, curing 1d6 damage per three caster levels, rounded up, plus your Heal skill. This healing adds one System Strain to the target but removes any Frailty they may be suffering. It cannot repair Major Injuries, but can stabilize those downed by them."
+  },
+  {
+    "id": "illumination",
+    "name": "Illumination",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "none"
+    ],
+    "duration": "scene",
+    "text": "Such a minor spell that it doesn’t even require Effort, this incantation causes a touched object to glow as you wish, illuminating up to 10 meters around it for up to an hour. Only one Illumination can be active at a time."
+  },
+  {
+    "id": "mirage",
+    "name": "Mirage",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "scene"
+    ],
+    "duration": "scene",
+    "text": "Pick a visible target location. You can create a visual and audible illusion within ten meters of that location. This illusion cannot turn objects invisible, but can conceal them behind opaque phantasms. The illusion can involve motion and activity, but once programmed, it cannot be changed, nor can it move out of the target radius. The illusion is intangible and cannot inflict damage, and those aware of its falsity can see through it with a successful Mental save taken as a Main Action. Only one Mirage can be summoned at a time."
+  },
+  {
+    "id": "muffle",
+    "name": "Muffle",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "scene"
+    ],
+    "duration": "scene",
+    "text": "Pick a visible target location and a radius of up to ten meters. For the rest of the scene, no sound made within this zone will be audible outside the zone."
+  },
+  {
+    "id": "paralysis",
+    "name": "Paralysis",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "day"
+    ],
+    "duration": "scene",
+    "text": "Target a visible creature and roll 1d8 per level. If the total is greater than the target’s current hit points, they must make a Mental save or become paralyzed and helpless for the rest of the scene. On a successful save, they still lose their next Main Action. The spell can target a given creature only once per scene."
+  },
+  {
+    "id": "psychic-interrogation",
+    "name": "Psychic Interrogation",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "day"
+    ],
+    "duration": "instant",
+    "text": "Target a visible intelligent creature that is cooperative or restrained. Ask them one question of no more than two sentences. They may make a Mental save; on a success, they give you three telepathic sentences of their choice. On a failure, those three sentences are a truthful and candid answer to your question. The target is then immune to this spell for a week. A target’s saving throw result is not obvious to you."
+  },
+  {
+    "id": "slow",
+    "name": "Slow",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "day"
+    ],
+    "duration": "round-per-level",
+    "text": "Target a visible creature. For one round per level thereafter, each round they must either lose their Main Action or take 1d6 psychic damage per two caster levels, rounded up, with a Mental save for half damage. This damage can leave them unconscious, but not kill them. At the end of each of their rounds, they can make a Mental save to end the spell early. A creature can be affected by Slow only once per scene."
+  },
+  {
+    "id": "soul-link",
+    "name": "Soul Link",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "scene"
+    ],
+    "duration": "scene",
+    "text": "You connect your mind to that of a willing visible intelligent target. For the rest of the scene, you can communicate telepathically no matter the distance between you, and each know each other’s location and physical status at all times. Once during the spell, the two of you may agree to share a skill, both using it at the same level for one round per caster level. Only one Soul Link can be active at a time."
+  },
+  {
+    "id": "stun",
+    "name": "Stun",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "scene",
+      "day"
+    ],
+    "duration": "instant",
+    "text": "A single visible creature takes 1d6 damage per level in psychic shock, with a Mental save to take only one point of damage per level instead. This damage can strike a creature unconscious, but it awakens ten minutes later with one hit point. A creature targeted by this spell is thereafter immune to it and Stunwave for the rest of the scene. Using this spell more than once a scene requires committing Effort for the day instead of the scene."
+  },
+  {
+    "id": "stunwave",
+    "name": "Stunwave",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "day"
+    ],
+    "duration": "instant",
+    "text": "Target a visible point; every living target within five meters takes 1d6 damage per level in psychic shock, with a Mental save to take only one point of damage per level instead. This damage can strike a creature unconscious, but it awakes ten minutes later with one hit point. A creature targeted by this spell is thereafter immune to it and Stun for the rest of the scene. This spell cannot be used more than once per scene unless you overcast it."
+  },
+  {
+    "id": "triage",
+    "name": "Triage",
+    "source": {
+      "section": "6.1.3.5"
+    },
+    "effort": [
+      "scene",
+      "day"
+    ],
+    "duration": "instant",
+    "text": "You touch an adjacent living creature that is Mortally Wounded, stabilizing them immediately. This process adds one System Strain to the target, though you can avoid this by Committing Effort for the day when casting it instead of for the scene."
+  }
+]

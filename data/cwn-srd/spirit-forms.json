@@ -1,0 +1,140 @@
+[
+  {
+    "id": "spirit-form-i",
+    "name": "Spirit Form I",
+    "source": {
+      "section": "6.2.7"
+    },
+    "kind": "spirit",
+    "tier": 1,
+    "hitDice": 1,
+    "hp": 5,
+    "ac": 10,
+    "traumaTarget": 6,
+    "attack": null,
+    "damage": null,
+    "shock": null,
+    "move": 10,
+    "skill": 1,
+    "save": 15,
+    "minLevel": 1
+  },
+  {
+    "id": "spirit-form-ii",
+    "name": "Spirit Form II",
+    "source": {
+      "section": "6.2.7"
+    },
+    "kind": "spirit",
+    "tier": 2,
+    "hitDice": 3,
+    "hp": 15,
+    "ac": 13,
+    "traumaTarget": 6,
+    "attack": null,
+    "damage": null,
+    "shock": null,
+    "move": 15,
+    "skill": 1,
+    "save": 14,
+    "minLevel": 5
+  },
+  {
+    "id": "spirit-form-iii",
+    "name": "Spirit Form III",
+    "source": {
+      "section": "6.2.7"
+    },
+    "kind": "spirit",
+    "tier": 3,
+    "hitDice": 5,
+    "hp": 25,
+    "ac": 15,
+    "traumaTarget": 6,
+    "attack": null,
+    "damage": null,
+    "shock": null,
+    "move": 20,
+    "skill": 2,
+    "save": 13,
+    "minLevel": 9
+  },
+  {
+    "id": "physical-form-i",
+    "name": "Physical Form I",
+    "source": {
+      "section": "6.2.7"
+    },
+    "kind": "physical",
+    "tier": 1,
+    "hitDice": 1,
+    "hp": 5,
+    "ac": 12,
+    "traumaTarget": 6,
+    "attack": 2,
+    "damage": {
+      "count": 1,
+      "sides": 10,
+      "modifier": 0
+    },
+    "shock": null,
+    "move": 10,
+    "skill": 0,
+    "save": 15,
+    "minLevel": 1
+  },
+  {
+    "id": "physical-form-ii",
+    "name": "Physical Form II",
+    "source": {
+      "section": "6.2.7"
+    },
+    "kind": "physical",
+    "tier": 2,
+    "hitDice": 4,
+    "hp": 20,
+    "ac": 15,
+    "traumaTarget": 6,
+    "attack": 5,
+    "damage": {
+      "count": 1,
+      "sides": 10,
+      "modifier": 2
+    },
+    "shock": {
+      "damage": 2,
+      "maxAc": 15
+    },
+    "move": 10,
+    "skill": 1,
+    "save": 13,
+    "minLevel": 5
+  },
+  {
+    "id": "physical-form-iii",
+    "name": "Physical Form III",
+    "source": {
+      "section": "6.2.7"
+    },
+    "kind": "physical",
+    "tier": 3,
+    "hitDice": 8,
+    "hp": 40,
+    "ac": 18,
+    "traumaTarget": 6,
+    "attack": 8,
+    "damage": {
+      "count": 1,
+      "sides": 10,
+      "modifier": 4
+    },
+    "shock": {
+      "damage": 4,
+      "maxAc": 15
+    },
+    "move": 10,
+    "skill": 2,
+    "save": 11,
+    "minLevel": 9
+  }
+]

@@ -1,0 +1,779 @@
+/* Chrome Wastes pages: the operator list leaves room for the ☰ button and keeps sheets narrow. */
+/* Clear of the ☰ menu button in the corner: the builder's own padding would put it on top. */
+.builder.chrome-list,
+.chrome-list {
+  padding-top: 3.5rem;
+}
+
+.chrome-list .sheet {
+  max-width: 40rem;
+}
+
+.chrome-list .shop,
+.wizard .shop {
+  border-collapse: collapse;
+}
+
+.wizard .shop td {
+  padding: 0.15rem 0.6rem;
+}
+
+/* The skirmish screen: the crew and the foes side by side, full width. */
+.skirmish-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 760px) {
+  .skirmish-sides {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The wastes game (phase 9b): a status bar, then the map filling the window beside its orders, or
+   the town or crew pages. Only the side panel and the pages scroll. */
+.wastes-screen {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px 10px;
+  overflow: hidden;
+}
+.wastes-hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  padding: 4px 8px 4px 54px;
+  background: linear-gradient(180deg, var(--panel-raised), var(--panel));
+  border: 2px solid var(--bevel-lo);
+  box-shadow: var(--bevel-out);
+}
+.wastes-hud h1 {
+  margin: 0 6px 0 0;
+  font-family: var(--font-title);
+  font-size: 1.5rem;
+  color: var(--gold);
+}
+.wastes-hud > span,
+.hud-crew > span {
+  padding: 1px 6px;
+  font-size: 0.9rem;
+  background: var(--panel-sunk);
+  border: 1px solid var(--bevel-lo);
+}
+.hud-crew {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.hud-warn {
+  color: var(--danger, #e0624a);
+}
+.actions.hud-tabs {
+  margin: 0 0 0 auto;
+}
+.actions.hud-tabs > button:first-child,
+.actions.hud-tabs > button:first-child:hover:not(:disabled) {
+  color: var(--ink);
+  font-weight: normal;
+  background: var(--btn-top);
+  box-shadow:
+    var(--px-frame),
+    var(--px-bevel-out),
+    inset 0 calc(-2 * var(--px)) 0 0 var(--btn-bot);
+}
+.actions.hud-tabs > button[aria-pressed='true'],
+.actions.hud-tabs > button[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--accent-ink);
+  font-weight: 600;
+  background: var(--accent);
+}
+.wastes-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
+  gap: 10px;
+}
+.wastes-map {
+  min-height: 0;
+}
+.wastes-side {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wastes-side .sheet {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+.hex-info {
+  margin: 0 0 6px;
+  padding-left: 1.1rem;
+}
+.wastes-log {
+  margin: 0;
+  padding-left: 1.4rem;
+  font-size: 0.9rem;
+}
+.wastes-legend ul {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+  columns: 2;
+}
+.legend-hex {
+  width: 1.1rem;
+  height: 1rem;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.wastes-pages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 32rem), 1fr));
+  align-content: start;
+  gap: 10px;
+}
+.wastes-pages .sheet {
+  max-width: none;
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .wastes-screen {
+    height: auto;
+    overflow: visible;
+  }
+  .wastes-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wastes-map {
+    height: 60dvh;
+  }
+}
+
+/* Chrome Wastes crawl sites: the seen squares, their walls, and the crew. */
+.crawl-map {
+  width: 100%;
+  max-width: 20rem;
+}
+.crawl-map rect {
+  fill: #2a2620;
+}
+.crawl-map path {
+  stroke: #c9a46a;
+  stroke-width: 2;
+  fill: none;
+}
+.crawl-map text {
+  fill: #e8d8b0;
+  font-size: 12px;
+  text-anchor: middle;
+}
+.crawl-view .dungeon-view {
+  filter: saturate(0.4) sepia(0.25);
+}
+.crawl-map circle.foe {
+  fill: #c84a3a;
+}
+
+/* A two-way choice (pick or roll a background): the chosen one is lit, not the first. */
+.actions.choice-toggle > button:first-child,
+.actions.choice-toggle > button:first-child:hover:not(:disabled) {
+  color: var(--ink);
+  font-weight: normal;
+  background: var(--btn-top);
+  box-shadow:
+    var(--px-frame),
+    var(--px-bevel-out),
+    inset 0 calc(-2 * var(--px)) 0 0 var(--btn-bot);
+}
+.actions.choice-toggle > button[aria-pressed='true'],
+.actions.choice-toggle > button[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--accent-ink);
+  font-weight: 600;
+  background: var(--accent);
+  box-shadow:
+    var(--px-frame),
+    inset var(--px) var(--px) 0 0 #ffd6a0,
+    inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 #7a4413;
+}
+
+/* The rig's sheet: its numbers in two columns (phase 9c). */
+.rig-stats {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 12px;
+  margin: 0 0 8px;
+}
+.rig-stats dt {
+  color: var(--muted);
+}
+.rig-stats dd {
+  margin: 0;
+}
+.rig-designer {
+  max-width: 44rem;
+}
+/* Each fitting's −, count, and + in fixed columns, so they line up down the list. */
+.rig-fitting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.4rem 2.5rem 2.4rem;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+.rig-fitting > button {
+  padding-left: 0;
+  padding-right: 0;
+}
+.rig-count {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The chase screen (phase 9d): a road scrolling left under the rig and its pursuers. */
+.chase-screen {
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  max-width: none;
+}
+.chase-strip {
+  display: block;
+  width: 100%;
+  max-height: 55dvh;
+  background: #1c1914;
+  border: 2px solid var(--bevel-lo);
+}
+.chase-sky {
+  fill: #3a2c22;
+}
+.chase-ground {
+  fill: #5b4a33;
+}
+.chase-road {
+  fill: #2b2a28;
+}
+.chase-dashes {
+  stroke: #d8c27a;
+  stroke-width: 3;
+  stroke-dasharray: 26 22;
+  animation: chase-scroll 0.6s linear infinite;
+}
+.chase-posts {
+  stroke: #8a7a5c;
+  stroke-width: 10;
+  stroke-dasharray: 3 117;
+  animation: chase-scroll-posts 1.4s linear infinite;
+}
+@keyframes chase-scroll {
+  to {
+    stroke-dashoffset: 48;
+  }
+}
+@keyframes chase-scroll-posts {
+  to {
+    stroke-dashoffset: 120;
+  }
+}
+.chase-car {
+  transition:
+    transform 1.4s ease-out,
+    opacity 1.4s ease-out;
+}
+.chase-car text {
+  fill: #e8d8b0;
+  font-size: 13px;
+  text-anchor: middle;
+}
+.chase-body {
+  fill: #9a8f80;
+  stroke: #1c1914;
+  stroke-width: 1.5;
+}
+.chase-wheels {
+  fill: #151413;
+}
+.chase-rig .chase-body {
+  fill: var(--accent, #d9822b);
+}
+.chase-chasing .chase-body,
+.chase-caught .chase-body {
+  fill: #c84a3a;
+}
+.chase-lost {
+  opacity: 0.35;
+}
+.chase-car .chase-roll {
+  font-weight: 600;
+}
+.chase-lines {
+  margin: 6px 0;
+  padding-left: 1.2rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chase-dashes,
+  .chase-posts {
+    animation: none;
+  }
+  .chase-car {
+    transition: none;
+  }
+}
+
+/* A road skirmish's foe vehicles: who, how many, and aboard, side by side. */
+.road-foes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 0 12px;
+}
+.builder.chrome-list main:has(.chase-screen) {
+  max-width: 64rem;
+}
+
+/* A fight (reworked at Sam's ask, 2026-11-29): the field across the top, then the orders beside
+   a log that scrolls on its own, so the page itself barely does. */
+/* The whole fight fits the window: only the field and the log scroll. */
+.builder.chrome-list.battle-screen {
+  height: 100dvh;
+  box-sizing: border-box;
+  padding-bottom: 8px;
+  overflow: hidden;
+}
+.battle-screen main {
+  max-width: 84rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.battle-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+.battle-bar h1 {
+  margin: 0;
+}
+.battle-bar [role='status'] {
+  margin: 0;
+  font-weight: 700;
+}
+.battle-bar .actions {
+  margin: 0 0 0 auto;
+}
+.turn-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+}
+.turn-row .acting {
+  margin: 0;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+}
+.turn-keys {
+  margin: 0 0 0 auto;
+}
+.battle-field {
+  flex: 0 1 auto;
+  min-height: 6rem;
+  overflow: auto;
+}
+.bf {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.bf-side {
+  background: #1c1914;
+  border: 2px solid var(--bevel-lo);
+  padding: 4px 6px 6px;
+  min-width: 0;
+}
+.bf-side h2 {
+  margin: 0 0 2px;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+/* Bands with someone in them share the width; an empty one keeps only its name. */
+.bf-bands {
+  display: flex;
+  gap: 4px;
+  min-height: 7rem;
+}
+.bf-band {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px 3px;
+  min-width: 0;
+  background: repeating-linear-gradient(90deg, #262219 0 2px, transparent 2px 22px);
+}
+.bf-band:not(:has(.bf-unit)) {
+  flex: 0 0 3.2rem;
+}
+.bf-band-melee {
+  background-color: #2c1f17;
+}
+.bf-band h3 {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.6;
+  text-align: center;
+}
+.bf-unit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bf-carrier {
+  border: 1px solid #5b4a33;
+  padding: 2px;
+  background: #241f18;
+}
+.bf-riders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.5rem), 1fr));
+  gap: 2px;
+}
+.bf .bf-chip {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'art name' 'art hp' 'art nums' 'tags tags';
+  column-gap: 5px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  min-height: 0;
+  padding: 3px 5px;
+  font-size: 0.78rem;
+  line-height: 1.15;
+  color: inherit;
+  background: #2f2a22;
+  box-shadow: inset 0 0 0 1px #4a4134;
+}
+.bf button.bf-chip:hover {
+  background: #3b342a;
+}
+.bf .bf-chip.bf-acting {
+  box-shadow: inset 0 0 0 2px var(--accent, #d9822b);
+  background: #3d2f1e;
+}
+.bf .bf-chip.bf-target {
+  box-shadow: inset 0 0 0 2px #e0503c;
+  background: #3a221d;
+}
+.bf .bf-chip.bf-out {
+  opacity: 0.45;
+}
+.bf-art {
+  grid-area: art;
+  width: 26px;
+  height: 26px;
+}
+.bf-art-vehicle {
+  width: 46px;
+}
+.bf-body {
+  fill: #9a8f80;
+}
+.bf-party .bf-body {
+  fill: var(--accent, #d9822b);
+}
+.bf-enemy .bf-body {
+  fill: #c84a3a;
+}
+.bf-wheels {
+  fill: #151413;
+}
+.bf-name {
+  grid-area: name;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bf-hp {
+  grid-area: hp;
+  height: 5px;
+  background: #151413;
+}
+.bf-hp > span {
+  display: block;
+  height: 100%;
+}
+.bf-hp-ok {
+  background: #7fae5a;
+}
+.bf-hp-hurt {
+  background: #d8b43a;
+}
+.bf-hp-low {
+  background: #d0503c;
+}
+.bf-nums {
+  grid-area: nums;
+  opacity: 0.85;
+}
+.bf-tags {
+  grid-area: tags;
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+.bf-change {
+  position: absolute;
+  top: 1px;
+  right: 4px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  animation: bf-pop 1.6s ease-out forwards;
+}
+.bf-loss {
+  color: #ff7a63;
+}
+.bf-gain {
+  color: #9fdc7a;
+}
+@keyframes bf-pop {
+  0% {
+    transform: translateY(4px) scale(1.4);
+  }
+  20% {
+    transform: none;
+  }
+  100% {
+    opacity: 0.85;
+  }
+}
+.acting-pips {
+  margin-left: 6px;
+  font-size: 0.68rem;
+}
+.acting-pips > span + span {
+  margin-left: 3px;
+}
+.pip-off {
+  opacity: 0.3;
+  text-decoration: line-through;
+}
+.battle-screen main > * {
+  align-self: stretch;
+}
+.battle-screen .sheet {
+  max-width: none;
+  width: auto;
+  box-sizing: border-box;
+  margin: 0;
+}
+/* The orders across the full width: a column of buttons for each kind of order. */
+.battle-orders {
+  flex: none;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.orders-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 4px 16px;
+}
+.orders-head h2 {
+  font-size: 1rem;
+  margin: 0 0 6px;
+}
+.orders-head .field {
+  margin: 0 0 0 auto;
+  min-width: 14rem;
+}
+.orders-tabs {
+  margin: 0 0 6px;
+}
+/* Each kind of order is a column of full-width buttons, the columns sharing the width. */
+.cmd-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 6px 12px;
+  align-items: start;
+}
+.cmd-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cmd-group h3 {
+  margin: 0;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.6;
+}
+.cmd-groups > [role='group']:not(.cmd-group) {
+  grid-column: 1 / -1;
+}
+button.cmd {
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  font-size: 0.95rem;
+}
+button.cmd kbd {
+  font-size: 0.68rem;
+  margin-right: 5px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  opacity: 0.7;
+}
+.battle-log {
+  flex: 1 1 0;
+  min-height: 5rem;
+  display: flex;
+  flex-direction: column;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.battle-log h2 {
+  margin: 0 0 2px;
+  font-size: 0.9rem;
+}
+.battle-log ol {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding-left: 2rem;
+  font-size: 0.85rem;
+}
+.battle-log li.fresh {
+  color: #f2d48a;
+}
+/* A road fight: the chase strip's road, the vehicles on it by range band. */
+.road-strip {
+  display: block;
+  width: 100%;
+  border: 2px solid var(--bevel-lo);
+}
+.rs-unit {
+  transition: transform 0.9s ease-out;
+}
+.rs-unit text {
+  fill: #e8d8b0;
+  font-size: 12px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #1c1914;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.road-strip .chase-dashes {
+  opacity: 0.45;
+}
+.rs-unit .rs-name {
+  font-weight: 700;
+  font-size: 13px;
+}
+.rs-band {
+  fill: #e8d8b0;
+  opacity: 0.55;
+  font-size: 11px;
+  text-anchor: middle;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.rs-hit {
+  fill: transparent;
+}
+.rs-pick[role='button'] {
+  cursor: pointer;
+}
+.rs-pick[role='button']:hover .rs-hit,
+.rs-pick:focus-visible .rs-hit {
+  fill: rgba(255, 255, 255, 0.07);
+}
+.rs-pick:focus-visible {
+  outline: none;
+}
+.rs-acting .rs-hit {
+  fill: rgba(217, 130, 43, 0.22);
+  stroke: var(--accent, #d9822b);
+  stroke-width: 2;
+}
+.rs-rider.rs-acting text {
+  fill: var(--accent, #d9822b);
+  font-weight: 800;
+}
+.rs-target .rs-hit {
+  fill: rgba(224, 80, 60, 0.18);
+  stroke: #e0503c;
+  stroke-width: 2;
+}
+.rs-body {
+  fill: #9a8f80;
+  stroke: #1c1914;
+  stroke-width: 1.5;
+}
+.rs-party .rs-body {
+  fill: var(--accent, #d9822b);
+}
+.rs-enemy .rs-body {
+  fill: #c84a3a;
+}
+.rs-wheels {
+  fill: #151413;
+}
+.rs-out {
+  opacity: 0.4;
+}
+.rs-hp-back {
+  fill: #151413;
+}
+.rs-hp-ok {
+  fill: #7fae5a;
+}
+.rs-hp-hurt {
+  fill: #d8b43a;
+}
+.rs-hp-low {
+  fill: #d0503c;
+}
+.rs-unit .rs-change {
+  text-anchor: start;
+  font-weight: 800;
+  font-size: 15px;
+  animation: bf-pop 1.6s ease-out forwards;
+}
+.rs-unit .rs-loss {
+  fill: #ff7a63;
+}
+.rs-unit .rs-gain {
+  fill: #9fdc7a;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-change,
+  .rs-unit .rs-change {
+    animation: none;
+  }
+  .rs-unit {
+    transition: none;
+  }
+}

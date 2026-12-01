@@ -1,0 +1,1304 @@
+{
+  "startingSpells": 4,
+  "spells": [
+    {
+      "id": "arson",
+      "target": "foe",
+      "touch": false,
+      "mind": false,
+      "area": "none"
+    },
+    {
+      "id": "blast",
+      "target": "foe",
+      "touch": false,
+      "mind": false,
+      "area": "none"
+    },
+    {
+      "id": "blastwave",
+      "target": "foe",
+      "touch": false,
+      "mind": false,
+      "area": "always"
+    },
+    {
+      "id": "bless",
+      "target": "ally",
+      "touch": false,
+      "mind": false,
+      "area": "none"
+    },
+    {
+      "id": "combat-precognition",
+      "target": "ally",
+      "touch": false,
+      "mind": false,
+      "area": "none"
+    },
+    {
+      "id": "compulsion",
+      "target": "foe",
+      "touch": false,
+      "mind": true,
+      "area": "none"
+    },
+    {
+      "id": "curse",
+      "target": "foe",
+      "touch": false,
+      "mind": true,
+      "area": "none"
+    },
+    {
+      "id": "dispel",
+      "target": "any",
+      "touch": false,
+      "mind": false,
+      "area": "none"
+    },
+    {
+      "id": "disrupt",
+      "target": "self",
+      "touch": false,
+      "mind": false,
+      "area": "none"
+    },
+    {
+      "id": "emotion",
+      "target": "foe",
+      "touch": false,
+      "mind": true,
+      "area": "day"
+    },
+    {
+      "id": "haste",
+      "target": "ally",
+      "touch": false,
+      "mind": false,
+      "area": "none"
+    },
+    {
+      "id": "heal-injury",
+      "target": "ally",
+      "touch": true,
+      "mind": false,
+      "area": "none"
+    },
+    {
+      "id": "paralysis",
+      "target": "foe",
+      "touch": false,
+      "mind": true,
+      "area": "none"
+    },
+    {
+      "id": "slow",
+      "target": "foe",
+      "touch": false,
+      "mind": true,
+      "area": "none"
+    },
+    {
+      "id": "stun",
+      "target": "foe",
+      "touch": false,
+      "mind": true,
+      "area": "none"
+    },
+    {
+      "id": "stunwave",
+      "target": "foe",
+      "touch": false,
+      "mind": true,
+      "area": "always"
+    },
+    {
+      "id": "triage",
+      "target": "ally",
+      "touch": true,
+      "mind": false,
+      "area": "none"
+    },
+    {
+      "id": "rust-bolt",
+      "target": "foe",
+      "touch": false,
+      "mind": false,
+      "area": "none",
+      "vehicle": true
+    },
+    {
+      "id": "engine-hex",
+      "target": "foe",
+      "touch": false,
+      "mind": false,
+      "area": "none",
+      "vehicle": true
+    },
+    {
+      "id": "sure-wheel",
+      "target": "ally",
+      "touch": false,
+      "mind": false,
+      "area": "none",
+      "vehicle": true
+    },
+    {
+      "id": "road-curse",
+      "target": "foe",
+      "touch": false,
+      "mind": false,
+      "area": "none",
+      "vehicle": true
+    },
+    {
+      "id": "mend-machine",
+      "target": "ally",
+      "touch": false,
+      "mind": false,
+      "area": "none",
+      "vehicle": true
+    },
+    {
+      "id": "iron-hide",
+      "target": "ally",
+      "touch": false,
+      "mind": false,
+      "area": "none",
+      "vehicle": true
+    },
+    {
+      "id": "wheelspeed",
+      "target": "ally",
+      "touch": false,
+      "mind": false,
+      "area": "none",
+      "vehicle": true
+    }
+  ],
+  "spiritPowers": [
+    {
+      "id": "violent-will",
+      "physical": true,
+      "needs": null
+    },
+    {
+      "id": "spirit-of-war",
+      "physical": true,
+      "needs": "violent-will"
+    },
+    {
+      "id": "hideous-talons",
+      "physical": true,
+      "needs": "violent-will"
+    },
+    {
+      "id": "aura-of-destruction",
+      "physical": false,
+      "needs": null
+    },
+    {
+      "id": "iron-eidolon",
+      "physical": true,
+      "needs": null
+    },
+    {
+      "id": "flesh-of-clay",
+      "physical": false,
+      "needs": null
+    },
+    {
+      "id": "namebearer",
+      "physical": false,
+      "needs": null
+    },
+    {
+      "id": "curse",
+      "physical": false,
+      "needs": null
+    },
+    {
+      "id": "favor",
+      "physical": false,
+      "needs": null
+    },
+    {
+      "id": "ensnare",
+      "physical": true,
+      "needs": null
+    },
+    {
+      "id": "merciful-hands",
+      "physical": false,
+      "needs": null
+    },
+    {
+      "id": "myrmidons-shield",
+      "physical": false,
+      "needs": null
+    },
+    {
+      "id": "spirit-whispers",
+      "physical": false,
+      "needs": null
+    },
+    {
+      "id": "mislead",
+      "physical": false,
+      "needs": null
+    },
+    {
+      "id": "ghost-in-the-machine",
+      "physical": false,
+      "needs": null
+    }
+  ],
+  "arts": [
+    {
+      "id": "alacrity-basic",
+      "as": "enhanced-reflexes-i"
+    },
+    {
+      "id": "alacrity-improved",
+      "as": "enhanced-reflexes-ii",
+      "upgradeOf": "alacrity-basic"
+    },
+    {
+      "id": "alacrity-sublime",
+      "as": "enhanced-reflexes-iii",
+      "upgradeOf": "alacrity-improved"
+    },
+    {
+      "id": "arcane-skill"
+    },
+    {
+      "id": "blades-of-will"
+    },
+    {
+      "id": "brazen-thews",
+      "attribute": "str"
+    },
+    {
+      "id": "faultless-grace",
+      "attribute": "dex"
+    },
+    {
+      "id": "hand-of-doom"
+    },
+    {
+      "id": "inexhaustible-vigor",
+      "attribute": "con"
+    },
+    {
+      "id": "martial-instinct"
+    },
+    {
+      "id": "occult-pavis"
+    },
+    {
+      "id": "refulgent-vitality"
+    },
+    {
+      "id": "skin-of-steel"
+    },
+    {
+      "id": "spiritbane"
+    }
+  ],
+  "artSkills": ["drive", "exert", "fix", "heal", "notice", "sneak"],
+  "treasure": {
+    "items": [
+      {
+        "id": "knife-plus-1",
+        "name": "Knife +1",
+        "kind": "weapon",
+        "base": "knife",
+        "bonus": 1,
+        "price": 25000
+      },
+      {
+        "id": "knife-plus-2",
+        "name": "Knife +2",
+        "kind": "weapon",
+        "base": "knife",
+        "bonus": 2,
+        "price": 100000
+      },
+      {
+        "id": "knife-plus-3",
+        "name": "Knife +3",
+        "kind": "weapon",
+        "base": "knife",
+        "bonus": 3,
+        "price": 400000
+      },
+      {
+        "id": "sword-plus-1",
+        "name": "Sword +1",
+        "kind": "weapon",
+        "base": "sword",
+        "bonus": 1,
+        "price": 25000
+      },
+      {
+        "id": "sword-plus-2",
+        "name": "Sword +2",
+        "kind": "weapon",
+        "base": "sword",
+        "bonus": 2,
+        "price": 100000
+      },
+      {
+        "id": "sword-plus-3",
+        "name": "Sword +3",
+        "kind": "weapon",
+        "base": "sword",
+        "bonus": 3,
+        "price": 400000
+      },
+      {
+        "id": "advanced-sword-plus-1",
+        "name": "Advanced Sword +1",
+        "kind": "weapon",
+        "base": "advanced-sword",
+        "bonus": 1,
+        "price": 25000
+      },
+      {
+        "id": "advanced-sword-plus-2",
+        "name": "Advanced Sword +2",
+        "kind": "weapon",
+        "base": "advanced-sword",
+        "bonus": 2,
+        "price": 100000
+      },
+      {
+        "id": "advanced-sword-plus-3",
+        "name": "Advanced Sword +3",
+        "kind": "weapon",
+        "base": "advanced-sword",
+        "bonus": 3,
+        "price": 400000
+      },
+      {
+        "id": "heavy-pistol-plus-1",
+        "name": "Heavy Pistol +1",
+        "kind": "weapon",
+        "base": "heavy-pistol",
+        "bonus": 1,
+        "price": 25000
+      },
+      {
+        "id": "heavy-pistol-plus-2",
+        "name": "Heavy Pistol +2",
+        "kind": "weapon",
+        "base": "heavy-pistol",
+        "bonus": 2,
+        "price": 100000
+      },
+      {
+        "id": "heavy-pistol-plus-3",
+        "name": "Heavy Pistol +3",
+        "kind": "weapon",
+        "base": "heavy-pistol",
+        "bonus": 3,
+        "price": 400000
+      },
+      {
+        "id": "shotgun-plus-1",
+        "name": "Shotgun +1",
+        "kind": "weapon",
+        "base": "shotgun",
+        "bonus": 1,
+        "price": 25000
+      },
+      {
+        "id": "shotgun-plus-2",
+        "name": "Shotgun +2",
+        "kind": "weapon",
+        "base": "shotgun",
+        "bonus": 2,
+        "price": 100000
+      },
+      {
+        "id": "shotgun-plus-3",
+        "name": "Shotgun +3",
+        "kind": "weapon",
+        "base": "shotgun",
+        "bonus": 3,
+        "price": 400000
+      },
+      {
+        "id": "rifle-plus-1",
+        "name": "Rifle +1",
+        "kind": "weapon",
+        "base": "rifle",
+        "bonus": 1,
+        "price": 25000
+      },
+      {
+        "id": "rifle-plus-2",
+        "name": "Rifle +2",
+        "kind": "weapon",
+        "base": "rifle",
+        "bonus": 2,
+        "price": 100000
+      },
+      {
+        "id": "rifle-plus-3",
+        "name": "Rifle +3",
+        "kind": "weapon",
+        "base": "rifle",
+        "bonus": 3,
+        "price": 400000
+      },
+      {
+        "id": "combat-rifle-plus-1",
+        "name": "Combat Rifle +1",
+        "kind": "weapon",
+        "base": "combat-rifle",
+        "bonus": 1,
+        "price": 25000
+      },
+      {
+        "id": "combat-rifle-plus-2",
+        "name": "Combat Rifle +2",
+        "kind": "weapon",
+        "base": "combat-rifle",
+        "bonus": 2,
+        "price": 100000
+      },
+      {
+        "id": "combat-rifle-plus-3",
+        "name": "Combat Rifle +3",
+        "kind": "weapon",
+        "base": "combat-rifle",
+        "bonus": 3,
+        "price": 400000
+      },
+      {
+        "id": "street-leathers-plus-1",
+        "name": "Street Leathers +1",
+        "kind": "armor",
+        "base": "street-leathers",
+        "bonus": 1,
+        "price": 25000
+      },
+      {
+        "id": "street-leathers-plus-2",
+        "name": "Street Leathers +2",
+        "kind": "armor",
+        "base": "street-leathers",
+        "bonus": 2,
+        "price": 100000
+      },
+      {
+        "id": "street-leathers-plus-3",
+        "name": "Street Leathers +3",
+        "kind": "armor",
+        "base": "street-leathers",
+        "bonus": 3,
+        "price": 400000
+      },
+      {
+        "id": "armored-clothing-plus-1",
+        "name": "Armored Clothing +1",
+        "kind": "armor",
+        "base": "armored-clothing",
+        "bonus": 1,
+        "price": 25000
+      },
+      {
+        "id": "armored-clothing-plus-2",
+        "name": "Armored Clothing +2",
+        "kind": "armor",
+        "base": "armored-clothing",
+        "bonus": 2,
+        "price": 100000
+      },
+      {
+        "id": "armored-clothing-plus-3",
+        "name": "Armored Clothing +3",
+        "kind": "armor",
+        "base": "armored-clothing",
+        "bonus": 3,
+        "price": 400000
+      },
+      {
+        "id": "light-armored-suit-plus-1",
+        "name": "Light Armored Suit +1",
+        "kind": "armor",
+        "base": "light-armored-suit",
+        "bonus": 1,
+        "price": 25000
+      },
+      {
+        "id": "light-armored-suit-plus-2",
+        "name": "Light Armored Suit +2",
+        "kind": "armor",
+        "base": "light-armored-suit",
+        "bonus": 2,
+        "price": 100000
+      },
+      {
+        "id": "light-armored-suit-plus-3",
+        "name": "Light Armored Suit +3",
+        "kind": "armor",
+        "base": "light-armored-suit",
+        "bonus": 3,
+        "price": 400000
+      },
+      {
+        "id": "medium-armored-suit-plus-1",
+        "name": "Medium Armored Suit +1",
+        "kind": "armor",
+        "base": "medium-armored-suit",
+        "bonus": 1,
+        "price": 25000
+      },
+      {
+        "id": "medium-armored-suit-plus-2",
+        "name": "Medium Armored Suit +2",
+        "kind": "armor",
+        "base": "medium-armored-suit",
+        "bonus": 2,
+        "price": 100000
+      },
+      {
+        "id": "medium-armored-suit-plus-3",
+        "name": "Medium Armored Suit +3",
+        "kind": "armor",
+        "base": "medium-armored-suit",
+        "bonus": 3,
+        "price": 400000
+      },
+      {
+        "id": "wand-blast",
+        "name": "Wand of Blasting",
+        "kind": "wand",
+        "spell": "blast",
+        "level": 3,
+        "charges": 4,
+        "price": 50000
+      },
+      {
+        "id": "wand-stun",
+        "name": "Wand of Stunning",
+        "kind": "wand",
+        "spell": "stun",
+        "level": 3,
+        "charges": 4,
+        "price": 40000
+      },
+      {
+        "id": "wand-curse",
+        "name": "Wand of Cursing",
+        "kind": "wand",
+        "spell": "curse",
+        "level": 3,
+        "charges": 4,
+        "price": 40000
+      },
+      {
+        "id": "wand-bless",
+        "name": "Wand of Blessing",
+        "kind": "wand",
+        "spell": "bless",
+        "level": 3,
+        "charges": 4,
+        "price": 40000
+      },
+      {
+        "id": "wand-heal-injury",
+        "name": "Wand of Mending",
+        "kind": "wand",
+        "spell": "heal-injury",
+        "level": 3,
+        "charges": 4,
+        "price": 60000
+      },
+      {
+        "id": "wand-slow",
+        "name": "Wand of Slowing",
+        "kind": "wand",
+        "spell": "slow",
+        "level": 3,
+        "charges": 4,
+        "price": 60000
+      },
+      {
+        "id": "mending-draught",
+        "name": "Mending Draught",
+        "kind": "elixir",
+        "heal": {
+          "count": 2,
+          "sides": 6,
+          "modifier": 0
+        },
+        "strain": 0,
+        "price": 5000
+      },
+      {
+        "id": "greater-mending-draught",
+        "name": "Greater Mending Draught",
+        "kind": "elixir",
+        "heal": {
+          "count": 4,
+          "sides": 6,
+          "modifier": 0
+        },
+        "strain": 0,
+        "price": 15000
+      },
+      {
+        "id": "clearing-draught",
+        "name": "Clearing Draught",
+        "kind": "elixir",
+        "heal": null,
+        "strain": 1,
+        "price": 10000
+      },
+      {
+        "id": "purging-draught",
+        "name": "Purging Draught",
+        "kind": "elixir",
+        "heal": null,
+        "strain": 2,
+        "price": 25000
+      },
+      {
+        "id": "ward-physical-1",
+        "name": "Ward of the Body +1",
+        "kind": "charm",
+        "ward": "physical",
+        "bonus": 1,
+        "price": 20000
+      },
+      {
+        "id": "ward-physical-2",
+        "name": "Ward of the Body +2",
+        "kind": "charm",
+        "ward": "physical",
+        "bonus": 2,
+        "price": 80000
+      },
+      {
+        "id": "ward-evasion-1",
+        "name": "Ward of the Quick +1",
+        "kind": "charm",
+        "ward": "evasion",
+        "bonus": 1,
+        "price": 20000
+      },
+      {
+        "id": "ward-evasion-2",
+        "name": "Ward of the Quick +2",
+        "kind": "charm",
+        "ward": "evasion",
+        "bonus": 2,
+        "price": 80000
+      },
+      {
+        "id": "ward-mental-1",
+        "name": "Ward of the Mind +1",
+        "kind": "charm",
+        "ward": "mental",
+        "bonus": 1,
+        "price": 20000
+      },
+      {
+        "id": "ward-mental-2",
+        "name": "Ward of the Mind +2",
+        "kind": "charm",
+        "ward": "mental",
+        "bonus": 2,
+        "price": 80000
+      },
+      {
+        "id": "ward-luck-1",
+        "name": "Ward of Fortune +1",
+        "kind": "charm",
+        "ward": "luck",
+        "bonus": 1,
+        "price": 20000
+      },
+      {
+        "id": "ward-luck-2",
+        "name": "Ward of Fortune +2",
+        "kind": "charm",
+        "ward": "luck",
+        "bonus": 2,
+        "price": 80000
+      },
+      {
+        "id": "ward-ac-1",
+        "name": "Ward of Iron +1",
+        "kind": "charm",
+        "ward": "ac",
+        "bonus": 1,
+        "price": 40000
+      },
+      {
+        "id": "ward-ac-2",
+        "name": "Ward of Iron +2",
+        "kind": "charm",
+        "ward": "ac",
+        "bonus": 2,
+        "price": 160000
+      },
+      {
+        "id": "ward-soak",
+        "name": "Ward of Stone",
+        "kind": "charm",
+        "ward": "soak",
+        "bonus": 5,
+        "price": 30000
+      },
+      {
+        "id": "ward-strain",
+        "name": "Ward of Calm",
+        "kind": "charm",
+        "ward": "strain",
+        "bonus": 1,
+        "price": 50000
+      }
+    ],
+    "grimoire": {
+      "price": 20000,
+      "shifts": 4,
+      "stepsPerShift": 2
+    },
+    "identifySteps": 2,
+    "loot": [
+      {
+        "markup": 0,
+        "odds": 12
+      },
+      {
+        "markup": 25,
+        "odds": 8
+      },
+      {
+        "markup": 50,
+        "odds": 4
+      }
+    ],
+    "grimoireOdds": 3,
+    "market": {
+      "minMarkup": 50,
+      "count": 2
+    }
+  },
+  "races": [
+    {
+      "id": "orc",
+      "name": "Orc",
+      "text": "Big, fierce, and quick to anger; the wastes made a place for orcs long before the city would.",
+      "freeSkill": {
+        "kind": "skill",
+        "skill": "stab"
+      },
+      "growth": [
+        {
+          "kind": "attribute",
+          "amount": 1,
+          "pool": "any"
+        },
+        {
+          "kind": "attribute",
+          "amount": 2,
+          "pool": "physical"
+        },
+        {
+          "kind": "attribute",
+          "amount": 2,
+          "pool": "physical"
+        },
+        {
+          "kind": "attribute",
+          "amount": 2,
+          "pool": "mental"
+        },
+        {
+          "kind": "skill",
+          "skill": "exert"
+        },
+        {
+          "kind": "any-skill"
+        }
+      ],
+      "learning": [
+        {
+          "kind": "any-combat"
+        },
+        {
+          "kind": "skill",
+          "skill": "exert"
+        },
+        {
+          "kind": "skill",
+          "skill": "stab"
+        },
+        {
+          "kind": "skill",
+          "skill": "punch"
+        },
+        {
+          "kind": "skill",
+          "skill": "survive"
+        },
+        {
+          "kind": "skill",
+          "skill": "connect"
+        },
+        {
+          "kind": "skill",
+          "skill": "notice"
+        },
+        {
+          "kind": "skill",
+          "skill": "drive"
+        }
+      ],
+      "trait": "ferocity",
+      "cyberCostPercent": 25,
+      "cyberStrain": 0
+    },
+    {
+      "id": "elf",
+      "name": "Elf",
+      "text": "Long-lived and sharp-eyed, elves hide their ears in the city and their grudges everywhere.",
+      "freeSkill": {
+        "kind": "skill",
+        "skill": "notice"
+      },
+      "growth": [
+        {
+          "kind": "attribute",
+          "amount": 1,
+          "pool": "any"
+        },
+        {
+          "kind": "attribute",
+          "amount": 2,
+          "pool": "physical"
+        },
+        {
+          "kind": "attribute",
+          "amount": 2,
+          "pool": "mental"
+        },
+        {
+          "kind": "attribute",
+          "amount": 2,
+          "pool": "mental"
+        },
+        {
+          "kind": "skill",
+          "skill": "notice"
+        },
+        {
+          "kind": "any-skill"
+        }
+      ],
+      "learning": [
+        {
+          "kind": "skill",
+          "skill": "shoot"
+        },
+        {
+          "kind": "skill",
+          "skill": "notice"
+        },
+        {
+          "kind": "skill",
+          "skill": "sneak"
+        },
+        {
+          "kind": "skill",
+          "skill": "know"
+        },
+        {
+          "kind": "skill",
+          "skill": "perform"
+        },
+        {
+          "kind": "skill",
+          "skill": "talk"
+        },
+        {
+          "kind": "skill",
+          "skill": "survive"
+        },
+        {
+          "kind": "skill",
+          "skill": "heal"
+        }
+      ],
+      "trait": "keen-senses",
+      "cyberCostPercent": 25,
+      "cyberStrain": 0
+    },
+    {
+      "id": "dwarf",
+      "name": "Dwarf",
+      "text": "Stubborn, hardy, and good with their hands; dwarves keep half the wastes' engines running.",
+      "freeSkill": {
+        "kind": "skill",
+        "skill": "fix"
+      },
+      "growth": [
+        {
+          "kind": "attribute",
+          "amount": 1,
+          "pool": "any"
+        },
+        {
+          "kind": "attribute",
+          "amount": 2,
+          "pool": "physical"
+        },
+        {
+          "kind": "attribute",
+          "amount": 2,
+          "pool": "physical"
+        },
+        {
+          "kind": "attribute",
+          "amount": 2,
+          "pool": "mental"
+        },
+        {
+          "kind": "skill",
+          "skill": "fix"
+        },
+        {
+          "kind": "any-skill"
+        }
+      ],
+      "learning": [
+        {
+          "kind": "skill",
+          "skill": "fix"
+        },
+        {
+          "kind": "skill",
+          "skill": "exert"
+        },
+        {
+          "kind": "skill",
+          "skill": "stab"
+        },
+        {
+          "kind": "skill",
+          "skill": "shoot"
+        },
+        {
+          "kind": "skill",
+          "skill": "trade"
+        },
+        {
+          "kind": "skill",
+          "skill": "know"
+        },
+        {
+          "kind": "skill",
+          "skill": "work"
+        },
+        {
+          "kind": "skill",
+          "skill": "notice"
+        }
+      ],
+      "trait": "iron-body",
+      "cyberCostPercent": 25,
+      "cyberStrain": 0
+    },
+    {
+      "id": "goblin",
+      "name": "Goblin",
+      "text": "Small, quick, and everywhere; goblins live in the gaps the bigger folk leave.",
+      "freeSkill": {
+        "kind": "skill",
+        "skill": "sneak"
+      },
+      "growth": [
+        {
+          "kind": "attribute",
+          "amount": 1,
+          "pool": "any"
+        },
+        {
+          "kind": "attribute",
+          "amount": 2,
+          "pool": "physical"
+        },
+        {
+          "kind": "attribute",
+          "amount": 2,
+          "pool": "mental"
+        },
+        {
+          "kind": "attribute",
+          "amount": 2,
+          "pool": "mental"
+        },
+        {
+          "kind": "skill",
+          "skill": "sneak"
+        },
+        {
+          "kind": "any-skill"
+        }
+      ],
+      "learning": [
+        {
+          "kind": "skill",
+          "skill": "sneak"
+        },
+        {
+          "kind": "skill",
+          "skill": "shoot"
+        },
+        {
+          "kind": "skill",
+          "skill": "fix"
+        },
+        {
+          "kind": "skill",
+          "skill": "connect"
+        },
+        {
+          "kind": "skill",
+          "skill": "trade"
+        },
+        {
+          "kind": "skill",
+          "skill": "notice"
+        },
+        {
+          "kind": "skill",
+          "skill": "drive"
+        },
+        {
+          "kind": "skill",
+          "skill": "talk"
+        }
+      ],
+      "trait": "small-target",
+      "cyberCostPercent": 50,
+      "cyberStrain": 0
+    },
+    {
+      "id": "troll",
+      "name": "Troll",
+      "text": "Huge and slow to die; a troll's flesh knits overnight and fights the chrome.",
+      "freeSkill": {
+        "kind": "skill",
+        "skill": "exert"
+      },
+      "growth": [
+        {
+          "kind": "attribute",
+          "amount": 1,
+          "pool": "any"
+        },
+        {
+          "kind": "attribute",
+          "amount": 2,
+          "pool": "physical"
+        },
+        {
+          "kind": "attribute",
+          "amount": 2,
+          "pool": "physical"
+        },
+        {
+          "kind": "attribute",
+          "amount": 2,
+          "pool": "physical"
+        },
+        {
+          "kind": "skill",
+          "skill": "exert"
+        },
+        {
+          "kind": "any-skill"
+        }
+      ],
+      "learning": [
+        {
+          "kind": "any-combat"
+        },
+        {
+          "kind": "skill",
+          "skill": "punch"
+        },
+        {
+          "kind": "skill",
+          "skill": "exert"
+        },
+        {
+          "kind": "skill",
+          "skill": "survive"
+        },
+        {
+          "kind": "skill",
+          "skill": "notice"
+        },
+        {
+          "kind": "skill",
+          "skill": "stab"
+        },
+        {
+          "kind": "skill",
+          "skill": "work"
+        },
+        {
+          "kind": "skill",
+          "skill": "sneak"
+        }
+      ],
+      "trait": "fast-healing",
+      "cyberCostPercent": 50,
+      "cyberStrain": 1
+    }
+  ],
+  "house": {
+    "spells": [
+      {
+        "id": "rust-bolt",
+        "name": "Rust Bolt",
+        "source": {
+          "section": "house"
+        },
+        "effort": ["scene"],
+        "duration": "instant",
+        "text": "A visible vehicle takes 1d8 damage per level as its metal flakes and fails, whatever its immunity; its Armor still applies."
+      },
+      {
+        "id": "engine-hex",
+        "name": "Engine Hex",
+        "source": {
+          "section": "house"
+        },
+        "effort": ["day"],
+        "duration": "instant",
+        "text": "A visible vehicle's engine chokes. Its driver makes a Mental save; failing, it stalls until the end of the next round: it counts as stationary (-4 AC), and it can't ram."
+      },
+      {
+        "id": "sure-wheel",
+        "name": "Sure Wheel",
+        "source": {
+          "section": "house"
+        },
+        "effort": ["scene"],
+        "duration": "scene",
+        "text": "A vehicle's driver, whoever is at the wheel, gets +2 to Drive checks for the scene: ramming and the like."
+      },
+      {
+        "id": "road-curse",
+        "name": "Road Curse",
+        "source": {
+          "section": "house"
+        },
+        "effort": ["scene"],
+        "duration": "scene",
+        "text": "A foe vehicle's driver takes -2 to Drive checks for the scene, unless they make a Mental save."
+      },
+      {
+        "id": "mend-machine",
+        "name": "Mend Machine",
+        "source": {
+          "section": "house"
+        },
+        "effort": ["day"],
+        "duration": "instant",
+        "text": "A vehicle regains 1d6 hit points per level. It can be cast between fights on the rig."
+      },
+      {
+        "id": "iron-hide",
+        "name": "Iron Hide",
+        "source": {
+          "section": "house"
+        },
+        "effort": ["scene"],
+        "duration": "scene",
+        "text": "A vehicle's Armor rises by 2, and 1 more for every three caster levels, for the scene."
+      },
+      {
+        "id": "wheelspeed",
+        "name": "Wheelspeed",
+        "source": {
+          "section": "house"
+        },
+        "effort": ["day"],
+        "duration": "scene",
+        "text": "A vehicle's Speed rises by 2 for the scene, added to its driver's checks."
+      }
+    ],
+    "forms": [
+      {
+        "id": "road-form-i",
+        "name": "Road Form I",
+        "source": {
+          "section": "house"
+        },
+        "kind": "physical",
+        "tier": 1,
+        "hitDice": 2,
+        "hp": 10,
+        "ac": 15,
+        "traumaTarget": 6,
+        "attack": 3,
+        "damage": {
+          "count": 1,
+          "sides": 8,
+          "modifier": 0
+        },
+        "shock": null,
+        "move": 30,
+        "skill": 1,
+        "save": 14,
+        "minLevel": 3,
+        "road": true
+      },
+      {
+        "id": "road-form-ii",
+        "name": "Road Form II",
+        "source": {
+          "section": "house"
+        },
+        "kind": "physical",
+        "tier": 2,
+        "hitDice": 4,
+        "hp": 20,
+        "ac": 14,
+        "traumaTarget": 8,
+        "attack": 5,
+        "damage": {
+          "count": 1,
+          "sides": 12,
+          "modifier": 0
+        },
+        "shock": null,
+        "move": 20,
+        "skill": 1,
+        "save": 13,
+        "minLevel": 5,
+        "road": true
+      }
+    ],
+    "powers": [
+      {
+        "id": "ghost-in-the-machine",
+        "name": "Ghost in the Machine",
+        "source": {
+          "section": "house"
+        },
+        "text": "The spirit rides inside its summoner's vehicle instead of fighting: while it lasts, the vehicle's AC rises by 2, its Speed by 1, and its mounted guns hit at +1."
+      }
+    ]
+  }
+}

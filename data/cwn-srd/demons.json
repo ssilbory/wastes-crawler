@@ -1,0 +1,90 @@
+[
+  {
+    "id": "tripwire",
+    "name": "Tripwire",
+    "source": {
+      "section": "4.4.1"
+    },
+    "cost": 5000,
+    "lines": 2,
+    "hp": 3,
+    "skill": 1
+  },
+  {
+    "id": "mastiff",
+    "name": "Mastiff",
+    "source": {
+      "section": "4.4.1"
+    },
+    "cost": 10000,
+    "lines": 4,
+    "hp": 5,
+    "skill": 2
+  },
+  {
+    "id": "siren",
+    "name": "Siren",
+    "source": {
+      "section": "4.4.1"
+    },
+    "cost": 15000,
+    "lines": 2,
+    "hp": 8,
+    "skill": 3
+  },
+  {
+    "id": "cataphract",
+    "name": "Cataphract",
+    "source": {
+      "section": "4.4.1"
+    },
+    "cost": 25000,
+    "lines": 3,
+    "hp": 20,
+    "skill": 3
+  },
+  {
+    "id": "ogre",
+    "name": "Ogre",
+    "source": {
+      "section": "4.4.1"
+    },
+    "cost": 50000,
+    "lines": 4,
+    "hp": 25,
+    "skill": 2
+  },
+  {
+    "id": "headsman",
+    "name": "Headsman",
+    "source": {
+      "section": "4.4.1"
+    },
+    "cost": 100000,
+    "lines": 4,
+    "hp": 30,
+    "skill": 3
+  },
+  {
+    "id": "hydra",
+    "name": "Hydra",
+    "source": {
+      "section": "4.4.1"
+    },
+    "cost": 200000,
+    "lines": 7,
+    "hp": 40,
+    "skill": 4
+  },
+  {
+    "id": "nemesis",
+    "name": "Nemesis",
+    "source": {
+      "section": "4.4.1"
+    },
+    "cost": 500000,
+    "lines": 5,
+    "hp": 50,
+    "skill": 5
+  }
+]

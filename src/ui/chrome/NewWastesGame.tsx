@@ -1,0 +1,142 @@
+import { useState } from 'preact/hooks';
+import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
+import {
+  crewLimit,
+  newWastesWorld,
+  type RigDesign,
+  type WastesContext,
+} from '../../game/cwn/wastes/world.ts';
+import { checkRig } from '../../game/cwn/wastes/rig-design.ts';
+import { RigDesigner } from './RigDesigner.tsx';
+import { createRng } from '../../rules/rng.ts';
+import { freshRng } from '../builder/data.ts';
+
+/**
+ * A new Chrome Wastes game: whether magic is on (preset by the world, fixed once started), and the
+ * crew for the rig. Operators made with magic need it on (Sam's calls, Chrome Wastes magic).
+ */
+export function NewGame(props: {
+  ctx: WastesContext;
+  operators: readonly Operator[];
+  seed: string | null;
+  onStart: (w: WastesWorld) => void;
+}) {
+  const [picked, setPicked] = useState<string[]>([]);
+  const [magic, setMagic] = useState(props.ctx.content.magicByDefault);
+  const [setting, setSetting] = useState<'wastes' | 'magic'>('wastes');
+  const magicWorld = props.ctx.content.magicStart !== undefined;
+  const stock = props.ctx.rules.vehicles.rig;
+  const [design, setDesign] = useState<RigDesign>({
+    model: stock.model,
+    fittings: [...stock.fittings],
+    weapons: [...stock.weapons],
+  });
+  const limit = crewLimit(props.ctx, design);
+  const allowed = (o: Operator) => magic || !o.magic;
+  const crew = picked.filter((id) => props.operators.some((o) => o.id === id && allowed(o)));
+  const team = props.operators.filter((o) => crew.includes(o.id));
+  const rigProblem = checkRig(props.ctx, design, team).problem;
+  // The stock rig as it stands is saved as no design at all.
+  const isStock =
+    design.model === stock.model &&
+    design.fittings.join() === stock.fittings.join() &&
+    design.weapons.join() === stock.weapons.join();
+  return (
+    <div class="builder chrome-list">
+      <main>
+        <h1>Into the wastes</h1>
+        <p class="hint">
+          Pick a crew of up to {limit} for the rig. The crew rolls out of the city's Gate Nine with
+          a full tank and three spare days of fuel in jerrycans. Bullets and scrap are the money out
+          here; the gate also takes credits.
+        </p>
+        {magicWorld && (
+          <fieldset>
+            <legend>World</legend>
+            <label class="check">
+              <input
+                type="radio"
+                name="world"
+                checked={setting === 'wastes'}
+                onChange={() => {
+                  setSetting('wastes');
+                  setMagic(props.ctx.content.magicByDefault);
+                }}
+              />
+              The wastes: out of the city's Gate Nine
+            </label>
+            <label class="check">
+              <input
+                type="radio"
+                name="world"
+                checked={setting === 'magic'}
+                onChange={() => {
+                  setSetting('magic');
+                  setMagic(true);
+                }}
+              />
+              The magical world: out of Last Haven, beside the dead arcology, where orcs, trolls,
+              dragons, and the dead walk
+            </label>
+          </fieldset>
+        )}
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={magic}
+            onChange={(e) => setMagic((e.target as HTMLInputElement).checked)}
+          />
+          Magic: mage foes walk the wastes, and operators made with magic can join. It can't be
+          changed once the game starts.
+        </label>
+        <fieldset>
+          <legend>Crew</legend>
+          {props.operators.map((o) => (
+            <label key={o.id} class="check">
+              <input
+                type="checkbox"
+                checked={crew.includes(o.id)}
+                disabled={!allowed(o)}
+                onChange={(e) =>
+                  setPicked(
+                    (e.target as HTMLInputElement).checked
+                      ? [...crew, o.id]
+                      : crew.filter((p) => p !== o.id),
+                  )
+                }
+              />
+              {o.name}
+              {o.magic && (allowed(o) ? ' (magic)' : ' (magic: needs magic on)')}
+            </label>
+          ))}
+        </fieldset>
+        <RigDesigner ctx={props.ctx} crew={team} design={design} onChange={setDesign} />
+        {crew.length > limit && (
+          <p class="error" role="alert">
+            That rig carries {limit}.
+          </p>
+        )}
+        <button
+          type="button"
+          class="create"
+          disabled={crew.length === 0 || crew.length > limit || rigProblem !== null}
+          onClick={() => {
+            const rng = props.seed ? createRng(props.seed) : freshRng();
+            props.onStart(
+              newWastesWorld(
+                props.ctx,
+                props.operators.filter((o) => crew.includes(o.id)),
+                rng,
+                magic,
+                setting,
+                isStock ? null : design,
+              ),
+            );
+          }}
+        >
+          Roll out
+        </button>
+      </main>
+    </div>
+  );
+}

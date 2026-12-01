@@ -1,0 +1,110 @@
+[
+  {
+    "id": "unreliable",
+    "name": "Unreliable",
+    "source": {
+      "section": "3.6.1.1"
+    },
+    "roll": 1,
+    "text": "The first time each day that it's important that the system function, roll 1d6; on a 1, it's nonfunctional until it receives maintenance."
+  },
+  {
+    "id": "inefficient",
+    "name": "Inefficient",
+    "source": {
+      "section": "3.6.1.1"
+    },
+    "roll": 2,
+    "text": "The ware incurs an additional 0.5 System Strain cost."
+  },
+  {
+    "id": "loud",
+    "name": "Loud",
+    "source": {
+      "section": "3.6.1.1"
+    },
+    "roll": 3,
+    "text": "When the system is operating, it's loud enough to be heard clearly five meters away, making stealth impossible. Systems that are always on make this noise constantly."
+  },
+  {
+    "id": "fussy",
+    "name": "Fussy",
+    "source": {
+      "section": "3.6.1.1"
+    },
+    "roll": 4,
+    "text": "The required interval between maintenance is halved."
+  },
+  {
+    "id": "bad-connection",
+    "name": "Bad Connection",
+    "source": {
+      "section": "3.6.1.1"
+    },
+    "roll": 5,
+    "text": "Each time the cyberware is triggered, there's a 1 in 6 chance it fails to activate and the action is wasted. Cyberware that is always on is not hindered by this."
+  },
+  {
+    "id": "blatant",
+    "name": "Blatant",
+    "source": {
+      "section": "3.6.1.1"
+    },
+    "roll": 6,
+    "text": "Cyberware that normally requires Medical or Touch detection now becomes obvious on sight, perhaps due to excessive scarring or required surface-mount support."
+  },
+  {
+    "id": "debilitating",
+    "name": "Debilitating",
+    "source": {
+      "section": "3.6.1.1"
+    },
+    "roll": 7,
+    "text": "Pick an attribute in some way relevant to the cyber. The attribute suffers a 1d2 point penalty to its base score that persists as long as the system remains implanted."
+  },
+  {
+    "id": "uncooperative",
+    "name": "Uncooperative",
+    "source": {
+      "section": "3.6.1.1"
+    },
+    "roll": 8,
+    "text": "Add 1 System Strain if this isn’t the only implant of the same category, such as Limb/Nerve/Body."
+  },
+  {
+    "id": "complicated",
+    "name": "Complicated",
+    "source": {
+      "section": "3.6.1.1"
+    },
+    "roll": 9,
+    "text": "The complexity of the installation increases the minimum skill level required to maintain it to either Fix-1 or Heal-1."
+  },
+  {
+    "id": "exhausting",
+    "name": "Exhausting",
+    "source": {
+      "section": "3.6.1.1"
+    },
+    "roll": 10,
+    "text": "Maintenance on the system is exceptionally taxing. After it's done, the user needs to spend 24 hours of downtime resting; if they omit this, they gain 2 System Strain immediately."
+  },
+  {
+    "id": "power-hungry",
+    "name": "Power Hungry",
+    "source": {
+      "section": "3.6.1.1"
+    },
+    "roll": 11,
+    "text": "The user needs to supplement the system by plugging into an urban power grid or vehicle power port for a half-hour each day. Without this, the system goes inert until re-powered."
+  },
+  {
+    "id": "petty-annoyance",
+    "name": "Petty Annoyance",
+    "source": {
+      "section": "3.6.1.1"
+    },
+    "roll": 12,
+    "text": "It has some small quirk or deficiency of fit that causes no real problem in its functionality."
+  }
+]

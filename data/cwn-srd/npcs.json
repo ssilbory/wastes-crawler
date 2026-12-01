@@ -1,0 +1,2207 @@
+[
+  {
+    "id": "vicious-guard-dog",
+    "name": "Vicious Guard Dog",
+    "source": {
+      "section": "5.3.0"
+    },
+    "group": "animals",
+    "hitDice": 2,
+    "hp": 10,
+    "soak": 0,
+    "rangedAttack": null,
+    "meleeAttack": 3,
+    "attacks": 1,
+    "rangedAc": 13,
+    "meleeAc": 13,
+    "damage": {
+      "count": 1,
+      "sides": 6,
+      "modifier": 1
+    },
+    "traumaTarget": 6,
+    "shock": null,
+    "shockNonLethal": false,
+    "skill": 2,
+    "move": 15,
+    "save": 14,
+    "morale": 9,
+    "armor": null,
+    "weapons": [
+      {
+        "name": "Bite",
+        "damage": {
+          "count": 1,
+          "sides": 6,
+          "modifier": 1
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "rating": 2
+        },
+        "shock": null,
+        "magazine": null,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": []
+  },
+  {
+    "id": "cybered-attack-beast",
+    "name": "Cybered Attack Beast",
+    "source": {
+      "section": "5.3.0"
+    },
+    "group": "animals",
+    "hitDice": 5,
+    "hp": 25,
+    "soak": 0,
+    "rangedAttack": null,
+    "meleeAttack": 8,
+    "attacks": 2,
+    "rangedAc": 13,
+    "meleeAc": 13,
+    "damage": {
+      "count": 1,
+      "sides": 8,
+      "modifier": 4
+    },
+    "traumaTarget": 7,
+    "shock": {
+      "damage": 4,
+      "maxAc": null
+    },
+    "shockNonLethal": false,
+    "skill": 3,
+    "move": 20,
+    "save": 13,
+    "morale": 10,
+    "armor": null,
+    "weapons": [
+      {
+        "name": "Cybernetic Claws",
+        "damage": {
+          "count": 1,
+          "sides": 8,
+          "modifier": 4
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": {
+          "damage": 4,
+          "maxAc": null
+        },
+        "magazine": null,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": []
+  },
+  {
+    "id": "experimental-bioweapon",
+    "name": "Experimental Bioweapon",
+    "source": {
+      "section": "5.3.0"
+    },
+    "group": "animals",
+    "hitDice": 8,
+    "hp": 50,
+    "soak": 0,
+    "rangedAttack": null,
+    "meleeAttack": 12,
+    "attacks": 3,
+    "rangedAc": 13,
+    "meleeAc": 13,
+    "damage": {
+      "count": 2,
+      "sides": 6,
+      "modifier": 8
+    },
+    "traumaTarget": 9,
+    "shock": {
+      "damage": 8,
+      "maxAc": null
+    },
+    "shockNonLethal": false,
+    "skill": 4,
+    "move": 20,
+    "save": 11,
+    "morale": 12,
+    "armor": null,
+    "weapons": [
+      {
+        "name": "Body Weaponry",
+        "damage": {
+          "count": 2,
+          "sides": 6,
+          "modifier": 8
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 10,
+            "modifier": 1
+          },
+          "rating": 3
+        },
+        "shock": {
+          "damage": 8,
+          "maxAc": null
+        },
+        "magazine": null,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Veteran’s Luck (Edge)",
+        "text": "The beast can use Veteran’s Luck"
+      },
+      {
+        "name": "Killing Blow (Edge)",
+        "text": "+4 dmg to each hit and +1 to Trauma"
+      }
+    ]
+  },
+  {
+    "id": "low-end-private-security-and-street-muscle",
+    "name": "Low-End Private Security and Street Muscle",
+    "source": {
+      "section": "5.4.0"
+    },
+    "group": "security",
+    "hitDice": 1,
+    "hp": 5,
+    "soak": 2,
+    "rangedAttack": 1,
+    "meleeAttack": 1,
+    "attacks": 1,
+    "rangedAc": 13,
+    "meleeAc": 10,
+    "damage": null,
+    "traumaTarget": 6,
+    "shock": {
+      "damage": 1,
+      "maxAc": 18
+    },
+    "shockNonLethal": true,
+    "skill": 1,
+    "move": 10,
+    "save": 15,
+    "morale": 7,
+    "armor": "Reinforced Clothing",
+    "weapons": [
+      {
+        "name": "Heavy Pistol",
+        "damage": {
+          "count": 1,
+          "sides": 8,
+          "modifier": 0
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 8,
+        "burst": false,
+        "nonLethal": false
+      },
+      {
+        "name": "Club",
+        "damage": {
+          "count": 1,
+          "sides": 4,
+          "modifier": 0
+        },
+        "trauma": null,
+        "shock": {
+          "damage": 1,
+          "maxAc": 18
+        },
+        "magazine": null,
+        "burst": false,
+        "nonLethal": true
+      }
+    ],
+    "traits": []
+  },
+  {
+    "id": "basic-corp-guard-or-city-cop",
+    "name": "Basic Corp Guard or City Cop",
+    "source": {
+      "section": "5.4.0"
+    },
+    "group": "security",
+    "hitDice": 2,
+    "hp": 10,
+    "soak": 5,
+    "rangedAttack": 3,
+    "meleeAttack": 3,
+    "attacks": 1,
+    "rangedAc": 16,
+    "meleeAc": 13,
+    "damage": null,
+    "traumaTarget": 8,
+    "shock": {
+      "damage": 2,
+      "maxAc": 18
+    },
+    "shockNonLethal": true,
+    "skill": 1,
+    "move": 10,
+    "save": 14,
+    "morale": 8,
+    "armor": "Light Armored Suit",
+    "weapons": [
+      {
+        "name": "Heavy Pistol",
+        "damage": {
+          "count": 1,
+          "sides": 8,
+          "modifier": 0
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 8,
+        "burst": false,
+        "nonLethal": false
+      },
+      {
+        "name": "Advanced Club",
+        "damage": {
+          "count": 1,
+          "sides": 8,
+          "modifier": 0
+        },
+        "trauma": null,
+        "shock": {
+          "damage": 2,
+          "maxAc": 18
+        },
+        "magazine": null,
+        "burst": false,
+        "nonLethal": true
+      }
+    ],
+    "traits": [
+      {
+        "name": "Cybereyes (Sensory)",
+        "text": "Integral flash protection"
+      },
+      {
+        "name": "Gunlink (Sensory)",
+        "text": "Ignore range penalties and up to -2 of cover or concealment. Once/scene, reroll a missed shot."
+      }
+    ]
+  },
+  {
+    "id": "veteran-corp-guard-city-cop-or-swat-team",
+    "name": "Veteran Corp Guard/City Cop or SWAT Team",
+    "source": {
+      "section": "5.4.0"
+    },
+    "group": "security",
+    "hitDice": 3,
+    "hp": 15,
+    "soak": 5,
+    "rangedAttack": 5,
+    "meleeAttack": 4,
+    "attacks": 1,
+    "rangedAc": 17,
+    "meleeAc": 14,
+    "damage": null,
+    "traumaTarget": 8,
+    "shock": {
+      "damage": 2,
+      "maxAc": 18
+    },
+    "shockNonLethal": true,
+    "skill": 2,
+    "move": 10,
+    "save": 14,
+    "morale": 9,
+    "armor": "Light Armored Suit",
+    "weapons": [
+      {
+        "name": "Heavy Pistol",
+        "damage": {
+          "count": 1,
+          "sides": 8,
+          "modifier": 1
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 8,
+        "burst": false,
+        "nonLethal": false
+      },
+      {
+        "name": "Advanced Club",
+        "damage": {
+          "count": 1,
+          "sides": 8,
+          "modifier": 0
+        },
+        "trauma": null,
+        "shock": {
+          "damage": 2,
+          "maxAc": 18
+        },
+        "magazine": null,
+        "burst": false,
+        "nonLethal": true
+      }
+    ],
+    "traits": [
+      {
+        "name": "Coordination Augment I (Nerve)",
+        "text": "+1 Dex mod to AC/hit/damage/Shock related rolls"
+      },
+      {
+        "name": "Cybereyes (Sensory)",
+        "text": "Integral flash protection"
+      },
+      {
+        "name": "Gunlink (Sensory)",
+        "text": "Ignore range penalties and up to -2 of cover or concealment. Once/scene, reroll a missed shot."
+      }
+    ]
+  },
+  {
+    "id": "response-team-commander-or-swat-captain",
+    "name": "Response Team Commander or SWAT Captain",
+    "source": {
+      "section": "5.4.0"
+    },
+    "group": "security",
+    "hitDice": 4,
+    "hp": 20,
+    "soak": 10,
+    "rangedAttack": 7,
+    "meleeAttack": 6,
+    "attacks": 1,
+    "rangedAc": 19,
+    "meleeAc": 15,
+    "damage": null,
+    "traumaTarget": 8,
+    "shock": {
+      "damage": 3,
+      "maxAc": 15
+    },
+    "shockNonLethal": false,
+    "skill": 2,
+    "move": 10,
+    "save": 13,
+    "morale": 10,
+    "armor": "Medium Armored Suit",
+    "weapons": [
+      {
+        "name": "Combat Rifle",
+        "damage": {
+          "count": 1,
+          "sides": 12,
+          "modifier": 1
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 30,
+        "burst": true,
+        "nonLethal": false
+      },
+      {
+        "name": "Advanced Knife",
+        "damage": {
+          "count": 1,
+          "sides": 6,
+          "modifier": 1
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": {
+          "damage": 3,
+          "maxAc": 15
+        },
+        "magazine": null,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Coordination Augment I (Nerve)",
+        "text": "+1 Dex mod to AC/hit/damage/Shock related rolls"
+      },
+      {
+        "name": "Cybereyes (Sensory)",
+        "text": "Integral flash protection"
+      },
+      {
+        "name": "Enhanced Reflexes I (Nerve)",
+        "text": "Once/scene as an On Turn, gain a bonus Main action."
+      },
+      {
+        "name": "Gunlink (Sensory)",
+        "text": "Ignore range penalties and up to -2 of cover or concealment. Once/scene, reroll a missed shot."
+      }
+    ]
+  },
+  {
+    "id": "breaching-team-member",
+    "name": "Breaching Team Member",
+    "source": {
+      "section": "5.4.0"
+    },
+    "group": "security",
+    "hitDice": 3,
+    "hp": 15,
+    "soak": 15,
+    "rangedAttack": 5,
+    "meleeAttack": 6,
+    "attacks": 1,
+    "rangedAc": 21,
+    "meleeAc": 19,
+    "damage": null,
+    "traumaTarget": 9,
+    "shock": {
+      "damage": 5,
+      "maxAc": 15
+    },
+    "shockNonLethal": false,
+    "skill": 2,
+    "move": 10,
+    "save": 14,
+    "morale": 9,
+    "armor": "Heavy Armored Suit",
+    "weapons": [
+      {
+        "name": "Combat Shotgun",
+        "damage": {
+          "count": 3,
+          "sides": 4,
+          "modifier": 0
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 10,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 12,
+        "burst": true,
+        "nonLethal": false
+      },
+      {
+        "name": "3 flash grenades/3 frag",
+        "damage": {
+          "count": 2,
+          "sides": 6,
+          "modifier": 0
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": null,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Body Blades II (Limb)",
+        "text": "2d6+1 melee, Shock 5/15, Trauma 1d10/x3"
+      },
+      {
+        "name": "Cybereyes (Sensory)",
+        "text": "Integral flash protection"
+      },
+      {
+        "name": "Eye Mod/Low Light Vision (Sensory)",
+        "text": "Sees in low light"
+      },
+      {
+        "name": "Enhanced Reflexes I (Nerve)",
+        "text": "Once/scene as an On Turn action gain a bonus Main action"
+      },
+      {
+        "name": "Muscle Fiber Replacement I (Limb)",
+        "text": "Effective +1 Str mod for hit/damage/Shock"
+      },
+      {
+        "name": "Stick Pads (Limb)",
+        "text": "Climb sheer surfaces at Move rate."
+      }
+    ]
+  },
+  {
+    "id": "breaching-team-commander",
+    "name": "Breaching Team Commander",
+    "source": {
+      "section": "5.4.0"
+    },
+    "group": "security",
+    "hitDice": 5,
+    "hp": 25,
+    "soak": 15,
+    "rangedAttack": 8,
+    "meleeAttack": 10,
+    "attacks": 1,
+    "rangedAc": 21,
+    "meleeAc": 19,
+    "damage": null,
+    "traumaTarget": 9,
+    "shock": {
+      "damage": 8,
+      "maxAc": null
+    },
+    "shockNonLethal": false,
+    "skill": 2,
+    "move": 10,
+    "save": 13,
+    "morale": 10,
+    "armor": "Heavy Armored Suit",
+    "weapons": [
+      {
+        "name": "Combat Shotgun",
+        "damage": {
+          "count": 3,
+          "sides": 4,
+          "modifier": 0
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 10,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 12,
+        "burst": true,
+        "nonLethal": false
+      },
+      {
+        "name": "3 flash grenades/3 frag",
+        "damage": {
+          "count": 2,
+          "sides": 6,
+          "modifier": 0
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": null,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Body Blades II (Limb)",
+        "text": "Base 2d6+4 melee, Shock 8/Any, Trauma 1d10/x3"
+      },
+      {
+        "name": "Cybereyes (Sensory)",
+        "text": "Integral flash protection"
+      },
+      {
+        "name": "Eye Mod/Low Light Vision (Sensory)",
+        "text": "Sees in low light"
+      },
+      {
+        "name": "Enhanced Reflexes II (Nerve)",
+        "text": "Once/scene as an Instant action gain a bonus Main and Move action"
+      },
+      {
+        "name": "Muscle Fiber Replacement II (Limb)",
+        "text": "Effective +2 Str mod for hit/damage/Shock and feats of great strength"
+      },
+      {
+        "name": "Stick Pads (Limb)",
+        "text": "Climb sheer surfaces at Move rate."
+      },
+      {
+        "name": "Veteran’s Luck (Edge)",
+        "text": "Can use the Veteran’s Luck Edge"
+      },
+      {
+        "name": "Armsmaster (Focus)",
+        "text": "Armsmaster-2 Focus benefits."
+      }
+    ]
+  },
+  {
+    "id": "corp-or-leo-elite-sniper",
+    "name": "Corp or LEO Elite Sniper",
+    "source": {
+      "section": "5.4.0"
+    },
+    "group": "security",
+    "hitDice": 6,
+    "hp": 30,
+    "soak": 10,
+    "rangedAttack": 11,
+    "meleeAttack": 8,
+    "attacks": 1,
+    "rangedAc": 21,
+    "meleeAc": 19,
+    "damage": null,
+    "traumaTarget": 8,
+    "shock": {
+      "damage": 4,
+      "maxAc": 15
+    },
+    "shockNonLethal": false,
+    "skill": 3,
+    "move": 10,
+    "save": 12,
+    "morale": 10,
+    "armor": "Medium Armored Suit",
+    "weapons": [
+      {
+        "name": "Modded Sniper Rifle",
+        "damage": {
+          "count": 2,
+          "sides": 8,
+          "modifier": 7
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 10,
+            "modifier": 0
+          },
+          "rating": 4
+        },
+        "shock": null,
+        "magazine": 1,
+        "burst": false,
+        "nonLethal": false
+      },
+      {
+        "name": "Modded Heavy Pistol",
+        "damage": {
+          "count": 1,
+          "sides": 8,
+          "modifier": 7
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 8,
+        "burst": false,
+        "nonLethal": false
+      },
+      {
+        "name": "Advanced Knife",
+        "damage": {
+          "count": 1,
+          "sides": 6,
+          "modifier": 2
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": {
+          "damage": 4,
+          "maxAc": 15
+        },
+        "magazine": null,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Coordination Augment II (Nerve)",
+        "text": "+2 Dex mod to AC/hit/damage/Shock related rolls, +10m Move"
+      },
+      {
+        "name": "Cybereyes (Sensory)",
+        "text": "Integral flash protection"
+      },
+      {
+        "name": "Enhanced Reflexes II (Nerve)",
+        "text": "Once/scene as an Instant, gain a bonus Main and Move action."
+      },
+      {
+        "name": "Eye Mod/Infrared Vision",
+        "text": "Can see in infrared"
+      },
+      {
+        "name": "Gunlink (Sensory)",
+        "text": "Ignore range penalties and up to -2 of cover or concealment. Once/scene, reroll a missed shot."
+      },
+      {
+        "name": "Stick Pads (Limb)",
+        "text": "Climb sheer surfaces at Move rate."
+      },
+      {
+        "name": "Veteran’s Luck (Edge)",
+        "text": "Can use the Veteran’s Luck Edge"
+      },
+      {
+        "name": "Deadeye (Focus)",
+        "text": "Deadeye-2 Focus benefits"
+      }
+    ]
+  },
+  {
+    "id": "megacorp-ceos-personal-guard",
+    "name": "Megacorp CEO’s Personal Guard",
+    "source": {
+      "section": "5.4.0"
+    },
+    "group": "security",
+    "hitDice": 10,
+    "hp": 80,
+    "soak": 0,
+    "rangedAttack": 17,
+    "meleeAttack": 19,
+    "attacks": 1,
+    "rangedAc": 22,
+    "meleeAc": 22,
+    "damage": null,
+    "traumaTarget": 8,
+    "shock": {
+      "damage": 15,
+      "maxAc": null
+    },
+    "shockNonLethal": false,
+    "skill": 4,
+    "move": 20,
+    "save": 10,
+    "morale": 12,
+    "armor": "Ridiculously Expensive Suit",
+    "weapons": [
+      {
+        "name": "Modded Light Pistol",
+        "damage": {
+          "count": 1,
+          "sides": 6,
+          "modifier": 10
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 1
+          },
+          "rating": 2
+        },
+        "shock": null,
+        "magazine": 15,
+        "burst": false,
+        "nonLethal": false
+      },
+      {
+        "name": "3 flash grenades/3 frag",
+        "damage": {
+          "count": 2,
+          "sides": 6,
+          "modifier": 5
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 1
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": null,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Body Blades II (Limb)",
+        "text": "Base 2d6+11 melee, Shock 15/Any, Trauma 1d10+1/x3"
+      },
+      {
+        "name": "Coordination Augment II (Nerve)",
+        "text": "+2 Dex mod to AC/hit/damage/Shock related rolls, +10m Move"
+      },
+      {
+        "name": "Cyberears/eyes (Sensory)",
+        "text": "Integral noise and flash protect"
+      },
+      {
+        "name": "Dermal Armor III (Skin)",
+        "text": "AC 20, ignore first Shock/round"
+      },
+      {
+        "name": "Ear Mod/Positional Detection (Sensory)",
+        "text": "Map sounds"
+      },
+      {
+        "name": "Eye Mod/Low Light Vision (Sensory)",
+        "text": "Sees in low light"
+      },
+      {
+        "name": "Enhanced Reflexes III (Nerve)",
+        "text": "Twice/scene as an Instant action gain a bonus Main and Move action"
+      },
+      {
+        "name": "Iron Hand Aegis (Limb)",
+        "text": "Once/scene, deflect a ranged hit"
+      },
+      {
+        "name": "Muscle Fiber Replacement II (Limb)",
+        "text": "Effective +2 Str mod for hit/damage/Shock and feats of great strength"
+      },
+      {
+        "name": "Reaction Booster II (Nerve)",
+        "text": "Automatically win initiative"
+      },
+      {
+        "name": "Stick Pads (Limb)",
+        "text": "Climb sheer surfaces at Move rate."
+      },
+      {
+        "name": "Killing Blow (Edge)",
+        "text": "+1 to Trauma Dice, +5 to all damage"
+      },
+      {
+        "name": "Veteran’s Luck (Edge)",
+        "text": "Can use the Veteran’s Luck Edge"
+      },
+      {
+        "name": "Armsmaster (Focus)",
+        "text": "Armsmaster-2 Focus benefits."
+      }
+    ]
+  },
+  {
+    "id": "unaffiliated-street-thug",
+    "name": "Unaffiliated Street Thug",
+    "source": {
+      "section": "5.5.0"
+    },
+    "group": "gangers",
+    "hitDice": 1,
+    "hp": 5,
+    "soak": 0,
+    "rangedAttack": 1,
+    "meleeAttack": 1,
+    "attacks": 1,
+    "rangedAc": 10,
+    "meleeAc": 10,
+    "damage": null,
+    "traumaTarget": 6,
+    "shock": {
+      "damage": 1,
+      "maxAc": 15
+    },
+    "shockNonLethal": false,
+    "skill": 1,
+    "move": 10,
+    "save": 15,
+    "morale": 7,
+    "armor": "Ordinary Clothing",
+    "weapons": [
+      {
+        "name": "Heavy Pistol",
+        "damage": {
+          "count": 1,
+          "sides": 8,
+          "modifier": 0
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 8,
+        "burst": false,
+        "nonLethal": false
+      },
+      {
+        "name": "Knife",
+        "damage": {
+          "count": 1,
+          "sides": 4,
+          "modifier": 0
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": {
+          "damage": 1,
+          "maxAc": 15
+        },
+        "magazine": null,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": []
+  },
+  {
+    "id": "gang-member",
+    "name": "Gang Member",
+    "source": {
+      "section": "5.5.0"
+    },
+    "group": "gangers",
+    "hitDice": 1,
+    "hp": 5,
+    "soak": 3,
+    "rangedAttack": 1,
+    "meleeAttack": 1,
+    "attacks": 1,
+    "rangedAc": 13,
+    "meleeAc": 12,
+    "damage": null,
+    "traumaTarget": 6,
+    "shock": {
+      "damage": 1,
+      "maxAc": 15
+    },
+    "shockNonLethal": false,
+    "skill": 1,
+    "move": 10,
+    "save": 15,
+    "morale": 8,
+    "armor": "Street Leathers",
+    "weapons": [
+      {
+        "name": "Heavy Pistol",
+        "damage": {
+          "count": 1,
+          "sides": 8,
+          "modifier": 0
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 8,
+        "burst": false,
+        "nonLethal": false
+      },
+      {
+        "name": "Knife",
+        "damage": {
+          "count": 1,
+          "sides": 4,
+          "modifier": 0
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": {
+          "damage": 1,
+          "maxAc": 15
+        },
+        "magazine": null,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "One of the following cybersystems",
+        "text": ""
+      },
+      {
+        "name": "Body Blades I (Limb)",
+        "text": "1d8 dmg, Shock 2/15, Trauma 1d8/x3"
+      },
+      {
+        "name": "Cybereyes and Eye Mod/Infrared (Sensory)",
+        "text": "Flash protection and the ability to see infrared"
+      },
+      {
+        "name": "Gunlink (Sensory)",
+        "text": "Ignore range penalties and up to -2 of cover or concealment. Once/scene, reroll a missed shot."
+      },
+      {
+        "name": "Shock Fists (Limb)",
+        "text": "+1d8 unarmed damage"
+      }
+    ]
+  },
+  {
+    "id": "veteran-gang-gunman",
+    "name": "Veteran Gang Gunman",
+    "source": {
+      "section": "5.5.0"
+    },
+    "group": "gangers",
+    "hitDice": 3,
+    "hp": 15,
+    "soak": 3,
+    "rangedAttack": 6,
+    "meleeAttack": 6,
+    "attacks": 1,
+    "rangedAc": 14,
+    "meleeAc": 13,
+    "damage": null,
+    "traumaTarget": 6,
+    "shock": {
+      "damage": 2,
+      "maxAc": 15
+    },
+    "shockNonLethal": false,
+    "skill": 2,
+    "move": 10,
+    "save": 14,
+    "morale": 8,
+    "armor": "Street Leathers",
+    "weapons": [
+      {
+        "name": "Combat Rifle",
+        "damage": {
+          "count": 1,
+          "sides": 12,
+          "modifier": 1
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 30,
+        "burst": true,
+        "nonLethal": false
+      },
+      {
+        "name": "Knife",
+        "damage": {
+          "count": 1,
+          "sides": 4,
+          "modifier": 1
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": {
+          "damage": 2,
+          "maxAc": 15
+        },
+        "magazine": null,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Coordination Augment I (Nerve)",
+        "text": "+1 Dex mod to AC/hit/damage/Shock related rolls"
+      },
+      {
+        "name": "Gunlink (Sensory)",
+        "text": "Ignore range penalties and up to -2 of cover or concealment. Once/scene, reroll a missed shot."
+      }
+    ]
+  },
+  {
+    "id": "veteran-gang-bruiser",
+    "name": "Veteran Gang Bruiser",
+    "source": {
+      "section": "5.5.0"
+    },
+    "group": "gangers",
+    "hitDice": 3,
+    "hp": 15,
+    "soak": 5,
+    "rangedAttack": 4,
+    "meleeAttack": 6,
+    "attacks": 1,
+    "rangedAc": 13,
+    "meleeAc": 14,
+    "damage": null,
+    "traumaTarget": 6,
+    "shock": {
+      "damage": 3,
+      "maxAc": 15
+    },
+    "shockNonLethal": false,
+    "skill": 2,
+    "move": 10,
+    "save": 14,
+    "morale": 8,
+    "armor": "War Harness",
+    "weapons": [
+      {
+        "name": "Heavy Pistol",
+        "damage": {
+          "count": 1,
+          "sides": 8,
+          "modifier": 0
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 8,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Body Blades I (Limb)",
+        "text": "1d8+1 dmg, Shock 3/15, Trauma 1d8/x3"
+      },
+      {
+        "name": "Muscle Fiber Replacement I (Limb)",
+        "text": "Effective +1 Str mod for hit/damage/Shock"
+      }
+    ]
+  },
+  {
+    "id": "gang-lieutenant-or-minor-boss",
+    "name": "Gang Lieutenant or Minor Boss",
+    "source": {
+      "section": "5.5.0"
+    },
+    "group": "gangers",
+    "hitDice": 6,
+    "hp": 30,
+    "soak": 5,
+    "rangedAttack": 9,
+    "meleeAttack": 10,
+    "attacks": 1,
+    "rangedAc": 16,
+    "meleeAc": 14,
+    "damage": null,
+    "traumaTarget": 7,
+    "shock": {
+      "damage": 8,
+      "maxAc": null
+    },
+    "shockNonLethal": false,
+    "skill": 3,
+    "move": 10,
+    "save": 12,
+    "morale": 10,
+    "armor": "Armored Clothing",
+    "weapons": [
+      {
+        "name": "Heavy Pistol",
+        "damage": {
+          "count": 1,
+          "sides": 8,
+          "modifier": 0
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 8,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Body Blades II (Limb)",
+        "text": "2d6+4 melee, Shock 8/Any, Trauma 1d10/x3"
+      },
+      {
+        "name": "Enhanced Reflexes I (Nerve)",
+        "text": "Once/scene as an On Turn action gain a bonus Main action"
+      },
+      {
+        "name": "Muscle Fiber Replacement I (Limb)",
+        "text": "Effective +1 Str mod for hit/damage/Shock"
+      },
+      {
+        "name": "Veteran’s Luck (Edge)",
+        "text": "Can use the Veteran’s Luck Edge"
+      },
+      {
+        "name": "Armsmaster (Focus)",
+        "text": "Armsmaster-2 Focus benefits."
+      }
+    ]
+  },
+  {
+    "id": "major-gang-boss",
+    "name": "Major Gang Boss",
+    "source": {
+      "section": "5.5.0"
+    },
+    "group": "gangers",
+    "hitDice": 8,
+    "hp": 40,
+    "soak": 10,
+    "rangedAttack": 13,
+    "meleeAttack": 11,
+    "attacks": 1,
+    "rangedAc": 21,
+    "meleeAc": 19,
+    "damage": null,
+    "traumaTarget": 7,
+    "shock": {
+      "damage": 7,
+      "maxAc": 15
+    },
+    "shockNonLethal": false,
+    "skill": 3,
+    "move": 20,
+    "save": 11,
+    "morale": 11,
+    "armor": "Modded Armored Clothing",
+    "weapons": [
+      {
+        "name": "Modded Heavy Pistol",
+        "damage": {
+          "count": 1,
+          "sides": 8,
+          "modifier": 8
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 1
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 8,
+        "burst": false,
+        "nonLethal": false
+      },
+      {
+        "name": "Advanced Knife",
+        "damage": {
+          "count": 1,
+          "sides": 6,
+          "modifier": 3
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 1
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": null,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Coordination Augment II (Nerve)",
+        "text": "+2 Dex mod to AC/hit/damage/Shock related rolls, +10m Move"
+      },
+      {
+        "name": "Enhanced Reflexes II (Nerve)",
+        "text": "Once/scene as an Instant, gain a bonus Main and Move action."
+      },
+      {
+        "name": "Gunlink (Sensory)",
+        "text": "Ignore range penalties and up to -2 of cover or concealment. Once/scene, reroll a missed shot."
+      },
+      {
+        "name": "Reaction Booster II (Nerve)",
+        "text": "Automatically win initiative"
+      },
+      {
+        "name": "Veteran’s Luck (Edge)",
+        "text": "Can use the Veteran’s Luck Edge"
+      },
+      {
+        "name": "Deadeye (Focus)",
+        "text": "Deadeye-2 Focus benefits."
+      }
+    ]
+  },
+  {
+    "id": "mid-level-professional-assassin",
+    "name": "Mid-Level Professional Assassin",
+    "source": {
+      "section": "5.5.0"
+    },
+    "group": "gangers",
+    "hitDice": 6,
+    "hp": 30,
+    "soak": 5,
+    "rangedAttack": 11,
+    "meleeAttack": 9,
+    "attacks": 1,
+    "rangedAc": 18,
+    "meleeAc": 16,
+    "damage": null,
+    "traumaTarget": 7,
+    "shock": {
+      "damage": 4,
+      "maxAc": 15
+    },
+    "shockNonLethal": false,
+    "skill": 3,
+    "move": 10,
+    "save": 12,
+    "morale": 10,
+    "armor": "Armored Clothing",
+    "weapons": [
+      {
+        "name": "Modded Light Pistol",
+        "damage": {
+          "count": 1,
+          "sides": 6,
+          "modifier": 8
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 1
+          },
+          "rating": 2
+        },
+        "shock": null,
+        "magazine": 15,
+        "burst": false,
+        "nonLethal": false
+      },
+      {
+        "name": "Advanced Knife",
+        "damage": {
+          "count": 1,
+          "sides": 6,
+          "modifier": 2
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": {
+          "damage": 4,
+          "maxAc": 15
+        },
+        "magazine": null,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Coordination Augment II (Nerve)",
+        "text": "+2 Dex mod to AC/hit/damage/Shock related rolls, +10m Move"
+      },
+      {
+        "name": "Cybereyes (Sensory)",
+        "text": "Integral flash protection"
+      },
+      {
+        "name": "Enhanced Reflexes II (Nerve)",
+        "text": "Once/scene as an Instant, gain a bonus Main and Move action."
+      },
+      {
+        "name": "Eye Mod/Infrared Vision",
+        "text": "Can see in infrared"
+      },
+      {
+        "name": "Gunlink (Sensory)",
+        "text": "Ignore range penalties and up to -2 of cover or concealment. Once/scene, reroll a missed shot."
+      },
+      {
+        "name": "Stick Pads (Limb)",
+        "text": "Climb sheer surfaces at Move rate."
+      },
+      {
+        "name": "Veteran’s Luck (Edge)",
+        "text": "Can use the Veteran’s Luck Edge"
+      },
+      {
+        "name": "Deadeye (Focus)",
+        "text": "Deadeye-2 Focus benefits"
+      }
+    ]
+  },
+  {
+    "id": "legendary-hired-killer",
+    "name": "Legendary Hired Killer",
+    "source": {
+      "section": "5.5.0"
+    },
+    "group": "gangers",
+    "hitDice": 10,
+    "hp": 80,
+    "soak": 0,
+    "rangedAttack": 17,
+    "meleeAttack": 15,
+    "attacks": 1,
+    "rangedAc": 21,
+    "meleeAc": 19,
+    "damage": null,
+    "traumaTarget": 8,
+    "shock": {
+      "damage": 9,
+      "maxAc": 15
+    },
+    "shockNonLethal": false,
+    "skill": 4,
+    "move": 20,
+    "save": 10,
+    "morale": 12,
+    "armor": "Modded Armored Clothing",
+    "weapons": [
+      {
+        "name": "Modded Light Pistol",
+        "damage": {
+          "count": 1,
+          "sides": 6,
+          "modifier": 14
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 1
+          },
+          "rating": 2
+        },
+        "shock": null,
+        "magazine": 15,
+        "burst": false,
+        "nonLethal": false
+      },
+      {
+        "name": "Advanced Knife",
+        "damage": {
+          "count": 1,
+          "sides": 6,
+          "modifier": 2
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": {
+          "damage": 9,
+          "maxAc": 15
+        },
+        "magazine": null,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Coordination Augment II (Nerve)",
+        "text": "+2 Dex mod to AC/hit/damage/Shock related rolls, +10m Move"
+      },
+      {
+        "name": "Cybereyes/ears (Sensory)",
+        "text": "Integral flash/noise protection"
+      },
+      {
+        "name": "Enhanced Reflexes III (Nerve)",
+        "text": "Twice/scene as an Instant action gain a bonus Main and Move action"
+      },
+      {
+        "name": "Eye Mod/Flechette Launcher (Head)",
+        "text": "Surprise Light Pistol attack that does double dmg on hit, regular on miss"
+      },
+      {
+        "name": "Eye Mod/Impostor (Sensory)",
+        "text": "Fake a retinal pattern"
+      },
+      {
+        "name": "Eye Mod/Infrared Vision (Sensory)",
+        "text": "Has IR vision"
+      },
+      {
+        "name": "Eye Mod/Zoom (Sensory)",
+        "text": "Can see clearly up to 500m"
+      },
+      {
+        "name": "Reaction Booster II (Nerve)",
+        "text": "Automatically win initiative"
+      },
+      {
+        "name": "Stick Pads (Limb)",
+        "text": "Climb sheer surfaces at Move rate."
+      },
+      {
+        "name": "Hard to Kill (Edge)",
+        "text": "+2 HP/HD, +1 Trauma Target"
+      },
+      {
+        "name": "Killing Blow (Edge)",
+        "text": "+1 to Trauma Dice, +5 to all damage"
+      },
+      {
+        "name": "Veteran’s Luck (Edge)",
+        "text": "Can use the Veteran’s Luck Edge"
+      },
+      {
+        "name": "Deadeye (Focus)",
+        "text": "Deadeye-2 Focus benefits"
+      }
+    ]
+  },
+  {
+    "id": "small-time-corper-code-drone",
+    "name": "Small-Time Corper Code Drone",
+    "source": {
+      "section": "5.6.0"
+    },
+    "group": "hackers",
+    "hitDice": 1,
+    "hp": 5,
+    "soak": 0,
+    "rangedAttack": 0,
+    "meleeAttack": 0,
+    "attacks": 1,
+    "rangedAc": 10,
+    "meleeAc": 10,
+    "damage": null,
+    "traumaTarget": 6,
+    "shock": null,
+    "shockNonLethal": false,
+    "skill": 1,
+    "move": 10,
+    "save": 15,
+    "morale": 7,
+    "armor": "Ordinary Clothing",
+    "weapons": [
+      {
+        "name": "Heavy Pistol",
+        "damage": {
+          "count": 1,
+          "sides": 8,
+          "modifier": 0
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 8,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Cranial Jack",
+        "text": "Links to jack-equipped gear"
+      },
+      {
+        "name": "Cyberdeck",
+        "text": "Memory 10, Shielding 10, CPU 3 with verbs Defend, Paralyze, Stun, Lock, Terminate and subjects Avatar, Barrier, Camera, Door, Program"
+      }
+    ]
+  },
+  {
+    "id": "experienced-corporate-watchdog",
+    "name": "Experienced Corporate Watchdog",
+    "source": {
+      "section": "5.6.0"
+    },
+    "group": "hackers",
+    "hitDice": 2,
+    "hp": 10,
+    "soak": 0,
+    "rangedAttack": 1,
+    "meleeAttack": 1,
+    "attacks": 1,
+    "rangedAc": 10,
+    "meleeAc": 10,
+    "damage": null,
+    "traumaTarget": 6,
+    "shock": null,
+    "shockNonLethal": false,
+    "skill": 2,
+    "move": 10,
+    "save": 14,
+    "morale": 8,
+    "armor": "Ordinary Clothing",
+    "weapons": [
+      {
+        "name": "Heavy Pistol",
+        "damage": {
+          "count": 1,
+          "sides": 8,
+          "modifier": 0
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 8,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Cranial Jack",
+        "text": "Links to jack-equipped gear"
+      },
+      {
+        "name": "Cyberdeck",
+        "text": "Memory 14, Shielding 10, CPU 3 with verbs Defend, Paralyze, Sense, Silence, Stun, Lock, Terminate and subjects Avatar, Barrier, Camera, Door, Program"
+      }
+    ]
+  },
+  {
+    "id": "veteran-corporate-it-security",
+    "name": "Veteran Corporate IT Security",
+    "source": {
+      "section": "5.6.0"
+    },
+    "group": "hackers",
+    "hitDice": 4,
+    "hp": 20,
+    "soak": 0,
+    "rangedAttack": 2,
+    "meleeAttack": 2,
+    "attacks": 1,
+    "rangedAc": 10,
+    "meleeAc": 10,
+    "damage": null,
+    "traumaTarget": 6,
+    "shock": null,
+    "shockNonLethal": false,
+    "skill": 2,
+    "move": 10,
+    "save": 13,
+    "morale": 8,
+    "armor": "Ordinary Clothing",
+    "weapons": [
+      {
+        "name": "Heavy Pistol",
+        "damage": {
+          "count": 1,
+          "sides": 8,
+          "modifier": 0
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 8,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Cranial Jack",
+        "text": "Links to jack-equipped gear"
+      },
+      {
+        "name": "Cybereyes (Sensory)",
+        "text": "Integral flash protection"
+      },
+      {
+        "name": "Eye Mod/Low Light Vision (Sensory)",
+        "text": "Sees in low light"
+      },
+      {
+        "name": "Enhanced Reflexes I (Nerve)",
+        "text": "Once/scene as an On Turn action gain a bonus Main action"
+      },
+      {
+        "name": "Stick Pads (Limb)",
+        "text": "Climb sheer surfaces at Move rate."
+      },
+      {
+        "name": "Cyberdeck",
+        "text": "Memory 15, Shielding 0, CPU 5 with verbs Blind, Deactivate, Frisk, Glitch, Sabotage, Sense and subjects Cyber, Body Cyber, Nerve Cyber, Limb Cyber, Sensory Cyber, Skin Cyber, Enhanced Reflexes I, Enhanced Reflexes II, Enhanced Reflexes III"
+      }
+    ]
+  },
+  {
+    "id": "high-end-corporate-it-talent",
+    "name": "High-End Corporate IT Talent",
+    "source": {
+      "section": "5.6.0"
+    },
+    "group": "hackers",
+    "hitDice": 6,
+    "hp": 30,
+    "soak": 0,
+    "rangedAttack": 2,
+    "meleeAttack": 2,
+    "attacks": 1,
+    "rangedAc": 10,
+    "meleeAc": 10,
+    "damage": null,
+    "traumaTarget": 6,
+    "shock": null,
+    "shockNonLethal": false,
+    "skill": 5,
+    "move": 10,
+    "save": 12,
+    "morale": 8,
+    "armor": "Ordinary Clothing",
+    "weapons": [
+      {
+        "name": "Heavy Pistol",
+        "damage": {
+          "count": 1,
+          "sides": 8,
+          "modifier": 0
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 8,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Cranial Jack",
+        "text": "Links to jack-equipped gear"
+      },
+      {
+        "name": "Neural Buffer",
+        "text": "Adds +18 HP vs. cyberspace damage"
+      },
+      {
+        "name": "Reaction Booster II (Nerve)",
+        "text": "Automatically win initiative"
+      },
+      {
+        "name": "Cyberdeck",
+        "text": "Memory 17, Shielding 10, CPU 4 with verbs Defend, Glitch, Kill, Paralyze, Sense, Sabotage, Silence, Stun, Lock, Terminate and subjects Avatar, Barrier, Cyber, Camera, Door, Program"
+      },
+      {
+        "name": "Hacker (Edge)",
+        "text": "Can use the Hacker Edge"
+      }
+    ]
+  },
+  {
+    "id": "dire-legend-of-the-net",
+    "name": "Dire Legend of the Net",
+    "source": {
+      "section": "5.6.0"
+    },
+    "group": "hackers",
+    "hitDice": 9,
+    "hp": 63,
+    "soak": 0,
+    "rangedAttack": 12,
+    "meleeAttack": 12,
+    "attacks": 1,
+    "rangedAc": 20,
+    "meleeAc": 18,
+    "damage": null,
+    "traumaTarget": 8,
+    "shock": {
+      "damage": 2,
+      "maxAc": 15
+    },
+    "shockNonLethal": false,
+    "skill": 6,
+    "move": 10,
+    "save": 11,
+    "morale": 10,
+    "armor": "Modded Armored Clothing",
+    "weapons": [
+      {
+        "name": "Modded Light Pistol",
+        "damage": {
+          "count": 1,
+          "sides": 6,
+          "modifier": 4
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 0
+          },
+          "rating": 2
+        },
+        "shock": null,
+        "magazine": 15,
+        "burst": false,
+        "nonLethal": false
+      },
+      {
+        "name": "Advanced Knife",
+        "damage": {
+          "count": 1,
+          "sides": 6,
+          "modifier": 4
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": {
+          "damage": 2,
+          "maxAc": 15
+        },
+        "magazine": null,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Cranial Jack",
+        "text": "Links to jack-equipped gear"
+      },
+      {
+        "name": "Enhanced Reflexes III (Nerve)",
+        "text": "Twice/scene as an Instant action gain a bonus Main and Move action"
+      },
+      {
+        "name": "Neural Buffer",
+        "text": "Adds +27 HP vs. cyberspace damage"
+      },
+      {
+        "name": "Reaction Booster II (Nerve)",
+        "text": "Automatically win initiative"
+      },
+      {
+        "name": "Cyberdeck",
+        "text": "Memory 17, Shielding 20, CPU 7 with verbs Defend, Glitch, Kill, Paralyze, Sense, Sabotage, Silence, Stun, Lock, Terminate and subjects Avatar, Barrier, Cyber, Camera, Door, Nerve Cyber, Program"
+      },
+      {
+        "name": "Hacker (Edge)",
+        "text": "Can use the Hacker Edge"
+      },
+      {
+        "name": "Hard to Kill (Edge)",
+        "text": "+2 HP/HD, +1 Trauma Target"
+      }
+    ]
+  },
+  {
+    "id": "gang-drone-pilot",
+    "name": "Gang Drone Pilot",
+    "source": {
+      "section": "5.6.0"
+    },
+    "group": "hackers",
+    "hitDice": 3,
+    "hp": 15,
+    "soak": 3,
+    "rangedAttack": 5,
+    "meleeAttack": 5,
+    "attacks": 1,
+    "rangedAc": 14,
+    "meleeAc": 13,
+    "damage": null,
+    "traumaTarget": 6,
+    "shock": {
+      "damage": 2,
+      "maxAc": 15
+    },
+    "shockNonLethal": false,
+    "skill": 2,
+    "move": 10,
+    "save": 14,
+    "morale": 8,
+    "armor": "Street Leathers",
+    "weapons": [
+      {
+        "name": "Combat Rifle",
+        "damage": {
+          "count": 1,
+          "sides": 12,
+          "modifier": 1
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 30,
+        "burst": true,
+        "nonLethal": false
+      },
+      {
+        "name": "Knife",
+        "damage": {
+          "count": 1,
+          "sides": 4,
+          "modifier": 1
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": {
+          "damage": 2,
+          "maxAc": 15
+        },
+        "magazine": null,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Coordination Augment I (Nerve)",
+        "text": "+1 Dex mod to AC/hit/damage/Shock related rolls"
+      },
+      {
+        "name": "Gunlink (Sensory)",
+        "text": "Ignore range penalties and up to -2 of cover or concealment. Once/scene, reroll a missed shot."
+      },
+      {
+        "name": "Headcomm (Sensory)",
+        "text": "Built-in radio comms"
+      },
+      {
+        "name": "Remote Control Unit (Nerve)",
+        "text": "Controls drones/vehicles"
+      }
+    ]
+  },
+  {
+    "id": "veteran-corporate-drone-jockey",
+    "name": "Veteran Corporate Drone Jockey",
+    "source": {
+      "section": "5.6.0"
+    },
+    "group": "hackers",
+    "hitDice": 4,
+    "hp": 20,
+    "soak": 10,
+    "rangedAttack": 7,
+    "meleeAttack": 6,
+    "attacks": 1,
+    "rangedAc": 19,
+    "meleeAc": 15,
+    "damage": null,
+    "traumaTarget": 8,
+    "shock": {
+      "damage": 3,
+      "maxAc": 15
+    },
+    "shockNonLethal": false,
+    "skill": 3,
+    "move": 10,
+    "save": 13,
+    "morale": 10,
+    "armor": "Medium Armored Suit",
+    "weapons": [
+      {
+        "name": "Combat Rifle",
+        "damage": {
+          "count": 1,
+          "sides": 12,
+          "modifier": 1
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": null,
+        "magazine": 30,
+        "burst": true,
+        "nonLethal": false
+      },
+      {
+        "name": "Advanced Knife",
+        "damage": {
+          "count": 1,
+          "sides": 6,
+          "modifier": 1
+        },
+        "trauma": {
+          "die": {
+            "count": 1,
+            "sides": 8,
+            "modifier": 0
+          },
+          "rating": 3
+        },
+        "shock": {
+          "damage": 3,
+          "maxAc": 15
+        },
+        "magazine": null,
+        "burst": false,
+        "nonLethal": false
+      }
+    ],
+    "traits": [
+      {
+        "name": "Coordination Augment I (Nerve)",
+        "text": "+1 Dex mod to AC/hit/damage/Shock related rolls"
+      },
+      {
+        "name": "Cybereyes (Sensory)",
+        "text": "Integral flash protection"
+      },
+      {
+        "name": "Enhanced Reflexes I (Nerve)",
+        "text": "Once/scene as an On Turn, gain a bonus Main action."
+      },
+      {
+        "name": "Gunlink (Sensory)",
+        "text": "Ignore range penalties and up to -2 of cover or concealment. Once/scene, reroll a missed shot."
+      },
+      {
+        "name": "Remote Control Unit (Nerve)",
+        "text": "Controls drones/vehicles"
+      }
+    ]
+  }
+]

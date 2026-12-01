@@ -1,0 +1,78 @@
+{
+  "fittings": [
+    {
+      "id": "altitude-boost-unit",
+      "modes": ["fly"]
+    },
+    {
+      "id": "ammo-caddy",
+      "max": "per-two-enc"
+    },
+    {
+      "id": "ammo-supply",
+      "max": "unlimited"
+    },
+    {
+      "id": "cargo-space",
+      "encumbrance": 1
+    },
+    {
+      "id": "command-deck-kill",
+      "autonomousAttack": true
+    },
+    {
+      "id": "emergency-evac-litter",
+      "modes": ["ground"],
+      "minEncumbrance": 3
+    },
+    {
+      "id": "enhanced-structure",
+      "hpPercent": 25,
+      "portableOnly": true
+    },
+    {
+      "id": "extended-range",
+      "batteryHours": 2
+    },
+    {
+      "id": "glider-grips",
+      "modes": ["fly"],
+      "minEncumbrance": 3
+    },
+    {
+      "id": "improved-armor",
+      "ac": {
+        "bonus": 2,
+        "max": 18
+      },
+      "encumbrance": 1,
+      "portableOnly": true
+    },
+    {
+      "id": "improved-targeting-logic",
+      "targetingLogic": true
+    },
+    {
+      "id": "manipulator-tendrils",
+      "max": "unlimited"
+    },
+    {
+      "id": "memory-banks",
+      "max": "unlimited"
+    },
+    {
+      "id": "stealth-package",
+      "maxEncumbrance": 3
+    },
+    {
+      "id": "wallcrawler",
+      "modes": ["ground"],
+      "maxEncumbrance": 3
+    },
+    {
+      "id": "weapon-hardpoint",
+      "slots": 2,
+      "hardpoints": 1
+    }
+  ]
+}

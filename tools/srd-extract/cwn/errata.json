@@ -1,0 +1,8 @@
+[
+  {
+    "find": "$1.000",
+    "replace": "$1,000",
+    "pdfPage": null,
+    "note": "4.3.4 Program Verbs: Defend's cost reads \"$1.000\", a typo for $1,000 (every other cost uses a comma). PDF page still to confirm."
+  }
+]

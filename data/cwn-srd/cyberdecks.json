@@ -1,0 +1,93 @@
+[
+  {
+    "id": "scrap-deck",
+    "name": "Scrap Deck",
+    "source": {
+      "section": "3.7.0"
+    },
+    "cost": 500,
+    "access": 1,
+    "memory": 8,
+    "shielding": 5,
+    "cpu": 2,
+    "encumbrance": 1
+  },
+  {
+    "id": "tanto",
+    "name": "Tanto",
+    "source": {
+      "section": "3.7.0"
+    },
+    "cost": 5000,
+    "access": 1,
+    "memory": 10,
+    "shielding": 10,
+    "cpu": 3,
+    "encumbrance": 1
+  },
+  {
+    "id": "icepick",
+    "name": "Icepick",
+    "source": {
+      "section": "3.7.0"
+    },
+    "cost": 15000,
+    "access": 2,
+    "memory": 10,
+    "shielding": 10,
+    "cpu": 3,
+    "encumbrance": 1
+  },
+  {
+    "id": "synapse",
+    "name": "Synapse",
+    "source": {
+      "section": "3.7.0"
+    },
+    "cost": 30000,
+    "access": 2,
+    "memory": 11,
+    "shielding": 5,
+    "cpu": 4,
+    "encumbrance": 1
+  },
+  {
+    "id": "beowulf",
+    "name": "Beowulf",
+    "source": {
+      "section": "3.7.0"
+    },
+    "cost": 60000,
+    "access": 2,
+    "memory": 13,
+    "shielding": 10,
+    "cpu": 4,
+    "encumbrance": 1
+  },
+  {
+    "id": "tizona",
+    "name": "Tizona",
+    "source": {
+      "section": "3.7.0"
+    },
+    "cost": 100000,
+    "access": 3,
+    "memory": 11,
+    "shielding": 10,
+    "cpu": 5,
+    "encumbrance": 1
+  },
+  {
+    "id": "taifu",
+    "name": "Taifu",
+    "source": {
+      "section": "3.7.0"
+    },
+    "cost": 250000,
+    "access": 3,
+    "memory": 13,
+    "shielding": 15,
+    "cpu": 6,
+    "encumbrance": 1
+  }
+]

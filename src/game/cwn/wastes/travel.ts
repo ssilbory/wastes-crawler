@@ -1,0 +1,145 @@
+// Driving the rig across the wastes (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Speed,
+// Fuel), camping (CWN 2.5.3 natural healing), highways between maps, and refueling at a gate.
+import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import { fuelForSteps, hexSteps, naturalHealing } from '../../../rules/cwn/wastes.ts';
+import { distance, hexKey, type Hex } from '../../../rules/hex.ts';
+import type { Rng } from '../../../rules/rng.ts';
+import { meet, rollEncounter } from './encounters.ts';
+import { route, viewOf } from './map.ts';
+import { repairRig } from './road.ts';
+import { dailyCare } from './care.ts';
+import { refreshAccess } from './access.ts';
+import { morningMagic } from './magic.ts';
+import { passSteps, worsen } from './infection.ts';
+import { hasArt } from '../graced.ts';
+import { hasTrait } from '../race.ts';
+import { VITALITY_HEALING } from '../../../rules/cwn/graced.ts';
+import { payFor, type Payment } from './money.ts';
+import { paymentProblem, priceHere, siteHere } from './sites.ts';
+import { brokenDown, upkeep } from './upkeep.ts';
+import { addLog, explore, rigDaily, rigTank, type WastesContext } from './world.ts';
+
+export type { Payment } from './money.ts';
+
+/** Why the rig can't move now, if it can't. */
+/** What a drive says when there isn't time left today for the next hex. */
+export const DAY_SPENT = 'the day is spent: make camp';
+
+function blocked(w: WastesWorld): string | null {
+  if (w.over) return 'the game is over';
+  if (w.encounter) return 'deal with the encounter first';
+  return w.crawl ? 'the crew is inside a site' : null;
+}
+
+/** One hex's drive: time, fuel, the land seen, and the encounter check (or a scout's word on it). */
+export function step(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): string | null {
+  const stop = blocked(w);
+  if (stop) return stop;
+  const view = viewOf(ctx.content, w.map);
+  if (distance(w.position, to) !== 1 || !view.passable(to)) return 'the rig can’t go there';
+  if (w.rig.hp === 0) return 'the rig is disabled: make camp to fix it';
+  if (brokenDown(w)) return 'the rig has broken down: a mod went a week without upkeep';
+  const steps = hexSteps(view.danger(to) === 'road', ctx.content.travel);
+  if (w.steps + steps > ctx.content.travel.stepsPerDay) return DAY_SPENT;
+  const fuel = fuelForSteps(rigDaily(ctx, w), steps, ctx.content.travel.stepsPerDay);
+  if (w.rig.fuel + w.rig.spare + 1e-9 < fuel) return 'not enough fuel';
+  w.position = { col: to.col, row: to.row };
+  passSteps(ctx, w, steps);
+  // The tank empties first; then the crew pours in the jerrycans.
+  const fromSpare = Math.max(0, fuel - w.rig.fuel);
+  w.rig.fuel = Math.max(0, w.rig.fuel - fuel);
+  w.rig.spare = Math.max(0, w.rig.spare - fromSpare);
+  explore(w, ctx);
+  const key = hexKey(to);
+  const scouted = key in w.scouted;
+  const entry = scouted ? (w.scouted[key] as number) : rollEncounter(ctx, w, to, rng);
+  w.scouted = Object.fromEntries(Object.entries(w.scouted).filter(([k]) => k !== key));
+  const site = view.site(to);
+  if (site) addLog(w, `The rig reaches ${site.name}.`);
+  if (entry >= 0) meet(ctx, w, entry, scouted, rng);
+  return null;
+}
+
+/** Drives toward a hex until it's reached, something happens, or the rig must stop. */
+export function driveTo(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): string | null {
+  const path = route(viewOf(ctx.content, w.map), w.position, to, ctx.content.travel);
+  if (!path) return 'there’s no way there';
+  for (const h of path) {
+    const why = step(ctx, w, h, rng);
+    if (why) return why;
+    if (w.encounter) return null;
+  }
+  return null;
+}
+
+/**
+ * A day ends at the rig: the living heal (2.5.3), living costs and cyber upkeep come due
+ * (care.ts), drones recharge, the techs keep up the rig's mods (2.8.3), and the crew works on the
+ * rig (road.ts).
+ */
+export function passDay(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
+  // The night's shifts worsen an infection too (Sam's call, 8f2).
+  worsen(ctx, w, w.steps, ctx.content.travel.stepsPerDay);
+  if (w.over) return;
+  w.day += 1;
+  w.steps = 0;
+  // 2.5.3: the Frail don't heal naturally; Refulgent Vitality heals twice as much (6.3.1.1).
+  w.crew = w.crew.map((o) => {
+    if (w.frail.some((f) => f.id === o.id)) return o;
+    // A troll's Fast healing (8f1) does the same, and the two don't add up.
+    const fast =
+      hasArt(ctx.data, o, 'refulgent-vitality') || hasTrait(ctx.rules, o, 'fast-healing');
+    const healed = naturalHealing(o.level) * (fast ? VITALITY_HEALING : 1);
+    return { ...o, hp: Math.min(o.maxHp, o.hp + healed) };
+  });
+  dailyCare(ctx, w, rng);
+  refreshAccess(ctx, w);
+  morningMagic(ctx, w);
+  w.dronesFlown = [];
+  w.scouted = {};
+  upkeep(ctx, w);
+  repairRig(ctx, w);
+}
+
+/** Makes camp at the rig and sleeps through to the next day. */
+export function camp(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
+  const stop = blocked(w);
+  if (stop) return stop;
+  passDay(ctx, w, rng);
+  if (!w.over) addLog(w, `Day ${w.day}. The crew wakes in the rig.`);
+  return null;
+}
+
+/** Takes the highway off the map's edge onto the next map. */
+export function takeExit(ctx: WastesContext, w: WastesWorld): string | null {
+  const stop = blocked(w);
+  if (stop) return stop;
+  const exit = viewOf(ctx.content, w.map).exit(w.position);
+  if (!exit) return 'no highway leaves the map here';
+  w.map = exit.to.map;
+  w.position = { col: exit.to.col, row: exit.to.row };
+  w.scouted = {};
+  explore(w, ctx);
+  addLog(w, `The rig takes ${exit.name}: ${viewOf(ctx.content, w.map).map.name}.`);
+  return null;
+}
+
+/**
+ * Fills the rig's tank and jerrycans where fuel is sold, at the map's markup, in bullets or scrap
+ * at their worth, or in credits at a city gate (Sam's calls: Money, Currency, Fuel, Prices).
+ */
+export function refuel(ctx: WastesContext, w: WastesWorld, pay: Payment): string | null {
+  const stop = blocked(w);
+  if (stop) return stop;
+  const site = siteHere(ctx, w);
+  if (!site?.services.fuel) return 'there’s no fuel for sale here';
+  const units = rigTank(ctx, w) - w.rig.fuel + (ctx.content.fuel.spareUnits - w.rig.spare);
+  if (units <= 0) return 'the tank and the jerrycans are full';
+  const dollars = priceHere(ctx, w, Math.ceil(units * ctx.content.fuel.unitPrice));
+  const unpaid = paymentProblem(site, pay) ?? payFor(ctx, w, dollars, pay);
+  if (unpaid) return unpaid;
+  w.rig.fuel = Math.max(w.rig.fuel, rigTank(ctx, w));
+  w.rig.spare = ctx.content.fuel.spareUnits;
+  addLog(w, `The rig fills up at ${site.name} for $${dollars} in ${pay}.`);
+  return null;
+}

@@ -1,0 +1,148 @@
+// Foes for a Chrome Wastes fight: SRD stat blocks (vendor/cwn-srd/ 5.3.0 to 5.6.0) and rogue
+// machines, feral drones fighting on their own (3.8.4.1; Sam's call).
+import type {
+  CwnData,
+  CwnWeapon,
+  DroneRules,
+  Machine,
+  Npc,
+} from '../../../data/schemas/cwn/index.ts';
+import type { Band } from '../../../rules/cwn/bands.ts';
+import { autonomousAttackBonus } from '../../../rules/cwn/drones.ts';
+import { droneStats } from '../drones.ts';
+import { base, twoHandedGun } from './setup.ts';
+import type { Combatant, CombatWeapon } from './types.ts';
+
+/** The SRD weapon an NPC's weapon line names ("Modded Heavy Pistol" is a Heavy Pistol). */
+export function npcWeaponRecord(data: CwnData, name: string): CwnWeapon | undefined {
+  const plain = name.replace(/^Modded /, '').toLowerCase();
+  return data.weapons.find((w) => w.name.toLowerCase() === plain);
+}
+
+/** An SRD stat block as a foe (5.3.0 to 5.6.0); damage on its weapon lines already has bonuses. */
+export function npcCombatant(data: CwnData, npc: Npc, index: number, band: Band): Combatant {
+  const weapons: CombatWeapon[] = npc.weapons
+    .filter((w) => !/grenade|frag/i.test(w.name))
+    .map((w) => {
+      const record = npcWeaponRecord(data, w.name);
+      const melee = !record || record.category === 'melee';
+      return {
+        id: record?.id ?? w.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        name: w.name,
+        melee,
+        hit: melee ? npc.meleeAttack : (npc.rangedAttack ?? npc.meleeAttack),
+        damage: w.damage,
+        damageBonus: 0,
+        shockBonus: 0,
+        shock: melee ? (w.shock ?? npc.shock) : null,
+        trauma: w.trauma,
+        traumaBonus: 0,
+        vsMachines: record?.vsMachines ?? false,
+        heavy: record?.category === 'heavy' || record?.category === 'vehicle',
+        mounted: false,
+        nonLethal: w.nonLethal,
+        range: melee ? null : (record as CwnWeapon).range,
+        twoHanded: record ? twoHandedGun(record) : false,
+        burst: w.burst,
+        magazine: w.magazine,
+        loaded: w.magazine,
+        quickReload: record?.quickReload ?? false,
+      };
+    });
+  return {
+    ...base(`${npc.id}-${index}`, `${npc.name} ${index + 1}`, 'enemy', 'npc', band),
+    hp: npc.hp,
+    maxHp: npc.hp,
+    soak: npc.soak,
+    rangedAc: npc.rangedAc,
+    meleeAc: npc.meleeAc,
+    traumaTarget: npc.traumaTarget,
+    weapons,
+    attacksPerAction: npc.attacks,
+    spareRounds: null,
+    // An NPC's skill bonus covers driving, for those who drive (2.3.2).
+    skills: { drive: npc.skill },
+    dexModifier: 0,
+    alert: false,
+    intDexModifier: 0,
+    morale: npc.morale,
+    physicalSave: npc.save,
+    mentalSave: npc.save,
+    evasionSave: npc.save,
+    luckSave: npc.save,
+    gunnery: npc.rangedAttack ?? npc.meleeAttack,
+    hasMedkit: false,
+    ignoresMeleeShock: false,
+    ignoresFirstShock: false,
+    pistolsInMelee: false,
+    pilot: null,
+    autonomous: false,
+  };
+}
+
+/**
+ * A rogue machine as a foe: a drone's stat line and guns, firing on its own at its autonomous
+ * bonus (3.8.4.1, +2, more with Improved Targeting Logic at Drive-1), and never breaking.
+ */
+export function machineCombatant(
+  data: CwnData,
+  drones: DroneRules,
+  machine: Machine,
+  index: number,
+  band: Band,
+): Combatant {
+  const stats = droneStats(data, drones, {
+    model: machine.drone,
+    fittings: machine.fittings,
+    weapons: machine.weapons,
+  });
+  const hit = autonomousAttackBonus(stats.targetingLogic, 1, null);
+  return {
+    ...base(`${machine.id}-${index}`, `${machine.name} ${index + 1}`, 'enemy', 'machine', band),
+    hp: stats.hp,
+    maxHp: stats.hp,
+    soak: 0,
+    rangedAc: stats.ac,
+    meleeAc: stats.ac,
+    traumaTarget: stats.traumaTarget,
+    weapons: machine.weapons
+      .map((id) => data.weapons.find((w) => w.id === id) as CwnWeapon)
+      .map((w) => ({
+        id: w.id,
+        name: w.name,
+        melee: false,
+        hit,
+        damage: w.damage as CombatWeapon['damage'],
+        damageBonus: 0,
+        shockBonus: 0,
+        shock: null,
+        trauma: w.trauma,
+        traumaBonus: 0,
+        vsMachines: w.vsMachines,
+        heavy: w.category === 'heavy' || w.category === 'vehicle',
+        mounted: false,
+        nonLethal: w.nonLethal,
+        range: w.range,
+        twoHanded: false,
+        burst: w.burst,
+        magazine: w.magazine,
+        loaded: w.magazine,
+        quickReload: false,
+      })),
+    attacksPerAction: 1,
+    spareRounds: null,
+    skills: {},
+    dexModifier: 0,
+    alert: false,
+    intDexModifier: 0,
+    morale: null,
+    physicalSave: 20,
+    luckSave: 20,
+    hasMedkit: false,
+    ignoresMeleeShock: false,
+    ignoresFirstShock: false,
+    pistolsInMelee: false,
+    pilot: null,
+    autonomous: true,
+  };
+}

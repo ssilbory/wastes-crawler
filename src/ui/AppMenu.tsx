@@ -1,21 +1,53 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { fullscreenAvailable, toggleFullscreen, useFullscreen } from './fullscreen.ts';
 import { useScreenMenu } from './screen-menu.ts';
+import { useMode } from './mode.ts';
 
 export type Route =
-  'title' | 'builder' | 'arena' | 'world' | 'editor' | 'maps' | 'settings' | 'help' | 'about';
+  | 'title'
+  | 'builder'
+  | 'chrome'
+  | 'arena'
+  | 'world'
+  | 'editor'
+  | 'maps'
+  | 'settings'
+  | 'help'
+  | 'about';
 
-const ROUTES: { route: Route; label: string }[] = [
-  { route: 'title', label: 'Title screen' },
-  { route: 'world', label: 'Overland' },
-  { route: 'builder', label: 'Characters' },
-  { route: 'arena', label: 'Arena' },
-  { route: 'editor', label: 'Level editor' },
-  { route: 'maps', label: 'Map editor' },
-  { route: 'settings', label: 'Settings' },
-  { route: 'help', label: 'Help' },
-  { route: 'about', label: 'About' },
+type Entry = { href: string; label: string };
+
+/** The fantasy crawler's sections. */
+const FANTASY: Entry[] = [
+  { href: '#/title', label: 'Title screen' },
+  { href: '#/world', label: 'Overland' },
+  { href: '#/builder', label: 'Characters' },
+  { href: '#/arena', label: 'Arena' },
+  { href: '#/editor', label: 'Level editor' },
+  { href: '#/maps', label: 'Map editor' },
+  { href: '#/settings', label: 'Settings' },
+  { href: '#/help', label: 'Help' },
+  { href: '#/about', label: 'About' },
 ];
+
+/** Chrome Wastes' sections. */
+const CHROME: Entry[] = [
+  { href: '#/title', label: 'Title screen' },
+  { href: '#/chrome/wastes', label: 'The wastes' },
+  { href: '#/chrome', label: 'Operators' },
+  { href: '#/chrome/skirmish', label: 'Skirmish' },
+  { href: '#/settings', label: 'Settings' },
+  { href: '#/help', label: 'Help' },
+  { href: '#/about', label: 'About' },
+];
+
+/** The entry for the page shown now: the longest href the address starts with. */
+function currentOf(entries: readonly Entry[], hash: string, route: Route): string | undefined {
+  if (route === 'title') return '#/title';
+  return entries
+    .filter((e) => hash === e.href || hash.startsWith(`${e.href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+}
 
 /**
  * A ☰ button in the corner; the modes open in a popup instead of a bar across every page. A screen
@@ -26,6 +58,8 @@ export function AppMenu(props: { route: Route }) {
   const root = useRef<HTMLDivElement>(null);
   const fullscreen = useFullscreen();
   const screen = useScreenMenu();
+  const entries = useMode() === 'chrome' ? CHROME : FANTASY;
+  const current = currentOf(entries, location.hash, props.route);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -69,11 +103,11 @@ export function AppMenu(props: { route: Route }) {
                   {item.label}
                 </button>
               ))
-            : ROUTES.map((r) => (
+            : entries.map((r) => (
                 <a
-                  key={r.route}
-                  href={`#/${r.route}`}
-                  aria-current={props.route === r.route ? 'page' : undefined}
+                  key={r.href}
+                  href={r.href}
+                  aria-current={current === r.href ? 'page' : undefined}
                   onClick={() => setOpen(false)}
                 >
                   {r.label}

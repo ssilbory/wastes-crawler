@@ -1,0 +1,62 @@
+import { useState } from 'preact/hooks';
+import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
+import { siteHere } from '../../game/cwn/wastes/sites.ts';
+import { refuel, type Payment } from '../../game/cwn/wastes/travel.ts';
+import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { servicesOf } from '../../render/wastes-info.ts';
+import type { Rng } from '../../rules/rng.ts';
+import { DocPanel } from './DocPanel.tsx';
+import { TradePanel } from './TradePanel.tsx';
+import { RoadLog } from './RoadLog.tsx';
+
+type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
+
+/** A town or gate the rig is at (Sam's call, phase 9b): fuel, the trade post, and the street doc. */
+export function TownScreen(props: {
+  ctx: WastesContext;
+  world: WastesWorld;
+  play: Play;
+  message: string | null;
+}) {
+  const { ctx, world, play } = props;
+  const [pay, setPay] = useState<Payment>('bullets');
+  const here = siteHere(ctx, world);
+  if (!here) return null;
+  return (
+    <div class="wastes-pages">
+      <section class="sheet" aria-label={here.name}>
+        <h2>{here.name}</h2>
+        <p class="hint">{servicesOf(here).join(' · ') || 'Nothing for sale here.'}</p>
+        {here.services.workshop && (
+          <p class="hint">
+            Build and strip the rig's mods on the Crew and rig page while you're here.
+          </p>
+        )}
+        {here.services.fuel && (
+          <div class="actions">
+            <button type="button" onClick={() => play((w) => refuel(ctx, w, pay))}>
+              Fill up
+            </button>
+            <select
+              aria-label="Pay in"
+              value={pay}
+              onChange={(e) => setPay((e.target as HTMLSelectElement).value as Payment)}
+            >
+              <option value="bullets">bullets</option>
+              <option value="scrap">scrap</option>
+              {here.services.credits && <option value="credits">credits</option>}
+            </select>
+          </div>
+        )}
+        {props.message && (
+          <p class="error" role="alert">
+            {props.message}
+          </p>
+        )}
+      </section>
+      {here.services.trade && <TradePanel ctx={ctx} world={world} play={play} />}
+      <DocPanel ctx={ctx} world={world} play={play} />
+      <RoadLog world={world} lines={6} />
+    </div>
+  );
+}

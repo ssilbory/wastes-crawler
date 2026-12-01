@@ -1,0 +1,66 @@
+// Zombie infection in the wastes (Sam's calls, docs/rules-adaptation.md, Chrome Wastes foes): one
+// Physical save after a fight for the bitten; the Infected recover no System Strain and take 2
+// more every shift; Heal Injury, a street doc, or an elixir cures it; past their maximum Strain,
+// they turn and are lost.
+import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import { cwnSave } from '../../../rules/cwn/core.ts';
+import { INFECTION_STRAIN, shiftsBetween } from '../../../rules/cwn/infection.ts';
+import type { Rng } from '../../../rules/rng.ts';
+import type { Battle } from '../combat/types.ts';
+import { strainSlack } from './strain.ts';
+import { addLog, type WastesContext } from './world.ts';
+
+/** After a fight: each bitten operator still alive saves or is Infected. */
+export function catchInfections(w: WastesWorld, b: Battle, rng: Rng): void {
+  for (const id of b.bitten ?? []) {
+    const c = b.combatants.find((x) => x.id === id);
+    if (!c || c.status === 'dead' || w.infected.includes(id)) continue;
+    if (cwnSave(rng, c.physicalSave).success) {
+      addLog(w, `${c.name} fights off the infection.`);
+      continue;
+    }
+    w.infected = [...w.infected, id];
+    addLog(w, `${c.name} is Infected.`);
+  }
+}
+
+/** Those whose Strain passes their maximum turn, and are lost to the crew. */
+function turn(ctx: WastesContext, w: WastesWorld): void {
+  for (const o of w.crew.filter((x) => w.infected.includes(x.id))) {
+    if (strainSlack(ctx, w, o) >= 0) continue;
+    w.crew = w.crew.filter((x) => x.id !== o.id);
+    w.frail = w.frail.filter((f) => f.id !== o.id);
+    w.infected = w.infected.filter((id) => id !== o.id);
+    addLog(w, `${o.name} succumbs to the infection and turns.`);
+  }
+  if (w.crew.length === 0) {
+    w.over = true;
+    w.crawl = null;
+    addLog(w, 'The crew is lost in the wastes.');
+  }
+}
+
+/** The infection worsens for each shift that ends as the day goes from one step count to another. */
+export function worsen(ctx: WastesContext, w: WastesWorld, from: number, to: number): void {
+  const shifts = shiftsBetween(from, to);
+  if (shifts < 1 || w.infected.length === 0) return;
+  for (const id of w.infected)
+    w.strain = { ...w.strain, [id]: (w.strain[id] ?? 0) + INFECTION_STRAIN * shifts };
+  turn(ctx, w);
+}
+
+/** Spends steps of the day, the infection worsening as shifts end. */
+export function passSteps(ctx: WastesContext, w: WastesWorld, steps: number): void {
+  const from = w.steps;
+  w.steps += steps;
+  worsen(ctx, w, from, w.steps);
+}
+
+/** Ends an operator's infection; true if they had one. */
+export function cureInfection(w: WastesWorld, id: string, how: string): boolean {
+  if (!w.infected.includes(id)) return false;
+  w.infected = w.infected.filter((x) => x !== id);
+  const name = w.crew.find((o) => o.id === id)?.name ?? id;
+  addLog(w, `${how} burns the infection out of ${name}.`);
+  return true;
+}
