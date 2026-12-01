@@ -5,7 +5,7 @@ import { SLOTS, type Slot } from '../storage.ts';
 import { ChromeTabs } from './ChromeTabs.tsx';
 import { NewGame } from './NewWastesGame.tsx';
 import { wastesCtx } from './data.ts';
-import { loadWastesWorld, saveWastesWorld } from './storage-world.ts';
+import { loadWastesSlot, saveWastesWorld } from './storage-world.ts';
 
 function summary(world: WastesWorld): string {
   const map = wastesCtx.content.maps.find((m) => m.id === world.map)?.name ?? world.map;
@@ -19,7 +19,7 @@ export function WastesSlots(props: {
 }) {
   const [setup, setSetup] = useState<Slot | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [saves, setSaves] = useState(() => SLOTS.map(loadWastesWorld));
+  const [saves, setSaves] = useState(() => SLOTS.map(loadWastesSlot));
 
   if (setup !== null) {
     return (
@@ -28,11 +28,11 @@ export function WastesSlots(props: {
         operators={props.operators}
         seed={null}
         onStarterCrew={props.onStarterCrew}
-        saveSlot={{ number: setup, replacing: saves[setup - 1] != null, error }}
+        saveSlot={{ number: setup, replacing: saves[setup - 1]?.kind !== 'empty', error }}
         onCancel={() => {
           setError(null);
           setSetup(null);
-          setSaves(SLOTS.map(loadWastesWorld));
+          setSaves(SLOTS.map(loadWastesSlot));
         }}
         onStart={(world) => {
           if (saveWastesWorld(setup, world)) {
@@ -63,7 +63,9 @@ export function WastesSlots(props: {
           </p>
         )}
         {SLOTS.map((slot) => {
-          const world = saves[slot - 1];
+          const save = saves[slot - 1] ?? { kind: 'empty' };
+          const world = save.kind === 'world' ? save.world : null;
+          const taken = save.kind !== 'empty';
           const start = () => {
             setError(null);
             setSetup(slot);
@@ -71,22 +73,24 @@ export function WastesSlots(props: {
           return (
             <section key={slot} class="panel wastes-save-slot" aria-label={`Slot ${slot}`}>
               <h2>Slot {slot}</h2>
-              <p>{world ? summary(world) : 'Empty'}</p>
+              <p>
+                {world
+                  ? summary(world)
+                  : taken
+                    ? 'Unreadable save. Replacing or deleting it keeps a copy aside.'
+                    : 'Empty'}
+              </p>
               <div class="actions">
                 {world && <a href={`#/chrome/wastes/slot/${slot}`}>Continue</a>}
-                <ConfirmButton
-                  ask={Boolean(world)}
-                  confirm={`Replace slot ${slot}`}
-                  onConfirm={start}
-                >
-                  {world ? 'Overwrite' : 'New game'}
+                <ConfirmButton ask={taken} confirm={`Replace slot ${slot}`} onConfirm={start}>
+                  {taken ? 'Overwrite' : 'New game'}
                 </ConfirmButton>
-                {world && (
+                {taken && (
                   <ConfirmButton
                     confirm={`Delete slot ${slot}`}
                     onConfirm={() => {
                       setError(null);
-                      if (saveWastesWorld(slot, null)) setSaves(SLOTS.map(loadWastesWorld));
+                      if (saveWastesWorld(slot, null)) setSaves(SLOTS.map(loadWastesSlot));
                       else
                         setError(`Could not delete slot ${slot}. Browser storage is unavailable.`);
                     }}

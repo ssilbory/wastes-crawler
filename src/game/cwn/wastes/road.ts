@@ -132,9 +132,9 @@ export const canFieldFix = (ctx: WastesContext, w: WastesWorld): boolean =>
   rigStats(ctx, w).services.includes('tool-rack') || siteHere(ctx, w)?.services.workshop != null;
 
 /**
- * A day at camp spent on the rig. Disabled: a day's work with its Tool Rack brings it to 1 HP.
- * Otherwise the best technician mends 1 + Fix + Drive HP (3.9.1), paying $200 an HP in scrap
- * unless a scrounger is aboard.
+ * A day at camp spent on the rig. Disabled: a day's work with a Tool Rack or at a workshop
+ * brings it to 1 HP. Otherwise the best technician mends 1 + Fix + Drive HP (3.9.1), paying
+ * $200 an HP in scrap unless a scrounger is aboard.
  */
 export function repairRig(ctx: WastesContext, w: WastesWorld): void {
   const stats = rigStats(ctx, w);
