@@ -189,7 +189,15 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
             onTown={town ? () => setScreen('town') : null}
           />
         )}
-        {shown === 'town' && <TownScreen ctx={ctx} world={world} play={play} message={message} />}
+        {shown === 'town' && (
+          <TownScreen
+            ctx={ctx}
+            world={world}
+            play={play}
+            message={message}
+            operators={props.operators}
+          />
+        )}
         {shown === 'crew' && <CrewScreen ctx={ctx} world={world} play={play} message={message} />}
       </div>
     </>

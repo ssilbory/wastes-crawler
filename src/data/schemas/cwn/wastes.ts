@@ -258,6 +258,8 @@ export const WastesWorldSchema = z.strictObject({
   /** Eighths of today already spent. */
   steps: z.int().min(0),
   crew: z.array(OperatorSchema).min(1),
+  /** Everyone ever in the crew, the dead included (Sam's call, Joining a game). */
+  enlisted: z.array(IdSchema).default([]),
   /** Fuel in the tank, and spare fuel in jerrycans in the bed. */
   rig: z.strictObject({
     hp: z.int().min(0),

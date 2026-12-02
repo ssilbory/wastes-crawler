@@ -168,6 +168,69 @@ test('opens character creation from the campaign and returns to the same map', a
   await expect(page).toHaveURL(/seed\/road-1$/);
 });
 
+test('a roster operator joins the crew under way at Gate Nine, once', async ({ page }) => {
+  const roster = JSON.parse(ROSTER);
+  roster.operators.push({ ...roster.operators[0], id: 'vex', name: 'Vex' });
+  await page.addInitScript((text) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', text);
+  }, JSON.stringify(roster));
+  await page.goto('/#/chrome/wastes/seed/road-1');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await page.getByRole('button', { name: 'Visit Gate Nine' }).click();
+  const panel = page.getByRole('region', { name: 'Join the crew' });
+  const rook = panel.getByRole('group', { name: 'Rook' });
+  await expect(rook).toContainText('Rook is already in the crew');
+  await expect(rook.getByRole('button', { name: 'Join' })).toBeDisabled();
+  const vex = panel.getByRole('group', { name: 'Vex' });
+  await expect(vex).toContainText('Joins at level 1.');
+  await vex.getByRole('button', { name: 'Join' }).click();
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Vex 8/8');
+  await expect(page.getByRole('region', { name: 'Road log' })).toContainText('Vex joins the crew.');
+  await expect(vex).toContainText('Vex is already in the crew');
+  await expect(vex.getByRole('button', { name: 'Join' })).toBeDisabled();
+
+  // An operator made from the campaign can join without a reload.
+  await page.getByRole('button', { name: 'Character creation' }).click();
+  await page.getByRole('button', { name: /^Place 14/ }).click();
+  const scores = {
+    Strength: '10',
+    Dexterity: '14',
+    Constitution: '12',
+    Intelligence: '11',
+    Wisdom: '9',
+    Charisma: '7',
+  };
+  for (const [name, value] of Object.entries(scores)) {
+    await page.getByRole('combobox', { name }).selectOption(value);
+  }
+  await page.getByRole('button', { name: /Next: Background/ }).click();
+  await page.getByRole('combobox', { name: 'Background' }).selectOption('outlander');
+  await page.getByRole('combobox', { name: 'Learning pick 1' }).selectOption({ label: 'Fix' });
+  await page.getByRole('combobox', { name: 'Learning pick 2' }).selectOption({ label: 'Trade' });
+  await page.getByRole('button', { name: /Next: Edges/ }).click();
+  await page.getByRole('combobox', { name: 'Edge 1' }).selectOption('hard-to-kill');
+  await page.getByRole('combobox', { name: 'Edge 2' }).selectOption('veterans-luck');
+  await page.getByRole('button', { name: /Next: Foci/ }).click();
+  await page.getByRole('combobox', { name: 'Focus pick 1' }).selectOption('ace-driver');
+  await page.getByRole('button', { name: /Next: Cyber/ }).click();
+  await page.getByRole('button', { name: /Next: Programs/ }).click();
+  await page.getByRole('button', { name: /Next: Free skill/ }).click();
+  await page.getByRole('combobox', { name: 'Free skill' }).selectOption('shoot');
+  await page.getByRole('button', { name: /Next: Gear/ }).click();
+  await page
+    .getByRole('combobox', { name: /One item up to/ })
+    .selectOption({ label: 'Heavy Pistol ($200)' });
+  await page.getByRole('button', { name: /Next: Drones/ }).click();
+  await page.getByRole('button', { name: /Next: Vehicles/ }).click();
+  await page.getByRole('button', { name: /Next: Name and goal/ }).click();
+  await page.getByRole('textbox', { name: 'Name' }).fill('Nova');
+  await page.getByRole('button', { name: 'Create operator' }).click();
+  const nova = panel.getByRole('group', { name: 'Nova' });
+  await expect(nova).toContainText('Joins at level 1.');
+  await expect(nova.getByRole('button', { name: 'Join' })).toBeEnabled();
+});
+
 // The rig's mods: built at the Gate Nine garage, kept up by a tech, and stripped off again.
 test('builds a mod onto the rig at the Gate Nine garage', async ({ page }) => {
   const tech = ROSTER.replace('"drive":0}', '"drive":1,"fix":1}').replace(

@@ -9,7 +9,11 @@ export function parseWastesWorld(text: string | null): WastesWorld | null {
     // The world keeps its own copies of the operators, saved at their version then.
     const crew = Array.isArray(raw.crew) ? raw.crew.map(migrateOperator) : raw.crew;
     const parsed = WastesWorldSchema.safeParse({ ...raw, crew });
-    return parsed.success ? parsed.data : null;
+    if (!parsed.success) return null;
+    const w = parsed.data;
+    // A save from before enlisting was kept counts the crew aboard.
+    w.enlisted = [...new Set([...w.enlisted, ...w.crew.map((o) => o.id)])];
+    return w;
   } catch {
     return null;
   }

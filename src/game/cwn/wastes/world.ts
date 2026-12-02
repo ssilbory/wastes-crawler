@@ -83,6 +83,53 @@ export function crewLimit(ctx: WastesContext, design: RigDesign | null = null): 
   return design ? vehicleStats(ctx.data, ctx.rules.vehicles, design).crew : rigStats(ctx).crew;
 }
 
+/** An operator's own bullets, taken out of their inventory for the rig's pool (Sam's call, Ammo). */
+export function poolBullets(o: Operator): { operator: Operator; bullets: number } {
+  const isBullets = (i: Operator['inventory'][number]) => i.kind === 'gear' && i.id === BULLETS;
+  return {
+    operator: { ...o, inventory: o.inventory.filter((i) => !isBullets(i)) },
+    bullets: o.inventory.filter(isBullets).reduce((s, i) => s + i.quantity, 0),
+  };
+}
+
+type CrewTracks = Pick<WastesWorld, 'access' | 'effort' | 'summonEffort' | 'cyberCare'>;
+
+/** What the world tracks for operators new to the crew on this day: Access, Effort, cyber upkeep. */
+export function crewTracks(ctx: WastesContext, crew: readonly Operator[], day: number): CrewTracks {
+  const care = ctx.content.cyberCare;
+  return {
+    access: Object.fromEntries(crew.map((o) => [o.id, accessOf(ctx.data, ctx.rules, o)])),
+    effort: Object.fromEntries(
+      crew
+        .filter(isMage)
+        .map((o) => [
+          o.id,
+          effortMaxOf(ctx.data, o, operatorSheet(ctx.data, ctx.rules, o).modifiers),
+        ]),
+    ),
+    summonEffort: Object.fromEntries(
+      crew
+        .filter(isSummoner)
+        .map((o) => [
+          o.id,
+          summonEffortMaxOf(ctx.data, o, operatorSheet(ctx.data, ctx.rules, o).modifiers),
+        ]),
+    ),
+    // 1.5.2: Wired's starting cyber is maintained for two months; other cyber for one.
+    cyberCare: Object.fromEntries(
+      crew.flatMap((o) =>
+        o.cyber.map((c) => [
+          `${o.id}:${c.id}`,
+          {
+            due: day + (o.edges.includes('wired') ? care.wiredFirstDays : care.intervalDays),
+            malfunction: null,
+          },
+        ]),
+      ),
+    ),
+  };
+}
+
 /**
  * A new game at the start hex with a full tank. The crew's own bullets go into the rig's pool
  * (Sam's call, Ammo), and the world keeps its own copies of the operators. Magic is set here for
@@ -106,15 +153,12 @@ export function newWastesWorld(
   if (operators.length > limit) throw new Error(`the rig carries ${limit}`);
   const built = design ? checkRig(ctx, design, operators) : null;
   if (built?.problem) throw new Error(built.problem);
-  let bullets = 0;
   // Past the budget, the operators pay for the rig from their own cash.
   const paid = built ? chipIn(operators, built.chipIn) : operators;
-  const crew = paid.map((o) => {
-    bullets += o.inventory
-      .filter((i) => i.kind === 'gear' && i.id === BULLETS)
-      .reduce((s, i) => s + i.quantity, 0);
-    return { ...o, inventory: o.inventory.filter((i) => !(i.kind === 'gear' && i.id === BULLETS)) };
-  });
+  const pooled = paid.map(poolBullets);
+  const crew = pooled.map((p) => p.operator);
+  const bullets = pooled.reduce((s, p) => s + p.bullets, 0);
+  const tracks = crewTracks(ctx, crew, 1);
   const stockSeed = rng.int(0, 2 ** 31 - 1);
   const start =
     setting === 'magic' ? (ctx.content.magicStart ?? ctx.content.start) : ctx.content.start;
@@ -128,6 +172,7 @@ export function newWastesWorld(
     day: 1,
     steps: 0,
     crew,
+    enlisted: crew.map((o) => o.id),
     rig: {
       hp: built?.stats.hp ?? rigStats(ctx).hp,
       fuel: 0,
@@ -152,46 +197,17 @@ export function newWastesWorld(
     infected: [],
     net: null,
     ladder: { beaten: [], ended: false },
-    access: Object.fromEntries(crew.map((o) => [o.id, accessOf(ctx.data, ctx.rules, o)])),
-    effort: Object.fromEntries(
-      crew
-        .filter(isMage)
-        .map((o) => [
-          o.id,
-          effortMaxOf(ctx.data, o, operatorSheet(ctx.data, ctx.rules, o).modifiers),
-        ]),
-    ),
+    access: tracks.access,
+    effort: tracks.effort,
     strain: {},
     spellUses: {},
-    summonEffort: Object.fromEntries(
-      crew
-        .filter(isSummoner)
-        .map((o) => [
-          o.id,
-          summonEffortMaxOf(ctx.data, o, operatorSheet(ctx.data, ctx.rules, o).modifiers),
-        ]),
-    ),
+    summonEffort: tracks.summonEffort,
     spirits: [],
     sites: {},
     frail: [],
     // 1.7.5: a month of lifestyle comes prepaid.
     living: { paidThrough: ctx.content.living.monthDays, squatting: false },
-    // 1.5.2: Wired's starting cyber is maintained for two months; other cyber for one.
-    cyberCare: Object.fromEntries(
-      crew.flatMap((o) =>
-        o.cyber.map((c) => [
-          `${o.id}:${c.id}`,
-          {
-            due:
-              1 +
-              (o.edges.includes('wired')
-                ? ctx.content.cyberCare.wiredFirstDays
-                : ctx.content.cyberCare.intervalDays),
-            malfunction: null,
-          },
-        ]),
-      ),
-    ),
+    cyberCare: tracks.cyberCare,
     explored: {},
     scouted: {},
     dronesFlown: [],
