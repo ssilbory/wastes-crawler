@@ -5,7 +5,7 @@ import {
   cyberState,
   type InstalledCyber,
 } from '../../../src/game/cwn/cyber.ts';
-import { evaluateOperator } from '../../../src/game/cwn/evaluate.ts';
+import { evaluateOperator, wiredCyberCost } from '../../../src/game/cwn/evaluate.ts';
 import { createOperator } from '../../../src/game/cwn/finalize.ts';
 import { migrateOperator } from '../../../src/game/cwn/roster.ts';
 import { operatorSheet } from '../../../src/game/cwn/sheet.ts';
@@ -170,6 +170,20 @@ describe('Wired starting cyber (CWN 1.5.2)', () => {
       message: expect.stringMatching(/\$201000/),
     });
     expect(wired({ cyber: ['zombie-wires'] }).steps.cyber.state).toBe('error');
+  });
+
+  it('prices only the systems it knows', () => {
+    const choices = soldier({
+      edges: ['wired', 'on-target'],
+      cyber: ['headcomm', 'no-such-system'],
+    });
+    expect(wiredCyberCost(cwn, rules, choices)).toBe(
+      wiredCyberCost(cwn, rules, { ...choices, cyber: ['headcomm'] }),
+    );
+    expect(wiredCyberCost(cwn, rules, { ...choices, cyber: ['no-such-system'] }, 500)).toBe(500);
+    expect(wired({ cyber: ['no-such-system'] }).steps.cyber).toMatchObject({
+      message: 'unknown cyber no-such-system',
+    });
   });
 
   it('puts the cyber on the sheet and in the saved operator', () => {

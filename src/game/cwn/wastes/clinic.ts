@@ -99,7 +99,8 @@ export function treatCrewFrailty(
 
   const { modifiers } = operatorSheet(ctx.data, ctx.rules, physician);
   const attribute = Math.max(modifiers.int, modifiers.dex);
-  const heal = physician.skills.heal ?? 0;
+  // frailtyPhysicians lists only those with Heal.
+  const heal = physician.skills.heal as number;
   const healer = physician.foci.some((f) => f.id === 'healer');
   const cured = healer
     ? rollDice(rng, 3, 6)
