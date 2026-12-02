@@ -26,17 +26,3 @@ export function readWastesSlot(text: string | null): WastesSlotSave {
   const world = parseWastesWorld(text);
   return world ? { kind: 'world', world } : { kind: 'unreadable' };
 }
-
-/**
- * What saving `w` over a slot's stored text writes: the new text (null clears the slot), and the
- * stored text to keep aside when it can't be read.
- */
-export function wastesWorldToSave(
-  stored: string | null,
-  w: WastesWorld | null,
-): { text: string | null; backup: string | null } {
-  return {
-    text: w === null ? null : wastesWorldText(w),
-    backup: readWastesSlot(stored).kind === 'unreadable' ? stored : null,
-  };
-}

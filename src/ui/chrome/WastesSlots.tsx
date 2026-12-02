@@ -5,7 +5,7 @@ import { SLOTS, type Slot } from '../storage.ts';
 import { ChromeTabs } from './ChromeTabs.tsx';
 import { NewGame } from './NewWastesGame.tsx';
 import { wastesCtx } from './data.ts';
-import { loadWastesSlot, saveWastesWorld } from './storage-world.ts';
+import { loadWastesSlot, replaceWastesSlot } from './storage-world.ts';
 
 function summary(world: WastesWorld): string {
   const map = wastesCtx.content.maps.find((m) => m.id === world.map)?.name ?? world.map;
@@ -35,7 +35,7 @@ export function WastesSlots(props: {
           setSaves(SLOTS.map(loadWastesSlot));
         }}
         onStart={(world) => {
-          if (saveWastesWorld(setup, world)) {
+          if (replaceWastesSlot(setup, world)) {
             location.hash = `#/chrome/wastes/slot/${setup}`;
           } else {
             setError(
@@ -90,7 +90,7 @@ export function WastesSlots(props: {
                     confirm={`Delete slot ${slot}`}
                     onConfirm={() => {
                       setError(null);
-                      if (saveWastesWorld(slot, null)) setSaves(SLOTS.map(loadWastesSlot));
+                      if (replaceWastesSlot(slot, null)) setSaves(SLOTS.map(loadWastesSlot));
                       else
                         setError(`Could not delete slot ${slot}. Browser storage is unavailable.`);
                     }}

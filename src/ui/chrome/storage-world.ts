@@ -3,7 +3,7 @@ import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import {
   parseWastesWorld,
   readWastesSlot,
-  wastesWorldToSave,
+  wastesWorldText,
   type WastesSlotSave,
 } from '../../game/cwn/wastes/save.ts';
 
@@ -29,22 +29,43 @@ export function loadWastesSlot(slot: Slot): WastesSlotSave {
   }
 }
 
-/**
- * Saves a slot's world, or clears it for null, first keeping a save that can't be read aside under
- * a key of its own; false when storage is unavailable, leaving the slot as it was.
- */
-export function saveWastesWorld(slot: Slot, w: WastesWorld | null): boolean {
-  const key = slotKey(slot);
+/** Autosaves a slot's world; false when storage is unavailable or full. */
+export function saveWastesWorld(slot: Slot, w: WastesWorld): boolean {
   try {
-    const { text, backup } = wastesWorldToSave(localStorage.getItem(key), w);
-    if (backup !== null) {
-      // Each unreadable save gets a key of its own, so an earlier one is never overwritten.
-      let n = 1;
-      while (localStorage.getItem(`${key}.unreadable.${n}`) !== null) n += 1;
-      localStorage.setItem(`${key}.unreadable.${n}`, backup);
-    }
-    if (text === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, text);
+    localStorage.setItem(slotKey(slot), wastesWorldText(w));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Replaces a slot's save with a world, or deletes it for null, first keeping a save that can't be
+ * read aside. A world isn't written when that copy fails; a delete goes ahead regardless. False
+ * when the slot was left as it was.
+ */
+export function replaceWastesSlot(slot: Slot, w: WastesWorld | null): boolean {
+  const key = slotKey(slot);
+  const kept = keepUnreadable(key);
+  try {
+    if (w === null) localStorage.removeItem(key);
+    else if (kept) localStorage.setItem(key, wastesWorldText(w));
+    else return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Copies an unreadable save to the first free '.unreadable.<n>' key unless one already holds it. */
+function keepUnreadable(key: string): boolean {
+  try {
+    const text = localStorage.getItem(key);
+    if (text === null || readWastesSlot(text).kind !== 'unreadable') return true;
+    let n = 1;
+    for (let old; (old = localStorage.getItem(`${key}.unreadable.${n}`)) !== null; n++)
+      if (old === text) return true;
+    localStorage.setItem(`${key}.unreadable.${n}`, text);
     return true;
   } catch {
     return false;

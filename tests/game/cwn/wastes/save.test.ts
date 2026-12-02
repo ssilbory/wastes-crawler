@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  readWastesSlot,
-  wastesWorldText,
-  wastesWorldToSave,
-} from '../../../../src/game/cwn/wastes/save.ts';
+import { readWastesSlot, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
 import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { operator, tinyCtx } from './helpers.ts';
@@ -18,27 +14,5 @@ describe('a Chrome Wastes save slot', () => {
     expect(readWastesSlot('{')).toEqual({ kind: 'unreadable' });
     expect(readWastesSlot('{}')).toEqual({ kind: 'unreadable' });
     expect(readWastesSlot('')).toEqual({ kind: 'unreadable' });
-  });
-
-  it('saves into an empty slot with nothing to keep aside', () => {
-    const w = world();
-    expect(wastesWorldToSave(null, w)).toEqual({ text: wastesWorldText(w), backup: null });
-    expect(wastesWorldToSave(null, null)).toEqual({ text: null, backup: null });
-  });
-
-  it('replaces or clears a readable save without keeping it', () => {
-    const old = wastesWorldText(world());
-    const w = { ...world(), day: 4 };
-    expect(wastesWorldToSave(old, w)).toEqual({ text: wastesWorldText(w), backup: null });
-    expect(wastesWorldToSave(old, null)).toEqual({ text: null, backup: null });
-  });
-
-  it('keeps an unreadable save aside when replacing or clearing it', () => {
-    const w = world();
-    expect(wastesWorldToSave('{"broken', w)).toEqual({
-      text: wastesWorldText(w),
-      backup: '{"broken',
-    });
-    expect(wastesWorldToSave('{}', null)).toEqual({ text: null, backup: '{}' });
   });
 });
