@@ -107,6 +107,8 @@ export function MapScreen(props: {
       ),
     [w, props.version],
   );
+  const destination = cells.find((c) => c.destination);
+  const routeLength = destination ? cells.filter((c) => c.route).length : 0;
   // Zooming in from the whole map closes in on the party.
   const party = cells.find((c) => c.party);
   const partyFocus = party ? { x: party.cx / width, y: party.cy / height } : null;
@@ -252,6 +254,14 @@ export function MapScreen(props: {
                 .map((n) => ({ id: n.id, name: n.name }))}
               plan={current}
               canHike={w.destination !== null}
+              destination={
+                destination
+                  ? {
+                      label: destination.dungeon ?? destination.lair ?? destination.label,
+                      hexes: routeLength,
+                    }
+                  : null
+              }
               noQuests={openQuests(w).length === 0}
               onPlan={choose}
               onHike={hike}

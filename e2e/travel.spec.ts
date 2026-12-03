@@ -32,10 +32,11 @@ test('travels on toward a targeted hex until it arrives or something stops it', 
   }, WORLD_KEY);
   await page.reload();
   await page.getByRole('button', { name: 'Continue journey' }).click();
+  const plan = page.getByRole('region', { name: 'Quarter plan' });
+  await expect(plan).toContainText(/Destination:.*\(5,10\)/);
   const before = await page.locator('.world-bar .date').innerText();
   await page.keyboard.press('g');
   // Either the quarter plan says why it stopped, or an encounter waits.
-  const plan = page.getByRole('region', { name: 'Quarter plan' });
   const encounter = page.getByRole('dialog', { name: 'Encounter' });
   await expect(plan.locator('.bump').or(encounter)).toBeVisible();
   await expect(page.locator('.world-bar .date')).not.toHaveText(before);
