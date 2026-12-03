@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { IdSchema } from '../common.ts';
-import { OperatorItemSchema } from './operator.ts';
+import { OperatorItemSchema, SpiritDesignSchema } from './operator.ts';
 
 export const StarterCrewSchema = z
   .array(
@@ -28,8 +28,11 @@ export const StarterCrewSchema = z
       programs: z.array(IdSchema),
       bought: z.array(OperatorItemSchema),
       freeItem: OperatorItemSchema.omit({ quantity: true }),
+      magic: z.literal(true).optional(),
+      spells: z.array(IdSchema).optional(),
+      spirit: SpiritDesignSchema.optional(),
     }),
   )
-  .length(4);
+  .min(1);
 
 export type StarterCrew = z.infer<typeof StarterCrewSchema>;

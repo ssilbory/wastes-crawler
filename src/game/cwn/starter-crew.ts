@@ -5,6 +5,7 @@ import { emptyOperatorChoices } from './choices.ts';
 import type { ChromeRules } from './evaluate.ts';
 import { createOperator } from './finalize.ts';
 import { operatorId } from './roster.ts';
+import { saveDesign } from './summoning.ts';
 
 /** Recruit the shipped crew through CWN SRD 1.0.0 creation. Seed their HP so recruiting is repeatable. */
 export function recruitStarterCrew(
@@ -12,9 +13,11 @@ export function recruitStarterCrew(
   rules: ChromeRules,
   starters: StarterCrew,
   roster: readonly Operator[],
+  magic = false,
 ): { roster: Operator[]; crew: string[] } {
   const next = [...roster];
-  const crew = starters.map((starter) => {
+  const eligible = starters.filter((starter) => magic || !starter.magic);
+  const crew = eligible.map((starter) => {
     const existing = next.find(
       (o) =>
         (o.id === starter.id || o.id.startsWith(`${starter.id}-`)) &&
@@ -42,12 +45,20 @@ export function recruitStarterCrew(
         cyber: starter.cyber,
         programs: starter.programs,
         gear: { bought: starter.bought, freeItem: starter.freeItem },
+        magic: starter.magic ?? false,
+        spells: starter.spells ?? [],
       },
       id,
       createRng(starter.id),
     );
     if ('error' in result) throw new Error(`Starter ${starter.name}: ${result.error}`);
-    next.push(result.operator);
+    let operator = result.operator;
+    if (starter.spirit) {
+      const design = saveDesign(data, rules, operator, starter.spirit);
+      if (!design.ok) throw new Error(`Starter ${starter.name}: ${design.reason}`);
+      operator = design.operator;
+    }
+    next.push(operator);
     return id;
   });
   return { roster: next, crew };

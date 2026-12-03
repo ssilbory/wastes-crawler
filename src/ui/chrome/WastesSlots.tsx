@@ -15,7 +15,7 @@ function summary(world: WastesWorld): string {
 
 export function WastesSlots(props: {
   operators: readonly Operator[];
-  onStarterCrew: () => string[] | null;
+  onStarterCrew: (magic: boolean) => string[] | null;
 }) {
   const [setup, setSetup] = useState<Slot | null>(null);
   const [error, setError] = useState<string | null>(null);

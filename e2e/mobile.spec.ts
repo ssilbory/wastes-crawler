@@ -78,6 +78,44 @@ test.describe('on a phone', () => {
     await expect(dialog).toHaveCount(0);
   });
 
+  test('scrolls Chrome Wastes setup and rolls out with the action in view', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 680 });
+    await page.goto('/#/chrome/wastes');
+    await page
+      .getByRole('region', { name: 'Slot 1' })
+      .getByRole('button', { name: 'New game' })
+      .tap();
+    const setup = page.getByRole('main');
+    const rollOut = page.getByRole('button', { name: 'Roll out' });
+    await expect(rollOut).toBeInViewport({ ratio: 1 });
+    await expect(rollOut).toBeDisabled();
+
+    await page.getByRole('button', { name: 'Use the starter crew' }).tap();
+    await expect(rollOut).toBeEnabled();
+
+    // Swipe the setup form itself, with the action bar still visible.
+    const bounds = await setup.boundingBox();
+    if (!bounds) throw new Error('Chrome setup has no scrollable area');
+    expect(await setup.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(0);
+    const touch = await page.context().newCDPSession(page);
+    const x = Math.round(bounds.x + bounds.width / 2);
+    const y = Math.round(bounds.y + bounds.height * 0.75);
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (const distance of [40, 90, 150, 210]) {
+      await touch.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x, y: y - distance }],
+      });
+    }
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect.poll(() => setup.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    await expect(rollOut).toBeInViewport({ ratio: 1 });
+
+    await rollOut.tap();
+    await expect(page).toHaveURL(/#\/chrome\/wastes\/slot\/1$/);
+    await expect(page.getByRole('button', { name: 'Crew and rig' })).toBeVisible();
+  });
+
   test('plays the map, a town, and a dungeon in one column', async ({ page }) => {
     await page.goto('/#/arena');
     await page.getByLabel('Import character files').setInputFiles(starters);
