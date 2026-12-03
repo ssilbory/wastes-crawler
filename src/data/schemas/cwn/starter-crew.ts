@@ -7,6 +7,8 @@ export const StarterCrewSchema = z
     z.strictObject({
       id: IdSchema,
       name: z.string().min(1).max(60),
+      /** What the starter does for the crew, named in the new-game hint. */
+      role: z.string().min(1).max(40),
       goal: z.string().min(1).max(200),
       scores: z.strictObject({
         str: z.int(),

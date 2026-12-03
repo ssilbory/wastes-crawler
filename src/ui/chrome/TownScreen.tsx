@@ -1,31 +1,50 @@
-import { useState } from 'preact/hooks';
-import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
+import { useMemo, useState } from 'preact/hooks';
+import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { buyRoadMap, roadMapOffer, roadMapPrice } from '../../game/cwn/wastes/road-maps.ts';
-import { siteHere } from '../../game/cwn/wastes/sites.ts';
+import { busy, siteHere } from '../../game/cwn/wastes/sites.ts';
 import { refuel, type Payment } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { servicesOf } from '../../render/wastes-info.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { dollars } from './data.ts';
 import { DocPanel } from './DocPanel.tsx';
+import { RecruitPanel } from './RecruitPanel.tsx';
 import { TradePanel } from './TradePanel.tsx';
 import { RoadLog } from './RoadLog.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
-/** A town or gate the rig is at (Sam's call, phase 9b): fuel, the trade post, and the street doc. */
+/**
+ * A town or gate the rig is at (Sam's call, phase 9b): fuel, the trade post, the street doc, and
+ * operators from the roster joining the crew.
+ */
 export function TownScreen(props: {
   ctx: WastesContext;
   world: WastesWorld;
   play: Play;
   message: string | null;
+  operators: readonly Operator[];
 }) {
   const { ctx, world, play } = props;
   const [pay, setPay] = useState<Payment>('bullets');
+  const mapPrice = roadMapPrice(ctx, world);
+  const explored = Object.values(world.explored).reduce((n, hexes) => n + hexes.length, 0);
+  // The world mutates in place: key on what roadMapOffer reads (explored hexes only grow).
+  const roadMap = useMemo(
+    () => (mapPrice === null ? null : roadMapOffer(ctx, world)),
+    [
+      ctx,
+      mapPrice === null,
+      busy(world),
+      world.map,
+      world.position.col,
+      world.position.row,
+      world.ladder.beaten.length,
+      explored,
+    ],
+  );
   const here = siteHere(ctx, world);
   if (!here) return null;
-  const mapPrice = roadMapPrice(ctx, world);
-  const roadMap = mapPrice === null ? null : roadMapOffer(ctx, world);
   const mapPayments: Payment[] = here.services.credits
     ? ['bullets', 'scrap', 'credits']
     : ['bullets', 'scrap'];
@@ -82,6 +101,7 @@ export function TownScreen(props: {
       </section>
       {here.services.trade && <TradePanel ctx={ctx} world={world} play={play} />}
       <DocPanel ctx={ctx} world={world} play={play} />
+      <RecruitPanel ctx={ctx} world={world} operators={props.operators} play={play} />
       <RoadLog world={world} lines={6} />
     </div>
   );

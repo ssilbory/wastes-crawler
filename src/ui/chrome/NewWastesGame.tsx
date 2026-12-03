@@ -13,6 +13,11 @@ import { checkRig } from '../../game/cwn/wastes/rig-design.ts';
 import { RigDesigner } from './RigDesigner.tsx';
 import { createRng } from '../../rules/rng.ts';
 import { freshRng } from '../builder/data.ts';
+import { starterCrew } from './data.ts';
+
+const starterHint = `Recruit the starter crew: ${new Intl.ListFormat('en', {
+  type: 'conjunction',
+}).format(starterCrew.map((s) => `${s.name} (${s.role})`))}.`;
 
 /**
  * A new Chrome Wastes game: whether magic is on (preset by the world, fixed once started), and the
@@ -115,7 +120,7 @@ export function NewGame(props: {
           <legend>Crew</legend>
           {props.onStarterCrew && (
             <>
-              <p class="hint">Recruit a rifle specialist, a driver, a medic, and a hacker.</p>
+              <p class="hint">{starterHint}</p>
               <button
                 type="button"
                 onClick={() => {

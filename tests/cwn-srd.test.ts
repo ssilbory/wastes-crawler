@@ -375,12 +375,20 @@ describe('data/cwn-srd', () => {
         { id: 'fleshmod', halvedBy: ['nope'] },
         { id: 'fleshmod', requires: { anyOf: ['nada'] } },
       ],
+      listedElsewhere: [
+        { under: 'skin' as const, system: 'ghost-chrome' },
+        { under: 'body' as const, system: 'dermal-armor-trauma-shielding' },
+        { under: 'skin' as const, system: 'dermal-armor-trauma-shielding' },
+      ],
       syndromes: [{ id: 'grumpy' }],
     };
+    expect(cwn.cyberware.find((c) => c.id === 'dermal-armor-trauma-shielding')?.type).toBe('body');
     expect(cyberRulesProblems(cwn, broken)).toEqual([
       'systems/fleshmod: unknown cyber nope',
       'systems: fleshmod is listed twice',
       'systems/fleshmod: unknown cyber nada',
+      'listedElsewhere: unknown cyber ghost-chrome',
+      'listedElsewhere/dermal-armor-trauma-shielding: already listed under body',
       'syndromes: unknown syndrome grumpy',
     ]);
   });

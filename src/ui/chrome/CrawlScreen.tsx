@@ -6,7 +6,7 @@ import { leaveSite, stepCrew, takeStairs, turnCrew } from '../../game/cwn/crawl/
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { foeName } from '../../game/cwn/wastes/encounters.ts';
 import { actionForKey } from '../../game/settings.ts';
-import { crawlView, isTransitHub } from '../../render/crawl-view.ts';
+import { crawlView, viewStyle } from '../../render/crawl-view.ts';
 import { ahead } from '../../rules/grid.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { isShortcut } from '../keys.ts';
@@ -114,6 +114,7 @@ export function CrawlScreen(props: {
   const fight = h.crawl.fight;
   const scene = crawlView(h);
   const exhibit = scene.panels.some((p) => p.furniture?.kind === 'transit-display');
+  const style = viewStyle(h);
   const latest = useRef(play);
   latest.current = play;
   useEffect(() => {
@@ -150,7 +151,7 @@ export function CrawlScreen(props: {
         </p>
         <div class="skirmish-sides">
           <section
-            class={`sheet crawl-view${isTransitHub(h) ? ' transit-view' : ''}`}
+            class={`sheet crawl-view${style ? ` ${style}-view` : ''}`}
             aria-label="Crawl view"
           >
             <DungeonView {...scene} label={`${h.site.name} view`} />
@@ -158,7 +159,7 @@ export function CrawlScreen(props: {
           <section class="sheet" aria-label="Crawl map panel">
             <CrawlMap h={h} />
             <ul>
-              {exhibit && <li>An abandoned ticket terminal and an inactive sentry stand ahead.</li>}
+              {exhibit && <li>{h.site.view?.entry}</li>}
               {notes(ctx, h).map((n) => (
                 <li key={n}>{n}</li>
               ))}

@@ -1,0 +1,265 @@
+import { expect, test } from '@playwright/test';
+import { ROSTER } from './chrome-wastes-world.ts';
+
+// Chrome Wastes settlements, crawl sites, the boss ladder, and hacking from the crew page.
+// Chrome Wastes phase 6c: a settlement's trade post and street doc.
+test('trades and sees the doc at Rustwater', async ({ page }, testInfo) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  // A fixed seed: a quiet road east to Rustwater over two days.
+  await page.goto('/#/chrome/wastes/seed/town-3');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await page.locator('[data-hex="10,12"]').click();
+  await page.getByRole('button', { name: 'Drive today only' }).click();
+  await page.getByRole('button', { name: 'Make camp' }).click();
+  await page.locator('[data-hex="14,12"]').click();
+  await page.getByRole('button', { name: 'Drive today only' }).click();
+  await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
+    'The rig reaches Rustwater.',
+  );
+  await page
+    .getByRole('navigation', { name: 'Screens' })
+    .getByRole('button', { name: 'Rustwater' })
+    .click();
+  const trade = page.getByRole('region', { name: 'Trade post' });
+  await expect(trade.getByRole('button', { name: /^Buy / }).first()).toBeVisible();
+  await trade.getByRole('button', { name: "Sell Rook's Rifle" }).click();
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('50 scrap');
+  await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
+    'Rook sells rifle at Rustwater for 50 scrap.',
+  );
+  const doc = page.getByRole('region', { name: 'Street doc' });
+  await expect(doc).toContainText('Doc Okafor, street doc');
+  await page.screenshot({ path: testInfo.outputPath('rustwater.png'), fullPage: true });
+  await doc
+    .getByRole('button', { name: /^Install / })
+    .first()
+    .click();
+  await expect(page.getByRole('alert')).toContainText(
+    /scrap, and the rig holds 50|System Strain|Alienation|needs another system/,
+  );
+  await expect(page.getByRole('combobox', { name: 'Pay in' }).locator('option')).toHaveText([
+    'bullets',
+    'scrap',
+  ]);
+});
+
+// Chrome Wastes phase 6d: crawl sites, walked in first person.
+test('goes into the Old Transit Hub and back out to the rig', async ({ page }, testInfo) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  // A fixed seed: three quiet days' drive to the ruin at 12,7.
+  await page.goto('/#/chrome/wastes/seed/crawl-1');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await page.locator('[data-hex="12,7"]').click();
+  for (let day = 0; day < 2; day++) {
+    await page.getByRole('button', { name: 'Drive today only' }).click();
+    await page.getByRole('button', { name: 'Make camp' }).click();
+  }
+  await page.getByRole('button', { name: 'Drive today only' }).click();
+  await page.getByRole('button', { name: 'Go into Old Transit Hub' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Old Transit Hub: Old Transit Hub, level 1' }),
+  ).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Crawl map' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Crawl map panel' })).toContainText(
+    'The way out to the rig.',
+  );
+  await expect(
+    page.getByText('An abandoned ticket terminal and an inactive sentry stand ahead.'),
+  ).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Old Transit Hub view' })).toHaveScreenshot(
+    'old-transit-hub.png',
+    {
+      animations: 'disabled',
+    },
+  );
+  await page.screenshot({ path: testInfo.outputPath('crawl.png'), fullPage: true });
+  await page.getByRole('button', { name: 'Turn left' }).click();
+  await page.getByRole('button', { name: 'Back to the rig' }).click();
+  await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
+    'The crew comes back out of Old Transit Hub after 0 minutes.',
+  );
+  await expect(page.getByRole('heading', { name: 'The City Edge: day 3' })).toBeVisible();
+});
+
+// Chrome Wastes phase 6e: the boss ladder, the ending, and levelling up.
+test('follows the leads up the ladder to the ending, and levels up', async ({ page }) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  await page.goto('/#/chrome/wastes/seed/road-1');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  const leads = page.getByRole('region', { name: 'Leads' });
+  await expect(leads).toContainText('Razor Kane, at The Chop Shop (The City Edge)');
+  // Skip the climb: every rung beaten, and a level's skill points to spend.
+  await page.evaluate(() => {
+    const key = 'wastes-crawler.chrome.world';
+    const w = JSON.parse(localStorage.getItem(key) as string);
+    w.ladder.beaten = ['razor', 'dogfather', 'halvorsen', 'rattlesnake', 'warden'];
+    w.crew[0].skillPoints = 3;
+    localStorage.setItem(key, JSON.stringify(w));
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'The Warden falls' })).toBeVisible();
+  await page.getByRole('button', { name: 'Keep roaming' }).click();
+  await expect(leads).toContainText('The Warden is dead.');
+  await page.getByRole('button', { name: 'Crew and rig' }).click();
+  const levels = page.getByRole('group', { name: 'Rook levels up' });
+  await expect(levels).toContainText('Rook, level 1: 3 skill points');
+  await levels.getByRole('combobox', { name: 'Skill' }).selectOption('fix');
+  await levels.getByRole('button', { name: 'Raise skill' }).click();
+  await expect(levels).toContainText('Rook, level 1: 2 skill points');
+});
+
+// Chrome Wastes phase 7a: a deck, programs, and writing them at the rig.
+test('loads programs into a deck and writes a new one', async ({ page }) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  await page.goto('/#/chrome/wastes/seed/road-1');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await page.evaluate(() => {
+    const key = 'wastes-crawler.chrome.world';
+    const w = JSON.parse(localStorage.getItem(key) as string);
+    const rook = w.crew[0];
+    rook.inventory.push({ kind: 'deck', id: 'scrap-deck', quantity: 1 });
+    rook.deck = 'scrap-deck';
+    rook.skills.program = 1;
+    rook.programs = [
+      { id: 'stun', kind: 'verb', from: 'bought' },
+      { id: 'avatar', kind: 'subject', from: 'bought' },
+    ];
+    rook.loaded = ['stun'];
+    localStorage.setItem(key, JSON.stringify(w));
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Crew and rig' }).click();
+  const deck = page.getByRole('group', { name: "Rook's deck" });
+  await expect(deck).toContainText('Scrap Deck (Memory 8, CPU 2, Shielding 5)');
+  await expect(deck.getByRole('checkbox', { name: 'Stun (verb, bought)' })).toBeChecked();
+  await deck.getByRole('checkbox', { name: 'Avatar (subject, bought)' }).check();
+  await expect(deck.getByRole('checkbox', { name: 'Avatar (subject, bought)' })).toBeChecked();
+  await deck.getByRole('combobox', { name: 'Program' }).selectOption('camera');
+  await deck.getByRole('button', { name: 'Write it (6 days)' }).click();
+  await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
+    'Day 7. Rook finishes Camera.',
+  );
+  await expect(deck).toContainText('Camera (subject, written)');
+});
+
+test('scrolls the long Crew and rig page on desktop and mobile', async ({ page }) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  await page.goto('/#/chrome/wastes/seed/road-1');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await page.evaluate(() => {
+    const key = 'wastes-crawler.chrome.world';
+    const world = JSON.parse(localStorage.getItem(key) as string);
+    const rook = world.crew[0];
+    rook.edges = ['spellcaster', 'summoner'];
+    rook.spells = ['arson', 'blast', 'blastwave', 'bless', 'cleanse-toxin', 'cloak', 'curse'];
+    rook.designs = Array.from({ length: 12 }, (_, i) => ({
+      id: `spirit-${i + 1}`,
+      name: `Spirit ${i + 1}`,
+      form: 'spirit-form-i',
+      powers: [],
+    }));
+    rook.programs = [
+      { id: 'stun', kind: 'verb', from: 'bought' },
+      { id: 'avatar', kind: 'subject', from: 'bought' },
+    ];
+    localStorage.setItem(key, JSON.stringify(world));
+  });
+
+  for (const viewport of [
+    { width: 1200, height: 600 },
+    { width: 390, height: 700 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.reload();
+    const tab = page.getByRole('button', { name: 'Crew and rig' });
+    await tab.click();
+    const crew = page.getByRole('region', { name: 'Crew and rig' });
+    const magic = crew.getByRole('region', { name: 'Magic' });
+    await expect(magic.getByRole('group', { name: "Rook's spells" })).toBeVisible();
+    await expect(magic.getByText(/Spirit 12/)).toBeAttached();
+    await expect(crew.getByRole('checkbox', { name: 'Stun (verb, bought)' })).toBeAttached();
+
+    await crew.focus();
+    const top = await magic.evaluate((el) => el.getBoundingClientRect().top);
+    await page.keyboard.press('PageDown');
+    await expect.poll(() => crew.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    await expect
+      .poll(() => magic.evaluate((el) => el.getBoundingClientRect().top))
+      .toBeLessThan(top);
+
+    await page.keyboard.press('End');
+    await expect(crew.getByRole('region', { name: 'Road log' })).toBeInViewport();
+    await expect(tab).toBeInViewport();
+  }
+});
+
+// Chrome Wastes phase 7b: jacking into a crawl site's network and running a program.
+test('jacks into the Old Transit Hub’s network at a safe and runs a program', async ({ page }) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  await page.goto('/#/chrome/wastes/seed/crawl-1');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await page.locator('[data-hex="12,7"]').click();
+  for (let day = 0; day < 2; day++) {
+    await page.getByRole('button', { name: 'Drive today only' }).click();
+    await page.getByRole('button', { name: 'Make camp' }).click();
+  }
+  await page.getByRole('button', { name: 'Drive today only' }).click();
+  await page.getByRole('button', { name: 'Go into Old Transit Hub' }).click();
+  // Give Rook a hacker's kit, and stand the crew on the level's safe (2,6 for this seed).
+  await page.evaluate(() => {
+    const key = 'wastes-crawler.chrome.world';
+    const w = JSON.parse(localStorage.getItem(key) as string);
+    const rook = w.crew[0];
+    rook.inventory.push({ kind: 'deck', id: 'scrap-deck', quantity: 1 });
+    rook.deck = 'scrap-deck';
+    rook.skills.program = 2;
+    rook.cyber.push({ id: 'cranial-jack', complication: null });
+    rook.programs = [
+      { id: 'unlock', kind: 'verb', from: 'bought' },
+      { id: 'door', kind: 'subject', from: 'bought' },
+    ];
+    rook.loaded = ['unlock', 'door'];
+    w.access = { [rook.id]: 4 };
+    w.crawl.at = { x: 2, y: 6 };
+    localStorage.setItem(key, JSON.stringify(w));
+  });
+  await page.reload();
+  const network = page.getByRole('region', { name: 'Network' });
+  await network.getByRole('button', { name: 'Jack in here' }).click();
+  await network.getByRole('button', { name: 'To cyberspace' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Old Transit Hub: the network, round 1' }),
+  ).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Network nodes' })).toContainText('▶ Safe at 2,6');
+  await page.getByRole('combobox', { name: 'Target' }).selectOption({ label: 'Safe at 2,6' });
+  await page.getByRole('button', { name: 'Run (Main)' }).click();
+  await expect(page.getByRole('region', { name: 'Net log' })).toContainText(
+    /The safe at 2,6 is unlocked\.|Unlock Door fails against the network's security\./,
+  );
+  await page.getByRole('button', { name: 'End round' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Old Transit Hub: the network, round 2' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Jack out' }).click();
+  await expect(
+    page.getByRole('heading', { name: /Old Transit Hub: Old Transit Hub, level 1/ }),
+  ).toBeVisible();
+});

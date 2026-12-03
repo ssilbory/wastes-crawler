@@ -9,10 +9,24 @@ export function parseWastesWorld(text: string | null): WastesWorld | null {
     // The world keeps its own copies of the operators, saved at their version then.
     const crew = Array.isArray(raw.crew) ? raw.crew.map(migrateOperator) : raw.crew;
     const parsed = WastesWorldSchema.safeParse({ ...raw, crew });
-    return parsed.success ? parsed.data : null;
+    if (!parsed.success) return null;
+    const w = parsed.data;
+    // A save from before enlisting was kept counts the crew aboard.
+    w.enlisted = [...new Set([...w.enlisted, ...w.crew.map((o) => o.id)])];
+    return w;
   } catch {
     return null;
   }
 }
 
 export const wastesWorldText = (w: WastesWorld): string => JSON.stringify(w);
+
+/** A save slot's contents: nothing, a world, or text that no longer loads. */
+export type WastesSlotSave =
+  { kind: 'empty' } | { kind: 'world'; world: WastesWorld } | { kind: 'unreadable' };
+
+export function readWastesSlot(text: string | null): WastesSlotSave {
+  if (text === null) return { kind: 'empty' };
+  const world = parseWastesWorld(text);
+  return world ? { kind: 'world', world } : { kind: 'unreadable' };
+}

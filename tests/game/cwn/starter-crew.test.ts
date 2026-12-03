@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { loadStarterCrew } from '../../../src/data/cwn.ts';
+import { OperatorSchema } from '../../../src/data/schemas/cwn/operator.ts';
 import { recruitStarterCrew } from '../../../src/game/cwn/starter-crew.ts';
 import { newWastesWorld } from '../../../src/game/cwn/wastes/world.ts';
 import { createRng } from '../../../src/rules/rng.ts';
@@ -19,6 +20,20 @@ it('builds four legal operators with distinct roles and enough ammunition for th
   ]);
   expect(roster.every((o) => !o.magic && o.hp === o.maxHp)).toBe(true);
   expect(newWastesWorld(ctx, roster, createRng('starters')).stash.bullets).toBe(150);
+});
+
+it('keeps each starter role in the data and off the operator', () => {
+  expect(loadStarterCrew().map((s) => s.role)).toEqual([
+    'rifle specialist',
+    'driver',
+    'medic',
+    'hacker',
+  ]);
+  const { roster } = recruit();
+  for (const o of roster) {
+    expect(o).not.toHaveProperty('role');
+    expect(OperatorSchema.parse(o)).toStrictEqual(o);
+  }
 });
 
 it('reuses starters without overwriting an existing roster entry', () => {

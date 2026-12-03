@@ -2,6 +2,7 @@
   {
     "id": "starter-mara",
     "name": "Mara Vale",
+    "role": "rifle specialist",
     "goal": "Find out what happened to the last convoy.",
     "scores": { "str": 10, "dex": 14, "con": 12, "int": 7, "wis": 11, "cha": 9 },
     "background": "soldier",
@@ -21,6 +22,7 @@
   {
     "id": "starter-ives",
     "name": "Ives Calder",
+    "role": "driver",
     "goal": "Keep the rig running long enough to map a safer road.",
     "scores": { "str": 9, "dex": 14, "con": 12, "int": 11, "wis": 7, "cha": 10 },
     "background": "technician",
@@ -40,6 +42,7 @@
   {
     "id": "starter-nell",
     "name": "Nell Soto",
+    "role": "medic",
     "goal": "Bring medical supplies to settlements off the highway.",
     "scores": { "str": 7, "dex": 11, "con": 12, "int": 14, "wis": 10, "cha": 9 },
     "background": "soldier",
@@ -60,6 +63,7 @@
   {
     "id": "starter-jin",
     "name": "Jin Park",
+    "role": "hacker",
     "goal": "Recover the highway dispatch logs from the old network.",
     "scores": { "str": 7, "dex": 12, "con": 11, "int": 14, "wis": 9, "cha": 10 },
     "background": "technician",

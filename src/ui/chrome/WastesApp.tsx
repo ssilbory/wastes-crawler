@@ -23,7 +23,7 @@ import { WastesHud, type WastesScreen } from './WastesHud.tsx';
 import { WastesMapScreen } from './WastesMapScreen.tsx';
 import { wastesCtx } from './data.ts';
 import type { Slot } from '../storage.ts';
-import { loadWastesWorld, saveWastesWorld } from './storage-world.ts';
+import { loadWastesWorld, replaceWastesSlot, saveWastesWorld } from './storage-world.ts';
 
 const ctx = wastesCtx;
 
@@ -90,7 +90,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
         operators={props.operators}
         seed={props.seed}
         onStart={(w) => {
-          props.onSaved(saveWastesWorld(props.slot, w));
+          props.onSaved(replaceWastesSlot(props.slot, w));
           setWorld(w);
         }}
       />
@@ -189,7 +189,15 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
             onTown={town ? () => setScreen('town') : null}
           />
         )}
-        {shown === 'town' && <TownScreen ctx={ctx} world={world} play={play} message={message} />}
+        {shown === 'town' && (
+          <TownScreen
+            ctx={ctx}
+            world={world}
+            play={play}
+            message={message}
+            operators={props.operators}
+          />
+        )}
         {shown === 'crew' && <CrewScreen ctx={ctx} world={world} play={play} message={message} />}
       </div>
     </>

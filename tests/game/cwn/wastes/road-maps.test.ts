@@ -8,6 +8,7 @@ import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
 import { hexKey } from '../../../../src/rules/hex.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { ctx, operator, tinyCtx } from './helpers.ts';
+import { nth } from '../combat/helpers.ts';
 
 it('finds the next uncharted settlement and follows highway exits once local settlements are known', () => {
   const w = newWastesWorld(ctx, [operator('a')], createRng('maps'));
@@ -46,6 +47,36 @@ it('reveals paid routes once, keeps explored terrain, and leaves travel state al
   expect(w.day).toBe(initial.day);
   expect(buyRoadMap(priced, w, 'rustwater', 'scrap')).toMatch(/unavailable/);
   expect(w.stash.scrap).toBe(4);
+});
+
+it('charts a route onto a map the crew has never seen', () => {
+  const priced = { ...ctx, content: { ...ctx.content, roadMapPrice: 40 } };
+  const w = newWastesWorld(priced, [operator('a')], createRng('maps'));
+  w.explored[w.map] = ['2,12', '14,12', '20,4'];
+  expect(w.explored['dead-suburbs']).toBeUndefined();
+  w.stash.scrap = 8;
+  expect(buyRoadMap(priced, w, 'cul-de-sac-seven', 'scrap')).toBeNull();
+  expect(w.explored['dead-suburbs']).toContain('8,7');
+});
+
+it('passes over an exit the rig can’t reach', () => {
+  const map = nth(tinyCtx.content.maps, 0);
+  const other = nth(tinyCtx.content.maps, 1);
+  const lake = { name: 'the lake', col: 4, row: 0, to: { map: 'other', col: 1, row: 0 } };
+  const region = {
+    ...tinyCtx,
+    content: {
+      ...tinyCtx.content,
+      maps: [
+        { ...map, exits: [lake, ...map.exits] },
+        { ...other, sites: [{ ...nth(map.sites, 0), id: 'far', name: 'Far', col: 1, row: 0 }] },
+      ],
+    },
+  };
+  const w = newWastesWorld(region, [operator('a')], createRng('maps'));
+  const offer = roadMapOffer(region, w);
+  expect(offer?.destination.id).toBe('far');
+  expect(offer?.routes[0]?.path.at(-1)).toMatchObject({ col: 5, row: 1 });
 });
 
 it('keeps prices configurable and blocks maps during encounters', () => {
