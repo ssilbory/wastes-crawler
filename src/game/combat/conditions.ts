@@ -185,6 +185,13 @@ export function roundPasses(b: Battle): void {
   livesRunOut(b);
   furyWanders(b);
   for (const c of b.combatants) {
+    if (c.overcastWakeRound !== undefined && c.overcastWakeRound <= b.round) {
+      delete c.overcastWakeRound;
+      if (c.status === 'out') {
+        c.status = 'active';
+        say(b, `${c.name} regains consciousness.`);
+      }
+    }
     if (c.returnsRound === 0 || c.returnsRound > b.round) continue;
     // A companion answering a Howl of Distant Summons (1.5.4).
     if (c.companion) {

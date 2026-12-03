@@ -9,6 +9,7 @@ import { addStrain, type StrainState } from '../../rules/strain.ts';
 import { act, stabilize } from './actions.ts';
 import { say } from './damage.ts';
 import { endOfRound, MAX_ROUNDS, runRound } from './round.ts';
+import { targetStrainLabel } from './magic-commands.ts';
 import { canUse, magicName } from './spells.ts';
 import { canAct } from './targeting.ts';
 import type { Battle, Combatant, Controller, Outcome } from './types.ts';
@@ -59,7 +60,7 @@ function offers(b: Battle, victims: Combatant[], kinds: ReadonlySet<string>): Re
             caster: caster.id,
             magic: m.id,
             target: v.id,
-            label: `${caster.name}: ${magicName(b, m.id)} on ${v.name}`,
+            label: `${caster.name}: ${magicName(b, m.id)} on ${v.name}${targetStrainLabel(b, caster, m, v)}`,
           })),
       ),
     );

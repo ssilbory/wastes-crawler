@@ -128,11 +128,11 @@ export function magicAction(b: Battle, actor: Combatant): Action | null {
   const dead = [0, 1, 2].map((r) => foes.filter((f) => f.row === r && f.tags.has('undead')).length);
   if (Math.max(...dead) > 0 && ready('smite-the-dead'))
     return { kind: 'cast', magic: 'smite-the-dead', row: dead.indexOf(Math.max(...dead)) };
-  for (const strain of [false, true]) {
-    if (ready('the-coruscating-coffin', strain) && (!strain || foes.length >= 2)) {
-      return { kind: 'cast', magic: 'the-coruscating-coffin', target: toughest.id, strain };
-    }
-  }
+  const coffin = 'the-coruscating-coffin';
+  if (ready(coffin)) return { kind: 'cast', magic: coffin, target: toughest.id, strain: false };
+  // Overcasting can mortally wound the caster. Leave that choice to the player.
+  if (!b.hardcore.noStrainCasting && foes.length >= 2 && ready(coffin, true))
+    return { kind: 'cast', magic: coffin, target: toughest.id, strain: true };
   if (ready('ineluctable-shackles-of-volition')) {
     return { kind: 'cast', magic: 'ineluctable-shackles-of-volition', target: toughest.id };
   }

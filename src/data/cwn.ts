@@ -23,7 +23,7 @@ import watchdogs from '../../data/cwn-srd/watchdogs.json';
 import servers from '../../data/cwn-srd/servers.json';
 import weapons from '../../data/cwn-srd/weapons.json';
 import spells from '../../data/cwn-srd/spells.json';
-import overcasting from '../../data/cwn-srd/overcasting.json';
+import { overcastTable as overcasting } from './overcasting.ts';
 import spiritForms from '../../data/cwn-srd/spirit-forms.json';
 import spiritPowers from '../../data/cwn-srd/spirit-powers.json';
 import gracedArts from '../../data/cwn-srd/graced-arts.json';

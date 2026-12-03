@@ -12,9 +12,6 @@ const HEALING = new Set(['heal', 'touch-heal', 'conjunct', 'companion-heal']);
 /** The fight is over and the party holds the field (or never fought, tending a trap's fallen). */
 const over = (b: Battle) => b.outcome !== null || b.escaped;
 
-/** Whether strain casting is barred. */
-export const noStrainCasting = (b: Battle): boolean => b.hardcore.noStrainCasting;
-
 /** Whether a PC on the party's side at zero dies instead of lying Mortally Wounded. */
 export const diesAtZero = (b: Battle, c: Combatant): boolean =>
   b.hardcore.deathAtZero && c.side === 'party' && c.kind === 'pc';

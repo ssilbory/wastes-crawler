@@ -85,7 +85,20 @@ export function currentActor(b: Battle): Combatant | null {
     }
     // Webs and a hug take the turn for struggling (Phase 19).
     const caught = bound(b, actor);
-    if (!actor.stunned && !caught) return actor;
+    if (!actor.stunned && !caught && !actor.overcastLoseMain) return actor;
+    if (actor.overcastLoseMain) {
+      delete actor.overcastLoseMain;
+      if (!actor.stunned && !caught) {
+        beginTurn(b, actor);
+        struggle(b, actor);
+        checkEnd(b);
+        b.turnBegun = null;
+        b.queue.shift();
+        say(b, `${actor.name} loses the Main Action from overcasting.`);
+        quickened(b, actor);
+        continue;
+      }
+    }
     b.queue.shift();
     actor.totalDefense = false;
     b.acting = actor.side;
@@ -144,9 +157,9 @@ export function takeTurn(b: Battle, actor: Combatant, controller: Controller): v
  * controller asks for if it can land, else a swing at the weakest foe in reach; strain is paid
  * only when there is a swing to make.
  */
-function quickened(b: Battle, actor: Combatant, controller: Controller): void {
+function quickened(b: Battle, actor: Combatant, controller?: Controller): void {
   if (!quickens(b, actor)) return;
-  const swing = landing(b, actor, controller(b, actor)) ?? weakestSwing(b, actor);
+  const swing = (controller && landing(b, actor, controller(b, actor))) ?? weakestSwing(b, actor);
   if (!swing || !echoes(b, actor)) return;
   act(b, actor, swing);
   checkMorale(b);

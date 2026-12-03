@@ -160,6 +160,8 @@ export interface Combatant {
   totalDefense: boolean;
   shieldUsed: boolean;
   stunned: boolean;
+  overcastWakeRound?: number;
+  overcastLoseMain?: boolean;
   instinctive: boolean;
   blindRounds: number;
   wardRounds: number;
