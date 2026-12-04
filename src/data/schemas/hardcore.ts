@@ -5,7 +5,7 @@ import { z } from 'zod';
  * default, kept in the world save, and can be switched on or off at any time.
  */
 export const HardcoreSchema = z.strictObject({
-  /** No casting a spell without a slot by taking System Strain. */
+  /** Overcasting replaces strain casting. The key is kept for existing saves. */
   noStrainCasting: z.boolean(),
   /** A PC at zero hit points dies, unless a focus or art that saves them at zero does. */
   deathAtZero: z.boolean(),

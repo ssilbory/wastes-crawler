@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { NO_HARDCORE, type Character, type Hardcore } from '../../../src/data/schemas/index.ts';
+import { magicAction } from '../../../src/game/combat/ai.ts';
 import { mendings, rescues, tendDying } from '../../../src/game/combat/aftermath.ts';
 import { createBattle } from '../../../src/game/combat/battle.ts';
+import { commandsFor } from '../../../src/game/combat/commands.ts';
+import { roundPasses } from '../../../src/game/combat/conditions.ts';
+import { currentActor } from '../../../src/game/combat/round.ts';
+import { defaultAction } from '../../../src/game/combat/defaults.ts';
 import { harm } from '../../../src/game/combat/damage.ts';
 import {
   diesAtZero,
@@ -66,18 +71,94 @@ describe('hardcore in a fight', () => {
     expect(priestBattle(on({ deathAtZero: true })).hardcore.deathAtZero).toBe(true);
   });
 
-  it('bars strain casting with No strain casting', () => {
-    const b = standardBattle([['skilled-veteran']]);
+  it('offers overcasting only for prepared spells the caster cannot pay for', () => {
+    const b = standardBattle([['skilled-veteran', 'thug-or-militia']]);
+    b.hardcore = on({ noStrainCasting: true });
     const fizz = who(b, 'Fizzwick');
     const caster = fizz.caster as CasterState;
-    caster.spellsLeft = 0;
-    caster.effortUsed = caster.effortMax;
     const coffin = combatMagic(b, 'the-coruscating-coffin');
     if (!coffin) throw new Error('no coffin');
-    expect(canUse(b, fizz, coffin, true)).toBe(true);
-    b.hardcore = on({ noStrainCasting: true });
     expect(canUse(b, fizz, coffin, true)).toBe(false);
-    expect(castMagic(b, fizz, coffin.id, 'foe-0-0', undefined, true)).toBe(false);
+    caster.spellsLeft = 0;
+    caster.pointsLeft = 1;
+    expect(canUse(b, fizz, coffin, true)).toBe(false);
+    caster.pointsLeft = 0;
+    expect(canUse(b, fizz, coffin, true)).toBe(true);
+    expect(magicAction(b, fizz)).toBeNull();
+    const overcast = { kind: 'cast', magic: coffin.id, target: 'foe-0-0', strain: true } as const;
+    expect(defaultAction(b, fizz, 'repeat', overcast)).not.toEqual(overcast);
+    const magic = commandsFor(b, fizz).filter((c) => c.group === 'magic');
+    expect(magic.find((c) => c.key === `magic:${coffin.id}`)?.label).toContain(
+      'risk of System Strain or injury',
+    );
+    expect(magic.some((c) => c.key === 'magic:wardpact-invocation')).toBe(false);
+    fizz.strain = { strain: 10, max: 10, broken: true };
+    expect(canUse(b, fizz, coffin, true)).toBe(false);
+  });
+
+  it.each([
+    [1, 0, 'dying', false, false, false],
+    [4, 0, 'dying', false, false, false],
+    [5, 4, 'out', true, false, false],
+    [9, 2, 'active', false, true, false],
+    [16, 1, 'active', false, false, true],
+    [20, 1, 'active', false, false, false],
+  ])(
+    'applies overcast fallout for a total of %i after resolving the spell',
+    (face, strain, status, wakes, stunned, losesMain) => {
+      const b = standardBattle([['skilled-veteran']]);
+      b.hardcore = on({ noStrainCasting: true, deathAtZero: true });
+      const fizz = who(b, 'Fizzwick');
+      const ally = who(b, 'Snag');
+      const caster = fizz.caster as CasterState;
+      const ward = 'wardpact-invocation';
+      Object.assign(caster, { spellsLeft: 0, pointsLeft: 0, prepared: [ward] });
+      fizz.skills = { ...fizz.skills, magic: 0 };
+      fizz.modifiers = { ...fizz.modifiers, con: 0 };
+      fizz.strain = { strain: 0, max: 10, broken: false };
+      b.rng = scriptedRng([face]);
+      expect(castMagic(b, fizz, ward, ally.id, undefined, true)).toBe(true);
+      expect(ally.wardRounds).toBeGreaterThan(0);
+      expect(fizz).toMatchObject({ status, stunned, strain: { strain } });
+      expect(fizz.overcastLoseMain ?? false).toBe(losesMain);
+      if (status === 'dying') expect(fizz.hp).toBe(0);
+      if (wakes) {
+        b.round += 9;
+        roundPasses(b);
+        expect(fizz.status).toBe('out');
+        b.round += 1;
+        roundPasses(b);
+        expect(fizz.status).toBe('active');
+      }
+      if (losesMain) {
+        b.queue = [fizz.id, ally.id];
+        expect(currentActor(b)).toBe(ally);
+        expect(fizz.overcastLoseMain).toBeUndefined();
+      }
+    },
+  );
+
+  it('uses Magic, Constitution, and spell level, and knocks the caster out on strain overflow', () => {
+    const b = standardBattle([['skilled-veteran']]);
+    b.hardcore = on({ noStrainCasting: true });
+    const fizz = who(b, 'Fizzwick');
+    const spell = 'the-verdant-vallation';
+    Object.assign(fizz.caster as CasterState, {
+      spellsLeft: 0,
+      pointsLeft: 0,
+      known: [spell],
+      prepared: [spell],
+    });
+    fizz.skills = { ...fizz.skills, magic: 2 };
+    fizz.modifiers = { ...fizz.modifiers, con: -1 };
+    fizz.strain = { strain: 9, max: 10, broken: false };
+    b.rng = scriptedRng([15]);
+    const command = commandsFor(b, fizz).find((c) => c.key === `magic:${spell}`);
+    expect(command?.choices[0]?.action).toEqual({ kind: 'cast', magic: spell, strain: true });
+    expect(castMagic(b, fizz, spell, undefined, undefined, true)).toBe(true);
+    expect(b.vines?.hp).toBeGreaterThan(0);
+    expect(b.log?.some((line) => line.includes('overcasts (15)'))).toBe(true);
+    expect(fizz).toMatchObject({ hp: 1, status: 'out', strain: { strain: 10, broken: true } });
   });
 
   it('kills a PC at zero with Death at zero, but Die Hard still saves them', () => {

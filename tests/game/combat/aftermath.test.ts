@@ -140,7 +140,9 @@ describe('healing the wounded after a fight (Sam’s call)', () => {
     const grukk = who(b, 'Grukk');
     grukk.hp = grukk.maxHp - 3;
     expect(woundedOf(b)).toEqual([grukk]);
-    expect(mendings(b).map((r) => r.label)).toEqual(['Snag: Healing Touch on Grukk']);
+    expect(mendings(b).map((r) => r.label)).toEqual([
+      'Snag: Healing Touch on Grukk (1 System Strain to Grukk)',
+    ]);
     expect(awaitsMending(b)).toBe(true);
     // The dying come first.
     const snag = fall(who(b, 'Snag'), b.round);
@@ -165,7 +167,7 @@ describe('healing magic for the dying', () => {
       caster: who(b, 'Snag').id,
       magic: 'healing-touch',
       target: grukk.id,
-      label: 'Snag: Healing Touch on Grukk',
+      label: 'Snag: Healing Touch on Grukk (1 System Strain to Grukk)',
     };
     expect(rescues(b)).toEqual([touch]);
     expect(awaitsRescue(b)).toBe(true);

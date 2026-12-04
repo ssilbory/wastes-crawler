@@ -150,6 +150,36 @@ test('recruits the starter crew and rolls out with an empty roster', async ({ pa
   await expect(page.getByRole('link', { name: 'Sheet' })).toHaveCount(4);
 });
 
+test('adds the mage and summoner to the starter crew in games with magic', async ({ page }) => {
+  await page.goto('/#/chrome/wastes');
+  await page
+    .getByRole('region', { name: 'Slot 2' })
+    .getByRole('button', { name: 'New game' })
+    .click();
+  const crew = page.getByRole('group', { name: 'Crew', exact: true });
+  const recruit = page.getByRole('button', { name: 'Use the starter crew' });
+  await recruit.click();
+  await expect(crew.getByRole('checkbox')).toHaveCount(4);
+
+  await page.getByRole('radio', { name: /The magical world/ }).check();
+  await expect(crew.getByText(/Sera Voss \(mage and summoner\)/)).toBeVisible();
+  await recruit.click();
+  await expect(crew.getByRole('checkbox')).toHaveCount(5);
+  const sera = crew.getByRole('checkbox', { name: /Sera Voss/ });
+  await expect(sera).toBeChecked();
+  const magic = page.getByRole('checkbox', { name: /^Magic:/ });
+  await magic.uncheck();
+  await expect(sera).toBeDisabled();
+  await expect(sera).not.toBeChecked();
+  await magic.check();
+  await expect(sera).toBeChecked();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await expect(page).toHaveURL(/slot\/2$/);
+  await expect(page.getByRole('button', { name: 'Crew and rig' })).toBeVisible();
+  await page.goto('/#/chrome/wastes');
+  await expect(page.getByRole('region', { name: 'Slot 2' })).toContainText('Sera Voss');
+});
+
 test('opens character creation from the campaign and returns to the same map', async ({ page }) => {
   await page.addInitScript((roster) => {
     localStorage.setItem('wastes-crawler.chrome.operators', roster);

@@ -15,9 +15,7 @@ import { createRng } from '../../rules/rng.ts';
 import { freshRng } from '../builder/data.ts';
 import { starterCrew } from './data.ts';
 
-const starterHint = `Recruit the starter crew: ${new Intl.ListFormat('en', {
-  type: 'conjunction',
-}).format(starterCrew.map((s) => `${s.name} (${s.role})`))}.`;
+const starterNames = new Intl.ListFormat('en', { type: 'conjunction' });
 
 /**
  * A new Chrome Wastes game: whether magic is on (preset by the world, fixed once started), and the
@@ -30,7 +28,7 @@ export function NewGame(props: {
   onStart: (w: WastesWorld) => void;
   saveSlot?: { number: Slot; replacing: boolean; error: string | null };
   onCancel?: () => void;
-  onStarterCrew?: () => string[] | null;
+  onStarterCrew?: (magic: boolean) => string[] | null;
 }) {
   const [starterError, setStarterError] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
@@ -61,7 +59,7 @@ export function NewGame(props: {
     design.fittings.join() === stock.fittings.join() &&
     design.weapons.join() === stock.weapons.join();
   return (
-    <div class="builder chrome-list">
+    <div class="builder chrome-list wastes-setup">
       {props.saveSlot && <ChromeTabs current="overland" />}
       <main>
         <h1>
@@ -120,11 +118,15 @@ export function NewGame(props: {
           <legend>Crew</legend>
           {props.onStarterCrew && (
             <>
-              <p class="hint">{starterHint}</p>
+              <p class="hint">
+                {`Recruit the starter crew: ${starterNames.format(
+                  starterCrew.filter((s) => magic || !s.magic).map((s) => `${s.name} (${s.role})`),
+                )}.`}
+              </p>
               <button
                 type="button"
                 onClick={() => {
-                  const ids = props.onStarterCrew?.() ?? null;
+                  const ids = props.onStarterCrew?.(magic) ?? null;
                   setStarterError(ids === null);
                   if (ids) setPicked(ids);
                 }}
@@ -168,34 +170,34 @@ export function NewGame(props: {
             That rig carries {limit}.
           </p>
         )}
-        <div class="actions">
-          <button
-            type="button"
-            class="create"
-            disabled={crew.length === 0 || crew.length > limit || rig.problem !== null}
-            onClick={() => {
-              const rng = props.seed ? createRng(props.seed) : freshRng();
-              props.onStart(
-                newWastesWorld(
-                  props.ctx,
-                  props.operators.filter((o) => crew.includes(o.id)),
-                  rng,
-                  magic,
-                  setting,
-                  isStock ? null : design,
-                ),
-              );
-            }}
-          >
-            Roll out
-          </button>
-          {props.onCancel && (
-            <button type="button" onClick={props.onCancel}>
-              Back to save slots
-            </button>
-          )}
-        </div>
       </main>
+      <footer class="actions wastes-setup-actions">
+        <button
+          type="button"
+          class="create"
+          disabled={crew.length === 0 || crew.length > limit || rig.problem !== null}
+          onClick={() => {
+            const rng = props.seed ? createRng(props.seed) : freshRng();
+            props.onStart(
+              newWastesWorld(
+                props.ctx,
+                props.operators.filter((o) => crew.includes(o.id)),
+                rng,
+                magic,
+                setting,
+                isStock ? null : design,
+              ),
+            );
+          }}
+        >
+          Roll out
+        </button>
+        {props.onCancel && (
+          <button type="button" onClick={props.onCancel}>
+            Back to save slots
+          </button>
+        )}
+      </footer>
     </div>
   );
 }

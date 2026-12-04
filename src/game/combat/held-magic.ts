@@ -13,7 +13,7 @@ import { heldSpells } from '../character/spell-items.ts';
 import { putLine, takeLine } from '../character/stacks.ts';
 import type { Choice, Command } from './commands.ts';
 import { say } from './log.ts';
-import { magicCommand } from './magic-commands.ts';
+import { magicCommand, spellStrainLabel } from './magic-commands.ts';
 import { spellLevel } from './spell-level.ts';
 import { castMagic, combatMagic, magicName } from './spells.ts';
 import type { Action, Battle, CasterState, Combatant } from './types.ts';
@@ -86,7 +86,11 @@ function heldChoices(b: Battle, actor: Combatant, item: number): Choice[] {
           ...(a.row !== undefined ? { row: a.row } : {}),
         };
         const label = many ? `${magicName(b, m.id)}: ${ch.label}` : ch.label;
-        return { ...ch, label, action: { kind: 'invoke', item, spell: m.id, ...where } };
+        return {
+          ...ch,
+          label: label + spellStrainLabel(m),
+          action: { kind: 'invoke', item, spell: m.id, ...where },
+        };
       }),
     ),
   );

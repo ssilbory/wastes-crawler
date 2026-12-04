@@ -32,6 +32,22 @@
   margin: 0 0 6px;
 }
 
+.builder.wastes-setup {
+  overflow: hidden;
+}
+
+.wastes-setup > main {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding-bottom: 8px;
+}
+
+.wastes-setup-actions {
+  margin-top: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
 .chrome-list .sheet {
   max-width: 40rem;
 }

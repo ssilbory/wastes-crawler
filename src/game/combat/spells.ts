@@ -25,6 +25,7 @@ import type { Battle, CasterState, Combatant } from './types.ts';
 import { gameSpells } from '../../data/spells.ts';
 import { swiftHealingDice } from '../../rules/beastmaster.ts';
 import { bless } from './blessing.ts';
+import { overcastFallout } from './overcasting.ts';
 
 export function combatMagic(b: Battle, id: string): CombatMagic | undefined {
   return b.data.content.combatMagic.find((m) => m.id === id);
@@ -96,7 +97,15 @@ export function canUse(
   if (m.source === 'art')
     return (freeUse(c, m) ? c.arts.includes(m.id) : hasEffort(c, m.id)) && m.target !== 'none';
   if (strain) {
-    if (hardcore.noStrainCasting(b)) return false;
+    if (b.hardcore.noStrainCasting)
+      return (
+        actor.kind === 'pc' &&
+        actor.status === 'active' &&
+        actor.strain !== null &&
+        !actor.strain.broken &&
+        c.prepared.includes(m.id) &&
+        !canPay(c, spellLevel(b, m.id))
+      );
     const s = actor.strain;
     return (
       c.known.includes(m.id) && s !== null && !s.broken && s.strain + spellLevel(b, m.id) <= s.max
@@ -136,9 +145,13 @@ function pay(b: Battle, actor: Combatant, m: CombatMagic, strain: boolean): void
     if (freeUse(c, m)) return;
     c.effortUsed += 1;
     if (m.effort === 'day') c.effortDay += 1;
-  } else if (strain && actor.strain) {
-    const outcome = addStrain(actor.strain, strainCastCost(spellLevel(b, m.id)), 'strain-cast');
-    actor.strain = outcome.state;
+  } else if (strain) {
+    if (actor.strain && !b.hardcore.noStrainCasting)
+      actor.strain = addStrain(
+        actor.strain,
+        strainCastCost(spellLevel(b, m.id)),
+        'strain-cast',
+      ).state;
   } else if (!retainsSpell(b, actor)) Object.assign(c, payFor(c, spellLevel(b, m.id)));
 }
 
@@ -174,12 +187,27 @@ export function castMagic(
   hardcore.payHealerStrain(b, actor, m.effect.kind);
   c.usedThisScene.add(m.limit === 'target-scene' ? `${m.id}:${targetId ?? ''}` : m.id);
   say(b, `${actor.name} ${m.source === 'art' ? 'uses' : 'casts'} ${magicName(b, m.id)}.`);
-  if (m.source === 'spell' && counterSpell(b, actor)) return true;
+  if (m.source !== 'spell' || !counterSpell(b, actor)) {
+    hardcore.noteHealed(b, m.effect.kind, targetId);
+    resolveMagic(b, actor, m, target, row);
+  }
+  if (strain && m.source === 'spell' && b.hardcore.noStrainCasting)
+    overcastFallout(b, actor, spellLevel(b, id));
+  return true;
+}
+
+function resolveMagic(
+  b: Battle,
+  actor: Combatant,
+  m: CombatMagic,
+  target: Combatant | undefined,
+  row: number | undefined,
+): void {
+  const c = actor.caster as CasterState;
   const e = m.effect;
-  hardcore.noteHealed(b, e.kind, targetId);
   switch (e.kind) {
     case 'damage': {
-      if (!target) return true;
+      if (!target) return;
       const dice = { ...e.perLevel, count: e.perLevel.count * c.level };
       let total = roll(b.rng, dice).total;
       const average = (dice.count * (dice.sides + 1)) / 2 + dice.modifier;
@@ -190,10 +218,10 @@ export function castMagic(
       }
       if (target.kind === 'monster' && target.hitDice <= e.slayHitDice) {
         harm(b, target, target.hp);
-        return true;
+        return;
       }
       harm(b, target, enemySave(b, actor, target, e.save) ? Math.floor(total / 2) : total);
-      return true;
+      return;
     }
     case 'sleep':
       for (const t of b.combatants) {
@@ -208,29 +236,29 @@ export function castMagic(
           say(b, `${t.name} falls asleep.`);
         }
       }
-      return true;
+      return;
     case 'blind':
       if (target)
         target.blindRounds = enemySave(b, actor, target, e.save) ? 1 : Number.POSITIVE_INFINITY;
-      return true;
+      return;
     case 'ward':
       if (target) target.wardRounds = Math.ceil(c.level / 2);
-      return true;
+      return;
     case 'enthrall':
       if (target && !enemySave(b, actor, target, e.save, -(actor.skills[e.penaltySkill] ?? 0))) {
         target.status = 'out';
         target.spellbound = true;
         say(b, `${target.name} is enthralled and stops fighting.`);
       }
-      return true;
+      return;
     case 'blast':
       if (target) blast(b, actor, e, target, c.level);
-      return true;
+      return;
     case 'ac-bonus': {
       // Pavis of Elements on the caster, Ward of the Turning Wind on any ally; they don't combine.
       const warded = target ?? actor;
       warded.acBonus = Math.max(warded.acBonus, e.amount);
-      return true;
+      return;
     }
     case 'smite': {
       const dice = { ...e.perLevel, count: e.perLevel.count * c.level };
@@ -242,34 +270,34 @@ export function castMagic(
           harm(b, t, t.hp);
         } else harm(b, t, roll(b.rng, dice).total);
       }
-      return true;
+      return;
     }
     case 'ac-floor':
       actor.acFloor = e.base + Math.floor(c.level / 2);
-      return true;
+      return;
     case 'heal':
       if (target) {
         const amount = roll(b.rng, tierAt(e.tiers, c.level).dice).total;
         restore(b, target, amount, hardcore.healingStrain(b, target, e.strain));
       }
-      return true;
+      return;
     case 'touch-heal': {
-      if (!target) return true;
+      if (!target) return;
       const empowered = c.arts.includes('empowered-healer') ? c.level : 0;
       const dice = roll(b.rng, e.dice).total;
       const amount = dice + (actor.skills[e.skill] ?? 0) + empowered;
       restore(b, target, amount, hardcore.healingStrain(b, target, e.strain));
-      return true;
+      return;
     }
     case 'companion-heal':
       if (target) restore(b, target, roll(b.rng, swiftHealingDice(actor.hitDice)).total, 0);
-      return true;
+      return;
     case 'repose':
       if (target && !target.tags.has('unliving')) target.reposePenalty = actor.skills[e.skill] ?? 0;
-      return true;
+      return;
     case 'bless':
       bless(b, actor, tierAt(e.tiers, c.level).bonus, c.level);
-      return true;
+      return;
     case 'turn': {
       let budget = roll(b.rng, e.dice).total + c.level;
       const foes = b.combatants
@@ -289,11 +317,11 @@ export function castMagic(
         t.spellbound = true;
         say(b, `${t.name} cowers.`);
       }
-      return true;
+      return;
     }
     case 'wrath':
       if (target) target.wrath = { until: b.round + 1, bonus: roll(b.rng, e.dice).total + c.level };
-      return true;
+      return;
     case 'stun':
       if (
         target &&
@@ -302,7 +330,7 @@ export function castMagic(
       ) {
         target.stunned = true;
       }
-      return true;
+      return;
     default:
       if (!artEffect(b, actor, e, target)) {
         const resists: Resists = (t, type, mod) => enemySave(b, actor, t, type, mod);
@@ -311,6 +339,6 @@ export function castMagic(
             if (!sanctuaryEffect(b, actor, e, target))
               necromancerEffect(b, actor, e, target, row, resists);
       }
-      return true;
+      return;
   }
 }

@@ -3,6 +3,8 @@
 import type { CombatMagic } from '../../data/schemas/index.ts';
 import type { Choice, Command } from './commands.ts';
 import { canUse, magicName } from './spells.ts';
+import { healerCost, strainOn } from './hardcore.ts';
+import { spellLevel } from './spell-level.ts';
 import { isUp } from './targeting.ts';
 import type { Battle, Combatant } from './types.ts';
 
@@ -48,32 +50,70 @@ export function magicCommand(b: Battle, actor: Combatant, m: CombatMagic): Comma
   // Smite the Wicked rides on an attack instead (smiteCommands).
   if (m.effect.kind === 'smite-wicked') return [];
   const choices = magicTargets(b, actor, m).flatMap((t): Choice[] => {
-    if (t === 'all')
-      return canUse(b, actor, m)
-        ? [
-            {
-              label: m.target === 'place' ? 'Cast it' : 'Everyone',
-              action: { kind: 'cast', magic: m.id },
-            },
-          ]
-        : [];
-    const target = typeof t === 'number' ? undefined : t;
-    const base = target
-      ? { label: describe(target), targetId: target.id }
-      : { label: `Row ${(t as number) + 1}` };
-    const where = target ? { target: target.id } : { row: t as number };
-    if (canUse(b, actor, m, false, target?.id))
-      return [{ ...base, action: { kind: 'cast', magic: m.id, ...where } }];
-    if (m.source === 'spell' && canUse(b, actor, m, true, target?.id))
-      return [
-        {
-          ...base,
-          label: `${base.label} (strain)`,
-          action: { kind: 'cast', magic: m.id, ...where, strain: true },
-        },
-      ];
-    return [];
+    const target = typeof t === 'object' ? t : undefined;
+    const label =
+      t === 'all'
+        ? m.target === 'place'
+          ? 'Cast it'
+          : 'Everyone'
+        : typeof t === 'number'
+          ? `Row ${t + 1}`
+          : describe(t);
+    const where = target ? { target: target.id } : typeof t === 'number' ? { row: t } : {};
+    const paid = canUse(b, actor, m, false, target?.id);
+    const extra =
+      !paid &&
+      m.source === 'spell' &&
+      (t !== 'all' || b.hardcore.noStrainCasting) &&
+      canUse(b, actor, m, true, target?.id);
+    if (!paid && !extra) return [];
+    return [
+      {
+        label: label + targetStrainLabel(b, actor, m, target),
+        ...(target ? { targetId: target.id } : {}),
+        action: { kind: 'cast', magic: m.id, ...where, ...(extra ? { strain: true } : {}) },
+      },
+    ];
   });
   if (choices.length === 0) return [];
-  return [{ key: `magic:${m.id}`, group: 'magic', label: magicName(b, m.id), choices }];
+  const extra = choices.some((c) => c.action.kind === 'cast' && c.action.strain);
+  const suffix = extra
+    ? b.hardcore.noStrainCasting
+      ? ' (overcast, risk of System Strain or injury)'
+      : ` (${spellLevel(b, m.id)} System Strain to caster)`
+    : '';
+  return [
+    {
+      key: `magic:${m.id}`,
+      group: 'magic',
+      label: magicName(b, m.id) + suffix + spellStrainLabel(m),
+      choices,
+    },
+  ];
+}
+
+export function spellStrainLabel(m: CombatMagic): string {
+  const effect = m.effect;
+  if (effect.kind === 'fleet') return ` (${effect.strain} System Strain per affected ally)`;
+  if (effect.kind === 'echo') return ` (${effect.strain} System Strain per extra attack)`;
+  return '';
+}
+
+export function targetStrainLabel(
+  b: Battle,
+  actor: Combatant,
+  m: CombatMagic,
+  target: Combatant | undefined,
+): string {
+  const e = m.effect;
+  if (!target) return '';
+  if (e.kind === 'vitality' && target.strain)
+    return ` (${e.strain} System Strain to ${target.name})`;
+  if (e.kind !== 'heal' && e.kind !== 'touch-heal') return '';
+  const costs = [];
+  const patient = target.strain ? strainOn(b, actor, target, e.kind, e.strain) : 0;
+  const healer = actor !== target && actor.strain ? healerCost(b, e.kind) : 0;
+  if (patient > 0) costs.push(`${patient} System Strain to ${target.name}`);
+  if (healer > 0) costs.push(`${healer} System Strain to caster`);
+  return costs.length > 0 ? ` (${costs.join(', ')})` : '';
 }

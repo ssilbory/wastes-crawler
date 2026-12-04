@@ -7,7 +7,7 @@ import type { World } from './types.ts';
 
 /** Each option's name, as the journal and the Hardcore window give it. */
 export const HARDCORE_NAMES: Record<HardcoreOption, string> = {
-  noStrainCasting: 'No strain casting',
+  noStrainCasting: 'Overcasting',
   deathAtZero: 'Death at zero hit points',
   noCraftingXp: 'No crafting XP',
   noQuestXp: 'No quest XP',

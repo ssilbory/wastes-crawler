@@ -5,7 +5,8 @@ import { HARDCORE_NAMES } from '../game/world/hardcore.ts';
 import type { World } from '../game/world/types.ts';
 
 const TEXT: Record<HardcoreOption, string> = {
-  noStrainCasting: 'No casting a spell without a slot by taking System Strain.',
+  noStrainCasting:
+    'When you lack a slot or enough spell points, you can overcast a prepared spell. After it resolves, roll for fallout, which can include System Strain, unconsciousness, or mortal wounds.',
   deathAtZero:
     'A PC brought to zero hit points dies instead of lying Mortally Wounded. Die Hard, Vital Furnace, Unliving Persistence, Abnegation of Life, and the Invincible Citadel still save them.',
   noCraftingXp: 'Days of crafting, brewing, scribing, enchanting, and forging earn no XP.',

@@ -125,8 +125,8 @@ export function ChromeApp() {
     return (
       <WastesSlots
         operators={operators}
-        onStarterCrew={() => {
-          const recruited = recruitStarterCrew(cwn, chromeRules, starterCrew, operators);
+        onStarterCrew={(magic) => {
+          const recruited = recruitStarterCrew(cwn, chromeRules, starterCrew, operators, magic);
           return store(recruited.roster, 'The starter crew joined the roster.')
             ? recruited.crew
             : null;

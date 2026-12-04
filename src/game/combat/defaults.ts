@@ -26,6 +26,8 @@ export function defaultAction(
       return { kind: 'total-defense' };
     case 'repeat':
       // Default actions never hold (docs/rules-adaptation.md, Holding).
+      if (last?.kind === 'cast' && last.strain && b.hardcore.noStrainCasting)
+        return partyAction(b, actor);
       return last && last.kind !== 'hold' && isLegal(b, actor, last) ? last : partyAction(b, actor);
     case 'auto':
       return partyAction(b, actor);

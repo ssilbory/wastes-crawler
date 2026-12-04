@@ -81,11 +81,8 @@ describe('the command menu (SRD 2.4.3)', () => {
       ['Row 2', { kind: 'cast', magic: 'the-wind-of-the-final-repose', row: 1 }],
     ]);
     // Wardpact isn't prepared, so it's a strain cast on anyone but the caster.
-    expect(magic[3]?.choices.map((c) => c.label)).toEqual([
-      'Snag (strain)',
-      'Grukk (strain)',
-      'Lirael (strain)',
-    ]);
+    expect(magic[3]?.label).toBe('Wardpact Invocation (1 System Strain to caster)');
+    expect(magic[3]?.choices.map((c) => c.label)).toEqual(['Snag', 'Grukk', 'Lirael']);
     expect(magic[3]?.choices[0]?.action).toEqual({
       kind: 'cast',
       magic: 'wardpact-invocation',

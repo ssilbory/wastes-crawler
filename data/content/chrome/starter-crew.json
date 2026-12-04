@@ -79,5 +79,33 @@
       { "kind": "gear", "id": "ammunition-per-round", "quantity": 40 }
     ],
     "freeItem": { "kind": "weapon", "id": "rifle" }
+  },
+  {
+    "id": "starter-sera",
+    "name": "Sera Voss",
+    "role": "mage and summoner",
+    "goal": "Find the spirit that drove her family off the south road.",
+    "scores": { "str": 7, "dex": 11, "con": 14, "int": 12, "wis": 10, "cha": 9 },
+    "background": "soldier",
+    "learning": [3, 4],
+    "edges": ["spellcaster", "summoner"],
+    "focus": "alert",
+    "skillPicks": { "bg-free": "shoot" },
+    "freeSkill": "heal",
+    "cyber": [],
+    "programs": [],
+    "bought": [
+      { "kind": "armor", "id": "street-leathers", "quantity": 1 },
+      { "kind": "gear", "id": "ammunition-per-round", "quantity": 30 }
+    ],
+    "freeItem": { "kind": "weapon", "id": "light-pistol" },
+    "magic": true,
+    "spells": ["blast", "heal-injury", "bless", "triage"],
+    "spirit": {
+      "id": "soot-hound",
+      "name": "Soot Hound",
+      "form": "physical-form-i",
+      "powers": ["violent-will"]
+    }
   }
 ]
