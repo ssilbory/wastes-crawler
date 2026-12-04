@@ -1,11 +1,14 @@
 import { loadOperators } from '../chrome/storage.ts';
 
+import { lastWastesSlot } from '../chrome/storage-world.ts';
+
 const go = (hash: string) => {
   location.hash = hash;
 };
 
 /** Chrome Wastes' title: overland saves, character creation, operators, and practice fights. */
 export function ChromeTitle() {
+  const last = lastWastesSlot();
   const crew = loadOperators().operators.length;
   return (
     <>
@@ -15,7 +18,17 @@ export function ChromeTitle() {
         rules.
       </p>
       <nav class="title-actions" aria-label="Start">
-        <button type="button" class="create" onClick={() => go('#/chrome/wastes')}>
+        {last && (
+          <button type="button" class="create" onClick={() => go(`#/chrome/wastes/slot/${last}`)}>
+            Continue last campaign
+            <span class="title-sub">Resume slot {last}</span>
+          </button>
+        )}
+        <button
+          type="button"
+          class={last ? undefined : 'create'}
+          onClick={() => go('#/chrome/wastes')}
+        >
           Overland
           <span class="title-sub">Start or continue a campaign in one of three save slots</span>
         </button>

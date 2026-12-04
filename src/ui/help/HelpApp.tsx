@@ -1,10 +1,44 @@
 import '../about/about.css';
 import './help.css';
+import { useMode } from '../mode.ts';
 import { HelpControls } from './HelpControls.tsx';
 import { HelpGameplay } from './HelpGameplay.tsx';
 
 /** Help: how to play, the controls, and what to do when the game is too hard. */
 export function HelpApp() {
+  if (useMode() === 'chrome')
+    return (
+      <main class="about help">
+        <h1>Chrome Wastes Help</h1>
+        <section class="panel">
+          <h2>Your first trip</h2>
+          <p>
+            Open Overland, choose an empty slot, and tap New game. Use the starter crew, keep the
+            stock rig, and tap Roll out. Switch on Magic before recruiting if you want Sera aboard.
+          </p>
+          <p>
+            Tap a destination on the map to see the route. Drive today only spends the driving time
+            left today. Check your fuel before setting out and make camp when you need another day.
+          </p>
+          <p>
+            At a ruin, enter the site and use the crawl controls to explore. In a fight, choose an
+            order for the active operator. Return to the entrance and tap Back to the rig to leave.
+          </p>
+          <p>
+            Open Leads for your next boss. At a settlement, tap its name to see the services
+            available there.
+          </p>
+        </section>
+        <section class="panel">
+          <h2>Continue on another device</h2>
+          <p>
+            Open Overland and export the campaign from its slot. On the other device, open Overland,
+            import the file into a slot, and press Continue. The file carries your crew, rig,
+            supplies, and campaign progress.
+          </p>
+        </section>
+      </main>
+    );
   return (
     <main class="about help">
       <h1>Help</h1>

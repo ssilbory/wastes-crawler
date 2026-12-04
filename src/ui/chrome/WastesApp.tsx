@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { toPartyTurn } from '../../game/cwn/combat/ai.ts';
 import type { Battle } from '../../game/cwn/combat/types.ts';
@@ -23,7 +23,12 @@ import { WastesHud, type WastesScreen } from './WastesHud.tsx';
 import { WastesMapScreen } from './WastesMapScreen.tsx';
 import { wastesCtx } from './data.ts';
 import type { Slot } from '../storage.ts';
-import { loadWastesWorld, replaceWastesSlot, saveWastesWorld } from './storage-world.ts';
+import {
+  loadWastesWorld,
+  rememberWastesSlot,
+  replaceWastesSlot,
+  saveWastesWorld,
+} from './storage-world.ts';
 
 const ctx = wastesCtx;
 
@@ -53,6 +58,9 @@ export function WastesApp(props: CampaignProps) {
 function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void }) {
   const [creatingOperator, setCreatingOperator] = useState(false);
   const [world, setWorld] = useState<WastesWorld | null>(() => loadWastesWorld(props.slot));
+  useEffect(() => {
+    if (world) rememberWastesSlot(props.slot);
+  }, [props.slot, world]);
   const [battle, setBattle] = useState<Battle | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [screen, setScreen] = useState<WastesScreen>('map');

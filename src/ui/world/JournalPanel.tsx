@@ -1,6 +1,8 @@
 import { useState } from 'preact/hooks';
 import type { World } from '../../game/world/types.ts';
 import { filterLog, LOG_FILTERS, type LogFilter } from '../../render/log-view.ts';
+import { warlordViews } from '../../render/warlord-view.ts';
+import { data } from '../builder/data.ts';
 import { SheetDialog } from './SheetDialog.tsx';
 
 /**
@@ -9,6 +11,8 @@ import { SheetDialog } from './SheetDialog.tsx';
  * ones already shown stay put as the window slides. Full log opens the whole of it, to search.
  */
 export function JournalPanel(props: { world: World; lines?: number }) {
+  const warlords = warlordViews(props.world, data);
+  const lead = warlords.find((lord) => !lord.fallen);
   const log = props.world.log;
   const first = Math.max(0, log.length - (props.lines ?? 60));
   const [full, setFull] = useState(false);
@@ -21,6 +25,14 @@ export function JournalPanel(props: { world: World; lines?: number }) {
             Full log
           </button>
         </div>
+        {warlords.length > 0 && (
+          <p aria-label="Campaign lead">
+            <strong>Warlord lead. </strong>
+            {lead
+              ? `${lead.name} holds ${lead.stronghold} in ${lead.map}. Defeat the warlord there to scatter their warband.`
+              : 'All the Wastes warlords have fallen.'}
+          </p>
+        )}
         <ol role="log" aria-live="polite">
           {log
             .slice(first)

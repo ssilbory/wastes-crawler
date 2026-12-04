@@ -1,4 +1,12 @@
 {
+  "contract": {
+    "name": "Transit records",
+    "issuer": "gate-nine",
+    "source": "transit-hub",
+    "briefing": "Gate Nine wants a datafile from the Old Transit Hub. Jack into its network, copy a file from the server, and bring it back to Gate Nine for its full credit value. The records will let the gate open a codesmith counter.",
+    "completion": "Contract complete. Gate Nine’s codesmith counter is open for remote link kits and programs.",
+    "delivery": "Return the transit datafile to Gate Nine."
+  },
   "terrains": [
     {
       "glyph": "p",

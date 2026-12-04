@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { ConfirmButton } from '../confirm.tsx';
 import { SLOTS, type Slot } from '../storage.ts';
+import { CampaignFile } from './CampaignFile.tsx';
 import { ChromeTabs } from './ChromeTabs.tsx';
 import { NewGame } from './NewWastesGame.tsx';
 import { wastesCtx } from './data.ts';
@@ -48,7 +49,7 @@ export function WastesSlots(props: {
   }
 
   return (
-    <div class="builder chrome-list">
+    <div class="builder chrome-list wastes-slots">
       <ChromeTabs current="overland" />
       <main>
         <h1>Overland</h1>
@@ -99,6 +100,16 @@ export function WastesSlots(props: {
                   </ConfirmButton>
                 )}
               </div>
+              <CampaignFile
+                slot={slot}
+                world={world}
+                taken={taken}
+                restore={(imported) => {
+                  if (!replaceWastesSlot(slot, imported)) return false;
+                  setSaves(SLOTS.map(loadWastesSlot));
+                  return true;
+                }}
+              />
             </section>
           );
         })}

@@ -263,3 +263,41 @@ test('jacks into the Old Transit Hub’s network at a safe and runs a program', 
     page.getByRole('heading', { name: /Old Transit Hub: Old Transit Hub, level 1/ }),
   ).toBeVisible();
 });
+
+test('delivering the transit records opens the Gate Nine codesmith on later visits', async ({
+  page,
+}) => {
+  await page.addInitScript(
+    (roster) => localStorage.setItem('wastes-crawler.chrome.operators', roster),
+    ROSTER,
+  );
+  await page.goto('/#/chrome/wastes/seed/contract');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  const screens = page.getByRole('navigation', { name: 'Screens' });
+  const gate = screens.getByRole('button', { name: 'Gate Nine', exact: true });
+  await gate.click();
+  const contract = page.getByRole('region', { name: 'Contract' });
+  const kit = contract.getByRole('button', { name: /Buy a remote link kit/ });
+  await expect(kit).toHaveCount(0);
+  await contract.getByRole('button', { name: 'Accept contract' }).click();
+  // Resume at the gate with the copied file and enough credits for the purchase.
+  await page.evaluate(() => {
+    const key = 'wastes-crawler.chrome.world';
+    const world = JSON.parse(localStorage.getItem(key) as string);
+    world.stash.paydata.push({ site: 'transit-hub', holder: 'rook', value: 500 });
+    world.crew[0].cash = 2000;
+    localStorage.setItem(key, JSON.stringify(world));
+  });
+  await page.reload();
+  await gate.click();
+  await contract.getByRole('button', { name: /Deliver datafile/ }).click();
+  await expect(kit).toBeVisible();
+  await page.reload();
+  await gate.click();
+  await kit.click();
+  await screens.getByRole('button', { name: 'Crew and rig' }).click();
+  await expect(page.getByRole('region', { name: 'Hacking' })).toContainText(
+    '1 remote link kits in the rig',
+  );
+});

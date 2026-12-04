@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { buyRoadMap, roadMapOffer, roadMapPrice } from '../../game/cwn/wastes/road-maps.ts';
-import { busy, siteHere } from '../../game/cwn/wastes/sites.ts';
+import { acceptContract, buyRemoteLink, sellPaydata } from '../../game/cwn/wastes/paydata.ts';
+import { busy, priceHere, siteHere } from '../../game/cwn/wastes/sites.ts';
 import { refuel, type Payment } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { servicesOf } from '../../render/wastes-info.ts';
@@ -45,6 +46,8 @@ export function TownScreen(props: {
   );
   const here = siteHere(ctx, world);
   if (!here) return null;
+  const job = ctx.content.contract;
+  const file = world.stash.paydata.findIndex((p) => p.site === job.source);
   const mapPayments: Payment[] = here.services.credits
     ? ['bullets', 'scrap', 'credits']
     : ['bullets', 'scrap'];
@@ -99,6 +102,39 @@ export function TownScreen(props: {
           </p>
         )}
       </section>
+      {here.id === job.issuer && (
+        <section class="sheet" aria-label="Contract">
+          <h2>{job.name}</h2>
+          {world.contract === 'completed' ? (
+            <>
+              <p>{job.completion}</p>
+              <button type="button" onClick={() => play((w) => buyRemoteLink(ctx, w, 'credits'))}>
+                Buy a remote link kit (
+                {dollars(priceHere(ctx, world, ctx.networks.rules.remoteLinkCost))} credits)
+              </button>
+              <p class="hint">
+                Visit Hacking under Crew and rig for programs or to pay for a kit in scrap.
+              </p>
+            </>
+          ) : (
+            <>
+              <p>{job.briefing}</p>
+              {world.contract === 'available' ? (
+                <button onClick={() => play((w) => acceptContract(ctx, w))}>Accept contract</button>
+              ) : file >= 0 ? (
+                <button onClick={() => play((w) => sellPaydata(ctx, w, file, 'credits'))}>
+                  Deliver datafile for{' '}
+                  {dollars(
+                    (world.stash.paydata[file] as WastesWorld['stash']['paydata'][number]).value,
+                  )}
+                </button>
+              ) : (
+                <p>Waiting for the datafile.</p>
+              )}
+            </>
+          )}
+        </section>
+      )}
       {here.services.trade && <TradePanel ctx={ctx} world={world} play={play} />}
       <DocPanel ctx={ctx} world={world} play={play} />
       <RecruitPanel ctx={ctx} world={world} operators={props.operators} play={play} />

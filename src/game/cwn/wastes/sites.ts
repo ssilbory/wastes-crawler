@@ -6,12 +6,23 @@ import { viewOf } from './map.ts';
 import type { Payment } from './money.ts';
 import type { WastesContext } from './world.ts';
 
-/** The site where the rig stands, unless the boss ladder still hides it. */
+/** Settlement changes belong to this campaign. The authored map is shared between saves. */
+export function siteAt(
+  ctx: WastesContext,
+  w: WastesWorld,
+  hex: WastesWorld['position'],
+): WastesSite | null {
+  const site = viewOf(ctx.content, w.map).site(hex);
+  if (!site || (site.hiddenUntil !== undefined && !w.ladder.beaten.includes(site.hiddenUntil)))
+    return null;
+  // Transit records opens a standard codesmith (vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt, 4.3.1).
+  if (w.contract === 'completed' && site.id === ctx.content.contract.issuer)
+    return { ...site, services: { ...site.services, codesmith: true } };
+  return site;
+}
+
 export function siteHere(ctx: WastesContext, w: WastesWorld): WastesSite | null {
-  const site = viewOf(ctx.content, w.map).site(w.position);
-  return site && (site.hiddenUntil === undefined || w.ladder.beaten.includes(site.hiddenUntil))
-    ? site
-    : null;
+  return siteAt(ctx, w, w.position);
 }
 
 /** An SRD price here: the map's markup on top. */

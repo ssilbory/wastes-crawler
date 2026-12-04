@@ -72,3 +72,12 @@ it('reports invalid starter builds through character creation validation', () =>
   }));
   expect(() => recruitStarterCrew(ctx.data, ctx.rules, starters, [])).toThrow('Starter Mara Vale');
 });
+
+it('rejects a starter with an invalid spirit design', () => {
+  const starters = loadStarterCrew().map((s) =>
+    s.spirit ? { ...s, spirit: { ...s.spirit, form: 'unknown-form' } } : s,
+  );
+  expect(() => recruitStarterCrew(ctx.data, ctx.rules, starters, [], true)).toThrow(
+    'Starter Sera Voss',
+  );
+});
