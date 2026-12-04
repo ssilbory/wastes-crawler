@@ -25,9 +25,12 @@ test('fights a skirmish: orders, an end turn, then auto-resolve', async ({ page 
   const orders = page.getByRole('region', { name: "Rook's orders" });
   // The rifle reaches 50 meters; the gunmen's combat rifles do too. Each weapon is its own order,
   // with the roll to hit the target.
-  const rifle = orders.getByRole('button', { name: 'Rifle (d20 +1)' });
+  const rifle = orders.getByRole('button', { name: 'Rifle (d20 +1)', exact: true });
   await expect(rifle).toBeEnabled();
-  await orders.getByRole('button', { name: 'Take cover' }).click();
+  const preset = orders.getByRole('combobox', { name: 'Default order' });
+  await preset.selectOption('cover');
+  await orders.getByRole('button', { name: 'Use default · Take cover' }).click();
+  await expect(orders.getByRole('button', { name: /Use default/ })).toBeDisabled();
   await expect(crew.getByTitle(/in cover/)).toBeVisible();
   // Number keys give the orders: the rifle is the first.
   await page.keyboard.press('1');
@@ -45,6 +48,7 @@ test('fights a skirmish: orders, an end turn, then auto-resolve', async ({ page 
   await page.getByRole('button', { name: 'New skirmish' }).click();
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Fight' }).click();
+  await expect(preset).toHaveValue('cover');
   await page.getByRole('button', { name: 'Auto-resolve' }).click();
   await expect(page.getByRole('status')).toHaveText(/Victory\.|Defeat\./);
 });

@@ -124,6 +124,9 @@ test('plays the Wastes, a shipped realm of five maps', async ({ page }) => {
   await expect(intro).toContainText('shuts its gates to you');
   await intro.getByRole('button', { name: 'Begin the journey' }).click();
   await expect(page.getByRole('group', { name: 'Overland map' })).toBeVisible();
+  await expect(page.getByLabel('Campaign lead')).toContainText(
+    "The Scrap King's Pumpworks in The Dust Fringe",
+  );
   await inWindow(page, 'Warlords', (warlords) =>
     expect(warlords).toContainText(
       "The Scrap King, The Dust Fringe: holds The Scrap King's Pumpworks",
@@ -131,6 +134,23 @@ test('plays the Wastes, a shipped realm of five maps', async ({ page }) => {
   );
   await page.reload();
   await expect(page.getByText(/Slot 1: .* · The Wastes · Dustwell · /)).toBeVisible();
+  // Resume after a warlord falls, then after the last one falls.
+  for (const [fallen, expected] of [
+    [['scrap-king'], 'Vesk, the Salt Baron'],
+    [
+      ['scrap-king', 'baron-vesk', 'khan-oduran', 'the-tallyman', 'the-sunlord'],
+      'All the Wastes warlords have fallen.',
+    ],
+  ] as const) {
+    await page.evaluate((ids) => {
+      const key = 'wastes-crawler.world';
+      const save = JSON.parse(localStorage.getItem(key) as string);
+      localStorage.setItem(key, JSON.stringify({ ...save, warlords: ids }));
+    }, fallen);
+    await page.reload();
+    await page.getByRole('button', { name: 'Continue journey' }).click();
+    await expect(page.getByLabel('Campaign lead')).toContainText(expected);
+  }
 });
 
 test('bars a Wastes village a warlord holds, leaving only the storm', async ({ page }) => {

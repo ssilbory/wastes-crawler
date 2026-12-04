@@ -164,6 +164,7 @@ export function newWastesWorld(
     setting === 'magic' ? (ctx.content.magicStart ?? ctx.content.start) : ctx.content.start;
   const world: WastesWorld = {
     kind: 'chrome-wastes-world',
+    contract: 'available',
     version: 1,
     magic,
     rng: rng.state() as [number, number, number, number],

@@ -3,6 +3,7 @@
 import type { WastesSite, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { foeName } from '../game/cwn/wastes/encounters.ts';
 import { route, viewOf } from '../game/cwn/wastes/map.ts';
+import { siteAt } from '../game/cwn/wastes/sites.ts';
 import { rigDaily, type WastesContext } from '../game/cwn/wastes/world.ts';
 import { fuelForSteps, hexSteps } from '../rules/cwn/wastes.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
@@ -59,11 +60,7 @@ export function wastesHexInfo(
   if (!(w.explored[w.map] ?? []).includes(key))
     return { title: 'Unexplored', lines: ['No one in the crew has seen this land.', ...where] };
   const terrain = view.terrain(h);
-  const found = view.site(h);
-  const site =
-    found && (found.hiddenUntil === undefined || w.ladder.beaten.includes(found.hiddenUntil))
-      ? found
-      : null;
+  const site = siteAt(ctx, w, h);
   const exit = view.exit(h);
   const scouted = w.scouted[key];
   const entry = scouted === undefined || scouted < 0 ? null : view.map.encounters[scouted];

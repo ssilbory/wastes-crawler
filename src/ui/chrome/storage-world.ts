@@ -7,10 +7,35 @@ import {
   type WastesSlotSave,
 } from '../../game/cwn/wastes/save.ts';
 
-import type { Slot } from '../storage.ts';
+import { SLOTS, type Slot } from '../storage.ts';
 
 const KEY = 'wastes-crawler.chrome.world';
 const slotKey = (slot: Slot) => (slot === 1 ? KEY : `${KEY}.${slot}`);
+
+const LAST = 'wastes-crawler.chrome.last-slot';
+
+export function rememberWastesSlot(slot: Slot): void {
+  try {
+    localStorage.setItem(LAST, String(slot));
+  } catch {
+    // The campaign can still run when the browser cannot remember this preference.
+  }
+}
+
+export function lastWastesSlot(): Slot | null {
+  try {
+    const last = Number(localStorage.getItem(LAST));
+    const order = [...SLOTS].sort((a, b) => Number(b === last) - Number(a === last));
+    return (
+      order.find((slot) => {
+        const world = loadWastesWorld(slot);
+        return world && !world.over;
+      }) ?? null
+    );
+  } catch {
+    return null;
+  }
+}
 
 export function loadWastesWorld(slot: Slot): WastesWorld | null {
   try {

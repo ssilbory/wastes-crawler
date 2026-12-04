@@ -827,3 +827,7 @@ button.cmd kbd {
     transition: none;
   }
 }
+
+.wastes-slots > main {
+  overflow-y: auto;
+}

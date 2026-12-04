@@ -5,6 +5,7 @@ import type { Battle, Combatant } from '../../game/cwn/combat/types.ts';
 import type { Command } from '../../render/cwn-commands.ts';
 import { Select } from '../builder/Field.tsx';
 import { panelProps, Tabs } from '../tabs.tsx';
+import { DefaultOrder } from './DefaultOrder.tsx';
 import { GracedOrders } from './GracedOrders.tsx';
 import { HackOrders } from './HackOrders.tsx';
 import { SpellOrders } from './SpellOrders.tsx';
@@ -79,6 +80,9 @@ export function BattleOrders(props: {
       <div class="cmd-groups" {...(tabs.length > 1 ? panelProps('orders', tab) : {})}>
         {tab === 'combat' && (
           <>
+            {c.kind === 'operator' && (
+              <DefaultOrder actor={c.id} commands={commands} onAct={props.onAct} />
+            )}
             {groups.map((g) => (
               <div key={g} class="cmd-group" role="group" aria-label={g}>
                 <h3>{g}</h3>
