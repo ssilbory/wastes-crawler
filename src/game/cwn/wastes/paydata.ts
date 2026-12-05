@@ -4,6 +4,7 @@
 // remote link kits.
 import type { Operator, WastesSite, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { sellPrice } from '../../../rules/cwn/settlements.ts';
+import { revealContractSource } from './contract.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
@@ -16,6 +17,7 @@ export function acceptContract(ctx: WastesContext, w: WastesWorld): string | nul
   if (siteHere(ctx, w)?.id !== job.issuer) return 'Visit the issuing settlement.';
   if (w.contract !== 'available') return 'This contract has already been accepted.';
   w.contract = 'active';
+  revealContractSource(ctx.content, w);
   addLog(w, `The crew accepts ${job.name}.`);
   return null;
 }

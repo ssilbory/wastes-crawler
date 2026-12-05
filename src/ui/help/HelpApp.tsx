@@ -25,16 +25,17 @@ export function HelpApp() {
             order for the active operator. Return to the entrance and tap Back to the rig to leave.
           </p>
           <p>
-            Open Leads for your next boss. At a settlement, tap its name to see the services
-            available there.
+            Open the ☰ menu and choose Contracts to see accepted jobs and their next steps. Leads
+            tracks your next boss, and Road log shows recent events. On the overland map, choose
+            Crew and rig to manage the crew. At a settlement, choose its name for local services.
           </p>
         </section>
         <section class="panel">
           <h2>Continue on another device</h2>
           <p>
-            Open Overland and export the campaign from its slot. On the other device, open Overland,
-            import the file into a slot, and press Continue. The file carries your crew, rig,
-            supplies, and campaign progress.
+            From the campaign menu, choose Return to campaign slots and export your campaign. On the
+            other device, open Overland, import the file into a slot, and press Continue. The file
+            carries your crew, rig, supplies, and campaign progress.
           </p>
         </section>
       </main>

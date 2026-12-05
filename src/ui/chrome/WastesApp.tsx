@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { toPartyTurn } from '../../game/cwn/combat/ai.ts';
 import type { Battle } from '../../game/cwn/combat/types.ts';
+import { revealContractSource } from '../../game/cwn/wastes/contract.ts';
 import { beginFight, endFight } from '../../game/cwn/wastes/encounters.ts';
 import { rngFromState, type Rng } from '../../rules/rng.ts';
 import '../world/hex-map.css';
@@ -17,6 +18,7 @@ import { EndingScreen } from './LadderPanels.tsx';
 import { won } from '../../game/cwn/crawl/ladder.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
 import { NewGame } from './NewWastesGame.tsx';
+import { CampaignMenu } from './CampaignMenu.tsx';
 import { CrewScreen } from './CrewScreen.tsx';
 import { TownScreen } from './TownScreen.tsx';
 import { WastesHud, type WastesScreen } from './WastesHud.tsx';
@@ -57,7 +59,11 @@ export function WastesApp(props: CampaignProps) {
 
 function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void }) {
   const [creatingOperator, setCreatingOperator] = useState(false);
-  const [world, setWorld] = useState<WastesWorld | null>(() => loadWastesWorld(props.slot));
+  const [world, setWorld] = useState<WastesWorld | null>(() => {
+    const saved = loadWastesWorld(props.slot);
+    if (saved) revealContractSource(ctx.content, saved);
+    return saved;
+  });
   useEffect(() => {
     if (world) rememberWastesSlot(props.slot);
   }, [props.slot, world]);
@@ -114,8 +120,35 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   };
 
   const battleRng = fightRng.current;
-  if (battle && battleRng) {
+  const here = siteHere(ctx, world);
+  const town = here && here.kind !== 'crawl' && !world.encounter && !world.over ? here.name : null;
+  const shown = town ? screen : screen === 'town' ? 'map' : screen;
+  const ending = won(ctx, world) && !world.ladder.ended && !world.over;
+  const onScreen = (s: WastesScreen) => {
+    setMessage(null);
+    setScreen(s);
+  };
+  const onCreate = world.over || world.encounter ? null : () => setCreatingOperator(true);
+  const canNavigate = !battle && !ending && !world.crawl && !creatingOperator;
+  const menu = (
+    <CampaignMenu
+      world={world}
+      town={town}
+      onScreen={canNavigate ? onScreen : null}
+      onCreate={canNavigate ? onCreate : null}
+    />
+  );
+  function campaign(view: JSX.Element) {
     return (
+      <>
+        {menu}
+        {view}
+      </>
+    );
+  }
+
+  if (battle && battleRng) {
+    return campaign(
       <BattleView title="Fight" battle={battle} rng={battleRng}>
         <button
           type="button"
@@ -132,28 +165,28 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
         >
           {world.crawl ? 'Back to the crawl' : 'Back to the road'}
         </button>
-      </BattleView>
+      </BattleView>,
     );
   }
 
-  if (won(ctx, world) && !world.ladder.ended && !world.over) {
-    return <EndingScreen ctx={ctx} play={play} />;
+  if (ending) {
+    return campaign(<EndingScreen ctx={ctx} play={play} />);
   }
 
   if (world.crawl && world.net && cyber) {
-    return (
+    return campaign(
       <NetScreen
         ctx={ctx}
         world={world}
         play={play}
         message={message}
         onCrew={() => setCyber(false)}
-      />
+      />,
     );
   }
 
   if (world.crawl) {
-    return (
+    return campaign(
       <CrawlScreen
         onCyber={() => setCyber(true)}
         ctx={ctx}
@@ -161,14 +194,11 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
         play={play}
         message={message}
         onFight={() => startFight((w, rng) => beginCrawlFight(ctx, w, rng))}
-      />
+      />,
     );
   }
 
-  const here = siteHere(ctx, world);
-  const town = here && here.kind !== 'crawl' && !world.encounter && !world.over ? here.name : null;
-  const shown = town ? screen : screen === 'town' ? 'map' : screen;
-  return (
+  return campaign(
     <>
       {creatingOperator && props.renderOperatorBuilder(() => setCreatingOperator(false))}
       <div hidden={creatingOperator} class={`wastes-screen wastes-screen-${shown}`}>
@@ -177,11 +207,8 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
           world={world}
           screen={shown}
           town={town}
-          onCreateOperator={world.over || world.encounter ? null : () => setCreatingOperator(true)}
-          onScreen={(s) => {
-            setMessage(null);
-            setScreen(s);
-          }}
+          onCreateOperator={onCreate}
+          onScreen={onScreen}
         />
         {shown === 'map' && (
           <WastesMapScreen
@@ -205,6 +232,6 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
         )}
         {shown === 'crew' && <CrewScreen ctx={ctx} world={world} play={play} message={message} />}
       </div>
-    </>
+    </>,
   );
 }

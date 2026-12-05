@@ -1,3 +1,4 @@
+import { isShortcut } from '../keys.ts';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { act, type Action } from '../../game/cwn/combat/actions.ts';
@@ -101,8 +102,7 @@ export function BattleView(props: {
   const keys = useRef<(e: KeyboardEvent) => void>(() => undefined);
   keys.current = (e) => {
     const el = e.target as HTMLElement | null;
-    if (battle.winner || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (el && ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)) return;
+    if (battle.winner || !isShortcut(e)) return;
     // The tabs use the arrow keys themselves.
     if (el?.getAttribute('role') === 'tab') return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {

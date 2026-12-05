@@ -83,13 +83,6 @@ export function QuarterPanel(props: {
           {plan.kind === 'hike' ? 'Hike' : 'Camp'} for the quarter
         </button>
       </div>
-      {props.destination && (
-        <p>
-          Destination: {props.destination.label}
-          {props.destination.hexes > 0 &&
-            ` · ${props.destination.hexes} hex${props.destination.hexes === 1 ? '' : 'es'} along the route`}
-        </p>
-      )}
       <div class="actions">
         {props.canHike && (
           <button type="button" aria-keyshortcuts="G" onClick={props.onTravel}>
@@ -100,19 +93,6 @@ export function QuarterPanel(props: {
           Nearest town
         </button>
       </div>
-      {props.canHike && (
-        <>
-          <p class="hint">
-            Travel on hikes by day and camps by night until the party arrives or something needs
-            you.
-          </p>
-        </>
-      )}
-      {props.travelled && (
-        <p class="bump" role="status">
-          {props.travelled}
-        </p>
-      )}
       <div class="tabs" role="radiogroup" aria-label="Plan">
         <button
           type="button"
@@ -134,6 +114,26 @@ export function QuarterPanel(props: {
           Camp
         </button>
       </div>
+      {props.destination && (
+        <p>
+          Destination: {props.destination.label}
+          {props.destination.hexes > 0 &&
+            ` · ${props.destination.hexes} hex${props.destination.hexes === 1 ? '' : 'es'} along the route`}
+        </p>
+      )}
+      {props.canHike && (
+        <>
+          <p class="hint">
+            Travel on hikes by day and camps by night until the party arrives or something needs
+            you.
+          </p>
+        </>
+      )}
+      {props.travelled && (
+        <p class="bump" role="status">
+          {props.travelled}
+        </p>
+      )}
       {!props.canHike && (
         <p class="hint">
           Click a hex on the map to set a destination, or Tab to the map and use the arrow keys and

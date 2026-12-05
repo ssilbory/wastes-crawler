@@ -1,6 +1,7 @@
 // Read-only drawing data for a Chrome Wastes map: the same hex cells the overland map draws
 // (hex-view.ts), from the wastes' own terrain, fog, sites, highways, and the rig.
 import type { WastesContent, WastesWorld } from '../data/schemas/cwn/index.ts';
+import { contractObjective } from '../game/cwn/wastes/contract.ts';
 import { viewOf } from '../game/cwn/wastes/map.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
 import { hexCenter, hexPoints, type HexCell } from './hex-view.ts';
@@ -15,6 +16,8 @@ export function wastesCells(
   const view = viewOf(content, w.map);
   const seen = new Set(w.explored[w.map] ?? []);
   const onRoute = new Set(route.map(hexKey));
+  const target = contractObjective(content, w)?.place;
+  const targetKey = target?.map.id === w.map ? hexKey(target.site) : null;
   const cells: HexCell[] = [];
   for (let row = 0; row < view.height; row++) {
     for (let col = 0; col < view.width; col++) {
@@ -37,15 +40,18 @@ export function wastesCells(
         cy: y,
         terrain: known ? terrain.art : null,
         terrainName: known ? terrain.name : null,
-        label: known ? `${site ?? terrain.name} (${key})` : `Unexplored (${key})`,
+        label: known
+          ? `${site ?? terrain.name} (${key})${key === targetKey ? `, ${content.contract.name}` : ''}`
+          : `Unexplored (${key})`,
         road: known && view.danger(h) === 'road',
         visited: known,
         site,
         party: key === hexKey(w.position),
         destination: destination !== null && key === hexKey(destination),
         route: onRoute.has(key),
-        quest: false,
-        questName: null,
+        quest: key === targetKey,
+        questName: key === targetKey ? content.contract.name : null,
+        questLabel: 'Contract',
         dungeon: null,
         exit: known ? (view.exit(h)?.name ?? null) : null,
         grove: null,
