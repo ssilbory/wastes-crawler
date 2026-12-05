@@ -75,7 +75,7 @@ export function chaseScene(ctx: WastesContext, w: WastesWorld): ChaseScene | nul
   };
 }
 
-const rigCar = (ctx: WastesContext, design: RigDesign) => ({
+export const rigCar = (ctx: WastesContext, design: RigDesign) => ({
   name: ctx.rules.vehicles.rig.name,
   art: vehicleArt(ctx, design.model).art,
 });

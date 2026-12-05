@@ -4,7 +4,9 @@ import { buyRoadMap, roadMapOffer, roadMapPrice } from '../../game/cwn/wastes/ro
 import { acceptContract, buyRemoteLink, sellPaydata } from '../../game/cwn/wastes/paydata.ts';
 import { busy, priceHere, siteHere } from '../../game/cwn/wastes/sites.ts';
 import { refuel, type Payment } from '../../game/cwn/wastes/travel.ts';
-import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { rigDesign, type WastesContext } from '../../game/cwn/wastes/world.ts';
+import { rigCar } from '../../render/chase-view.ts';
+import { GateNineScene } from './GateNineScene.tsx';
 import { servicesOf } from '../../render/wastes-info.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { dollars } from './data.ts';
@@ -46,6 +48,7 @@ export function TownScreen(props: {
   );
   const here = siteHere(ctx, world);
   if (!here) return null;
+  const design = rigDesign(ctx, world);
   const job = ctx.content.contract;
   const file = world.stash.paydata.findIndex((p) => p.site === job.source);
   const mapPayments: Payment[] = here.services.credits
@@ -54,7 +57,15 @@ export function TownScreen(props: {
   return (
     <section class="wastes-pages" aria-label="Town services" tabIndex={0}>
       <section class="sheet" aria-label={here.name}>
-        <h2>{here.name}</h2>
+        <h2 class={here.id === 'gate-nine' ? 'gate-nine-heading' : undefined}>
+          {here.id === 'gate-nine' && (
+            <GateNineScene
+              art={rigCar(ctx, design).art}
+              ram={design.fittings.includes('ram-plate')}
+            />
+          )}
+          <span>{here.name}</span>
+        </h2>
         <p class="hint">{servicesOf(here).join(' · ') || 'Nothing for sale here.'}</p>
         {here.services.workshop && (
           <p class="hint">
