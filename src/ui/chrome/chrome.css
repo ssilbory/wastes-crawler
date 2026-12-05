@@ -876,3 +876,26 @@ button.cmd kbd {
     min-width: 620px;
   }
 }
+
+.gate-nine-heading {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #292833;
+  color: #ffe6b6;
+}
+
+.gate-nine-heading span {
+  position: relative;
+  padding-inline: 0.3em;
+  background: #292833;
+}
+
+.gate-nine-scene {
+  position: absolute;
+  inset: 0 0 0 auto;
+  height: 100%;
+  width: auto;
+  max-width: 68%;
+  pointer-events: none;
+}

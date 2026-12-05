@@ -209,6 +209,9 @@ test('a roster operator joins the crew under way at Gate Nine, once', async ({ p
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
   await page.getByRole('button', { name: 'Visit Gate Nine' }).click();
+  const heading = page.getByRole('heading', { name: 'Gate Nine', exact: true });
+  await expect(heading).toHaveScreenshot('gate-nine-phone.png', { scale: 'css' });
+  await expect(page.getByRole('button', { name: 'Fill up' })).toBeInViewport();
   const panel = page.getByRole('region', { name: 'Join the crew' });
   const rook = panel.getByRole('group', { name: 'Rook' });
   await expect(rook).toContainText('Rook is already in the crew');
