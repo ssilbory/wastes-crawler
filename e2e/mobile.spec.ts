@@ -1,4 +1,5 @@
-import { devices, expect, test, type Page } from '@playwright/test';
+import { devices, expect, test, type Page, type Locator } from '@playwright/test';
+import { ROSTER } from './chrome-wastes-world.ts';
 import { importAndOpen } from './wizard.ts';
 import { closeWindow, openWindow } from './windows.ts';
 
@@ -23,6 +24,21 @@ async function fitsWidth(page: Page) {
       .map((el) => `${el.tagName}.${el.getAttribute('class') ?? ''}`),
   );
   expect(over).toEqual([]);
+}
+
+async function swipeUp(page: Page, x: number, y: number) {
+  const touch = await page.context().newCDPSession(page);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  for (const distance of [40, 90, 150, 210]) {
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x, y: y - distance }],
+    });
+  }
+  // Pause the finger before lifting so the swipe stops without a momentum fling.
+  await page.waitForTimeout(150);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await touch.detach();
 }
 
 test.describe('on a phone', () => {
@@ -78,6 +94,60 @@ test.describe('on a phone', () => {
     await expect(dialog).toHaveCount(0);
   });
 
+  test('holds a creation choice and a level-up skill to read their descriptions', async ({
+    page,
+  }) => {
+    async function hold(control: Locator) {
+      await control.scrollIntoViewIfNeeded();
+      const box = await control.boundingBox();
+      if (!box) throw new Error('Missing control');
+      const touch = await page.context().newCDPSession(page);
+      await touch.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
+      });
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await touch.detach();
+      return dialog;
+    }
+    await page.addInitScript(
+      (roster) => localStorage.setItem('wastes-crawler.chrome.operators', roster),
+      ROSTER,
+    );
+    await page.goto('/#/chrome/wastes/seed/road-1');
+    await page.getByRole('checkbox', { name: 'Rook' }).check();
+    await page.getByRole('button', { name: 'Roll out' }).tap();
+    await page.getByRole('button', { name: 'Character creation' }).tap();
+    const roll = page.getByRole('button', { name: 'Roll 3d6 in order' });
+    const help = await hold(roll);
+    await expect(help).toContainText('replace one roll with 14');
+    await help.getByRole('button', { name: 'Close' }).tap();
+    await expect(page.getByText(/^Rolled:/)).toHaveCount(0);
+    await roll.tap();
+    await expect(page.getByText(/^Rolled:/)).toBeVisible();
+    await page.getByRole('button', { name: /^Next: Background/ }).tap();
+    await expect(page.getByRole('heading', { name: /2\. Background/ })).toBeInViewport();
+    await page.getByRole('button', { name: 'Cancel', exact: true }).tap();
+
+    await page.evaluate(() => {
+      const key = 'wastes-crawler.chrome.world';
+      const world = JSON.parse(localStorage.getItem(key) as string);
+      world.crew[0].skillPoints = 3;
+      localStorage.setItem(key, JSON.stringify(world));
+    });
+    await page.reload();
+    await page.getByRole('button', { name: 'Crew and rig' }).tap();
+    const levels = page.getByRole('group', { name: 'Rook levels up' });
+    const skill = levels.getByRole('combobox', { name: 'Skill', exact: true });
+    await skill.selectOption('fix');
+    const skillHelp = await hold(skill);
+    await expect(skillHelp).toContainText('Create and repair devices');
+    await skillHelp.getByRole('button', { name: 'Close' }).tap();
+    await expect(levels).toContainText('3 skill points');
+  });
+
   test('scrolls Chrome Wastes setup and rolls out with the action in view', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 680 });
     await page.goto('/#/chrome/wastes');
@@ -97,23 +167,66 @@ test.describe('on a phone', () => {
     const bounds = await setup.boundingBox();
     if (!bounds) throw new Error('Chrome setup has no scrollable area');
     expect(await setup.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(0);
-    const touch = await page.context().newCDPSession(page);
-    const x = Math.round(bounds.x + bounds.width / 2);
-    const y = Math.round(bounds.y + bounds.height * 0.75);
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-    for (const distance of [40, 90, 150, 210]) {
-      await touch.send('Input.dispatchTouchEvent', {
-        type: 'touchMove',
-        touchPoints: [{ x, y: y - distance }],
-      });
-    }
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await swipeUp(page, bounds.x + bounds.width / 2, bounds.y + bounds.height * 0.75);
     await expect.poll(() => setup.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
     await expect(rollOut).toBeInViewport({ ratio: 1 });
 
     await rollOut.tap();
     await expect(page).toHaveURL(/#\/chrome\/wastes\/slot\/1$/);
     await expect(page.getByRole('button', { name: 'Crew and rig' })).toBeVisible();
+  });
+
+  test('swipes from the Chrome map to the travel buttons and drives', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 680 });
+    await page.addInitScript(
+      (roster) => localStorage.setItem('wastes-crawler.chrome.operators', roster),
+      ROSTER,
+    );
+    await page.goto('/#/chrome/wastes/seed/road-1');
+    await page.getByRole('checkbox', { name: 'Rook' }).check();
+    await page.getByRole('button', { name: 'Roll out' }).tap();
+    await page.locator('[data-hex="3,12"]').tap();
+    const drive = page.getByRole('button', { name: 'Drive today only' });
+    await swipeUp(page, 195, 640);
+    await expect(page.getByRole('button', { name: 'Travel there' })).toBeInViewport();
+    await expect(drive).toBeInViewport({ ratio: 1 });
+    await drive.tap();
+    await expect(page.getByRole('region', { name: 'Status' })).toContainText('7/8 of the day left');
+  });
+
+  test('swipes to the last Chrome campaign slot and opens setup', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 480 });
+    await page.goto('/#/chrome/wastes');
+    const start = page
+      .getByRole('region', { name: 'Slot 3' })
+      .getByRole('button', { name: 'New game' });
+    await expect(start).not.toBeInViewport();
+    await expect(async () => {
+      await swipeUp(page, 180, 440);
+      await expect(start).toBeInViewport({ ratio: 1, timeout: 250 });
+    }).toPass({ timeout: 5000 });
+    await start.tap();
+    await expect(page.getByRole('button', { name: 'Roll out' })).toBeInViewport();
+  });
+
+  test('swipes to Chrome skirmish orders on a short phone screen', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 560 });
+    await page.addInitScript(
+      (roster) => localStorage.setItem('wastes-crawler.chrome.operators', roster),
+      ROSTER,
+    );
+    await page.goto('/#/chrome/skirmish/seed/e2e-2');
+    await page.getByRole('checkbox', { name: 'Rook' }).check();
+    await page.getByRole('button', { name: 'Fight', exact: true }).tap();
+    const orders = page.getByRole('region', { name: "Rook's orders" });
+    const rifle = orders.getByRole('button', { name: /^Rifle / });
+    await expect(rifle).not.toBeInViewport({ ratio: 1 });
+    await expect(async () => {
+      await swipeUp(page, 150, 515);
+      await expect(rifle).toBeInViewport({ ratio: 1, timeout: 250 });
+    }).toPass({ timeout: 5000 });
+    await rifle.tap();
+    await expect(page.getByRole('region', { name: 'Your crew' })).toContainText('Rifle 5/6');
   });
 
   test('plays the map, a town, and a dungeon in one column', async ({ page }) => {

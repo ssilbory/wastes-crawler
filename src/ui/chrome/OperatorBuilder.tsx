@@ -1,3 +1,4 @@
+import { usePressHint } from '../hint.tsx';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Operator } from '../../data/schemas/cwn/index.ts';
 import {
@@ -70,12 +71,17 @@ export function OperatorBuilder(props: {
   onCancel: () => void;
   inCampaign?: boolean;
 }) {
+  const pressHint = usePressHint();
   const rng = useRef(freshRng());
   const [choices, setChoices] = useState<OperatorChoices>(emptyOperatorChoices);
   const [at, setAt] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const wizard = useRef<HTMLDivElement>(null);
   const pages = useRef<HTMLDivElement>(null);
-  useEffect(() => pages.current?.scrollTo(0, 0), [at]);
+  useEffect(() => {
+    pages.current?.scrollTo(0, 0);
+    wizard.current?.scrollTo(0, 0);
+  }, [at]);
   const ev = useMemo(() => evaluateOperator(cwn, chromeRules, choices), [choices]);
 
   const set = (patch: Partial<OperatorChoices>) =>
@@ -124,7 +130,7 @@ export function OperatorBuilder(props: {
   };
 
   return (
-    <div class="builder wizard chrome-builder">
+    <div class="builder wizard chrome-builder" ref={wizard} {...pressHint}>
       <div>
         {!props.inCampaign && <ChromeTabs current="creation" />}
         <nav class="step-nav" aria-label="Operator steps">

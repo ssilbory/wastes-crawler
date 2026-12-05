@@ -1,3 +1,4 @@
+import { usePressHint } from '../hint.tsx';
 import { useRef, useState } from 'preact/hooks';
 import type { Character } from '../../data/schemas/index.ts';
 import { advance, levelPlan, type LevelPlan } from '../../game/character/advance.ts';
@@ -44,6 +45,7 @@ function LevelSteps(props: {
   onCommit: (choices: Parameters<typeof levelUpMember>[3], spend: SpendStep[]) => void;
   onCancel: () => void;
 }) {
+  const pressHint = usePressHint();
   const { character: c, plan } = props;
   const [at, setAt] = useState(0);
   const [foci, setFoci] = useState<FocusChoice[]>(plan?.focusPicks.map(() => ({ id: '' })) ?? []);
@@ -83,7 +85,7 @@ function LevelSteps(props: {
           ))}
         </ol>
       )}
-      <section class="level-screen" aria-label={TITLES[screen]}>
+      <section class="level-screen" aria-label={TITLES[screen]} {...pressHint}>
         <h3>{TITLES[screen]}</h3>
         {plan && screen === 'foci' && (
           <FociPicks character={c} plan={plan} foci={foci} onChange={setFoci} />

@@ -1,3 +1,5 @@
+import { attributeHelp } from './data.ts';
+import { usePressHint } from '../hint.tsx';
 import { useState } from 'preact/hooks';
 import type { Attribute } from '../../data/schemas/index.ts';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
@@ -58,6 +60,7 @@ const ATTRS: Attribute[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 
 /** One operator's level-up choices: skill points, attribute boosts, Focus and Edge picks. */
 function LevelUp(props: { ctx: WastesContext; o: Operator; play: Play }) {
+  const pressHint = usePressHint();
   const { ctx, o, play } = props;
   const skills = ctx.data.skills.filter((s) => o.magic || !s.magic);
   const [skill, setSkill] = useState(skills[0]?.id ?? '');
@@ -78,7 +81,7 @@ function LevelUp(props: { ctx: WastesContext; o: Operator; play: Play }) {
     .map((g) => grantChoices(ctx.data, g, o.magic))
     .find((c) => c.length > 1);
   return (
-    <div role="group" aria-label={`${o.name} levels up`}>
+    <div role="group" aria-label={`${o.name} levels up`} {...pressHint}>
       <h3>
         {o.name}, level {o.level}: {o.skillPoints} skill points
         {o.pendingFoci > 0 ? `, ${o.pendingFoci} Focus pick` : ''}
@@ -90,6 +93,7 @@ function LevelUp(props: { ctx: WastesContext; o: Operator; play: Play }) {
           value={skill}
           options={skills.map((s) => ({
             value: s.id,
+            hint: s.text,
             label: `${s.name} (${o.skills[s.id] ?? '-'})`,
           }))}
           onChange={setSkill}
@@ -100,7 +104,11 @@ function LevelUp(props: { ctx: WastesContext; o: Operator; play: Play }) {
         <Select
           label="Attribute"
           value={attr}
-          options={ATTRS.map((a) => ({ value: a, label: `${a} ${o.scores[a]}` }))}
+          options={ATTRS.map((a) => ({
+            value: a,
+            hint: attributeHelp[a],
+            label: `${a} ${o.scores[a]}`,
+          }))}
           onChange={(v) => setAttr(v as Attribute)}
         />
         <button type="button" onClick={() => apply((x) => boostAttribute(x, attr))}>
@@ -111,7 +119,14 @@ function LevelUp(props: { ctx: WastesContext; o: Operator; play: Play }) {
         <Select
           label="Bonus skill"
           value={bonus}
-          options={[{ value: '', label: 'choose…' }, ...open.map((s) => ({ value: s, label: s }))]}
+          options={[
+            { value: '', label: 'choose…' },
+            ...open.map((s) => ({
+              value: s,
+              label: s,
+              hint: skills.find((skill) => skill.id === s)?.text,
+            })),
+          ]}
           onChange={setBonus}
         />
       )}
@@ -120,7 +135,11 @@ function LevelUp(props: { ctx: WastesContext; o: Operator; play: Play }) {
           <Select
             label="Focus"
             value={focus}
-            options={ctx.data.foci.map((f) => ({ value: f.id, label: f.name }))}
+            options={ctx.data.foci.map((f) => ({
+              value: f.id,
+              label: f.name,
+              hint: [f.level1, f.level2].filter(Boolean).join('\n'),
+            }))}
             onChange={setFocus}
           />
           <button
@@ -140,7 +159,7 @@ function LevelUp(props: { ctx: WastesContext; o: Operator; play: Play }) {
               { value: '', label: 'choose…' },
               ...ctx.data.edges
                 .filter((e) => !e.magic)
-                .map((e) => ({ value: e.id, label: e.name })),
+                .map((e) => ({ value: e.id, label: e.name, hint: e.text })),
             ]}
             onChange={setEdge}
           />

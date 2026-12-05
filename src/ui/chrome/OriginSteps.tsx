@@ -14,11 +14,11 @@ import {
 import type { Rng } from '../../rules/rng.ts';
 import { Select, Step } from '../builder/Field.tsx';
 import { entryLabel, type StepProps } from './common.ts';
-import { ATTRIBUTE_NAMES, chromeRules, cwn, signed, TRAIT_TEXT } from './data.ts';
+import { attributeHelp, ATTRIBUTE_NAMES, chromeRules, cwn, signed, TRAIT_TEXT } from './data.ts';
 import { SkillPicks } from './SkillPicks.tsx';
 
 const attrOptions = (list: readonly Attribute[]) =>
-  list.map((a) => ({ value: a, label: ATTRIBUTE_NAMES[a] }));
+  list.map((a) => ({ value: a, hint: attributeHelp[a], label: ATTRIBUTE_NAMES[a] }));
 
 /** 1.1.1: roll 3d6 in order and make one score 14, or place the array. */
 export function AttributesStep(props: StepProps & { rng: Rng }) {
@@ -38,13 +38,18 @@ export function AttributesStep(props: StepProps & { rng: Rng }) {
       <div class="actions">
         <button
           type="button"
+          title="Roll six scores in order. You can replace one roll with 14."
           onClick={() =>
             set({ attributes: { kind: 'roll', rolled: rollCwnScores(props.rng), swap: null } })
           }
         >
           Roll 3d6 in order
         </button>
-        <button type="button" onClick={() => set({ attributes: { kind: 'array', scores: {} } })}>
+        <button
+          type="button"
+          title="Assign each listed score to one attribute."
+          onClick={() => set({ attributes: { kind: 'array', scores: {} } })}
+        >
           Place {CWN_ARRAY.join(', ')}
         </button>
       </div>
@@ -75,6 +80,7 @@ export function AttributesStep(props: StepProps & { rng: Rng }) {
               <Select
                 key={attr}
                 label={ATTRIBUTE_NAMES[attr]}
+                hint={attributeHelp[attr]}
                 value={current === undefined ? '' : String(current)}
                 options={values.map((v) => ({ value: String(v), label: String(v) }))}
                 onChange={(v) => {
@@ -153,8 +159,12 @@ export function BackgroundStep(props: StepProps & { rng: Rng }) {
         label="Background"
         value={bg?.id ?? ''}
         options={[
-          ...cwn.backgrounds.map((b) => ({ value: b.id, label: b.name })),
-          ...races.map((r) => ({ value: r.id, label: `${r.name} (race)` })),
+          ...cwn.backgrounds.map((b) => ({
+            value: b.id,
+            label: b.name,
+            hint: `Free skill: ${entryLabel(b.freeSkill)}`,
+          })),
+          ...races.map((r) => ({ value: r.id, label: `${r.name} (race)`, hint: r.text })),
         ]}
         onChange={(v) => set({ background: v === '' ? null : { id: v, mode: 'pick', picks: [] } })}
       />
@@ -198,7 +208,18 @@ export function BackgroundStep(props: StepProps & { rng: Rng }) {
                 label={`Learning pick ${n + 1}`}
                 value={bg.picks[n] === undefined ? '' : String(bg.picks[n])}
                 options={record.learning.flatMap((e, i) =>
-                  e.kind === 'any-skill' ? [] : [{ value: String(i), label: entryLabel(e) }],
+                  e.kind === 'any-skill'
+                    ? []
+                    : [
+                        {
+                          value: String(i),
+                          label: entryLabel(e),
+                          hint:
+                            e.kind === 'skill'
+                              ? cwn.skills.find((s) => s.id === e.skill)?.text
+                              : undefined,
+                        },
+                      ],
                 )}
                 onChange={(v) => {
                   const picks = [...bg.picks];

@@ -52,7 +52,7 @@ export function TownScreen(props: {
     ? ['bullets', 'scrap', 'credits']
     : ['bullets', 'scrap'];
   return (
-    <div class="wastes-pages">
+    <section class="wastes-pages" aria-label="Town services" tabIndex={0}>
       <section class="sheet" aria-label={here.name}>
         <h2>{here.name}</h2>
         <p class="hint">{servicesOf(here).join(' · ') || 'Nothing for sale here.'}</p>
@@ -139,6 +139,6 @@ export function TownScreen(props: {
       <DocPanel ctx={ctx} world={world} play={play} />
       <RecruitPanel ctx={ctx} world={world} operators={props.operators} play={play} />
       <RoadLog world={world} lines={6} />
-    </div>
+    </section>
   );
 }

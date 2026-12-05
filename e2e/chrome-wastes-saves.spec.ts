@@ -199,6 +199,7 @@ test('opens character creation from the campaign and returns to the same map', a
 });
 
 test('a roster operator joins the crew under way at Gate Nine, once', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 680 });
   const roster = JSON.parse(ROSTER);
   roster.operators.push({ ...roster.operators[0], id: 'vex', name: 'Vex' });
   await page.addInitScript((text) => {
@@ -214,7 +215,13 @@ test('a roster operator joins the crew under way at Gate Nine, once', async ({ p
   await expect(rook.getByRole('button', { name: 'Join' })).toBeDisabled();
   const vex = panel.getByRole('group', { name: 'Vex' });
   await expect(vex).toContainText('Joins at level 1.');
-  await vex.getByRole('button', { name: 'Join' }).click();
+  const town = page.getByRole('region', { name: 'Town services' });
+  const join = vex.getByRole('button', { name: 'Join' });
+  await expect(join).not.toBeInViewport();
+  await town.focus();
+  await page.keyboard.press('End');
+  await expect(join).toBeInViewport({ ratio: 1 });
+  await join.click();
   await expect(page.getByRole('region', { name: 'Status' })).toContainText('Vex 8/8');
   await expect(page.getByRole('region', { name: 'Road log' })).toContainText('Vex joins the crew.');
   await expect(vex).toContainText('Vex is already in the crew');

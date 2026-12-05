@@ -41,32 +41,6 @@
 }
 
 @media (max-width: 760px) {
-  /* A Chrome Wastes fight scrolls as a page: the crew above the foes, the orders, a short log. */
-  .builder.chrome-list.battle-screen {
-    height: auto;
-    overflow: visible;
-  }
-  .battle-screen main {
-    height: auto;
-  }
-  .bf {
-    grid-template-columns: 1fr;
-  }
-  .bf-bands {
-    min-height: 0;
-  }
-  .battle-log ol {
-    flex: none;
-    max-height: 12rem;
-  }
-  .turn-keys {
-    display: none;
-  }
-  /* The road keeps a readable size and scrolls sideways. */
-  .road-strip {
-    min-width: 620px;
-  }
-
   /* The screen scrolls as a whole instead of fitting the window. */
   .world {
     overflow-y: auto;

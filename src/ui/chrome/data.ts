@@ -36,6 +36,16 @@ export const ATTRIBUTE_NAMES: Record<Attribute, string> = {
   cha: 'Charisma',
 };
 
+// CWN SRD 1.1.0, Attributes.
+export const attributeHelp: Record<Attribute, string> = {
+  str: 'Physical strength, melee combat, and carrying gear.',
+  dex: 'Speed, evasion, manual dexterity, and combat initiative.',
+  con: 'Hardiness, enduring injury, and tolerating cyberware.',
+  int: 'Memory, reasoning, technical skills, and education.',
+  wis: 'Noticing things, judging situations, and intuition.',
+  cha: 'Commanding attention, charming others, and being taken seriously.',
+};
+
 export const skillName = (id: string) => cwn.skills.find((s) => s.id === id)?.name ?? id;
 export const edgeName = (id: string) => cwn.edges.find((e) => e.id === id)?.name ?? id;
 export const focusName = (id: string) => cwn.foci.find((f) => f.id === id)?.name ?? id;

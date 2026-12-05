@@ -171,10 +171,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   return (
     <>
       {creatingOperator && props.renderOperatorBuilder(() => setCreatingOperator(false))}
-      <div
-        hidden={creatingOperator}
-        class={shown === 'crew' ? 'wastes-screen wastes-screen-crew' : 'wastes-screen'}
-      >
+      <div hidden={creatingOperator} class={`wastes-screen wastes-screen-${shown}`}>
         <WastesHud
           ctx={ctx}
           world={world}

@@ -1,3 +1,4 @@
+import { usePressHint } from '../hint.tsx';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Character } from '../../data/schemas/index.ts';
 import { rollAttributes } from '../../game/character/attributes.ts';
@@ -52,6 +53,7 @@ export function Builder(props: {
   const [errors, setErrors] = useState<string[]>([]);
   /** The wizard step on screen. Every step stays mounted so its own picks survive moving on. */
   const [at, setAt] = useState(0);
+  const pressHint = usePressHint();
   const pages = useRef<HTMLDivElement>(null);
   useEffect(() => pages.current?.scrollTo(0, 0), [at]);
 
@@ -114,7 +116,7 @@ export function Builder(props: {
           </div>
         </main>
       ) : (
-        <main class="wizard">
+        <main class="wizard" {...pressHint}>
           <StepNav statuses={ev.steps} at={at} onGo={setAt} />
           <div class="wizard-body">
             <div class="wizard-pages" ref={pages}>
