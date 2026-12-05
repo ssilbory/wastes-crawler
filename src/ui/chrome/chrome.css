@@ -877,7 +877,7 @@ button.cmd kbd {
   }
 }
 
-.gate-nine-heading {
+.wastes-town-heading {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -885,13 +885,13 @@ button.cmd kbd {
   color: #ffe6b6;
 }
 
-.gate-nine-heading span {
+.wastes-town-heading span {
   position: relative;
   padding-inline: 0.3em;
   background: #292833;
 }
 
-.gate-nine-scene {
+.wastes-town-scene {
   position: absolute;
   inset: 0 0 0 auto;
   height: 100%;

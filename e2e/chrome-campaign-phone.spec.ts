@@ -18,6 +18,12 @@ test('drives, fights in a crawl, returns to town and carries the campaign to ano
   await page.locator('[data-hex="12,7"]').tap();
   await page.getByRole('button', { name: 'Travel there' }).tap();
   await page.getByRole('button', { name: 'Go into Old Transit Hub' }).tap();
+  const menu = page.getByRole('button', { name: 'Menu', exact: true });
+  const windows = page.getByRole('navigation', { name: 'Windows' });
+  await menu.tap();
+  await expect(windows.getByRole('button', { name: 'Gate Nine' })).toHaveCount(0);
+  await windows.getByRole('button', { name: 'Leads' }).tap();
+  await page.getByRole('dialog', { name: 'Leads' }).getByRole('button', { name: 'Close' }).tap();
   // Put one roach at the entrance so the test exercises a combat order on every run.
   const badLevel = await page.evaluate(() => {
     const key = 'wastes-crawler.chrome.world';
@@ -45,6 +51,14 @@ test('drives, fights in a crawl, returns to town and carries the campaign to ano
   });
   await page.reload();
   await page.getByRole('button', { name: 'Fight', exact: true }).tap();
+  await menu.tap();
+  await windows.getByRole('button', { name: 'Road log' }).tap();
+  const fightLog = page.getByRole('region', { name: 'Fight log' });
+  const before = await fightLog.innerText();
+  await page.keyboard.press('1');
+  await expect(fightLog).toHaveText(before, { useInnerText: true });
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
   await page.locator('button.cmd:enabled').first().tap();
   const finish = page.getByRole('button', { name: 'Auto-resolve' });
   if (await finish.isVisible()) await finish.tap();

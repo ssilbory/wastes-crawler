@@ -1117,7 +1117,7 @@ With three in front and four behind, the fourth rear slot has no cover and can b
 
 ## Chrome Wastes
 
-Gate Nine offers Transit records once per campaign. After accepting, sell one Old Transit Hub datafile to Gate Nine for credits to finish the job. Copy File, deck Memory, and the existing full-credit paydata price apply. Delivery permanently opens a codesmith counter at Gate Nine for that campaign. It sells remote link kits and programs at the usual local codesmith prices. Leads records completion and the new service.
+Gate Nine offers Transit records once per campaign. Taking the contract reveals the recovery site’s hex. The map marks the site until the crew has a matching file, then marks Gate Nine for delivery. The Contracts journal shows the current objective and retains the completed job. After accepting, sell one Old Transit Hub datafile to Gate Nine for credits to finish the job. Copy File, deck Memory, and the existing full-credit paydata price apply. Delivery permanently opens a codesmith counter at Gate Nine for that campaign. It sells remote link kits and programs at the usual local codesmith prices. Leads records completion and the new service.
 
 **Chrome Wastes (Sam's calls, 2026-11-23; docs/decisions/0005-chrome-wastes.md):** a second game on the Cities Without Number rules (vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt, cited by section number), set in the wasteland outside a city that is never entered. It shares the engine with the fantasy game but nothing of its rules, content, roster, or saves.
 

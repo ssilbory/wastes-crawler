@@ -11,6 +11,7 @@ import { SidePanel } from './SidePanel.tsx';
 import { blockadeText, heldText, shutView, stormView } from '../../render/siege-view.ts';
 import { storm } from '../../game/world/storm.ts';
 import { PartyPanel } from '../world/PartyPanel.tsx';
+import { TownSkyline } from './TownSkyline.tsx';
 import { QuestsTab } from './QuestsTab.tsx';
 import { ServicesTab } from './ServicesTab.tsx';
 import { ShopTab } from './ShopTab.tsx';
@@ -88,7 +89,10 @@ export function TownScreen(props: {
   return (
     <div class="world town">
       <div class="world-bar">
-        <h1 class="date">{town.name}</h1>
+        <h1 class="date town-title">
+          <span>{town.name}</span>
+          <TownSkyline town={town} region={w.region} />
+        </h1>
         <div class="bar-status">
           <span>Purse: {crowns(w.purse)}</span>
           <span>Loot: {lootText(w.loot)}</span>

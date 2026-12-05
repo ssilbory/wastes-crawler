@@ -154,12 +154,6 @@ export function WastesMapScreen(props: {
           </section>
         )}
         <section class="sheet" aria-label="Hex">
-          <h2>{info.title}</h2>
-          <ul class="hex-info">
-            {info.lines.map((l) => (
-              <li key={l}>{l}</li>
-            ))}
-          </ul>
           {!busy && (
             <div class="actions">
               {away && path !== null && (
@@ -182,6 +176,12 @@ export function WastesMapScreen(props: {
               {props.message}
             </p>
           )}
+          <h2>{info.title}</h2>
+          <ul class="hex-info">
+            {info.lines.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
         </section>
         {!busy && (here || exit || scouts(ctx, world).length > 0) && (
           <section class="sheet" aria-label="Here">

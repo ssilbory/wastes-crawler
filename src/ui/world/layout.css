@@ -249,3 +249,17 @@
 .characters .sheet.final > :is(table, dl, ul, p) {
   break-inside: avoid;
 }
+
+.town-title {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  max-width: 100%;
+}
+
+.town-skyline {
+  width: 4.7em;
+  height: 1em;
+  min-width: 0;
+  pointer-events: none;
+}

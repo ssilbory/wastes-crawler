@@ -176,6 +176,47 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('button', { name: 'Crew and rig' })).toBeVisible();
   });
 
+  test('opens Chrome campaign screens from the menu and returns to the same slot', async ({
+    page,
+  }) => {
+    await page.goto('/#/chrome/wastes');
+    const slot = page.getByRole('region', { name: 'Slot 2' });
+    await slot.getByRole('button', { name: 'New game' }).tap();
+    const menu = page.getByRole('button', { name: 'Menu', exact: true });
+    await menu.tap();
+    await expect(page.getByRole('navigation', { name: 'Sections' })).toContainText('Operators');
+    await menu.tap();
+    await page.getByRole('button', { name: 'Use the starter crew' }).tap();
+    await page.getByRole('button', { name: 'Roll out' }).tap();
+    const pick = async (name: string) => {
+      await menu.tap();
+      await page
+        .getByRole('navigation', { name: 'Windows' })
+        .getByRole('button', { name, exact: true })
+        .tap();
+    };
+    await pick('Crew and rig');
+    await expect(page.getByRole('region', { name: 'Crew and rig' })).toBeVisible();
+    await pick('Gate Nine');
+    const town = page.getByRole('region', { name: 'Town services' });
+    await expect(town).toBeVisible();
+    for (const name of ['Road log', 'Leads']) {
+      await pick(name);
+      const dialog = page.getByRole('dialog', { name });
+      await expect(dialog.getByRole('region', { name })).toBeVisible();
+      await dialog.getByRole('button', { name: 'Close' }).tap();
+      await expect(town).toBeVisible();
+    }
+    await pick('Character creation');
+    await page.getByRole('button', { name: 'Cancel', exact: true }).tap();
+    await expect(town).toBeVisible();
+    await expect(page).toHaveURL(/slot\/2$/);
+    await pick('Return to campaign slots');
+    await expect(slot.getByRole('link', { name: 'Continue' })).toBeVisible();
+    await menu.tap();
+    await expect(page.getByRole('navigation', { name: 'Sections' })).toContainText('Overland');
+  });
+
   test('swipes from the Chrome map to the travel buttons and drives', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 680 });
     await page.addInitScript(
@@ -187,6 +228,12 @@ test.describe('on a phone', () => {
     await page.getByRole('button', { name: 'Roll out' }).tap();
     await page.locator('[data-hex="3,12"]').tap();
     const drive = page.getByRole('button', { name: 'Drive today only' });
+    const details = page.getByRole('region', { name: 'Hex', exact: true }).getByRole('heading');
+    const camp = page.getByRole('button', { name: 'Make camp' });
+    const campBounds = await camp.boundingBox();
+    const detailsBounds = await details.boundingBox();
+    if (!campBounds || !detailsBounds) throw new Error('Missing map controls or location heading');
+    expect(campBounds.y + campBounds.height).toBeLessThanOrEqual(detailsBounds.y);
     await swipeUp(page, 195, 640);
     await expect(page.getByRole('button', { name: 'Travel there' })).toBeInViewport();
     await expect(drive).toBeInViewport({ ratio: 1 });

@@ -78,6 +78,16 @@ test('rests at the inn, shops, and changes the party at the tavern', async ({ pa
   await expect(page.getByRole('group', { name: 'Overland map' })).toBeVisible();
 });
 
+test('shows the Rubblegate gatehouse in the phone title row', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 680 });
+  await startInRubblegate(page);
+  await expect(page.getByRole('heading', { name: 'Rubblegate' })).toHaveScreenshot(
+    'rubblegate-phone.png',
+  );
+  await page.getByRole('tab', { name: 'Inn and healer' }).click();
+  await expect(page.getByRole('button', { name: /^Stay the night/ })).toBeVisible();
+});
+
 test('moves between the town tabs with the arrow keys', async ({ page }) => {
   await startInRubblegate(page);
   const tabs = page.getByRole('tablist', { name: 'Town' });

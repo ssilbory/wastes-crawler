@@ -11,7 +11,11 @@ export interface HexTip {
 
 /** Where a quest leads, by the quest's name when the map knows it. */
 const questLine = (c: HexCell): string | null =>
-  c.questName ? `Quest: ${c.questName}` : c.quest ? 'A quest leads here' : null;
+  c.questName
+    ? `${c.questLabel ?? 'Quest'}: ${c.questName}`
+    : c.quest
+      ? 'A quest leads here'
+      : null;
 
 export function hexTip(c: HexCell): HexTip {
   const places = [c.site, c.dungeon, questLine(c), c.grove, c.lair, c.camp, c.exit].filter(

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { inWindow } from './windows.ts';
 import { ROSTER } from './chrome-wastes-world.ts';
 
 // Chrome Wastes settlements, crawl sites, the boss ladder, and hacking from the crew page.
@@ -23,6 +24,10 @@ test('trades and sees the doc at Rustwater', async ({ page }, testInfo) => {
     .getByRole('navigation', { name: 'Screens' })
     .getByRole('button', { name: 'Rustwater' })
     .click();
+  await page.setViewportSize({ width: 390, height: 680 });
+  await expect(page.getByRole('heading', { name: 'Rustwater', exact: true })).toHaveScreenshot(
+    'rustwater-phone.png',
+  );
   const trade = page.getByRole('region', { name: 'Trade post' });
   await expect(trade.getByRole('button', { name: /^Buy / }).first()).toBeVisible();
   await trade.getByRole('button', { name: "Sell Rook's Rifle" }).click();
@@ -276,25 +281,53 @@ test('delivering the transit records opens the Gate Nine codesmith on later visi
   await page.getByRole('button', { name: 'Roll out' }).click();
   const screens = page.getByRole('navigation', { name: 'Screens' });
   const gate = screens.getByRole('button', { name: 'Gate Nine', exact: true });
+  const source = page.locator('[data-hex="12,7"]');
+  await expect(source).toHaveAccessibleName(/Unexplored/);
   await gate.click();
   const contract = page.getByRole('region', { name: 'Contract' });
   const kit = contract.getByRole('button', { name: /Buy a remote link kit/ });
   await expect(kit).toHaveCount(0);
+  await inWindow(page, 'Contracts', async (journal) => {
+    await expect(journal).toHaveText('No contracts accepted.');
+  });
   await contract.getByRole('button', { name: 'Accept contract' }).click();
-  // Resume at the gate with the copied file and enough credits for the purchase.
+  await screens.getByRole('button', { name: 'Map', exact: true }).click();
+  await inWindow(page, 'Contracts', async (journal) => {
+    await expect(journal.getByRole('heading', { name: 'Transit records' })).toBeVisible();
+    await expect(journal).toContainText('In progress');
+    await expect(journal).toContainText('Old Transit Hub');
+    await expect(journal).toContainText('City Edge (12,7)');
+  });
+  await expect(source).toHaveClass(/quest/);
+  await expect(source).toHaveAccessibleName(/Old Transit Hub.*Transit records/);
+  // Resume an older active save (no charted target) with the copied file and enough credits for the purchase.
   await page.evaluate(() => {
     const key = 'wastes-crawler.chrome.world';
     const world = JSON.parse(localStorage.getItem(key) as string);
+    world.explored[world.map] = world.explored[world.map].filter((h: string) => h !== '12,7');
     world.stash.paydata.push({ site: 'transit-hub', holder: 'rook', value: 500 });
     world.crew[0].cash = 2000;
     localStorage.setItem(key, JSON.stringify(world));
   });
   await page.reload();
+  await expect(source).toHaveAccessibleName(/Old Transit Hub/);
+  await expect(source).not.toHaveClass(/quest/);
+  await expect(page.locator('[data-hex="2,12"]')).toHaveAccessibleName(
+    /Gate Nine.*Transit records/,
+  );
   await gate.click();
+  await inWindow(page, 'Contracts', async (journal) => {
+    await expect(journal).toContainText('Ready to deliver');
+    await expect(journal).toContainText('Return the transit datafile to Gate Nine.');
+  });
   await contract.getByRole('button', { name: /Deliver datafile/ }).click();
   await expect(kit).toBeVisible();
   await page.reload();
   await gate.click();
+  await inWindow(page, 'Contracts', async (journal) => {
+    await expect(journal).toContainText('Completed');
+    await expect(journal).toContainText('codesmith counter is open');
+  });
   await kit.click();
   await screens.getByRole('button', { name: 'Crew and rig' }).click();
   await expect(page.getByRole('region', { name: 'Hacking' })).toContainText(

@@ -1,3 +1,4 @@
+import { ContractEntry } from './ContractEntry.tsx';
 import { attributeHelp } from './data.ts';
 import { usePressHint } from '../hint.tsx';
 import { useState } from 'preact/hooks';
@@ -27,16 +28,7 @@ export function LeadsPanel(props: { ctx: WastesContext; world: WastesWorld }) {
   return (
     <section class="sheet" aria-label="Leads">
       <h2>Leads</h2>
-      {world.contract !== 'available' && (
-        <p>
-          <strong>{ctx.content.contract.name}</strong> ·{' '}
-          {world.contract === 'completed'
-            ? ctx.content.contract.completion
-            : world.stash.paydata.some((p) => p.site === ctx.content.contract.source)
-              ? ctx.content.contract.delivery
-              : ctx.content.contract.briefing}
-        </p>
-      )}
+      {world.contract !== 'available' && <ContractEntry content={ctx.content} world={world} />}
       {next ? (
         <p>
           <strong>{next.boss?.name ?? 'The Warden'}</strong>, at {site?.name} ({map?.name}):{' '}

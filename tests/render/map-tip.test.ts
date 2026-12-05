@@ -29,6 +29,12 @@ const cell = (over: Partial<HexCell> = {}): HexCell => ({
 });
 
 describe('map tooltip (Sam’s asks)', () => {
+  it('uses the work label selected by the game mode', () => {
+    expect(
+      hexTip(cell({ quest: true, questName: 'Transit records', questLabel: 'Contract' })).title,
+    ).toBe('Contract: Transit records');
+  });
+
   it('names the terrain only of a hex with nothing else there', () => {
     expect(hexTip(cell())).toEqual({ title: 'Light forest', lines: [] });
     expect(hexTip(cell({ party: true, destination: true }))).toEqual({

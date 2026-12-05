@@ -1,0 +1,58 @@
+import { useCallback, useState } from 'preact/hooks';
+import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
+import { useProvideScreenMenu } from '../screen-menu.ts';
+import { SheetDialog } from '../world/SheetDialog.tsx';
+import { wastesCtx } from './data.ts';
+import { ContractEntry } from './ContractEntry.tsx';
+import { LeadsPanel } from './LadderPanels.tsx';
+import { RoadLog } from './RoadLog.tsx';
+import type { WastesScreen } from './WastesHud.tsx';
+
+export function CampaignMenu(props: {
+  world: WastesWorld;
+  town: string | null;
+  onScreen: ((screen: WastesScreen) => void) | null;
+  onCreate: (() => void) | null;
+}) {
+  const [panel, setPanel] = useState<'Contracts' | 'Leads' | 'Road log' | null>(null);
+  const close = useCallback(() => setPanel(null), []);
+  useProvideScreenMenu(
+    [
+      ...(props.onScreen
+        ? [
+            { id: 'map', label: 'Map' },
+            { id: 'crew', label: 'Crew and rig' },
+            ...(props.town ? [{ id: 'town', label: props.town }] : []),
+          ]
+        : []),
+      ...(!props.world.over ? [{ id: 'leads', label: 'Leads' }] : []),
+      { id: 'contracts', label: 'Contracts' },
+      { id: 'log', label: 'Road log' },
+      ...(props.onCreate ? [{ id: 'create', label: 'Character creation' }] : []),
+      { id: 'slots', label: 'Return to campaign slots', rule: true },
+    ],
+    (id) => {
+      if (id === 'map' || id === 'crew' || id === 'town') props.onScreen?.(id);
+      if (id === 'leads') setPanel('Leads');
+      if (id === 'contracts') setPanel('Contracts');
+      if (id === 'log') setPanel('Road log');
+      if (id === 'create') props.onCreate?.();
+      if (id === 'slots') location.hash = '#/chrome/wastes';
+    },
+  );
+  return (
+    panel && (
+      <SheetDialog title={panel} onClose={close}>
+        {panel === 'Leads' ? (
+          <LeadsPanel ctx={wastesCtx} world={props.world} />
+        ) : panel === 'Contracts' ? (
+          <section class="sheet" aria-label="Contracts">
+            <ContractEntry content={wastesCtx.content} world={props.world} />
+          </section>
+        ) : (
+          <RoadLog world={props.world} lines={props.world.log.length} />
+        )}
+      </SheetDialog>
+    )
+  );
+}
