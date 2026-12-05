@@ -78,7 +78,10 @@ it('marks only the objective hex, switches it for delivery and restores missing 
   w.explored[w.map] = ['12,7', '2,12'];
   expect(targets().map((c) => c.site)).toEqual(['Gate Nine']);
   expect(targets().map((c) => c.key)).toEqual(['2,12']);
-  const unrelated = { ...ctx.content, maps: [] };
+  const unrelated = {
+    ...ctx.content,
+    maps: ctx.content.maps.map((map) => ({ ...map, sites: [] })),
+  };
   expect(contractObjective(unrelated, w)?.place).toBeNull();
   revealContractSource(unrelated, w);
   expect(w.explored[w.map]).toEqual(['12,7', '2,12']);
