@@ -5,6 +5,7 @@ import { HintButton } from '../hint.tsx';
 export interface Option {
   value: string;
   label: string;
+  hint?: string | undefined;
 }
 
 /** A labelled select; the empty value means "not chosen yet". */
@@ -14,9 +15,10 @@ export function Select(props: {
   options: readonly Option[];
   onChange: (value: string) => void;
   placeholder?: string;
+  hint?: string;
 }) {
   return (
-    <label class="field">
+    <label class="field" title={props.hint}>
       <span>{props.label}</span>
       <select
         value={props.value}
@@ -24,7 +26,7 @@ export function Select(props: {
       >
         <option value="">{props.placeholder ?? 'Choose…'}</option>
         {props.options.map((o) => (
-          <option key={o.value} value={o.value}>
+          <option key={o.value} value={o.value} title={o.hint}>
             {o.label}
           </option>
         ))}

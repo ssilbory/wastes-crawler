@@ -194,21 +194,9 @@
   max-width: none;
   margin: 0;
 }
-.wastes-screen-crew .wastes-pages > .sheet {
+.wastes-pages > .sheet {
   position: static;
   min-width: 0;
-}
-@media (max-width: 760px) {
-  .wastes-screen:not(.wastes-screen-crew) {
-    height: auto;
-    overflow: visible;
-  }
-  .wastes-main {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .wastes-map {
-    height: 60dvh;
-  }
 }
 
 /* Chrome Wastes crawl sites: the seen squares, their walls, and the crew. */
@@ -830,4 +818,61 @@ button.cmd kbd {
 
 .wastes-slots > main {
   overflow-y: auto;
+}
+
+@media (max-width: 760px) {
+  /* The document stays locked. Each long Chrome screen scrolls inside the viewport. */
+  .wastes-screen-map,
+  .builder.chrome-list:not(.wastes-setup),
+  .builder.wizard.chrome-builder {
+    display: block;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .wastes-screen-map .wastes-main {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 8px;
+  }
+
+  .wastes-screen-map .wastes-map {
+    height: 45dvh;
+  }
+
+  .wastes-screen-map .wastes-side,
+  .chrome-builder .wizard-pages {
+    overflow: visible;
+  }
+
+  .chrome-builder .wizard-body {
+    display: block;
+  }
+
+  .chrome-list .sheet,
+  .chrome-builder .wizard-body > .sheet,
+  .wastes-screen-map .sheet {
+    position: static;
+  }
+
+  .battle-screen main {
+    height: auto;
+  }
+  .bf {
+    grid-template-columns: 1fr;
+  }
+  .bf-bands {
+    min-height: 0;
+  }
+  .battle-log ol {
+    flex: none;
+    max-height: 12rem;
+  }
+  .turn-keys {
+    display: none;
+  }
+  /* The road keeps a readable size and scrolls sideways. */
+  .road-strip {
+    min-width: 620px;
+  }
 }

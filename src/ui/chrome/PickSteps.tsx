@@ -3,7 +3,7 @@ import { BASE_EDGES } from '../../game/cwn/edges-foci.ts';
 import { CWN_ATTRIBUTES } from '../../rules/cwn/creation.ts';
 import { Select, Step } from '../builder/Field.tsx';
 import type { StepProps } from './common.ts';
-import { ATTRIBUTE_NAMES, chromeRules, cwn, edgeName, focusName } from './data.ts';
+import { attributeHelp, ATTRIBUTE_NAMES, chromeRules, cwn, edgeName, focusName } from './data.ts';
 import { isMage, learnableSpells } from '../../game/cwn/magic.ts';
 import { SpellPicks } from './SpellPicks.tsx';
 import { ArtPicks } from './ArtPicks.tsx';
@@ -15,6 +15,7 @@ import { SkillPicks } from './SkillPicks.tsx';
 const attributes = (skipCon: boolean) =>
   CWN_ATTRIBUTES.filter((a) => !skipCon || a !== 'con').map((a) => ({
     value: a,
+    hint: attributeHelp[a],
     label: ATTRIBUTE_NAMES[a],
   }));
 
@@ -32,7 +33,7 @@ export function EdgesStep(props: StepProps) {
   const slots = BASE_EDGES + (ev.underdogAllowed || choices.edges.length > BASE_EDGES ? 1 : 0);
   const options = cwn.edges
     .filter((e) => choices.magic || !e.magic)
-    .map((e) => ({ value: e.id, label: e.name }));
+    .map((e) => ({ value: e.id, label: e.name, hint: e.text }));
   return (
     <Step title="3. Edges" status={ev.steps.edges}>
       {ev.underdogAllowed && (
@@ -119,7 +120,11 @@ export function EdgesStep(props: StepProps) {
 /** 1.6.0: one focus, plus one per Focused; picking one twice takes it to level 2. */
 export function FociStep(props: StepProps) {
   const { choices, ev, set } = props;
-  const options = cwn.foci.map((f) => ({ value: f.id, label: f.name }));
+  const options = cwn.foci.map((f) => ({
+    value: f.id,
+    label: f.name,
+    hint: [f.level1, f.level2].filter(Boolean).join('\n'),
+  }));
   return (
     <Step title="4. Foci" status={ev.steps.foci}>
       {Array.from({ length: ev.focusSlots }, (_, n) => {

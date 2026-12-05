@@ -17,6 +17,7 @@ export function FreeSkillStep(props: StepProps) {
     .filter((s) => ev.skillsBeforeFree[s] !== 1)
     .map((s) => ({
       value: s,
+      hint: cwn.skills.find((skill) => skill.id === s)?.text,
       label: `${skillName(s)}${ev.skillsBeforeFree[s] === 0 ? ' (to level-1)' : ''}`,
     }));
   return (

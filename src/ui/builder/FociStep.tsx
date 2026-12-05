@@ -1,4 +1,5 @@
 import type { Attribute } from '../../data/schemas/index.ts';
+import { focusHint } from '../../render/describe-view.ts';
 import { ATTRIBUTES } from '../../game/character/attributes.ts';
 import type { StepStatus } from '../../game/character/creation.ts';
 import {
@@ -39,7 +40,11 @@ function slotOptions(slot: FocusSlot, racial: Set<string>) {
           .filter((r) => !racial.has(r.id))
           .filter((r) => slot.kind === 'any' || r.category === 'both' || r.category === slot.kind)
           .map((r) => r.id);
-  return ids.map((id) => ({ value: id, label: focusInfo(data, id)?.name ?? id }));
+  return ids.map((id) => ({
+    value: id,
+    hint: focusHint(data, id),
+    label: focusInfo(data, id)?.name ?? id,
+  }));
 }
 
 /** The bonus skill or attribute a chosen focus still needs (SRD 1.2.2, 1.6.0). */
