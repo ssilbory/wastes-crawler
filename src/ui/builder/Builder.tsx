@@ -55,7 +55,15 @@ export function Builder(props: {
   const [at, setAt] = useState(0);
   const pressHint = usePressHint();
   const pages = useRef<HTMLDivElement>(null);
-  useEffect(() => pages.current?.scrollTo(0, 0), [at]);
+  const body = useRef<HTMLDivElement>(null);
+  const wizard = useRef<HTMLElement>(null);
+  useEffect(() => {
+    pages.current?.scrollTo(0, 0);
+    body.current?.scrollTo(0, 0);
+    wizard.current
+      ?.querySelector('[aria-current="step"]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [at, character]);
 
   const ev = useMemo(() => evaluateChoices(choices, data), [choices]);
   const option = choices.classId === null ? undefined : classOption(data, choices.classId);
@@ -116,9 +124,9 @@ export function Builder(props: {
           </div>
         </main>
       ) : (
-        <main class="wizard" {...pressHint}>
+        <main class="wizard" ref={wizard} {...pressHint}>
           <StepNav statuses={ev.steps} at={at} onGo={setAt} />
-          <div class="wizard-body">
+          <div class="wizard-body" ref={body}>
             <div class="wizard-pages" ref={pages}>
               <div class="wizard-page" hidden={at !== 0}>
                 <PeopleStep

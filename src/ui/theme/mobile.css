@@ -41,6 +41,58 @@
 }
 
 @media (max-width: 760px) {
+  .app-menu-list {
+    top: calc(100% + 4px);
+    max-height: calc(100dvh - 72px);
+    max-width: calc(100vw - 28px);
+    overscroll-behavior-y: contain;
+  }
+
+  .arena-setup {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  }
+
+  .arena-column,
+  .arena-setup > * {
+    min-width: 0;
+  }
+
+  .arena-column {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :is(.arena, .builder) .import {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  :is(.arena, .builder, .editor) :is(input[type='file'], select) {
+    max-width: 100%;
+  }
+
+  .editor {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .editor .editor-main {
+    flex: none;
+    grid-auto-flow: row;
+    grid-auto-rows: auto;
+  }
+
+  .editor-main > :is(.editor-grid, .zoom-frame) {
+    height: 50dvh;
+  }
+
+  .editor.map-editor .hex-map {
+    touch-action: manipulation;
+  }
+
+  .editor .editor-side {
+    overflow: visible;
+  }
+
   /* The screen scrolls as a whole instead of fitting the window. */
   .world {
     overflow-y: auto;
@@ -314,6 +366,30 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .wizard:not(.chrome-builder) .step-nav ol {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .wizard:not(.chrome-builder) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wizard:not(.chrome-builder) .step-link {
+    white-space: nowrap;
+  }
+
+  .wizard:not(.chrome-builder) .wizard-body {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .wizard:not(.chrome-builder) .wizard-body > * {
+    overflow: visible;
+    max-height: none;
+  }
+
   /* A character sheet popup takes nearly the whole screen (builder.css). */
   .sheet-popup {
     inset: 8px;
@@ -326,5 +402,9 @@
 
   .about .install-steps dd {
     margin-bottom: 6px;
+  }
+
+  .about table {
+    overflow-wrap: anywhere;
   }
 }

@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { devices, expect, test } from '@playwright/test';
+import { swipeUp } from './touch.ts';
 import { inWindow } from './windows.ts';
 import { ROSTER } from './chrome-wastes-world.ts';
 
@@ -214,59 +215,83 @@ test('scrolls the long Crew and rig page on desktop and mobile', async ({ page }
 });
 
 // Chrome Wastes phase 7b: jacking into a crawl site's network and running a program.
-test('jacks into the Old Transit Hub’s network at a safe and runs a program', async ({ page }) => {
-  await page.addInitScript((roster) => {
-    localStorage.setItem('wastes-crawler.chrome.operators', roster);
-  }, ROSTER);
-  await page.goto('/#/chrome/wastes/seed/crawl-1');
-  await page.getByRole('checkbox', { name: 'Rook' }).check();
-  await page.getByRole('button', { name: 'Roll out' }).click();
-  await page.locator('[data-hex="12,7"]').click();
-  for (let day = 0; day < 2; day++) {
-    await page.getByRole('button', { name: 'Drive today only' }).click();
-    await page.getByRole('button', { name: 'Make camp' }).click();
-  }
-  await page.getByRole('button', { name: 'Drive today only' }).click();
-  await page.getByRole('button', { name: 'Go into Old Transit Hub' }).click();
-  // Give Rook a hacker's kit, and stand the crew on the level's safe (2,6 for this seed).
-  await page.evaluate(() => {
-    const key = 'wastes-crawler.chrome.world';
-    const w = JSON.parse(localStorage.getItem(key) as string);
-    const rook = w.crew[0];
-    rook.inventory.push({ kind: 'deck', id: 'scrap-deck', quantity: 1 });
-    rook.deck = 'scrap-deck';
-    rook.skills.program = 2;
-    rook.cyber.push({ id: 'cranial-jack', complication: null });
-    rook.programs = [
-      { id: 'unlock', kind: 'verb', from: 'bought' },
-      { id: 'door', kind: 'subject', from: 'bought' },
-    ];
-    rook.loaded = ['unlock', 'door'];
-    w.access = { [rook.id]: 4 };
-    w.crawl.at = { x: 2, y: 6 };
-    localStorage.setItem(key, JSON.stringify(w));
+test.describe('Cyberspace on a phone', () => {
+  const { userAgent, deviceScaleFactor, isMobile, hasTouch } = devices['Pixel 7'];
+  test.use({
+    viewport: { width: 320, height: 568 },
+    userAgent,
+    deviceScaleFactor,
+    isMobile,
+    hasTouch,
   });
-  await page.reload();
-  const network = page.getByRole('region', { name: 'Network' });
-  await network.getByRole('button', { name: 'Jack in here' }).click();
-  await network.getByRole('button', { name: 'To cyberspace' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Old Transit Hub: the network, round 1' }),
-  ).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Network nodes' })).toContainText('▶ Safe at 2,6');
-  await page.getByRole('combobox', { name: 'Target' }).selectOption({ label: 'Safe at 2,6' });
-  await page.getByRole('button', { name: 'Run (Main)' }).click();
-  await expect(page.getByRole('region', { name: 'Net log' })).toContainText(
-    /The safe at 2,6 is unlocked\.|Unlock Door fails against the network's security\./,
-  );
-  await page.getByRole('button', { name: 'End round' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Old Transit Hub: the network, round 2' }),
-  ).toBeVisible();
-  await page.getByRole('button', { name: 'Jack out' }).click();
-  await expect(
-    page.getByRole('heading', { name: /Old Transit Hub: Old Transit Hub, level 1/ }),
-  ).toBeVisible();
+
+  test('jacks into the Old Transit Hub’s network at a safe and runs a program', async ({
+    page,
+  }) => {
+    await page.addInitScript((roster) => {
+      localStorage.setItem('wastes-crawler.chrome.operators', roster);
+    }, ROSTER);
+    await page.goto('/#/chrome/wastes/seed/crawl-1');
+    await page.getByRole('checkbox', { name: 'Rook' }).check();
+    await page.getByRole('button', { name: 'Roll out' }).click();
+    await page.locator('[data-hex="12,7"]').click();
+    for (let day = 0; day < 2; day++) {
+      await page.getByRole('button', { name: 'Drive today only' }).click();
+      await page.getByRole('button', { name: 'Make camp' }).click();
+    }
+    await page.getByRole('button', { name: 'Drive today only' }).click();
+    await page.getByRole('button', { name: 'Go into Old Transit Hub' }).click();
+    // Give Rook a hacker's kit, and stand the crew on the level's safe (2,6 for this seed).
+    await page.evaluate(() => {
+      const key = 'wastes-crawler.chrome.world';
+      const w = JSON.parse(localStorage.getItem(key) as string);
+      const rook = w.crew[0];
+      rook.inventory.push({ kind: 'deck', id: 'scrap-deck', quantity: 1 });
+      rook.deck = 'scrap-deck';
+      rook.skills.program = 2;
+      rook.cyber.push({ id: 'cranial-jack', complication: null });
+      rook.programs = [
+        { id: 'unlock', kind: 'verb', from: 'bought' },
+        { id: 'door', kind: 'subject', from: 'bought' },
+      ];
+      rook.loaded = ['unlock', 'door'];
+      w.access = { [rook.id]: 4 };
+      w.crawl.at = { x: 2, y: 6 };
+      localStorage.setItem(key, JSON.stringify(w));
+    });
+    await page.reload();
+    const network = page.getByRole('region', { name: 'Network' });
+    await network.getByRole('button', { name: 'Jack in here' }).click();
+    await network.getByRole('button', { name: 'To cyberspace' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Old Transit Hub: the network, round 1' }),
+    ).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Network nodes' })).toContainText(
+      '▶ Safe at 2,6',
+    );
+    const jackOut = page.getByRole('button', { name: 'Jack out' });
+    await expect(jackOut).not.toBeInViewport();
+    await expect(async () => {
+      await swipeUp(page, 150, 525);
+      await expect(jackOut).toBeInViewport({ ratio: 1, timeout: 300 });
+    }).toPass({ timeout: 5000 });
+    await expect(page.getByRole('button', { name: 'Back to the crew' })).toBeInViewport({
+      ratio: 1,
+    });
+    await page.getByRole('combobox', { name: 'Target' }).selectOption({ label: 'Safe at 2,6' });
+    await page.getByRole('button', { name: 'Run (Main)' }).click();
+    await expect(page.getByRole('region', { name: 'Net log' })).toContainText(
+      /The safe at 2,6 is unlocked\.|Unlock Door fails against the network's security\./,
+    );
+    await page.getByRole('button', { name: 'End round' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Old Transit Hub: the network, round 2' }),
+    ).toBeVisible();
+    await jackOut.tap();
+    await expect(
+      page.getByRole('heading', { name: /Old Transit Hub: Old Transit Hub, level 1/ }),
+    ).toBeVisible();
+  });
 });
 
 test('delivering the transit records opens the Gate Nine codesmith on later visits', async ({
