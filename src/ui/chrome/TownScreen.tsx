@@ -6,7 +6,7 @@ import { busy, priceHere, siteHere } from '../../game/cwn/wastes/sites.ts';
 import { refuel, type Payment } from '../../game/cwn/wastes/travel.ts';
 import { rigDesign, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import { rigCar } from '../../render/chase-view.ts';
-import { GateNineScene } from './GateNineScene.tsx';
+import { WastesTownScene } from './WastesTownScene.tsx';
 import { servicesOf } from '../../render/wastes-info.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { dollars } from './data.ts';
@@ -57,13 +57,13 @@ export function TownScreen(props: {
   return (
     <section class="wastes-pages" aria-label="Town services" tabIndex={0}>
       <section class="sheet" aria-label={here.name}>
-        <h2 class={here.id === 'gate-nine' ? 'gate-nine-heading' : undefined}>
-          {here.id === 'gate-nine' && (
-            <GateNineScene
-              art={rigCar(ctx, design).art}
-              ram={design.fittings.includes('ram-plate')}
-            />
-          )}
+        <h2 class="wastes-town-heading">
+          <WastesTownScene
+            site={here}
+            map={world.map}
+            art={rigCar(ctx, design).art}
+            ram={design.fittings.includes('ram-plate')}
+          />
           <span>{here.name}</span>
         </h2>
         <p class="hint">{servicesOf(here).join(' · ') || 'Nothing for sale here.'}</p>

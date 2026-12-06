@@ -27,6 +27,8 @@ export interface HexCell {
   quest: boolean;
   /** What waits here by name (quest-view.ts's questPlaces), for the tooltip, or null. */
   questName: string | null;
+  /** The type of work at this hex, for a game mode with a different name for quest steps. */
+  questLabel?: string;
   /** A dungeon entrance's name, once the hex is known or a rumor has told of it. */
   dungeon: string | null;
   /** A road off the map, once the hex is known (Phase 12). */

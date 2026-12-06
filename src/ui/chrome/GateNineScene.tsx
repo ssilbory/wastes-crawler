@@ -1,11 +1,10 @@
-import { CHASE_ART, type ChaseArt } from '../../render/chase-art.ts';
+import { ParkedRig, type ParkedRigProps } from './ParkedRig.tsx';
 
 /** A shallow frieze in the town heading. The vehicle faces the fuel pumps. */
-export function GateNineScene({ art, ram }: { art: ChaseArt; ram: boolean }) {
-  const vehicle = CHASE_ART[art];
+export function GateNineScene(props: ParkedRigProps) {
   return (
     <svg
-      class="gate-nine-scene"
+      class="wastes-town-scene"
       viewBox="0 0 198 38"
       aria-hidden="true"
       shape-rendering="crispEdges"
@@ -40,20 +39,7 @@ export function GateNineScene({ art, ram }: { art: ChaseArt; ram: boolean }) {
       <path fill="#a9d3bb" d="M162 24h3v2h-3z M176 24h3v2h-3z" />
       <path fill="#292830" d="M0 31h198v7H0z" />
       <path fill="#76594e" d="M8 34h21v1H8z M67 35h13v1H67z M114 33h22v1h-22z M154 35h33v1h-33z" />
-      <g transform="translate(55 33) scale(.53)">
-        <path d={vehicle.body} fill="#9da6a0" stroke="#282d34" stroke-width="2" />
-        {art === 'truck' && (
-          <>
-            <path d="M15-26h11l7 8H15z" fill="#425866" />
-            <path d="M-37-35H9v3h-46z M-35-26h2v11h-2z M-29-26h2v11h-2z" fill="#c3b493" />
-            <path d="M34-15h4v3h-4z" fill="#ffe7a3" />
-          </>
-        )}
-        {ram && (
-          <path d={art === 'bike' ? 'M14-9h4l4 6h-7z' : 'M30-14h5l7 11H32z'} fill="#d69962" />
-        )}
-        <path d={vehicle.wheels} fill="#20242c" stroke="#6f7371" stroke-width="2" />
-      </g>
+      <ParkedRig {...props} />
     </svg>
   );
 }

@@ -33,7 +33,7 @@ const FANTASY: Entry[] = [
 /** Chrome Wastes' sections. */
 const CHROME: Entry[] = [
   { href: '#/title', label: 'Title screen' },
-  { href: '#/chrome/wastes', label: 'The wastes' },
+  { href: '#/chrome/wastes', label: 'Overland' },
   { href: '#/chrome', label: 'Operators' },
   { href: '#/chrome/new', label: 'Character creation' },
   { href: '#/chrome/skirmish', label: 'Skirmish' },
@@ -98,6 +98,7 @@ export function AppMenu(props: { route: Route }) {
                   class={item.rule ? 'app-menu-pick ruled' : 'app-menu-pick'}
                   onClick={() => {
                     setOpen(false);
+                    root.current?.querySelector('button')?.focus();
                     screen.onPick(item.id);
                   }}
                 >
