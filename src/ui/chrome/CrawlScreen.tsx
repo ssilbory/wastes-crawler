@@ -181,7 +181,7 @@ export function CrawlScreen(props: {
             </button>
           </div>
         ) : (
-          <div class="actions" role="group" aria-label="Crawl moves">
+          <div class="actions crawl-moves" role="group" aria-label="Crawl moves">
             {button('Turn left', (w) => turnCrew(w, 'left'))}
             {button('Forward', (w, rng) => stepCrew(ctx, w, rng, 'forward'))}
             {button('Turn right', (w) => turnCrew(w, 'right'))}
