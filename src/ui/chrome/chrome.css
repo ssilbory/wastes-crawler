@@ -200,6 +200,10 @@
 }
 
 /* Chrome Wastes crawl sites: the seen squares, their walls, and the crew. */
+.crawl-moves {
+  flex-wrap: wrap;
+}
+
 .crawl-map {
   width: 100%;
   max-width: 20rem;

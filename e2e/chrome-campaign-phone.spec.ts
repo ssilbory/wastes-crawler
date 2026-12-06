@@ -18,6 +18,11 @@ test('drives, fights in a crawl, returns to town and carries the campaign to ano
   await page.locator('[data-hex="12,7"]').tap();
   await page.getByRole('button', { name: 'Travel there' }).tap();
   await page.getByRole('button', { name: 'Go into Old Transit Hub' }).tap();
+  const moves = page.getByRole('group', { name: 'Crawl moves' });
+  await moves.evaluate((group) => group.scrollIntoView({ block: 'center', inline: 'start' }));
+  for (const button of await moves.getByRole('button').all()) {
+    await expect(button).toBeInViewport({ ratio: 1 });
+  }
   const menu = page.getByRole('button', { name: 'Menu', exact: true });
   const windows = page.getByRole('navigation', { name: 'Windows' });
   await menu.tap();
