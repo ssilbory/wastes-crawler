@@ -124,6 +124,17 @@ describe('lining up a road fight', () => {
     expect(one.log.at(-1)).toBe('The crew strips 1 special component from the wrecks.');
   });
 
+  it('recovers one share of road loot when all riders flee', () => {
+    const w = world();
+    const b = beginFight(ctx, w, createRng('road'));
+    for (const c of b.combatants.filter((x) => x.side === 'enemy')) c.status = 'fled';
+    b.winner = 'party';
+    const bullets = w.stash.bullets;
+    endFight(ctx, w, b, createRng('loot'));
+    expect(w.stash.bullets).toBeGreaterThan(bullets);
+    expect(w.log.at(-1)).toMatch(/^The crew wins, and picks up [1-9]\d* bullets/);
+  });
+
   it('counts a mounted gun’s spent rounds against the bullets', () => {
     const w = world();
     w.stash.bullets = 10;

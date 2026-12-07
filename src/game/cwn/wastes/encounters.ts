@@ -115,7 +115,10 @@ export function spoils(
   const beaten = b.combatants.filter(
     (x) => x.side === 'enemy' && x.kind !== 'vehicle' && x.status !== 'fled' && x.status !== 'up',
   ).length;
-  const { bullets, scrap, fuel } = haul(ctx, w, e, beaten, rng);
+  // Sam's call (docs/rules-adaptation.md, Road fights): even if all riders flee,
+  // a road victory recovers one share of supplies.
+  const shares = e.ride ? Math.max(1, beaten) : beaten;
+  const { bullets, scrap, fuel } = haul(ctx, w, e, shares, rng);
   addLog(
     w,
     `The crew wins${bullets + scrap + fuel > 0 ? `, and picks up ${bullets} bullets, ${scrap} scrap, and ${fuel} fuel` : ''}.`,
@@ -153,7 +156,7 @@ export function endFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng
     (w.encounter as NonNullable<WastesWorld['encounter']>).entry
   ] as WastesEncounter;
   bringBackCrew(w, b, rng);
-  if (b.winner === 'party') {
+  if (b.winner === 'party' && !b.escaped) {
     spoils(ctx, w, b, e, rng);
     salvage(ctx, w, b, rng);
   }

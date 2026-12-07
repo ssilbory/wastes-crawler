@@ -1,4 +1,5 @@
 import { devices, expect, test, type Page, type Locator } from '@playwright/test';
+import { swipeUp } from './touch.ts';
 import { ROSTER } from './chrome-wastes-world.ts';
 import { importAndOpen } from './wizard.ts';
 import { closeWindow, openWindow } from './windows.ts';
@@ -26,23 +27,29 @@ async function fitsWidth(page: Page) {
   expect(over).toEqual([]);
 }
 
-async function swipeUp(page: Page, x: number, y: number) {
-  const touch = await page.context().newCDPSession(page);
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-  for (const distance of [40, 90, 150, 210]) {
-    await touch.send('Input.dispatchTouchEvent', {
-      type: 'touchMove',
-      touchPoints: [{ x, y: y - distance }],
-    });
-  }
-  // Pause the finger before lifting so the swipe stops without a momentum fling.
-  await page.waitForTimeout(150);
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await touch.detach();
-}
-
 test.describe('on a phone', () => {
   test.use(pixel);
+
+  test('fits the setup and reference screens at 320 pixels', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    for (const route of ['/world', '/arena', '/builder', '/settings', '/help', '/about']) {
+      await page.goto(`/#${route}`);
+      await fitsWidth(page);
+    }
+  });
+
+  for (const route of ['/editor', '/maps']) {
+    test(`swipes past the tools and map to the panels in ${route}`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await page.goto(`/#${route}`);
+      const problems = page.getByRole('heading', { name: 'Problems' });
+      await expect(problems).not.toBeInViewport();
+      await expect(async () => {
+        await swipeUp(page, 160, 525);
+        await expect(problems).toBeInViewport({ ratio: 1, timeout: 300 });
+      }).toPass({ timeout: 5000 });
+    });
+  }
 
   test('opens About from the menu, with install steps and credits', async ({ page }) => {
     await page.goto('/#/builder/new');
