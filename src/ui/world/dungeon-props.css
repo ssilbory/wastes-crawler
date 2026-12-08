@@ -61,11 +61,11 @@
   stroke-opacity: 0.8;
 }
 
-.dungeon-view .transit-display .enamel {
+.dungeon-view :is(.transit-display, .shop-display, .relay-display) .enamel {
   fill: #bbb7a6;
 }
 
-.dungeon-view .transit-display .line.enamel {
+.dungeon-view :is(.transit-display, .shop-display, .relay-display) .line.enamel {
   fill: none;
   stroke: #bbb7a6;
 }
@@ -74,11 +74,11 @@
   fill: #54768a;
 }
 
-.dungeon-view .transit-display .ochre {
+.dungeon-view :is(.transit-display, .shop-display, .relay-display) .ochre {
   fill: #ac874b;
 }
 
-.dungeon-view .transit-display .shadow {
+.dungeon-view :is(.transit-display, .shop-display, .relay-display) .shadow {
   fill: #191e21;
 }
 
@@ -106,4 +106,13 @@
 .dungeon-view .lamp-glow {
   mix-blend-mode: screen;
   pointer-events: none;
+}
+
+.dungeon-view .relay-display .signal {
+  fill: #f85b52;
+}
+
+.dungeon-view .relay-display .line.ochre {
+  fill: none;
+  stroke: #ac874b;
 }

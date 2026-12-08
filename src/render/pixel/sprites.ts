@@ -53,7 +53,8 @@ export interface Look {
   cut: [Mat, number];
 }
 
-const TRANSIT_DISPLAY = { body: [MAT.steel, 0.57], cut: [MAT.iron, 0.21] } satisfies Look;
+const STEEL_DISPLAY = { body: [MAT.steel, 0.57], cut: [MAT.iron, 0.21] } satisfies Look;
+const SCRAP_DISPLAY = { body: [MAT.rust, 0.56], cut: [MAT.iron, 0.24] } satisfies Look;
 
 export const LOOKS = {
   stone: { body: [MAT.stone, 0.56], cut: [MAT.stone, 0.18] },
@@ -67,6 +68,7 @@ export const LOOKS = {
 } satisfies Record<string, Look>;
 
 const TONES: Record<NonNullable<Part['tone']>, [Mat, number]> = {
+  signal: [MAT.signal, 0.92],
   flame: [MAT.flame, 0.97],
   water: [MAT.water, 0.66],
   enamel: [MAT.ceramic, 0.78],
@@ -131,13 +133,14 @@ export function furnitureSprite(p: Panel, f: Size): Sprite {
   const art = p.furniture as NonNullable<Panel['furniture']>;
   const matrix = compose(translate(art.x, art.y), scale(art.size / 48));
   const box = boxOf(art.x, art.y, art.size, f);
+  const look =
+    art.kind === 'shop-display'
+      ? SCRAP_DISPLAY
+      : art.kind === 'transit-display' || art.kind === 'relay-display'
+        ? STEEL_DISPLAY
+        : LOOKS.stone;
   return {
-    layers: layers(
-      art.parts,
-      art.kind === 'transit-display' ? TRANSIT_DISPLAY : LOOKS.stone,
-      matrix,
-      box,
-    ),
+    layers: layers(art.parts, look, matrix, box),
     depth: p.span.near,
     relief: pixels(art.light, art.size),
   };

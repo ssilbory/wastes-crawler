@@ -1,4 +1,6 @@
 // Chrome crawl drawing data. A site's entry display is scenery inside the way in.
+import type { CrawlViewStyle } from '../data/schemas/cwn/crawl.ts';
+import { INDUSTRIAL_LIGHT, industrialPanel } from './industrial-view.ts';
 import { inSight, liveAt, type Here } from '../game/cwn/crawl/levels.ts';
 import { ahead, cellKey, FACINGS, type Cell } from '../rules/grid.ts';
 import { inset, line, shape, type Quad } from './dungeon-quad.ts';
@@ -9,7 +11,7 @@ import { poweredStrip } from './pixel/transit.ts';
 import { seedOf } from './pixel/texel.ts';
 
 /** How the site is drawn in first person, or null for the plain look. */
-export const viewStyle = (h: Here): 'transit' | null => h.site.view?.style ?? null;
+export const viewStyle = (h: Here): CrawlViewStyle | null => h.site.view?.style ?? null;
 
 const TRANSIT_LIGHT: LightView = {
   source: 'lantern',
@@ -18,6 +20,12 @@ const TRANSIT_LIGHT: LightView = {
   tintOpacity: 0.24,
   flicker: false,
   pool: 0,
+};
+
+const ENTRY_DISPLAY: Record<CrawlViewStyle, FurnitureKind> = {
+  transit: 'transit-display',
+  shop: 'shop-display',
+  relay: 'relay-display',
 };
 
 const DEVICES: Partial<Record<string, FurnitureKind>> = {
@@ -107,13 +115,13 @@ function transitPanel(p: Panel, viewTurn: number): Panel {
 }
 
 export function crawlView(h: Here): { panels: Panel[]; light: LightView } {
-  const transit = viewStyle(h) === 'transit';
+  const style = viewStyle(h);
   const exhibit = displayCell(h);
   const visible = new Set(inSight(h, h.crawl.at, 3).map(cellKey));
   const propAt = (c: Cell): FurnitureKind | null => {
     const key = cellKey(c);
     if (!visible.has(key)) return null;
-    if (key === exhibit) return 'transit-display';
+    if (style && key === exhibit) return ENTRY_DISPLAY[style];
     return (
       liveAt(h, c)
         .map((f) => DEVICES[f.kind])
@@ -128,10 +136,12 @@ export function crawlView(h: Here): { panels: Panel[]; light: LightView } {
     () => null,
     propAt,
   );
-  return transit
-    ? {
-        panels: panels.map((p) => transitPanel(p, FACINGS.indexOf(h.crawl.facing))),
-        light: TRANSIT_LIGHT,
-      }
-    : { panels, light: walkLight() };
+  if (!style) return { panels, light: walkLight() };
+  const turn = FACINGS.indexOf(h.crawl.facing);
+  return style === 'transit'
+    ? { panels: panels.map((p) => transitPanel(p, turn)), light: TRANSIT_LIGHT }
+    : {
+        panels: panels.map((p) => industrialPanel(style, p, turn)),
+        light: INDUSTRIAL_LIGHT[style],
+      };
 }

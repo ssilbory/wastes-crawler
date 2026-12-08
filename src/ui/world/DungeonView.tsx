@@ -223,7 +223,10 @@ export function VectorDungeonView(props: DungeonViewProps) {
                   {p.detail.patches && <path class="patches" d={p.detail.patches} />}
                   {p.detail.relief && <ReliefShapes relief={p.detail.relief} />}
                   {p.accent && (
-                    <path fill={p.surface === 'tile' ? '#8b7344' : '#9ae5d1'} d={p.accent} />
+                    <path
+                      fill={p.accentColor ?? (p.surface === 'tile' ? '#8b7344' : '#9ae5d1')}
+                      d={p.accent}
+                    />
                   )}
                   {p.detail.lines && <path class="detail" d={p.detail.lines} />}
                   {p.frame && p.leaf && (

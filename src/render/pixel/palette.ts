@@ -37,6 +37,7 @@ export const MAT = {
   ceramic: 28,
   ochre: 29,
   strip: 30,
+  signal: 31,
 } as const;
 
 export type Mat = (typeof MAT)[keyof typeof MAT];
@@ -88,6 +89,7 @@ const BASES: Record<Mat, Base> = {
   [MAT.ceramic]: { h: 55, s: 0.13, l: 0.77 },
   [MAT.ochre]: { h: 42, s: 0.64, l: 0.78 },
   [MAT.strip]: { h: 167, s: 0.63, l: 0.91, glows: true },
+  [MAT.signal]: { h: 0, s: 0.92, l: 0.68, glows: true },
 };
 
 /** Whether a material makes its own light. */

@@ -286,3 +286,13 @@ as the crew turns. Steel treads frame the stairs.
 A hanging station sign marks the entrance display. The ticket terminal has recessed glass,
 a payment slot, worn enamel, and a shadow at its feet. The sentry beside it stays dark. The
 Playwright baselines cover the entrance on desktop and phone and the view down the side corridor.
+
+### V9b: Chop Shop and Halvorsen Relay Station
+
+The Chop Shop has ribbed walls, rusted shutters, oil-stained concrete, and warm work lights.
+A chain hoist holds a stripped chassis beside the entry. Halvorsen Relay Station has pale
+wall panels, raised access floors, and overhead cable trays. Red status lamps mark its
+doors and the equipment rack at the entry.
+
+Both sites use the crawl's existing perspective renderer. The pixel textures use the cell
+seed and stay aligned as the crew turns. Desktop and phone screenshots cover both entrances.

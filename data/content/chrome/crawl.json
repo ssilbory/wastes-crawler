@@ -1682,6 +1682,10 @@
       "id": "chop-shop",
       "name": "The Chop Shop",
       "kind": "stronghold",
+      "view": {
+        "style": "shop",
+        "entry": "A stripped chassis hangs over an oil stain beneath a work lamp."
+      },
       "profile": null,
       "wanderers": [
         {
@@ -1934,6 +1938,10 @@
       "id": "relay-station",
       "name": "Halvorsen Relay Station",
       "kind": "stronghold",
+      "view": {
+        "style": "relay",
+        "entry": "Red status lamps glow on an equipment rack beneath the cable trays."
+      },
       "profile": null,
       "wanderers": [
         {
