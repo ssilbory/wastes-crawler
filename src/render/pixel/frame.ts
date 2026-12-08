@@ -40,7 +40,7 @@ export function put(f: Frame, i: number, m: Mat, level: number, depth: number): 
   f.depth[i] = depth;
 }
 
-type Texture = (u: number, v: number, seed: number) => number;
+type Texture = (u: number, v: number, seed: number, kind: Panel['kind']) => number;
 
 /** The texture laid on each kind of surface; figures have none. */
 const TEXTURES: Partial<Record<Panel['kind'], Texture>> = {
@@ -60,6 +60,7 @@ const TRANSIT_TEXTURES: Record<NonNullable<Panel['surface']>, Texture> = {
   tile,
   'utility-door': utilityDoor,
   conduit,
+  'steel-stairs': (u, v, seed, kind) => stairs(u, v, seed, kind === 'up', MAT.steel),
 };
 
 /** How a face turned from the party darkens: side walls and the ceiling less lit than the far wall. */
@@ -96,7 +97,12 @@ export function drawSurface(f: Frame, p: Panel): void {
   const x1 = Math.min(f.width - 1, Math.ceil(Math.max(...xs)));
   const y0 = Math.max(0, Math.floor(Math.min(...ys)));
   const y1 = Math.min(f.height - 1, Math.ceil(Math.max(...ys)));
-  const seed = seedOf(p.seed);
+  // The strips, floor pools, and wall wash share their cell’s power.
+  const seed = seedOf(p.surface ? (p.seed.split(':', 1)[0] as string) : p.seed);
+  const turn = p.surfaceTurn ?? 0;
+  const swapAxes = turn % 2 !== 0;
+  const flipU = turn === 1 || turn === 2;
+  const flipV = turn === 2 || turn === 3;
   const shade = facing(p);
   const uv: [number, number] = [0, 0];
   const E = 1e-6;
@@ -107,7 +113,10 @@ export function drawSurface(f: Frame, p: Panel): void {
       if (u < -E || u > 1 + E || v < -E || v > 1 + E) continue;
       const cu = Math.min(1, Math.max(0, u));
       const cv = Math.min(1, Math.max(0, v));
-      const t = tex(cu, cv, seed);
+      // The UV origin is the far-left corner. Keep painted stripes and fixtures world-aligned.
+      const tu = swapAxes ? cv : cu;
+      const tv = swapAxes ? cu : cv;
+      const t = tex(flipU ? 1 - tu : tu, flipV ? 1 - tv : tv, seed, p.kind);
       if (t === CLEAR) continue;
       put(f, y * f.width + x, matOf(t), levelOf(t) * shade, depthAt(p, cu, cv));
     }

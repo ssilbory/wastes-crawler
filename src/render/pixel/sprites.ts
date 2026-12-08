@@ -53,6 +53,8 @@ export interface Look {
   cut: [Mat, number];
 }
 
+const TRANSIT_DISPLAY = { body: [MAT.steel, 0.57], cut: [MAT.iron, 0.21] } satisfies Look;
+
 export const LOOKS = {
   stone: { body: [MAT.stone, 0.56], cut: [MAT.stone, 0.18] },
   chest: { body: [MAT.wood, 0.52], cut: [MAT.wood, 0.16] },
@@ -67,6 +69,9 @@ export const LOOKS = {
 const TONES: Record<NonNullable<Part['tone']>, [Mat, number]> = {
   flame: [MAT.flame, 0.97],
   water: [MAT.water, 0.66],
+  enamel: [MAT.ceramic, 0.78],
+  ochre: [MAT.ochre, 0.75],
+  shadow: [MAT.iron, 0.16],
 };
 
 /** The pixel box around a piece's 48-unit box, a pixel spare all round, cut to the frame. */
@@ -127,7 +132,12 @@ export function furnitureSprite(p: Panel, f: Size): Sprite {
   const matrix = compose(translate(art.x, art.y), scale(art.size / 48));
   const box = boxOf(art.x, art.y, art.size, f);
   return {
-    layers: layers(art.parts, LOOKS.stone, matrix, box),
+    layers: layers(
+      art.parts,
+      art.kind === 'transit-display' ? TRANSIT_DISPLAY : LOOKS.stone,
+      matrix,
+      box,
+    ),
     depth: p.span.near,
     relief: pixels(art.light, art.size),
   };

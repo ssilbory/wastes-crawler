@@ -1,7 +1,7 @@
 // Pixel textures for flat faces (docs/presentation-plan.md, V8): flagstones on the floor, slabs and
 // beams overhead, stair treads going up or down, and a trap's pressure plate. Floor and ceiling
 // squares run from their far edge (v = 0) to their near edge (v = 1).
-import { MAT } from './palette.ts';
+import { MAT, type Mat } from './palette.ts';
 import { grid, noise, texel } from './texel.ts';
 
 const FLAG = 16;
@@ -61,8 +61,14 @@ const TREADS = 6;
  * A texel of stairs in a hole in the floor (down) or ceiling (up): treads lit along their
  * nosings, sinking into the dark going down and rising into it going up, between dark rails.
  */
-export function stairs(u: number, v: number, seed: number, up: boolean): number {
-  if (u < 0.07 || u > 0.93) return texel(MAT.stone, 0.18);
+export function stairs(
+  u: number,
+  v: number,
+  seed: number,
+  up: boolean,
+  mat: Mat = MAT.stone,
+): number {
+  if (u < 0.07 || u > 0.93) return texel(mat, 0.18);
   const t = v * TREADS;
   const tread = Math.floor(t);
   const within = t - tread;
@@ -70,7 +76,7 @@ export function stairs(u: number, v: number, seed: number, up: boolean): number 
   const deep = (TREADS - 1 - tread) / (TREADS - 1);
   const nosing = up ? within > 0.82 : within < 0.18;
   const base = 0.54 - deep * 0.42 + (noise(seed, tread, grid(u)) - 0.5) * 0.06;
-  return texel(MAT.stone, nosing ? base + 0.2 : base);
+  return texel(mat, nosing ? base + 0.2 : base);
 }
 
 /** A texel of a trap's pressure plate: iron set proud of the floor, bevelled. */

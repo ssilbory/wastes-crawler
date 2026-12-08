@@ -78,17 +78,20 @@ test('goes into the Old Transit Hub and back out to the rig', async ({ page }, t
   await expect(
     page.getByText('An abandoned ticket terminal and an inactive sentry stand ahead.'),
   ).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Old Transit Hub view' })).toHaveScreenshot(
-    'old-transit-hub.png',
-    {
-      animations: 'disabled',
-    },
-  );
+  const view = page.getByRole('img', { name: 'Old Transit Hub view' });
+  const snapshot = { animations: 'disabled', threshold: 0.05 } as const;
+  await expect(view).toHaveScreenshot('old-transit-hub.png', snapshot);
+  await page.setViewportSize({ width: 390, height: 680 });
+  await expect(view).toHaveScreenshot('old-transit-hub-phone.png', snapshot);
   await page.screenshot({ path: testInfo.outputPath('crawl.png'), fullPage: true });
+  await page.getByRole('button', { name: 'Forward', exact: true }).click();
+  await page.getByRole('button', { name: 'Turn right' }).click();
+  await expect(view).toHaveScreenshot('old-transit-hub-side-corridor.png', snapshot);
   await page.getByRole('button', { name: 'Turn left' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Back to the rig' }).click();
   await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
-    'The crew comes back out of Old Transit Hub after 0 minutes.',
+    'The crew comes back out of Old Transit Hub after 2 minutes.',
   );
   await expect(page.getByRole('heading', { name: 'The City Edge: day 3' })).toBeVisible();
 });

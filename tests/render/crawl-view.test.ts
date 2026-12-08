@@ -4,9 +4,17 @@ import { here } from '../../src/game/cwn/crawl/levels.ts';
 import { enterSite } from '../../src/game/cwn/crawl/walk.ts';
 import { crawlView, viewStyle } from '../../src/render/crawl-view.ts';
 import { drawSurface, newFrame } from '../../src/render/pixel/frame.ts';
-import { MAT } from '../../src/render/pixel/palette.ts';
-import { matOf } from '../../src/render/pixel/texel.ts';
-import { bulkhead, conduit, tile, utilityDoor } from '../../src/render/pixel/transit.ts';
+import { FACINGS } from '../../src/rules/grid.ts';
+import { glows, MAT } from '../../src/render/pixel/palette.ts';
+import { furnitureSprite } from '../../src/render/pixel/sprites.ts';
+import { levelOf, matOf, seedOf } from '../../src/render/pixel/texel.ts';
+import {
+  bulkhead,
+  conduit,
+  poweredStrip,
+  tile,
+  utilityDoor,
+} from '../../src/render/pixel/transit.ts';
 import { atSite, crawlCtx } from '../game/cwn/crawl/helpers.ts';
 
 function scene() {
@@ -32,14 +40,22 @@ describe('Chrome crawl view', () => {
     const art = crawlView(hub);
     expect(art.light).toMatchObject({ tint: '#bceee8', flicker: false });
     const surfaces = new Set(art.panels.map((p) => p.surface));
-    expect(surfaces).toEqual(new Set(['bulkhead', 'tile', 'conduit', 'utility-door', undefined]));
+    expect(surfaces).toEqual(
+      new Set(['bulkhead', 'tile', 'conduit', 'utility-door', 'steel-stairs', undefined]),
+    );
     const frame = newFrame();
     for (const panel of art.panels) drawSurface(frame, panel);
     expect(frame.mat).toContain(MAT.steel);
     expect(frame.mat).toContain(MAT.ceramic);
     expect(frame.mat).toContain(MAT.strip);
     expect(art.panels.some((p) => p.accent)).toBe(true);
-    expect(hasDisplay(art)).toBe(true);
+    const display = art.panels.find((p) => p.furniture?.kind === 'transit-display');
+    if (!display) throw new Error('missing entrance display');
+    const materials = furnitureSprite(display, frame).layers.map((layer) => layer.mat);
+    expect(new Set(materials)).toEqual(
+      new Set([MAT.steel, MAT.ceramic, MAT.iron, MAT.ochre, MAT.water]),
+    );
+    expect(materials.some(glows)).toBe(false);
     const lower = { ...hub, crawl: { ...hub.crawl, level: 1 } };
     expect(hasDisplay(crawlView(lower))).toBe(false);
   });
@@ -93,14 +109,74 @@ describe('Chrome crawl view', () => {
 it('makes deterministic industrial textures with seams, worn tile and emissive strips', () => {
   for (const [texture, expected] of [
     [bulkhead, [MAT.ochre, MAT.iron, MAT.steel]],
-    [tile, [MAT.iron, MAT.ceramic]],
+    [tile, [MAT.iron, MAT.ochre, MAT.ceramic]],
     [utilityDoor, [MAT.ochre, MAT.iron, MAT.steel, MAT.strip]],
-    [conduit, [MAT.strip, MAT.steel, MAT.ceiling]],
+    [conduit, [MAT.strip, MAT.steel, MAT.ceiling, MAT.iron]],
   ] as const) {
     const swatch = () =>
       Array.from({ length: 64 * 64 }, (_, i) => texture((i % 64) / 64, (i >> 6) / 64, 18));
     const texels = swatch();
     expect(new Set(texels.map(matOf))).toEqual(new Set(expected));
     expect(texels).toEqual(swatch());
+  }
+});
+
+it('casts light beneath working fixtures and leaves failed fixtures dark', () => {
+  const seeds = Array.from({ length: 20 }, (_, i) => seedOf(`${i},0`));
+  const working = seeds.find(poweredStrip) as number;
+  const failed = seeds.find((seed) => !poweredStrip(seed)) as number;
+  expect(matOf(conduit(0.49, 0.48, working))).toBe(MAT.strip);
+  expect(matOf(conduit(0.49, 0.48, failed))).toBe(MAT.steel);
+  expect(levelOf(tile(0.49, 0.48, working))).toBeGreaterThan(
+    levelOf(tile(0.49, 0.48, failed)) + 0.35,
+  );
+  expect(levelOf(bulkhead(0.4, 0.15, working))).toBeGreaterThan(
+    levelOf(bulkhead(0.4, 0.15, failed)),
+  );
+});
+
+it('keeps the painted stripes on the same world axis when the crew turns', () => {
+  const hub = transitScene();
+  for (const [quarter, facing] of FACINGS.entries()) {
+    const art = crawlView({ ...hub, crawl: { ...hub.crawl, facing } });
+    const floor = art.panels.find((p) => p.key === 'floor-0-0');
+    if (!floor) throw new Error('missing floor below the crew');
+    expect(floor.surfaceTurn).toBe(quarter);
+    const frame = newFrame(64, 64);
+    drawSurface(frame, {
+      ...floor,
+      quad: [
+        [0, 0],
+        [64, 0],
+        [64, 64],
+        [0, 64],
+      ],
+    });
+    const at = (x: number, y: number) => frame.mat[y * 64 + x];
+    expect(at(20, 25)).toBe(quarter % 2 === 0 ? MAT.ochre : MAT.ceramic);
+    expect(at(25, 20)).toBe(quarter % 2 === 0 ? MAT.ceramic : MAT.ochre);
+  }
+});
+
+it('uses steel treads on stairs in both directions', () => {
+  const hub = transitScene();
+  for (const marker of ['<', '>']) {
+    const parsed = parseLevelMap(['+-+', `|${marker}|`, '+-+']);
+    if (!parsed.ok) throw new Error('test map failed to parse');
+    const art = crawlView({ ...hub, map: parsed.map, crawl: { ...hub.crawl, at: { x: 0, y: 0 } } });
+    const stairs = art.panels.find((p) => p.surface === 'steel-stairs');
+    if (!stairs) throw new Error('missing station stairs');
+    expect(stairs.kind).toBe(marker === '<' ? 'up' : 'down');
+    const frame = newFrame(64, 64);
+    drawSurface(frame, {
+      ...stairs,
+      quad: [
+        [0, 0],
+        [64, 0],
+        [64, 64],
+        [0, 64],
+      ],
+    });
+    expect(new Set(frame.mat)).toEqual(new Set([MAT.steel]));
   }
 });
