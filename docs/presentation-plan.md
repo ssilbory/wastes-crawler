@@ -275,3 +275,14 @@ The Hub uses the shared first-person view with cell-seeded riveted steel, worn t
 and ceiling conduits with green emergency strips. Cool lighting replaces torchlight here. The ticket
 terminal and inactive sentry at the entrance are scenery. Real cameras, sentries, safes, and terminals
 appear where the crawl has them and the crew can see them.
+
+### V9a: Old Transit Hub lighting and entrance
+
+In the pixel view, working ceiling strips cast green light over the tiles and down the steel
+walls. Failed fixtures keep their housing dark. Each cell seeds its fixture and the light around
+it, so a dark fixture stays dark when the crew doubles back. Painted stripes follow the floor
+as the crew turns. Steel treads frame the stairs.
+
+A hanging station sign marks the entrance display. The ticket terminal has recessed glass,
+a payment slot, worn enamel, and a shadow at its feet. The sentry beside it stays dark. The
+Playwright baselines cover the entrance on desktop and phone and the view down the side corridor.

@@ -61,6 +61,27 @@
   stroke-opacity: 0.8;
 }
 
+.dungeon-view .transit-display .enamel {
+  fill: #bbb7a6;
+}
+
+.dungeon-view .transit-display .line.enamel {
+  fill: none;
+  stroke: #bbb7a6;
+}
+
+.dungeon-view .transit-display .water {
+  fill: #54768a;
+}
+
+.dungeon-view .transit-display .ochre {
+  fill: #ac874b;
+}
+
+.dungeon-view .transit-display .shadow {
+  fill: #191e21;
+}
+
 /* A held captive among their guards (src/render/dungeon-occupants.ts): pale against the dark foes. */
 .dungeon-view .captive .fill {
   fill: #b9ad95;

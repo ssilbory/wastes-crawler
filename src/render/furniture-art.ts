@@ -24,12 +24,30 @@ export type FurnitureKind =
 
 const ART: Record<FurnitureKind, Part[]> = {
   'transit-display': [
-    fill('M4,46V29L7,26V12H22V25L25,29V46Z'),
-    fill('M9,15H20V22H9Z', 'water'),
-    cut('M6,35H23M8,30H21M9,19L18,16', 1),
-    fill('M26,46L31,36H36L43,46H38L33,39L30,46Z'),
-    fill('M26,29H37L40,31V36H26ZM38,31H46V34H38Z'),
-    cut('M30,31H36M31,36L36,29', 1),
+    // Station sign with a train pictogram, hung above the fare kiosk.
+    fill('M9,7H35V12H9Z'),
+    line('M11,7V5M33,7V5M10,7.5H34', 0.6, 'enamel'),
+    fill('M11,8H14V11H11Z', 'ochre'),
+    fill('M16,8H20L21,9V10.5H15V9Z', 'enamel'),
+    cut('M16,9H20M16,11L17,10M19,10L20,11', 0.5),
+    line('M23,9H32M23,10.5H28', 0.65, 'enamel'),
+    // Kiosk footing and the sentry’s contact shadow.
+    fill('M2,46L6,44H40L47,46L43,47H4Z', 'shadow'),
+    fill('M5,46V29L8,26V15L10,13H22L24,15V26L27,30V46Z'),
+    fill('M22,15L24,16V26L27,30V44H23V29L20,26V15Z', 'shadow'),
+    fill('M7,30H23V44H7Z', 'enamel'),
+    fill('M10,16H21V24H10Z', 'shadow'),
+    fill('M11,17H20V22H11Z', 'water'),
+    line('M12,20L15,20L18,18M7,31H22M8,42V44H20', 0.55, 'enamel'),
+    cut('M9,27H21M10,32H20M9,39H16M9,40.5H14', 0.65),
+    fill('M18,27.8H21V29H18ZM17,34H21V36.5H17Z', 'ochre'),
+    cut('M18,35H20', 0.65),
+    // Inactive sentry. The sensor and barrel have recessed openings.
+    fill('M27,46L31,36H37L45,46H40L34,40L31,46Z'),
+    fill('M27,29H36L39,31V36H27ZM38,31H46V34H38Z'),
+    fill('M28,30H34V32.5H28ZM44,31H46V33.5H44Z', 'shadow'),
+    line('M34,29.5H36L38,31M37,39L42,45', 0.6, 'enamel'),
+    cut('M29,34H37M33,36V39', 0.8),
   ],
   terminal: [
     fill('M12,46V29L15,26V13H33V25L38,29V46Z'),
