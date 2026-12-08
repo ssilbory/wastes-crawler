@@ -20,12 +20,26 @@ export interface Panel {
     | 'furniture'
     | 'darkness'
     | 'occupant';
-  /** Surface textures for the Old Transit Hub. */
-  surface?: 'bulkhead' | 'tile' | 'utility-door' | 'conduit' | 'steel-stairs';
-  /** View rotation in quarter turns for Transit Hub floors and ceilings. */
+  /** Surface textures for Chrome Wastes crawl sites. */
+  surface?:
+    | 'bulkhead'
+    | 'tile'
+    | 'utility-door'
+    | 'conduit'
+    | 'steel-stairs'
+    | 'shop-wall'
+    | 'shop-floor'
+    | 'shop-ceiling'
+    | 'shop-door'
+    | 'relay-wall'
+    | 'relay-floor'
+    | 'relay-tray'
+    | 'relay-door';
+  /** View rotation in quarter turns for world-aligned floors and ceilings. */
   surfaceTurn?: number;
   /** Paint, a strip light, or a door indicator in the smooth-shapes view. */
   accent?: string;
+  accentColor?: string;
   /** SVG polygon points. */
   points: string;
   /**

@@ -20,7 +20,14 @@ const line = (d: string, width = 2, tone?: Part['tone']): Part => ({
 const cut = (d: string, width = 1): Part => ({ kind: 'cut', d, width });
 
 export type FurnitureKind =
-  Furniture['kind'] | 'terminal' | 'sentry' | 'camera' | 'safe' | 'transit-display';
+  | Furniture['kind']
+  | 'terminal'
+  | 'sentry'
+  | 'camera'
+  | 'safe'
+  | 'transit-display'
+  | 'shop-display'
+  | 'relay-display';
 
 const ART: Record<FurnitureKind, Part[]> = {
   'transit-display': [
@@ -48,6 +55,33 @@ const ART: Record<FurnitureKind, Part[]> = {
     fill('M28,30H34V32.5H28ZM44,31H46V33.5H44Z', 'shadow'),
     line('M34,29.5H36L38,31M37,39L42,45', 0.6, 'enamel'),
     cut('M29,34H37M33,36V39', 0.8),
+  ],
+  'shop-display': [
+    // A chain hoist suspends the stripped body. The wheel wells and open cab read in silhouette.
+    fill('M3,45L12,42H37L46,45L40,47H8Z', 'shadow'),
+    fill('M7,7H41V10H7Z', 'ochre'),
+    line('M12,9V24M35,9V24', 1.6),
+    line('M12,11V22M35,11V22', 0.75, 'enamel'),
+    cut('M11.3,13H12.7M11.3,17H12.7M11.3,21H12.7M34.3,13H35.7M34.3,17H35.7M34.3,21H35.7', 0.75),
+    fill('M5,28L11,24H15L20,18H30L36,25L42,26L45,30L43,36H37L35,32H30L27,36H18L16,32H11L9,36H5Z'),
+    fill('M17,25L21,20H29L33,25Z', 'shadow'),
+    fill('M6,29H19V30.5H6ZM31,29H43V30.5H31Z', 'ochre'),
+    fill('M6.5,31.5H9.5L9,33H6ZM33,26H38L39,27.3H34Z', 'shadow'),
+    cut('M20,28L19,32M26,28L24,33M41,31L39,34', 0.7),
+    cut('M24,20V25M9,27H15M32,27H40M19,34H27', 0.8),
+    line('M6,29H12M36,28H41', 0.7, 'enamel'),
+    fill('M10,40H17L19,46H8ZM32,40H38L40,46H30Z', 'shadow'),
+  ],
+  'relay-display': [
+    fill('M6,46L12,44H39L44,46L39,47H9Z', 'shadow'),
+    fill('M9,13L13,9H38L42,13V46H9Z'),
+    fill('M13,11H39V43H13Z', 'enamel'),
+    fill('M16,14H36V41H16Z', 'shadow'),
+    line('M17,17H35M17,23H35M17,29H35M17,35H35M17,39H35', 2),
+    line('M17,19H29M17,25H29M17,31H29M17,37H29', 0.65, 'enamel'),
+    fill('M31,17H35V19H31ZM32,23H35V25H32ZM30,29H35V31H30ZM33,35H35V37H33Z', 'signal'),
+    line('M19,10V6H39V2M26,10V7.5H43V2', 1.1, 'ochre'),
+    cut('M11,14V43M40,14V43M17,45H32', 0.75),
   ],
   terminal: [
     fill('M12,46V29L15,26V13H33V25L38,29V46Z'),

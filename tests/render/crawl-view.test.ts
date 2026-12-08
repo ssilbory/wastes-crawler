@@ -180,3 +180,49 @@ it('uses steel treads on stairs in both directions', () => {
     expect(new Set(frame.mat)).toEqual(new Set([MAT.steel]));
   }
 });
+
+it.each([
+  ['shop', '#ffd196', 'shop-wall', 'shop-floor', 'shop-ceiling', 'shop-door', MAT.flame],
+  ['relay', '#c4daf1', 'relay-wall', 'relay-floor', 'relay-tray', 'relay-door', MAT.signal],
+] as const)(
+  'gives the %s distinct surfaces, fixtures and entrance props',
+  (style, tint, wall, floor, ceiling, door, glow) => {
+    const hub = transitScene();
+    const styled = { ...hub, site: { ...hub.site, view: { style, entry: ENTRY } } };
+    const art = crawlView(styled);
+    expect(art.light).toMatchObject({ tint, flicker: false });
+    expect(new Set(art.panels.map((p) => p.surface))).toEqual(
+      new Set([wall, floor, ceiling, door, 'steel-stairs', undefined]),
+    );
+    const frame = newFrame();
+    for (const panel of art.panels) drawSurface(frame, panel);
+    expect(frame.mat).toContain(glow);
+    const exhibit = art.panels.find((p) => p.furniture?.kind === `${style}-display`);
+    if (!exhibit) throw new Error('missing entrance prop');
+    const layers = furnitureSprite(exhibit, frame).layers.map((layer) => layer.mat);
+    expect(layers).toContain(style === 'shop' ? MAT.ochre : MAT.signal);
+  },
+);
+
+it('keeps the relay cable trays on the same world axis when the crew turns', () => {
+  const hub = transitScene();
+  const relay = { ...hub, site: { ...hub.site, view: { style: 'relay' as const } } };
+  for (const [quarter, facing] of FACINGS.entries()) {
+    const art = crawlView({ ...relay, crawl: { ...relay.crawl, facing } });
+    const tray = art.panels.find((p) => p.key === 'ceiling-0-0');
+    if (!tray) throw new Error('missing tray above the crew');
+    const frame = newFrame(64, 64);
+    drawSurface(frame, {
+      ...tray,
+      quad: [
+        [0, 0],
+        [64, 0],
+        [64, 64],
+        [0, 64],
+      ],
+    });
+    expect(tray.surfaceTurn).toBe(quarter);
+    expect(frame.mat[10 * 64 + 21]).toBe(quarter % 2 === 0 ? MAT.ceramic : MAT.ceiling);
+    expect(frame.mat[21 * 64 + 10]).toBe(quarter % 2 === 0 ? MAT.ceiling : MAT.ceramic);
+  }
+});

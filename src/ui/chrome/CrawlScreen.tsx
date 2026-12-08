@@ -113,8 +113,8 @@ export function CrawlScreen(props: {
   const h = here(ctx, world);
   const fight = h.crawl.fight;
   const scene = crawlView(h);
-  const exhibit = scene.panels.some((p) => p.furniture?.kind === 'transit-display');
   const style = viewStyle(h);
+  const exhibit = scene.panels.some((p) => p.furniture?.kind === `${style}-display`);
   const latest = useRef(play);
   latest.current = play;
   useEffect(() => {

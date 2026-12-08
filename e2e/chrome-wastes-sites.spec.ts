@@ -96,6 +96,40 @@ test('goes into the Old Transit Hub and back out to the rig', async ({ page }, t
   await expect(page.getByRole('heading', { name: 'The City Edge: day 3' })).toBeVisible();
 });
 
+for (const [name, map, col, row, entry, snapshot] of [
+  ['The Chop Shop', 'city-edge', 10, 20, 'A stripped chassis hangs', 'chop-shop'],
+  ['Halvorsen Relay Station', 'dead-suburbs', 12, 17, 'Red status lamps glow', 'relay-station'],
+] as const) {
+  test(`draws ${name}'s entrance on desktop and phone`, async ({ page }) => {
+    await page.addInitScript((roster) => {
+      localStorage.setItem('wastes-crawler.chrome.operators', roster);
+    }, ROSTER);
+    await page.goto('/#/chrome/wastes/seed/crawl-1');
+    await page.getByRole('checkbox', { name: 'Rook' }).check();
+    await page.getByRole('button', { name: 'Roll out' }).click();
+    await expect(page.getByRole('region', { name: 'Status' })).toBeVisible();
+    await page.evaluate(
+      ({ map, col, row }) => {
+        const key = 'wastes-crawler.chrome.world';
+        const world = JSON.parse(localStorage.getItem(key) as string);
+        world.map = map;
+        world.position = { col, row };
+        world.ladder.beaten = map === 'dead-suburbs' ? ['razor', 'dogfather'] : [];
+        localStorage.setItem(key, JSON.stringify(world));
+      },
+      { map, col, row },
+    );
+    await page.reload();
+    await page.getByRole('button', { name: `Go into ${name}` }).click();
+    await expect(page.getByRole('region', { name: 'Crawl map panel' })).toContainText(entry);
+    const view = page.getByRole('img', { name: `${name} view` });
+    const options = { animations: 'disabled', threshold: 0.05 } as const;
+    await expect(view).toHaveScreenshot(`${snapshot}.png`, options);
+    await page.setViewportSize({ width: 390, height: 680 });
+    await expect(view).toHaveScreenshot(`${snapshot}-phone.png`, options);
+  });
+}
+
 // Chrome Wastes phase 6e: the boss ladder, the ending, and levelling up.
 test('follows the leads up the ladder to the ending, and levels up', async ({ page }) => {
   await page.addInitScript((roster) => {

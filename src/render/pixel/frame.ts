@@ -9,6 +9,16 @@ import { ceiling, flag, plate, stairs } from './floors.ts';
 import { MAT, type Mat } from './palette.ts';
 import { CLEAR, levelOf, matOf, seedOf, texel } from './texel.ts';
 import { door, dug, stone } from './walls.ts';
+import {
+  relayDoor,
+  relayFloor,
+  relayTray,
+  relayWall,
+  shopCeiling,
+  shopDoor,
+  shopFloor,
+  shopWall,
+} from './industrial.ts';
 import { bulkhead, conduit, tile, utilityDoor } from './transit.ts';
 
 export interface Frame {
@@ -55,11 +65,19 @@ const TEXTURES: Partial<Record<Panel['kind'], Texture>> = {
   darkness: () => texel(MAT.darkness, 0),
 };
 
-const TRANSIT_TEXTURES: Record<NonNullable<Panel['surface']>, Texture> = {
+const SITE_TEXTURES: Record<NonNullable<Panel['surface']>, Texture> = {
   bulkhead,
   tile,
   'utility-door': utilityDoor,
   conduit,
+  'shop-wall': shopWall,
+  'shop-floor': shopFloor,
+  'shop-ceiling': shopCeiling,
+  'shop-door': shopDoor,
+  'relay-wall': relayWall,
+  'relay-floor': relayFloor,
+  'relay-tray': relayTray,
+  'relay-door': relayDoor,
   'steel-stairs': (u, v, seed, kind) => stairs(u, v, seed, kind === 'up', MAT.steel),
 };
 
@@ -85,7 +103,7 @@ export function depthAt(p: Panel, u: number, v: number): number {
 
 /** Lays a textured panel into the frame; panels without a quad or a texture are left out. */
 export function drawSurface(f: Frame, p: Panel): void {
-  const tex = p.surface ? TRANSIT_TEXTURES[p.surface] : TEXTURES[p.kind];
+  const tex = p.surface ? SITE_TEXTURES[p.surface] : TEXTURES[p.kind];
   if (!p.quad || !tex) return;
   // A trap that is only a wire has no plate (its marks are drawn as shapes).
   if (p.kind === 'trap' && !p.trap?.plate) return;

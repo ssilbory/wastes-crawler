@@ -116,10 +116,14 @@ export const CrawlSiteSchema = z.strictObject({
   wanderers: z.array(WastesEncounterSchema).min(1),
   /** How the first-person view draws it; entry is the note for a display inside the way in. */
   view: z
-    .strictObject({ style: z.enum(['transit']), entry: z.string().min(1).optional() })
+    .strictObject({
+      style: z.enum(['transit', 'shop', 'relay']),
+      entry: z.string().min(1).optional(),
+    })
     .optional(),
 });
 export type CrawlSite = z.infer<typeof CrawlSiteSchema>;
+export type CrawlViewStyle = NonNullable<CrawlSite['view']>['style'];
 
 /** The Chrome Wastes' crawl content (data/content/chrome/crawl.json). */
 export const CrawlContentSchema = z.strictObject({

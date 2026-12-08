@@ -14,7 +14,7 @@ export interface Part {
   d: string;
   width?: number;
   /** A part in its own colour (furniture-art.ts). */
-  tone?: 'flame' | 'water' | 'enamel' | 'ochre' | 'shadow';
+  tone?: 'flame' | 'water' | 'enamel' | 'ochre' | 'shadow' | 'signal';
 }
 
 export type PersonView = Extract<FigureView, { kind: 'person' }>;
