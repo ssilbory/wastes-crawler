@@ -5,12 +5,34 @@
 /** Zoom levels, as multiples of the map fitted to its frame. 1 is the whole map. */
 export const ZOOMS = [1, 1.5, 2, 3, 4] as const;
 
+/** The standard levels and one midpoint between each pair. */
+export const FINE_ZOOMS = [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4] as const;
+
+/** Display space after stretching along world axes and then orienting the map. */
+export function mapDisplay(size: { width: number; height: number }, wide = false, westUp = false) {
+  const sx = wide ? 1.2 : 1;
+  const sy = wide ? 0.85 : 1;
+  const width = size.width * sx;
+  const height = size.height * sy;
+  const turn = westUp ? `translate(${height} 0) rotate(90)` : '';
+  const stretch = wide ? `scale(${sx} ${sy})` : '';
+  return {
+    width: westUp ? height : width,
+    height: westUp ? width : height,
+    horizontalScale: westUp ? sy : sx,
+    westUp,
+    transform: [turn, stretch].filter(Boolean).join(' ') || undefined,
+  };
+}
+
+export type MapDisplay = ReturnType<typeof mapDisplay>;
+
 /** The next zoom in (+1) or out (-1), held at the ends. */
-export function stepZoom(zoom: number, dir: 1 | -1): number {
-  const at = ZOOMS.findIndex((z) => z >= zoom);
-  const i = at < 0 ? ZOOMS.length - 1 : at;
-  const next = dir > 0 ? (ZOOMS[i] === zoom ? i + 1 : i) : i - 1;
-  return ZOOMS[Math.min(ZOOMS.length - 1, Math.max(0, next))] as number;
+export function stepZoom(zoom: number, dir: 1 | -1, levels: readonly number[] = ZOOMS): number {
+  const at = levels.findIndex((z) => z >= zoom);
+  const i = at < 0 ? levels.length - 1 : at;
+  const next = dir > 0 ? (levels[i] === zoom ? i + 1 : i) : i - 1;
+  return levels[Math.min(levels.length - 1, Math.max(0, next))] as number;
 }
 
 /** A scroll box: how far it is scrolled, how much of it shows, and how big its content is. */
@@ -88,11 +110,12 @@ export function fitZoom(
   bounds: MapBounds,
   frame: { width: number; height: number },
   map: { width: number; height: number },
+  levels: readonly number[] = ZOOMS,
 ): number {
   const tall = (frame.width * map.height) / map.width;
   const fits = (z: number) =>
     (bounds.x1 - bounds.x0) * z <= 1 && (bounds.y1 - bounds.y0) * z * tall <= frame.height;
-  return [...ZOOMS].reverse().find(fits) ?? 1;
+  return [...levels].reverse().find(fits) ?? 1;
 }
 
 /** How far, in pixels, a press must move before it drags the map rather than clicks a hex. */

@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import {
   dragScroll,
   fitZoom,
+  FINE_ZOOMS,
   refocus,
   stepZoom,
   viewCentre,
@@ -38,9 +39,11 @@ export function ZoomFrame(props: {
   size?: { width: number; height: number };
   /** Drag to scroll when zoomed; off where a drag means something else, as painting in the editor. */
   pan?: boolean;
+  finerZoom?: boolean;
   children: ComponentChildren;
 }) {
   const [zoom, setZoom] = useState(1);
+  const levels = props.finerZoom ? FINE_ZOOMS : ZOOMS;
   const scroller = useRef<HTMLDivElement>(null);
   const pending = useRef<{ before: ScrollBox; focus: { x: number; y: number }; centre: boolean }>(
     null,
@@ -72,7 +75,7 @@ export function ZoomFrame(props: {
     const el = scroller.current;
     const { start, size } = props;
     if (!el || !start || !size) return;
-    const next = fitZoom(start, { width: el.clientWidth, height: el.clientHeight }, size);
+    const next = fitZoom(start, { width: el.clientWidth, height: el.clientHeight }, size, levels);
     zoomTo(next, { x: (start.x0 + start.x1) / 2, y: (start.y0 + start.y1) / 2 }, true);
   }, []);
   const onWheel = (e: WheelEvent) => {
@@ -80,7 +83,7 @@ export function ZoomFrame(props: {
     if (!e.ctrlKey || !el) return;
     e.preventDefault();
     const r = el.getBoundingClientRect();
-    zoomTo(stepZoom(zoom, e.deltaY < 0 ? 1 : -1), {
+    zoomTo(stepZoom(zoom, e.deltaY < 0 ? 1 : -1, levels), {
       x: (el.scrollLeft + e.clientX - r.left) / el.scrollWidth,
       y: (el.scrollTop + e.clientY - r.top) / el.scrollHeight,
     });
@@ -121,7 +124,7 @@ export function ZoomFrame(props: {
     e.stopPropagation();
     e.preventDefault();
   };
-  const max = ZOOMS[ZOOMS.length - 1] as number;
+  const max = levels.at(-1);
   return (
     <div class="zoom-frame">
       <div
@@ -143,7 +146,7 @@ export function ZoomFrame(props: {
           type="button"
           aria-label="Zoom out"
           disabled={zoom === 1}
-          onClick={() => zoomTo(stepZoom(zoom, -1))}
+          onClick={() => zoomTo(stepZoom(zoom, -1, levels))}
         >
           −
         </button>
@@ -154,7 +157,7 @@ export function ZoomFrame(props: {
           type="button"
           aria-label="Zoom in"
           disabled={zoom === max}
-          onClick={() => zoomTo(stepZoom(zoom, 1))}
+          onClick={() => zoomTo(stepZoom(zoom, 1, levels))}
         >
           +
         </button>

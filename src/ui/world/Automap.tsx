@@ -24,6 +24,8 @@ export function Automap(props: {
   window?: MapWindow | undefined;
 }) {
   const { map, onPick, linesOnly, window: part } = props;
+  const ordinary = (cell: AutomapData['cells'][number]) =>
+    cell.kind === 'floor' || cell.kind === 'npc';
   const legend = automapLegend(map);
   const end = legend.blocks.at(-1) as AutomapLegend['blocks'][number];
   const box = part
@@ -51,20 +53,46 @@ export function Automap(props: {
         })
       }
     >
-      {!linesOnly &&
-        map.cells.map((c) => (
-          <rect
-            key={c.key}
-            class={`seen ${c.kind}`}
-            x={c.x * MAP_CELL}
-            y={c.y * MAP_CELL}
-            width={MAP_CELL}
-            height={MAP_CELL}
+      {!linesOnly && (
+        <>
+          <path
+            class="mapped-floor"
+            d={map.cells
+              .filter(ordinary)
+              .map(
+                ({ x, y }) =>
+                  `M${x * MAP_CELL} ${y * MAP_CELL}h${MAP_CELL}v${MAP_CELL}h-${MAP_CELL}Z`,
+              )
+              .join('')}
           />
+          {map.cells
+            .filter((cell) => !ordinary(cell))
+            .map((c) => (
+              <rect
+                key={c.key}
+                class={`seen ${c.kind}`}
+                x={c.x * MAP_CELL}
+                y={c.y * MAP_CELL}
+                width={MAP_CELL}
+                height={MAP_CELL}
+              />
+            ))}
+        </>
+      )}
+      {linesOnly && (
+        <path
+          class="wall-outline"
+          d={map.lines
+            .filter((edge) => edge.kind === 'wall')
+            .map(({ x1, y1, x2, y2 }) => `M${x1} ${y1}L${x2} ${y2}`)
+            .join('')}
+        />
+      )}
+      {map.lines
+        .filter((edge) => !linesOnly || edge.kind === 'door')
+        .map((l) => (
+          <line key={l.key} class={l.kind} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />
         ))}
-      {map.lines.map((l) => (
-        <line key={l.key} class={l.kind} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />
-      ))}
       {!linesOnly &&
         map.sensed.map((c) => (
           <circle

@@ -170,6 +170,22 @@ export function SettingsApp() {
           </select>
         </label>{' '}
         <label>
+          <input
+            type="checkbox"
+            checked={s.wideOverlandMaps}
+            onChange={(e) => setSettings({ ...s, wideOverlandMaps: e.currentTarget.checked })}
+          />{' '}
+          Wide overland maps
+        </label>{' '}
+        <label>
+          <input
+            type="checkbox"
+            checked={s.finerMapZoom}
+            onChange={(e) => setSettings({ ...s, finerMapZoom: e.currentTarget.checked })}
+          />{' '}
+          Finer map zoom steps
+        </label>{' '}
+        <label>
           Torch flicker{' '}
           <select
             value={s.flicker}

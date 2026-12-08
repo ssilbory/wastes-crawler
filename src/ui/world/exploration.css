@@ -82,6 +82,19 @@
 .exploration .dungeon-main {
   position: relative;
   grid-row: 1;
+  container-type: size;
+  place-items: center;
+  --scene-width: min(100cqw, 100cqh * 4 / 3);
+  --minimap-width: min(168px, 55cqw, var(--scene-width) * 3 / 4 - 12px);
+  --minimap-gap: 6px;
+}
+
+/* Keep the scene's aspect ratio while filling the available height or width. */
+.exploration .dungeon-main > .dungeon-view {
+  width: var(--scene-width);
+  height: auto;
+  max-height: none;
+  aspect-ratio: 4 / 3;
 }
 
 .exploration .dungeon-side {
@@ -118,15 +131,28 @@
 .exploration button.map-preview {
   position: absolute;
   z-index: 1;
-  top: 6px;
-  right: 6px;
-  width: 84px;
+  top: calc((100cqh - var(--scene-width) * 3 / 4) / 2 + var(--minimap-gap));
+  /* Use the open space beside the view when it fits. On narrow screens, overlay its corner. */
+  right: max(
+    var(--minimap-gap),
+    calc((100cqw - var(--scene-width)) / 2 - var(--minimap-width) - var(--minimap-gap))
+  );
+  width: var(--minimap-width);
   padding: 3px;
+  background: rgb(24 26 29 / 80%);
 }
 
 .exploration .map-preview .automap {
-  max-height: 74px;
+  max-height: 150px;
   background: transparent;
+}
+
+.exploration .map-preview .wall-outline {
+  fill: none;
+  stroke: #d7d9dd;
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
 
 .exploration .pop-out:has(.dungeon-map) .pop-out-card {
@@ -150,6 +176,11 @@
   width: 100%;
   height: 100%;
   max-height: none;
+}
+
+/* One translucent fill keeps adjoining stone squares from drawing seams. */
+.exploration .dungeon-map .automap .mapped-floor {
+  fill: rgb(166 171 178 / 24%);
 }
 
 .exploration-popup {
@@ -198,11 +229,6 @@
 
   .exploration-readouts .date {
     font-size: inherit;
-  }
-
-  .exploration .dungeon-view {
-    width: auto;
-    height: 100%;
   }
 
   .exploration-party .party-strip strong,

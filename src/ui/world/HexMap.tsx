@@ -8,6 +8,7 @@ import { useMapTip } from './MapTip.tsx';
 import { PixelLand } from './PixelLand.tsx';
 import { useSettings } from '../settings-store.ts';
 import { cursorText } from '../../render/map-cursor.ts';
+import { mapDisplay, type MapDisplay } from '../../render/map-zoom.ts';
 
 const SIZE = 18;
 
@@ -86,11 +87,12 @@ export function HexMap(props: {
   onPick: (col: number, row: number) => void;
   onDrag?: (col: number, row: number) => void;
   label?: string;
-  westUp?: boolean;
+  display?: MapDisplay;
   /** The light of the quarter of the day, over the land but under the icons. */
   tint?: DayTint;
 }) {
   const { onDrag, cells, tint } = props;
+  const display = props.display ?? mapDisplay(props);
   const layer = {
     cells,
     size: SIZE,
@@ -98,7 +100,7 @@ export function HexMap(props: {
     height: props.height,
     signature: landSignature(cells),
   };
-  const keys = useMapKeys(cells, props.onPick, props.westUp);
+  const keys = useMapKeys(cells, props.onPick, display.westUp);
   const tip = useMapTip();
   const hint = useId();
   // Pixel art draws the land, fog, hour, and icons as images (PixelLand.tsx); the hexes over them
@@ -109,17 +111,17 @@ export function HexMap(props: {
       <svg
         ref={keys.svg}
         class={pixel ? 'hex-map pixel' : 'hex-map'}
-        viewBox={`0 0 ${props.westUp ? props.height : props.width} ${props.westUp ? props.width : props.height}`}
+        viewBox={`0 0 ${display.width} ${display.height}`}
         role="group"
         aria-label={props.label ?? 'Overland map'}
-        data-west-up={props.westUp || undefined}
+        data-west-up={display.westUp || undefined}
         aria-describedby={hint}
         onKeyDown={keys.onKeyDown}
       >
         <HexArtDefs />
-        <g transform={props.westUp ? `translate(${props.height} 0) rotate(90)` : undefined}>
+        <g transform={display.transform}>
           {pixel ? (
-            <PixelLand {...layer} tint={tint} showMarks={!props.westUp} />
+            <PixelLand {...layer} tint={tint} showMarks={!display.westUp} />
           ) : (
             <>
               <rect class="paper" width={props.width} height={props.height} fill="url(#hm-paper)" />
@@ -183,7 +185,7 @@ export function HexMap(props: {
                     class="site-name"
                     x={c.cx}
                     y={c.cy - SIZE * 0.62}
-                    transform={props.westUp ? `rotate(-90 ${c.cx} ${c.cy})` : undefined}
+                    transform={display.westUp ? `rotate(-90 ${c.cx} ${c.cy})` : undefined}
                   >
                     {c.site}
                   </text>
@@ -255,20 +257,20 @@ export function HexMap(props: {
             </g>
           ))}
         </g>
-        <ScaleBarMark bar={scaleBar(props.westUp ? props.width : props.height, SIZE)} />
-        {props.westUp && (
+        <ScaleBarMark bar={scaleBar(display.height, SIZE * display.horizontalScale)} />
+        {display.westUp && (
           <g class="map-bearings" aria-hidden="true">
-            <text x={props.height / 2} y={SIZE}>
+            <text x={display.width / 2} y={SIZE}>
               W
             </text>
-            <text x={props.height / 2} y={props.width - SIZE / 2}>
+            <text x={display.width / 2} y={display.height - SIZE / 2}>
               E
             </text>
           </g>
         )}
       </svg>
       <p id={hint} class="sr-only">
-        {props.westUp && 'West is up. '}Arrow keys move across the map. Enter picks the hex.
+        {display.westUp && 'West is up. '}Arrow keys move across the map. Enter picks the hex.
       </p>
       {tip.element}
     </>

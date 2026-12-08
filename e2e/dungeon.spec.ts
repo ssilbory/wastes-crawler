@@ -78,6 +78,14 @@ test('enters the barrow from the hex map, walks both levels, and climbs out', as
   const view = page.getByRole('img', { name: 'Dungeon view' });
   const bar = page.locator('.world-bar');
   await expect(bar).toContainText('The Upper Barrow, facing north');
+  const stage = await page.locator('.dungeon-main').boundingBox();
+  const viewBox = await view.boundingBox();
+  const minimap = await page.getByRole('button', { name: 'Expand dungeon map' }).boundingBox();
+  if (!stage || !viewBox || !minimap) throw new Error('Dungeon scene did not render');
+  expect(viewBox.height).toBeGreaterThan(484);
+  expect(viewBox.height).toBeCloseTo(stage.height, 0);
+  expect(minimap.width).toBe(168);
+  expect(minimap.x).toBeGreaterThan(viewBox.x + viewBox.width);
   await expect(view).toHaveScreenshot('barrow-entry.png');
   // A turn or a step shrinks and slides the scene; the frame clips it as it moves, so the dark
   // shows round its edges and nothing past them. The pixel view (docs/presentation-plan.md, V8)
@@ -104,6 +112,7 @@ test('enters the barrow from the hex map, walks both levels, and climbs out', as
   await page.getByRole('button', { name: 'Expand dungeon map' }).click();
   await expect(page.getByRole('img', { name: 'Map of The Upper Barrow' })).toHaveScreenshot(
     'barrow-upper-map.png',
+    { threshold: 0.05 },
   );
   await page.getByRole('button', { name: 'Close map' }).click();
   // The way to another level stands above Search (Sam's ask).
@@ -136,6 +145,7 @@ test('enters the barrow from the hex map, walks both levels, and climbs out', as
   await page.getByRole('button', { name: 'Expand dungeon map' }).click();
   await expect(page.getByRole('img', { name: 'Map of The Upper Barrow' })).toHaveScreenshot(
     'barrow-upper-map-again.png',
+    { threshold: 0.05 },
   );
 });
 

@@ -11,9 +11,10 @@ import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { chaseScene, type ChaseScene } from '../../render/chase-view.ts';
 import { wastesHexInfo } from '../../render/wastes-info.ts';
 import { wastesCells, wastesPixels } from '../../render/wastes-view.ts';
-import { knownBounds } from '../../render/map-zoom.ts';
+import { knownBounds, mapDisplay } from '../../render/map-zoom.ts';
 import { hexKey, type Hex } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
+import { useSettings } from '../settings-store.ts';
 import { HexMap, HEX_SIZE } from '../world/HexMap.tsx';
 import { ZoomFrame } from '../world/ZoomFrame.tsx';
 import { ChaseScreen } from './ChaseScreen.tsx';
@@ -69,6 +70,7 @@ export function WastesMapScreen(props: {
   onTown: (() => void) | null;
 }) {
   const { ctx, world } = props;
+  const { wideOverlandMaps, finerMapZoom } = useSettings();
   const [dest, setDest] = useState<Hex | null>(null);
   // The last chase's dice, kept on screen until the crew drives on or fights (phase 9d).
   const [last, setLast] = useState<{ scene: ChaseScene; result: ChaseResult } | null>(null);
@@ -94,6 +96,7 @@ export function WastesMapScreen(props: {
   const path = away ? route(view, world.position, dest, ctx.content.travel) : [];
   const cells = wastesCells(world, ctx.content, path ?? [], away ? dest : null, HEX_SIZE);
   const { width, height } = wastesPixels(ctx.content, world.map, HEX_SIZE);
+  const display = mapDisplay({ width, height }, wideOverlandMaps);
   const rig = cells.find((c) => c.party);
   const focus = rig ? { x: rig.cx / width, y: rig.cy / height } : null;
   // Open on the land the crew has seen, with some of the dark around it.
@@ -129,12 +132,14 @@ export function WastesMapScreen(props: {
           pan
           focus={focus}
           start={known}
-          size={{ width, height }}
+          size={display}
+          finerZoom={finerMapZoom}
         >
           <HexMap
             cells={cells}
             width={width}
             height={height}
+            display={display}
             label={view.map.name}
             onPick={(col, row) => setDest({ col, row })}
           />

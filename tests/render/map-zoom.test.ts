@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   dragScroll,
   fitZoom,
+  FINE_ZOOMS,
   knownBounds,
+  mapDisplay,
   PAN_SLOP,
   refocus,
   stepZoom,
@@ -22,6 +24,49 @@ describe('map zoom', () => {
     expect(stepZoom(1.75, -1)).toBe(1.5);
     expect(stepZoom(9, -1)).toBe(3);
     expect(ZOOMS[0]).toBe(1);
+  });
+
+  it('adds a midpoint between each standard zoom level', () => {
+    for (const [i, zoom] of ZOOMS.entries()) {
+      const next = ZOOMS[i + 1];
+      if (next === undefined) break;
+      const middle = (zoom + next) / 2;
+      expect(stepZoom(zoom, 1, FINE_ZOOMS)).toBe(middle);
+      expect(stepZoom(middle, 1, FINE_ZOOMS)).toBe(next);
+      expect(stepZoom(next, -1, FINE_ZOOMS)).toBe(middle);
+    }
+    expect(stepZoom(4, 1, FINE_ZOOMS)).toBe(4);
+    expect(stepZoom(1, -1, FINE_ZOOMS)).toBe(1);
+    expect(
+      fitZoom(
+        { x0: 0.4, y0: 0, x1: 0.5, y1: 1 },
+        { width: 400, height: 350 },
+        { width: 800, height: 400 },
+        FINE_ZOOMS,
+      ),
+    ).toBe(1.75);
+  });
+
+  it('widens the east-west axis before orienting the chart', () => {
+    const size = { width: 400, height: 200 };
+    expect(mapDisplay(size)).toMatchObject({ ...size, transform: undefined });
+    expect(mapDisplay(size, false, true)).toMatchObject({
+      width: 200,
+      height: 400,
+      transform: 'translate(200 0) rotate(90)',
+    });
+    expect(mapDisplay(size, true)).toMatchObject({
+      width: 480,
+      height: 170,
+      horizontalScale: 1.2,
+      transform: 'scale(1.2 0.85)',
+    });
+    expect(mapDisplay(size, true, true)).toMatchObject({
+      width: 170,
+      height: 480,
+      horizontalScale: 0.85,
+      transform: 'translate(170 0) rotate(90) scale(1.2 0.85)',
+    });
   });
 
   it('keeps a point under the pointer where it was', () => {

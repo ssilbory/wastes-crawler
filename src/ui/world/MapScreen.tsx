@@ -10,7 +10,7 @@ import { hexCells, mapPixels } from '../../render/hex-view.ts';
 import { data } from '../builder/data.ts';
 import { HEX_SIZE, HexMap } from './HexMap.tsx';
 import { ZoomFrame } from './ZoomFrame.tsx';
-import { knownBounds } from '../../render/map-zoom.ts';
+import { knownBounds, mapDisplay } from '../../render/map-zoom.ts';
 import { dayTint } from '../../render/hex-art.ts';
 import { PartyPanel } from './PartyPanel.tsx';
 import { EncounterPanel } from './EncounterPanel.tsx';
@@ -22,6 +22,7 @@ import { FreedPopOut, freedOpen } from './FreedPanel.tsx';
 import { LockPopOut } from './LockPopOut.tsx';
 import { PopOut } from './PopOut.tsx';
 import { useKeys } from '../keys.ts';
+import { useSettings } from '../settings-store.ts';
 import { KeyHelp } from './KeyHelp.tsx';
 import { MAP_KEYS } from '../../render/key-help.ts';
 import { openQuests } from './QuestLog.tsx';
@@ -60,6 +61,7 @@ export function MapScreen(props: {
 }) {
   const w = props.world;
   const westUp = useMedia(PHONE_LANDSCAPE);
+  const { wideOverlandMaps, finerMapZoom } = useSettings();
   const [showPlan, setShowPlan] = useState(false);
   const closePlan = useCallback(() => setShowPlan(false), []);
   // Asks about reviving the fallen before the party moves on (Sam's call).
@@ -120,7 +122,7 @@ export function MapScreen(props: {
       ? { x: 1 - party.cy / height, y: party.cx / width }
       : { x: party.cx / width, y: party.cy / height }
     : null;
-  const mapSize = westUp ? { width: height, height: width } : { width, height };
+  const display = mapDisplay({ width, height }, wideOverlandMaps, westUp);
   // It opens on what the party knows, with a few hexes of fog about it, not the whole chart.
   const bounds = knownBounds(cells, { width, height }, HEX_SIZE * 3);
   const known =
@@ -194,13 +196,14 @@ export function MapScreen(props: {
             pan
             focus={partyFocus}
             start={known}
-            size={mapSize}
+            size={display}
+            finerZoom={finerMapZoom}
           >
             <HexMap
               cells={cells}
               width={width}
               height={height}
-              westUp={westUp}
+              display={display}
               tint={dayTint(w.quarter)}
               onPick={(col, row) => {
                 if (!w.encounter && !w.coach && setDestination(w, data, { col, row }))

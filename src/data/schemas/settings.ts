@@ -33,6 +33,8 @@ export const SettingsSchema = z.strictObject({
   graphics: GraphicsSchema.default('pixel'),
   /** Settings stored before there was a choice flicker as they always did. */
   flicker: FlickerSchema.default('normal'),
+  wideOverlandMaps: z.boolean().default(false),
+  finerMapZoom: z.boolean().default(false),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 export type Flicker = z.infer<typeof FlickerSchema>;
