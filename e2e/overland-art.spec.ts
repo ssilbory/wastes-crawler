@@ -154,8 +154,43 @@ test('zooms in on the party, scrolls, and fits the whole map again', async ({ pa
   await expect(zoom.getByRole('button', { name: 'Fit' })).toBeDisabled();
 });
 
-// Sam's call: the side column folds into the dock, so a quest takes no width from the map; with no
-// quest under way, the quarter's plan says where to find one.
+test('stretches the overland map on its world axes and offers intermediate zoom steps', async ({
+  page,
+}) => {
+  await page.goto('/#/settings');
+  const wide = page.getByRole('checkbox', { name: 'Wide overland maps' });
+  const fine = page.getByRole('checkbox', { name: 'Finer map zoom steps' });
+  await expect(wide).not.toBeChecked();
+  await expect(fine).not.toBeChecked();
+  await wide.check();
+  await fine.check();
+  await page.reload();
+  await expect(wide).toBeChecked();
+  await expect(fine).toBeChecked();
+
+  await startWorld(page);
+  const map = page.getByRole('group', { name: 'Overland map' });
+  const art = map.locator(':scope > g[transform]').first();
+  await expect(art).toHaveAttribute('transform', 'scale(1.2 0.85)');
+  await fit(page);
+  const zoom = page.getByRole('group', { name: 'Zoom' });
+  await zoom.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(zoom).toContainText('1.25×');
+  await zoom.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(zoom).toContainText('1.5×');
+  await zoom.getByRole('button', { name: 'Zoom out' }).click();
+  await expect(zoom).toContainText('1.25×');
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(map).toHaveAttribute('data-west-up', 'true');
+  await expect(art).toHaveAttribute('transform', /rotate\(90\) scale\(1.2 0.85\)$/);
+  await fit(page);
+  const target = map.locator('[data-hex="3,7"]');
+  await target.locator('.hit').click();
+  await expect(target).toHaveClass(/destination/);
+});
+
+// On demand, quests and the quarter plan use the play area without resizing it.
 test('keeps quests and the plan in windows without shrinking the map', async ({ page }) => {
   await startWorld(page);
   const map = page.getByRole('group', { name: 'Overland map' });

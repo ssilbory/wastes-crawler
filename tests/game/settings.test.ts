@@ -21,15 +21,24 @@ describe('settings (docs/plan.md, Phase 11)', () => {
     expect(parseSettings(null, data)).toEqual(s);
     expect(parseSettings('{', data)).toEqual(s);
     expect(parseSettings('{"version":2}', data)).toEqual(s);
-    const quiet = { ...s, sound: { on: true, volume: 0.2 } };
+    const quiet = {
+      ...s,
+      sound: { on: true, volume: 0.2 },
+      wideOverlandMaps: true,
+      finerMapZoom: true,
+    };
     expect(parseSettings(serializeSettings(quiet), data)).toEqual(quiet);
     // Settings stored before the graphics and torch choices take pixel art and a normal flicker.
     const older: Partial<typeof s> = { ...s };
     delete older.graphics;
     delete older.flicker;
+    delete older.wideOverlandMaps;
+    delete older.finerMapZoom;
     expect(parseSettings(JSON.stringify(older), data)).toMatchObject({
       graphics: 'pixel',
       flicker: 'normal',
+      wideOverlandMaps: false,
+      finerMapZoom: false,
     });
     // The defaults themselves are never changed.
     s.keys.forward.push('x');

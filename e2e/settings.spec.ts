@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { ROSTER } from './chrome-wastes-world.ts';
 
 // Phase 11b: settings. Remapped keys move the party underground, text size and combat speed
 // apply, and settings survive a reload. Sound is synthesized and can't be heard here; turning it
@@ -108,4 +109,27 @@ test('plays out auto-resolve a round at a time at a slower speed', async ({ page
   // Not over at once: the first round is still on screen.
   await expect(page.locator('.round')).toHaveText('Round 1');
   await expect(page.getByRole('status')).toBeVisible({ timeout: 10000 });
+});
+
+test('uses both map graphics options in Chrome Wastes', async ({ page }) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  await page.goto('/#/settings');
+  await page.getByRole('combobox', { name: 'Graphics' }).selectOption('vector');
+  await page.getByRole('checkbox', { name: 'Wide overland maps' }).check();
+  await page.getByRole('checkbox', { name: 'Finer map zoom steps' }).check();
+  await page.goto('/#/chrome/wastes/seed/crawl-1');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  const map = page.getByRole('group', { name: 'The City Edge' });
+  await expect(map.locator(':scope > g[transform]').first()).toHaveAttribute(
+    'transform',
+    'scale(1.2 0.85)',
+  );
+  const zoom = page.getByRole('group', { name: 'Zoom' });
+  const fit = zoom.getByRole('button', { name: 'Fit' });
+  if (await fit.isEnabled()) await fit.click();
+  await zoom.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(zoom).toContainText('1.25×');
 });

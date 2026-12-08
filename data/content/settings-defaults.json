@@ -18,7 +18,9 @@
     "combatSpeed": "instant",
     "textSize": "normal",
     "graphics": "pixel",
-    "flicker": "normal"
+    "flicker": "normal",
+    "wideOverlandMaps": false,
+    "finerMapZoom": false
   },
   "roundDelays": {
     "instant": 0,

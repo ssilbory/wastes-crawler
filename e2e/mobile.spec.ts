@@ -355,13 +355,21 @@ test.describe('on a phone', () => {
 
     // The map is line-only until expanded. Movement and the PCs fit below the view.
     const preview = page.getByRole('button', { name: 'Expand dungeon map' });
-    await expect(preview.locator('line')).not.toHaveCount(0);
-    await expect(preview.locator('.seen')).toHaveCount(0);
+    await expect(preview.locator('.wall-outline')).toHaveAttribute('d', /^M/);
+    await expect(preview.locator('line:not(.door), rect, .mapped-floor')).toHaveCount(0);
     const view = await page.getByRole('img', { name: 'Dungeon view' }).boundingBox();
     expect(view?.height).toBeGreaterThan(100);
+    const mapButton = await preview.boundingBox();
+    const stage = await page.locator('.dungeon-main').boundingBox();
+    if (!view || !mapButton || !stage) throw new Error('Dungeon scene did not render');
+    expect(view.width).toBeCloseTo(stage.width, 0);
+    expect(mapButton.width).toBeGreaterThanOrEqual(150);
+    expect(mapButton.x).toBeLessThan(view.x + view.width);
+    expect(mapButton.y).toBeGreaterThan(view.y);
+    expect(mapButton.y + mapButton.height).toBeLessThan(view.y + view.height);
     const forward = page.getByRole('button', { name: 'Forward' });
     const pad = await forward.boundingBox();
-    if (!pad || !view) throw new Error('Dungeon view or pad is offscreen');
+    if (!pad) throw new Error('Dungeon pad is offscreen');
     expect(pad.height).toBeGreaterThanOrEqual(44);
     expect(pad.y).toBeGreaterThanOrEqual(view.y + view.height);
     await forward.tap();
@@ -371,14 +379,14 @@ test.describe('on a phone', () => {
 
     await preview.tap();
     const expanded = page.getByRole('img', { name: 'Map of The Upper Barrow' });
-    await expect(expanded.locator('.seen').first()).toBeVisible();
+    await expect(expanded.locator('.mapped-floor')).toHaveCSS('fill', 'rgba(166, 171, 178, 0.24)');
     await expect(party).toBeInViewport({ ratio: 1 });
-    const at = await expanded.evaluate((svg) => {
+    const at = await expanded.evaluate((svg: SVGSVGElement) => {
       const pawn = svg.querySelector('.party');
-      const seen = svg.querySelector('.seen');
-      if (!pawn || !seen) throw new Error('Dungeon map content is missing');
+      const matrix = svg.getScreenCTM();
+      if (!pawn || !matrix) throw new Error('Dungeon map content is missing');
       const marker = pawn.getBoundingClientRect();
-      const square = seen.getBoundingClientRect().width;
+      const square = 16 * matrix.d;
       return { x: marker.x + marker.width / 2, y: marker.y + marker.height / 2 - 2 * square };
     });
     await page.touchscreen.tap(at.x, at.y);
