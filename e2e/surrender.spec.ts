@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 
 // Phase 19 (docs/rules-adaptation.md, Morale, escape, and surrender): after a won fight the party
@@ -43,17 +44,16 @@ test('questions the surrendered, takes one on, and kills the rest', async ({ pag
   // The day's plans wait until they are dealt with.
   await expect(page.getByRole('button', { name: /for the quarter$/ })).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('surrendered.png'), fullPage: true });
-  const log = page.getByRole('region', { name: 'Journey log' });
   await ask.getByRole('button', { name: 'What lies about?' }).click();
-  await expect(log).toContainText('They describe the land about.');
   await expect(ask.getByRole('button', { name: 'What lies about?' })).toHaveCount(0);
   await ask.getByRole('button', { name: /^Take on the Thug or Militia/ }).click();
-  await expect(log).toContainText('signs on as a Guard');
   await expect(ask).toContainText('Veteran Soldier throw down their arms.');
   await expect(ask.getByRole('button', { name: /^Take on/ })).toHaveCount(0);
   await ask.getByRole('button', { name: 'Kill them' }).click();
   await expect(ask).toHaveCount(0);
-  await expect(log).toContainText('The party kills the veteran soldier.');
+  expect(await readJournal(page)).toContain('They describe the land about.');
+  expect(await readJournal(page)).toContain('signs on as a Guard');
+  expect(await readJournal(page)).toContain('The party kills the veteran soldier.');
   await expect(page.getByRole('button', { name: /for the quarter$/ })).toBeVisible();
 });
 
@@ -62,7 +62,5 @@ test('lets the surrendered go', async ({ page }) => {
   const ask = page.getByRole('dialog', { name: 'The surrendered' });
   await ask.getByRole('button', { name: 'Let them go' }).click();
   await expect(ask).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
-    'The party lets them go.',
-  );
+  expect(await readJournal(page)).toContain('The party lets them go.');
 });

@@ -1,0 +1,260 @@
+.world.exploration {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.exploration .exploration-readouts {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 5px 10px;
+  line-height: 1.2;
+}
+
+.exploration-readouts > div {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.exploration-readouts small {
+  color: var(--accent-hi);
+}
+
+.exploration .world-main,
+.world.dungeon.exploration > .world-main {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.exploration .world-left,
+.exploration.dungeon .world-left {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 5px;
+}
+
+.exploration.map-screen .map-wrap {
+  grid-area: 1 / 1;
+  height: auto;
+}
+
+.exploration .exploration-actions {
+  grid-area: 2 / 1;
+}
+
+.exploration .exploration-actions,
+.exploration .dungeon-controls .actions {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.world-left:has(> .pop-out > [aria-label='Encounter']) .exploration-journal {
+  position: relative;
+  z-index: 21;
+}
+
+.exploration-feedback {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: start;
+  z-index: 1;
+  pointer-events: none;
+  margin: 0 8px 8px;
+  padding: 4px 8px;
+  background: var(--panel);
+}
+
+.exploration .dungeon-main,
+.exploration .dungeon-side {
+  grid-column: 1;
+  order: 0;
+}
+
+.exploration .dungeon-main {
+  position: relative;
+  grid-row: 1;
+}
+
+.exploration .dungeon-side {
+  display: block;
+  grid-row: 2;
+  overflow: visible;
+}
+
+.exploration .dungeon-controls {
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.exploration .dungeon-controls .moves {
+  width: min(100%, 42rem);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.exploration .dungeon-controls > * {
+  grid-column: 1;
+  order: 0;
+}
+
+.exploration .bump {
+  min-height: 0;
+}
+
+.exploration .bump:empty {
+  display: none;
+}
+
+.exploration button.map-preview {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  right: 6px;
+  width: 84px;
+  padding: 3px;
+}
+
+.exploration .map-preview .automap {
+  max-height: 74px;
+  background: transparent;
+}
+
+.exploration .pop-out:has(.dungeon-map) .pop-out-card {
+  height: 100%;
+  overflow: hidden;
+}
+
+.exploration .dungeon-map {
+  height: 100%;
+  display: grid;
+  justify-items: center;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 5px;
+}
+
+.exploration .dungeon-map > button {
+  justify-self: end;
+}
+
+.exploration .dungeon-map .automap {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
+
+.exploration-popup {
+  background: var(--panel);
+  padding: 8px;
+  display: grid;
+  gap: 8px;
+}
+
+.exploration-popup > button {
+  justify-self: end;
+}
+
+.exploration-party .party-strip ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 30%), 1fr));
+}
+
+.map-bearings {
+  fill: #efd39b;
+  stroke: #241b10;
+  stroke-width: 3;
+  paint-order: stroke;
+  font-size: 16px;
+  text-anchor: middle;
+}
+
+@media (max-width: 760px) {
+  .exploration .exploration-readouts {
+    gap: 4px 6px;
+    grid-template-columns: 40px repeat(2, minmax(0, 1fr));
+    padding-inline: 6px;
+    font-size: 0.8rem;
+  }
+
+  .exploration-readouts > :first-child {
+    grid-column: 2;
+  }
+
+  .exploration-readouts > :last-child {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 6px;
+  }
+
+  .exploration-readouts .date {
+    font-size: inherit;
+  }
+
+  .exploration .dungeon-view {
+    width: auto;
+    height: 100%;
+  }
+
+  .exploration-party .party-strip strong,
+  .exploration-party .party-strip .slot-stats {
+    font-size: 0.76rem;
+  }
+
+  .exploration-party .party-strip li {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 2px 4px;
+    line-height: 15px;
+  }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .exploration .dungeon-controls {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .exploration .dungeon-controls .moves {
+    grid-column: 1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .exploration .dungeon-controls .bump {
+    grid-column: 1 / -1;
+  }
+
+  .exploration .dungeon-controls .actions {
+    grid-column: 2;
+    align-content: center;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .exploration .exploration-readouts {
+    min-height: auto;
+  }
+
+  .exploration .dungeon-controls .move-word {
+    display: none;
+  }
+
+  .exploration-party .party-strip ul {
+    grid-template-columns: repeat(auto-fit, minmax(min(5rem, 15%), 1fr));
+  }
+  .exploration-party .party-strip .conditions {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .exploration-party .party-strip .chip {
+    white-space: nowrap;
+  }
+}

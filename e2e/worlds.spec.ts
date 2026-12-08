@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test } from '@playwright/test';
 import { inWindow, openWindow } from './windows.ts';
 
@@ -124,9 +125,7 @@ test('plays the Wastes, a shipped realm of five maps', async ({ page }) => {
   await expect(intro).toContainText('shuts its gates to you');
   await intro.getByRole('button', { name: 'Begin the journey' }).click();
   await expect(page.getByRole('group', { name: 'Overland map' })).toBeVisible();
-  await expect(page.getByLabel('Campaign lead')).toContainText(
-    "The Scrap King's Pumpworks in The Dust Fringe",
-  );
+  expect(await readJournal(page)).toContain("The Scrap King's Pumpworks in The Dust Fringe");
   await inWindow(page, 'Warlords', (warlords) =>
     expect(warlords).toContainText(
       "The Scrap King, The Dust Fringe: holds The Scrap King's Pumpworks",
@@ -149,7 +148,7 @@ test('plays the Wastes, a shipped realm of five maps', async ({ page }) => {
     }, fallen);
     await page.reload();
     await page.getByRole('button', { name: 'Continue journey' }).click();
-    await expect(page.getByLabel('Campaign lead')).toContainText(expected);
+    expect(await readJournal(page)).toContain(expected);
   }
 });
 

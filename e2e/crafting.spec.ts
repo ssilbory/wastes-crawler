@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 
 // Phase 10: crafting. Fizzwick (Craft-0 and the Artisan focus) builds gear at Rubblegate's workshop,
@@ -40,13 +41,12 @@ test('builds a crowbar in a day, then leaves the crafter to finish a mastercraft
   page,
 }, testInfo) => {
   await start(page);
-  const log = page.getByRole('region', { name: 'Journey log' });
   const make = page.getByRole('region', { name: 'Make' });
   await make.getByRole('combobox', { name: 'Make' }).selectOption({ label: 'Crowbar' });
   await make.getByRole('button', { name: /^Start \(4 crowns, 1 day\)$/ }).click();
-  await expect(log).toContainText('Fizzwick starts on a Crowbar: 1 day of work.');
+  expect(await readJournal(page)).toContain('Fizzwick starts on a Crowbar: 1 day of work.');
   await page.getByRole('button', { name: 'Work a day and sleep at the inn' }).click();
-  await expect(log).toContainText('Fizzwick finishes the Crowbar.');
+  expect(await readJournal(page)).toContain('Fizzwick finishes the Crowbar.');
 
   await make.getByRole('combobox', { name: 'Make' }).selectOption({ label: 'Spear, Light' });
   await make.getByRole('combobox', { name: 'Quality' }).selectOption('mastercrafted');
@@ -56,7 +56,7 @@ test('builds a crowbar in a day, then leaves the crafter to finish a mastercraft
   await page.screenshot({ path: testInfo.outputPath('workshop.png'), fullPage: true });
   await underway.getByRole('button', { name: 'Stay to finish it' }).click();
   await expect(underway).toContainText('at the workshop in Rubblegate');
-  await expect(log).toContainText('Fizzwick stays at the workshop in Rubblegate');
+  expect(await readJournal(page)).toContain('Fizzwick stays at the workshop in Rubblegate');
 
   await page.getByRole('tab', { name: 'Shop', exact: true }).click();
   await expect(page.getByRole('region', { name: "Snag's pack" })).toBeVisible();
@@ -89,15 +89,14 @@ test('builds Customized onto a spear and keeps it maintained', async ({ page }, 
     mods.getByRole('button', { name: 'Build Customized, dice in crowns (36 crowns)' }),
   ).toBeVisible();
   await mods.getByRole('button', { name: 'Build Customized', exact: true }).click();
-  const log = page.getByRole('region', { name: 'Journey log' });
-  await expect(log).toContainText(
+  expect(await readJournal(page)).toContain(
     "Fizzwick starts building Customized onto Snag's Spear, Light: 4 days",
   );
   await expect(page.getByRole('region', { name: 'Components' })).toContainText('Cold iron ×1');
   await expect(page.locator('.world-bar')).toContainText('Loot: 2d6');
   for (let i = 0; i < 4; i++)
     await page.getByRole('button', { name: 'Work a day and sleep at the inn' }).click();
-  await expect(log).toContainText('Fizzwick finishes Customized on the Spear, Light.');
+  expect(await readJournal(page)).toContain('Fizzwick finishes Customized on the Spear, Light.');
   const upkeep = page.getByRole('region', { name: 'Maintenance' });
   await expect(upkeep).toContainText('Fizzwick can maintain 4');
   await expect(upkeep).toContainText('Snag: Spear, Light (Customized, readied)');
@@ -140,21 +139,22 @@ test('builds a mod, keeps it up in camp, and commissions a magic sword', async (
     .selectOption({ label: 'Snag: Spear, Light (readied)' });
   await mods.getByRole('combobox', { name: 'Mod' }).selectOption({ label: 'Razor Edge (Craft-2)' });
   await mods.getByRole('button', { name: 'Build Razor Edge', exact: true }).click();
-  const log = page.getByRole('region', { name: 'Journey log' });
-  await expect(log).toContainText(
+  expect(await readJournal(page)).toContain(
     "Fizzwick starts building Razor Edge onto Snag's Spear, Light: 7 days",
   );
   for (let i = 0; i < 7; i++)
     await page.getByRole('button', { name: 'Work a day and sleep at the inn' }).click();
-  await expect(log).toContainText('Fizzwick finishes Razor Edge on the Spear, Light.');
+  expect(await readJournal(page)).toContain('Fizzwick finishes Razor Edge on the Spear, Light.');
 
   // A night out in the plains keeps it working.
   await edit(page, `save.position = { col: 4, row: 8 }; save.visited.push('4,8');`);
   await page.locator('[data-hex="4,7"]').click();
+  await page.getByRole('button', { name: 'Plan', exact: true }).click();
   await page
     .getByRole('region', { name: 'Quarter plan' })
     .getByRole('radio', { name: 'Camp' })
     .click();
+  await page.keyboard.press('Escape');
   const date = await page.locator('.world-bar .date').innerText();
   for (let q = 0; q < 6 && (await page.locator('.world-bar .date').innerText()) === date; q++) {
     const encounter = page.getByRole('region', { name: 'Encounter' });
@@ -165,7 +165,7 @@ test('builds a mod, keeps it up in camp, and commissions a magic sword', async (
     }
     await page.getByRole('button', { name: /^(Hike|Camp) for the quarter$/ }).click();
   }
-  await expect(log).not.toContainText('stop working');
+  expect(await readJournal(page)).not.toContain('stop working');
   await edit(page, `save.position = { col: 3, row: 8 };`);
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
   await page.getByRole('tab', { name: 'Shop', exact: true }).click();
@@ -183,14 +183,18 @@ test('builds a mod, keeps it up in camp, and commissions a magic sword', async (
   ).toBeVisible();
   await jobs.getByRole('combobox', { name: 'Bonus' }).selectOption({ label: '+1' });
   await jobs.getByRole('button', { name: /^Commission \(300 crowns, 30 days/ }).click();
-  await expect(log).toContainText('Hagen the Smith takes on a Sword, Long +1: ready in 30 days.');
+  expect(await readJournal(page)).toContain(
+    'Hagen the Smith takes on a Sword, Long +1: ready in 30 days.',
+  );
   await expect(jobs).toContainText('Sword, Long +1: ready in 30 days');
   await edit(page, `save.day += 30;`);
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
   await page.getByRole('tab', { name: 'Craftsman' }).click();
   await page.getByRole('button', { name: 'Call on Hagen the Smith' }).click();
   await jobs.getByRole('button', { name: 'Collect for Snag' }).click();
-  await expect(log).toContainText('Snag collects the Sword, Long +1 from Hagen the Smith.');
+  expect(await readJournal(page)).toContain(
+    'Snag collects the Sword, Long +1 from Hagen the Smith.',
+  );
   await page.screenshot({ path: testInfo.outputPath('craftsman.png'), fullPage: true });
 });
 
@@ -240,8 +244,7 @@ test('orders a scroll from a wizard, and prices a smith’s mastercrafted, modde
   await order
     .getByRole('button', { name: /^Order \(20 crowns, 7 days, 1 hide, 1 essence\)/ })
     .click();
-  const log = page.getByRole('region', { name: 'Journey log' });
-  await expect(log).toContainText(
+  expect(await readJournal(page)).toContain(
     'Ama Quill takes on a Scroll of The Coruscating Coffin: ready in 7 days.',
   );
   await order.getByRole('combobox', { name: 'Item' }).selectOption({ label: 'Rod of Warding' });

@@ -35,7 +35,8 @@
   }
 
   /* No keyboard on a touch screen, as a rule, so no list of keys in the bar (? still opens it). */
-  .world-bar .key-help-toggle {
+  .world-bar .key-help-toggle,
+  .exploration .key-help-toggle {
     display: none;
   }
 }

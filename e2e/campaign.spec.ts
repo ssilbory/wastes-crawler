@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 
 // Phase 12c: Elder Gorvash in Cinderhold starts the Command authority chain, which sends the party
@@ -51,10 +52,9 @@ test('takes on the Ashgate Rolls and meets the gatehouse post', async ({ page },
   await edit(page, `save.position = { col: 22, row: 12 }; save.visited.push('22,12');`);
   await page.getByRole('button', { name: 'Enter Ashgate Keep' }).click();
   await expect(page.locator('.world-bar')).toContainText('The Outer Ward, facing north');
-  const log = page.getByRole('region', { name: 'Journey log' });
   // Up through the courtyard to the gatehouse door.
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Forward' }).click();
-  await expect(log).toContainText('HOLD UNTIL RELIEVED');
+  expect(await readJournal(page)).toContain('HOLD UNTIL RELIEVED');
   const panel = page.getByRole('region', { name: 'Encounter' });
   await expect(panel).toContainText('Three old goblins stand to in the gatehouse');
   await expect(panel.getByRole('group', { name: 'Standing order' })).toContainText(

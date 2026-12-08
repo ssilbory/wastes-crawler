@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 
 /** The phone layout's width (src/ui/theme/mobile.css). */
 export const PHONE = '(max-width: 760px)';
+export const PHONE_LANDSCAPE = '(orientation: landscape) and (max-height: 600px)';
 
 /** Whether a media query matches now, kept up to date as the window changes. */
 export function useMedia(query: string): boolean {

@@ -1,5 +1,6 @@
+import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
-import { openWindow } from './windows.ts';
+import { closeWindow, openWindow } from './windows.ts';
 
 // High Magic outside fights (docs/rules-adaptation.md, High Magic outside fights): a High Mage takes
 // the seeming of the bound and calls the palanquin overland, speaks the Imputation to a group met,
@@ -57,7 +58,6 @@ test('casts High Magic outside fights, above ground and below', async ({ page })
      save.visited.push('4,9', '5,10');`,
   );
   const panel = await openWindow(page, 'High Magic');
-  const log = page.getByRole('region', { name: 'Journey log' });
   await panel.getByRole('button', { name: 'Take the seeming of the bound' }).click();
   await expect(panel).toContainText('The party wears the seeming of the bound until dawn.');
   await panel.getByRole('button', { name: 'Call the jade palanquin' }).click();
@@ -76,7 +76,7 @@ test('casts High Magic outside fights, above ground and below', async ({ page })
     meeting.getByRole('button', { name: 'Fizzwick: cast an illusion and slip away' }),
   ).toBeVisible();
   await meeting.getByRole('button', { name: 'Fizzwick: speak the Inexorable Imputation' }).click();
-  await expect(log).toContainText('Fizzwick speaks,');
+  expect(await readJournal(page)).toContain('Fizzwick speaks,');
   await expect(
     meeting.getByRole('button', { name: 'Fizzwick: speak the Inexorable Imputation' }),
   ).toHaveCount(0);
@@ -87,12 +87,13 @@ test('casts High Magic outside fights, above ground and below', async ({ page })
   // Underground it is a window too.
   const below = await openWindow(page, 'High Magic');
   await below.getByRole('button', { name: 'Dissolve the stone ahead (1 turn)' }).click();
-  await expect(log).toContainText('Fizzwick speaks the decree');
   await below.getByRole('button', { name: 'Open arcane sight' }).click();
-  await expect(log).toContainText('No working of magic shows on this level.');
   await expect(below).toContainText('Arcane sight lights the dark.');
   await below.getByRole('button', { name: 'Open a rift to the way out (1,8)' }).click();
-  await expect(log).toContainText('Fizzwick tears open a pale rift');
+  await closeWindow(page);
+  expect(await readJournal(page)).toContain('Fizzwick speaks the decree');
+  expect(await readJournal(page)).toContain('No working of magic shows on this level.');
+  expect(await readJournal(page)).toContain('Fizzwick tears open a pale rift');
   await expect(page.getByRole('button', { name: 'Climb out of The Old Barrow' })).toBeVisible();
 });
 
@@ -136,8 +137,6 @@ test('seals a pact and brings down a garrison post with the Elementalist', async
     .getByRole('region', { name: 'Encounter' })
     .getByRole('button', { name: 'Fizzwick: bring the post down with Tremors of the Depths' })
     .click();
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
-    'the post comes down on its garrison.',
-  );
+  expect(await readJournal(page)).toContain('the post comes down on its garrison.');
   await expect(page.getByRole('region', { name: 'Encounter' })).toHaveCount(0);
 });

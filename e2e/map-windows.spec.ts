@@ -37,8 +37,7 @@ test('lists the map’s windows in the ☰ menu, only those with something in th
   page,
 }) => {
   await begin(page);
-  // The dock holds the quarter's plan alone, and the menu no longer lists the sections.
-  await expect(page.locator('.dock').getByRole('region')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Plan', exact: true })).toBeVisible();
   const names = await windowNames(page);
   expect(names).toContain('NPCs');
   expect(names).toContain('Save');
@@ -131,10 +130,10 @@ test('keeps a town’s and a dungeon’s panels in the ☰ menu too', async ({ p
   expect(below).not.toContain('Mounts');
   // A window holds the dungeon's keys: the party does not turn under it.
   const bar = page.locator('.world-bar');
-  const facing = await bar.locator('.bar-status span').nth(1).innerText();
+  const facing = await bar.locator('strong').first().innerText();
   await openWindow(page, 'NPCs');
   await page.keyboard.press('d');
-  await expect(bar.locator('.bar-status span').nth(1)).toHaveText(facing);
+  await expect(bar.locator('strong').first()).toHaveText(facing);
   await closeWindow(page);
   // Leaving for the start screen and continuing comes back underground.
   await page.getByRole('button', { name: 'Menu' }).click();

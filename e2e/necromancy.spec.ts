@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 import { closeWindow, inWindow, openWindow } from './windows.ts';
 
@@ -60,9 +61,12 @@ test('raises a skeleton from the fallen and releases it', async ({ page }, testI
   await npcs.getByRole('button', { name: 'Release Raised Skeleton', exact: true }).click();
   await npcs.getByRole('button', { name: 'Release for good', exact: true }).click();
   await expect(npcs).not.toContainText('Raised Skeleton');
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
-    'Raised Skeleton is released and falls still.',
-  );
+  await closeWindow(page);
+  await page
+    .getByRole('dialog', { name: 'The dead' })
+    .getByRole('button', { name: 'Not now' })
+    .click();
+  expect(await readJournal(page)).toContain('Raised Skeleton is released and falls still.');
 });
 
 test('questions the dead, then reshapes a companion and lifts it', async ({ page }) => {
@@ -94,8 +98,6 @@ test('questions the dead, then reshapes a companion and lifts it', async ({ page
   await expect(panel).toContainText('Query the Skull (up to 7 questions)');
   await panel.getByRole('checkbox', { name: 'The lay of the land' }).check();
   await panel.getByRole('button', { name: 'Question the dead' }).click();
-  const log = page.getByRole('region', { name: 'Journey log' });
-  await expect(log).toContainText('The dead describe the land about.');
   await expect(panel).toContainText('Query the Skull: These dead have already spoken.');
 
   await panel.getByRole('combobox', { name: 'Shape' }).selectOption({ label: 'Snag' });
@@ -105,7 +107,11 @@ test('questions the dead, then reshapes a companion and lifts it', async ({ page
   await expect(panel).toContainText('Snag is shaped (+1 STR, −1 CON).');
   await panel.getByRole('button', { name: 'Lift the shaping from Snag' }).click();
   await expect(panel).not.toContainText('Snag is shaped');
-  await expect(log).toContainText("Fizzwick lets Snag's flesh settle back into its old shape.");
+  await closeWindow(page);
+  expect(await readJournal(page)).toContain('The dead describe the land about.');
+  expect(await readJournal(page)).toContain(
+    "Fizzwick lets Snag's flesh settle back into its old shape.",
+  );
 });
 
 test('asks what becomes of the dead: question them or raise them', async ({ page }) => {
@@ -147,10 +153,8 @@ test('asks what becomes of the dead: question them or raise them', async ({ page
   await ask.getByRole('button', { name: 'Raise a skeleton' }).click();
   // Done: the popup closes, and does not come back for the same dead.
   await expect(ask).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
-    'Fizzwick raises a corpse',
-  );
-  await expect(page.getByRole('region', { name: 'Quarter plan' })).toBeVisible();
+  expect(await readJournal(page)).toContain('Fizzwick raises a corpse');
+  await expect(page.getByRole('button', { name: 'Plan', exact: true })).toBeVisible();
   // The Necromancy window still has the rest.
   await inWindow(page, 'Necromancy', (panel) => expect(panel).toContainText('A corpse lies here.'));
 });

@@ -98,13 +98,20 @@ test('picks a destination with the keyboard', async ({ page }) => {
   await expect(target).toHaveAttribute('tabindex', '0');
   // H waits for a destination; C plans a camp whenever.
   const plan = page.getByRole('region', { name: 'Quarter plan' });
+  const openPlan = () => page.getByRole('button', { name: 'Plan', exact: true }).click();
   await page.keyboard.press('h');
+  await openPlan();
   await expect(plan.getByRole('radio', { name: 'Hike' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await target.focus();
   await page.keyboard.press('Enter');
   await expect(target).toHaveClass(/\bdestination\b/);
   await page.keyboard.press('c');
+  await openPlan();
   await expect(plan.getByRole('radio', { name: 'Camp' })).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Escape');
   await page.keyboard.press('h');
+  await openPlan();
   await expect(plan.getByRole('radio', { name: 'Hike' })).toHaveAttribute('aria-checked', 'true');
   await expect(target).toHaveAccessibleName(/destination$/);
   await expect(
@@ -149,11 +156,14 @@ test('zooms in on the party, scrolls, and fits the whole map again', async ({ pa
 
 // Sam's call: the side column folds into the dock, so a quest takes no width from the map; with no
 // quest under way, the quarter's plan says where to find one.
-test('keeps quests in a window, with the one dock beside the map', async ({ page }) => {
+test('keeps quests and the plan in windows without shrinking the map', async ({ page }) => {
   await startWorld(page);
   const map = page.getByRole('group', { name: 'Overland map' });
   const plan = page.getByRole('region', { name: 'Quarter plan' });
+  const openPlan = () => page.getByRole('button', { name: 'Plan', exact: true }).click();
+  await openPlan();
   await expect(plan).toContainText('No quests under way.');
+  await page.keyboard.press('Escape');
   await fit(page);
   const before = await map.boundingBox();
   await page.evaluate((key) => {
@@ -164,10 +174,9 @@ test('keeps quests in a window, with the one dock beside the map', async ({ page
   await page.reload();
   await page.getByRole('button', { name: 'Continue journey' }).click();
   await inWindow(page, 'Quests', (quests) => expect(quests).toContainText('The Raider Camp'));
-  // The dock holds the quarter's plan alone.
-  await expect(page.locator('.dock').getByRole('region')).toHaveCount(1);
+  await openPlan();
   await expect(plan).not.toContainText('No quests under way.');
-  await expect(page.locator('.world-main > .dock')).toHaveCount(1);
+  await page.keyboard.press('Escape');
   await fit(page);
   expect((await map.boundingBox())?.width).toBe(before?.width);
 });
@@ -181,6 +190,8 @@ test('links from the quarter plan to keeping saves while the browser may clear t
   });
   await startWorld(page);
   const plan = page.getByRole('region', { name: 'Quarter plan' });
+  const openPlan = () => page.getByRole('button', { name: 'Plan', exact: true }).click();
+  await openPlan();
   const link = plan.getByRole('link', { name: 'Keep your saves' });
   await expect(link).toBeVisible();
   await link.click();
@@ -194,6 +205,8 @@ test('shows no saves reminder once the browser keeps them', async ({ page }) => 
   });
   await startWorld(page);
   const plan = page.getByRole('region', { name: 'Quarter plan' });
+  const openPlan = () => page.getByRole('button', { name: 'Plan', exact: true }).click();
+  await openPlan();
   await expect(plan.getByRole('radio', { name: 'Hike' })).toBeVisible();
   await expect(plan.getByRole('link', { name: 'Keep your saves' })).toHaveCount(0);
 });

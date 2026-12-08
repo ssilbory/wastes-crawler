@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 
 // Phase 6d: coaches between towns and the town arenas, in the browser; the rules behind them are
@@ -42,24 +43,25 @@ test('rides the coach from Rubblegate to Scrapmarch', async ({ page }, testInfo)
   await start(page, 'coach-e2e');
   await page.getByRole('tab', { name: 'Coaches' }).click();
   await page.getByRole('button', { name: /^Board for 60 crowns$/ }).click();
+  await page.getByRole('button', { name: 'Coach', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Coach' })).toContainText(
     'On the coach to Scrapmarch',
   );
+  await page.keyboard.press('Escape');
   await page.screenshot({ path: testInfo.outputPath('coach.png'), fullPage: true });
-  const log = page.getByRole('region', { name: 'Journey log' });
   for (let i = 0; i < 40; i++) {
-    if ((await log.innerText()).includes('The party reaches Scrapmarch.')) break;
     const encounter = page.getByRole('region', { name: 'Encounter' });
     if (await encounter.isVisible()) {
       await encounter.getByRole('button', { name: /^(Fight|Attack them)$/ }).click();
       await page.getByRole('button', { name: 'Auto-resolve' }).click();
       await page.getByRole('button', { name: 'Back to the map' }).click();
+      await expect(page.getByRole('group', { name: 'Overland map' })).toBeVisible();
       continue;
     }
-    if (await page.getByRole('button', { name: 'Visit Rubblegate' }).isVisible()) break;
+    if (!(await page.getByRole('button', { name: 'Ride on' }).isVisible())) break;
     await page.getByRole('button', { name: 'Ride on' }).click();
   }
-  await expect(log).toContainText(/The party reaches Scrapmarch\.|The party falls\./);
+  expect(await readJournal(page)).toMatch(/The party reaches Scrapmarch\.|The party falls\./);
 });
 
 test('fights a bout in the town arena for the prize', async ({ page }, testInfo) => {
@@ -80,7 +82,7 @@ test('fights a bout in the town arena for the prize', async ({ page }, testInfo)
   await expect(page.getByRole('region', { name: 'Arena' })).toContainText(
     'The party has fought its bout for today.',
   );
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
+  expect(await readJournal(page)).toMatch(
     /The party (wins Two pit fighters looking for a spar|yields)/,
   );
 });

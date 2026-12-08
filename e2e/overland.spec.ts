@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 
 // The Phase 5 exit criterion (docs/plan.md): create a party and wander the hex map, fighting things
@@ -74,7 +75,7 @@ test('wanders the overland map, fighting what it meets', async ({ page }, testIn
     await page.getByRole('button', { name: /^(Hike|Camp) for the quarter$/ }).click();
   }
   expect(fights).toBe(2);
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText('The party');
+  expect(await readJournal(page)).toContain('The party');
   await page.screenshot({ path: testInfo.outputPath('overland-map.png'), fullPage: true });
 
   // The world autosaves: a reload continues the same journey.
@@ -97,10 +98,12 @@ test('camps for the night with the suggested watches and shelter', async ({ page
   await page.getByRole('button', { name: 'Start a new world' }).click();
   await page.getByRole('button', { name: 'Begin the journey' }).click();
   await page.locator('[data-hex="3,7"]').click();
+  await page.getByRole('button', { name: 'Plan', exact: true }).click();
   const plan = page.getByRole('region', { name: 'Quarter plan' });
   await expect(plan.getByRole('radio', { name: 'Hike' })).toHaveAttribute('aria-checked', 'true');
   await plan.getByRole('radio', { name: 'Camp' }).click();
   await expect(plan.getByRole('combobox', { name: 'Snag' })).toBeVisible();
+  await page.keyboard.press('Escape');
   for (let q = 0; q < 4; q++) {
     const encounter = page.getByRole('region', { name: 'Encounter' });
     if (await encounter.isVisible()) {
@@ -131,9 +134,10 @@ test('heads toward an unexplored hex picked on the map', async ({ page }) => {
   await target.click();
   await expect(target).toHaveClass(/\bdestination\b/);
   await expect(page.locator('.hex.route')).not.toHaveCount(0);
+  await page.getByRole('button', { name: 'Plan', exact: true }).click();
   const plan = page.getByRole('region', { name: 'Quarter plan' });
   await expect(plan.getByRole('radio', { name: 'Hike' })).toHaveAttribute('aria-checked', 'true');
-  await page.getByRole('button', { name: 'Hike for the quarter' }).click();
+  await plan.getByRole('button', { name: 'Hike for the quarter' }).click();
   await expect(page.locator('.world-bar')).not.toContainText('Rubblegate');
 });
 

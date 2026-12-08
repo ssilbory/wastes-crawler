@@ -13,11 +13,11 @@
 }
 
 /* The pixel icons stand in for the vector ones; these stay for their names and the keyboard. */
-.hex-map.pixel .hex use {
+.hex-map.pixel:not([data-west-up]) .hex use {
   opacity: 0;
 }
 
-.hex-map.pixel .hex .site-name {
+.hex-map.pixel:not([data-west-up]) .hex .site-name {
   font-family: var(--font-term);
   font-size: 11px;
   font-weight: 400;

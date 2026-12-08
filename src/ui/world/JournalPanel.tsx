@@ -10,12 +10,34 @@ import { SheetDialog } from './SheetDialog.tsx';
  * reader hears each new line as it lands: lines are keyed by their place in the whole log, so the
  * ones already shown stay put as the window slides. Full log opens the whole of it, to search.
  */
-export function JournalPanel(props: { world: World; lines?: number }) {
+export function JournalPanel(props: { world: World; lines?: number; compact?: boolean }) {
   const warlords = warlordViews(props.world, data);
   const lead = warlords.find((lord) => !lord.fallen);
   const log = props.world.log;
   const first = Math.max(0, log.length - (props.lines ?? 60));
   const [full, setFull] = useState(false);
+  if (props.compact) {
+    return (
+      <>
+        <button type="button" class="exploration-journal" onClick={() => setFull(true)}>
+          Journal
+        </button>
+        {full && (
+          <FullLog
+            log={log}
+            lead={
+              warlords.length === 0
+                ? undefined
+                : lead
+                  ? `${lead.name} holds ${lead.stronghold} in ${lead.map}. Defeat the warlord there to scatter their warband.`
+                  : 'All the Wastes warlords have fallen.'
+            }
+            onClose={() => setFull(false)}
+          />
+        )}
+      </>
+    );
+  }
   return (
     <>
       <section class="panel log" aria-label="Journey log">
@@ -47,12 +69,17 @@ export function JournalPanel(props: { world: World; lines?: number }) {
 }
 
 /** The whole journey log, newest first, narrowed by a filter and a search. */
-function FullLog(props: { log: readonly string[]; onClose: () => void }) {
+function FullLog(props: {
+  log: readonly string[];
+  lead?: string | undefined;
+  onClose: () => void;
+}) {
   const [filter, setFilter] = useState<LogFilter>('all');
   const [text, setText] = useState('');
   const lines = filterLog(props.log, filter, text);
   return (
     <SheetDialog title="Journey log" onClose={props.onClose}>
+      {props.lead && <p aria-label="Campaign lead">{props.lead}</p>}
       <div class="log-tools">
         <label>
           Search{' '}

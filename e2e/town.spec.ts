@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 
 // Phase 6a: the town hub. The inn, healer, shop, tavern, and training work in the browser; the
@@ -31,9 +32,7 @@ test('rests at the inn, shops, and changes the party at the tavern', async ({ pa
   await page.getByRole('tab', { name: 'Inn and healer' }).click();
   await page.getByRole('button', { name: /^Stay the night \(6 crowns\)$/ }).click();
   expect(await purse(page)).toBe(start - 6);
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
-    'The party stays the night at the inn in Rubblegate.',
-  );
+  expect(await readJournal(page)).toContain('The party stays the night at the inn in Rubblegate.');
 
   await page.getByRole('tab', { name: 'Shop', exact: true }).click();
   // A lantern is a staple: every shop has one, whatever else it stocks this month.
@@ -173,9 +172,7 @@ test('levels up a character with XP to spend', async ({ page }, testInfo) => {
   );
   await page.screenshot({ path: testInfo.outputPath('town-level-up.png'), fullPage: true });
   await dialog.getByRole('button', { name: 'Level up' }).click();
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
-    /Snag reaches level 2/,
-  );
+  expect(await readJournal(page)).toMatch(/Snag reaches level 2/);
   const summary = dialog.getByRole('region', { name: 'Level up summary' });
   await expect(summary).toContainText('Skills: Lead-0.');
   await summary.getByRole('button', { name: 'Done' }).click();
@@ -194,9 +191,7 @@ test('plays the common room for the party’s lodging', async ({ page }) => {
   const show = page.getByRole('group', { name: 'Perform' });
   await show.getByRole('combobox', { name: 'Performer' }).selectOption({ index: 1 });
   await show.getByRole('button', { name: "Play for the party's lodging" }).click();
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
-    /Grukk plays (to a cold room|the common room)/,
-  );
+  expect(await readJournal(page)).toMatch(/Grukk plays (to a cold room|the common room)/);
   // A notice pops up beside the screen to say how it went.
   await expect(
     page.getByRole('status', { name: /^(A cold room|A good night at the inn)$/ }),
@@ -210,9 +205,8 @@ test('buys a round for a rumor, and the map marks the way down', async ({ page }
   const rumors = page.getByRole('region', { name: 'Rumors' });
   await rumors.getByRole('button', { name: /^Buy a round for a rumor \(10 crowns\)$/ }).click();
   expect(await purse(page)).toBe(start - 10);
-  const log = page.getByRole('region', { name: 'Journey log' });
-  await expect(log).toContainText('a regular tells of');
-  const heard = (await log.innerText()).match(/a regular tells of (.+?), at /)?.[1] as string;
+  expect(await readJournal(page)).toContain('a regular tells of');
+  const heard = (await readJournal(page)).match(/a regular tells of (.+?), at /)?.[1] as string;
   await page.getByRole('button', { name: 'Back to the map' }).click();
   const map = page.getByRole('group', { name: 'Overland map' });
   await expect(map.locator('.dungeon title', { hasText: heard })).toHaveCount(1);
@@ -226,9 +220,7 @@ test('buys a trade-route map, and the map shows the road to the next town', asyn
   const routes = page.getByRole('region', { name: 'Trade routes' });
   await routes.getByRole('button', { name: /^Buy a trade-route map \(3 crowns\)$/ }).click();
   expect(await purse(page)).toBe(start - 3);
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
-    'buys a map of the road to Scrapmarch',
-  );
+  expect(await readJournal(page)).toContain('buys a map of the road to Scrapmarch');
   // Nothing new is left to sell here.
   await expect(routes.getByRole('button')).toHaveCount(0);
   await expect(routes).toContainText('The party already knows these roads.');

@@ -1,12 +1,12 @@
 import { foundSitesIn } from '../../game/world/hidden-sites.ts';
-import { useMemo, useState } from 'preact/hooks';
-import type { World } from '../../game/world/types.ts';
+import { useCallback, useMemo, useState } from 'preact/hooks';
 import { describeDate } from '../../game/world/calendar.ts';
+import { crowns, lootText } from '../../render/town-view.ts';
+import type { World } from '../../game/world/types.ts';
 import { headForTown, route, setDestination, suggestPlan } from '../../game/world/plans.ts';
 import { regionMap } from '../../game/world/region.ts';
 import { hexKey } from '../../rules/hex.ts';
 import { hexCells, mapPixels } from '../../render/hex-view.ts';
-import { crowns, lootText } from '../../render/town-view.ts';
 import { data } from '../builder/data.ts';
 import { HEX_SIZE, HexMap } from './HexMap.tsx';
 import { ZoomFrame } from './ZoomFrame.tsx';
@@ -25,7 +25,7 @@ import { useKeys } from '../keys.ts';
 import { KeyHelp } from './KeyHelp.tsx';
 import { MAP_KEYS } from '../../render/key-help.ts';
 import { openQuests } from './QuestLog.tsx';
-import { PartyButtons, type PartyScreen } from './PartyButtons.tsx';
+import type { PartyScreen } from './PartyButtons.tsx';
 import { JournalPanel } from './JournalPanel.tsx';
 import { questPlaces, revealedHexes } from '../../render/quest-view.ts';
 import { CoachPanel } from './CoachPanel.tsx';
@@ -34,6 +34,7 @@ import { typeOf } from '../../game/world/npcs.ts';
 import { entrancesIn, wayDownHere } from '../../game/dungeon/ruins.ts';
 import type { QuarterPlan } from '../../game/world/types.ts';
 import { grovesHere } from '../../game/world/groves.ts';
+import { useMedia, PHONE_LANDSCAPE } from '../media.ts';
 import { campMarkers } from '../../render/siege-view.ts';
 
 const stampOf = (w: World) => `${w.day}/${w.quarter}/${hexKey(w.position)}`;
@@ -58,6 +59,9 @@ export function MapScreen(props: {
   onStart: () => void;
 }) {
   const w = props.world;
+  const westUp = useMedia(PHONE_LANDSCAPE);
+  const [showPlan, setShowPlan] = useState(false);
+  const closePlan = useCallback(() => setShowPlan(false), []);
   // Asks about reviving the fallen before the party moves on (Sam's call).
   const revive = useReviveAsk(w);
   // Then about the dead, where someone can question or raise them (Sam's call).
@@ -111,9 +115,18 @@ export function MapScreen(props: {
   const routeLength = destination ? cells.filter((c) => c.route).length : 0;
   // Zooming in from the whole map closes in on the party.
   const party = cells.find((c) => c.party);
-  const partyFocus = party ? { x: party.cx / width, y: party.cy / height } : null;
+  const partyFocus = party
+    ? westUp
+      ? { x: 1 - party.cy / height, y: party.cx / width }
+      : { x: party.cx / width, y: party.cy / height }
+    : null;
+  const mapSize = westUp ? { width: height, height: width } : { width, height };
   // It opens on what the party knows, with a few hexes of fog about it, not the whole chart.
-  const known = knownBounds(cells, { width, height }, HEX_SIZE * 3);
+  const bounds = knownBounds(cells, { width, height }, HEX_SIZE * 3);
+  const known =
+    westUp && bounds
+      ? { x0: 1 - bounds.y1, x1: 1 - bounds.y0, y0: bounds.x0, y1: bounds.x1 }
+      : bounds;
   const town = map.siteAt(w.position);
   const here = town?.name ?? map.terrainAt(w.position).name;
   const way = wayDownHere(w, data);
@@ -124,6 +137,10 @@ export function MapScreen(props: {
   // over an encounter or on a coach.
   const planning = !w.encounter && !w.coach;
   const pass = () => props.onPass(current);
+  const canPlan = !w.encounter && !revive.open && !surrenderOpen(w) && !deadOpen;
+  const target = destination
+    ? (destination.dungeon ?? destination.lair ?? destination.label)
+    : 'None';
   const targeted = w.destination !== null;
   useKeys({
     g: planning && targeted ? travel : undefined,
@@ -142,61 +159,48 @@ export function MapScreen(props: {
             : undefined,
   });
   return (
-    <div class="world map-screen">
-      <div class="world-bar">
-        <div class="bar-status">
-          <span class="date">{describeDate(data.content.overlandRules, w.day, w.quarter)}</span>
-          <span class="region">{map.name}</span>
-          <span>
+    <div class="world map-screen exploration">
+      <header class="world-bar exploration-readouts">
+        <div>
+          <small>Location</small>
+          <strong>
             {here} ({hexKey(w.position)})
-          </span>
-          <span class="supply">Rations: {w.rations === 0 ? 'none' : `d${w.rations}`}</span>
-          <span class="supply">Water: {w.water === 0 ? 'none' : `d${w.water}`}</span>
-          <span>Purse: {crowns(w.purse)}</span>
-          <span>Loot: {lootText(w.loot)}</span>
+          </strong>
+          <span class="location-region">{map.name}</span>
         </div>
-        <span class="bar-actions">
-          {town && !w.encounter && !w.coach && (
-            <button
-              type="button"
-              class="bar-go"
-              aria-keyshortcuts={targeted ? 'T' : 'T Space'}
-              onClick={props.onTown}
-            >
-              Visit {town.name}
-            </button>
-          )}
-          {way && !w.encounter && !w.coach && (
-            <button
-              type="button"
-              class="bar-go"
-              aria-keyshortcuts={town || targeted ? undefined : 'Space'}
-              onClick={props.onEnter}
-            >
-              Enter {way.name}
-              {way.level !== null && ` (for level ${way.level})`}
-            </button>
-          )}
-          {road && !w.encounter && !w.coach && (
-            <button type="button" class="bar-go" onClick={props.onCross}>
-              Take {road.name}
-            </button>
-          )}
-          {/* A phone finds these in the ☰ menu instead (mobile.css). */}
-          <span class="bar-party">
-            <PartyButtons onOpen={props.onOpen} />
+        <div>
+          <small>Target</small>
+          <strong>
+            {target}
+            {routeLength > 0 && ` · ${routeLength} hex${routeLength === 1 ? '' : 'es'}`}
+          </strong>
+        </div>
+        <div>
+          <small>Status</small>
+          <span class="date">{describeDate(data.content.overlandRules, w.day, w.quarter)}</span>
+          <span>
+            Rations {w.rations ? `d${w.rations}` : '0'} · Water {w.water ? `d${w.water}` : '0'}
           </span>
-          <KeyHelp rows={MAP_KEYS} />
-        </span>
-        <PartyPanel members={w.members} strip />
-      </div>
+          <span>
+            Purse: {crowns(w.purse)} · Loot: {lootText(w.loot)}
+          </span>
+        </div>
+      </header>
       <div class="world-main">
         <div class="world-left">
-          <ZoomFrame class="map-wrap" pan focus={partyFocus} start={known} size={{ width, height }}>
+          <ZoomFrame
+            key={String(westUp)}
+            class="map-wrap"
+            pan
+            focus={partyFocus}
+            start={known}
+            size={mapSize}
+          >
             <HexMap
               cells={cells}
               width={width}
               height={height}
+              westUp={westUp}
               tint={dayTint(w.quarter)}
               onPick={(col, row) => {
                 if (!w.encounter && !w.coach && setDestination(w, data, { col, row }))
@@ -204,7 +208,61 @@ export function MapScreen(props: {
               }}
             />
           </ZoomFrame>
-          <JournalPanel world={w} />
+          <div class="exploration-actions" inert={canPlan && showPlan}>
+            {canPlan && (
+              <button type="button" onClick={() => setShowPlan(true)}>
+                {w.coach ? 'Coach' : 'Plan'}
+              </button>
+            )}
+            {canPlan && w.coach && (
+              <button type="button" onClick={props.onRide}>
+                Ride on
+              </button>
+            )}
+            {canPlan && !w.coach && (
+              <button type="button" aria-keyshortcuts={targeted ? 'Q Space' : 'Q'} onClick={pass}>
+                {current.kind === 'hike' ? 'Hike' : 'Camp'} for the quarter
+              </button>
+            )}
+            {canPlan && !w.coach && targeted && (
+              <button type="button" aria-keyshortcuts="G" onClick={travel}>
+                Travel on
+              </button>
+            )}
+            {town && !w.encounter && !w.coach && (
+              <button
+                type="button"
+                class="bar-go"
+                aria-keyshortcuts={targeted ? 'T' : 'T Space'}
+                onClick={props.onTown}
+              >
+                Visit {town.name}
+              </button>
+            )}
+            {way && !w.encounter && !w.coach && (
+              <button
+                type="button"
+                class="bar-go"
+                aria-keyshortcuts={town || targeted ? undefined : 'Space'}
+                onClick={props.onEnter}
+              >
+                Enter {way.name}
+                {way.level !== null && ` (for level ${way.level})`}
+              </button>
+            )}
+            {road && !w.encounter && !w.coach && (
+              <button type="button" class="bar-go" onClick={props.onCross}>
+                Take {road.name}
+              </button>
+            )}
+            <JournalPanel world={w} compact />
+            <KeyHelp rows={MAP_KEYS} />
+          </div>
+          {travelled?.at === stamp && (
+            <p class="exploration-feedback" role="status">
+              {travelled.text}
+            </p>
+          )}
           {w.encounter && (
             <PopOut label="Encounter">
               <EncounterPanel
@@ -242,39 +300,61 @@ export function MapScreen(props: {
             onStart={props.onStart}
             onOpen={props.onOpen}
           />
-        </div>
-        <div class="dock">
-          {w.encounter || revive.open || surrenderOpen(w) || deadOpen ? null : w.coach ? (
-            <CoachPanel world={w} onRide={props.onRide} />
-          ) : (
-            <QuarterPanel
-              members={able}
-              guides={w.npcs
-                .filter((n) => n.hp > 0 && typeOf(data, n)?.role === 'guide')
-                .map((n) => ({ id: n.id, name: n.name }))}
-              plan={current}
-              canHike={w.destination !== null}
-              destination={
-                destination
-                  ? {
-                      label: destination.dungeon ?? destination.lair ?? destination.label,
-                      hexes: routeLength,
+          {canPlan && showPlan && (
+            <PopOut label={w.coach ? 'Coach' : 'Quarter plan'} modal onEscape={closePlan}>
+              <div class="exploration-popup">
+                {w.coach ? (
+                  <CoachPanel
+                    world={w}
+                    onRide={() => {
+                      closePlan();
+                      props.onRide();
+                    }}
+                  />
+                ) : (
+                  <QuarterPanel
+                    members={able}
+                    guides={w.npcs
+                      .filter((n) => n.hp > 0 && typeOf(data, n)?.role === 'guide')
+                      .map((n) => ({ id: n.id, name: n.name }))}
+                    plan={current}
+                    canHike={w.destination !== null}
+                    destination={
+                      destination
+                        ? {
+                            label: destination.dungeon ?? destination.lair ?? destination.label,
+                            hexes: routeLength,
+                          }
+                        : null
                     }
-                  : null
-              }
-              noQuests={openQuests(w).length === 0}
-              onPlan={choose}
-              onHike={hike}
-              onCamp={camp}
-              onPass={pass}
-              onTravel={travel}
-              onNearestTown={nearestTown}
-              travelled={travelled?.at === stamp ? travelled.text : null}
-              spacePlays={targeted}
-            />
+                    noQuests={openQuests(w).length === 0}
+                    onPlan={choose}
+                    onHike={hike}
+                    onCamp={camp}
+                    onPass={() => {
+                      closePlan();
+                      pass();
+                    }}
+                    onTravel={() => {
+                      closePlan();
+                      travel();
+                    }}
+                    onNearestTown={nearestTown}
+                    travelled={travelled?.at === stamp ? travelled.text : null}
+                    spacePlays={targeted}
+                  />
+                )}
+                <button type="button" onClick={closePlan}>
+                  Close
+                </button>
+              </div>
+            </PopOut>
           )}
         </div>
       </div>
+      <footer class="exploration-party">
+        <PartyPanel members={w.members} strip />
+      </footer>
     </div>
   );
 }
