@@ -86,6 +86,7 @@ export function HexMap(props: {
   onPick: (col: number, row: number) => void;
   onDrag?: (col: number, row: number) => void;
   label?: string;
+  westUp?: boolean;
   /** The light of the quarter of the day, over the land but under the icons. */
   tint?: DayTint;
 }) {
@@ -97,7 +98,7 @@ export function HexMap(props: {
     height: props.height,
     signature: landSignature(cells),
   };
-  const keys = useMapKeys(cells, props.onPick);
+  const keys = useMapKeys(cells, props.onPick, props.westUp);
   const tip = useMapTip();
   const hint = useId();
   // Pixel art draws the land, fog, hour, and icons as images (PixelLand.tsx); the hexes over them
@@ -108,148 +109,166 @@ export function HexMap(props: {
       <svg
         ref={keys.svg}
         class={pixel ? 'hex-map pixel' : 'hex-map'}
-        viewBox={`0 0 ${props.width} ${props.height}`}
+        viewBox={`0 0 ${props.westUp ? props.height : props.width} ${props.westUp ? props.width : props.height}`}
         role="group"
         aria-label={props.label ?? 'Overland map'}
+        data-west-up={props.westUp || undefined}
         aria-describedby={hint}
         onKeyDown={keys.onKeyDown}
       >
         <HexArtDefs />
-        {pixel ? (
-          <PixelLand {...layer} tint={tint} />
-        ) : (
-          <>
-            <rect class="paper" width={props.width} height={props.height} fill="url(#hm-paper)" />
-            <LandLayer {...layer} />
-            <rect class="grain" width={props.width} height={props.height} fill="url(#hm-grain)" />
-            {tint && tint.opacity > 0 && (
-              <rect
-                class="day-tint"
-                width={props.width}
-                height={props.height}
-                fill={tint.color}
-                fill-opacity={tint.opacity}
-              />
-            )}
-            <FogLayer {...layer} />
-          </>
-        )}
-        <ScaleBarMark bar={scaleBar(props.height, SIZE)} />
-        {!pixel && (
-          <use
-            class="compass"
-            href="#hi-compass"
-            x={props.width - SIZE * 3.2}
-            y={SIZE * 0.6}
-            width={SIZE * 2.6}
-            height={SIZE * 2.6}
-          />
-        )}
-        {cells.map((c) => (
-          <g
-            key={c.key}
-            class={[
-              'hex',
-              c.terrain ? `t-${c.terrain}` : 'fog',
-              c.visited ? 'visited' : '',
-              c.route ? 'route' : '',
-              c.destination ? 'destination' : '',
-              c.quest ? 'quest' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            data-hex={c.key}
-            role="button"
-            aria-label={cursorText(c)}
-            tabindex={c.key === keys.tabStop ? 0 : -1}
-            {...tip.hexProps(c)}
-            onFocus={(e: FocusEvent) => {
-              keys.onFocus(c);
-              tip.hexProps(c).onFocus(e);
-            }}
-            onClick={tip.onClick(() => props.onPick(c.col, c.row))}
-            onPointerEnter={(e: PointerEvent) => {
-              tip.hexProps(c).onPointerEnter(e);
-              if (onDrag && e.buttons === 1) onDrag(c.col, c.row);
-            }}
-          >
-            <polygon class="hit" points={c.points} />
-            {c.site && (
-              <>
-                <Icon cell={c} symbol="hi-town" class="site" scale={0.95} />
-                <text class="site-name" x={c.cx} y={c.cy - SIZE * 0.62}>
-                  {c.site}
-                </text>
-              </>
-            )}
-            {c.dungeon && (
-              <use
-                class="dungeon"
-                href="#hi-dungeon"
-                x={c.cx - SIZE * 0.4}
-                y={c.cy - SIZE * 0.4}
-                width={SIZE * 0.8}
-                height={SIZE * 0.8}
-              >
-                <title>{c.dungeon}</title>
-              </use>
-            )}
-            {c.grove && (
-              <use
-                class="grove"
-                href="#hi-grove"
-                x={c.cx - SIZE * 0.4}
-                y={c.cy - SIZE * 0.2}
-                width={SIZE * 0.8}
-                height={SIZE * 0.8}
-              >
-                <title>{c.grove}</title>
-              </use>
-            )}
-            {c.lair && (
-              <use
-                class="lair"
-                href="#hi-lair"
-                x={c.cx - SIZE * 0.4}
-                y={c.cy - SIZE * 0.4}
-                width={SIZE * 0.8}
-                height={SIZE * 0.8}
-              >
-                <title>{c.lair}</title>
-              </use>
-            )}
-            {c.camp && (
-              <use
-                class="camp"
-                href="#hi-camp"
-                x={c.cx - SIZE * 0.4}
-                y={c.cy - SIZE * 0.4}
-                width={SIZE * 0.8}
-                height={SIZE * 0.8}
-              >
-                <title>{c.camp}</title>
-              </use>
-            )}
-            {c.exit && (
-              <use
-                class="exit"
-                href="#hi-exit"
-                x={c.cx - SIZE * 0.35}
-                y={c.cy - SIZE * 0.45}
-                width={SIZE * 0.8}
-                height={SIZE * 0.8}
-              >
-                <title>{c.exit}</title>
-              </use>
-            )}
-            {c.party && (
-              <Icon cell={c} symbol="hi-party" class="party" scale={1.05} dx={0.45} dy={-0.1} />
-            )}
+        <g transform={props.westUp ? `translate(${props.height} 0) rotate(90)` : undefined}>
+          {pixel ? (
+            <PixelLand {...layer} tint={tint} showMarks={!props.westUp} />
+          ) : (
+            <>
+              <rect class="paper" width={props.width} height={props.height} fill="url(#hm-paper)" />
+              <LandLayer {...layer} />
+              <rect class="grain" width={props.width} height={props.height} fill="url(#hm-grain)" />
+              {tint && tint.opacity > 0 && (
+                <rect
+                  class="day-tint"
+                  width={props.width}
+                  height={props.height}
+                  fill={tint.color}
+                  fill-opacity={tint.opacity}
+                />
+              )}
+              <FogLayer {...layer} />
+            </>
+          )}
+          {!pixel && (
+            <use
+              class="compass"
+              href="#hi-compass"
+              x={props.width - SIZE * 3.2}
+              y={SIZE * 0.6}
+              width={SIZE * 2.6}
+              height={SIZE * 2.6}
+            />
+          )}
+          {cells.map((c) => (
+            <g
+              key={c.key}
+              class={[
+                'hex',
+                c.terrain ? `t-${c.terrain}` : 'fog',
+                c.visited ? 'visited' : '',
+                c.route ? 'route' : '',
+                c.destination ? 'destination' : '',
+                c.quest ? 'quest' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              data-hex={c.key}
+              role="button"
+              aria-label={cursorText(c)}
+              tabindex={c.key === keys.tabStop ? 0 : -1}
+              {...tip.hexProps(c)}
+              onFocus={(e: FocusEvent) => {
+                keys.onFocus(c);
+                tip.hexProps(c).onFocus(e);
+              }}
+              onClick={tip.onClick(() => props.onPick(c.col, c.row))}
+              onPointerEnter={(e: PointerEvent) => {
+                tip.hexProps(c).onPointerEnter(e);
+                if (onDrag && e.buttons === 1) onDrag(c.col, c.row);
+              }}
+            >
+              <polygon class="hit" points={c.points} />
+              {c.site && (
+                <>
+                  <Icon cell={c} symbol="hi-town" class="site" scale={0.95} />
+                  <text
+                    class="site-name"
+                    x={c.cx}
+                    y={c.cy - SIZE * 0.62}
+                    transform={props.westUp ? `rotate(-90 ${c.cx} ${c.cy})` : undefined}
+                  >
+                    {c.site}
+                  </text>
+                </>
+              )}
+              {c.dungeon && (
+                <use
+                  class="dungeon"
+                  href="#hi-dungeon"
+                  x={c.cx - SIZE * 0.4}
+                  y={c.cy - SIZE * 0.4}
+                  width={SIZE * 0.8}
+                  height={SIZE * 0.8}
+                >
+                  <title>{c.dungeon}</title>
+                </use>
+              )}
+              {c.grove && (
+                <use
+                  class="grove"
+                  href="#hi-grove"
+                  x={c.cx - SIZE * 0.4}
+                  y={c.cy - SIZE * 0.2}
+                  width={SIZE * 0.8}
+                  height={SIZE * 0.8}
+                >
+                  <title>{c.grove}</title>
+                </use>
+              )}
+              {c.lair && (
+                <use
+                  class="lair"
+                  href="#hi-lair"
+                  x={c.cx - SIZE * 0.4}
+                  y={c.cy - SIZE * 0.4}
+                  width={SIZE * 0.8}
+                  height={SIZE * 0.8}
+                >
+                  <title>{c.lair}</title>
+                </use>
+              )}
+              {c.camp && (
+                <use
+                  class="camp"
+                  href="#hi-camp"
+                  x={c.cx - SIZE * 0.4}
+                  y={c.cy - SIZE * 0.4}
+                  width={SIZE * 0.8}
+                  height={SIZE * 0.8}
+                >
+                  <title>{c.camp}</title>
+                </use>
+              )}
+              {c.exit && (
+                <use
+                  class="exit"
+                  href="#hi-exit"
+                  x={c.cx - SIZE * 0.35}
+                  y={c.cy - SIZE * 0.45}
+                  width={SIZE * 0.8}
+                  height={SIZE * 0.8}
+                >
+                  <title>{c.exit}</title>
+                </use>
+              )}
+              {c.party && (
+                <Icon cell={c} symbol="hi-party" class="party" scale={1.05} dx={0.45} dy={-0.1} />
+              )}
+            </g>
+          ))}
+        </g>
+        <ScaleBarMark bar={scaleBar(props.westUp ? props.width : props.height, SIZE)} />
+        {props.westUp && (
+          <g class="map-bearings" aria-hidden="true">
+            <text x={props.height / 2} y={SIZE}>
+              W
+            </text>
+            <text x={props.height / 2} y={props.width - SIZE / 2}>
+              E
+            </text>
           </g>
-        ))}
+        )}
       </svg>
       <p id={hint} class="sr-only">
-        Arrow keys move across the map; Enter picks the hex.
+        {props.westUp && 'West is up. '}Arrow keys move across the map. Enter picks the hex.
       </p>
       {tip.element}
     </>

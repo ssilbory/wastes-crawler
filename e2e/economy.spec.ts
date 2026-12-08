@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 
 // Phase 9 exit: overspending in one town raises its prices, and reaching a town a month later
@@ -65,7 +66,6 @@ test('a month later, coming back to town moves the purse with the climate', asyn
   const before = await purse(page);
   await page.locator('[data-hex="3,8"]').click();
   await page.getByRole('button', { name: /^(Hike|Camp) for the quarter$/ }).click();
-  const log = page.getByRole('region', { name: 'Journey log' });
-  await expect(log).toContainText('The economic climate moves the purse');
+  expect(await readJournal(page)).toContain('The economic climate moves the purse');
   expect(await purse(page)).not.toBe(before);
 });

@@ -37,12 +37,13 @@ export function PartyPanel(props: { members: Member[]; strip?: boolean }) {
       <ul>
         {props.members.map((m) => {
           const c = m.character;
+          const conditions = tags(m);
           const max = characterSheet(c, data).strainMax;
           return (
             <li
               key={m.id}
               class={m.dead ? 'gone' : undefined}
-              title={strip ? levelLine(data, c) : undefined}
+              title={strip ? [levelLine(data, c), ...conditions].join(' · ') : undefined}
             >
               <span class="member-head">
                 <strong>{c.name}</strong>
@@ -67,9 +68,9 @@ export function PartyPanel(props: { members: Member[]; strip?: boolean }) {
                 <span style={{ width: `${percent(c)}%` }} />
               </span>
               {!strip && <span class="slot-stats">{levelLine(data, c)}</span>}
-              {tags(m).length > 0 && (
+              {conditions.length > 0 && (
                 <span class="conditions">
-                  {tags(m).map((t) => (
+                  {conditions.map((t) => (
                     <span key={t} class="chip">
                       {t}
                     </span>

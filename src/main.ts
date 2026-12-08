@@ -36,6 +36,7 @@ import './ui/builder/wizard.css';
 import './ui/hint.css';
 // Last: phone and touch overrides of every screen's layout, all in one file.
 import './ui/theme/mobile.css';
+import './ui/world/exploration.css';
 
 watchInstallPrompt();
 registerServiceWorker();

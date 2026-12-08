@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 import { closeWindow, inWindow, openWindow } from './windows.ts';
 
@@ -29,9 +30,10 @@ async function leaveChest(page: Page): Promise<void> {
 
 /** Hikes toward a hex until `done` holds, fighting whatever turns up. */
 async function walk(page: Page, hex: string, done: () => Promise<boolean>) {
-  for (let i = 0; i < 40 && !(await done()); i++) {
+  for (let i = 0; i < 40; i++) {
     if (await fightIfMet(page)) continue;
     await leaveChest(page);
+    if (await done()) return;
     await page.locator(`[data-hex="${hex}"]`).click();
     await page.getByRole('button', { name: /^(Hike|Camp) for the quarter$/ }).click();
   }
@@ -78,9 +80,10 @@ test('takes a quest in town, finishes it on the map, and collects the reward', a
   await page.screenshot({ path: testInfo.outputPath('quest-board.png'), fullPage: true });
   await page.getByRole('button', { name: 'Back to the map' }).click();
 
-  const log = page.getByRole('region', { name: 'Journey log' });
   await inWindow(page, 'Quests', (quests) => expect(quests).toContainText('The Raider Camp'));
-  await walk(page, '6,12', async () => (await log.innerText()).includes('The Raider Camp: done.'));
+  await walk(page, '6,12', async () =>
+    (await readJournal(page)).includes('The Raider Camp: done.'),
+  );
   await openWindow(page, 'Quests').then((quests) =>
     expect(quests).toContainText('Done: return to Reeve Halda in Rubblegate (3,8) for the reward.'),
   );
@@ -90,7 +93,7 @@ test('takes a quest in town, finishes it on the map, and collects the reward', a
   await walk(page, '3,8', () => page.getByRole('button', { name: 'Visit Rubblegate' }).isVisible());
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
   await reeve.getByRole('button', { name: 'Collect the reward' }).click();
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
+  expect(await readJournal(page)).toContain(
     'Reeve Halda pays for The Raider Camp: 60 crowns and 3 XP each.',
   );
   await expect(reeve).toContainText('Done.');

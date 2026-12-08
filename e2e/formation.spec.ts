@@ -19,7 +19,11 @@ test('rearranges the party on the map, and the change is saved', async ({ page }
   await page.getByRole('textbox', { name: 'Seed (optional)' }).fill('formation-e2e');
   await page.getByRole('button', { name: 'Start a new world' }).click();
   await page.getByRole('button', { name: 'Begin the journey' }).click();
-  await page.getByRole('button', { name: 'Formation' }).click();
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page
+    .getByRole('navigation', { name: 'Windows' })
+    .getByRole('button', { name: 'Formation' })
+    .click();
 
   const panel = page.getByRole('region', { name: 'Formation' });
   const slot = (name: string) => panel.getByRole('combobox', { name });
@@ -36,7 +40,11 @@ test('rearranges the party on the map, and the change is saved', async ({ page }
 
   await page.reload();
   await page.getByRole('button', { name: 'Continue journey' }).click();
-  await page.getByRole('button', { name: 'Formation' }).click();
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page
+    .getByRole('navigation', { name: 'Windows' })
+    .getByRole('button', { name: 'Formation' })
+    .click();
   await expect(slot('Front row, slot 1').locator('option:checked')).toHaveText('Fizzwick');
   await expect(slot('Front row, slot 2').locator('option:checked')).toHaveText('Snag');
   await page.getByRole('button', { name: 'Back to the map' }).click();

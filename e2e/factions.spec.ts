@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 import { closeWindow, inWindow, openWindow } from './windows.ts';
 
@@ -69,7 +70,7 @@ test('follows the factions month by month, and hears of a Bastion siege', async 
 
   // A night at the inn ends day 30, and the month turns.
   await nightAtTheInn(page);
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText('Word spreads:');
+  expect(await readJournal(page)).toContain('Word spreads:');
   await openWindow(page, 'Factions');
   await expect(factions).toContainText('Goal: Blood the Enemy');
   await page.screenshot({ path: testInfo.outputPath('factions.png'), fullPage: true });
@@ -90,7 +91,7 @@ test('follows the factions month by month, and hears of a Bastion siege', async 
       'The Dawnwall Bastion besieges Cinderhold, held by The Free Settlements, with 1 camp: the next assault comes at the end of day 61. The party has fought in it.',
     ),
   );
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
+  expect(await readJournal(page)).toContain(
     'The Dawnwall Bastion lays siege to Cinderhold, held by The Free Settlements. The assault comes tonight.',
   );
   await expect(page.getByText('Siege: Cinderhold')).toBeVisible();
@@ -143,11 +144,10 @@ test('waits free at an ally’s inn for a siege (Phase 23c)', async ({ page }) =
   await page.getByRole('button', { name: 'Visit Cinderhold' }).click();
   await page.getByRole('tab', { name: 'Inn and healer' }).click();
   await page.getByRole('button', { name: 'Wait for a siege (free)' }).click();
-  const log = page.getByRole('region', { name: 'Journey log' });
-  await expect(log).toContainText(
+  expect(await readJournal(page)).toContain(
     "The party waits in Cinderhold for a siege, the Free Settlements' guests.",
   );
-  await expect(log).toContainText(/the wait ends|ends the wait/);
+  expect(await readJournal(page)).toMatch(/the wait ends|ends the wait/);
   await expect(page.getByText('Purse: 100')).toBeVisible();
 });
 
@@ -172,9 +172,7 @@ test('picks a side in a rivals’ siege of a held settlement (Phase 23d)', async
   );
   await sides.getByRole('button', { name: 'Keep out of it' }).click();
   await expect(sides).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
-    'The party keeps out of the siege of Lanternfall.',
-  );
+  expect(await readJournal(page)).toContain('The party keeps out of the siege of Lanternfall.');
 });
 
 test('offers a quest to free a held settlement (Phase 23e)', async ({ page }) => {

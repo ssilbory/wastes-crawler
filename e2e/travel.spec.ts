@@ -32,13 +32,12 @@ test('travels on toward a targeted hex until it arrives or something stops it', 
   }, WORLD_KEY);
   await page.reload();
   await page.getByRole('button', { name: 'Continue journey' }).click();
-  const plan = page.getByRole('region', { name: 'Quarter plan' });
-  await expect(plan).toContainText(/Destination:.*\(5,10\)/);
+  await expect(page.locator('.exploration-readouts')).toContainText(/Target.*\(5,10\)/);
   const before = await page.locator('.world-bar .date').innerText();
   await page.keyboard.press('g');
   // Either the quarter plan says why it stopped, or an encounter waits.
   const encounter = page.getByRole('dialog', { name: 'Encounter' });
-  await expect(plan.locator('.bump').or(encounter)).toBeVisible();
+  await expect(page.locator('.exploration-feedback').or(encounter)).toBeVisible();
   await expect(page.locator('.world-bar .date')).not.toHaveText(before);
 });
 
@@ -49,7 +48,7 @@ test('lists the keys behind ? and searches the full journal', async ({ page }) =
   await expect(keys).toContainText('Travel on toward the targeted hex');
   await page.keyboard.press('Escape');
   await expect(keys).toHaveCount(0);
-  await page.getByRole('button', { name: 'Full log' }).click();
+  await page.getByRole('button', { name: 'Journal' }).click();
   const log = page.getByRole('dialog', { name: 'Journey log' });
   await expect(log.getByRole('listitem').first()).toBeVisible();
   await log.getByRole('searchbox', { name: 'Search' }).fill('no line says this');
@@ -79,8 +78,9 @@ test('sets course for a quest, and for the nearest town', async ({ page }) => {
   await quests.getByRole('button', { name: /^Set course for / }).click();
   await closeWindow(page);
   const plan = page.getByRole('region', { name: 'Quarter plan' });
-  await expect(plan.getByRole('button', { name: 'Travel on' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Travel on' })).toBeVisible();
   await edit(page, `save.position = { col: 4, row: 8 }; save.visited.push('4,8');`);
+  await page.getByRole('button', { name: 'Plan', exact: true }).click();
   await plan.getByRole('button', { name: 'Nearest town' }).click();
   await expect(plan).toContainText('Heading for Rubblegate.');
 });

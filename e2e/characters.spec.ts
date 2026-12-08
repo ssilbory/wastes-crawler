@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test } from '@playwright/test';
 
 // Phase 17: the starter party, the character screen, and managing gear in play.
@@ -14,7 +15,11 @@ test('sets out with the starter party and sorts gear on the inventory screen', a
   await page.getByRole('button', { name: 'Start a new world' }).click();
   await page.getByRole('button', { name: 'Begin the journey' }).click();
 
-  await page.getByRole('button', { name: 'Characters' }).click();
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page
+    .getByRole('navigation', { name: 'Windows' })
+    .getByRole('button', { name: 'Characters' })
+    .click();
   await page.getByRole('tab', { name: 'Marsan' }).click();
   await expect(page.getByTestId('character-sheet')).toContainText('Marsan');
   // Gear has a screen of its own, opened on the member whose sheet was showing.
@@ -46,12 +51,8 @@ test('sets out with the starter party and sorts gear on the inventory screen', a
   await expect(page.getByRole('region', { name: 'Stash' })).toContainText('0.25 wood');
   await page.getByRole('button', { name: 'Back to the map' }).click();
   await expect(page.getByRole('group', { name: 'Overland map' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
-    'Marsan leaves behind Dagger.',
-  );
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
-    'salvages Spear, Light for 0.25 wood.',
-  );
+  expect(await readJournal(page)).toContain('Marsan leaves behind Dagger.');
+  expect(await readJournal(page)).toContain('salvages Spear, Light for 0.25 wood.');
 });
 
 test('manages characters on the Characters page, not the Overland start screen', async ({

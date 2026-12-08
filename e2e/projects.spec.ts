@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 import { closeWindow, inWindow, openWindow } from './windows.ts';
 
@@ -47,9 +48,8 @@ test('puts Renown and crowns into a project, and finishes it once covered', asyn
   for (let i = 0; i < 3; i++) await work.getByRole('button', { name: /^Buy 1 Renown/ }).click();
   // The road needs no building work, so covering it finishes it.
   await expect(panel).toContainText('Secure the West Road done');
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
-    'Secure the West Road is done.',
-  );
+  await closeWindow(page);
+  expect(await readJournal(page)).toContain('Secure the West Road is done.');
 });
 
 test('pays for a project’s materials on site and spends a day building', async ({ page }) => {
@@ -64,9 +64,9 @@ test('pays for a project’s materials on site and spends a day building', async
   await build.getByRole('button', { name: 'Pay for the materials' }).click();
   await expect(build).toContainText('25 days');
   await build.getByRole('button', { name: 'Spend a day building' }).click();
-  const log = page.getByRole('region', { name: 'Journey log' });
-  await expect(log).toContainText('The party works on Restart the Scrapmarch Pumps');
-  await expect(log).toContainText('stays the night at the inn in Scrapmarch');
+  await closeWindow(page);
+  expect(await readJournal(page)).toContain('The party works on Restart the Scrapmarch Pumps');
+  expect(await readJournal(page)).toContain('stays the night at the inn in Scrapmarch');
 });
 
 test('founds a workshop in a village and hires its smith in a town', async ({ page }) => {

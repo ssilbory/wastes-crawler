@@ -1,7 +1,8 @@
-import { useLayoutEffect, useState } from 'preact/hooks';
+import { useCallback, useLayoutEffect, useState } from 'preact/hooks';
 import { exitLabel, stairsHere, step, takeStairs, turnParty } from '../../game/dungeon/explore.ts';
 import { levelOf } from '../../game/dungeon/levels.ts';
-import { describeDate } from '../../game/world/calendar.ts';
+import { blind } from '../../game/dungeon/light.ts';
+import { knownEdges } from '../../game/dungeon/secrets.ts';
 import type { World } from '../../game/world/types.ts';
 import { automap, automapDark, FACING_NAMES } from '../../render/automap-view.ts';
 import { Automap } from './Automap.tsx';
@@ -21,7 +22,7 @@ import { SurrenderPopOut, surrenderOpen } from './SurrenderPanel.tsx';
 import { LockPopOut } from './LockPopOut.tsx';
 import { DeadPopOut, useDeadAsk } from './DeadAsk.tsx';
 import { FreedPopOut, freedOpen } from './FreedPanel.tsx';
-import { PartyButtons, type PartyScreen } from './PartyButtons.tsx';
+import type { PartyScreen } from './PartyButtons.tsx';
 import { JournalPanel } from './JournalPanel.tsx';
 import { PopOut } from './PopOut.tsx';
 import { CampPanel } from './CampPanel.tsx';
@@ -56,9 +57,7 @@ const MOVES: Record<Exclude<KeyAction, 'search' | 'stairs'>, Move> = {
 };
 
 /**
- * First-person view, automap, and controls while the party is underground. On a computer the map
- * stands beside the view with the controls under it; on a phone the map comes first, as the main
- * way about, with the view and the pad side by side under it (mobile.css).
+ * First-person exploration with a movement pad and a minimap that expands in place.
  */
 export function DungeonScreen(props: {
   world: World;
@@ -77,6 +76,10 @@ export function DungeonScreen(props: {
   const dead = useDeadAsk(w);
   const deadOpen = dead.offer !== null && !revive.open && !surrenderOpen(w);
   const s = w.dungeon as NonNullable<World['dungeon']>;
+  const [mapOpen, setMapOpen] = useState(false);
+  const [campOpen, setCampOpen] = useState(false);
+  const closeMap = useCallback(() => setMapOpen(false), []);
+  const closeCamp = useCallback(() => setCampOpen(false), []);
   const [bump, setBump] = useState<string | null>(null);
   // The view's motion after each move, numbered so the same motion twice plays twice.
   const [motion, setMotion] = useState<{ kind: Motion; n: number } | null>(null);
@@ -136,32 +139,45 @@ export function DungeonScreen(props: {
   const map = automap(w, data);
   // On a phone the map follows the party, so its squares stay big enough to tap.
   const phone = useMedia(PHONE);
+  const dark = automapDark(w, data);
+  const canCamp = !w.encounter && !revive.open && !surrenderOpen(w) && onSafeSquare(w, data);
+  const edge = blind(w, data) ? null : knownEdges(w, data)(s.at, s.facing);
+  const target = w.encounter
+    ? 'Encounter'
+    : (trap?.name ??
+      (edge === 'door'
+        ? 'Door ahead'
+        : edge === 'open'
+          ? 'Passage ahead'
+          : edge
+            ? 'Wall ahead'
+            : 'Unknown'));
   const stairsLabel = !stairs
     ? null
     : 'surface' in stairs.to
       ? exitLabel(data, s.dungeon)
       : `Take the stairs to ${levelOf(data, s.dungeon, stairs.to.level).level.name}`;
   return (
-    <div class="world dungeon">
-      <div class="world-bar">
-        <div class="bar-status">
-          <span class="date">{describeDate(data.content.overlandRules, w.day, w.quarter)}</span>
-          <span>
+    <div class="world dungeon exploration">
+      <header class="world-bar exploration-readouts">
+        <div>
+          <small>Location</small>
+          <strong>
             {level.name}, facing {FACING_NAMES[s.facing]}
-          </span>
-          <span class="turn">{turnText(w)}</span>
-          <span class="light">{lightText(w, data)}</span>
-          <span>Rations: {w.rations === 0 ? 'none' : `d${w.rations}`}</span>
+          </strong>
         </div>
-        <span class="bar-actions">
-          {/* A phone finds these in the ☰ menu instead (mobile.css). */}
-          <span class="bar-party">
-            <PartyButtons onOpen={props.onOpen} />
+        <div>
+          <small>Target</small>
+          <strong>{target}</strong>
+        </div>
+        <div>
+          <small>Status</small>
+          <span>{lightText(w, data)}</span>
+          <span>
+            {turnText(w)} · Rations: {w.rations ? `d${w.rations}` : 'none'}
           </span>
-          <KeyHelp rows={dungeonKeys(getSettings())} />
-        </span>
-        <PartyPanel members={w.members} strip />
-      </div>
+        </div>
+      </header>
       <div class="world-main">
         <div class="world-left">
           <div class="dungeon-main">
@@ -173,31 +189,23 @@ export function DungeonScreen(props: {
               light={lightView(w, data)}
               label="Dungeon view"
             />
+            {map && (
+              <button
+                type="button"
+                class="map-preview"
+                aria-label="Expand dungeon map"
+                aria-expanded={mapOpen && !w.encounter}
+                onClick={() => setMapOpen(true)}
+              >
+                {dark ? (
+                  'Map dark'
+                ) : (
+                  <Automap map={map} label="Minimap" window={automapWindow(map, s.at)} linesOnly />
+                )}
+              </button>
+            )}
           </div>
           <div class="dungeon-side">
-            {map && (
-              <section class="panel dungeon-map" aria-label="Automap">
-                <h3>Map</h3>
-                {automapDark(w, data) ? (
-                  // Magical darkness swallows the map too (Sam's call).
-                  <p class="automap-dark" role="img" aria-label={`Map of ${level.name}`}>
-                    Too dark to read the map
-                  </p>
-                ) : (
-                  <>
-                    <Automap
-                      map={map}
-                      label={`Map of ${level.name}`}
-                      onPick={w.encounter ? undefined : walk.walkTo}
-                      window={phone ? automapWindow(map, s.at) : undefined}
-                    />
-                    {!w.encounter && (
-                      <p class="hint">Tap or click a square you've seen to walk there.</p>
-                    )}
-                  </>
-                )}
-              </section>
-            )}
             <DungeonControls bump={bump} onMove={move}>
               {/*
                 The way to another level and a known trap ahead come first, above the rest of the
@@ -248,9 +256,55 @@ export function DungeonScreen(props: {
                   ))}
                 </>
               )}
+              {canCamp && (
+                <button type="button" onClick={() => setCampOpen(true)}>
+                  Camp
+                </button>
+              )}
+              <JournalPanel world={w} compact />
+              <KeyHelp rows={dungeonKeys(getSettings())} />
             </DungeonControls>
           </div>
-          <JournalPanel world={w} />
+          {map && mapOpen && !w.encounter && (
+            <PopOut label="Dungeon map" modal onEscape={closeMap}>
+              <section class="panel dungeon-map" aria-label="Automap">
+                <button type="button" onClick={closeMap}>
+                  Close map
+                </button>
+                {dark ? (
+                  <p class="automap-dark" role="img" aria-label={`Map of ${level.name}`}>
+                    Too dark to read the map
+                  </p>
+                ) : (
+                  <Automap
+                    map={map}
+                    label={`Map of ${level.name}`}
+                    onPick={(cell) => {
+                      closeMap();
+                      walk.walkTo(cell);
+                    }}
+                    window={phone ? automapWindow(map, s.at) : undefined}
+                  />
+                )}
+              </section>
+            </PopOut>
+          )}
+          {canCamp && campOpen && (
+            <PopOut label="Camp" modal onEscape={closeCamp}>
+              <div class="exploration-popup">
+                <CampPanel
+                  world={w}
+                  onChange={() => {
+                    closeCamp();
+                    props.onChange();
+                  }}
+                />
+                <button type="button" onClick={closeCamp}>
+                  Close
+                </button>
+              </div>
+            </PopOut>
+          )}
           {w.encounter && (
             <PopOut label="Encounter">
               <EncounterPanel
@@ -288,12 +342,10 @@ export function DungeonScreen(props: {
             onStart={props.onStart}
           />
         </div>
-        <div class="dock">
-          {!w.encounter && !revive.open && !surrenderOpen(w) && onSafeSquare(w, data) && (
-            <CampPanel world={w} onChange={props.onChange} />
-          )}
-        </div>
       </div>
+      <footer class="exploration-party">
+        <PartyPanel members={w.members} strip />
+      </footer>
     </div>
   );
 }

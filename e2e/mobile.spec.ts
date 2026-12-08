@@ -297,17 +297,29 @@ test.describe('on a phone', () => {
     await page.getByRole('button', { name: 'Start a new world' }).click();
     await page.getByRole('button', { name: 'Begin the journey' }).click();
 
-    // The map spans the screen, with the quarter's plans under it.
     const map = page.locator('.map-wrap');
-    const box = await map.boundingBox();
-    expect(box?.width).toBeGreaterThan(300);
+    const party = page.getByRole('region', { name: 'Party' });
+    expect((await map.boundingBox())?.width).toBeGreaterThan(300);
+    await expect(party).toBeInViewport({ ratio: 1 });
     await fitsWidth(page);
 
-    // The readouts take one row, and Export and Abandon wait in the ☰ menu's Save window, so the
-    // map starts high.
-    const status = await page.locator('.bar-status').boundingBox();
-    expect(status?.height).toBeLessThan(60);
-    expect(box?.y).toBeLessThan(240);
+    // Rotating the phone turns the overland chart clockwise without losing hex input.
+    const portrait = viewport;
+    await page.setViewportSize({ width: portrait.height, height: portrait.width });
+    const hexMap = page.getByRole('group', { name: 'Overland map' });
+    await expect(hexMap).toHaveAttribute('data-west-up', 'true');
+    const directions = hexMap.locator('.map-bearings text');
+    const west = await directions.first().boundingBox();
+    const east = await directions.last().boundingBox();
+    if (!west || !east) throw new Error('Missing map bearings');
+    expect(west.y).toBeLessThan(east.y);
+    const targetHex = hexMap.locator('[data-hex="3,7"]');
+    await targetHex.locator('.hit').tap();
+    await expect(targetHex).toHaveClass(/destination/);
+    await targetHex.locator('.hit').tap();
+    await expect(party).toBeInViewport({ ratio: 1 });
+    await page.setViewportSize(portrait);
+    await expect(hexMap).not.toHaveAttribute('data-west-up', 'true');
     await expect(page.getByRole('button', { name: 'Export save' })).toBeHidden();
     await openWindow(page, 'Save');
     await expect(page.getByRole('button', { name: 'Export save' })).toBeVisible();
@@ -339,42 +351,51 @@ test.describe('on a phone', () => {
     await page.getByRole('button', { name: 'Continue journey' }).click();
     await page.getByRole('button', { name: 'Enter The Old Barrow' }).click();
 
-    // The map comes first and spans the screen, framed close enough that a square takes a
-    // fingertip; the view and the pad share the row under it, and the pad is big enough to tap.
-    const automap = page.getByRole('img', { name: 'Map of The Upper Barrow' });
-    const mapBox = await automap.boundingBox();
-    expect(mapBox?.width).toBeGreaterThan(350);
-    expect(await automap.getAttribute('class')).toContain('windowed');
+    await page.setViewportSize({ width: 320, height: 568 });
+
+    // The map is line-only until expanded. Movement and the PCs fit below the view.
+    const preview = page.getByRole('button', { name: 'Expand dungeon map' });
+    await expect(preview.locator('line')).not.toHaveCount(0);
+    await expect(preview.locator('.seen')).toHaveCount(0);
     const view = await page.getByRole('img', { name: 'Dungeon view' }).boundingBox();
-    expect(view?.y).toBeGreaterThan((mapBox?.y ?? 0) + (mapBox?.height ?? 0));
+    expect(view?.height).toBeGreaterThan(100);
     const forward = page.getByRole('button', { name: 'Forward' });
     const pad = await forward.boundingBox();
-    expect(pad?.height).toBeGreaterThanOrEqual(44);
-    expect(pad?.x).toBeGreaterThan((view?.x ?? 0) + (view?.width ?? 0));
-    expect(pad?.y).toBeLessThan((view?.y ?? 0) + (view?.height ?? 0));
-    await expect(page.getByRole('button', { name: 'Keys' })).toBeHidden();
+    if (!pad || !view) throw new Error('Dungeon view or pad is offscreen');
+    expect(pad.height).toBeGreaterThanOrEqual(44);
+    expect(pad.y).toBeGreaterThanOrEqual(view.y + view.height);
     await forward.tap();
     await expect(page.locator('.world-bar')).toContainText('step 2 of 12');
+    await expect(party).toBeInViewport({ ratio: 1 });
     await fitsWidth(page);
 
-    // Tapping a square seen ahead on the map walks the party there.
-    await page.locator('.dungeon-map').scrollIntoViewIfNeeded();
-    const at = await page.evaluate(() => {
-      const svg = document.querySelector<SVGSVGElement>('.automap');
-      const party = svg?.querySelector('.party')?.getBoundingClientRect();
-      const square = svg?.querySelector('.seen')?.getBoundingClientRect().width ?? 0;
-      return party && { x: party.x + party.width / 2, y: party.y + party.height / 2, square };
+    await preview.tap();
+    const expanded = page.getByRole('img', { name: 'Map of The Upper Barrow' });
+    await expect(expanded.locator('.seen').first()).toBeVisible();
+    await expect(party).toBeInViewport({ ratio: 1 });
+    const at = await expanded.evaluate((svg) => {
+      const pawn = svg.querySelector('.party');
+      const seen = svg.querySelector('.seen');
+      if (!pawn || !seen) throw new Error('Dungeon map content is missing');
+      const marker = pawn.getBoundingClientRect();
+      const square = seen.getBoundingClientRect().width;
+      return { x: marker.x + marker.width / 2, y: marker.y + marker.height / 2 - 2 * square };
     });
-    expect(at?.square).toBeGreaterThanOrEqual(40);
-    // The barrow is entered facing north, so the square two up from the party lies ahead.
-    await page.touchscreen.tap(at?.x ?? 0, (at?.y ?? 0) - 2 * (at?.square ?? 0));
+    await page.touchscreen.tap(at.x, at.y);
     await expect(page.locator('.world-bar')).not.toContainText('step 2 of 12');
+    await expect(expanded).toHaveCount(0);
 
-    // Scrolled to the journal, the bar and the party in it stay on screen.
-    await page.getByRole('region', { name: 'Journey log' }).scrollIntoViewIfNeeded();
-    const bar = await page.locator('.world-bar').boundingBox();
-    expect(bar?.y).toBeLessThanOrEqual(0 + 1);
-    await expect(page.getByRole('region', { name: 'Party' })).toBeInViewport();
+    await page.getByRole('button', { name: 'Journal', exact: true }).tap();
+    await expect(page.getByRole('dialog', { name: 'Journey log' })).toBeVisible();
+    expect(
+      await page
+        .locator('.world.exploration')
+        .evaluate(
+          (screen) =>
+            screen.scrollHeight <= screen.clientHeight + 1 &&
+            screen.scrollWidth <= screen.clientWidth + 1,
+        ),
+    ).toBe(true);
   });
 });
 

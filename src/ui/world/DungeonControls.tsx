@@ -59,7 +59,7 @@ export function DungeonControls(props: {
   return (
     <div class="dungeon-controls">
       <p class="bump" aria-live="polite">
-        {props.bump ?? ' '}
+        {props.bump}
       </p>
       <MovePad onMove={props.onMove} />
       <div class="actions" role="group" aria-label="Explore">

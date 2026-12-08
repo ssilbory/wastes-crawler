@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 import { inWindow } from './windows.ts';
 
@@ -80,13 +81,10 @@ test('bribes captors to free a captive, then brings them home', async ({ page },
   await page.locator('[data-hex="20,8"]').click();
   for (let i = 0; i < 4; i++) {
     if (await page.getByRole('region', { name: 'Encounter' }).isVisible()) break;
-    const log = page.getByRole('region', { name: 'Journey log' });
-    if ((await log.innerText()).includes('home safe')) break;
+    if ((await readJournal(page)).includes('home safe')) break;
     await page.getByRole('button', { name: /^(Hike|Camp) for the quarter$/ }).click();
   }
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
-    'A captured merchant is home safe',
-  );
+  expect(await readJournal(page)).toContain('A captured merchant is home safe');
   await page.screenshot({ path: testInfo.outputPath('npc-rescue.png'), fullPage: true });
 });
 
@@ -118,7 +116,5 @@ test('dismisses an NPC to make room for a freed captive', async ({ page }) => {
   await edit(page, `save.freedCaptive = 'pilgrim';`);
   await ask.getByRole('button', { name: 'Let them go their own way' }).click();
   await expect(ask).toBeHidden();
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
-    'thanks the party and goes their own way.',
-  );
+  expect(await readJournal(page)).toContain('thanks the party and goes their own way.');
 });

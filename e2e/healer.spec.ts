@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 import { closeWindow, openWindow } from './windows.ts';
 
@@ -62,9 +63,7 @@ test('revives the fallen right after the fight', async ({ page }, testInfo) => {
   await panel.getByRole('button', { name: 'Revive Snag' }).click();
   await expect(panel).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Party' })).toContainText('unconscious');
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
-    'Fizzwick revives Snag, who lies unconscious.',
-  );
+  expect(await readJournal(page)).toContain('Fizzwick revives Snag, who lies unconscious.');
 });
 
 test('lets the party wave the revive popup away, still offering it in the menu', async ({
@@ -135,17 +134,16 @@ test('purges an ally of Frailty, spending Effort win or lose', async ({ page }) 
   const panel = await openWindow(page, 'Purge Ailment');
   await expect(panel).toContainText('Fizzwick: 2 Effort left today');
   await panel.getByRole('button', { name: 'Purge Snag' }).click();
-  const log = page.getByRole('region', { name: 'Journey log' });
-  await expect(log).toContainText(
-    /Fizzwick (purges Snag's Frailty|tends Snag, but the Frailty holds)\./,
-  );
   // Either way there is no one left to tend: a cure ends it, and a Healer gets one try at each
   // Frailty (docs/rules-adaptation.md, Purge Ailment). The window stays, and says so.
   await expect(panel).toContainText('No one they can tend is ailing.');
   await expect(panel.getByRole('button')).toHaveCount(0);
   await closeWindow(page);
+  expect(await readJournal(page)).toMatch(
+    /Fizzwick (purges Snag's Frailty|tends Snag, but the Frailty holds)\./,
+  );
   const party = page.getByRole('region', { name: 'Party' });
-  if ((await log.innerText()).includes("purges Snag's Frailty"))
+  if ((await readJournal(page)).includes("purges Snag's Frailty"))
     await expect(party).not.toContainText('Frail');
   else await expect(party).toContainText('Frail');
   // The Effort and Snag's 1 System Strain are spent win or lose.

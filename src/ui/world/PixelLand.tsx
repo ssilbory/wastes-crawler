@@ -39,6 +39,7 @@ export function PixelLand(props: {
   /** From `landSignature` (src/render/hex-view.ts). */
   signature: string;
   tint?: DayTint | undefined;
+  showMarks?: boolean;
 }) {
   const { cells, size, width, height, tint } = props;
   const marks = marksSignature(cells);
@@ -55,7 +56,9 @@ export function PixelLand(props: {
   return (
     <>
       <image class="pixel-land" href={landURL} {...box} preserveAspectRatio="none" />
-      <image class="pixel-marks" href={iconsURL} {...box} preserveAspectRatio="none" />
+      {props.showMarks !== false && (
+        <image class="pixel-marks" href={iconsURL} {...box} preserveAspectRatio="none" />
+      )}
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 
 // Raising the dead: with a PC dead, Rubblegate's necromancer offers a quest whose only reward is
@@ -49,15 +50,16 @@ test('the necromancer offers a raising quest, and its reward raises the dead', a
   );
   await page.locator('[data-hex="3,8"]').click();
   await page.getByRole('button', { name: /^(Hike|Camp) for the quarter$/ }).click();
-  const log = page.getByRole('region', { name: 'Journey log' });
-  await expect(log).toContainText('Ysolde the Necromancer has work that would raise the dead');
+  expect(await readJournal(page)).toContain(
+    'Ysolde the Necromancer has work that would raise the dead',
+  );
 
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
   const priest = page.getByRole('region', { name: 'Ysolde the Necromancer' });
   await expect(priest).toContainText('Reward: one dead PC raised');
   await page.screenshot({ path: testInfo.outputPath('raising-offer.png'), fullPage: true });
   await priest.getByRole('button', { name: /^Take on / }).click();
-  await expect(log).toContainText('The party takes on');
+  expect(await readJournal(page)).toContain('The party takes on');
 
   // A crypt raises for half the usual 125 crowns a level, and says what it leaves (Phase 20).
   await page.getByRole('tab', { name: 'Inn and healer' }).click();
@@ -72,7 +74,7 @@ test('the necromancer offers a raising quest, and its reward raises the dead', a
     .getByRole('region', { name: 'Ysolde the Necromancer' })
     .getByRole('button', { name: 'Raise Snag' })
     .click();
-  await expect(log).toContainText('Ysolde the Necromancer raises Snag');
-  await expect(log).toContainText('Snag comes back Half-Dead.');
+  expect(await readJournal(page)).toContain('Ysolde the Necromancer raises Snag');
+  expect(await readJournal(page)).toContain('Snag comes back Half-Dead.');
   await page.screenshot({ path: testInfo.outputPath('raising-done.png'), fullPage: true });
 });

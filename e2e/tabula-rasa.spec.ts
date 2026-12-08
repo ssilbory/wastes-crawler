@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test } from '@playwright/test';
 import { openWindow } from './windows.ts';
 
@@ -61,9 +62,7 @@ test('drinks Tabula Rasa: picks made anew, the dose gone, and the XP kept', asyn
   await expect(begin).toBeEnabled();
   await begin.click();
   await expect(dialog).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
-    'Snag drinks Tabula Rasa, and is 1st level again',
-  );
+  expect(await readJournal(page)).toContain('Snag drinks Tabula Rasa, and is 1st level again');
   await expect(potions.getByRole('group', { name: 'Tabula Rasa' })).toHaveCount(0);
   const snag = await page.evaluate(
     (key) => JSON.parse(localStorage.getItem(key) as string).members[0].character,

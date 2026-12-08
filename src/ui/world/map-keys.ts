@@ -9,7 +9,18 @@ import { hexKey } from '../../rules/hex.ts';
  * focus hex to hex, scrolling a zoomed map with it, and Enter or Space picks the hex as a click
  * would.
  */
-export function useMapKeys(cells: readonly HexCell[], onPick: (col: number, row: number) => void) {
+const WEST_UP_KEYS: Partial<Record<string, string>> = {
+  ArrowUp: 'ArrowLeft',
+  ArrowRight: 'ArrowUp',
+  ArrowDown: 'ArrowRight',
+  ArrowLeft: 'ArrowDown',
+};
+
+export function useMapKeys(
+  cells: readonly HexCell[],
+  onPick: (col: number, row: number) => void,
+  westUp = false,
+) {
   const [last, setLast] = useState<string | null>(null);
   const svg = useRef<SVGSVGElement>(null);
   const size = {
@@ -28,7 +39,7 @@ export function useMapKeys(cells: readonly HexCell[], onPick: (col: number, row:
       onPick(current.col, current.row);
       return;
     }
-    const next = stepCursor(current, e.key, size);
+    const next = stepCursor(current, westUp ? (WEST_UP_KEYS[e.key] ?? e.key) : e.key, size);
     if (!next) return;
     e.preventDefault();
     const key = hexKey(next);

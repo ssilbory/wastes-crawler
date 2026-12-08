@@ -1,3 +1,4 @@
+import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 import { inWindow } from './windows.ts';
 
@@ -91,7 +92,7 @@ test('enters the barrow from the hex map, walks both levels, and climbs out', as
   await page.getByRole('button', { name: 'Turn left' }).click();
   await expect(bar).toContainText('facing west');
   await page.getByRole('button', { name: 'Forward' }).click();
-  await expect(page.locator('.bump')).toHaveText('\u00a0');
+  await expect(page.locator('.bump')).toHaveText('');
   await page.getByRole('button', { name: 'Forward' }).click();
   await expect(page.locator('.bump')).toHaveText('A wall blocks the way.');
 
@@ -100,9 +101,11 @@ test('enters the barrow from the hex map, walks both levels, and climbs out', as
   await expect(bar).toContainText('facing south');
   await keys(page, 'awwwwwwawwwwwdwwawww');
   await expect(bar).toContainText('The Upper Barrow, facing north');
+  await page.getByRole('button', { name: 'Expand dungeon map' }).click();
   await expect(page.getByRole('img', { name: 'Map of The Upper Barrow' })).toHaveScreenshot(
     'barrow-upper-map.png',
   );
+  await page.getByRole('button', { name: 'Close map' }).click();
   // The way to another level stands above Search (Sam's ask).
   await expect(page.getByRole('group', { name: 'Explore' }).getByRole('button').first()).toHaveText(
     'Take the stairs to The Lower Barrow',
@@ -121,9 +124,7 @@ test('enters the barrow from the hex map, walks both levels, and climbs out', as
   await keys(page, 'awwwdwwawwwwwdwwwwww');
   await page.getByRole('button', { name: 'Climb out of The Old Barrow' }).click();
   await expect(page.getByRole('group', { name: 'Overland map' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText(
-    'The party climbs out of The Old Barrow.',
-  );
+  expect(await readJournal(page)).toContain('The party climbs out of The Old Barrow.');
 
   // Going back down, the party still has its map (docs/rules-adaptation.md, Charts).
   await page.getByRole('button', { name: 'Enter The Old Barrow' }).click();
@@ -132,6 +133,7 @@ test('enters the barrow from the hex map, walks both levels, and climbs out', as
   // close them, as a player would, since they're not what this checks.
   const close = page.locator('.toasts').getByRole('button', { name: 'Dismiss' });
   while ((await close.count()) > 0) await close.first().click();
+  await page.getByRole('button', { name: 'Expand dungeon map' }).click();
   await expect(page.getByRole('img', { name: 'Map of The Upper Barrow' })).toHaveScreenshot(
     'barrow-upper-map-again.png',
   );
@@ -173,10 +175,11 @@ test('fights a wanderer, camps on a safe square, and goes dark', async ({ page }
 
   // The first room of the lower level is safe to camp in.
   await edit(page, `Object.assign(save.dungeon, { level: 'barrow-lower', at: { x: 1, y: 1 } });`);
+  await page.getByRole('button', { name: 'Camp', exact: true }).click();
   const camp = page.getByRole('region', { name: 'Camp' });
   await expect(camp).toBeVisible();
   await camp.getByRole('button', { name: 'Camp for the quarter' }).click();
-  await expect(page.getByRole('region', { name: 'Journey log' })).toContainText('The party camps.');
+  expect(await readJournal(page)).toContain('The party camps.');
 
   // With every torch gone, the party sees and maps nothing.
   await edit(
@@ -196,17 +199,16 @@ test('searches out the secret closet and works on a known trap', async ({ page }
   await startAtBarrow(page);
   await page.getByRole('button', { name: 'Enter The Old Barrow' }).click();
   await edit(page, `Object.assign(save.dungeon, { at: { x: 2, y: 1 }, facing: 'e' });`);
-  const log = page.getByRole('region', { name: 'Journey log' });
   const searchButton = page.getByRole('button', { name: 'Search (1 turn)' });
-  for (let i = 0; i < 10 && !(await log.innerText()).includes('finds a secret door'); i++)
+  for (let i = 0; i < 10 && !(await readJournal(page)).includes('finds a secret door'); i++)
     await searchButton.click();
-  await expect(log).toContainText('finds a secret door');
+  expect(await readJournal(page)).toContain('finds a secret door');
   await page.getByRole('button', { name: 'Forward' }).click();
   const view = page.getByRole('img', { name: 'Dungeon view' });
   await expect(view).toHaveScreenshot('barrow-secret-door.png');
   await page.getByRole('button', { name: 'Forward' }).click();
   await expect(page.locator('.bump')).toHaveText(' ');
-  await expect(page.getByRole('region', { name: 'Camp' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Camp', exact: true })).toBeVisible();
 
   await edit(
     page,
@@ -223,10 +225,12 @@ test('searches out the secret closet and works on a known trap', async ({ page }
     'Disarm the dart trap (1 turn)',
     'Step onto the dart trap',
     'Search (1 turn)',
+    'Journal',
+    'Keys',
   ]);
   await explore.screenshot({ path: testInfo.outputPath('trap-first.png') });
   await page.getByRole('button', { name: 'Disarm the dart trap (1 turn)' }).click();
-  await expect(log).toContainText(/(disarms|can't work out|fumbles) the dart trap/);
+  expect(await readJournal(page)).toMatch(/(disarms|can't work out|fumbles) the dart trap/);
 });
 
 // Presentation V1: a wall dug through by magic shows a ragged hole, not a gap, and can be walked.
@@ -285,7 +289,7 @@ test('tends a PC a trap brings down, as after a fight', async ({ page }) => {
   await page.getByRole('button', { name: 'Back to the dungeon' }).click();
   const party = page.getByRole('region', { name: 'Party' });
   if (saved) await expect(party).toContainText('Frail');
-  else await expect(page.getByRole('region', { name: 'Journey log' })).toContainText('Grukk dies.');
+  else expect(await readJournal(page)).toContain('Grukk dies.');
 });
 
 /** Fights out any pending encounters with auto-resolve, until the way is clear. */
@@ -318,19 +322,18 @@ test('delves to the stairs and back with fights, a trap, a camp, and a rescue', 
 }, testInfo) => {
   await startAtBarrow(page);
   await page.getByRole('button', { name: 'Enter The Old Barrow' }).click();
-  const log = page.getByRole('region', { name: 'Journey log' });
   const bar = page.locator('.world-bar');
 
   // East along the lower corridor, then up the dead end into the dart trap.
   await go(page, 'dwwwaw');
   await go(page, 'w');
-  if (!(await log.innerText()).includes('The dart trap springs!'))
+  if (!(await readJournal(page)).includes('The dart trap springs!'))
     await page.getByRole('button', { name: 'Step onto the dart trap' }).click();
-  await expect(log).toContainText('The dart trap springs!');
+  expect(await readJournal(page)).toContain('The dart trap springs!');
 
   // Back down, east, and north through the door to the grave robbers and their captive.
   await go(page, 'ddwwawwwawwwwwwawdww');
-  await expect(log).toContainText('grave-digger is free');
+  expect(await readJournal(page)).toContain('grave-digger is free');
   await inWindow(page, 'NPCs', (npcs) => expect(npcs).toContainText('grave-digger'));
 
   // On to the stairs, down, and a camp in the first room below.
@@ -338,8 +341,9 @@ test('delves to the stairs and back with fights, a trap, a camp, and a rescue', 
   await page.getByRole('button', { name: 'Take the stairs to The Lower Barrow' }).click();
   await expect(bar).toContainText('The Lower Barrow');
   await go(page, 'w');
+  await page.getByRole('button', { name: 'Camp', exact: true }).click();
   await page.getByRole('region', { name: 'Camp' }).getByRole('button').click();
-  await expect(log).toContainText('The party camps.');
+  expect(await readJournal(page)).toContain('The party camps.');
   await settle(page);
   await page.screenshot({ path: testInfo.outputPath('delve-camp.png'), fullPage: true });
 
@@ -368,6 +372,7 @@ test('shows a square of magical darkness as black', async ({ page }) => {
   // Standing in it, the view goes black and the map can't be read (Sam's call).
   await edit(page, `Object.assign(save.dungeon, { at: { x: 6, y: 4 } });`);
   await expect(page.getByRole('img', { name: 'Dungeon view' })).toContainText('Pitch dark');
+  await page.getByRole('button', { name: 'Expand dungeon map' }).click();
   await expect(page.getByRole('region', { name: 'Automap' })).toContainText(
     'Too dark to read the map',
   );
@@ -401,7 +406,9 @@ test('shows a held captive among their guards, and a quest item, in the cells ah
   // Seen from down the room, the group is marked on the map too (Sam's ask).
   await page.keyboard.press('a');
   await page.keyboard.press('d');
+  await page.getByRole('button', { name: 'Expand dungeon map' }).click();
   await expect(page.locator('.automap .group title')).toContainText('held by guards');
+  await page.getByRole('button', { name: 'Close map' }).click();
   await expect(view).toHaveScreenshot('barrow-captive.png');
   await edit(
     page,
@@ -452,11 +459,13 @@ test('marks on the automap what the dead have located, until it is taken', async
        located: { 'buried-waterworks-1': { '1,0': 'boss', '9,3': 'hoard' } },
      });`,
   );
-  const map = page.locator('svg.automap');
+  await page.getByRole('button', { name: 'Expand dungeon map' }).click();
+  const map = page.getByRole('region', { name: 'Automap' }).locator('svg.automap');
   await expect(map.locator('.located.boss title')).toHaveText("The level's boss");
   await expect(map.locator('.located.hoard title')).toHaveText('A hoard');
   await map.screenshot({ path: testInfo.outputPath('located.png') });
   await edit(page, `save.caches.push('buried-waterworks/buried-waterworks-1/9,3');`);
+  await page.getByRole('button', { name: 'Expand dungeon map' }).click();
   await expect(map.locator('.located')).toHaveCount(1);
 });
 
@@ -469,11 +478,15 @@ test('walks to a square clicked on the automap, and to the stairs', async ({ pag
     `save.encounter = null;
      save.dungeon.seen['barrow-upper'] = Array.from({ length: 100 }, (_, i) => (i % 10) + ',' + Math.floor(i / 10));`,
   );
-  const map = page.locator('svg.automap');
-  const box = (await map.boundingBox()) as { width: number };
-  const scale = box.width / 164;
-  // Square 4,8: two units of margin, then 16 a square.
-  await map.click({ position: { x: (2 + 4.5 * 16) * scale, y: (2 + 8.5 * 16) * scale } });
+  await page.getByRole('button', { name: 'Expand dungeon map' }).click();
+  const map = page.getByRole('region', { name: 'Automap' }).locator('svg.automap');
+  const point = await map.evaluate((svg: SVGSVGElement) => {
+    const matrix = svg.getScreenCTM();
+    if (!matrix) throw new Error('Dungeon map is offscreen');
+    const screen = new DOMPoint(4.5 * 16, 8.5 * 16).matrixTransform(matrix);
+    return { x: screen.x, y: screen.y };
+  });
+  await page.mouse.click(point.x, point.y);
   await expect(page.locator('.world-bar')).toContainText('facing east');
   const at = () =>
     page.evaluate((key) => {
