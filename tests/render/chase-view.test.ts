@@ -134,7 +134,8 @@ describe('the road strip', () => {
 describe('the silhouettes', () => {
   it('picks one by the vehicle, else by its size', () => {
     expect(chaseArt({ id: 'motorcycle', size: 'small' })).toBe('bike');
-    expect(chaseArt({ id: 'apc', size: 'large' })).toBe('tank');
+    expect(chaseArt({ id: 'apc', size: 'large' })).toBe('carrier');
+    expect(chaseArt({ id: 'tank', size: 'large' })).toBe('tank');
     expect(chaseArt({ id: 'gev', size: 'large' })).toBe('hover');
     expect(chaseArt({ id: 'helicopter', size: 'medium' })).toBe('flyer');
     expect(chaseArt({ id: 'car', size: 'medium' })).toBe('car');

@@ -144,5 +144,6 @@ export function machineCombatant(
     pistolsInMelee: false,
     pilot: null,
     autonomous: true,
+    droneMove: stats.move,
   };
 }

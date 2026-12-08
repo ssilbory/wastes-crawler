@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import type { ChaseResult } from '../../game/cwn/wastes/road.ts';
 import { CHASE_ART } from '../../render/chase-art.ts';
 import { chaseStrip, type ChaseScene } from '../../render/chase-view.ts';
+import { RoadWake, VehicleArt } from './VehicleArt.tsx';
 
 /**
  * The chase screen (Sam's call, phase 9d): a side-scrolling road with the rig fleeing right and
@@ -42,8 +43,8 @@ export function ChaseScreen(props: {
               class={`chase-car chase-${c.state}`}
               style={{ transform: `translate(${c.x}px, ${c.y}px)` }}
             >
-              <path class="chase-body" d={art.body} />
-              <path class="chase-wheels" d={art.wheels} />
+              <RoadWake art={c.art} braking={c.state === 'lost'} />
+              <VehicleArt art={c.art} />
               <text y={art.top - 7}>{c.label}</text>
               {c.roll !== null && (
                 <text class="chase-roll" y={16}>

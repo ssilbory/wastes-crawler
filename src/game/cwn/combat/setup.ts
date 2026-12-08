@@ -230,5 +230,6 @@ export function droneCombatant(
     pistolsInMelee: false,
     pilot: pilot.id,
     autonomous: drone.autonomousAttack !== null,
+    droneMove: s.move,
   };
 }

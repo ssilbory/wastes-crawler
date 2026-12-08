@@ -2,6 +2,7 @@
 // mutates the Battle it owns.
 import type {
   CwnShock,
+  Drone,
   Overcast,
   SpellRule,
   SpiritDesign,
@@ -227,6 +228,8 @@ export interface Combatant {
   /** For drones: the operator flying them, and whether they fight on their own. */
   pilot: string | null;
   autonomous: boolean;
+  /** Chassis movement data for the drone's silhouette. */
+  droneMove?: Drone['move'] | null;
   /** A vehicle's Armor, taken off damage after Traumatic Hits (2.4.8). */
   armor: number;
   immunity: 'none' | 'heavy-only' | 'tank';

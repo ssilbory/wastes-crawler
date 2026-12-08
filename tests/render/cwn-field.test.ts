@@ -129,7 +129,20 @@ describe('who acts', () => {
 
 describe('the figures', () => {
   it('draws people, drones, machines, and spirits', () => {
-    expect(Object.keys(FIELD_ART)).toEqual(['person', 'drone', 'machine', 'spirit']);
+    expect(new Set(Object.values(FIELD_ART)).size).toBe(Object.keys(FIELD_ART).length);
+    const models = [
+      fighter('crew', { kind: 'operator' }),
+      fighter('air', { kind: 'drone', droneMove: { mode: 'fly', meters: 10 } }),
+      fighter('land', { kind: 'drone', droneMove: { mode: 'ground', meters: 10 } }),
+      fighter('water', { kind: 'drone', droneMove: { mode: 'swim', meters: 10 } }),
+    ];
+    const fight = battle(models);
+    expect(models.map((model) => chipOf(fight, model, sizes).art)).toEqual([
+      'crew',
+      'drone',
+      'crawler',
+      'submersible',
+    ]);
   });
 });
 
