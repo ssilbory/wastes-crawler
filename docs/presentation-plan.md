@@ -296,3 +296,14 @@ doors and the equipment rack at the entry.
 
 Both sites use the crawl's existing perspective renderer. The pixel textures use the cell
 seed and stay aligned as the crew turns. Desktop and phone screenshots cover both entrances.
+
+### V9c: Combat silhouettes and road effects
+
+Vehicle profiles share detail between the chase and combat views. Cars have sloped
+windshields, trucks have tall cargo boxes, and tracked tanks and wheeled carriers read
+differently at a glance. Crew carry packs, and flying, ground, and swimming drones have
+different profiles.
+
+On the road, dust trails sit behind vehicles and brake lights flash as they drop back.
+The road keeps its range labels at a readable size on phones and scrolls to the selected
+target when needed. Reduced-motion mode holds the dust still and skips the brake flash.

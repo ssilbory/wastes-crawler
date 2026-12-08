@@ -1,0 +1,91 @@
+.vehicle-shell {
+  fill: #a09481;
+  stroke: #211b16;
+  stroke-width: 1.2;
+}
+
+:is(.chase-rig, .rs-party, .bf-party) .vehicle-shell {
+  fill: var(--accent, #d9822b);
+}
+
+:is(.chase-chasing, .chase-caught, .chase-lost, .rs-enemy, .bf-enemy) .vehicle-shell {
+  fill: #c84a3a;
+}
+
+.vehicle-glass,
+.vehicle-running-gear {
+  fill: #17191b;
+}
+
+.vehicle-running-gear {
+  stroke: #655c50;
+  stroke-width: 1;
+}
+
+.vehicle-trim,
+.figure-trim {
+  fill: #e7d5aa;
+}
+
+.vehicle-trim {
+  opacity: 0.82;
+}
+
+.road-wake,
+.rs-brackets {
+  pointer-events: none;
+}
+
+.road-dust {
+  fill: #b2a088;
+  opacity: 0.37;
+  animation: road-dust 0.85s ease-out infinite;
+}
+
+.road-dust-far {
+  animation-delay: -0.42s;
+}
+
+@keyframes road-dust {
+  from {
+    opacity: 0.42;
+    transform: translateX(5px);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-11px);
+  }
+}
+
+.road-brake {
+  fill: #ff7c54;
+  animation: road-brake 0.65s ease-out forwards;
+}
+
+@keyframes road-brake {
+  to {
+    opacity: 0;
+  }
+}
+
+.rs-brackets {
+  fill: none;
+  stroke: #fde5a6;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.rs-target .rs-brackets {
+  stroke: #ffd1c4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .road-dust,
+  .road-brake {
+    animation: none;
+  }
+
+  .road-brake {
+    display: none;
+  }
+}

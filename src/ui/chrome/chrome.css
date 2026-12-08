@@ -338,21 +338,6 @@
   font-size: 13px;
   text-anchor: middle;
 }
-.chase-body {
-  fill: #9a8f80;
-  stroke: #1c1914;
-  stroke-width: 1.5;
-}
-.chase-wheels {
-  fill: #151413;
-}
-.chase-rig .chase-body {
-  fill: var(--accent, #d9822b);
-}
-.chase-chasing .chase-body,
-.chase-caught .chase-body {
-  fill: #c84a3a;
-}
 .chase-lost {
   opacity: 0.35;
 }
@@ -546,9 +531,6 @@
 .bf-enemy .bf-body {
   fill: #c84a3a;
 }
-.bf-wheels {
-  fill: #151413;
-}
 .bf-name {
   grid-area: name;
   font-weight: 700;
@@ -736,8 +718,8 @@ button.cmd kbd {
 }
 .rs-band {
   fill: #e8d8b0;
-  opacity: 0.55;
-  font-size: 11px;
+  font-weight: 600;
+  font-size: 12px;
   text-anchor: middle;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -759,6 +741,7 @@ button.cmd kbd {
   fill: rgba(217, 130, 43, 0.22);
   stroke: var(--accent, #d9822b);
   stroke-width: 2;
+  vector-effect: non-scaling-stroke;
 }
 .rs-rider.rs-acting text {
   fill: var(--accent, #d9822b);
@@ -768,6 +751,7 @@ button.cmd kbd {
   fill: rgba(224, 80, 60, 0.18);
   stroke: #e0503c;
   stroke-width: 2;
+  vector-effect: non-scaling-stroke;
 }
 .rs-body {
   fill: #9a8f80;
@@ -779,9 +763,6 @@ button.cmd kbd {
 }
 .rs-enemy .rs-body {
   fill: #c84a3a;
-}
-.rs-wheels {
-  fill: #151413;
 }
 .rs-out {
   opacity: 0.4;
@@ -888,7 +869,7 @@ button.cmd kbd {
   }
   /* The road keeps a readable size and scrolls sideways. */
   .road-strip {
-    min-width: 620px;
+    min-width: 960px;
   }
 }
 

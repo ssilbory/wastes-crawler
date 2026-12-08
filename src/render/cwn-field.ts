@@ -48,7 +48,7 @@ const STATUS: Record<Combatant['status'], string> = {
 };
 
 const FIGURE: Record<Exclude<Combatant['kind'], 'vehicle'>, FigureArt> = {
-  operator: 'person',
+  operator: 'crew',
   npc: 'person',
   drone: 'drone',
   machine: 'machine',
@@ -59,7 +59,13 @@ const FIGURE: Record<Exclude<Combatant['kind'], 'vehicle'>, FigureArt> = {
 export type VehicleSizes = readonly { id: string; size: string }[];
 
 function artOf(c: Combatant, sizes: VehicleSizes): FieldArt {
-  if (c.kind !== 'vehicle') return FIGURE[c.kind];
+  if (c.kind !== 'vehicle') {
+    const mode = c.droneMove?.mode;
+    if (mode === 'ground') return 'crawler';
+    if (mode === 'fly') return 'drone';
+    if (mode === 'swim') return 'submersible';
+    return FIGURE[c.kind];
+  }
   const model = sizes.find((v) => v.id === c.model);
   return model ? chaseArt(model) : 'car';
 }

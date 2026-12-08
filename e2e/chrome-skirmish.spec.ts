@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 // Chrome Wastes phase 6a: a practice fight on the CWN combat engine, in range bands.
 const ROSTER =
@@ -100,7 +100,7 @@ test('runs a road skirmish: a car, a gang, a chase, then the fight', async ({ pa
   await expect(page.getByRole('status')).toHaveText(/Victory\.|Defeat\./);
 });
 
-test('goes straight to a road fight', async ({ page }) => {
+async function startRoadFight(page: Page) {
   await page.addInitScript((roster) => {
     localStorage.setItem('wastes-crawler.chrome.operators', roster);
   }, ROSTER);
@@ -111,12 +111,40 @@ test('goes straight to a road fight', async ({ page }) => {
   await page.getByRole('combobox', { name: 'Starting range' }).selectOption('far');
   await page.getByRole('button', { name: 'Roll out' }).click();
   await expect(page.getByRole('heading', { name: /Skirmish, round/ })).toBeVisible();
+}
+
+test('goes straight to a road fight', async ({ page }) => {
+  await startRoadFight(page);
   const road = page.getByRole('group', { name: 'The road' });
   await expect(road).toContainText('Motorcycle 2');
+  await expect(road).toHaveScreenshot('road-fight.png', { threshold: 0.05 });
   // Driving for range: the rig's driver pulls back, on an opposed check.
   await page.getByRole('group', { name: 'Acting' }).getByRole('button', { name: /^Rook/ }).click();
   await page.getByRole('button', { name: 'Pull back from Motorcycle 1' }).click();
   await expect(page.getByRole('region', { name: 'Fight log' })).toContainText(
     /Rook (pulls The Rig back from Motorcycle 1: extreme range|can’t shake Motorcycle 1)\./,
   );
+});
+
+test('keeps targets and range labels readable on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await startRoadFight(page);
+  const road = page.getByRole('group', { name: 'The road' });
+  const field = page.locator('.battle-field');
+  expect(await field.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  const aim = page.getByRole('combobox', { name: 'Target' });
+  await aim.selectOption({ label: 'Motorcycle 1 (far)' });
+  await field.evaluate((el) => {
+    el.scrollLeft = el.scrollWidth;
+  });
+  await aim.selectOption({ label: 'Motorcycle 2 (far)' });
+  await field.scrollIntoViewIfNeeded();
+  const target = road.getByRole('button', { name: /^Motorcycle 2 · far/ });
+  await expect(target).toHaveAttribute('aria-pressed', 'true');
+  await expect(target.locator('.rs-brackets')).toBeInViewport();
+  await target.click();
+  await expect(target.locator('.vehicle-bike .vehicle-glass')).toBeVisible();
+  const band = await road.getByText('‹ Far', { exact: true }).boundingBox();
+  expect(band?.height).toBeGreaterThanOrEqual(10);
+  await expect(field).toHaveScreenshot('road-fight-phone.png', { threshold: 0.05 });
 });

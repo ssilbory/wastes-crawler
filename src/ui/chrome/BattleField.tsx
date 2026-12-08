@@ -1,6 +1,7 @@
-import { CHASE_ART } from '../../render/chase-art.ts';
+import type { ChaseArt } from '../../render/chase-art.ts';
+import { VehicleArt } from './VehicleArt.tsx';
 import type { FieldArt, FieldChip, FieldSide } from '../../render/cwn-field.ts';
-import { FIELD_ART } from '../../render/field-art.ts';
+import { FIELD_ART, FIELD_TRIM } from '../../render/field-art.ts';
 import type { Band } from '../../rules/cwn/bands.ts';
 
 const BAND_NAME: Record<Band, string> = {
@@ -15,16 +16,13 @@ function Art(props: { art: FieldArt; flip: boolean }) {
     return (
       <svg class="bf-art" viewBox="0 0 24 24" aria-hidden="true">
         <path class="bf-body" d={FIELD_ART[props.art as keyof typeof FIELD_ART]} />
+        <path class="figure-trim" d={FIELD_TRIM[props.art as keyof typeof FIELD_ART]} />
       </svg>
     );
   }
-  const art = CHASE_ART[props.art as keyof typeof CHASE_ART];
   return (
     <svg class="bf-art bf-art-vehicle" viewBox="-46 -46 92 50" aria-hidden="true">
-      <g transform={props.flip ? 'scale(-1,1)' : undefined}>
-        <path class="bf-body" d={art.body} />
-        <path class="bf-wheels" d={art.wheels} />
-      </g>
+      <VehicleArt art={props.art as ChaseArt} flip={props.flip} />
     </svg>
   );
 }
