@@ -63,8 +63,10 @@ function HereActions(props: {
   onPay: (p: Payment) => void;
   onTown: (() => void) | null;
 }) {
-  const { ctx, world, act, pay } = props;
+  const { ctx, world, act } = props;
   const here = siteHere(ctx, world);
+  // A stop that takes no credits falls back to bullets.
+  const pay = props.pay === 'credits' && !here?.services.credits ? 'bullets' : props.pay;
   const exit = viewOf(ctx.content, world.map).exit(world.position);
   return (
     <section class="sheet" aria-label="Here">

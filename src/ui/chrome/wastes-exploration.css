@@ -73,7 +73,7 @@
   overflow-y: auto;
 }
 
-.exploration .chase-strip {
+.wastes-exploration .chase-strip {
   max-height: 45cqh;
 }
 
@@ -126,7 +126,7 @@
 }
 
 /* The corner preview: walls and the crew's arrow, in thin light lines. */
-.exploration .map-preview .crawl-map {
+.wastes-exploration .map-preview .crawl-map {
   display: block;
   width: 100%;
   max-width: none;
@@ -140,7 +140,7 @@
   vector-effect: non-scaling-stroke;
 }
 
-.exploration .dungeon-map .crawl-map {
+.wastes-exploration .dungeon-map .crawl-map {
   width: 100%;
   height: 100%;
   max-width: none;
