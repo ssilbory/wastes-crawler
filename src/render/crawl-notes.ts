@@ -1,0 +1,57 @@
+// What the crew sees inside a Chrome crawl site: notes on its square and the one ahead, and the
+// target readout (foes, a locked door, a spotted trap, or the edge ahead).
+import { liveAt, lockKey, type Here } from '../game/cwn/crawl/levels.ts';
+import { foeName } from '../game/cwn/wastes/encounters.ts';
+import type { WastesContext } from '../game/cwn/wastes/world.ts';
+import { ahead } from '../rules/grid.ts';
+
+/** The difficulty of the locked door the crew faces, '?' when the level lists no lock, or null. */
+function lockAhead(h: Here): number | '?' | null {
+  const { at, facing, level } = h.crawl;
+  if (!h.map.locked(at, facing) || h.state.unlocked.includes(lockKey(level, at, facing)))
+    return null;
+  const key = lockKey(level, at, facing);
+  return h.level.locks.find((l) => lockKey(level, l.at, l.side) === key)?.difficulty ?? '?';
+}
+
+/** The names of the spotted traps on the square ahead. */
+function trapsAhead(ctx: WastesContext, h: Here): string[] {
+  const front = ahead(h.crawl.at, h.crawl.facing);
+  if (!h.map.inBounds(front)) return [];
+  const spotted = (x: number, y: number) =>
+    h.state.spotted.includes(`${h.crawl.level}:${x},${y}:trap`);
+  return liveAt(h, front)
+    .flatMap((f) => (f.kind === 'trap' && spotted(f.at.x, f.at.y) ? [f.trap] : []))
+    .map((id) => ctx.crawl.traps.find((t) => t.id === id)?.name ?? 'A trap');
+}
+
+/** What the crew sees where it stands and just ahead. */
+export function crawlNotes(ctx: WastesContext, h: Here): string[] {
+  const out: string[] = [];
+  const cell = h.map.cell(h.crawl.at);
+  if (cell === 'up') out.push(h.crawl.level === 0 ? 'The way out to the rig.' : 'Stairs up.');
+  if (cell === 'down') out.push('Stairs down.');
+  for (const f of liveAt(h, h.crawl.at)) {
+    if (f.kind === 'cache') out.push('A cache of salvage.');
+    if (f.kind === 'safe') out.push(`A locked safe (difficulty ${f.difficulty}).`);
+    if (f.kind === 'terminal') out.push('A dead terminal: it wants a hacker.');
+  }
+  const lock = lockAhead(h);
+  if (lock !== null) out.push(`A locked door ahead (difficulty ${lock}).`);
+  for (const name of trapsAhead(ctx, h)) out.push(`${name} ahead.`);
+  return out;
+}
+
+/** The crawl's target readout: who attacks, else what blocks the way ahead, else the edge. */
+export function crawlTarget(ctx: WastesContext, h: Here): string {
+  const fight = h.crawl.fight;
+  if (fight) {
+    if (fight.sentry) return 'A sentry gun';
+    return `${fight.count} × ${fight.foes ? foeName(ctx, fight.foes) : 'foes'}`;
+  }
+  if (lockAhead(h) !== null) return 'Locked door ahead';
+  const trap = trapsAhead(ctx, h)[0];
+  if (trap) return `${trap} ahead`;
+  const edge = h.map.edge(h.crawl.at, h.crawl.facing);
+  return edge === 'door' ? 'Door ahead' : edge === 'open' ? 'Passage ahead' : 'Wall ahead';
+}

@@ -27,6 +27,17 @@ export function mapDisplay(size: { width: number; height: number }, wide = false
 
 export type MapDisplay = ReturnType<typeof mapDisplay>;
 
+/** Whether a landscape phone turns the chart west-up: only one taller than it is wide, as shown. */
+export function turnsWestUp(
+  size: { width: number; height: number },
+  wide: boolean,
+  landscape: boolean,
+): boolean {
+  if (!landscape) return false;
+  const shown = mapDisplay(size, wide);
+  return shown.height > shown.width;
+}
+
 /** The next zoom in (+1) or out (-1), held at the ends. */
 export function stepZoom(zoom: number, dir: 1 | -1, levels: readonly number[] = ZOOMS): number {
   const at = levels.findIndex((z) => z >= zoom);

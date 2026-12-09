@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ROSTER } from './chrome-wastes-world.ts';
+import { hereAction, ROSTER } from './chrome-wastes-world.ts';
 
 // Chrome Wastes save slots, setting out, and building the rig.
 test('keeps three independent Overland saves and confirms replacement and deletion', async ({
@@ -102,6 +102,29 @@ test('keeps an unreadable save aside and asks before overwriting it', async ({ p
   expect(saved).not.toBe(broken);
   await page.goto('/#/chrome/wastes');
   await expect(first).toContainText('day 1 · Rook');
+});
+
+test('a seed link refuses to replace an unreadable save it has no room to keep', async ({
+  page,
+}) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k: string, v: string) {
+      if (k.includes('.unreadable.')) throw new DOMException('full', 'QuotaExceededError');
+      set.call(this, k, v);
+    };
+  }, ROSTER);
+  const key = 'wastes-crawler.chrome.world';
+  const broken = '{"day":';
+  await page.goto('/#/chrome/wastes');
+  await page.evaluate(([k, text]) => localStorage.setItem(k, text), [key, broken] as const);
+  await page.goto('/#/chrome/wastes/seed/road-1');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await expect(page.getByRole('alert')).toContainText('without risking its unreadable save');
+  await expect(page.getByRole('heading', { name: /The City Edge: day 1/ })).toHaveCount(0);
+  expect(await page.evaluate((k) => localStorage.getItem(k), key)).toBe(broken);
 });
 
 test('recruits the starter crew and rolls out with an empty roster', async ({ page }) => {
@@ -208,7 +231,7 @@ test('a roster operator joins the crew under way at Gate Nine, once', async ({ p
   await page.goto('/#/chrome/wastes/seed/road-1');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
-  await page.getByRole('button', { name: 'Visit Gate Nine' }).click();
+  await hereAction(page, 'Visit Gate Nine');
   const heading = page.getByRole('heading', { name: 'Gate Nine', exact: true });
   await expect(heading).toHaveScreenshot('gate-nine-phone.png', { scale: 'css' });
   await expect(page.getByRole('button', { name: 'Fill up' })).toBeInViewport();

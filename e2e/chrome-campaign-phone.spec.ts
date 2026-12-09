@@ -1,5 +1,5 @@
 import { devices, expect, test } from '@playwright/test';
-import { ROSTER } from './chrome-wastes-world.ts';
+import { hereAction, ROSTER } from './chrome-wastes-world.ts';
 
 const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices['Pixel 7'];
 test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch });
@@ -17,10 +17,14 @@ test('drives, fights in a crawl, returns to town and carries the campaign to ano
   await page.getByRole('button', { name: 'Roll out' }).tap();
   await page.locator('[data-hex="12,7"]').tap();
   await page.getByRole('button', { name: 'Travel there' }).tap();
-  await page.getByRole('button', { name: 'Go into Old Transit Hub' }).tap();
-  const moves = page.getByRole('group', { name: 'Crawl moves' });
-  await moves.evaluate((group) => group.scrollIntoView({ block: 'center', inline: 'start' }));
-  for (const button of await moves.getByRole('button').all()) {
+  await hereAction(page, 'Go into Old Transit Hub');
+  const moves = page.getByRole('group', { name: 'Move', exact: true });
+  const explore = page.getByRole('group', { name: 'Explore' });
+  await expect(moves.getByRole('button')).toHaveCount(6);
+  for (const button of [
+    ...(await moves.getByRole('button').all()),
+    ...(await explore.getByRole('button').all()),
+  ]) {
     await expect(button).toBeInViewport({ ratio: 1 });
   }
   const menu = page.getByRole('button', { name: 'Menu', exact: true });
@@ -55,6 +59,8 @@ test('drives, fights in a crawl, returns to town and carries the campaign to ano
     return JSON.stringify({ ...w, crawl: { ...w.crawl, level: 999 } });
   });
   await page.reload();
+  // The network stays in reach over the foes, for a hacker already jacked in.
+  await expect(page.getByRole('button', { name: 'Jack in', exact: true })).toBeInViewport();
   await page.getByRole('button', { name: 'Fight', exact: true }).tap();
   await menu.tap();
   await windows.getByRole('button', { name: 'Road log' }).tap();

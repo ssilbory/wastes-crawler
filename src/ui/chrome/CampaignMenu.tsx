@@ -6,7 +6,7 @@ import { wastesCtx } from './data.ts';
 import { ContractEntry } from './ContractEntry.tsx';
 import { LeadsPanel } from './LadderPanels.tsx';
 import { RoadLog } from './RoadLog.tsx';
-import type { WastesScreen } from './WastesHud.tsx';
+import type { WastesScreen } from './WastesReadouts.tsx';
 
 export function CampaignMenu(props: {
   world: WastesWorld;

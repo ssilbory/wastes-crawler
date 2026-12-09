@@ -74,8 +74,8 @@
   }
 }
 
-/* The wastes game (phase 9b): a status bar, then the map filling the window beside its orders, or
-   the town or crew pages. Only the side panel and the pages scroll. */
+/* The wastes game (phase 9b): a status bar over the town or crew pages, which scroll; the map
+   lays itself out (wastes-exploration.css). */
 .wastes-screen {
   height: 100dvh;
   display: flex;
@@ -137,29 +137,6 @@
   font-weight: 600;
   background: var(--accent);
 }
-.wastes-main {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
-  gap: 10px;
-}
-.wastes-map {
-  min-height: 0;
-}
-.wastes-side {
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.wastes-side .sheet {
-  margin: 0;
-  width: 100%;
-  max-width: none;
-  box-sizing: border-box;
-}
 .hex-info {
   margin: 0 0 6px;
   padding-left: 1.1rem;
@@ -200,10 +177,6 @@
 }
 
 /* Chrome Wastes crawl sites: the seen squares, their walls, and the crew. */
-.crawl-moves {
-  flex-wrap: wrap;
-}
-
 .crawl-map {
   width: 100%;
   max-width: 20rem;
@@ -807,7 +780,6 @@ button.cmd kbd {
 
 @media (max-width: 760px) {
   /* The document stays locked. Each long Chrome screen scrolls inside the viewport. */
-  .wastes-screen-map,
   .builder.chrome-list:not(.wastes-setup),
   .builder.wizard.chrome-builder {
     display: block;
@@ -816,16 +788,6 @@ button.cmd kbd {
     overscroll-behavior-y: contain;
   }
 
-  .wastes-screen-map .wastes-main {
-    grid-template-columns: minmax(0, 1fr);
-    margin-top: 8px;
-  }
-
-  .wastes-screen-map .wastes-map {
-    height: 45dvh;
-  }
-
-  .wastes-screen-map .wastes-side,
   .chrome-builder .wizard-pages {
     overflow: visible;
   }
@@ -846,8 +808,7 @@ button.cmd kbd {
   }
 
   .chrome-list .sheet,
-  .chrome-builder .wizard-body > .sheet,
-  .wastes-screen-map .sheet {
+  .chrome-builder .wizard-body > .sheet {
     position: static;
   }
 

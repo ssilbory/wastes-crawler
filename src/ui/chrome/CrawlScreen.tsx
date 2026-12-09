@@ -1,106 +1,34 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { disarmTrap, lootCache, workLock } from '../../game/cwn/crawl/act.ts';
-import { here, liveAt, lockKey, type Here } from '../../game/cwn/crawl/levels.ts';
+import { here } from '../../game/cwn/crawl/levels.ts';
 import { leaveSite, stepCrew, takeStairs, turnCrew } from '../../game/cwn/crawl/walk.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
-import { foeName } from '../../game/cwn/wastes/encounters.ts';
 import { actionForKey } from '../../game/settings.ts';
+import { FACING_NAMES } from '../../render/automap-view.ts';
+import { crawlNotes, crawlTarget } from '../../render/crawl-notes.ts';
 import { crawlView, viewStyle } from '../../render/crawl-view.ts';
-import { ahead } from '../../rules/grid.ts';
+import type { PartyMove } from '../../render/dungeon-motion.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { isShortcut } from '../keys.ts';
 import { getSettings } from '../settings-store.ts';
+import { DungeonControls } from '../world/DungeonControls.tsx';
 import { DungeonView } from '../world/DungeonView.tsx';
-import { JackInPanel } from './JackInPanel.tsx';
+import { PopOut } from '../world/PopOut.tsx';
+import { CrawlMap } from './CrawlMap.tsx';
+import { CrewStrip } from './CrewStrip.tsx';
+import { JackInPanel, networkHere } from './JackInPanel.tsx';
+import { RoadLog } from './RoadLog.tsx';
+import { Readouts } from './WastesReadouts.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
+type Popup = 'map' | 'network' | 'log';
 
-const CELL = 18;
-
-/** The squares the crew has seen on this level, with their walls, and the crew. */
-function CrawlMap(props: { h: Here }) {
-  const { h } = props;
-  const seen = new Set(h.crawl.seen[h.crawl.level] ?? []);
-  const lines: string[] = [];
-  const squares: { x: number; y: number }[] = [];
-  for (const key of seen) {
-    const [x, y] = key.split(',').map(Number) as [number, number];
-    squares.push({ x, y });
-    const c = { x, y };
-    const X = x * CELL;
-    const Y = y * CELL;
-    if (h.map.edge(c, 'n') !== 'open') lines.push(`M${X} ${Y}h${CELL}`);
-    if (h.map.edge(c, 's') !== 'open') lines.push(`M${X} ${Y + CELL}h${CELL}`);
-    if (h.map.edge(c, 'w') !== 'open') lines.push(`M${X} ${Y}v${CELL}`);
-    if (h.map.edge(c, 'e') !== 'open') lines.push(`M${X + CELL} ${Y}v${CELL}`);
-  }
-  const { x, y } = h.crawl.at;
-  const arrow = { n: '▲', e: '▶', s: '▼', w: '◀' }[h.crawl.facing];
-  return (
-    <svg
-      class="crawl-map"
-      viewBox={`-2 -2 ${h.map.width * CELL + 4} ${h.map.height * CELL + 4}`}
-      role="img"
-      aria-label="Crawl map"
-    >
-      {squares.map((s) => (
-        <rect key={`${s.x},${s.y}`} x={s.x * CELL} y={s.y * CELL} width={CELL} height={CELL} />
-      ))}
-      <path d={lines.join('')} />
-      {h.state.net.analyzed.includes(h.crawl.level) &&
-        h.level.features
-          .filter(
-            (f) =>
-              (f.kind === 'foes' || f.kind === 'boss' || f.kind === 'sentry') &&
-              !h.state.done.includes(`${h.crawl.level}:${f.at.x},${f.at.y}:${f.kind}`),
-          )
-          .map((f) => (
-            <circle
-              key={`${f.at.x},${f.at.y}`}
-              class="foe"
-              cx={f.at.x * CELL + CELL / 2}
-              cy={f.at.y * CELL + CELL / 2}
-              r={CELL / 4}
-            />
-          ))}
-      <text x={x * CELL + CELL / 2} y={y * CELL + CELL * 0.75}>
-        {arrow}
-      </text>
-    </svg>
-  );
-}
-
-/** What the crew sees where it stands and just ahead. */
-function notes(ctx: WastesContext, h: Here): string[] {
-  const out: string[] = [];
-  const cell = h.map.cell(h.crawl.at);
-  if (cell === 'up') out.push(h.crawl.level === 0 ? 'The way out to the rig.' : 'Stairs up.');
-  if (cell === 'down') out.push('Stairs down.');
-  for (const f of liveAt(h, h.crawl.at)) {
-    if (f.kind === 'cache') out.push('A cache of salvage.');
-    if (f.kind === 'safe') out.push(`A locked safe (difficulty ${f.difficulty}).`);
-    if (f.kind === 'terminal') out.push('A dead terminal: it wants a hacker.');
-  }
-  const front = ahead(h.crawl.at, h.crawl.facing);
-  const { at, facing } = h.crawl;
-  if (h.map.locked(at, facing) && !h.state.unlocked.includes(lockKey(h.crawl.level, at, facing))) {
-    const lock = h.level.locks.find(
-      (l) => lockKey(h.crawl.level, l.at, l.side) === lockKey(h.crawl.level, at, facing),
-    );
-    out.push(`A locked door ahead (difficulty ${lock?.difficulty ?? '?'}).`);
-  }
-  if (h.map.inBounds(front))
-    for (const f of liveAt(h, front))
-      if (
-        f.kind === 'trap' &&
-        h.state.spotted.includes(`${h.crawl.level}:${f.at.x},${f.at.y}:trap`)
-      )
-        out.push(`${ctx.crawl.traps.find((t) => t.id === f.trap)?.name ?? 'A trap'} ahead.`);
-  return out;
-}
-
-/** Inside a crawl site: the first-person view, the map, and what the crew can do. */
+/**
+ * Inside a crawl site on one screen, as the fantasy dungeon is (Sam's calls): the readouts, the
+ * first-person view with a line-only map in its corner, the pad and the actions under it, and
+ * the crew along the bottom. The full map, the network, and the log open as popups.
+ */
 export function CrawlScreen(props: {
   ctx: WastesContext;
   world: WastesWorld;
@@ -110,11 +38,23 @@ export function CrawlScreen(props: {
   message: string | null;
 }) {
   const { ctx, world, play } = props;
+  const [popup, setPopup] = useState<Popup | null>(null);
+  const close = useCallback(() => setPopup(null), []);
   const h = here(ctx, world);
   const fight = h.crawl.fight;
   const scene = crawlView(h);
   const style = viewStyle(h);
   const exhibit = scene.panels.some((p) => p.furniture?.kind === `${style}-display`);
+  const notes = [
+    ...(exhibit && h.site.view?.entry ? [h.site.view.entry] : []),
+    ...crawlNotes(ctx, h),
+  ];
+  const target = crawlTarget(ctx, h);
+  const network = networkHere(ctx, world);
+  // A dropped link picked up off a site with no network leaves the popup nothing to show.
+  useEffect(() => {
+    if (!network) setPopup((p) => (p === 'network' ? null : p));
+  }, [network]);
   const latest = useRef(play);
   latest.current = play;
   useEffect(() => {
@@ -134,82 +74,136 @@ export function CrawlScreen(props: {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [ctx]);
+  const move = (m: PartyMove) =>
+    play((w, rng) => ('turn' in m ? turnCrew(w, m.turn) : stepCrew(ctx, w, rng, m.step)));
   const button = (label: string, fn: Parameters<Play>[0]) => (
     <button type="button" onClick={() => play(fn)}>
       {label}
     </button>
   );
+  const open = (p: Popup, label: string) => (
+    <button type="button" aria-haspopup="dialog" onClick={() => setPopup(p)}>
+      {label}
+    </button>
+  );
+  const noteList = (
+    <ul>
+      {notes.map((n) => (
+        <li key={n}>{n}</li>
+      ))}
+    </ul>
+  );
   return (
-    <div class="builder chrome-list">
-      <main>
-        <h1>
-          {h.site.name}: {h.level.name}
-        </h1>
-        <p>
-          {h.crawl.minutes} minutes inside{h.crawl.alerted ? ' · the site is alerted' : ''} · Crew:{' '}
-          {world.crew.map((o) => `${o.name} ${o.hp}/${o.maxHp}`).join(' · ')}
-        </p>
-        <div class="skirmish-sides">
+    <div class="world dungeon exploration wastes-exploration">
+      <Readouts
+        heading={`${h.site.name}: ${h.level.name}`}
+        location={<span>Facing {FACING_NAMES[h.crawl.facing]}</span>}
+        target={target}
+        status={
+          <>
+            <span>{h.crawl.minutes} minutes inside</span>
+            {h.crawl.alerted && <span class="hud-warn">The site is alerted</span>}
+          </>
+        }
+      />
+      <div class="world-main">
+        <div class="world-left">
           <section
-            class={`sheet crawl-view${style ? ` ${style}-view` : ''}`}
+            class={`dungeon-main crawl-view${style ? ` ${style}-view` : ''}`}
             aria-label="Crawl view"
           >
             <DungeonView {...scene} label={`${h.site.name} view`} />
-          </section>
-          <section class="sheet" aria-label="Crawl map panel">
-            <CrawlMap h={h} />
-            <ul>
-              {exhibit && <li>{h.site.view?.entry}</li>}
-              {notes(ctx, h).map((n) => (
-                <li key={n}>{n}</li>
-              ))}
-            </ul>
-          </section>
-        </div>
-        {fight ? (
-          <div role="group" aria-label="Foes" class="actions">
-            <p>
-              <strong>
-                {fight.sentry
-                  ? 'A sentry gun'
-                  : `${fight.count} × ${fight.foes ? foeName(ctx, fight.foes) : 'foes'}`}
-              </strong>{' '}
-              attack.
-            </p>
-            <button type="button" class="create" onClick={props.onFight}>
-              Fight
+            <button
+              type="button"
+              class="map-preview"
+              aria-label="Expand crawl map"
+              aria-expanded={popup === 'map'}
+              onClick={() => setPopup('map')}
+            >
+              <CrawlMap h={h} label="Minimap" linesOnly />
             </button>
+            {notes.length > 0 && (
+              <section class="crawl-notes" aria-label="Here">
+                {noteList}
+              </section>
+            )}
+          </section>
+          <div class="dungeon-side">
+            {fight ? (
+              <div class="dungeon-controls">
+                <p class="bump" aria-live="polite">
+                  {props.message}
+                </p>
+                <div class="actions exploration-actions" role="group" aria-label="Explore">
+                  {network && open('network', 'Jack in')}
+                  {open('log', 'Road log')}
+                </div>
+              </div>
+            ) : (
+              <DungeonControls bump={props.message} onMove={move}>
+                {button('Turn around', (w) => turnCrew(w, 'around'))}
+                {button('Stairs', (w, rng) => takeStairs(ctx, w, rng))}
+                {button('Loot', (w, rng) => lootCache(ctx, w, rng))}
+                {button('Pick the lock', (w, rng) => workLock(ctx, w, rng, 'pick'))}
+                {button('Force it', (w, rng) => workLock(ctx, w, rng, 'force'))}
+                {button('Disarm', (w, rng) => disarmTrap(ctx, w, rng))}
+                {network && open('network', 'Jack in')}
+                {open('log', 'Road log')}
+                {button('Back to the rig', (w) => leaveSite(ctx, w))}
+              </DungeonControls>
+            )}
           </div>
-        ) : (
-          <div class="actions crawl-moves" role="group" aria-label="Crawl moves">
-            {button('Turn left', (w) => turnCrew(w, 'left'))}
-            {button('Forward', (w, rng) => stepCrew(ctx, w, rng, 'forward'))}
-            {button('Turn right', (w) => turnCrew(w, 'right'))}
-            {button('Back', (w, rng) => stepCrew(ctx, w, rng, 'back'))}
-            {button('Turn around', (w) => turnCrew(w, 'around'))}
-            {button('Stairs', (w, rng) => takeStairs(ctx, w, rng))}
-            {button('Loot', (w, rng) => lootCache(ctx, w, rng))}
-            {button('Pick the lock', (w, rng) => workLock(ctx, w, rng, 'pick'))}
-            {button('Force it', (w, rng) => workLock(ctx, w, rng, 'force'))}
-            {button('Disarm', (w, rng) => disarmTrap(ctx, w, rng))}
-            {button('Back to the rig', (w) => leaveSite(ctx, w))}
-          </div>
-        )}
-        <JackInPanel ctx={ctx} world={world} play={play} onCyber={props.onCyber} />
-        {props.message && (
-          <p class="error" role="alert">
-            {props.message}
-          </p>
-        )}
-        <section class="sheet" aria-label="Road log">
-          <h2>Log</h2>
-          <ol>
-            {world.log.slice(-15).map((line, i) => (
-              <li key={i}>{line}</li>
-            ))}
-          </ol>
-        </section>
-      </main>
+          {fight && (
+            <PopOut label="Foes">
+              <div class="exploration-popup">
+                <p>
+                  <strong>{target}</strong> attack.
+                </p>
+                <button type="button" class="create" onClick={props.onFight}>
+                  Fight
+                </button>
+              </div>
+            </PopOut>
+          )}
+          {popup === 'map' && (
+            <PopOut label="Crawl map" modal onEscape={close}>
+              <section class="panel dungeon-map" aria-label="Crawl map panel">
+                <button type="button" onClick={close}>
+                  Close map
+                </button>
+                <CrawlMap h={h} label="Crawl map" />
+                {noteList}
+              </section>
+            </PopOut>
+          )}
+          {popup === 'network' && (
+            <PopOut label="Network" modal onEscape={close}>
+              <div class="exploration-popup">
+                {props.message && (
+                  <p class="error" role="alert">
+                    {props.message}
+                  </p>
+                )}
+                <JackInPanel ctx={ctx} world={world} play={play} onCyber={props.onCyber} />
+                <button type="button" onClick={close}>
+                  Close
+                </button>
+              </div>
+            </PopOut>
+          )}
+          {popup === 'log' && (
+            <PopOut label="Road log" modal onEscape={close}>
+              <div class="exploration-popup">
+                <RoadLog world={world} lines={20} />
+                <button type="button" onClick={close}>
+                  Close
+                </button>
+              </div>
+            </PopOut>
+          )}
+        </div>
+      </div>
+      <CrewStrip world={world} />
     </div>
   );
 }

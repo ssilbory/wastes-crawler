@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ROSTER } from './chrome-wastes-world.ts';
+import { expectRoadLog, ROSTER } from './chrome-wastes-world.ts';
 
 // Chrome Wastes on the road: driving, road maps, encounters, and chases.
 // Chrome Wastes phase 6b: rolling out of the city into the wastes in the rig.
@@ -26,9 +26,7 @@ test('rolls out of Gate Nine, drives the highway, and camps', async ({ page }, t
   await expect(rig).toContainText('Fuel 5.0/10');
   await page.getByRole('button', { name: 'Make camp' }).click();
   await expect(page.getByRole('heading', { name: 'The City Edge: day 2' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
-    'Day 2. The crew wakes in the rig.',
-  );
+  await expectRoadLog(page, 'Day 2. The crew wakes in the rig.');
   // The game is saved: a reload picks it up.
   await page.reload();
   await expect(page.getByRole('heading', { name: 'The City Edge: day 2' })).toBeVisible();
@@ -85,9 +83,7 @@ test('meets a gang on the highway and fights it out', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText(/Victory\.|Defeat\./);
   await page.getByRole('button', { name: 'Back to the road' }).click();
   await expect(page.getByRole('heading', { name: 'The City Edge: day 1' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
-    /The crew wins|The crew is lost in the wastes\./,
-  );
+  await expectRoadLog(page, /The crew wins|The crew is lost in the wastes\./);
 });
 
 // Chrome Wastes phase 6b2: foes in vehicles, chases, and fights from the rig.
@@ -106,9 +102,7 @@ test('outruns bikers on the highway', async ({ page }) => {
   const chase = page.getByRole('region', { name: 'Chase' });
   await expect(chase).toContainText('They are at close range.');
   await encounter.getByRole('button', { name: 'Run' }).click();
-  await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
-    'Rook floors it, and the rig leaves them behind.',
-  );
+  await expectRoadLog(page, 'Rook floors it, and the rig leaves them behind.');
   await expect(encounter).toHaveCount(0);
   // The chase screen keeps the dice on the road strip until the crew drives on (phase 9d).
   await expect(chase).toContainText(/Rook floors it: a pace of \d+\./);
@@ -167,14 +161,15 @@ test('travels to Rustwater in one go, camping on the way, and visits it', async 
   await expect(hex).toContainText('The rig is here.');
   await page.locator('[data-hex="14,12"]').click();
   await expect(hex).toContainText(/12 hexes away: 12 eighths of driving \(1\.5 days\)/);
-  await hex.getByRole('button', { name: 'Travel there' }).click();
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText(/ · 12 hexes/);
+  await page.getByRole('button', { name: 'Travel there' }).click();
   await expect(page.getByRole('heading', { name: 'The City Edge: day 2' })).toBeVisible();
-  const log = page.getByRole('region', { name: 'Road log' });
-  await expect(log).toContainText('Day 2. The crew wakes in the rig.');
-  await expect(log).toContainText('The rig reaches Rustwater.');
+  await expectRoadLog(page, 'Day 2. The crew wakes in the rig.');
+  await expectRoadLog(page, 'The rig reaches Rustwater.');
   await expect(hex).toContainText('Trade post');
+  await page.getByRole('button', { name: 'Here', exact: true }).click();
   await page
-    .getByRole('region', { name: 'Here' })
+    .getByRole('dialog', { name: 'Here' })
     .getByRole('button', { name: 'Visit Rustwater' })
     .click();
   await expect(page.getByRole('region', { name: 'Trade post' })).toBeVisible();

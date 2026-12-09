@@ -22,16 +22,16 @@ describe('hex info', () => {
     const w = fresh();
     expect(wastesHexInfo(tinyCtx, w, { col: 1, row: 1 })).toEqual({
       title: 'The Gate',
-      lines: ['Scrubland · Highway', 'Fuel, and credits taken', 'Garage', 'The rig is here.'],
+      lines: ['The rig is here.', 'Scrubland · Highway', 'Fuel, and credits taken', 'Garage'],
     });
   });
 
   it('gives the drive there: hexes, eighths, days, fuel', () => {
     const w = fresh();
-    expect(wastesHexInfo(tinyCtx, w, { col: 3, row: 1 }).lines.at(-1)).toBe(
+    expect(wastesHexInfo(tinyCtx, w, { col: 3, row: 1 }).lines[0]).toBe(
       '2 hexes away: 2 eighths of driving (0.3 days), about 2.5 fuel.',
     );
-    expect(wastesHexInfo(tinyCtx, w, { col: 2, row: 1 }).lines.at(-1)).toMatch(/^1 hex away/);
+    expect(wastesHexInfo(tinyCtx, w, { col: 2, row: 1 }).lines[0]).toMatch(/^1 hex away/);
     const target = { col: 3, row: 1 };
     const preview = [{ col: 2, row: 1 }, target];
     expect(wastesHexInfo(tinyCtx, w, target, preview)).toEqual(wastesHexInfo(tinyCtx, w, target));
@@ -41,14 +41,14 @@ describe('hex info', () => {
     const w = fresh();
     expect(wastesHexInfo(tinyCtx, w, { col: 4, row: 0 })).toEqual({
       title: 'Toxic Lake',
-      lines: ['Toxic Lake: impassable', 'No way there from here.'],
+      lines: ['No way there from here.', 'Toxic Lake: impassable'],
     });
     w.scouted = { [hexKey({ col: 5, row: 1 })]: 0, [hexKey({ col: 5, row: 2 })]: -1 };
     const east = wastesHexInfo(tinyCtx, w, { col: 5, row: 1 }).lines;
     expect(east).toContain('Off the map: the east road');
     expect(east).toContain('Scouted: Unaffiliated Street Thug waiting');
     const rough = wastesHexInfo(tinyCtx, w, { col: 5, row: 2 }).lines;
-    expect(rough[0]).toBe('Scrubland · Dangerous ground');
+    expect(rough[1]).toBe('Scrubland · Dangerous ground');
     expect(rough).toContain('Scouted: nothing moving');
     expect(wastesHexInfo(tinyCtx, w, { col: 3, row: 2 }).title).toBe('Unexplored');
     expect(wastesHexInfo(tinyCtx, { ...w, explored: {} }, { col: 1, row: 1 }).title).toBe(

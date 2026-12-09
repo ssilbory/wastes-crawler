@@ -21,11 +21,13 @@ import { NewGame } from './NewWastesGame.tsx';
 import { CampaignMenu } from './CampaignMenu.tsx';
 import { CrewScreen } from './CrewScreen.tsx';
 import { TownScreen } from './TownScreen.tsx';
-import { WastesHud, type WastesScreen } from './WastesHud.tsx';
+import { WastesHud } from './WastesHud.tsx';
+import { WastesTabs, type WastesScreen } from './WastesReadouts.tsx';
 import { WastesMapScreen } from './WastesMapScreen.tsx';
 import { wastesCtx } from './data.ts';
 import type { Slot } from '../storage.ts';
 import {
+  loadWastesSlot,
   loadWastesWorld,
   rememberWastesSlot,
   replaceWastesSlot,
@@ -59,6 +61,7 @@ export function WastesApp(props: CampaignProps) {
 
 function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void }) {
   const [creatingOperator, setCreatingOperator] = useState(false);
+  const [refused, setRefused] = useState(false);
   const [world, setWorld] = useState<WastesWorld | null>(() => {
     const saved = loadWastesWorld(props.slot);
     if (saved) revealContractSource(ctx.content, saved);
@@ -99,15 +102,27 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
 
   if (!world) {
     return (
-      <NewGame
-        ctx={ctx}
-        operators={props.operators}
-        seed={props.seed}
-        onStart={(w) => {
-          props.onSaved(replaceWastesSlot(props.slot, w));
-          setWorld(w);
-        }}
-      />
+      <>
+        {refused && (
+          <p class="errors" role="alert">
+            Could not save slot {props.slot} without risking its unreadable save. Free some browser
+            storage and try again, or pick another slot.
+          </p>
+        )}
+        <NewGame
+          ctx={ctx}
+          operators={props.operators}
+          seed={props.seed}
+          onStart={(w) => {
+            const unreadable = loadWastesSlot(props.slot).kind === 'unreadable';
+            const ok = replaceWastesSlot(props.slot, w);
+            // Starting anyway would let the next autosave overwrite the save with no copy kept.
+            if (!ok && unreadable) return setRefused(true);
+            props.onSaved(ok);
+            setWorld(w);
+          }}
+        />
+      </>
     );
   }
 
@@ -202,14 +217,16 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
     <>
       {creatingOperator && props.renderOperatorBuilder(() => setCreatingOperator(false))}
       <div hidden={creatingOperator} class={`wastes-screen wastes-screen-${shown}`}>
-        <WastesHud
-          ctx={ctx}
-          world={world}
-          screen={shown}
-          town={town}
-          onCreateOperator={onCreate}
-          onScreen={onScreen}
-        />
+        {shown !== 'map' && (
+          <WastesHud
+            ctx={ctx}
+            world={world}
+            screen={shown}
+            town={town}
+            onCreateOperator={onCreate}
+            onScreen={onScreen}
+          />
+        )}
         {shown === 'map' && (
           <WastesMapScreen
             key={world.map}
@@ -217,6 +234,14 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
             world={world}
             play={play}
             message={message}
+            tabs={
+              <WastesTabs
+                screen={shown}
+                town={town}
+                onCreateOperator={onCreate}
+                onScreen={onScreen}
+              />
+            }
             onFight={() => startFight((w, rng) => beginFight(ctx, w, rng))}
             onTown={town ? () => setScreen('town') : null}
           />

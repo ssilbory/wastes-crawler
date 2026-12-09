@@ -78,7 +78,7 @@ export function WastesSlots(props: {
                 {world
                   ? summary(world)
                   : taken
-                    ? 'Unreadable save. Replacing or deleting it keeps a copy aside.'
+                    ? 'Unreadable save. Replacing or deleting it keeps a copy aside when there is room.'
                     : 'Empty'}
               </p>
               <div class="actions">

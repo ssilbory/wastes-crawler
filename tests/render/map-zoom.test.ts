@@ -5,6 +5,7 @@ import {
   FINE_ZOOMS,
   knownBounds,
   mapDisplay,
+  turnsWestUp,
   PAN_SLOP,
   refocus,
   stepZoom,
@@ -67,6 +68,15 @@ describe('map zoom', () => {
       horizontalScale: 0.85,
       transform: 'translate(170 0) rotate(90) scale(1.2 0.85)',
     });
+  });
+
+  it('turns only a chart taller than wide west-up, on a landscape phone', () => {
+    const tall = { width: 300, height: 400 };
+    expect(turnsWestUp(tall, false, true)).toBe(true);
+    expect(turnsWestUp(tall, false, false)).toBe(false);
+    expect(turnsWestUp({ width: 400, height: 300 }, false, true)).toBe(false);
+    // Widening stretches east-west, so a nearly square tall chart stays north-up.
+    expect(turnsWestUp({ width: 380, height: 400 }, true, true)).toBe(false);
   });
 
   it('keeps a point under the pointer where it was', () => {
