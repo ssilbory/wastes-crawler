@@ -22,16 +22,13 @@ import { CrewStrip } from './CrewStrip.tsx';
 import { dollars } from './data.ts';
 import { EncounterPanel } from './EncounterPanel.tsx';
 import { WastesMapActions } from './WastesMapActions.tsx';
+import type { Payment } from '../../game/cwn/wastes/travel.ts';
 import { WastesMapPopups, type MapPopup } from './WastesMapPopups.tsx';
 import { Readouts } from './WastesReadouts.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
-/**
- * The wastes map on one screen, as the fantasy overland is (Sam's calls): the readouts and the
- * screen tabs over the map, the picked hex over its corner, the actions under it, the crew along
- * the bottom, and the rest in popups. On a landscape phone the map turns west-up.
- */
+/** The wastes map on one screen: readouts, the map with the picked hex, actions, and crew. */
 export function WastesMapScreen(props: {
   ctx: WastesContext;
   world: WastesWorld;
@@ -46,6 +43,7 @@ export function WastesMapScreen(props: {
   const landscape = useMedia(PHONE_LANDSCAPE);
   const [dest, setDest] = useState<Hex | null>(null);
   const [popup, setPopup] = useState<MapPopup | null>(null);
+  const [pay, setPay] = useState<Payment>('bullets');
   const closePopup = useCallback(() => setPopup(null), []);
   // The last chase's dice, kept on screen until the crew drives on or fights (phase 9d).
   const [last, setLast] = useState<{ scene: ChaseScene; result: ChaseResult } | null>(null);
@@ -213,6 +211,8 @@ export function WastesMapScreen(props: {
             world={world}
             open={popup}
             play={play}
+            pay={pay}
+            onPay={setPay}
             onClose={closePopup}
             onTown={props.onTown}
           />

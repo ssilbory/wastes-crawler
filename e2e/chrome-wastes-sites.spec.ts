@@ -48,6 +48,18 @@ test('trades and sees the doc at Rustwater', async ({ page }, testInfo) => {
     'bullets',
     'scrap',
   ]);
+
+  // The map's Here popup keeps the pay-in choice between visits.
+  await page
+    .getByRole('navigation', { name: 'Screens' })
+    .getByRole('button', { name: 'Map' })
+    .click();
+  const here = page.getByRole('dialog', { name: 'Here' });
+  await page.getByRole('button', { name: 'Here', exact: true }).click();
+  await here.getByRole('combobox', { name: 'Pay in' }).selectOption('scrap');
+  await here.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'Here', exact: true }).click();
+  await expect(here.getByRole('combobox', { name: 'Pay in' })).toHaveValue('scrap');
 });
 
 // Chrome Wastes phase 6d: crawl sites, walked in first person.

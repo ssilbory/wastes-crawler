@@ -28,10 +28,7 @@ export function WastesTabs(props: {
   );
 }
 
-/**
- * The Location, Target, and Status readouts over the map and the crawl, as the fantasy screens
- * have them, with the screen tabs on a row of their own under them when given.
- */
+/** Location, Target, and Status readouts, with the screen tabs on their own row when given. */
 export function Readouts(props: {
   heading: ComponentChildren;
   location: ComponentChildren;

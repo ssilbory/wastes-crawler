@@ -1,4 +1,3 @@
-import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { enterSite } from '../../game/cwn/crawl/walk.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
@@ -60,11 +59,14 @@ function HereActions(props: {
   ctx: WastesContext;
   world: WastesWorld;
   act: (fn: Parameters<Play>[0]) => void;
+  pay: Payment;
+  onPay: (p: Payment) => void;
   onTown: (() => void) | null;
 }) {
   const { ctx, world, act } = props;
-  const [pay, setPay] = useState<Payment>('bullets');
   const here = siteHere(ctx, world);
+  // A stop that takes no credits falls back to bullets.
+  const pay = props.pay === 'credits' && !here?.services.credits ? 'bullets' : props.pay;
   const exit = viewOf(ctx.content, world.map).exit(world.position);
   return (
     <section class="sheet" aria-label="Here">
@@ -89,7 +91,7 @@ function HereActions(props: {
           <select
             aria-label="Pay in"
             value={pay}
-            onChange={(e) => setPay((e.target as HTMLSelectElement).value as Payment)}
+            onChange={(e) => props.onPay((e.target as HTMLSelectElement).value as Payment)}
           >
             <option value="bullets">bullets</option>
             <option value="scrap">scrap</option>
@@ -124,6 +126,8 @@ export function WastesMapPopups(props: {
   world: WastesWorld;
   open: MapPopup | null;
   play: Play;
+  pay: Payment;
+  onPay: (p: Payment) => void;
   onClose: () => void;
   onTown: (() => void) | null;
 }) {
@@ -142,6 +146,8 @@ export function WastesMapPopups(props: {
             ctx={ctx}
             world={world}
             act={act}
+            pay={props.pay}
+            onPay={props.onPay}
             onTown={
               onTown &&
               (() => {
