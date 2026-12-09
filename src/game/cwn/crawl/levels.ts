@@ -87,6 +87,13 @@ export function here(ctx: WastesContext, w: WastesWorld): Here {
   return { site, levels, level, map: mapOf(level), state: siteState(ctx, w, site), crawl };
 }
 
+/** The stairs on a square: the first level's stairs up are the way out to the rig. */
+export function stairsAt(h: Here, at: Cell): 'out' | 'up' | 'down' | null {
+  const kind = h.map.cell(at);
+  if (kind === 'up') return h.crawl.level === 0 ? 'out' : 'up';
+  return kind === 'down' ? 'down' : null;
+}
+
 /** The features on a square that haven't been dealt with yet. */
 export function liveAt(h: Here, at: Cell): CrawlFeature[] {
   return h.level.features.filter(

@@ -26,6 +26,7 @@ import {
   lockKey,
   mapOf,
   siteState,
+  stairsAt,
   inSight,
   type Crawl,
   type Here,
@@ -94,8 +95,7 @@ export function leaveSite(ctx: WastesContext, w: WastesWorld): string | null {
   const why = blocked(w);
   if (why) return why;
   const h = here(ctx, w);
-  if (h.crawl.level !== 0 || h.map.cell(h.crawl.at) !== 'up')
-    return 'the way out is the first level’s stairs up';
+  if (stairsAt(h, h.crawl.at) !== 'out') return 'the way out is the first level’s stairs up';
   const eighths = eighthsFor(h.crawl.minutes, ctx.crawl.rules.minutesPerEighth);
   leaveNetwork(w);
   w.crawl = null;

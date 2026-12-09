@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { disarmTrap, lootCache, workLock } from '../../game/cwn/crawl/act.ts';
-import { here } from '../../game/cwn/crawl/levels.ts';
+import { here, stairsAt } from '../../game/cwn/crawl/levels.ts';
 import { leaveSite, stepCrew, takeStairs, turnCrew } from '../../game/cwn/crawl/walk.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { actionForKey } from '../../game/settings.ts';
@@ -15,7 +15,7 @@ import { getSettings } from '../settings-store.ts';
 import { DungeonControls } from '../world/DungeonControls.tsx';
 import { DungeonView } from '../world/DungeonView.tsx';
 import { PopOut } from '../world/PopOut.tsx';
-import { CrawlMap } from './CrawlMap.tsx';
+import { CrawlMap, StairsKey } from './CrawlMap.tsx';
 import { CrewStrip } from './CrewStrip.tsx';
 import { JackInPanel, networkHere } from './JackInPanel.tsx';
 import { RoadLog } from './RoadLog.tsx';
@@ -74,8 +74,9 @@ export function CrawlScreen(props: {
   }, [ctx]);
   const move = (m: PartyMove) =>
     play((w, rng) => ('turn' in m ? turnCrew(w, m.turn) : stepCrew(ctx, w, rng, m.step)));
-  const button = (label: string, fn: Parameters<Play>[0]) => (
-    <button type="button" onClick={() => play(fn)}>
+  const atExit = stairsAt(h, h.crawl.at) === 'out';
+  const button = (label: string, fn: Parameters<Play>[0], lit = false) => (
+    <button type="button" class={lit ? 'create' : undefined} onClick={() => play(fn)}>
       {label}
     </button>
   );
@@ -147,7 +148,7 @@ export function CrawlScreen(props: {
                 {button('Disarm', (w, rng) => disarmTrap(ctx, w, rng))}
                 {network && open('network', 'Jack in')}
                 {open('log', 'Road log')}
-                {button('Back to the rig', (w) => leaveSite(ctx, w))}
+                {button('Back to the rig', (w) => leaveSite(ctx, w), atExit)}
               </DungeonControls>
             )}
           </div>
@@ -170,6 +171,7 @@ export function CrawlScreen(props: {
                   Close map
                 </button>
                 <CrawlMap h={h} label="Crawl map" />
+                <StairsKey h={h} />
                 {noteList}
               </section>
             </PopOut>

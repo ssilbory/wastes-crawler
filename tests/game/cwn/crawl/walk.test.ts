@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { here, lockKey } from '../../../../src/game/cwn/crawl/levels.ts';
+import { here, lockKey, stairsAt } from '../../../../src/game/cwn/crawl/levels.ts';
 import {
   enterSite,
   leaveSite,
@@ -66,6 +66,13 @@ describe('going in and out of a crawl site', () => {
     const far = inside();
     stepCrew(crawlCtx, far, scriptedRng([]), 'right');
     expect(leaveSite(crawlCtx, far)).toBe('the way out is the first level’s stairs up');
+    const below = inside();
+    crawl(below).at = { x: 3, y: 1 };
+    takeStairs(crawlCtx, below, scriptedRng([]));
+    crawl(below).fight = null;
+    expect(stairsAt(here(crawlCtx, below), crawl(below).at)).toBe('up');
+    expect(leaveSite(crawlCtx, below)).toBe('the way out is the first level’s stairs up');
+    expect(crawl(below).level).toBe(1);
   });
 });
 
@@ -143,5 +150,18 @@ describe('walking a crawl site (2.2.3)', () => {
     crawl(w).fight = null;
     expect(takeStairs(crawlCtx, w, scriptedRng([]))).toBeNull();
     expect(crawl(w)).toMatchObject({ level: 0, at: { x: 3, y: 1 } });
+  });
+
+  it('names the stairs on a square, the first level’s stairs up being the way out', () => {
+    const w = inside();
+    const top = here(crawlCtx, w);
+    expect(stairsAt(top, { x: 0, y: 0 })).toBe('out');
+    expect(stairsAt(top, { x: 3, y: 1 })).toBe('down');
+    expect(stairsAt(top, { x: 1, y: 0 })).toBeNull();
+    crawl(w).at = { x: 3, y: 1 };
+    takeStairs(crawlCtx, w, scriptedRng([]));
+    crawl(w).fight = null;
+    const below = here(crawlCtx, w);
+    expect(stairsAt(below, { x: 0, y: 0 })).toBe('up');
   });
 });

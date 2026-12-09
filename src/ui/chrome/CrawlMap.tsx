@@ -1,22 +1,49 @@
-import type { Here } from '../../game/cwn/crawl/levels.ts';
+import { type Here, stairsAt } from '../../game/cwn/crawl/levels.ts';
 
 const CELL = 18;
 /** The preview's window on the level, in squares, centred on the crew. */
 const WINDOW = { width: 9, height: 7 };
+const STAIRS = {
+  out: { glyph: '⇧', title: 'Way out to the rig' },
+  up: { glyph: '↑', title: 'Stairs up' },
+  down: { glyph: '↓', title: 'Stairs down' },
+};
+type StairKind = keyof typeof STAIRS;
+
+const seenSquares = (h: Here) =>
+  (h.crawl.seen[h.crawl.level] ?? []).map((key) => {
+    const [x, y] = key.split(',').map(Number) as [number, number];
+    return { x, y };
+  });
+
+const stairsOn = (h: Here, squares: { x: number; y: number }[]) =>
+  squares.flatMap((s) => {
+    const kind = stairsAt(h, s);
+    return kind ? [{ ...s, kind }] : [];
+  });
+
+/** The key to the stairs the crew has seen on this level, so it gives away no unseen ones. */
+export function StairsKey(props: { h: Here }) {
+  const seen = new Set<StairKind>(stairsOn(props.h, seenSquares(props.h)).map((s) => s.kind));
+  const kinds = (Object.keys(STAIRS) as StairKind[]).filter((k) => seen.has(k));
+  if (!kinds.length) return null;
+  return (
+    <p class="crawl-map-key">
+      {kinds.map((k) => `${STAIRS[k].glyph} ${STAIRS[k].title.toLowerCase()}`).join(' · ')}
+    </p>
+  );
+}
 
 /**
  * The squares the crew has seen on this level, with their walls, and the crew. `linesOnly` draws
- * just the walls and the crew's arrow, for the corner preview over the view.
+ * just the walls, stairs, and the crew's arrow, for the corner preview over the view.
  */
 export function CrawlMap(props: { h: Here; label: string; linesOnly?: boolean }) {
   const { h, linesOnly } = props;
-  const seen = new Set(h.crawl.seen[h.crawl.level] ?? []);
   const lines: string[] = [];
-  const squares: { x: number; y: number }[] = [];
-  for (const key of seen) {
-    const [x, y] = key.split(',').map(Number) as [number, number];
-    squares.push({ x, y });
-    const c = { x, y };
+  const squares = seenSquares(h);
+  for (const c of squares) {
+    const { x, y } = c;
     const X = x * CELL;
     const Y = y * CELL;
     if (h.map.edge(c, 'n') !== 'open') lines.push(`M${X} ${Y}h${CELL}`);
@@ -24,6 +51,7 @@ export function CrawlMap(props: { h: Here; label: string; linesOnly?: boolean })
     if (h.map.edge(c, 'w') !== 'open') lines.push(`M${X} ${Y}v${CELL}`);
     if (h.map.edge(c, 'e') !== 'open') lines.push(`M${X + CELL} ${Y}v${CELL}`);
   }
+  const stairs = stairsOn(h, squares);
   const { x, y } = h.crawl.at;
   const arrow = { n: '▲', e: '▶', s: '▼', w: '◀' }[h.crawl.facing];
   const foes =
@@ -54,6 +82,17 @@ export function CrawlMap(props: { h: Here; label: string; linesOnly?: boolean })
           <rect key={`${s.x},${s.y}`} x={s.x * CELL} y={s.y * CELL} width={CELL} height={CELL} />
         ))}
       <path d={lines.join('')} />
+      {stairs.map((s) => (
+        <g key={`${s.x},${s.y}`} class={`stairs ${s.kind}`}>
+          <title>{STAIRS[s.kind].title}</title>
+          <rect x={s.x * CELL + 2} y={s.y * CELL + 2} width={CELL - 4} height={CELL - 4} />
+          {!(s.x === x && s.y === y) && (
+            <text x={s.x * CELL + CELL / 2} y={s.y * CELL + CELL * 0.75}>
+              {STAIRS[s.kind].glyph}
+            </text>
+          )}
+        </g>
+      ))}
       {foes.map((f) => (
         <circle
           key={`${f.at.x},${f.at.y}`}
