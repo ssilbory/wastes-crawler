@@ -24,11 +24,7 @@ import { Readouts } from './WastesReadouts.tsx';
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 type Popup = 'map' | 'network' | 'log';
 
-/**
- * Inside a crawl site on one screen, as the fantasy dungeon is (Sam's calls): the readouts, the
- * first-person view with a line-only map in its corner, the pad and the actions under it, and
- * the crew along the bottom. The full map, the network, and the log open as popups.
- */
+/** Inside a crawl site on one screen: readouts, the view and minimap, the pad, and crew. */
 export function CrawlScreen(props: {
   ctx: WastesContext;
   world: WastesWorld;
@@ -40,6 +36,8 @@ export function CrawlScreen(props: {
   const { ctx, world, play } = props;
   const [popup, setPopup] = useState<Popup | null>(null);
   const close = useCallback(() => setPopup(null), []);
+  // The Network popup shows the message itself, so the line behind it stays empty.
+  const behind = popup === 'network' ? null : props.message;
   const h = here(ctx, world);
   const fight = h.crawl.fight;
   const scene = crawlView(h);
@@ -132,7 +130,7 @@ export function CrawlScreen(props: {
             {fight ? (
               <div class="dungeon-controls">
                 <p class="bump" aria-live="polite">
-                  {props.message}
+                  {behind}
                 </p>
                 <div class="actions exploration-actions" role="group" aria-label="Explore">
                   {network && open('network', 'Jack in')}
@@ -140,7 +138,7 @@ export function CrawlScreen(props: {
                 </div>
               </div>
             ) : (
-              <DungeonControls bump={props.message} onMove={move}>
+              <DungeonControls bump={behind} onMove={move}>
                 {button('Turn around', (w) => turnCrew(w, 'around'))}
                 {button('Stairs', (w, rng) => takeStairs(ctx, w, rng))}
                 {button('Loot', (w, rng) => lootCache(ctx, w, rng))}
