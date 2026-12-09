@@ -105,8 +105,8 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
       <>
         {refused && (
           <p class="errors" role="alert">
-            Slot {props.slot} holds an unreadable save, and there is no room to keep a copy of it.
-            Free some browser storage or pick another slot.
+            Could not save slot {props.slot} without risking its unreadable save. Free some browser
+            storage and try again, or pick another slot.
           </p>
         )}
         <NewGame

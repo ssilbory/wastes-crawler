@@ -122,7 +122,7 @@ test('a seed link refuses to replace an unreadable save it has no room to keep',
   await page.goto('/#/chrome/wastes/seed/road-1');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
-  await expect(page.getByRole('alert')).toContainText('no room to keep a copy');
+  await expect(page.getByRole('alert')).toContainText('without risking its unreadable save');
   await expect(page.getByRole('heading', { name: /The City Edge: day 1/ })).toHaveCount(0);
   expect(await page.evaluate((k) => localStorage.getItem(k), key)).toBe(broken);
 });
