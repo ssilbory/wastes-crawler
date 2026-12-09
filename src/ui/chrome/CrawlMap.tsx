@@ -1,12 +1,17 @@
-import type { Here } from '../../game/cwn/crawl/levels.ts';
+import { type Here, stairsAt } from '../../game/cwn/crawl/levels.ts';
 
 const CELL = 18;
 /** The preview's window on the level, in squares, centred on the crew. */
 const WINDOW = { width: 9, height: 7 };
+const STAIRS = {
+  out: { glyph: '⇧', title: 'Way out to the rig' },
+  up: { glyph: '↑', title: 'Stairs up' },
+  down: { glyph: '↓', title: 'Stairs down' },
+};
 
 /**
  * The squares the crew has seen on this level, with their walls, and the crew. `linesOnly` draws
- * just the walls and the crew's arrow, for the corner preview over the view.
+ * just the walls, stairs, and the crew's arrow, for the corner preview over the view.
  */
 export function CrawlMap(props: { h: Here; label: string; linesOnly?: boolean }) {
   const { h, linesOnly } = props;
@@ -24,6 +29,10 @@ export function CrawlMap(props: { h: Here; label: string; linesOnly?: boolean })
     if (h.map.edge(c, 'w') !== 'open') lines.push(`M${X} ${Y}v${CELL}`);
     if (h.map.edge(c, 'e') !== 'open') lines.push(`M${X + CELL} ${Y}v${CELL}`);
   }
+  const stairs = squares.flatMap((s) => {
+    const kind = stairsAt(h, s);
+    return kind ? [{ ...s, kind }] : [];
+  });
   const { x, y } = h.crawl.at;
   const arrow = { n: '▲', e: '▶', s: '▼', w: '◀' }[h.crawl.facing];
   const foes =
@@ -54,6 +63,17 @@ export function CrawlMap(props: { h: Here; label: string; linesOnly?: boolean })
           <rect key={`${s.x},${s.y}`} x={s.x * CELL} y={s.y * CELL} width={CELL} height={CELL} />
         ))}
       <path d={lines.join('')} />
+      {stairs.map((s) => (
+        <g key={`${s.x},${s.y}`} class={`stairs ${s.kind}`}>
+          <title>{STAIRS[s.kind].title}</title>
+          <rect x={s.x * CELL + 2} y={s.y * CELL + 2} width={CELL - 4} height={CELL - 4} />
+          {!(s.x === x && s.y === y) && (
+            <text x={s.x * CELL + CELL / 2} y={s.y * CELL + CELL * 0.75}>
+              {STAIRS[s.kind].glyph}
+            </text>
+          )}
+        </g>
+      ))}
       {foes.map((f) => (
         <circle
           key={`${f.at.x},${f.at.y}`}

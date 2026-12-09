@@ -200,6 +200,19 @@
 .crawl-map circle.foe {
   fill: #c84a3a;
 }
+.crawl-map .stairs rect {
+  fill: #6b5326;
+}
+.crawl-map .stairs.out rect {
+  fill: #2f6b3a;
+}
+.crawl-map.lines-only .stairs rect {
+  fill-opacity: 0.7;
+}
+.crawl-map-key {
+  margin: 0;
+  font-size: 0.85em;
+}
 
 /* A two-way choice (pick or roll a background): the chosen one is lit, not the first. */
 .actions.choice-toggle > button:first-child,
