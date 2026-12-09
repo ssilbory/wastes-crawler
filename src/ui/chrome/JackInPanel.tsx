@@ -8,6 +8,18 @@ import type { Rng } from '../../rules/rng.ts';
 import { Select } from '../builder/Field.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
+type Crawl = NonNullable<WastesWorld['crawl']>;
+
+/** Whether the crew stands on its dropped remote link. */
+const onLink = (crawl: Crawl) =>
+  crawl.link !== null &&
+  crawl.link.level === crawl.level &&
+  crawl.link.at.x === crawl.at.x &&
+  crawl.link.at.y === crawl.at.y;
+
+/** Whether the network panel has anything here: the site has a network, or the link lies here. */
+export const networkHere = (ctx: WastesContext, world: WastesWorld): boolean =>
+  networkOf(ctx, (world.crawl as Crawl).site) !== null || onLink(world.crawl as Crawl);
 
 /**
  * The network from the crawl (CWN 4.1.2; Sam's calls, Networks and Remote links): jacking in by
@@ -20,15 +32,13 @@ export function JackInPanel(props: {
   onCyber: () => void;
 }) {
   const { ctx, world, play } = props;
-  const crawl = world.crawl as NonNullable<WastesWorld['crawl']>;
+  const crawl = world.crawl as Crawl;
   const hackers = world.crew.filter((o) => deckOf(ctx.data, o) && crawl.hacker?.id !== o.id);
   const [who, setWho] = useState(hackers[0]?.id ?? '');
   const reach = world.net ? [] : wirelessNodes(ctx, world);
   const [far, setFar] = useState(reach[0]?.key ?? '');
   const link = crawl.link;
-  const onLink =
-    link && link.level === crawl.level && link.at.x === crawl.at.x && link.at.y === crawl.at.y;
-  if (!networkOf(ctx, crawl.site) && !onLink) return null;
+  if (!networkHere(ctx, world)) return null;
   const left = crawl.hacker;
   return (
     <section class="sheet" aria-label="Network">
@@ -86,7 +96,7 @@ export function JackInPanel(props: {
       {link && (
         <p>
           A remote link is down on level {link.level + 1} at {link.at.x},{link.at.y}.{' '}
-          {onLink && (
+          {onLink(crawl) && (
             <button type="button" onClick={() => play((w) => pickUpLink(w))}>
               Pick it up
             </button>

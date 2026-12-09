@@ -1,5 +1,5 @@
-// What the crew knows of a hex on a Chrome Wastes map, for the panel beside it: the land, a site
-// and its services, a highway off the map, what a scout saw there, and the drive from the rig.
+// What the crew knows of a hex on a Chrome Wastes map, for the overlay on it: the drive from the
+// rig first, then the land, a site and its services, a highway off the map, and what a scout saw.
 import type { WastesSite, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { foeName } from '../game/cwn/wastes/encounters.ts';
 import { route, viewOf } from '../game/cwn/wastes/map.ts';
@@ -58,7 +58,7 @@ export function wastesHexInfo(
         ),
       ];
   if (!(w.explored[w.map] ?? []).includes(key))
-    return { title: 'Unexplored', lines: ['No one in the crew has seen this land.', ...where] };
+    return { title: 'Unexplored', lines: [...where, 'No one in the crew has seen this land.'] };
   const terrain = view.terrain(h);
   const site = siteAt(ctx, w, h);
   const exit = view.exit(h);
@@ -67,6 +67,7 @@ export function wastesHexInfo(
   return {
     title: site?.name ?? terrain.name,
     lines: [
+      ...where,
       terrain.passable
         ? `${terrain.name} · ${DANGER[view.danger(h)]}`
         : `${terrain.name}: impassable`,
@@ -75,7 +76,6 @@ export function wastesHexInfo(
       ...(scouted === undefined
         ? []
         : [entry ? `Scouted: ${foeName(ctx, entry)} waiting` : 'Scouted: nothing moving']),
-      ...where,
     ],
   };
 }

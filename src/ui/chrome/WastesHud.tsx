@@ -2,11 +2,10 @@ import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
 import { rigStats, rigTank, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import { dollars } from './data.ts';
-
-export type WastesScreen = 'map' | 'town' | 'crew';
+import { WastesTabs, type WastesScreen } from './WastesReadouts.tsx';
 
 /**
- * The bar across the top of the Chrome Wastes game (Sam's call, phase 9b): the map and day, time
+ * The bar across the top of the town and crew pages (Sam's call, phase 9b): the map and day, time
  * left, fuel, the rig, money, the crew, and the way between the map, the crew, and a town.
  */
 export function WastesHud(props: {
@@ -20,11 +19,6 @@ export function WastesHud(props: {
   const { ctx, world: w } = props;
   const per = ctx.content.travel.stepsPerDay;
   const hp = rigStats(ctx, w).hp;
-  const tab = (s: WastesScreen, label: string) => (
-    <button type="button" aria-pressed={props.screen === s} onClick={() => props.onScreen(s)}>
-      {label}
-    </button>
-  );
   return (
     <section class="wastes-hud" aria-label="Status">
       <h1>
@@ -56,16 +50,12 @@ export function WastesHud(props: {
           );
         })}
       </span>
-      <nav class="actions hud-tabs" aria-label="Screens">
-        {tab('map', 'Map')}
-        {tab('crew', 'Crew and rig')}
-        {props.town && tab('town', props.town)}
-        {props.onCreateOperator && (
-          <button type="button" onClick={props.onCreateOperator}>
-            Character creation
-          </button>
-        )}
-      </nav>
+      <WastesTabs
+        screen={props.screen}
+        town={props.town}
+        onCreateOperator={props.onCreateOperator}
+        onScreen={props.onScreen}
+      />
     </section>
   );
 }

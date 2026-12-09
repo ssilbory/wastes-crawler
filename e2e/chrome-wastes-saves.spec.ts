@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ROSTER } from './chrome-wastes-world.ts';
+import { hereAction, ROSTER } from './chrome-wastes-world.ts';
 
 // Chrome Wastes save slots, setting out, and building the rig.
 test('keeps three independent Overland saves and confirms replacement and deletion', async ({
@@ -208,7 +208,7 @@ test('a roster operator joins the crew under way at Gate Nine, once', async ({ p
   await page.goto('/#/chrome/wastes/seed/road-1');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
-  await page.getByRole('button', { name: 'Visit Gate Nine' }).click();
+  await hereAction(page, 'Visit Gate Nine');
   const heading = page.getByRole('heading', { name: 'Gate Nine', exact: true });
   await expect(heading).toHaveScreenshot('gate-nine-phone.png', { scale: 'css' });
   await expect(page.getByRole('button', { name: 'Fill up' })).toBeInViewport();

@@ -27,6 +27,19 @@ async function fitsWidth(page: Page) {
   expect(over).toEqual([]);
 }
 
+/** The exploration screen fits the window: neither it nor the page scrolls. */
+async function fitsScreen(page: Page) {
+  const fits = await page.locator('.world.exploration').evaluate((screen) => {
+    const doc = document.scrollingElement as Element;
+    return (
+      screen.scrollHeight <= screen.clientHeight + 1 &&
+      screen.scrollWidth <= screen.clientWidth + 1 &&
+      doc.scrollHeight <= doc.clientHeight + 1
+    );
+  });
+  expect(fits).toBe(true);
+}
+
 test.describe('on a phone', () => {
   test.use(pixel);
 
@@ -224,28 +237,67 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('navigation', { name: 'Sections' })).toContainText('Overland');
   });
 
-  test('swipes from the Chrome map to the travel buttons and drives', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 680 });
+  test('fits the Chrome map and crawl on one screen, upright and on its side', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript(
       (roster) => localStorage.setItem('wastes-crawler.chrome.operators', roster),
       ROSTER,
     );
-    await page.goto('/#/chrome/wastes/seed/road-1');
+    await page.goto('/#/chrome/wastes/seed/crawl-1');
     await page.getByRole('checkbox', { name: 'Rook' }).check();
     await page.getByRole('button', { name: 'Roll out' }).tap();
-    await page.locator('[data-hex="3,12"]').tap();
-    const drive = page.getByRole('button', { name: 'Drive today only' });
-    const details = page.getByRole('region', { name: 'Hex', exact: true }).getByRole('heading');
-    const camp = page.getByRole('button', { name: 'Make camp' });
-    const campBounds = await camp.boundingBox();
-    const detailsBounds = await details.boundingBox();
-    if (!campBounds || !detailsBounds) throw new Error('Missing map controls or location heading');
-    expect(campBounds.y + campBounds.height).toBeLessThanOrEqual(detailsBounds.y);
-    await swipeUp(page, 195, 640);
-    await expect(page.getByRole('button', { name: 'Travel there' })).toBeInViewport();
-    await expect(drive).toBeInViewport({ ratio: 1 });
-    await drive.tap();
+    const crew = page.getByRole('region', { name: 'Crew', exact: true });
+    const hexMap = page.getByRole('group', { name: 'The City Edge' });
+    const sizes = [
+      { width: 390, height: 844 },
+      { width: 844, height: 390 },
+    ];
+    for (const size of sizes) {
+      await page.setViewportSize(size);
+      // The City Edge is wider than tall, so it stays north-up with the phone on its side too.
+      await expect(hexMap).not.toHaveAttribute('data-west-up', 'true');
+      await page.locator('[data-hex="3,12"] .hit').tap();
+      await expect(page.getByRole('region', { name: 'Status' })).toContainText('· 1 hex');
+      for (const name of ['Travel there', 'Drive today only', 'Make camp', 'Road log']) {
+        await expect(page.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 });
+      }
+      await expect(page.locator('.map-wrap')).toBeInViewport({ ratio: 1 });
+      expect((await page.locator('.map-wrap').boundingBox())?.height).toBeGreaterThan(150);
+      await expect(crew).toBeInViewport({ ratio: 1 });
+      await fitsScreen(page);
+    }
+    await page.getByRole('button', { name: 'Drive today only' }).tap();
     await expect(page.getByRole('region', { name: 'Status' })).toContainText('7/8 of the day left');
+
+    // Into the Old Transit Hub at 12,7.
+    await page.evaluate(() => {
+      const key = 'wastes-crawler.chrome.world';
+      const world = JSON.parse(localStorage.getItem(key) as string);
+      world.position = { col: 12, row: 7 };
+      localStorage.setItem(key, JSON.stringify(world));
+    });
+    await page.reload();
+    await page.getByRole('button', { name: 'Here', exact: true }).tap();
+    await page.getByRole('button', { name: 'Go into Old Transit Hub' }).tap();
+    const view = page.getByRole('img', { name: 'Old Transit Hub view' });
+    const pad = page.getByRole('group', { name: 'Move', exact: true });
+    const explore = page.getByRole('group', { name: 'Explore' });
+    for (const size of [...sizes].reverse()) {
+      await page.setViewportSize(size);
+      await expect(view).toBeInViewport({ ratio: 1 });
+      expect((await view.boundingBox())?.height).toBeGreaterThan(140);
+      await expect(page.getByRole('button', { name: 'Expand crawl map' })).toBeInViewport();
+      for (const button of [
+        ...(await pad.getByRole('button').all()),
+        ...(await explore.getByRole('button').all()),
+      ]) {
+        await expect(button).toBeInViewport({ ratio: 1 });
+      }
+      await expect(crew).toBeInViewport({ ratio: 1 });
+      await fitsScreen(page);
+    }
+    await pad.getByRole('button', { name: 'Turn right' }).tap();
+    await expect(page.getByRole('region', { name: 'Status' })).toContainText('Facing east');
   });
 
   test('swipes to the last Chrome campaign slot and opens setup', async ({ page }) => {

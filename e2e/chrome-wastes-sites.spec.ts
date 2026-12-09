@@ -1,7 +1,7 @@
 import { devices, expect, test } from '@playwright/test';
 import { swipeUp } from './touch.ts';
 import { inWindow } from './windows.ts';
-import { ROSTER } from './chrome-wastes-world.ts';
+import { expectRoadLog, hereAction, ROSTER } from './chrome-wastes-world.ts';
 
 // Chrome Wastes settlements, crawl sites, the boss ladder, and hacking from the crew page.
 // Chrome Wastes phase 6c: a settlement's trade post and street doc.
@@ -18,9 +18,7 @@ test('trades and sees the doc at Rustwater', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'Make camp' }).click();
   await page.locator('[data-hex="14,12"]').click();
   await page.getByRole('button', { name: 'Drive today only' }).click();
-  await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
-    'The rig reaches Rustwater.',
-  );
+  await expectRoadLog(page, 'The rig reaches Rustwater.');
   await page
     .getByRole('navigation', { name: 'Screens' })
     .getByRole('button', { name: 'Rustwater' })
@@ -67,14 +65,17 @@ test('goes into the Old Transit Hub and back out to the rig', async ({ page }, t
     await page.getByRole('button', { name: 'Make camp' }).click();
   }
   await page.getByRole('button', { name: 'Drive today only' }).click();
-  await page.getByRole('button', { name: 'Go into Old Transit Hub' }).click();
+  await hereAction(page, 'Go into Old Transit Hub');
   await expect(
     page.getByRole('heading', { name: 'Old Transit Hub: Old Transit Hub, level 1' }),
   ).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Crawl map' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Crawl map panel' })).toContainText(
-    'The way out to the rig.',
-  );
+  await expect(page.getByRole('region', { name: 'Here' })).toContainText('The way out to the rig.');
+  await page.getByRole('button', { name: 'Expand crawl map' }).click();
+  const map = page.getByRole('dialog', { name: 'Crawl map' });
+  await expect(map.getByRole('img', { name: 'Crawl map' })).toBeVisible();
+  await expect(map).toContainText('The way out to the rig.');
+  await map.getByRole('button', { name: 'Close map' }).click();
+  await expect(map).toHaveCount(0);
   await expect(
     page.getByText('An abandoned ticket terminal and an inactive sentry stand ahead.'),
   ).toBeVisible();
@@ -90,9 +91,7 @@ test('goes into the Old Transit Hub and back out to the rig', async ({ page }, t
   await page.getByRole('button', { name: 'Turn left' }).click();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Back to the rig' }).click();
-  await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
-    'The crew comes back out of Old Transit Hub after 2 minutes.',
-  );
+  await expectRoadLog(page, 'The crew comes back out of Old Transit Hub after 2 minutes.');
   await expect(page.getByRole('heading', { name: 'The City Edge: day 3' })).toBeVisible();
 });
 
@@ -120,8 +119,8 @@ for (const [name, map, col, row, entry, snapshot] of [
       { map, col, row },
     );
     await page.reload();
-    await page.getByRole('button', { name: `Go into ${name}` }).click();
-    await expect(page.getByRole('region', { name: 'Crawl map panel' })).toContainText(entry);
+    await hereAction(page, `Go into ${name}`);
+    await expect(page.getByRole('region', { name: 'Here' })).toContainText(entry);
     const view = page.getByRole('img', { name: `${name} view` });
     const options = { animations: 'disabled', threshold: 0.05 } as const;
     await expect(view).toHaveScreenshot(`${snapshot}.png`, options);
@@ -138,8 +137,13 @@ test('follows the leads up the ladder to the ending, and levels up', async ({ pa
   await page.goto('/#/chrome/wastes/seed/road-1');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
-  const leads = page.getByRole('region', { name: 'Leads' });
-  await expect(leads).toContainText('Razor Kane, at The Chop Shop (The City Edge)');
+  const readLeads = async (text: string) => {
+    await page.getByRole('button', { name: 'Leads', exact: true }).click();
+    const leads = page.getByRole('dialog', { name: 'Leads' });
+    await expect(leads.getByRole('region', { name: 'Leads' })).toContainText(text);
+    await leads.getByRole('button', { name: 'Close', exact: true }).click();
+  };
+  await readLeads('Razor Kane, at The Chop Shop (The City Edge)');
   // Skip the climb: every rung beaten, and a level's skill points to spend.
   await page.evaluate(() => {
     const key = 'wastes-crawler.chrome.world';
@@ -151,7 +155,7 @@ test('follows the leads up the ladder to the ending, and levels up', async ({ pa
   await page.reload();
   await expect(page.getByRole('heading', { name: 'The Warden falls' })).toBeVisible();
   await page.getByRole('button', { name: 'Keep roaming' }).click();
-  await expect(leads).toContainText('The Warden is dead.');
+  await readLeads('The Warden is dead.');
   await page.getByRole('button', { name: 'Crew and rig' }).click();
   const levels = page.getByRole('group', { name: 'Rook levels up' });
   await expect(levels).toContainText('Rook, level 1: 3 skill points');
@@ -229,8 +233,13 @@ test('scrolls the long Crew and rig page on desktop and mobile', async ({ page }
   ]) {
     await page.setViewportSize(viewport);
     await page.reload();
+    // A window 600 pixels tall counts as a landscape phone: the tabs wait in the ☰ menu.
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await page
+      .getByRole('navigation', { name: 'Windows' })
+      .getByRole('button', { name: 'Crew and rig', exact: true })
+      .click();
     const tab = page.getByRole('button', { name: 'Crew and rig' });
-    await tab.click();
     const crew = page.getByRole('region', { name: 'Crew and rig' });
     const magic = crew.getByRole('region', { name: 'Magic' });
     await expect(magic.getByRole('group', { name: "Rook's spells" })).toBeVisible();
@@ -277,7 +286,7 @@ test.describe('Cyberspace on a phone', () => {
       await page.getByRole('button', { name: 'Make camp' }).click();
     }
     await page.getByRole('button', { name: 'Drive today only' }).click();
-    await page.getByRole('button', { name: 'Go into Old Transit Hub' }).click();
+    await hereAction(page, 'Go into Old Transit Hub');
     // Give Rook a hacker's kit, and stand the crew on the level's safe (2,6 for this seed).
     await page.evaluate(() => {
       const key = 'wastes-crawler.chrome.world';
@@ -297,7 +306,8 @@ test.describe('Cyberspace on a phone', () => {
       localStorage.setItem(key, JSON.stringify(w));
     });
     await page.reload();
-    const network = page.getByRole('region', { name: 'Network' });
+    await page.getByRole('button', { name: 'Jack in', exact: true }).click();
+    const network = page.getByRole('dialog', { name: 'Network' });
     await network.getByRole('button', { name: 'Jack in here' }).click();
     await network.getByRole('button', { name: 'To cyberspace' }).click();
     await expect(
