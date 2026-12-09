@@ -86,6 +86,7 @@ test('goes into the Old Transit Hub and back out to the rig', async ({ page }, t
   const map = page.getByRole('dialog', { name: 'Crawl map' });
   await expect(map.getByRole('img', { name: 'Crawl map' })).toBeVisible();
   await expect(map).toContainText('The way out to the rig.');
+  await expect(map.locator('.crawl-map-key')).toHaveText('⇧ way out to the rig');
   await map.getByRole('button', { name: 'Close map' }).click();
   await expect(map).toHaveCount(0);
   await expect(
@@ -97,12 +98,16 @@ test('goes into the Old Transit Hub and back out to the rig', async ({ page }, t
   await page.setViewportSize({ width: 390, height: 680 });
   await expect(view).toHaveScreenshot('old-transit-hub-phone.png', snapshot);
   await page.screenshot({ path: testInfo.outputPath('crawl.png'), fullPage: true });
+  const toRig = page.getByRole('button', { name: 'Back to the rig' });
+  await expect(toRig).toHaveClass('create');
   await page.getByRole('button', { name: 'Forward', exact: true }).click();
+  await expect(toRig).not.toHaveClass('create');
   await page.getByRole('button', { name: 'Turn right' }).click();
   await expect(view).toHaveScreenshot('old-transit-hub-side-corridor.png', snapshot);
   await page.getByRole('button', { name: 'Turn left' }).click();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await page.getByRole('button', { name: 'Back to the rig' }).click();
+  await expect(toRig).toHaveClass('create');
+  await toRig.click();
   await expectRoadLog(page, 'The crew comes back out of Old Transit Hub after 2 minutes.');
   await expect(page.getByRole('heading', { name: 'The City Edge: day 3' })).toBeVisible();
 });

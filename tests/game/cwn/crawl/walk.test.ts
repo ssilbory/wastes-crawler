@@ -66,6 +66,13 @@ describe('going in and out of a crawl site', () => {
     const far = inside();
     stepCrew(crawlCtx, far, scriptedRng([]), 'right');
     expect(leaveSite(crawlCtx, far)).toBe('the way out is the first level’s stairs up');
+    const below = inside();
+    crawl(below).at = { x: 3, y: 1 };
+    takeStairs(crawlCtx, below, scriptedRng([]));
+    crawl(below).fight = null;
+    expect(stairsAt(here(crawlCtx, below), crawl(below).at)).toBe('up');
+    expect(leaveSite(crawlCtx, below)).toBe('the way out is the first level’s stairs up');
+    expect(crawl(below).level).toBe(1);
   });
 });
 
