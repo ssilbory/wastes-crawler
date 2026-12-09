@@ -27,6 +27,7 @@ import { WastesMapScreen } from './WastesMapScreen.tsx';
 import { wastesCtx } from './data.ts';
 import type { Slot } from '../storage.ts';
 import {
+  loadWastesSlot,
   loadWastesWorld,
   rememberWastesSlot,
   replaceWastesSlot,
@@ -60,6 +61,7 @@ export function WastesApp(props: CampaignProps) {
 
 function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void }) {
   const [creatingOperator, setCreatingOperator] = useState(false);
+  const [refused, setRefused] = useState(false);
   const [world, setWorld] = useState<WastesWorld | null>(() => {
     const saved = loadWastesWorld(props.slot);
     if (saved) revealContractSource(ctx.content, saved);
@@ -100,15 +102,27 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
 
   if (!world) {
     return (
-      <NewGame
-        ctx={ctx}
-        operators={props.operators}
-        seed={props.seed}
-        onStart={(w) => {
-          props.onSaved(replaceWastesSlot(props.slot, w));
-          setWorld(w);
-        }}
-      />
+      <>
+        {refused && (
+          <p class="errors" role="alert">
+            Slot {props.slot} holds an unreadable save, and there is no room to keep a copy of it.
+            Free some browser storage or pick another slot.
+          </p>
+        )}
+        <NewGame
+          ctx={ctx}
+          operators={props.operators}
+          seed={props.seed}
+          onStart={(w) => {
+            const unreadable = loadWastesSlot(props.slot).kind === 'unreadable';
+            const ok = replaceWastesSlot(props.slot, w);
+            // Starting anyway would let the next autosave overwrite the save with no copy kept.
+            if (!ok && unreadable) return setRefused(true);
+            props.onSaved(ok);
+            setWorld(w);
+          }}
+        />
+      </>
     );
   }
 

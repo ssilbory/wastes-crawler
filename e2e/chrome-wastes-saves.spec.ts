@@ -104,6 +104,29 @@ test('keeps an unreadable save aside and asks before overwriting it', async ({ p
   await expect(first).toContainText('day 1 · Rook');
 });
 
+test('a seed link refuses to replace an unreadable save it has no room to keep', async ({
+  page,
+}) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k: string, v: string) {
+      if (k.includes('.unreadable.')) throw new DOMException('full', 'QuotaExceededError');
+      set.call(this, k, v);
+    };
+  }, ROSTER);
+  const key = 'wastes-crawler.chrome.world';
+  const broken = '{"day":';
+  await page.goto('/#/chrome/wastes');
+  await page.evaluate(([k, text]) => localStorage.setItem(k, text), [key, broken] as const);
+  await page.goto('/#/chrome/wastes/seed/road-1');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await expect(page.getByRole('alert')).toContainText('no room to keep a copy');
+  await expect(page.getByRole('heading', { name: /The City Edge: day 1/ })).toHaveCount(0);
+  expect(await page.evaluate((k) => localStorage.getItem(k), key)).toBe(broken);
+});
+
 test('recruits the starter crew and rolls out with an empty roster', async ({ page }) => {
   await page.goto('/#/chrome/wastes');
   await page
