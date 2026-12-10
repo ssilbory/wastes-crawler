@@ -78,11 +78,12 @@ describe('melee engage (Sam’s call: Melee engage)', () => {
     expect(r.mainUsed).toBe(true);
   });
 
-  it('can’t close in bolted down, snared, or with no action left', () => {
+  it('can’t close in bolted down, aboard, snared, or with no action left', () => {
     const a = fighter('a');
     for (const patch of [
       { fixed: true },
       { moveUsed: true, mainUsed: true },
+      { aboard: 'van' },
     ] as Partial<Combatant>[]) {
       const r = Object.assign(roach('melee'), patch);
       expect(closeIn(battle([a, r]), r)).toBe(false);

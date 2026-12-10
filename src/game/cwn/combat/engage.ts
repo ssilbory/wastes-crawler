@@ -25,7 +25,7 @@ export function engage(b: Battle, c: Combatant): boolean {
  * action or the Main as a second move (2.4.3), as a step in from close would.
  */
 export function closeIn(b: Battle, c: Combatant): boolean {
-  if (c.fixed || c.spell.snared || (c.moveUsed && c.mainUsed)) return false;
+  if (c.fixed || c.aboard || c.spell.snared || (c.moveUsed && c.mainUsed)) return false;
   if (!engage(b, c)) return false;
   if (!c.moveUsed) c.moveUsed = true;
   else c.mainUsed = true;
