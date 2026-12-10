@@ -1,0 +1,66 @@
+/* A full level map's legend (docs/presentation-plan.md, V4): scale bar and compass under the map. */
+.map-legend text {
+  fill: #b8ad98;
+  font-size: 7px;
+  font-family: var(--font-body);
+}
+
+.map-legend rect.dark {
+  fill: #e8e1d2;
+}
+
+.map-legend rect.light {
+  fill: #5a5248;
+}
+
+.map-legend .compass .needle {
+  fill: var(--error);
+}
+
+.map-legend .compass .tail {
+  fill: #b8ad98;
+}
+
+/* The key under a full level map: the glyphs drawn on this level and their names. */
+.map-key {
+  margin: 0;
+  font-size: 0.85em;
+}
+
+/* The dungeon automap's stairs: the way out green, up gold, down brown, each with its glyph. */
+.automap .seen.out {
+  fill: #2f6b3a;
+}
+
+.automap .seen.up {
+  fill: #8a7a4a;
+}
+
+.automap .seen.down {
+  fill: #6b4a2a;
+}
+
+.automap .mark text {
+  fill: #e8e1d2;
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.automap .mark.trap text {
+  fill: #f6d2c8;
+}
+
+.automap .mark.chest text {
+  fill: #e0b84a;
+}
+
+.automap .mark rect.under-party {
+  fill: none;
+  stroke: #e8e1d2;
+  stroke-width: 1.5;
+}
+
+.automap .mark.lock rect {
+  fill: #e06a55;
+}

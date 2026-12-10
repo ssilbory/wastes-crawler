@@ -489,6 +489,10 @@ test('walks to a square clicked on the automap, and to the stairs', async ({ pag
      save.dungeon.seen['barrow-upper'] = Array.from({ length: 100 }, (_, i) => (i % 10) + ',' + Math.floor(i / 10));`,
   );
   await page.getByRole('button', { name: 'Expand dungeon map' }).click();
+  // The key names only what the map draws (Sam's call).
+  await expect(page.getByRole('region', { name: 'Automap' }).locator('.map-key')).toHaveText(
+    '⇧ way out to the surface · ↓ stairs down',
+  );
   const map = page.getByRole('region', { name: 'Automap' }).locator('svg.automap');
   const point = await map.evaluate((svg: SVGSVGElement) => {
     const matrix = svg.getScreenCTM();
@@ -507,5 +511,8 @@ test('walks to a square clicked on the automap, and to the stairs', async ({ pag
   // The nearest stairs from here are the way out.
   await page.getByRole('button', { name: 'Walk to the stairs' }).click();
   await expect.poll(at, { timeout: 15_000 }).toBe('1,8');
-  await expect(page.getByRole('button', { name: 'Climb out of The Old Barrow' })).toBeVisible();
+  // Lit on the way out, as Chrome's Back to the rig is.
+  await expect(page.getByRole('button', { name: 'Climb out of The Old Barrow' })).toHaveClass(
+    'create',
+  );
 });

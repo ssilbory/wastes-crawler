@@ -82,11 +82,21 @@ test('goes into the Old Transit Hub and back out to the rig', async ({ page }, t
     page.getByRole('heading', { name: 'Old Transit Hub: Old Transit Hub, level 1' }),
   ).toBeVisible();
   await expect(page.getByRole('region', { name: 'Here' })).toContainText('The way out to the rig.');
+  // The minimap stands beside the view where there's room, as the fantasy dungeon's does.
+  const viewBox = await page.getByRole('img', { name: 'Old Transit Hub view' }).boundingBox();
+  const minimap = await page.getByRole('button', { name: 'Expand crawl map' }).boundingBox();
+  if (!viewBox || !minimap) throw new Error('Crawl scene did not render');
+  expect(minimap.x).toBeGreaterThan(viewBox.x + viewBox.width);
   await page.getByRole('button', { name: 'Expand crawl map' }).click();
   const map = page.getByRole('dialog', { name: 'Crawl map' });
   await expect(map.getByRole('img', { name: 'Crawl map' })).toBeVisible();
   await expect(map).toContainText('The way out to the rig.');
   await expect(map.locator('.crawl-map-key')).toHaveText('⇧ way out to the rig');
+  await expect(map.locator('.map-legend')).toContainText('meters');
+  await expect(map.getByRole('img', { name: 'Crawl map' })).toHaveScreenshot(
+    'old-transit-hub-map.png',
+    { threshold: 0.05 },
+  );
   await map.getByRole('button', { name: 'Close map' }).click();
   await expect(map).toHaveCount(0);
   await expect(
@@ -100,7 +110,25 @@ test('goes into the Old Transit Hub and back out to the rig', async ({ page }, t
   await page.screenshot({ path: testInfo.outputPath('crawl.png'), fullPage: true });
   const toRig = page.getByRole('button', { name: 'Back to the rig' });
   await expect(toRig).toHaveClass('create');
-  await page.getByRole('button', { name: 'Forward', exact: true }).click();
+  // The square ahead, tapped on the full map, walks the crew there (Sam's call).
+  const crew = () =>
+    page.evaluate(() => {
+      const world = JSON.parse(localStorage.getItem('wastes-crawler.chrome.world') as string);
+      return world.crawl as { at: { x: number; y: number }; facing: 'n' | 'e' | 's' | 'w' };
+    });
+  const start = await crew();
+  const step = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }[start.facing];
+  const ahead = { x: start.at.x + (step?.[0] ?? 0), y: start.at.y + (step?.[1] ?? 0) };
+  await page.getByRole('button', { name: 'Expand crawl map' }).click();
+  const point = await map.getByRole('img', { name: 'Crawl map' }).evaluate((svg, at) => {
+    const matrix = (svg as SVGSVGElement).getScreenCTM();
+    if (!matrix) throw new Error('Crawl map is offscreen');
+    const screen = new DOMPoint((at.x + 0.5) * 18, (at.y + 0.5) * 18).matrixTransform(matrix);
+    return { x: screen.x, y: screen.y };
+  }, ahead);
+  await page.mouse.click(point.x, point.y);
+  await expect(map).toHaveCount(0);
+  await expect.poll(async () => (await crew()).at).toEqual(ahead);
   await expect(toRig).not.toHaveClass('create');
   await page.getByRole('button', { name: 'Turn right' }).click();
   await expect(view).toHaveScreenshot('old-transit-hub-side-corridor.png', snapshot);

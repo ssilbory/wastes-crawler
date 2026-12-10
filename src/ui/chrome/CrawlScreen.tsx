@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { disarmTrap, lootCache, workLock } from '../../game/cwn/crawl/act.ts';
 import { here, stairsAt } from '../../game/cwn/crawl/levels.ts';
+import { walkCrew } from '../../game/cwn/crawl/path.ts';
 import { leaveSite, stepCrew, takeStairs, turnCrew } from '../../game/cwn/crawl/walk.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { actionForKey } from '../../game/settings.ts';
@@ -9,13 +10,17 @@ import { FACING_NAMES } from '../../render/automap-view.ts';
 import { crawlNotes, crawlTarget } from '../../render/crawl-notes.ts';
 import { crawlView, viewStyle } from '../../render/crawl-view.ts';
 import type { PartyMove } from '../../render/dungeon-motion.ts';
+import type { WalkResult } from '../../rules/grid-path.ts';
+import type { Cell } from '../../rules/grid.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { isShortcut } from '../keys.ts';
+import { PHONE, useMedia } from '../media.ts';
 import { getSettings } from '../settings-store.ts';
 import { DungeonControls } from '../world/DungeonControls.tsx';
 import { DungeonView } from '../world/DungeonView.tsx';
 import { PopOut } from '../world/PopOut.tsx';
-import { CrawlMap, MapKey } from './CrawlMap.tsx';
+import { useWalk } from '../world/useWalk.ts';
+import { CrawlMap, crawlWindow, MapKey } from './CrawlMap.tsx';
 import { CrewStrip } from './CrewStrip.tsx';
 import { JackInPanel, networkHere } from './JackInPanel.tsx';
 import { RoadLog } from './RoadLog.tsx';
@@ -72,6 +77,16 @@ export function CrawlScreen(props: {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [ctx]);
+  // Walking to a square picked on the map, a step at a time; a stop says why on the line above the pad.
+  const walk = useWalk((to: Cell) => {
+    let r: WalkResult = { kind: 'stopped', reason: null };
+    play((w, rng) => {
+      r = walkCrew(ctx, w, rng, to);
+      return r.kind === 'stopped' ? r.reason : null;
+    });
+    return r;
+  });
+  const phone = useMedia(PHONE);
   const move = (m: PartyMove) =>
     play((w, rng) => ('turn' in m ? turnCrew(w, m.turn) : stepCrew(ctx, w, rng, m.step)));
   const atExit = stairsAt(h, h.crawl.at) === 'out';
@@ -170,7 +185,19 @@ export function CrawlScreen(props: {
                 <button type="button" onClick={close}>
                   Close map
                 </button>
-                <CrawlMap h={h} label="Crawl map" />
+                <CrawlMap
+                  h={h}
+                  label="Crawl map"
+                  onPick={
+                    fight
+                      ? undefined
+                      : (cell) => {
+                          close();
+                          walk.walkTo(cell);
+                        }
+                  }
+                  window={phone ? crawlWindow(h) : undefined}
+                />
                 <MapKey h={h} />
                 {noteList}
               </section>

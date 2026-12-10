@@ -1,11 +1,22 @@
 // Read-only drawing data for the dungeon automap: the cells the party has seen on this level, their
 // walls and doors, and an arrow for the party. Secret doors draw as walls until found, and traps
-// as floor until known. Groups of people or monsters standing on seen cells are marked too.
+// as floor until known and once disarmed. Groups of people or monsters standing on seen cells are
+// marked too, and the stairs, traps, locked doors, and chests (automap-marks.ts).
 import { knownEdges } from '../game/dungeon/secrets.ts';
 import type { GameData } from '../game/character/context.ts';
 import type { World } from '../game/world/types.ts';
-import { FACINGS, type Facing } from '../rules/grid.ts';
+import { cellKey, FACINGS, type Facing } from '../rules/grid.ts';
 import type { CellKind } from '../data/dungeon-map.ts';
+import { mapLines, type MapLine } from './map-lines.ts';
+import { mapLegend, type MapLegend } from './map-legend.ts';
+import type { LockMark, SquareMark } from './map-key.ts';
+import {
+  automapKey,
+  automapLocks,
+  automapMarks,
+  type AutomapKeyKind,
+  type AutomapMarkKind,
+} from './automap-marks.ts';
 import type { Furniture } from '../data/schemas/index.ts';
 import { levelOf } from '../game/dungeon/levels.ts';
 import { locatedMarks } from '../game/world/skull-locate.ts';
@@ -26,17 +37,11 @@ export interface AutomapCell {
   key: string;
   x: number;
   y: number;
-  kind: CellKind;
+  /** `out` for the stairs up to the surface. */
+  kind: CellKind | 'out';
 }
 
-export interface AutomapLine {
-  key: string;
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-  kind: 'wall' | 'door';
-}
+export type AutomapLine = MapLine;
 
 export interface Automap {
   width: number;
@@ -54,6 +59,12 @@ export interface Automap {
    * hoard's guards, a quest's guardians, until they are beaten or gone.
    */
   groups: { key: string; x: number; y: number; title: string }[];
+  /** Glyphs on seen squares: the stairs, known armed traps, and unopened chests. */
+  marks: SquareMark<AutomapMarkKind>[];
+  /** Locked doors on the edges of seen squares, until opened. */
+  locks: LockMark[];
+  /** The kinds drawn, for the map's key. */
+  key: AutomapKeyKind[];
   /** The party's arrow as SVG polygon points. */
   party: string;
 }
@@ -64,20 +75,6 @@ export const FACING_NAMES: Record<Facing, string> = {
   s: 'south',
   w: 'west',
 };
-
-/** The two ends of a cell's edge, in pixels. */
-function edgeLine(
-  x: number,
-  y: number,
-  side: Facing,
-  size: number,
-): [number, number, number, number] {
-  const [l, t, r, b] = [x * size, y * size, (x + 1) * size, (y + 1) * size];
-  if (side === 'n') return [l, t, r, t];
-  if (side === 's') return [l, b, r, b];
-  if (side === 'w') return [l, t, l, b];
-  return [r, t, r, b];
-}
 
 /** An arrow in the middle of a cell, pointing the way the party faces. */
 function arrow(x: number, y: number, f: Facing, size: number): string {
@@ -103,35 +100,34 @@ export function automap(w: World, data: GameData, size = MAP_CELL): Automap | nu
   if (!s) return null;
   const { level, map } = levelOf(data, s.dungeon, s.level);
   const seen = new Set(s.seen[s.level] ?? []);
-  const edge = knownEdges(w, data);
-  const cells: AutomapCell[] = [];
-  const lines = new Map<string, AutomapLine>();
-  for (const key of s.seen[s.level] ?? []) {
+  const out = new Set(level.links.filter((l) => 'surface' in l.to).map((l) => cellKey(l.at)));
+  const cells: AutomapCell[] = (s.seen[s.level] ?? []).map((key) => {
     const [x, y] = key.split(',').map(Number) as [number, number];
     const cell = map.cell({ x, y });
-    // Traps show once known, and secret doors once found; until then they look like the rest.
-    const known = s.traps[s.level]?.[key] !== undefined;
-    cells.push({ key, x, y, kind: cell === 'trap' && !known ? 'floor' : cell });
-    for (const side of FACINGS) {
-      const e = edge({ x, y }, side);
-      if (e === 'open') continue;
-      const [x1, y1, x2, y2] = edgeLine(x, y, side, size);
-      const id = `${x1},${y1},${x2},${y2}`;
-      lines.set(id, { key: id, x1, y1, x2, y2, kind: e === 'door' ? 'door' : 'wall' });
-    }
-  }
+    // Traps show while known and armed; secret doors once found (knownEdges).
+    const armed = s.traps[s.level]?.[key] === 'noticed';
+    const kind = cell === 'trap' && !armed ? 'floor' : out.has(key) ? 'out' : cell;
+    return { key, x, y, kind };
+  });
+  const occupants = occupantsOf(w, data);
+  const located = locatedMarks(w, data);
+  const marks = automapMarks(cells, occupants, new Set(located.map((m) => m.key)));
+  const locks = automapLocks(w, data, cells);
   return {
     width: map.width * size,
     height: map.height * size,
     cells,
-    lines: [...lines.values()],
+    lines: mapLines(cells, knownEdges(w, data), size),
     sensed: (s.sensed[s.level] ?? []).map((key) => {
       const [x, y] = key.split(',').map(Number) as [number, number];
       return { key, x, y };
     }),
-    located: locatedMarks(w, data),
+    located,
+    marks,
+    locks,
+    key: automapKey(marks, locks),
     party: arrow(s.at.x, s.at.y, s.facing, size),
-    groups: [...occupantsOf(w, data)]
+    groups: [...occupants]
       .filter(([key, o]) => o.figures.length > 0 && seen.has(key))
       .map(([key, o]) => {
         const [x, y] = key.split(',').map(Number) as [number, number];
@@ -167,35 +163,10 @@ export const GROUP_ART =
 /** A dungeon cell is 10 feet across (docs/rules-adaptation.md, Dungeon exploration: Turns). */
 export const CELL_FEET = 10;
 
-/** Height of the strip under the map that holds its scale and compass. */
-export const LEGEND_HEIGHT = 22;
+/** The automap's legend, labelled in feet. */
+export type AutomapLegend = MapLegend;
 
-/**
- * The automap's legend, in the strip under the map (docs/presentation-plan.md, V4): a scale bar of
- * alternating cell-long blocks, up to five, labelled in feet, and a compass rose at the right. The
- * map is always drawn north up.
- */
-export interface AutomapLegend {
-  blocks: { x: number; width: number; dark: boolean }[];
-  /** Where the bar sits, and its label. */
-  y: number;
-  label: string;
-  compass: { x: number; y: number };
-}
-
-export function automapLegend(
+export const automapLegend = (
   map: Pick<Automap, 'width' | 'height'>,
   size = MAP_CELL,
-): AutomapLegend {
-  const cells = Math.max(1, Math.min(5, Math.floor(map.width / size) - 3));
-  return {
-    blocks: Array.from({ length: cells }, (_, i) => ({
-      x: i * size,
-      width: size,
-      dark: i % 2 === 0,
-    })),
-    y: map.height + 12,
-    label: `${cells * CELL_FEET} feet`,
-    compass: { x: map.width - 8, y: map.height + LEGEND_HEIGHT / 2 + 1 },
-  };
-}
+): AutomapLegend => mapLegend(map, size, { per: CELL_FEET, name: 'feet' });

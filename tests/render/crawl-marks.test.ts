@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { here, lockKey } from '../../src/game/cwn/crawl/levels.ts';
 import { enterSite } from '../../src/game/cwn/crawl/walk.ts';
-import { lockMarks, mapKeyKinds, seenStairs, squareMarks } from '../../src/render/crawl-marks.ts';
+import {
+  crawlLegend,
+  lockMarks,
+  mapKeyKinds,
+  seenStairs,
+  squareMarks,
+} from '../../src/render/crawl-marks.ts';
 import { atSite, crawlCtx } from '../game/cwn/crawl/helpers.ts';
 
 const EVERY = ['0,0', '1,0', '2,0', '3,0', '0,1', '1,1', '2,1', '3,1'];
@@ -105,5 +111,10 @@ describe('crawl map marks', () => {
       'cache',
       'lock',
     ]);
+  });
+
+  it('labels the scale in meters, three a square', () => {
+    const { h } = seeing([]);
+    expect(crawlLegend(h(), 18).label).toBe('3 meters');
   });
 });

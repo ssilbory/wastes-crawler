@@ -2,18 +2,30 @@
 // (Sam's calls, docs/rules-adaptation.md: Networks, Remote links, Left behind), devices, loot not
 // yet taken, spotted traps, and locked doors.
 import { featureKey, lockKey, stairsAt, type Here } from '../game/cwn/crawl/levels.ts';
-import { cellKey, FACINGS, type Cell } from '../rules/grid.ts';
+import { cellKey, type Cell } from '../rules/grid.ts';
+import {
+  drawnKinds,
+  gatherMarks,
+  lockMarks as locksOn,
+  OUT_GLYPH,
+  SHARED_KEY,
+  type KeyEntry,
+  type LockMark,
+  type SquareMark,
+} from './map-key.ts';
+import { mapLegend, type MapLegend } from './map-legend.ts';
 
+export type { LockMark };
 export type StairKind = 'out' | 'up' | 'down';
 export type MarkKind =
   'hacker' | 'link' | 'terminal' | 'sentry' | 'camera' | 'safe' | 'cache' | 'trap';
 export type KeyKind = StairKind | MarkKind | 'lock';
 
 /** Each kind's glyph and name, in the order the map key lists them. */
-export const MAP_KEY: Record<KeyKind, { glyph: string; title: string }> = {
-  out: { glyph: '⇧', title: 'Way out to the rig' },
-  up: { glyph: '↑', title: 'Stairs up' },
-  down: { glyph: '↓', title: 'Stairs down' },
+export const MAP_KEY: Record<KeyKind, KeyEntry> = {
+  out: { glyph: OUT_GLYPH, title: 'Way out to the rig' },
+  up: SHARED_KEY.up,
+  down: SHARED_KEY.down,
   hacker: { glyph: '@', title: 'Hacker left jacked in' },
   link: { glyph: '◎', title: 'Remote link' },
   terminal: { glyph: '▣', title: 'Terminal' },
@@ -21,19 +33,10 @@ export const MAP_KEY: Record<KeyKind, { glyph: string; title: string }> = {
   camera: { glyph: '◉', title: 'Camera' },
   safe: { glyph: '▦', title: 'Safe' },
   cache: { glyph: '□', title: 'Cache of salvage' },
-  trap: { glyph: '✕', title: 'Trap' },
-  lock: { glyph: '▮', title: 'Locked door' },
+  trap: SHARED_KEY.trap,
+  lock: SHARED_KEY.lock,
 };
 const ORDER = Object.keys(MAP_KEY) as KeyKind[];
-
-/** A seen square's marks, the first of them drawn and all of them named. */
-export interface SquareMark extends Cell {
-  kinds: MarkKind[];
-}
-/** A locked door, on the east or south side of its square. */
-export interface LockMark extends Cell {
-  side: 'e' | 's';
-}
 
 export const seenSquares = (h: Here): Cell[] =>
   (h.crawl.seen[h.crawl.level] ?? []).map((key) => {
@@ -49,7 +52,7 @@ export const seenStairs = (h: Here): (Cell & { kind: StairKind })[] =>
   });
 
 /** What lies on each seen square: unfinished features, and the crew's jack-in points. */
-export function squareMarks(h: Here): SquareMark[] {
+export function squareMarks(h: Here): SquareMark<MarkKind>[] {
   const { level, hacker, link } = h.crawl;
   const seen = new Set(h.crawl.seen[level] ?? []);
   const found: (Cell & { kind: MarkKind })[] = [];
@@ -62,40 +65,34 @@ export function squareMarks(h: Here): SquareMark[] {
     if (f.kind === 'foes' || f.kind === 'boss') continue;
     found.push({ ...f.at, kind: f.kind });
   }
-  const bySquare = new Map<string, SquareMark>();
-  for (const m of found.filter((m) => seen.has(cellKey(m)))) {
-    const mark = bySquare.get(cellKey(m)) ?? { x: m.x, y: m.y, kinds: [] };
-    mark.kinds.push(m.kind);
-    bySquare.set(cellKey(m), mark);
-  }
-  return [...bySquare.values()].map((m) => ({
-    ...m,
-    kinds: m.kinds.sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)),
-  }));
+  return gatherMarks(
+    found.filter((m) => seen.has(cellKey(m))),
+    ORDER as MarkKind[],
+  );
 }
 
-/** The locked doors on the edges of seen squares, each once. */
-export function lockMarks(h: Here): LockMark[] {
-  const { level } = h.crawl;
-  const out = new Map<string, LockMark>();
-  for (const c of seenSquares(h)) {
-    for (const side of FACINGS) {
-      const key = lockKey(level, c, side);
-      if (!h.map.locked(c, side) || h.state.unlocked.includes(key)) continue;
-      // lockKey names the door from the square to its west or north.
-      const at = side === 'w' ? { x: c.x - 1, y: c.y } : side === 'n' ? { x: c.x, y: c.y - 1 } : c;
-      out.set(key, { ...at, side: side === 'w' || side === 'e' ? 'e' : 's' });
-    }
-  }
-  return [...out.values()];
-}
+/** The locked doors on the edges of seen squares, each once, until unlocked. */
+export const lockMarks = (h: Here): LockMark[] =>
+  locksOn(
+    seenSquares(h),
+    (c, side) =>
+      h.map.locked(c, side) && !h.state.unlocked.includes(lockKey(h.crawl.level, c, side)),
+  );
 
 /** The kinds drawn on this level's map, in key order, so the key gives nothing unseen away. */
-export function mapKeyKinds(h: Here): KeyKind[] {
-  const drawn = new Set<KeyKind>([
+export const mapKeyKinds = (h: Here): KeyKind[] =>
+  drawnKinds(ORDER, [
     ...seenStairs(h).map((s) => s.kind),
     ...squareMarks(h).map((m) => m.kinds[0] as MarkKind),
     ...(lockMarks(h).length ? (['lock'] as const) : []),
   ]);
-  return ORDER.filter((k) => drawn.has(k));
-}
+
+/** A crawl square is shown as 3 meters across (Sam's call, 2026-12-09). */
+export const SQUARE_METERS = 3;
+
+/** The crawl map's legend, labelled in meters. */
+export const crawlLegend = (h: Here, size: number): MapLegend =>
+  mapLegend({ width: h.map.width * size, height: h.map.height * size }, size, {
+    per: SQUARE_METERS,
+    name: 'meters',
+  });

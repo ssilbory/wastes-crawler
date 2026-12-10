@@ -1,0 +1,87 @@
+/* Chrome Wastes crawl sites: the seen squares, their walls and doors, what's on them, and the crew. */
+.crawl-map {
+  width: 100%;
+  max-width: 20rem;
+}
+.crawl-map.pickable {
+  cursor: pointer;
+}
+/* One translucent fill keeps adjoining squares from drawing seams. */
+.crawl-map .mapped-floor {
+  fill: rgb(166 171 178 / 24%);
+}
+.crawl-map .walls {
+  stroke: #c9a46a;
+  stroke-width: 2;
+  fill: none;
+}
+.crawl-map line.door {
+  stroke: #c47a3a;
+  stroke-width: 3;
+}
+.crawl-map :is(.stairs, .mark) text,
+.crawl-map text.crew {
+  fill: #e8d8b0;
+  font-size: 12px;
+  text-anchor: middle;
+}
+.crawl-map circle.foe {
+  fill: #c84a3a;
+}
+.crawl-map .stairs rect {
+  fill: #6b5326;
+}
+.crawl-map .stairs.out rect {
+  fill: #2f6b3a;
+}
+
+/* The preview beside the view: walls and doors in thin lines. */
+.crawl-map.lines-only .stairs rect {
+  fill-opacity: 0.7;
+}
+.crawl-map.lines-only .walls {
+  stroke: #d7d9dd;
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.crawl-map.lines-only line.door {
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Seen features: jack-in points cyan, devices red, loot gold, traps orange, locked doors bars. */
+.crawl-map .mark text {
+  font-weight: 700;
+}
+.crawl-map .mark rect.under-party {
+  fill: none;
+  stroke-width: 1.5;
+}
+.crawl-map .mark:is(.hacker, .link, .terminal) text {
+  fill: #5fd3e0;
+}
+.crawl-map .mark:is(.hacker, .link, .terminal) rect.under-party {
+  stroke: #5fd3e0;
+}
+.crawl-map .mark:is(.sentry, .camera) text {
+  fill: #e06a55;
+}
+.crawl-map .mark:is(.sentry, .camera) rect.under-party {
+  stroke: #e06a55;
+}
+.crawl-map .mark:is(.safe, .cache) text {
+  fill: #e2b84a;
+}
+.crawl-map .mark:is(.safe, .cache) rect.under-party {
+  stroke: #e2b84a;
+}
+.crawl-map .mark.trap text {
+  fill: #f08a2c;
+}
+.crawl-map .mark.trap rect.under-party {
+  stroke: #f08a2c;
+}
+.crawl-map .mark.lock rect {
+  fill: #e06a55;
+}
