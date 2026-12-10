@@ -176,7 +176,7 @@ describe('dungeon automap', () => {
   it('shows a secret door as a wall, the stairs, and a party facing north', () => {
     const m = automap(at(1, 8, 'n', ['3,1', '1,8']), data);
     expect(m?.lines.find((l) => l.key === '64,16,64,32')?.kind).toBe('wall');
-    expect(m?.cells[1]?.kind).toBe('up');
+    expect(m?.cells[1]?.kind).toBe('out');
     expect(m?.party).toBe('24.0,130.4 28.5,141.6 19.5,141.6');
   });
 

@@ -4,6 +4,7 @@ import { ConfirmButton } from '../confirm.tsx';
 import '../builder/builder.css';
 import '../builder/wizard.css';
 import './chrome.css';
+import './crawl-map.css';
 import './combat-art.css';
 import './wastes-exploration.css';
 import {

@@ -1,33 +1,40 @@
 import {
   automapLegend,
   GROUP_ART,
-  LEGEND_HEIGHT,
   LOCATED_ART,
   MAP_CELL,
   type Automap as AutomapData,
-  type AutomapLegend,
 } from '../../render/automap-view.ts';
+import { AUTOMAP_KEY } from '../../render/automap-marks.ts';
 import { furnitureParts } from '../../render/furniture-art.ts';
 import type { MapWindow } from '../../render/automap-window.ts';
+import { floorPath, wallPath } from '../../render/map-lines.ts';
+import { LEGEND_HEIGHT } from '../../render/map-legend.ts';
+import type { Cell } from '../../rules/grid.ts';
+import { MapLegend } from './MapLegend.tsx';
+import { LockBars, MapMarks } from './MapMarks.tsx';
+import { pickSquare } from './map-pick.ts';
 
 /**
- * The dungeon automap: the cells seen on this level, their walls and doors, magic sensed, what the
- * dead have located, groups seen standing in their cells, and the party's arrow, with a scale and a compass under it (docs/presentation-plan.md, V4).
+ * The dungeon automap: the cells seen on this level, their walls and doors, the stairs, traps,
+ * locks, and chests marked, magic sensed, what the dead have located, groups seen standing in
+ * their cells, and the party's arrow, with a scale and a compass under it (docs/presentation-plan.md,
+ * V4).
  */
 export function Automap(props: {
   map: AutomapData;
   label: string;
   linesOnly?: boolean;
   /** A square clicked, to walk to (useWalk.ts). */
-  onPick?: ((cell: { x: number; y: number }) => void) | undefined;
+  onPick?: ((cell: Cell) => void) | undefined;
   /** Only this part of the map, with no legend, as a phone shows it (automap-window.ts). */
   window?: MapWindow | undefined;
+  /** The party's square, so a mark there gives way to its arrow. */
+  at: Cell;
 }) {
   const { map, onPick, linesOnly, window: part } = props;
   const ordinary = (cell: AutomapData['cells'][number]) =>
     cell.kind === 'floor' || cell.kind === 'npc';
-  const legend = automapLegend(map);
-  const end = legend.blocks.at(-1) as AutomapLegend['blocks'][number];
   const box = part
     ? `${part.x - 2} ${part.y - 2} ${part.width + 4} ${part.height + 4}`
     : `-2 -2 ${map.width + 4} ${map.height + LEGEND_HEIGHT + 4}`;
@@ -39,32 +46,12 @@ export function Automap(props: {
       class={['automap', onPick && 'pickable', part && 'windowed'].filter(Boolean).join(' ')}
       onClick={
         onPick &&
-        ((e) => {
-          // From the click to the map's own units, however the map is scaled or letterboxed to
-          // fit its box (a phone caps its height; mobile.css).
-          const svg = e.currentTarget as SVGSVGElement;
-          const ctm = svg.getScreenCTM();
-          if (!ctm) return;
-          const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
-          const x = Math.floor(at.x / MAP_CELL);
-          const y = Math.floor(at.y / MAP_CELL);
-          if (x >= 0 && y >= 0 && x * MAP_CELL < map.width && y * MAP_CELL < map.height)
-            onPick({ x, y });
-        })
+        ((e) => pickSquare(e, MAP_CELL, map.width / MAP_CELL, map.height / MAP_CELL, onPick))
       }
     >
       {!linesOnly && (
         <>
-          <path
-            class="mapped-floor"
-            d={map.cells
-              .filter(ordinary)
-              .map(
-                ({ x, y }) =>
-                  `M${x * MAP_CELL} ${y * MAP_CELL}h${MAP_CELL}v${MAP_CELL}h-${MAP_CELL}Z`,
-              )
-              .join('')}
-          />
+          <path class="mapped-floor" d={floorPath(map.cells.filter(ordinary), MAP_CELL)} />
           {map.cells
             .filter((cell) => !ordinary(cell))
             .map((c) => (
@@ -79,15 +66,7 @@ export function Automap(props: {
             ))}
         </>
       )}
-      {linesOnly && (
-        <path
-          class="wall-outline"
-          d={map.lines
-            .filter((edge) => edge.kind === 'wall')
-            .map(({ x1, y1, x2, y2 }) => `M${x1} ${y1}L${x2} ${y2}`)
-            .join('')}
-        />
-      )}
+      {linesOnly && <path class="wall-outline" d={wallPath(map.lines)} />}
       {map.lines
         .filter((edge) => !linesOnly || edge.kind === 'door')
         .map((l) => (
@@ -157,35 +136,14 @@ export function Automap(props: {
             <path d={GROUP_ART} />
           </svg>
         ))}
-      <polygon class="party" points={map.party} />
-      {!part && !linesOnly && (
-        <g class="legend">
-          {legend.blocks.map((b) => (
-            <rect
-              key={b.x}
-              class={b.dark ? 'dark' : 'light'}
-              x={b.x}
-              y={legend.y}
-              width={b.width}
-              height={4}
-            />
-          ))}
-          <text x={0} y={legend.y - 2}>
-            0
-          </text>
-          <text x={end.x + end.width} y={legend.y - 2} text-anchor="end">
-            {legend.label}
-          </text>
-          <g class="compass" transform={`translate(${legend.compass.x} ${legend.compass.y})`}>
-            <title>North is up</title>
-            <path class="needle" d="M0,-8L2.6,0H-2.6Z" />
-            <path class="tail" d="M0,8L2.6,0H-2.6Z" />
-            <text x={-8} y={3} text-anchor="end">
-              N
-            </text>
-          </g>
-        </g>
+      {!linesOnly && (
+        <>
+          <LockBars locks={map.locks} size={MAP_CELL} title={AUTOMAP_KEY.lock.title} />
+          <MapMarks marks={map.marks} table={AUTOMAP_KEY} size={MAP_CELL} at={props.at} />
+        </>
       )}
+      <polygon class="party" points={map.party} />
+      {!part && !linesOnly && <MapLegend legend={automapLegend(map)} />}
     </svg>
   );
 }

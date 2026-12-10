@@ -176,77 +176,9 @@
   min-width: 0;
 }
 
-/* Chrome Wastes crawl sites: the seen squares, their walls, and the crew. */
-.crawl-map {
-  width: 100%;
-  max-width: 20rem;
-}
-.crawl-map rect {
-  fill: #2a2620;
-}
-.crawl-map path {
-  stroke: #c9a46a;
-  stroke-width: 2;
-  fill: none;
-}
-.crawl-map text {
-  fill: #e8d8b0;
-  font-size: 12px;
-  text-anchor: middle;
-}
+/* Chrome Wastes crawl views. */
 .crawl-view:not(.transit-view, .shop-view, .relay-view) .dungeon-view {
   filter: saturate(0.4) sepia(0.25);
-}
-.crawl-map circle.foe {
-  fill: #c84a3a;
-}
-.crawl-map .stairs rect {
-  fill: #6b5326;
-}
-.crawl-map .stairs.out rect {
-  fill: #2f6b3a;
-}
-.crawl-map.lines-only .stairs rect {
-  fill-opacity: 0.7;
-}
-/* Seen features: jack-in points cyan, devices red, loot gold, traps orange, locked doors bars. */
-.crawl-map .mark text {
-  font-weight: 700;
-}
-.crawl-map .mark rect.under-crew {
-  fill: none;
-  stroke-width: 1.5;
-}
-.crawl-map .mark:is(.hacker, .link, .terminal) text {
-  fill: #5fd3e0;
-}
-.crawl-map .mark:is(.hacker, .link, .terminal) rect.under-crew {
-  stroke: #5fd3e0;
-}
-.crawl-map .mark:is(.sentry, .camera) text {
-  fill: #e06a55;
-}
-.crawl-map .mark:is(.sentry, .camera) rect.under-crew {
-  stroke: #e06a55;
-}
-.crawl-map .mark:is(.safe, .cache) text {
-  fill: #e2b84a;
-}
-.crawl-map .mark:is(.safe, .cache) rect.under-crew {
-  stroke: #e2b84a;
-}
-.crawl-map .mark.trap text {
-  fill: #f08a2c;
-}
-.crawl-map .mark.trap rect.under-crew {
-  stroke: #f08a2c;
-}
-.crawl-map .mark.lock rect {
-  fill: #e06a55;
-}
-.crawl-map-key {
-  margin: 0;
-  font-size: 0.85em;
 }
 
 /* A two-way choice (pick or roll a background): the chosen one is lit, not the first. */

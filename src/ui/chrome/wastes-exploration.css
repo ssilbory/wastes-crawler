@@ -133,13 +133,6 @@
   max-height: 150px;
 }
 
-.crawl-map.lines-only path {
-  stroke: #d7d9dd;
-  stroke-width: 1.5px;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-
 .wastes-exploration .dungeon-map .crawl-map {
   width: 100%;
   height: 100%;

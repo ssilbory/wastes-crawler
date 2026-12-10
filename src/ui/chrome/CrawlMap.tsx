@@ -1,14 +1,21 @@
 import type { Here } from '../../game/cwn/crawl/levels.ts';
+import { automapWindow, type MapWindow } from '../../render/automap-window.ts';
 import {
+  crawlLegend,
   lockMarks,
   MAP_KEY,
   mapKeyKinds,
   seenSquares,
   seenStairs,
   squareMarks,
-  type LockMark,
-  type MarkKind,
 } from '../../render/crawl-marks.ts';
+import { LEGEND_HEIGHT } from '../../render/map-legend.ts';
+import { floorPath, mapLines, wallPath } from '../../render/map-lines.ts';
+import type { Cell } from '../../rules/grid.ts';
+import { MapKey as Key } from '../world/MapKey.tsx';
+import { MapLegend } from '../world/MapLegend.tsx';
+import { LockBars, MapMarks } from '../world/MapMarks.tsx';
+import { pickSquare } from '../world/map-pick.ts';
 
 const CELL = 18;
 /** The preview's window on the level, in squares, centred on the crew. */
@@ -16,54 +23,39 @@ const WINDOW = { width: 9, height: 7 };
 
 /** The key to what the map draws on this level, so it gives away nothing unseen. */
 export function MapKey(props: { h: Here }) {
-  const kinds = mapKeyKinds(props.h);
-  if (!kinds.length) return null;
-  return (
-    <p class="crawl-map-key">
-      {kinds.map((k) => `${MAP_KEY[k].glyph} ${MAP_KEY[k].title.toLowerCase()}`).join(' · ')}
-    </p>
-  );
+  return <Key kinds={mapKeyKinds(props.h)} table={MAP_KEY} />;
 }
 
-/** A bar across a locked door, on the east or south edge of its square. */
-function LockBar(props: { lock: LockMark }) {
-  const { x, y, side } = props.lock;
-  const across = { x: x * CELL + CELL / 4, y: y * CELL + CELL / 4 };
-  const bar =
-    side === 'e'
-      ? { x: (x + 1) * CELL - 2, y: across.y, width: 4, height: CELL / 2 }
-      : { x: across.x, y: (y + 1) * CELL - 2, width: CELL / 2, height: 4 };
-  return (
-    <g class="mark lock">
-      <title>{MAP_KEY.lock.title}</title>
-      <rect {...bar} />
-    </g>
+/** The part of the full map a phone shows, framing what's seen and following the crew. */
+export const crawlWindow = (h: Here): MapWindow =>
+  automapWindow(
+    { width: h.map.width * CELL, height: h.map.height * CELL, cells: seenSquares(h) },
+    h.crawl.at,
+    CELL,
   );
-}
 
 /**
- * The squares the crew has seen on this level, with their walls, and the crew. `linesOnly` draws
- * just the walls, stairs, and the crew's arrow, for the corner preview over the view.
+ * The squares the crew has seen on this level, with their walls and doors, and the crew. The full
+ * map fills the seen squares, marks what's on them, and has a scale and compass under it; a square
+ * clicked walks the crew there. `linesOnly` draws just the walls, doors, stairs, and the crew's
+ * arrow, for the preview beside the view.
  */
-export function CrawlMap(props: { h: Here; label: string; linesOnly?: boolean }) {
-  const { h, linesOnly } = props;
-  const lines: string[] = [];
+export function CrawlMap(props: {
+  h: Here;
+  label: string;
+  linesOnly?: boolean;
+  onPick?: ((cell: Cell) => void) | undefined;
+  /** Only this part of the map, with no legend, as a phone shows it. */
+  window?: MapWindow | undefined;
+}) {
+  const { h, linesOnly, onPick, window: part } = props;
   const squares = seenSquares(h);
-  for (const c of squares) {
-    const { x, y } = c;
-    const X = x * CELL;
-    const Y = y * CELL;
-    if (h.map.edge(c, 'n') !== 'open') lines.push(`M${X} ${Y}h${CELL}`);
-    if (h.map.edge(c, 's') !== 'open') lines.push(`M${X} ${Y + CELL}h${CELL}`);
-    if (h.map.edge(c, 'w') !== 'open') lines.push(`M${X} ${Y}v${CELL}`);
-    if (h.map.edge(c, 'e') !== 'open') lines.push(`M${X + CELL} ${Y}v${CELL}`);
-  }
+  const lines = mapLines(squares, h.map.edge, CELL);
   const stairs = seenStairs(h);
   const marks = linesOnly ? [] : squareMarks(h);
-  const locks = linesOnly ? [] : lockMarks(h);
   const { x, y } = h.crawl.at;
-  const crewOn = (s: { x: number; y: number }) => s.x === x && s.y === y;
-  const marked = (s: { x: number; y: number }) => marks.some((m) => m.x === s.x && m.y === s.y);
+  const crewOn = (s: Cell) => s.x === x && s.y === y;
+  const marked = (s: Cell) => marks.some((m) => m.x === s.x && m.y === s.y);
   const arrow = { n: '▲', e: '▶', s: '▼', w: '◀' }[h.crawl.facing];
   const foes =
     !linesOnly && h.state.net.analyzed.includes(h.crawl.level)
@@ -73,6 +65,8 @@ export function CrawlMap(props: { h: Here; label: string; linesOnly?: boolean })
             !h.state.done.includes(`${h.crawl.level}:${f.at.x},${f.at.y}:${f.kind}`),
         )
       : [];
+  const width = h.map.width * CELL;
+  const height = h.map.height * CELL;
   const box = linesOnly
     ? [
         (x - (WINDOW.width - 1) / 2) * CELL,
@@ -80,19 +74,26 @@ export function CrawlMap(props: { h: Here; label: string; linesOnly?: boolean })
         WINDOW.width * CELL,
         WINDOW.height * CELL,
       ]
-    : [-2, -2, h.map.width * CELL + 4, h.map.height * CELL + 4];
+    : part
+      ? [part.x - 2, part.y - 2, part.width + 4, part.height + 4]
+      : [-2, -2, width + 4, height + LEGEND_HEIGHT + 4];
   return (
     <svg
-      class={linesOnly ? 'crawl-map lines-only' : 'crawl-map'}
+      class={['crawl-map', linesOnly && 'lines-only', onPick && 'pickable']
+        .filter(Boolean)
+        .join(' ')}
       viewBox={box.join(' ')}
       role="img"
       aria-label={props.label}
+      onClick={onPick && ((e) => pickSquare(e, CELL, h.map.width, h.map.height, onPick))}
     >
-      {!linesOnly &&
-        squares.map((s) => (
-          <rect key={`${s.x},${s.y}`} x={s.x * CELL} y={s.y * CELL} width={CELL} height={CELL} />
+      {!linesOnly && <path class="mapped-floor" d={floorPath(squares, CELL)} />}
+      <path class="walls" d={wallPath(lines)} />
+      {lines
+        .filter((l) => l.kind === 'door')
+        .map((l) => (
+          <line key={l.key} class="door" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />
         ))}
-      <path d={lines.join('')} />
       {stairs.map((s) => (
         <g key={`${s.x},${s.y}`} class={`stairs ${s.kind}`}>
           <title>{MAP_KEY[s.kind].title}</title>
@@ -104,30 +105,8 @@ export function CrawlMap(props: { h: Here; label: string; linesOnly?: boolean })
           )}
         </g>
       ))}
-      {locks.map((l) => (
-        <LockBar key={`${l.x},${l.y},${l.side}`} lock={l} />
-      ))}
-      {marks.map((m) => {
-        const [kind] = m.kinds as [MarkKind];
-        return (
-          <g key={`${m.x},${m.y}`} class={`mark ${kind}`}>
-            <title>{m.kinds.map((k) => MAP_KEY[k].title).join(', ')}</title>
-            {crewOn(m) ? (
-              <rect
-                class="under-crew"
-                x={m.x * CELL + 1.5}
-                y={m.y * CELL + 1.5}
-                width={CELL - 3}
-                height={CELL - 3}
-              />
-            ) : (
-              <text x={m.x * CELL + CELL / 2} y={m.y * CELL + CELL * 0.75}>
-                {MAP_KEY[kind].glyph}
-              </text>
-            )}
-          </g>
-        );
-      })}
+      {!linesOnly && <LockBars locks={lockMarks(h)} size={CELL} title={MAP_KEY.lock.title} />}
+      <MapMarks marks={marks} table={MAP_KEY} size={CELL} at={h.crawl.at} />
       {foes.map((f) => (
         <circle
           key={`${f.at.x},${f.at.y}`}
@@ -137,9 +116,10 @@ export function CrawlMap(props: { h: Here; label: string; linesOnly?: boolean })
           r={CELL / 4}
         />
       ))}
-      <text x={x * CELL + CELL / 2} y={y * CELL + CELL * 0.75}>
+      <text class="crew" x={x * CELL + CELL / 2} y={y * CELL + CELL * 0.75}>
         {arrow}
       </text>
+      {!linesOnly && !part && <MapLegend legend={crawlLegend(h, CELL)} />}
     </svg>
   );
 }

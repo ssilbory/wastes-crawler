@@ -87,11 +87,6 @@
   fill: #4d463e;
 }
 
-.automap .seen.up,
-.automap .seen.down {
-  fill: #8a7a4a;
-}
-
 .automap line {
   stroke: #e8e1d2;
   stroke-width: 2;
@@ -220,29 +215,6 @@
 
 .inventory input[type='number'] {
   width: 4rem;
-}
-
-/* The automap's legend (docs/presentation-plan.md, V4): scale bar and compass under the map. */
-.automap .legend text {
-  fill: #b8ad98;
-  font-size: 7px;
-  font-family: var(--font-body);
-}
-
-.automap .legend rect.dark {
-  fill: #e8e1d2;
-}
-
-.automap .legend rect.light {
-  fill: #5a5248;
-}
-
-.automap .compass .needle {
-  fill: var(--error);
-}
-
-.automap .compass .tail {
-  fill: #b8ad98;
 }
 
 .automap .furniture .fill {

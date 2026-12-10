@@ -1,13 +1,10 @@
 import { useCallback, useLayoutEffect, useState } from 'preact/hooks';
 import { exitLabel, stairsHere, step, takeStairs, turnParty } from '../../game/dungeon/explore.ts';
 import { levelOf } from '../../game/dungeon/levels.ts';
-import { blind } from '../../game/dungeon/light.ts';
-import { knownEdges } from '../../game/dungeon/secrets.ts';
 import type { World } from '../../game/world/types.ts';
-import { automap, automapDark, FACING_NAMES } from '../../render/automap-view.ts';
-import { Automap } from './Automap.tsx';
-import { automapWindow } from '../../render/automap-window.ts';
-import { PHONE, useMedia } from '../media.ts';
+import { automap, automapDark } from '../../render/automap-view.ts';
+import { DungeonMapPopOut, DungeonMinimap } from './DungeonMap.tsx';
+import { DungeonReadouts } from './DungeonReadouts.tsx';
 import { dungeonView } from '../../render/dungeon-view.ts';
 import { lightView } from '../../render/dungeon-light.ts';
 import { DungeonView } from './DungeonView.tsx';
@@ -33,7 +30,6 @@ import { burrow, burrowers } from '../../game/dungeon/burrow.ts';
 import { castersOf, SIGIL, sigilEscape } from '../../game/world/waygates.ts';
 import { disarm, knownTrapAhead } from '../../game/dungeon/traps.ts';
 import type { TownResult } from '../../game/world/services.ts';
-import { lightText, turnText } from '../../render/light-view.ts';
 
 import type { KeyAction } from '../../data/schemas/index.ts';
 import { actionForKey } from '../../game/settings.ts';
@@ -41,7 +37,7 @@ import { getSettings } from '../settings-store.ts';
 import { isShortcut } from '../keys.ts';
 import { keyLabel } from '../../render/settings-view.ts';
 import { play } from '../sound.ts';
-import { nearestStairs } from '../../game/dungeon/walk.ts';
+import { nearestStairs, walkStep } from '../../game/dungeon/walk.ts';
 import { useWalk } from './useWalk.ts';
 import { KeyHelp } from './KeyHelp.tsx';
 import { dungeonKeys } from '../../render/key-help.ts';
@@ -123,35 +119,27 @@ export function DungeonScreen(props: {
     props.onChange();
   };
   // Walking to a square: each step plays as a step forward; a stop says why, if it needs saying.
-  const walk = useWalk(w, (r) => {
-    if (r.kind === 'stopped') setBump(r.reason);
-    else {
-      setBump(null);
-      play('step');
-      setMotion({ kind: motionOf({ step: 'forward' }, true), n: (motion?.n ?? 0) + 1 });
-    }
-    props.onChange();
-  });
+  const walk = useWalk(
+    (to) => walkStep(w, data, to),
+    (r) => {
+      if (r.kind === 'stopped') setBump(r.reason);
+      else {
+        setBump(null);
+        play('step');
+        setMotion({ kind: motionOf({ step: 'forward' }, true), n: (motion?.n ?? 0) + 1 });
+      }
+      props.onChange();
+    },
+  );
   const stairsAway = !w.encounter && !walk.walking ? nearestStairs(w, data) : null;
   const trap = knownTrapAhead(w, data);
   const { level } = levelOf(data, s.dungeon, s.level);
   const stairs = stairsHere(w, data);
   const map = automap(w, data);
-  // On a phone the map follows the party, so its squares stay big enough to tap.
-  const phone = useMedia(PHONE);
   const dark = automapDark(w, data);
   const canCamp = !w.encounter && !revive.open && !surrenderOpen(w) && onSafeSquare(w, data);
-  const edge = blind(w, data) ? null : knownEdges(w, data)(s.at, s.facing);
-  const target = w.encounter
-    ? 'Encounter'
-    : (trap?.name ??
-      (edge === 'door'
-        ? 'Door ahead'
-        : edge === 'open'
-          ? 'Passage ahead'
-          : edge
-            ? 'Wall ahead'
-            : 'Unknown'));
+  // Lit on the way out, as Chrome's Back to the rig is (Sam's call, 2026-12-09).
+  const onExit = stairs !== undefined && 'surface' in stairs.to;
   const stairsLabel = !stairs
     ? null
     : 'surface' in stairs.to
@@ -159,25 +147,7 @@ export function DungeonScreen(props: {
       : `Take the stairs to ${levelOf(data, s.dungeon, stairs.to.level).level.name}`;
   return (
     <div class="world dungeon exploration">
-      <header class="world-bar exploration-readouts">
-        <div>
-          <small>Location</small>
-          <strong>
-            {level.name}, facing {FACING_NAMES[s.facing]}
-          </strong>
-        </div>
-        <div>
-          <small>Target</small>
-          <strong>{target}</strong>
-        </div>
-        <div>
-          <small>Status</small>
-          <span>{lightText(w, data)}</span>
-          <span>
-            {turnText(w)} · Rations: {w.rations ? `d${w.rations}` : 'none'}
-          </span>
-        </div>
-      </header>
+      <DungeonReadouts world={w} trap={trap?.name ?? null} />
       <div class="world-main">
         <div class="world-left">
           <div class="dungeon-main">
@@ -190,19 +160,13 @@ export function DungeonScreen(props: {
               label="Dungeon view"
             />
             {map && (
-              <button
-                type="button"
-                class="map-preview"
-                aria-label="Expand dungeon map"
-                aria-expanded={mapOpen && !w.encounter}
-                onClick={() => setMapOpen(true)}
-              >
-                {dark ? (
-                  'Map dark'
-                ) : (
-                  <Automap map={map} label="Minimap" window={automapWindow(map, s.at)} linesOnly />
-                )}
-              </button>
+              <DungeonMinimap
+                map={map}
+                at={s.at}
+                dark={dark}
+                open={mapOpen && !w.encounter}
+                onOpen={() => setMapOpen(true)}
+              />
             )}
           </div>
           <div class="dungeon-side">
@@ -212,7 +176,12 @@ export function DungeonScreen(props: {
                 options (Sam's calls).
               */}
               {stairsLabel && !w.encounter && (
-                <button type="button" aria-keyshortcuts={keysFor('stairs')} onClick={climb}>
+                <button
+                  type="button"
+                  class={onExit ? 'create' : undefined}
+                  aria-keyshortcuts={keysFor('stairs')}
+                  onClick={climb}
+                >
                   {stairsLabel}
                 </button>
               )}
@@ -266,28 +235,14 @@ export function DungeonScreen(props: {
             </DungeonControls>
           </div>
           {map && mapOpen && !w.encounter && (
-            <PopOut label="Dungeon map" modal onEscape={closeMap}>
-              <section class="panel dungeon-map" aria-label="Automap">
-                <button type="button" onClick={closeMap}>
-                  Close map
-                </button>
-                {dark ? (
-                  <p class="automap-dark" role="img" aria-label={`Map of ${level.name}`}>
-                    Too dark to read the map
-                  </p>
-                ) : (
-                  <Automap
-                    map={map}
-                    label={`Map of ${level.name}`}
-                    onPick={(cell) => {
-                      closeMap();
-                      walk.walkTo(cell);
-                    }}
-                    window={phone ? automapWindow(map, s.at) : undefined}
-                  />
-                )}
-              </section>
-            </PopOut>
+            <DungeonMapPopOut
+              map={map}
+              levelName={level.name}
+              at={s.at}
+              dark={dark}
+              onClose={closeMap}
+              onPick={walk.walkTo}
+            />
           )}
           {canCamp && campOpen && (
             <PopOut label="Camp" modal onEscape={closeCamp}>

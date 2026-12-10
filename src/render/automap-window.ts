@@ -3,7 +3,7 @@
 // square too small to tap, so the phone frames what has been seen, a square of margin round it,
 // and follows the party once that grows past a dozen squares a side. Presentation only.
 import type { Cell } from '../rules/grid.ts';
-import { MAP_CELL, type Automap } from './automap-view.ts';
+import { MAP_CELL } from './automap-view.ts';
 
 /** The fewest and the most squares a side the window shows, where the level has that many. */
 export const WINDOW_LEAST = 7;
@@ -30,9 +30,9 @@ function span(lo: number, hi: number, at: number, n: number): [number, number] {
   return [Math.min(Math.max(0, start), n - count), count];
 }
 
-/** The window a phone shows of the automap, framing the seen squares and the party. */
+/** The window a phone shows of a level map, framing the seen squares and the party or crew. */
 export function automapWindow(
-  map: Pick<Automap, 'width' | 'height' | 'cells'>,
+  map: { width: number; height: number; cells: readonly Cell[] },
   at: Cell,
   size = MAP_CELL,
 ): MapWindow {
