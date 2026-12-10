@@ -8,17 +8,9 @@ import {
 } from '../../../rules/cwn/mods.ts';
 import { operatorSheet } from '../sheet.ts';
 import { modsOf } from '../vehicle-mods.ts';
-import { addLog, type WastesContext } from './world.ts';
+import { addLog, factorySlots, type WastesContext } from './world.ts';
 
 const skill = (o: WastesWorld['crew'][number], id: string) => o.skills[id] ?? null;
-
-/** Where the rig's factory mods sit in its mods: each at the first place its id isn't taken. */
-export function factorySlots(w: WastesWorld): Set<number> {
-  const slots = new Set<number>();
-  for (const id of w.rig.factory)
-    slots.add(w.rig.mods.findIndex((m, i) => m === id && !slots.has(i)));
-  return slots;
-}
 
 /**
  * Which of the rig's mods the crew can keep up, in the order they went on. Factory mods need no
@@ -55,7 +47,7 @@ export function keptUp(ctx: WastesContext, w: WastesWorld): Set<string> {
 
 /**
  * A day's upkeep: kept-up mods clear their backlog (an hour's work); the rest go another day
- * without, and stop working (2.8.3).
+ * without, and stop working (2.8.3). Factory mods are always kept up, so only built ones backlog.
  */
 export function upkeep(ctx: WastesContext, w: WastesWorld): void {
   const kept = keptUp(ctx, w);
@@ -73,3 +65,21 @@ export function upkeep(ctx: WastesContext, w: WastesWorld): void {
 /** 2.8.3: a mod a week without upkeep stops the vehicle it's on. */
 export const brokenDown = (w: WastesWorld): boolean =>
   Object.values(w.rig.backlog).some((d) => d >= VEHICLE_FAILS_AFTER_DAYS);
+
+/** One of the rig's mods as the crew sees it: fitted at the factory, or its days without upkeep. */
+export interface ModSlot {
+  id: string;
+  /** Came with the rig: needs no upkeep (Sam's call, 2026-12-09). */
+  factory: boolean;
+  /** Days without upkeep; null while kept up, and always for a factory mod. */
+  days: number | null;
+}
+
+/** The rig's mods in the order they went on, a rebuilt copy of a factory mod not counted factory. */
+export function modSlots(w: WastesWorld): ModSlot[] {
+  const factory = factorySlots(w);
+  return w.rig.mods.map((id, i) => {
+    const fitted = factory.has(i);
+    return { id, factory: fitted, days: fitted ? null : (w.rig.backlog[id] ?? null) };
+  });
+}

@@ -45,13 +45,18 @@ export function stone(u: number, v: number, seed: number): number {
 export const LEAF = { u0: 0.25, u1: 0.75, v0: 0.2 } as const;
 const PLANKS = 5;
 
-/** A texel of a wall with a door in it: stone, a timber frame, and the planked leaf. */
-export function door(u: number, v: number, seed: number): number {
+/** A texel of a wall with a door in it: the wall (stone unless given), a timber frame, the leaf. */
+export function door(
+  u: number,
+  v: number,
+  seed: number,
+  wall: (u: number, v: number, seed: number) => number = stone,
+): number {
   const tu = grid(u);
   const tv = grid(v);
   const [l, r, top] = [LEAF.u0 * TEXELS, LEAF.u1 * TEXELS, LEAF.v0 * TEXELS];
   const frame = 3;
-  if (tu < l - frame || tu >= r + frame || tv < top - frame) return stone(u, v, seed);
+  if (tu < l - frame || tu >= r + frame || tv < top - frame) return wall(u, v, seed);
   if (tu < l || tu >= r || tv < top) {
     // The frame: lit on its outer edge, dark against the leaf.
     const outer = tu === l - frame || tu === r + frame - 1 || tv === top - frame;

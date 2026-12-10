@@ -3,7 +3,7 @@ import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { modsOf } from '../../game/cwn/vehicle-mods.ts';
 import { buildMod, modOffers, removeMod } from '../../game/cwn/wastes/garage.ts';
 import type { Payment } from '../../game/cwn/wastes/money.ts';
-import { keptUp } from '../../game/cwn/wastes/upkeep.ts';
+import { keptUp, modSlots } from '../../game/cwn/wastes/upkeep.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { dollars } from './data.ts';
@@ -26,25 +26,24 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
       <h2>Rig mods</h2>
       <p class="hint">
         {world.stash.components} special components. Each tech keeps up Int + Con + 3 × Fix mods
-        they could build; a mod without upkeep stops working, and a week without stops the rig.
+        they could build, and factory-fitted mods need no upkeep. A mod without upkeep stops
+        working, and a week without stops the rig.
       </p>
       {world.rig.mods.length === 0 ? (
         <p>No mods yet.</p>
       ) : (
         <ul>
-          {world.rig.mods.map((id, i) => {
-            const days = world.rig.backlog[id];
-            return (
-              <li key={`${id}-${i}`}>
-                <strong>{all.find((m) => m.id === id)?.name ?? id}</strong>
-                {days ? ` · not kept up for ${days} day${days > 1 ? 's' : ''}` : ''}
-                {!days && !kept.has(`${i}`) ? ' · no one to keep it up' : ''}{' '}
-                <button type="button" onClick={() => play((w, rng) => removeMod(ctx, w, id, rng))}>
-                  Strip it
-                </button>
-              </li>
-            );
-          })}
+          {modSlots(world).map(({ id, factory, days }, i) => (
+            <li key={`${id}-${i}`}>
+              <strong>{all.find((m) => m.id === id)?.name ?? id}</strong>
+              {factory ? ' · factory-fitted, no upkeep' : ''}
+              {days ? ` · not kept up for ${days} day${days > 1 ? 's' : ''}` : ''}
+              {!days && !kept.has(`${i}`) ? ' · no one to keep it up' : ''}{' '}
+              <button type="button" onClick={() => play((w, rng) => removeMod(ctx, w, id, rng))}>
+                Strip it
+              </button>
+            </li>
+          ))}
         </ul>
       )}
       {garage && (

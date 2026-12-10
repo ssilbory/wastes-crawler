@@ -91,7 +91,7 @@ test('goes into the Old Transit Hub and back out to the rig', async ({ page }, t
   const map = page.getByRole('dialog', { name: 'Crawl map' });
   await expect(map.getByRole('img', { name: 'Crawl map' })).toBeVisible();
   await expect(map).toContainText('The way out to the rig.');
-  await expect(map.locator('.crawl-map-key')).toHaveText('⇧ way out to the rig');
+  await expect(map.locator('.map-key')).toHaveText('⇧ way out to the rig');
   await expect(map.locator('.map-legend')).toContainText('meters');
   await expect(map.getByRole('img', { name: 'Crawl map' })).toHaveScreenshot(
     'old-transit-hub-map.png',
@@ -123,7 +123,8 @@ test('goes into the Old Transit Hub and back out to the rig', async ({ page }, t
   const point = await map.getByRole('img', { name: 'Crawl map' }).evaluate((svg, at) => {
     const matrix = (svg as SVGSVGElement).getScreenCTM();
     if (!matrix) throw new Error('Crawl map is offscreen');
-    const screen = new DOMPoint((at.x + 0.5) * 18, (at.y + 0.5) * 18).matrixTransform(matrix);
+    const cell = Number((svg as SVGSVGElement).dataset.cellSize);
+    const screen = new DOMPoint((at.x + 0.5) * cell, (at.y + 0.5) * cell).matrixTransform(matrix);
     return { x: screen.x, y: screen.y };
   }, ahead);
   await page.mouse.click(point.x, point.y);

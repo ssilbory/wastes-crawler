@@ -5,7 +5,7 @@ import type { World } from '../../game/world/types.ts';
 import { automap, automapDark } from '../../render/automap-view.ts';
 import { DungeonMapPopOut, DungeonMinimap } from './DungeonMap.tsx';
 import { DungeonReadouts } from './DungeonReadouts.tsx';
-import { dungeonView } from '../../render/dungeon-view.ts';
+import { styledView } from '../../render/style-view.ts';
 import { lightView } from '../../render/dungeon-light.ts';
 import { DungeonView } from './DungeonView.tsx';
 import { DungeonControls } from './DungeonControls.tsx';
@@ -30,27 +30,15 @@ import { burrow, burrowers } from '../../game/dungeon/burrow.ts';
 import { castersOf, SIGIL, sigilEscape } from '../../game/world/waygates.ts';
 import { disarm, knownTrapAhead } from '../../game/dungeon/traps.ts';
 import type { TownResult } from '../../game/world/services.ts';
-
-import type { KeyAction } from '../../data/schemas/index.ts';
 import { actionForKey } from '../../game/settings.ts';
 import { getSettings } from '../settings-store.ts';
 import { isShortcut } from '../keys.ts';
-import { keyLabel } from '../../render/settings-view.ts';
+import { keysFor, MOVES } from './dungeon-keys.ts';
 import { play } from '../sound.ts';
 import { nearestStairs, walkStep } from '../../game/dungeon/walk.ts';
 import { useWalk } from './useWalk.ts';
 import { KeyHelp } from './KeyHelp.tsx';
 import { dungeonKeys } from '../../render/key-help.ts';
-
-/** What each remappable move does here; Search and the stairs are handled on their own. */
-const MOVES: Record<Exclude<KeyAction, 'search' | 'stairs'>, Move> = {
-  forward: { step: 'forward' },
-  back: { step: 'back' },
-  'turn-left': { turn: 'left' },
-  'turn-right': { turn: 'right' },
-  'step-left': { step: 'left' },
-  'step-right': { step: 'right' },
-};
 
 /**
  * First-person exploration with a movement pad and a minimap that expands in place.
@@ -107,11 +95,6 @@ export function DungeonScreen(props: {
     setBump(null);
     props.onChange();
   };
-  /** The keys bound to an action, for screen readers, as aria-keyshortcuts names them. */
-  const keysFor = (action: KeyAction) =>
-    getSettings()
-      .keys[action].map((k) => (k === ' ' ? 'Space' : keyLabel(k)))
-      .join(' ') || undefined;
   /** Runs an action and shows why it was refused, if it was. */
   const act = (action: () => TownResult) => {
     const r = action();
@@ -155,7 +138,7 @@ export function DungeonScreen(props: {
               motion={motion?.kind ?? null}
               moves={motion?.n ?? 0}
               foes={w.encounter ? encounterPortrait(data, w.encounter.enemies) : []}
-              panels={dungeonView(w, data)}
+              panels={styledView(w, data)}
               light={lightView(w, data)}
               label="Dungeon view"
             />

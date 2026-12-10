@@ -269,6 +269,31 @@ Asked for alongside the overland:
 | Torch flicker | `flicker` in `src/data/schemas/settings.ts`, `flickers` in `shade.ts`, `dungeon-view.css` | A setting: off, low, normal (the default, and what settings stored before it read as), or high. The pixel view's three torch frames step further apart the higher it is, and the smooth view breathes harder; off holds the light steady                                                                                                                                                                                                                                                                                                                                                             |
 | Lamps         | `src/render/dungeon-lamps.ts`, `shade.ts`, `DungeonView.tsx`                              | A brazier, or an altar's candles, lights its own square fully and fades out over the squares about it, a brazier more than candles. Its light ignores the reach of the party's torch but dims with distance from the party, so a lit brazier shows dimly down a dark corridor. The smooth view casts an oval glow about it. The glow is presentation; Sam's later call made a brazier light its own square for the rules too (`brazierLit`, rules-adaptation.md: Braziers), with its own warm, short light in the view, and magical darkness blacks out the automap for a party that can't see in it |
 
+## Dungeon looks (Sam's call)
+
+Each hand-made dungeon has one of six looks, named by `view.style` in
+`data/content/dungeons.json`. The look restyles the walls, floors, ceilings, and the wall
+round each door in both graphics modes. Traps, dug holes, magical darkness, stairs, occupants,
+furniture, and the light stay as they were. Generated ruins, lairs, the city, hidden sites,
+dungeons made in the editor, and the editor's test walk stay plain.
+
+| Look       | Dungeons                                                                                       | Walls                                                     | Floor and ceiling                            |
+| ---------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------- |
+| Crypt      | Old Barrow, Warden's Sepulchre, Ossuary Halls, Tallyman's Ossuary, Sun King's Tomb, Mourncourt | Whitewashed blocks, burial niches with skulls and bones   | Grave slabs; a ribbed vault                  |
+| Keep       | Ashgate Keep, Grisk's Hold, Hollow Citadel, Salt Keep, Harrowmere                              | Dressed blocks under a timber plate, posts at the corners | Floorboards; heavy joists                    |
+| Waterworks | Mire Vats, Drowned Cisterns, Buried Waterworks, Scrap King's Pumpworks, Khan's Barge           | Wet bricks, moss at the foot, a culvert's arched mouth    | A water channel between curbs; a brick vault |
+| Mine       | Salt Mines of Karsh, Vael's Bunker                                                             | Rough rock, timber pit props and a cap beam               | Trodden earth with cart ruts; rock and a cap |
+| Library    | Night Archive, Sunken Library                                                                  | Bookshelves; wainscot round doors                         | Boards and a carpet runner; timber coffers   |
+| Shrine     | Ember Shrine                                                                                   | Carved stone, a chevron frieze, ember-lit alcoves         | Checkered tiles; a carved coffer             |
+
+Pixel textures are in `src/render/pixel/style-walls.ts` and `style-flats.ts`, and
+`surfaces.ts` names them. The smooth shapes are in `style-wall-art.ts`, `style-art.ts`, and
+`style-flat-art.ts`, and `styledView` in `style-view.ts` wraps `dungeonView`. A wall keeps
+its cell and side as its seed, so each wall of a square differs. Floors and ceilings follow the
+world as the party turns, and in an east-west corridor they turn a quarter so a channel, a
+runner, ruts, or boards run along it. The embers glow on their own and leave the light's tint
+alone. `e2e/dungeon-looks.spec.ts` holds one entrance screenshot per look.
+
 ## Chrome Wastes: Old Transit Hub prototype
 
 The Hub uses the shared first-person view with cell-seeded riveted steel, worn tile, utility doors,

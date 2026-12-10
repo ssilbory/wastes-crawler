@@ -6,5 +6,5 @@ export function MapKey<K extends string>(props: {
   table: Record<K, KeyEntry>;
 }) {
   if (!props.kinds.length) return null;
-  return <p class="map-key crawl-map-key">{keyText(props.kinds, props.table)}</p>;
+  return <p class="map-key">{keyText(props.kinds, props.table)}</p>;
 }

@@ -84,7 +84,7 @@ describe('the crew in their own rig', () => {
     expect(w.rig.design).toEqual(design);
     expect(w.rig).toMatchObject({ mods: [], factory: [] });
     expect(w.rig.hp).toBe(rigStats(ctx, w).hp);
-    expect(w.rig.fuel).toBeLessThanOrEqual(rigTank(ctx, w));
+    expect(w.rig.fuel).toBe(rigTank(ctx, w));
   });
 });
 
