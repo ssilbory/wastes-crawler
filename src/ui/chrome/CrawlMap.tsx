@@ -1,36 +1,43 @@
-import { type Here, stairsAt } from '../../game/cwn/crawl/levels.ts';
+import type { Here } from '../../game/cwn/crawl/levels.ts';
+import {
+  lockMarks,
+  MAP_KEY,
+  mapKeyKinds,
+  seenSquares,
+  seenStairs,
+  squareMarks,
+  type LockMark,
+  type MarkKind,
+} from '../../render/crawl-marks.ts';
 
 const CELL = 18;
 /** The preview's window on the level, in squares, centred on the crew. */
 const WINDOW = { width: 9, height: 7 };
-const STAIRS = {
-  out: { glyph: '⇧', title: 'Way out to the rig' },
-  up: { glyph: '↑', title: 'Stairs up' },
-  down: { glyph: '↓', title: 'Stairs down' },
-};
-type StairKind = keyof typeof STAIRS;
 
-const seenSquares = (h: Here) =>
-  (h.crawl.seen[h.crawl.level] ?? []).map((key) => {
-    const [x, y] = key.split(',').map(Number) as [number, number];
-    return { x, y };
-  });
-
-const stairsOn = (h: Here, squares: { x: number; y: number }[]) =>
-  squares.flatMap((s) => {
-    const kind = stairsAt(h, s);
-    return kind ? [{ ...s, kind }] : [];
-  });
-
-/** The key to the stairs the crew has seen on this level, so it gives away no unseen ones. */
-export function StairsKey(props: { h: Here }) {
-  const seen = new Set<StairKind>(stairsOn(props.h, seenSquares(props.h)).map((s) => s.kind));
-  const kinds = (Object.keys(STAIRS) as StairKind[]).filter((k) => seen.has(k));
+/** The key to what the map draws on this level, so it gives away nothing unseen. */
+export function MapKey(props: { h: Here }) {
+  const kinds = mapKeyKinds(props.h);
   if (!kinds.length) return null;
   return (
     <p class="crawl-map-key">
-      {kinds.map((k) => `${STAIRS[k].glyph} ${STAIRS[k].title.toLowerCase()}`).join(' · ')}
+      {kinds.map((k) => `${MAP_KEY[k].glyph} ${MAP_KEY[k].title.toLowerCase()}`).join(' · ')}
     </p>
+  );
+}
+
+/** A bar across a locked door, on the east or south edge of its square. */
+function LockBar(props: { lock: LockMark }) {
+  const { x, y, side } = props.lock;
+  const across = { x: x * CELL + CELL / 4, y: y * CELL + CELL / 4 };
+  const bar =
+    side === 'e'
+      ? { x: (x + 1) * CELL - 2, y: across.y, width: 4, height: CELL / 2 }
+      : { x: across.x, y: (y + 1) * CELL - 2, width: CELL / 2, height: 4 };
+  return (
+    <g class="mark lock">
+      <title>{MAP_KEY.lock.title}</title>
+      <rect {...bar} />
+    </g>
   );
 }
 
@@ -51,14 +58,18 @@ export function CrawlMap(props: { h: Here; label: string; linesOnly?: boolean })
     if (h.map.edge(c, 'w') !== 'open') lines.push(`M${X} ${Y}v${CELL}`);
     if (h.map.edge(c, 'e') !== 'open') lines.push(`M${X + CELL} ${Y}v${CELL}`);
   }
-  const stairs = stairsOn(h, squares);
+  const stairs = seenStairs(h);
+  const marks = linesOnly ? [] : squareMarks(h);
+  const locks = linesOnly ? [] : lockMarks(h);
   const { x, y } = h.crawl.at;
+  const crewOn = (s: { x: number; y: number }) => s.x === x && s.y === y;
+  const marked = (s: { x: number; y: number }) => marks.some((m) => m.x === s.x && m.y === s.y);
   const arrow = { n: '▲', e: '▶', s: '▼', w: '◀' }[h.crawl.facing];
   const foes =
     !linesOnly && h.state.net.analyzed.includes(h.crawl.level)
       ? h.level.features.filter(
           (f) =>
-            (f.kind === 'foes' || f.kind === 'boss' || f.kind === 'sentry') &&
+            (f.kind === 'foes' || f.kind === 'boss' || (f.kind === 'sentry' && !marked(f.at))) &&
             !h.state.done.includes(`${h.crawl.level}:${f.at.x},${f.at.y}:${f.kind}`),
         )
       : [];
@@ -84,15 +95,39 @@ export function CrawlMap(props: { h: Here; label: string; linesOnly?: boolean })
       <path d={lines.join('')} />
       {stairs.map((s) => (
         <g key={`${s.x},${s.y}`} class={`stairs ${s.kind}`}>
-          <title>{STAIRS[s.kind].title}</title>
+          <title>{MAP_KEY[s.kind].title}</title>
           <rect x={s.x * CELL + 2} y={s.y * CELL + 2} width={CELL - 4} height={CELL - 4} />
-          {!(s.x === x && s.y === y) && (
+          {!crewOn(s) && !marked(s) && (
             <text x={s.x * CELL + CELL / 2} y={s.y * CELL + CELL * 0.75}>
-              {STAIRS[s.kind].glyph}
+              {MAP_KEY[s.kind].glyph}
             </text>
           )}
         </g>
       ))}
+      {locks.map((l) => (
+        <LockBar key={`${l.x},${l.y},${l.side}`} lock={l} />
+      ))}
+      {marks.map((m) => {
+        const [kind] = m.kinds as [MarkKind];
+        return (
+          <g key={`${m.x},${m.y}`} class={`mark ${kind}`}>
+            <title>{m.kinds.map((k) => MAP_KEY[k].title).join(', ')}</title>
+            {crewOn(m) ? (
+              <rect
+                class="under-crew"
+                x={m.x * CELL + 1.5}
+                y={m.y * CELL + 1.5}
+                width={CELL - 3}
+                height={CELL - 3}
+              />
+            ) : (
+              <text x={m.x * CELL + CELL / 2} y={m.y * CELL + CELL * 0.75}>
+                {MAP_KEY[kind].glyph}
+              </text>
+            )}
+          </g>
+        );
+      })}
       {foes.map((f) => (
         <circle
           key={`${f.at.x},${f.at.y}`}

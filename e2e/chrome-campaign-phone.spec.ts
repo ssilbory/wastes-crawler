@@ -77,15 +77,19 @@ test('drives, fights in a crawl, returns to town and carries the campaign to ano
   await page.getByRole('button', { name: 'Back to the rig' }).tap();
   await page.locator('[data-hex="14,12"]').tap();
   await page.getByRole('button', { name: 'Travel there' }).tap();
-  await page
-    .getByRole('group', { name: 'Encounter' })
-    .getByRole('button', { name: 'Drive on' })
-    .tap();
-  await page.getByRole('button', { name: 'Travel there' }).tap();
-  await page
+  const rustwater = page
     .getByRole('navigation', { name: 'Screens' })
-    .getByRole('button', { name: 'Rustwater', exact: true })
-    .tap();
+    .getByRole('button', { name: 'Rustwater', exact: true });
+  const driveOn = page.getByRole('group', { name: 'Encounter' }).getByRole('button', {
+    name: 'Drive on',
+  });
+  // The crawl fight's dice decide whether a passing encounter waits on the road.
+  await expect(rustwater.or(driveOn).first()).toBeVisible();
+  if (await driveOn.isVisible()) {
+    await driveOn.tap();
+    await page.getByRole('button', { name: 'Travel there' }).tap();
+  }
+  await rustwater.tap();
   await page.goto('/#/chrome/wastes');
   const slot = page.getByRole('region', { name: 'Slot 1' });
   await slot.getByLabel('Import campaign into slot 1').setInputFiles({

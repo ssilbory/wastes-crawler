@@ -42,3 +42,22 @@ export function bestMount(b: Battle, c: Combatant, vehicle: Combatant): Action |
   }
   return (best as { action: Action } | null)?.action ?? null;
 }
+
+/**
+ * The foe in the close band this combatant's melee weapons would best strike were it in melee with
+ * them, for a foe closing in to engage (Sam's call: Melee engage); vehicles and riders can't be.
+ */
+export function bestPrey(b: Battle, c: Combatant): Combatant | null {
+  let best: { target: Combatant; score: number } | null = null;
+  const prey = foesOf(b, c).filter(
+    (t) => isUp(t) && !t.aboard && t.kind !== 'vehicle' && t.band === 'close',
+  );
+  for (const target of prey) {
+    for (const w of c.weapons.filter((x) => x.melee)) {
+      if (!aim(b, c, w, { ...target, band: 'melee' }).ok) continue;
+      const score = worth(w, target, false);
+      if (!best || score > best.score) best = { target, score };
+    }
+  }
+  return best?.target ?? null;
+}

@@ -15,6 +15,7 @@ import { spiritsAct } from './spirit-ai.ts';
 import { foeMagic } from './foe-magic.ts';
 import type { Battle, Combatant } from './types.ts';
 import { gapTo, wantedGap } from './driving.ts';
+import { closeIn, engage } from './engage.ts';
 import { nearer } from '../../../rules/cwn/bands.ts';
 
 /** After every action: foes may break, and the fight may be over (5.2.1). */
@@ -98,7 +99,8 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
     }
     const empty = c.weapons.findIndex((w) => w.loaded === 0);
     if (empty >= 0 && tryAct({ kind: 'reload', actor: c.id, weapon: empty })) continue;
-    if (!tryAct({ kind: 'move', actor: c.id, toward: true })) break;
+    if (tryAct({ kind: 'move', actor: c.id, toward: true })) engage(b, c);
+    else if (!closeIn(b, c)) break;
   }
   if (
     !c.aboard &&

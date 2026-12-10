@@ -15,7 +15,7 @@ import { getSettings } from '../settings-store.ts';
 import { DungeonControls } from '../world/DungeonControls.tsx';
 import { DungeonView } from '../world/DungeonView.tsx';
 import { PopOut } from '../world/PopOut.tsx';
-import { CrawlMap, StairsKey } from './CrawlMap.tsx';
+import { CrawlMap, MapKey } from './CrawlMap.tsx';
 import { CrewStrip } from './CrewStrip.tsx';
 import { JackInPanel, networkHere } from './JackInPanel.tsx';
 import { RoadLog } from './RoadLog.tsx';
@@ -171,7 +171,7 @@ export function CrawlScreen(props: {
                   Close map
                 </button>
                 <CrawlMap h={h} label="Crawl map" />
-                <StairsKey h={h} />
+                <MapKey h={h} />
                 {noteList}
               </section>
             </PopOut>
