@@ -276,6 +276,7 @@
       "extra-passengers",
       "ram-plate"
     ],
-    "weapons": ["rifle"]
+    "weapons": ["rifle"],
+    "mods": ["supplementary-tanks"]
   }
 }

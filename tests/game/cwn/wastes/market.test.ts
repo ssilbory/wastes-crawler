@@ -136,7 +136,7 @@ describe('a trade post (Sam’s calls: Trade, Prices)', () => {
 
   it('sells fuel at the markup, and only the gate takes credits', () => {
     const w = inTown();
-    w.rig.fuel = 0;
+    w.rig.fuel = 20;
     expect(refuel(townCtx, w, 'credits')).toBe('credits are no good out here');
     expect(refuel(townCtx, w, 'scrap')).toBeNull();
     expect(w.stash.scrap).toBe(1000 - 15);

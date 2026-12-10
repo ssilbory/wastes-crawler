@@ -8,7 +8,7 @@ import {
   roadSkirmishWorld,
   type RoadFoes,
 } from '../../../../src/game/cwn/wastes/road-skirmish.ts';
-import { rigStats, type WastesContext } from '../../../../src/game/cwn/wastes/world.ts';
+import { rigStats, rigTank, type WastesContext } from '../../../../src/game/cwn/wastes/world.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { scriptedRng } from '../../../helpers/scripted-rng.ts';
 import { nth } from '../combat/helpers.ts';
@@ -82,7 +82,9 @@ describe('the crew in their own rig', () => {
     expect(rounds).toBeGreaterThanOrEqual(30);
     expect(w.stash.bullets).toBe(rounds);
     expect(w.rig.design).toEqual(design);
+    expect(w.rig).toMatchObject({ mods: [], factory: [] });
     expect(w.rig.hp).toBe(rigStats(ctx, w).hp);
+    expect(w.rig.fuel).toBeLessThanOrEqual(rigTank(ctx, w));
   });
 });
 

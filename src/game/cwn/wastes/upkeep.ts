@@ -12,7 +12,18 @@ import { addLog, type WastesContext } from './world.ts';
 
 const skill = (o: WastesWorld['crew'][number], id: string) => o.skills[id] ?? null;
 
-/** Which of the rig's mods the crew can keep up, in the order they went on. */
+/** Where the rig's factory mods sit in its mods: each at the first place its id isn't taken. */
+export function factorySlots(w: WastesWorld): Set<number> {
+  const slots = new Set<number>();
+  for (const id of w.rig.factory)
+    slots.add(w.rig.mods.findIndex((m, i) => m === id && !slots.has(i)));
+  return slots;
+}
+
+/**
+ * Which of the rig's mods the crew can keep up, in the order they went on. Factory mods need no
+ * upkeep and take no tech's time (Sam's call, 2026-12-09).
+ */
 export function keptUp(ctx: WastesContext, w: WastesWorld): Set<string> {
   const all = modsOf(ctx.data, ctx.rules.vehicles);
   const room = new Map(
@@ -22,7 +33,12 @@ export function keptUp(ctx: WastesContext, w: WastesWorld): Set<string> {
     }),
   );
   const kept = new Set<string>();
+  const factory = factorySlots(w);
   w.rig.mods.forEach((id, i) => {
+    if (factory.has(i)) {
+      kept.add(`${i}`);
+      return;
+    }
     const mod = all.find((m) => m.id === id);
     const tech = mod
       ? w.crew.find(

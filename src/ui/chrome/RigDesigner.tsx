@@ -22,12 +22,14 @@ export function RigDesigner(props: {
   models?: readonly string[];
   /** Offer the stock rig to start from (not for foe vehicles). */
   stock?: boolean;
+  /** Build with no budget even with a crew; they pay nothing. */
+  unlimited?: boolean;
 }) {
   const { ctx, design, crew } = props;
   const rules = ctx.rules.vehicles;
   const models = props.models ?? rules.rigBudget.models;
   const check = crew
-    ? checkRig(ctx, design, crew)
+    ? checkRig(ctx, design, crew, props.unlimited)
     : { ...checkBuild(ctx, design, models), chipIn: 0 };
   const s = check.stats;
   const set = (patch: Partial<RigDesign>) => props.onChange({ ...design, ...patch });
@@ -62,7 +64,7 @@ export function RigDesigner(props: {
       />
       <p class="hint">
         {vehicleLine(s)} ·{' '}
-        {crew
+        {crew && !props.unlimited
           ? `${dollars(s.cost)} of the ${dollars(rules.rigBudget.dollars)} budget${check.chipIn > 0 ? `, and ${dollars(check.chipIn)} from the crew's own cash` : ''} (the crew has ${dollars(rigBudget(ctx, crew) - rules.rigBudget.dollars)}).`
           : `${dollars(s.cost)}, with no budget to keep to.`}
       </p>

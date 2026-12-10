@@ -17,13 +17,19 @@ export interface RigCheck {
   problem: string | null;
 }
 
-/** The rig's numbers, its cost to the crew, and why it can't be built, if it can't. */
+/**
+ * The rig's numbers, its cost to the crew, and why it can't be built, if it can't. With an
+ * unlimited budget (Sam's call, 2026-12-09) it is built as a road skirmish's is, and the crew
+ * pays nothing.
+ */
 export function checkRig(
   ctx: WastesContext,
   design: RigDesign,
   crew: readonly Operator[],
+  unlimited = false,
 ): RigCheck {
   const built = checkBuild(ctx, design);
+  if (unlimited) return { stats: built.stats, chipIn: 0, problem: built.problem };
   const budget = ctx.rules.vehicles.rigBudget;
   const chipIn = Math.max(0, built.stats.cost - budget.dollars);
   const problem =
