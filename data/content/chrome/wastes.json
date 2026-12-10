@@ -1535,8 +1535,10 @@
       "id": "feral-roach",
       "name": "Feral Roach",
       "drone": "roach",
-      "fittings": ["weapon-hardpoint"],
-      "weapons": ["light-pistol"]
+      "fittings": [],
+      "weapons": [],
+      "melee": { "name": "Bite", "damage": { "count": 1, "sides": 2, "modifier": 0 } },
+      "morale": 6
     },
     {
       "id": "feral-pitbull",

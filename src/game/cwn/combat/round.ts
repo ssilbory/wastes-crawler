@@ -48,7 +48,10 @@ const gone = (c: Combatant) => !isUp(c);
 /** 5.2.1: a foe group checks Morale on its first death and when more than half are down. */
 export function checkMorale(b: Battle, rng: Rng): void {
   const foes = b.combatants.filter((c) => c.side === 'enemy' && c.morale !== null);
-  const dead = foes.some((c) => c.status === 'dead');
+  // Sam's call (Machines): a destroyed machine counts as a death.
+  const dead = foes.some(
+    (c) => c.status === 'dead' || (c.kind === 'machine' && c.status === 'destroyed'),
+  );
   const half = foes.filter(gone).length * 2 > foes.length;
   const trigger = (dead && !b.moraleChecked.firstDeath) || (half && !b.moraleChecked.halfDown);
   if (dead) b.moraleChecked.firstDeath = true;

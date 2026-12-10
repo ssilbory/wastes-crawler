@@ -80,9 +80,36 @@ export function npcCombatant(data: CwnData, npc: Npc, index: number, band: Band)
   };
 }
 
+/** A machine's own melee attack (Sam's call: a feral roach's bite): lethal, no Shock or Trauma. */
+function machineMelee(melee: NonNullable<Machine['melee']>, hit: number): CombatWeapon {
+  return {
+    id: melee.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    name: melee.name,
+    melee: true,
+    hit,
+    damage: melee.damage,
+    damageBonus: 0,
+    shockBonus: 0,
+    shock: null,
+    trauma: null,
+    traumaBonus: 0,
+    vsMachines: false,
+    heavy: false,
+    mounted: false,
+    nonLethal: false,
+    range: null,
+    twoHanded: false,
+    burst: false,
+    magazine: null,
+    loaded: null,
+    quickReload: false,
+  };
+}
+
 /**
- * A rogue machine as a foe: a drone's stat line and guns, firing on its own at its autonomous
- * bonus (3.8.4.1, +2, more with Improved Targeting Logic at Drive-1), and never breaking.
+ * A rogue machine as a foe: a drone's stat line, guns, and any melee attack of its own, used on its
+ * own at its autonomous bonus (3.8.4.1, +2, more with Improved Targeting Logic at Drive-1). It
+ * checks Morale only if it has a score (Sam's call; 5.2.0, breaking on 2d6 at or over it).
  */
 export function machineCombatant(
   data: CwnData,
@@ -105,37 +132,40 @@ export function machineCombatant(
     rangedAc: stats.ac,
     meleeAc: stats.ac,
     traumaTarget: stats.traumaTarget,
-    weapons: machine.weapons
-      .map((id) => data.weapons.find((w) => w.id === id) as CwnWeapon)
-      .map((w) => ({
-        id: w.id,
-        name: w.name,
-        melee: false,
-        hit,
-        damage: w.damage as CombatWeapon['damage'],
-        damageBonus: 0,
-        shockBonus: 0,
-        shock: null,
-        trauma: w.trauma,
-        traumaBonus: 0,
-        vsMachines: w.vsMachines,
-        heavy: w.category === 'heavy' || w.category === 'vehicle',
-        mounted: false,
-        nonLethal: w.nonLethal,
-        range: w.range,
-        twoHanded: false,
-        burst: w.burst,
-        magazine: w.magazine,
-        loaded: w.magazine,
-        quickReload: false,
-      })),
+    weapons: [
+      ...machine.weapons
+        .map((id) => data.weapons.find((w) => w.id === id) as CwnWeapon)
+        .map((w) => ({
+          id: w.id,
+          name: w.name,
+          melee: false,
+          hit,
+          damage: w.damage as CombatWeapon['damage'],
+          damageBonus: 0,
+          shockBonus: 0,
+          shock: null,
+          trauma: w.trauma,
+          traumaBonus: 0,
+          vsMachines: w.vsMachines,
+          heavy: w.category === 'heavy' || w.category === 'vehicle',
+          mounted: false,
+          nonLethal: w.nonLethal,
+          range: w.range,
+          twoHanded: false,
+          burst: w.burst,
+          magazine: w.magazine,
+          loaded: w.magazine,
+          quickReload: false,
+        })),
+      ...(machine.melee ? [machineMelee(machine.melee, hit)] : []),
+    ],
     attacksPerAction: 1,
     spareRounds: null,
     skills: {},
     dexModifier: 0,
     alert: false,
     intDexModifier: 0,
-    morale: null,
+    morale: machine.morale ?? null,
     physicalSave: 20,
     luckSave: 20,
     hasMedkit: false,

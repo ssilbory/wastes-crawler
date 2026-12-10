@@ -209,7 +209,7 @@ describe('combatants', () => {
 });
 
 describe('rogue machines', () => {
-  it('fight as their drone’s stat line and guns, on their own, never breaking', () => {
+  it('fight as their drone’s stat line and guns, on their own, without Morale never breaking', () => {
     const wastes = loadWastes();
     const kerberos = nth(
       wastes.machines.filter((m) => m.id === 'kerberos-sentinel'),
@@ -232,7 +232,7 @@ describe('rogue machines', () => {
       ['shotgun', 3],
     ]);
     const roach = machineCombatant(cwn, rules.drones, nth(wastes.machines, 0), 1, 'close');
-    expect(roach).toMatchObject({ name: 'Feral Roach 2', weapons: [{ hit: 2 }] });
+    expect(roach).toMatchObject({ name: 'Feral Roach 2', weapons: [{ id: 'bite', hit: 2 }] });
   });
 });
 

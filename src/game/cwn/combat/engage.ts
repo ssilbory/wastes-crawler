@@ -1,0 +1,33 @@
+// Foes closing for melee (Sam's call, docs/rules-adaptation.md, Chrome Wastes: Range bands): a foe
+// that reaches the melee band with a melee attack and no one there pulls a foe from the close band
+// into melee with it (vendor/cwn-srd/ 2.4.4 Run; the bands are Sam's, Range bands).
+import { engaged } from './attack.ts';
+import { bestPrey } from './targeting.ts';
+import type { Battle, Combatant } from './types.ts';
+
+/** A foe whose turn closes for melee: one with a melee attack other than bare hands. */
+const closesForMelee = (c: Combatant) =>
+  c.side === 'enemy' && c.weapons.some((w) => w.melee && w.id !== 'unarmed-attack');
+
+/** Pulls the best prey in the close band into melee with a foe alone in the melee band. */
+export function engage(b: Battle, c: Combatant): boolean {
+  if (c.band !== 'melee' || engaged(b, c) || !closesForMelee(c)) return false;
+  const prey = bestPrey(b, c);
+  if (!prey) return false;
+  prey.band = 'melee';
+  prey.cover = false;
+  b.log.push(`${c.name} closes with ${prey.name}.`);
+  return true;
+}
+
+/**
+ * A foe already in the melee band with no one there closes in on prey with a move, the Move
+ * action or the Main as a second move (2.4.3), as a step in from close would.
+ */
+export function closeIn(b: Battle, c: Combatant): boolean {
+  if (c.fixed || c.spell.snared || (c.moveUsed && c.mainUsed)) return false;
+  if (!engage(b, c)) return false;
+  if (!c.moveUsed) c.moveUsed = true;
+  else c.mainUsed = true;
+  return true;
+}

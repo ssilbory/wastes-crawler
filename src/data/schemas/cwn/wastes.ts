@@ -190,6 +190,10 @@ export const MachineSchema = z.strictObject({
   drone: IdSchema,
   fittings: z.array(IdSchema),
   weapons: z.array(IdSchema),
+  /** A melee attack of its own, such as a bite: lethal, with no Shock or Trauma Die. */
+  melee: z.strictObject({ name: z.string().min(1), damage: DiceSchema }).optional(),
+  /** Its Morale score (5.2.0), checked on 2d6; absent, it never breaks. */
+  morale: z.int().min(2).max(12).optional(),
 });
 export type Machine = z.infer<typeof MachineSchema>;
 
