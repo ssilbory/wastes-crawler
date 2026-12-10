@@ -209,6 +209,41 @@
 .crawl-map.lines-only .stairs rect {
   fill-opacity: 0.7;
 }
+/* Seen features: jack-in points cyan, devices red, loot gold, traps orange, locked doors bars. */
+.crawl-map .mark text {
+  font-weight: 700;
+}
+.crawl-map .mark rect.under-crew {
+  fill: none;
+  stroke-width: 1.5;
+}
+.crawl-map .mark:is(.hacker, .link, .terminal) text {
+  fill: #5fd3e0;
+}
+.crawl-map .mark:is(.hacker, .link, .terminal) rect.under-crew {
+  stroke: #5fd3e0;
+}
+.crawl-map .mark:is(.sentry, .camera) text {
+  fill: #e06a55;
+}
+.crawl-map .mark:is(.sentry, .camera) rect.under-crew {
+  stroke: #e06a55;
+}
+.crawl-map .mark:is(.safe, .cache) text {
+  fill: #e2b84a;
+}
+.crawl-map .mark:is(.safe, .cache) rect.under-crew {
+  stroke: #e2b84a;
+}
+.crawl-map .mark.trap text {
+  fill: #f08a2c;
+}
+.crawl-map .mark.trap rect.under-crew {
+  stroke: #f08a2c;
+}
+.crawl-map .mark.lock rect {
+  fill: #e06a55;
+}
 .crawl-map-key {
   margin: 0;
   font-size: 0.85em;

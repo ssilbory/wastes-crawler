@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import { here, lockKey } from '../../src/game/cwn/crawl/levels.ts';
+import { enterSite } from '../../src/game/cwn/crawl/walk.ts';
+import { lockMarks, mapKeyKinds, seenStairs, squareMarks } from '../../src/render/crawl-marks.ts';
+import { atSite, crawlCtx } from '../game/cwn/crawl/helpers.ts';
+
+const EVERY = ['0,0', '1,0', '2,0', '3,0', '0,1', '1,1', '2,1', '3,1'];
+
+/** The crew inside the test site, on a level, having seen some of its squares. */
+function seeing(seen: string[], level = 0) {
+  const w = atSite();
+  enterSite(crawlCtx, w);
+  const crawl = w.crawl as NonNullable<typeof w.crawl>;
+  crawl.level = level;
+  crawl.seen = { [level]: seen };
+  return { crawl, h: () => here(crawlCtx, w) };
+}
+
+const kinds = (h: ReturnType<typeof here>) => squareMarks(h).map((m) => [m.x, m.y, m.kinds]);
+
+describe('crawl map marks', () => {
+  it('marks only seen squares, and no marks at all when nothing is seen', () => {
+    const { h } = seeing([]);
+    expect(squareMarks(h())).toEqual([]);
+    expect(lockMarks(h())).toEqual([]);
+    expect(mapKeyKinds(h())).toEqual([]);
+    const { crawl, h: unvisited } = seeing([]);
+    crawl.seen = {};
+    expect(mapKeyKinds(unvisited())).toEqual([]);
+    expect(kinds(seeing(['1,0', '2,0']).h())).toEqual([
+      [1, 0, ['cache']],
+      [2, 0, ['terminal']],
+    ]);
+  });
+
+  it('marks terminals, cameras, caches, and safes, but never placed foes', () => {
+    expect(kinds(seeing(EVERY).h())).toEqual([
+      [1, 0, ['cache']],
+      [0, 1, ['safe']],
+      [2, 1, ['camera']],
+      [2, 0, ['terminal']],
+    ]);
+  });
+
+  it('hides a looted cache and an opened safe', () => {
+    const { h } = seeing(EVERY);
+    h().state.done.push('0:1,0:cache', '0:0,1:safe');
+    expect(kinds(h())).toEqual([
+      [2, 1, ['camera']],
+      [2, 0, ['terminal']],
+    ]);
+  });
+
+  it('marks a trap only once spotted, and not once disarmed', () => {
+    const { h } = seeing(['1,1']);
+    expect(squareMarks(h())).toEqual([]);
+    h().state.spotted.push('0:1,1:trap');
+    expect(kinds(h())).toEqual([[1, 1, ['trap']]]);
+    h().state.done.push('0:1,1:trap');
+    expect(squareMarks(h())).toEqual([]);
+  });
+
+  it('marks a sentry gun until it is done', () => {
+    const { h } = seeing(['1,0'], 1);
+    expect(kinds(h())).toEqual([[1, 0, ['sentry']]]);
+    h().state.done.push('1:1,0:sentry');
+    expect(squareMarks(h())).toEqual([]);
+  });
+
+  it('marks the dropped link and a hacker left behind on their level only', () => {
+    const { crawl, h } = seeing(['2,0', '3,1']);
+    crawl.link = { level: 0, at: { x: 2, y: 0 } };
+    crawl.hacker = { id: 'a', level: 0, at: { x: 2, y: 0 } };
+    expect(kinds(h())).toEqual([[2, 0, ['hacker', 'link', 'terminal']]]);
+    expect(mapKeyKinds(h())).toEqual(['down', 'hacker', 'lock']);
+    crawl.link = { level: 1, at: { x: 3, y: 1 } };
+    crawl.hacker = { id: 'a', level: 1, at: { x: 3, y: 1 } };
+    expect(kinds(h())).toEqual([[2, 0, ['terminal']]]);
+    crawl.link = { level: 0, at: { x: 0, y: 1 } };
+    expect(kinds(h())).toEqual([[2, 0, ['terminal']]]);
+  });
+
+  it('marks a locked door once, from either side, until it is unlocked', () => {
+    const { h } = seeing(['2,0', '3,0']);
+    expect(lockMarks(h())).toEqual([{ x: 2, y: 0, side: 'e' }]);
+    h().state.unlocked.push(lockKey(0, { x: 3, y: 0 }, 'w'));
+    expect(lockMarks(h())).toEqual([]);
+  });
+
+  it('names a door on a north side by the square above it', () => {
+    const { h } = seeing(['0,1']);
+    const map = { ...h().map, locked: (_: unknown, side: string) => side === 'n' };
+    expect(lockMarks({ ...h(), map })).toEqual([{ x: 0, y: 0, side: 's' }]);
+  });
+
+  it('keys the stairs and marks drawn, in order', () => {
+    const { h } = seeing(EVERY);
+    expect(seenStairs(h()).map((s) => s.kind)).toEqual(['out', 'down']);
+    expect(mapKeyKinds(h())).toEqual([
+      'out',
+      'down',
+      'terminal',
+      'camera',
+      'safe',
+      'cache',
+      'lock',
+    ]);
+  });
+});
