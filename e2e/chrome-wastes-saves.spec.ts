@@ -314,6 +314,13 @@ test('builds a mod onto the rig at the Gate Nine garage', async ({ page }) => {
   });
   await expect(tanks).toHaveCount(1);
   await expect(tanks).not.toContainText('no one to keep it up');
+  // The stock tanks came with the rig: labelled on the garage list and the rig sheet.
+  await expect(tanks).toContainText('factory-fitted, no upkeep');
+  await expect(mods).toContainText('factory-fitted mods need no upkeep');
+  const sheet = page.getByRole('region', { name: 'The rig' });
+  await expect(
+    sheet.getByRole('listitem').filter({ hasText: 'Supplementary Tanks' }),
+  ).toContainText('(factory-fitted, no upkeep)');
   await expect(mods).toContainText('Chassis I · Fix-1/Drive-1 · 1 components');
   await expect(mods).toContainText('needs 1 special components');
   await mods.getByRole('combobox', { name: 'Pay the garage in' }).selectOption('credits');
@@ -328,6 +335,8 @@ test('builds a mod onto the rig at the Gate Nine garage', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'The City Edge: day 6' })).toBeVisible();
   await tanks.getByRole('button', { name: 'Strip it' }).click();
   await expect(mods).toContainText('No mods yet.');
+  await expect(mods.getByRole('listitem').filter({ hasText: 'factory-fitted' })).toHaveCount(0);
+  await expect(sheet).not.toContainText('factory-fitted');
   await expect(page.getByRole('heading', { name: 'The City Edge: day 7' })).toBeVisible();
 });
 

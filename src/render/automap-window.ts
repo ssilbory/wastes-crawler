@@ -1,7 +1,8 @@
-// The part of the dungeon automap a phone shows (docs/presentation-plan.md, V4; Sam's call: on a
-// phone the map is the main way about). The whole level drawn across a phone's width leaves each
-// square too small to tap, so the phone frames what has been seen, a square of margin round it,
-// and follows the party once that grows past a dozen squares a side. Presentation only.
+// The part of a level map a phone shows, for the dungeon automap and the Chrome crawl map alike
+// (docs/presentation-plan.md, V4; Sam's call: on a phone the map is the main way about). The whole
+// level drawn across a phone's width leaves each square too small to tap, so the phone frames what
+// has been seen, a square of margin round it, and follows the party or crew once that grows past a
+// dozen squares a side. Presentation only.
 import type { Cell } from '../rules/grid.ts';
 import { MAP_CELL } from './automap-view.ts';
 
@@ -9,7 +10,7 @@ import { MAP_CELL } from './automap-view.ts';
 export const WINDOW_LEAST = 7;
 export const WINDOW_MOST = 12;
 
-/** A window on the map, in the map's own units (MAP_CELL to a square). */
+/** A window on the map, in the map's own units (`size` to a square, MAP_CELL by default). */
 export interface MapWindow {
   x: number;
   y: number;

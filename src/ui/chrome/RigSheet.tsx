@@ -2,6 +2,7 @@ import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { canFieldFix } from '../../game/cwn/wastes/road.ts';
 import { fittingsOf } from '../../game/cwn/vehicles.ts';
 import { modsOf } from '../../game/cwn/vehicle-mods.ts';
+import { modSlots } from '../../game/cwn/wastes/upkeep.ts';
 import { rigDesign, rigStats, rigTank, type WastesContext } from '../../game/cwn/wastes/world.ts';
 
 /** The rig in full (Sam's call, phase 9c): its chassis, numbers, fittings, guns, mods, and fuel. */
@@ -70,10 +71,11 @@ export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
       <h3>Mods</h3>
       <ul>
         {w.rig.mods.length === 0 && <li>None yet: build them at a garage, below.</li>}
-        {w.rig.mods.map((id, i) => (
+        {modSlots(w).map(({ id, factory, days }, i) => (
           <li key={`${id}-${i}`}>
             {mod(id)}
-            {id in w.rig.backlog ? ` (not working: ${w.rig.backlog[id]} days without upkeep)` : ''}
+            {factory ? ' (factory-fitted, no upkeep)' : ''}
+            {days ? ` (not working: ${days} days without upkeep)` : ''}
           </li>
         ))}
       </ul>

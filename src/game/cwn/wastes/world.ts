@@ -32,9 +32,27 @@ export interface WastesContext {
   networks: NetworkContent;
 }
 
-/** The rig's mods that work: those kept up (vendor/cwn-srd/ 2.8.3). */
-export const workingMods = (w: WastesWorld): string[] =>
-  w.rig.mods.filter((m) => !(m in w.rig.backlog));
+/**
+ * Where the rig's factory mods sit in its mods: each at the first place its id isn't taken. A
+ * factory id the mods no longer hold has no place.
+ */
+export function factorySlots(w: WastesWorld): Set<number> {
+  const slots = new Set<number>();
+  for (const id of w.rig.factory) {
+    const at = w.rig.mods.findIndex((m, i) => m === id && !slots.has(i));
+    if (at >= 0) slots.add(at);
+  }
+  return slots;
+}
+
+/**
+ * The rig's mods that work (vendor/cwn-srd/ 2.8.3): factory mods, and the rest unless their id is
+ * backlogged. The backlog names built mods only, so a factory copy of a backlogged id still works.
+ */
+export function workingMods(w: WastesWorld): string[] {
+  const factory = factorySlots(w);
+  return w.rig.mods.filter((m, i) => factory.has(i) || !(m in w.rig.backlog));
+}
 
 export type RigDesign = { model: string; fittings: string[]; weapons: string[] };
 
@@ -44,12 +62,12 @@ export function rigDesign(ctx: WastesContext, w?: WastesWorld): RigDesign {
   return w?.rig.design ?? { model: stock.model, fittings: stock.fittings, weapons: stock.weapons };
 }
 
-/** The rig's numbers: as built, or with a game's working mods. */
-export const rigStats = (ctx: WastesContext, w?: WastesWorld): VehicleStats =>
-  vehicleStats(ctx.data, ctx.rules.vehicles, {
-    ...rigDesign(ctx, w),
-    mods: w ? workingMods(w) : [],
-  });
+/** The rig's numbers: as built, or with a game's working mods, or with the `mods` given. */
+export const rigStats = (
+  ctx: WastesContext,
+  w?: WastesWorld,
+  mods: string[] = w ? workingMods(w) : [],
+): VehicleStats => vehicleStats(ctx.data, ctx.rules.vehicles, { ...rigDesign(ctx, w), mods });
 
 /** Fuel units a day of driving burns: a tank for a vehicle the rig's size (Sam's call, Fuel). */
 export function rigDaily(ctx: WastesContext, w?: WastesWorld): number {
@@ -58,8 +76,8 @@ export function rigDaily(ctx: WastesContext, w?: WastesWorld): number {
 }
 
 /** The rig's tank: a day of driving, or three with Supplementary Tanks (3.9.4). */
-export function rigTank(ctx: WastesContext, w?: WastesWorld): number {
-  return rigDaily(ctx, w) * rigStats(ctx, w).tankDays;
+export function rigTank(ctx: WastesContext, w?: WastesWorld, mods?: string[]): number {
+  return rigDaily(ctx, w) * rigStats(ctx, w, mods).tankDays;
 }
 
 /** How far the crew sees from the rig, in hexes (Sam's call, Sight). */

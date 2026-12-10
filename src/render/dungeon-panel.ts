@@ -1,5 +1,6 @@
 // One surface of the first-person view as drawing data, and how it is shaded (docs/plan.md, Phase
 // 7; docs/presentation-plan.md, V1). The view builds these in dungeon-view.ts.
+import type { DungeonViewStyle } from '../data/schemas/index.ts';
 import type { Breach, Detail, Quad } from './dungeon-detail.ts';
 import type { Span } from './dungeon-geometry.ts';
 import type { FurnitureArt } from './furniture-art.ts';
@@ -20,8 +21,9 @@ export interface Panel {
     | 'furniture'
     | 'darkness'
     | 'occupant';
-  /** Surface textures for Chrome Wastes crawl sites. */
+  /** Surface textures for Chrome Wastes crawl sites and styled dungeons (style-view.ts). */
   surface?:
+    | StyleSurface
     | 'bulkhead'
     | 'tile'
     | 'utility-door'
@@ -71,12 +73,19 @@ export interface Panel {
   span: Span;
 }
 
+/** A styled dungeon's wall, floor, ceiling, or wall round a door. */
+export type StyleSurface = `${DungeonViewStyle}-${'wall' | 'floor' | 'ceiling' | 'door'}`;
+
+/** How lit a face is before the light falls off: side walls darker, a step darker with distance. */
+export const lightness = (depth: number, side: boolean): number =>
+  Math.max(20, (side ? 48 : 58) - depth * 5);
+
 /**
  * Surface shading: side walls darker than walls faced head on, and a gentle step darker with
  * distance. The light's falloff (dungeon-light.ts) does the rest, so this never reaches black.
  */
 export function shade(kind: Panel['kind'], depth: number, side: boolean): string {
-  const light = Math.max(20, (side ? 48 : 58) - depth * 5);
+  const light = lightness(depth, side);
   if (kind === 'trap') return `hsl(34 12% ${light - 16}%)`;
   if (kind === 'door') return `hsl(26 38% ${light - 18}%)`;
   if (kind === 'wall') return `hsl(32 10% ${light}%)`;

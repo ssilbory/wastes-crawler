@@ -15,6 +15,9 @@
       },
       "facing": "n"
     },
+    "view": {
+      "style": "crypt"
+    },
     "levels": [
       {
         "id": "barrow-upper",
@@ -365,6 +368,9 @@
       },
       "facing": "n"
     },
+    "view": {
+      "style": "keep"
+    },
     "levels": [
       {
         "id": "ashgate-ward",
@@ -654,6 +660,9 @@
         "y": 7
       },
       "facing": "n"
+    },
+    "view": {
+      "style": "waterworks"
     },
     "levels": [
       {
@@ -1036,6 +1045,9 @@
       },
       "facing": "e"
     },
+    "view": {
+      "style": "mine"
+    },
     "levels": [
       {
         "id": "bunker-barracks",
@@ -1291,6 +1303,9 @@
         "y": 9
       },
       "facing": "n"
+    },
+    "view": {
+      "style": "keep"
     },
     "levels": [
       {
@@ -1582,6 +1597,9 @@
       },
       "facing": "e"
     },
+    "view": {
+      "style": "shrine"
+    },
     "levels": [
       {
         "id": "shrine-nave",
@@ -1856,6 +1874,9 @@
       },
       "facing": "s"
     },
+    "view": {
+      "style": "library"
+    },
     "levels": [
       {
         "id": "archive-stacks",
@@ -2116,6 +2137,9 @@
         "y": 0
       },
       "facing": "s"
+    },
+    "view": {
+      "style": "keep"
     },
     "levels": [
       {
@@ -2462,6 +2486,9 @@
       },
       "facing": "e"
     },
+    "view": {
+      "style": "crypt"
+    },
     "levels": [
       {
         "id": "sepulchre-wards",
@@ -2733,6 +2760,9 @@
         "y": 7
       },
       "facing": "n"
+    },
+    "view": {
+      "style": "crypt"
     },
     "levels": [
       {
@@ -3008,6 +3038,9 @@
         "y": 0
       },
       "facing": "e"
+    },
+    "view": {
+      "style": "waterworks"
     },
     "levels": [
       {
@@ -3285,6 +3318,9 @@
         "y": 7
       },
       "facing": "n"
+    },
+    "view": {
+      "style": "waterworks"
     },
     "levels": [
       {
@@ -4321,6 +4357,9 @@
       },
       "facing": "e"
     },
+    "view": {
+      "style": "mine"
+    },
     "levels": [
       {
         "id": "karsh-mines-1",
@@ -5354,6 +5393,9 @@
         "y": 2
       },
       "facing": "e"
+    },
+    "view": {
+      "style": "library"
     },
     "levels": [
       {
@@ -6751,6 +6793,9 @@
         "y": 9
       },
       "facing": "n"
+    },
+    "view": {
+      "style": "crypt"
     },
     "levels": [
       {
@@ -8173,6 +8218,9 @@
         "y": 8
       },
       "facing": "e"
+    },
+    "view": {
+      "style": "crypt"
     },
     "levels": [
       {
@@ -10204,6 +10252,9 @@
       },
       "facing": "n"
     },
+    "view": {
+      "style": "waterworks"
+    },
     "levels": [
       {
         "id": "scrap-kings-pumpworks-1",
@@ -10736,6 +10787,9 @@
       },
       "facing": "n"
     },
+    "view": {
+      "style": "keep"
+    },
     "levels": [
       {
         "id": "salt-keep-1",
@@ -11251,6 +11305,9 @@
       },
       "facing": "e"
     },
+    "view": {
+      "style": "waterworks"
+    },
     "levels": [
       {
         "id": "khans-barge-1",
@@ -11744,6 +11801,9 @@
         "y": 8
       },
       "facing": "n"
+    },
+    "view": {
+      "style": "crypt"
     },
     "levels": [
       {
@@ -12291,6 +12351,9 @@
         "y": 13
       },
       "facing": "n"
+    },
+    "view": {
+      "style": "keep"
     },
     "levels": [
       {

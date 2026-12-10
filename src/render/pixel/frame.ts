@@ -7,19 +7,9 @@ import type { Panel } from '../dungeon-panel.ts';
 import { invert, project, squareToQuad } from './homography.ts';
 import { ceiling, flag, plate, stairs } from './floors.ts';
 import { MAT, type Mat } from './palette.ts';
-import { CLEAR, levelOf, matOf, seedOf, texel } from './texel.ts';
+import { CLEAR, levelOf, matOf, texel } from './texel.ts';
+import { SITE_TEXTURES, surfaceSeed, type Texture } from './surfaces.ts';
 import { door, dug, stone } from './walls.ts';
-import {
-  relayDoor,
-  relayFloor,
-  relayTray,
-  relayWall,
-  shopCeiling,
-  shopDoor,
-  shopFloor,
-  shopWall,
-} from './industrial.ts';
-import { bulkhead, conduit, tile, utilityDoor } from './transit.ts';
 
 export interface Frame {
   width: number;
@@ -50,12 +40,10 @@ export function put(f: Frame, i: number, m: Mat, level: number, depth: number): 
   f.depth[i] = depth;
 }
 
-type Texture = (u: number, v: number, seed: number, kind: Panel['kind']) => number;
-
 /** The texture laid on each kind of surface; figures have none. */
 const TEXTURES: Partial<Record<Panel['kind'], Texture>> = {
   wall: stone,
-  door,
+  door: (u, v, seed) => door(u, v, seed),
   dug,
   floor: flag,
   ceiling,
@@ -63,22 +51,6 @@ const TEXTURES: Partial<Record<Panel['kind'], Texture>> = {
   down: (u, v, s) => stairs(u, v, s, false),
   trap: plate,
   darkness: () => texel(MAT.darkness, 0),
-};
-
-const SITE_TEXTURES: Record<NonNullable<Panel['surface']>, Texture> = {
-  bulkhead,
-  tile,
-  'utility-door': utilityDoor,
-  conduit,
-  'shop-wall': shopWall,
-  'shop-floor': shopFloor,
-  'shop-ceiling': shopCeiling,
-  'shop-door': shopDoor,
-  'relay-wall': relayWall,
-  'relay-floor': relayFloor,
-  'relay-tray': relayTray,
-  'relay-door': relayDoor,
-  'steel-stairs': (u, v, seed, kind) => stairs(u, v, seed, kind === 'up', MAT.steel),
 };
 
 /** How a face turned from the party darkens: side walls and the ceiling less lit than the far wall. */
@@ -115,8 +87,7 @@ export function drawSurface(f: Frame, p: Panel): void {
   const x1 = Math.min(f.width - 1, Math.ceil(Math.max(...xs)));
   const y0 = Math.max(0, Math.floor(Math.min(...ys)));
   const y1 = Math.min(f.height - 1, Math.ceil(Math.max(...ys)));
-  // The strips, floor pools, and wall wash share their cell’s power.
-  const seed = seedOf(p.surface ? (p.seed.split(':', 1)[0] as string) : p.seed);
+  const seed = surfaceSeed(p);
   const turn = p.surfaceTurn ?? 0;
   const swapAxes = turn % 2 !== 0;
   const flipU = turn === 1 || turn === 2;

@@ -144,4 +144,45 @@ describe('walkCrew', () => {
     });
     expect(crawl.hacker).toBeNull();
   });
+
+  it('stops on its first step when the hacker stays behind, jacked in by cable', () => {
+    const { w, crawl } = inside();
+    const hacker = w.crew[0] as (typeof w.crew)[number];
+    w.net = {
+      site: crawl.site,
+      level: 0,
+      hacker: hacker.id,
+      node: 'server',
+      via: 'cable',
+      jack: { level: 0, at: { x: 0, y: 0 } },
+      round: 1,
+      main: false,
+      move: false,
+      free: false,
+      shield: 0,
+      running: [],
+      outUntil: null,
+      log: [],
+    };
+    expect(walkCrew(crawlCtx, w, scriptedRng([]), { x: 2, y: 0 })).toEqual({
+      kind: 'stopped',
+      reason: `${hacker.name} stays behind, jacked in.`,
+    });
+    expect(crawl).toMatchObject({
+      at: { x: 1, y: 0 },
+      hacker: { id: hacker.id, level: 0, at: { x: 0, y: 0 } },
+    });
+  });
+
+  it('stops when a wandering-foe check after a step starts a fight', () => {
+    const { w, crawl } = inside();
+    // The step takes the tenth minute, when a check falls due: 1 in 3 once the site is alerted.
+    crawl.minutes = 9;
+    expect(walkCrew(crawlCtx, w, scriptedRng([1, 1, 1, 1, 1, 1]), { x: 2, y: 0 })).toEqual({
+      kind: 'stopped',
+      reason: null,
+    });
+    expect(crawl).toMatchObject({ at: { x: 1, y: 0 }, minutes: 10, fight: { key: null } });
+    expect(w.log.at(-1)).toBe('Footsteps: something is coming.');
+  });
 });

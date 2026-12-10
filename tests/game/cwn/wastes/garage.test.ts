@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { Operator } from '../../../../src/data/schemas/cwn/index.ts';
 import { buildMod, modOffers, removeMod } from '../../../../src/game/cwn/wastes/garage.ts';
 import { camp, refuel, step } from '../../../../src/game/cwn/wastes/travel.ts';
-import { brokenDown, keptUp, upkeep } from '../../../../src/game/cwn/wastes/upkeep.ts';
+import { brokenDown, keptUp, modSlots, upkeep } from '../../../../src/game/cwn/wastes/upkeep.ts';
 import {
+  factorySlots,
   newWastesWorld,
   rigStats,
   rigTank,
@@ -166,6 +167,61 @@ describe('keeping up the rig’s mods (CWN 2.8.3)', () => {
     w.crew = [operator('a', { skills: {} })];
     upkeep(tinyCtx, w);
     expect(w.rig.backlog).toEqual({ 'supplementary-tanks': 1 });
+  });
+
+  it('backlogs a built copy of a factory mod alone; the factory copy keeps working', () => {
+    const w = newWastesWorld(tinyCtx, [operator('a', { skills: {} })], createRng('f'));
+    w.rig.mods.push('supplementary-tanks');
+    expect([...factorySlots(w)]).toEqual([0]);
+    expect([...keptUp(tinyCtx, w)]).toEqual(['0']);
+    upkeep(tinyCtx, w);
+    expect(w.rig.backlog).toEqual({ 'supplementary-tanks': 1 });
+    expect(workingMods(w)).toEqual(['supplementary-tanks']);
+    expect(rigTank(tinyCtx, w)).toBe(30);
+    // Stripping the built copy clears its backlog; the factory copy stays.
+    expect(removeMod(tinyCtx, w, 'supplementary-tanks', createRng('d'))).toBeNull();
+    expect(w.rig).toMatchObject({
+      mods: ['supplementary-tanks'],
+      factory: ['supplementary-tanks'],
+      backlog: {},
+    });
+  });
+
+  it('labels the factory copy of a mod, and gives only built copies days without upkeep', () => {
+    const w = newWastesWorld(tinyCtx, [operator('a', { skills: {} })], createRng('f'));
+    expect(modSlots(w)).toEqual([{ id: 'supplementary-tanks', factory: true, days: null }]);
+    w.rig.mods.push('supplementary-tanks', 'drone-hub');
+    upkeep(tinyCtx, w);
+    upkeep(tinyCtx, w);
+    expect(modSlots(w)).toEqual([
+      { id: 'supplementary-tanks', factory: true, days: null },
+      { id: 'supplementary-tanks', factory: false, days: 2 },
+      { id: 'drone-hub', factory: false, days: 2 },
+    ]);
+    w.rig.backlog = {};
+    expect(modSlots(w).map((m) => m.days)).toEqual([null, null, null]);
+  });
+
+  it('gives a factory mod the rig no longer carries no place', () => {
+    const w = newWastesWorld(tinyCtx, [operator('a', { skills: {} })], createRng('f'));
+    w.rig.factory = ['drone-hub', 'supplementary-tanks'];
+    expect([...factorySlots(w)]).toEqual([0]);
+    expect([...keptUp(tinyCtx, w)]).toEqual(['0']);
+    expect(workingMods(w)).toEqual(['supplementary-tanks']);
+  });
+
+  it('keeps fuel in backlogged tanks when an unrelated mod comes off', () => {
+    const w = at([operator('a', { skills: {} })]);
+    w.rig.mods = ['supplementary-tanks', 'drone-hub'];
+    w.rig.fuel = rigTank(tinyCtx, w);
+    upkeep(tinyCtx, w);
+    expect([w.rig.fuel, rigTank(tinyCtx, w), rigTank(tinyCtx, w, w.rig.mods)]).toEqual([
+      30, 10, 30,
+    ]);
+    expect(removeMod(tinyCtx, w, 'drone-hub', createRng('d'))).toBeNull();
+    expect(w.rig.fuel).toBe(30);
+    expect(removeMod(tinyCtx, w, 'supplementary-tanks', createRng('d'))).toBeNull();
+    expect(w.rig.fuel).toBe(10);
   });
 
   it('stops the rig after a week without upkeep, until the mod comes off', () => {

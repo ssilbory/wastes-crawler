@@ -202,6 +202,17 @@ export const DungeonLevelSchema = z.strictObject({
 });
 export type DungeonLevel = z.infer<typeof DungeonLevelSchema>;
 
+/** How a dungeon's walls, floors, and ceilings look in first person; the looks live in src/render/. */
+export const DungeonViewStyleSchema = z.enum([
+  'crypt',
+  'keep',
+  'waterworks',
+  'mine',
+  'library',
+  'shrine',
+]);
+export type DungeonViewStyle = z.infer<typeof DungeonViewStyleSchema>;
+
 /** A dungeon entered from a hex of an overland region. */
 export const DungeonSchema = z.strictObject({
   id: IdSchema,
@@ -211,5 +222,7 @@ export const DungeonSchema = z.strictObject({
   /** Where the party stands on coming down from the surface. */
   entry: z.strictObject({ level: IdSchema, at: CellSchema, facing: FacingSchema }),
   levels: z.array(DungeonLevelSchema).min(1),
+  /** The first-person look; absent means plain stone. */
+  view: z.strictObject({ style: DungeonViewStyleSchema }).optional(),
 });
 export type Dungeon = z.infer<typeof DungeonSchema>;

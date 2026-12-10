@@ -1,0 +1,200 @@
+// The smooth-shapes view's floors and ceilings for styled dungeons (style-view.ts), laid in a quad
+// turned to the world (`turned`), so a channel or a runner keeps its way as the party turns.
+import { hash01, inset, line, shape, type Quad } from './dungeon-quad.ts';
+import { grain, NO_RELIEF, relief, type Stone } from './dungeon-relief.ts';
+import { rock, TIMBER, type Art } from './style-art.ts';
+
+/**
+ * The quad with its corners turned a quarter `turn`s, so (u, v) in it follows the world as the
+ * pixel view's world-aligned textures do (frame.ts).
+ */
+export const turned = (q: Quad, turn: number): Quad =>
+  [0, 1, 2, 3].map((i) => q[(i - turn + 4) % 4]) as Quad;
+
+const plain = (lines: string[], patches: string[] = []): Art['detail'] => ({
+  lines: lines.join(''),
+  patches: patches.join(''),
+  relief: NO_RELIEF,
+});
+
+/** Two long grave slabs with incised borders. */
+function cryptFloor(q: Quad, key: string): Art {
+  const slabs: Stone[] = [0, 0.5].map((u0, i) => ({
+    u0,
+    u1: u0 + 0.5,
+    v0: 0,
+    v1: 1,
+    key: `${key}:slab${i}`,
+  }));
+  const lines = [
+    line(q, 0.5, 0, 0.5, 1),
+    line(q, 0, 0, 1, 0),
+    shape(inset(q, 0.06, 0.44, 0.06, 0.94)),
+    shape(inset(q, 0.56, 0.94, 0.06, 0.94)),
+  ];
+  return {
+    detail: {
+      lines: lines.join(''),
+      patches: '',
+      relief: relief(q, slabs, { lit: 'near', grime: false, cracks: true }),
+    },
+  };
+}
+
+/** A ribbed vault: two ribs crossing corner to corner, a boss where they meet. */
+const cryptCeiling = (q: Quad): Art => ({
+  detail: plain(
+    [line(q, 0, 0, 1, 1), line(q, 1, 0, 0, 1)],
+    [shape(inset(q, 0.44, 0.56, 0.44, 0.56))],
+  ),
+});
+
+/** Boards running the length of the cell, butt-jointed, one now and then darker. */
+function boards(q: Quad, key: string, from = 0, to = 5) {
+  const planks: Stone[] = [];
+  const lines: string[] = [];
+  const dark: string[] = [];
+  for (let i = from; i < to; i++) {
+    const [u0, u1] = [i / 5, (i + 1) / 5];
+    const joint = hash01(`${key}:joint${i}`);
+    planks.push({ u0, u1, v0: 0, v1: 1, key: `${key}:board${i}` });
+    lines.push(line(q, u1, 0, u1, 1), line(q, u0, joint, u1, joint));
+    if (hash01(`${key}:dark${i}`) < 0.2) dark.push(shape(inset(q, u0, u1, 0, 1)));
+  }
+  return { planks, lines, dark };
+}
+
+function keepFloor(q: Quad, key: string): Art {
+  const b = boards(q, key);
+  return {
+    detail: {
+      lines: b.lines.join(''),
+      patches: b.dark.join(''),
+      relief: { ...NO_RELIEF, cracks: grain(q, b.planks) },
+    },
+  };
+}
+
+/** Two heavy joists running the length of the cell, plaster between. */
+const keepCeiling = (q: Quad): Art => ({
+  detail: plain([0.16, 0.34, 0.66, 0.84].map((u) => line(q, u, 0, u, 1))),
+  accent: shape(inset(q, 0.16, 0.34, 0, 1)) + shape(inset(q, 0.66, 0.84, 0, 1)),
+  accentColor: '#4a3322',
+});
+
+/** Wet flags either side of a water channel down the cell, between lit curbs. */
+function waterFloor(q: Quad, key: string): Art {
+  const joint = 0.3 + hash01(`${key}:joint`) * 0.4;
+  const lines = [
+    line(q, 0.375, 0, 0.375, 1),
+    line(q, 0.625, 0, 0.625, 1),
+    line(q, 0, joint, 0.375, joint),
+    line(q, 0.625, 1 - joint, 1, 1 - joint),
+  ];
+  const side = hash01(`${key}:puddle`) < 0.5 ? 0.06 : 0.7;
+  const curbs = shape(inset(q, 0.375, 0.42, 0, 1)) + shape(inset(q, 0.58, 0.625, 0, 1));
+  return {
+    detail: {
+      lines: lines.join(''),
+      patches: shape(inset(q, side, side + 0.22, 0.2, 0.45)),
+      relief: { ...NO_RELIEF, bevels: curbs },
+    },
+    accent: shape(inset(q, 0.42, 0.58, 0, 1)),
+    accentColor: '#2d5a70',
+  };
+}
+
+/** A brick barrel vault, damp in patches. */
+function waterCeiling(q: Quad, key: string): Art {
+  const lines = [0.25, 0.5, 0.75].map((v) => line(q, 0, v, 1, v));
+  for (let r = 0; r < 4; r++)
+    for (const u of r % 2 ? [0.25, 0.75] : [0.5]) lines.push(line(q, u, r / 4, u, (r + 1) / 4));
+  const u = hash01(`${key}:damp`) * 0.7;
+  return { detail: plain(lines, [shape(inset(q, u, u + 0.3, 0.3, 0.6))]) };
+}
+
+/** Trodden earth with pale pebbles, and two cart ruts down the cell. */
+function mineFloor(q: Quad, key: string): Art {
+  const ruts = [0.28, 0.64].map((u) => shape(inset(q, u, u + 0.08, 0, 1)));
+  const pebbles = [0, 1, 2, 3, 4, 5].map((i) => {
+    const [u, v] = [hash01(`${key}:pu${i}`) * 0.94, hash01(`${key}:pv${i}`) * 0.94];
+    return shape(inset(q, u, u + 0.05, v, v + 0.04));
+  });
+  const lines = [0.28, 0.36, 0.64, 0.72].map((u) => line(q, u, 0, u, 1));
+  return {
+    detail: {
+      lines: lines.join(''),
+      patches: ruts.join(''),
+      relief: { ...NO_RELIEF, lights: pebbles.join('') },
+    },
+  };
+}
+
+/** Rough rock overhead, held up by a timber cap across the middle of the cell. */
+const mineCeiling = (q: Quad, key: string): Art => ({
+  detail: rock(q, key),
+  accent: shape(inset(q, 0, 1, 0.41, 0.59)),
+  accentColor: TIMBER,
+});
+
+/** Boards under a long carpet runner with a border. */
+function libraryFloor(q: Quad, key: string): Art {
+  const left = boards(q, key, 0, 1);
+  const right = boards(q, key, 4, 5);
+  const lines = [
+    ...left.lines,
+    ...right.lines,
+    line(q, 0.33, 0, 0.33, 1),
+    line(q, 0.67, 0, 0.67, 1),
+  ];
+  return {
+    detail: plain(lines, [...left.dark, ...right.dark]),
+    accent: shape(inset(q, 0.28, 0.72, 0, 1)),
+    accentColor: '#5e2620',
+  };
+}
+
+/** Coffered timber: four deep square coffers between ribs. */
+function libraryCeiling(q: Quad): Art {
+  const coffers = [0, 0.5].flatMap((u) =>
+    [0, 0.5].map((v) => inset(q, u + 0.06, u + 0.44, v + 0.06, v + 0.44)),
+  );
+  const deep = [0, 0.5].flatMap((u) =>
+    [0, 0.5].map((v) => inset(q, u + 0.12, u + 0.38, v + 0.12, v + 0.38)),
+  );
+  return {
+    detail: {
+      lines: [line(q, 0.5, 0, 0.5, 1), line(q, 0, 0.5, 1, 0.5), ...coffers.map(shape)].join(''),
+      patches: coffers.map(shape).join(''),
+      relief: { ...NO_RELIEF, undersides: deep.map(shape).join('') },
+    },
+  };
+}
+
+/** Square tiles in two stones, checkered. */
+function shrineFloor(q: Quad): Art {
+  const lines = [0.25, 0.5, 0.75].flatMap((n) => [line(q, n, 0, n, 1), line(q, 0, n, 1, n)]);
+  const dark: string[] = [];
+  for (let i = 0; i < 4; i++)
+    for (let j = (i + 1) % 2; j < 4; j += 2)
+      dark.push(shape(inset(q, i / 4, (i + 1) / 4, j / 4, (j + 1) / 4)));
+  return { detail: plain([line(q, 0, 0, 1, 0), ...lines], dark) };
+}
+
+/** A carved coffer: stepped squares round a rosette. */
+const shrineCeiling = (q: Quad): Art => ({
+  detail: {
+    lines: [0.03, 0.17, 0.31].map((n) => shape(inset(q, n, 1 - n, n, 1 - n))).join(''),
+    patches: shape(inset(q, 0.44, 0.56, 0.44, 0.56)),
+    relief: { ...NO_RELIEF, bevels: shape(inset(q, 0.17, 0.83, 0.17, 0.31)) },
+  },
+});
+
+export const FLAT_ART = {
+  crypt: { floor: cryptFloor, ceiling: cryptCeiling },
+  keep: { floor: keepFloor, ceiling: keepCeiling },
+  waterworks: { floor: waterFloor, ceiling: waterCeiling },
+  mine: { floor: mineFloor, ceiling: mineCeiling },
+  library: { floor: libraryFloor, ceiling: libraryCeiling },
+  shrine: { floor: shrineFloor, ceiling: shrineCeiling },
+} as const;
