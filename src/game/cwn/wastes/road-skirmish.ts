@@ -18,7 +18,7 @@ import { vehicleStats } from '../vehicles.ts';
 import { foeName } from './encounters.ts';
 import { crewSide, riders } from './road-fight.ts';
 import { foeSkill, type ChaseResult } from './road.ts';
-import { newWastesWorld, rigStats, type RigDesign, type WastesContext } from './world.ts';
+import { newWastesWorld, rigStats, rigTank, type RigDesign, type WastesContext } from './world.ts';
 
 /** One group of foe vehicles: who rides, in what, and how many vehicles. */
 export interface RoadFoes {
@@ -62,7 +62,10 @@ export function roadSkirmishWorld(
     .filter((i) => i.kind === 'gear' && i.id === BULLETS)
     .reduce((s, i) => s + i.quantity, 0);
   w.rig.design = design;
+  w.rig.mods = [];
+  w.rig.factory = [];
   w.rig.hp = rigStats(ctx, w).hp;
+  w.rig.fuel = Math.min(w.rig.fuel, rigTank(ctx, w));
   return w;
 }
 

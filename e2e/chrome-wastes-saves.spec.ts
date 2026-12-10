@@ -308,7 +308,12 @@ test('builds a mod onto the rig at the Gate Nine garage', async ({ page }) => {
   await page.getByRole('button', { name: 'Roll out' }).click();
   await page.getByRole('button', { name: 'Crew and rig' }).click();
   const mods = page.getByRole('region', { name: 'Rig mods' });
-  await expect(mods).toContainText('No mods yet.');
+  const tanks = mods.getByRole('listitem').filter({
+    hasText: 'Supplementary Tanks',
+    has: page.getByRole('button', { name: 'Strip it' }),
+  });
+  await expect(tanks).toHaveCount(1);
+  await expect(tanks).not.toContainText('no one to keep it up');
   await expect(mods).toContainText('Chassis I · Fix-1/Drive-1 · 1 components');
   await expect(mods).toContainText('needs 1 special components');
   await mods.getByRole('combobox', { name: 'Pay the garage in' }).selectOption('credits');
@@ -319,9 +324,11 @@ test('builds a mod onto the rig at the Gate Nine garage', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
     'Day 5. Extra Seating is done.',
   );
-  await mods.getByRole('button', { name: 'Strip it' }).click();
-  await expect(mods).toContainText('No mods yet.');
+  await seating.getByRole('button', { name: 'Strip it' }).click();
   await expect(page.getByRole('heading', { name: 'The City Edge: day 6' })).toBeVisible();
+  await tanks.getByRole('button', { name: 'Strip it' }).click();
+  await expect(mods).toContainText('No mods yet.');
+  await expect(page.getByRole('heading', { name: 'The City Edge: day 7' })).toBeVisible();
 });
 
 // Chrome Wastes phase 9c: building the rig at the start, and its sheet.
@@ -354,7 +361,9 @@ test('builds a rig, the crew chipping in, and reads its sheet', async ({ page })
   await expect(page.getByRole('region', { name: 'Status' })).not.toContainText('$9,000');
 });
 
-test('won’t roll out in a rig the crew can’t afford', async ({ page }) => {
+test('won’t roll out in a rig the crew can’t afford, unless the budget is unlimited', async ({
+  page,
+}) => {
   await page.addInitScript((roster) => {
     localStorage.setItem('wastes-crawler.chrome.operators', roster);
   }, ROSTER);
@@ -363,4 +372,13 @@ test('won’t roll out in a rig the crew can’t afford', async ({ page }) => {
   await page.getByRole('combobox', { name: 'Chassis' }).selectOption('apc');
   await expect(page.getByRole('alert')).toContainText('that costs $60000; the crew has $30210');
   await expect(page.getByRole('button', { name: 'Roll out' })).toBeDisabled();
+  // With an unlimited budget the same rig rolls out, and the crew keeps its cash.
+  await page.getByRole('checkbox', { name: /Unlimited rig budget/ }).check();
+  await expect(page.getByRole('group', { name: 'The rig' })).toContainText(
+    '$60,000, with no budget to keep to.',
+  );
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await expect(page.getByRole('heading', { name: 'The City Edge: day 1' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('$210');
 });

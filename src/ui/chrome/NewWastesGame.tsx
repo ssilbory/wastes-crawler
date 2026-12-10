@@ -33,6 +33,7 @@ export function NewGame(props: {
   const [starterError, setStarterError] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const [magic, setMagic] = useState(props.ctx.content.magicByDefault);
+  const [unlimited, setUnlimited] = useState(false);
   const [setting, setSetting] = useState<'wastes' | 'magic'>('wastes');
   const magicWorld = props.ctx.content.magicStart !== undefined;
   const stock = props.ctx.rules.vehicles.rig;
@@ -45,7 +46,7 @@ export function NewGame(props: {
   const allowed = (o: Operator) => magic || !o.magic;
   const crew = picked.filter((id) => props.operators.some((o) => o.id === id && allowed(o)));
   const team = props.operators.filter((o) => crew.includes(o.id));
-  const rig = checkRig(props.ctx, design, team);
+  const rig = checkRig(props.ctx, design, team, unlimited);
   const start =
     setting === 'magic'
       ? (props.ctx.content.magicStart ?? props.ctx.content.start)
@@ -114,6 +115,14 @@ export function NewGame(props: {
           Magic: mage foes walk the wastes, and operators made with magic can join. It can't be
           changed once the game starts.
         </label>
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={unlimited}
+            onChange={(e) => setUnlimited((e.target as HTMLInputElement).checked)}
+          />
+          Unlimited rig budget: build any rig the chassis can carry, and the crew keeps its cash.
+        </label>
         <fieldset>
           <legend>Crew</legend>
           {props.onStarterCrew && (
@@ -159,7 +168,13 @@ export function NewGame(props: {
             </label>
           ))}
         </fieldset>
-        <RigDesigner ctx={props.ctx} crew={team} design={design} onChange={setDesign} />
+        <RigDesigner
+          ctx={props.ctx}
+          crew={team}
+          design={design}
+          onChange={setDesign}
+          unlimited={unlimited}
+        />
         {!rig.stats.services.includes('tool-rack') && (
           <p class="hint">
             Fit a Tool Rack to get the rig moving again at camp after it is disabled.
@@ -186,6 +201,7 @@ export function NewGame(props: {
                 magic,
                 setting,
                 isStock ? null : design,
+                unlimited,
               ),
             );
           }}

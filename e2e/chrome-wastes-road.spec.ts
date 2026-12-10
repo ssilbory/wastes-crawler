@@ -17,13 +17,13 @@ test('rolls out of Gate Nine, drives the highway, and camps', async ({ page }, t
   await expect(page.getByRole('heading', { name: 'The City Edge: day 1' })).toBeVisible();
   const rig = page.getByRole('region', { name: 'Status' });
   await expect(rig).toContainText('8/8 of the day left');
-  await expect(rig).toContainText('Fuel 10.0/10 + 30.0');
+  await expect(rig).toContainText('Fuel 30.0/30 + 30.0');
   await page.screenshot({ path: testInfo.outputPath('wastes.png'), fullPage: true });
-  // Four hexes east along the highway: half a day, and half a tank.
+  // Four hexes east along the highway: half a day, and half a day's fuel.
   await page.locator('[data-hex="6,12"]').click();
   await page.getByRole('button', { name: 'Drive today only' }).click();
   await expect(rig).toContainText('4/8 of the day left');
-  await expect(rig).toContainText('Fuel 5.0/10');
+  await expect(rig).toContainText('Fuel 25.0/30');
   await page.getByRole('button', { name: 'Make camp' }).click();
   await expect(page.getByRole('heading', { name: 'The City Edge: day 2' })).toBeVisible();
   await expectRoadLog(page, 'Day 2. The crew wakes in the rig.');

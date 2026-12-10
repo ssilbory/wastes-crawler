@@ -285,6 +285,11 @@ export const WastesWorldSchema = z.strictObject({
       .default(null),
     /** Mods built onto the rig, in the order they went on (3.9.4, and the house tiers). */
     mods: z.array(IdSchema).default([]),
+    /**
+     * Mods the stock rig came with, which need no upkeep (Sam's call, 2026-12-09). Each id
+     * matches its first place in mods.
+     */
+    factory: z.array(IdSchema).default([]),
     /** Days each mod has gone without maintenance (2.8.3); missing means kept up. */
     backlog: z.record(IdSchema, z.int().min(1)).default({}),
   }),

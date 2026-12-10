@@ -2,8 +2,12 @@ import { expect, it } from 'vitest';
 import { loadStarterCrew } from '../../../src/data/cwn.ts';
 import { OperatorSchema } from '../../../src/data/schemas/cwn/operator.ts';
 import { recruitStarterCrew } from '../../../src/game/cwn/starter-crew.ts';
+import { route, viewOf } from '../../../src/game/cwn/wastes/map.ts';
 import { ritualSummon } from '../../../src/game/cwn/wastes/spirits.ts';
-import { newWastesWorld } from '../../../src/game/cwn/wastes/world.ts';
+import { keptUp, upkeep } from '../../../src/game/cwn/wastes/upkeep.ts';
+import { newWastesWorld, rigDaily, rigTank } from '../../../src/game/cwn/wastes/world.ts';
+import type { Hex } from '../../../src/rules/hex.ts';
+import { fuelForSteps, hexSteps } from '../../../src/rules/cwn/wastes.ts';
 import { createRng } from '../../../src/rules/rng.ts';
 import { ctx, operator } from './wastes/helpers.ts';
 
@@ -21,6 +25,35 @@ it('builds four legal operators with distinct roles and enough ammunition for th
   ]);
   expect(roster.every((o) => !o.magic && o.hp === o.maxHp)).toBe(true);
   expect(newWastesWorld(ctx, roster, createRng('starters')).stash.bullets).toBe(150);
+});
+
+it('keeps the stock rig’s Supplementary Tanks up and reaches the Transit Hub and back', () => {
+  const { roster } = recruit();
+  const w = newWastesWorld(ctx, roster, createRng('round-trip'));
+  expect(w.rig).toMatchObject({ mods: ['supplementary-tanks'], backlog: {}, fuel: 30, spare: 30 });
+  expect(rigTank(ctx, w)).toBe(30);
+  // Ives (Fix-1, Drive-1) keeps the mod up (CWN 2.8.3, 3.9.4).
+  expect(keptUp(ctx, w)).toEqual(new Set(['0']));
+  upkeep(ctx, w);
+  expect(w.rig.backlog).toEqual({});
+  const view = viewOf(ctx.content, w.map);
+  const { travel } = ctx.content;
+  const fuel = (from: Hex, to: Hex) =>
+    (route(view, from, to, travel) as Hex[]).reduce(
+      (sum, h) =>
+        sum +
+        fuelForSteps(
+          rigDaily(ctx, w),
+          hexSteps(view.danger(h) === 'road', travel),
+          travel.stepsPerDay,
+        ),
+      0,
+    );
+  const hub = view.map.sites.find((x) => x.id === 'transit-hub-site') as Hex;
+  const need = fuel(w.position, hub) + fuel(hub, w.position);
+  expect(need).toBe(48.75);
+  expect(need).toBeGreaterThan(rigDaily(ctx, w) + w.rig.spare);
+  expect(need).toBeLessThanOrEqual(w.rig.fuel + w.rig.spare);
 });
 
 it('keeps each starter role in the data and off the operator', () => {

@@ -90,6 +90,8 @@ export const VehicleRulesSchema = z.strictObject({
     model: IdSchema,
     fittings: z.array(IdSchema),
     weapons: z.array(IdSchema),
+    /** Factory mods the stock rig comes with, such as Supplementary Tanks (vendor/cwn-srd/ 3.9.4). */
+    mods: z.array(IdSchema).default([]),
   }),
 });
 export type VehicleRules = z.infer<typeof VehicleRulesSchema>;

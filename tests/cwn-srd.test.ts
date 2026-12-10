@@ -337,7 +337,13 @@ describe('data/cwn-srd', () => {
       houseMods: [{ ...nth(rules.houseMods, 0), id: 'q-cladding' }],
       mods: [{ id: 'nope', requires: 'nada' }],
       mounts: { ...rules.mounts, only: [{ weapon: 'nada', vehicles: ['zip'] }] },
-      rig: { name: 'R', model: 'bus', fittings: ['sofa'], weapons: ['knife', 'spoon'] },
+      rig: {
+        name: 'R',
+        model: 'bus',
+        fittings: ['sofa'],
+        weapons: ['knife', 'spoon'],
+        mods: ['tanks'],
+      },
       rigBudget: { dollars: 1, models: ['zep'] },
     };
     expect(vehicleRulesProblems(cwn, broken)).toEqual([
@@ -352,6 +358,7 @@ describe('data/cwn-srd', () => {
       'rig: unknown vehicle bus',
       'rig: unknown fitting sofa',
       'rig: unknown weapon spoon',
+      'rig: unknown mod tanks',
       'rigBudget: unknown vehicle zep',
       "rigBudget: the stock rig's bus isn't a model",
     ]);

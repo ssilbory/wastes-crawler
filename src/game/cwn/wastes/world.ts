@@ -145,13 +145,15 @@ export function newWastesWorld(
   setting: 'wastes' | 'magic' = 'wastes',
   /** The rig the crew built (Sam's call, 9c), or the stock rig. */
   design: RigDesign | null = null,
+  /** Build the rig with no budget, the crew paying nothing (Sam's call, 2026-12-09). */
+  unlimitedBudget = false,
 ): WastesWorld {
   if (operators.length === 0) throw new Error('a crew needs at least one operator');
   const magical = operators.find((o) => o.magic);
   if (magical && !magic) throw new Error(`${magical.name} needs a game with magic on`);
   const limit = crewLimit(ctx, design);
   if (operators.length > limit) throw new Error(`the rig carries ${limit}`);
-  const built = design ? checkRig(ctx, design, operators) : null;
+  const built = design ? checkRig(ctx, design, operators, unlimitedBudget) : null;
   if (built?.problem) throw new Error(built.problem);
   // Past the budget, the operators pay for the rig from their own cash.
   const paid = built ? chipIn(operators, built.chipIn) : operators;
@@ -160,6 +162,7 @@ export function newWastesWorld(
   const bullets = pooled.reduce((s, p) => s + p.bullets, 0);
   const tracks = crewTracks(ctx, crew, 1);
   const stockSeed = rng.int(0, 2 ** 31 - 1);
+  const factory = design ? [] : ctx.rules.vehicles.rig.mods;
   const start =
     setting === 'magic' ? (ctx.content.magicStart ?? ctx.content.start) : ctx.content.start;
   const world: WastesWorld = {
@@ -179,7 +182,8 @@ export function newWastesWorld(
       fuel: 0,
       spare: ctx.content.fuel.spareUnits,
       design,
-      mods: [],
+      mods: [...factory],
+      factory: [...factory],
       backlog: {},
     },
     stash: {
