@@ -91,7 +91,7 @@ describe('a new game', () => {
       day: 1,
       steps: 0,
       stash: { bullets: 20, scrap: 0 },
-      rig: { fuel: 10, spare: 30 },
+      rig: { fuel: 30, spare: 30, mods: ['supplementary-tanks'], backlog: {} },
     });
     expect(w.crew[0]?.inventory.some((i) => i.id === 'ammunition-per-round')).toBe(false);
     expect(w.explored.tiny).toContain('3,1');
@@ -129,12 +129,12 @@ describe('a new game', () => {
 });
 
 describe('driving (Sam’s calls: Speed, Fuel)', () => {
-  it('spends an eighth of a day and of a tank per highway hex, two off it', () => {
+  it('spends an eighth of a day and of a day’s fuel per highway hex, two off it', () => {
     const w = fresh();
     expect(step(tinyCtx, w, { col: 2, row: 1 }, scriptedRng([2]))).toBeNull();
-    expect(w).toMatchObject({ position: { col: 2, row: 1 }, steps: 1, rig: { fuel: 8.75 } });
+    expect(w).toMatchObject({ position: { col: 2, row: 1 }, steps: 1, rig: { fuel: 28.75 } });
     expect(step(tinyCtx, w, { col: 2, row: 0 }, scriptedRng([2]))).toBeNull();
-    expect(w).toMatchObject({ steps: 3, rig: { fuel: 6.25 } });
+    expect(w).toMatchObject({ steps: 3, rig: { fuel: 26.25 } });
     step(tinyCtx, w, { col: 2, row: 1 }, scriptedRng([2]));
     step(tinyCtx, w, { col: 1, row: 1 }, scriptedRng([2]));
     expect(w.log.at(-1)).toBe('The rig reaches The Gate.');
@@ -227,16 +227,16 @@ describe('camping, highways, and fuel', () => {
   it('fills up at a gate, in bullets, scrap, or credits', () => {
     const w = fresh([operator('a', { cash: 100 }), operator('b', { cash: 100 })]);
     expect(refuel(tinyCtx, w, 'bullets')).toBe('the tank and the jerrycans are full');
-    w.rig = { ...w.rig, fuel: 5, spare: 25 };
+    w.rig = { ...w.rig, fuel: 25, spare: 25 };
     expect(refuel(tinyCtx, w, 'bullets')).toBe("that's 100 bullets, and the rig holds 0");
     w.stash = { ...w.stash, bullets: 120, scrap: 3 };
     expect(refuel(tinyCtx, w, 'bullets')).toBeNull();
-    expect(w).toMatchObject({ stash: { bullets: 20 }, rig: { fuel: 10, spare: 30 } });
-    w.rig = { ...w.rig, fuel: 5, spare: 30 };
+    expect(w).toMatchObject({ stash: { bullets: 20 }, rig: { fuel: 30, spare: 30 } });
+    w.rig = { ...w.rig, fuel: 25, spare: 30 };
     expect(refuel(tinyCtx, w, 'scrap')).toBe("that's 5 scrap, and the rig holds 3");
-    w.rig = { ...w.rig, fuel: 0, spare: 15 };
+    w.rig = { ...w.rig, fuel: 20, spare: 15 };
     expect(refuel(tinyCtx, w, 'credits')).toBe("that's $250, and the crew has $200");
-    w.rig = { ...w.rig, fuel: 0, spare: 30 };
+    w.rig = { ...w.rig, fuel: 20, spare: 30 };
     expect(refuel(tinyCtx, w, 'credits')).toBeNull();
     expect(w.crew.map((o) => o.cash)).toEqual([0, 100]);
     w.position = { col: 2, row: 1 };

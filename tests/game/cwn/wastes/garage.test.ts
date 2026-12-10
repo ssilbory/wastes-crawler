@@ -17,6 +17,10 @@ const tech = (patch: Partial<Operator> = {}) =>
   operator('t', { skills: { fix: 1, drive: 1 }, ...patch });
 const at = (ops = [tech()], ctx: WastesContext = tinyCtx) => {
   const w = newWastesWorld(ctx, ops, createRng('g'));
+  // A rig with no mods yet, its tank full.
+  w.rig.mods = [];
+  w.rig.factory = [];
+  w.rig.fuel = rigTank(ctx, w);
   w.stash.components = 3;
   w.stash.scrap = 2000;
   return w;
@@ -133,6 +137,35 @@ describe('keeping up the rig’s mods (CWN 2.8.3)', () => {
     expect(workingMods(w)).toEqual(['engine-1', 'chassis-1', 'drone-hub']);
     upkeep(tinyCtx, w);
     expect(w.rig.backlog).toEqual({ 'reactive-defenses': 2, nope: 2 });
+  });
+
+  it('keeps the stock rig’s factory tanks working with no tech, and spares the techs for the rest', () => {
+    const w = newWastesWorld(tinyCtx, [operator('a', { skills: {} })], createRng('f'));
+    expect(w.rig).toMatchObject({
+      mods: ['supplementary-tanks'],
+      factory: ['supplementary-tanks'],
+    });
+    for (let i = 0; i < 8; i++) expect(camp(tinyCtx, w, createRng('c'))).toBeNull();
+    expect(w.rig.backlog).toEqual({});
+    expect(brokenDown(w)).toBe(false);
+    expect(workingMods(w)).toEqual(['supplementary-tanks']);
+    expect(rigTank(tinyCtx, w)).toBe(30);
+    const t = newWastesWorld(tinyCtx, [tech()], createRng('f'));
+    t.rig.mods.push('engine-1', 'chassis-1', 'drone-hub');
+    expect([...keptUp(tinyCtx, t)]).toEqual(['0', '1', '2', '3']);
+  });
+
+  it('strips a factory mod for good, losing fuel past the smaller tank; rebuilt, it needs upkeep', () => {
+    const w = newWastesWorld(tinyCtx, [tech()], createRng('f'));
+    w.stash.scrap = 2000;
+    expect(w.rig.fuel).toBe(30);
+    expect(removeMod(tinyCtx, w, 'supplementary-tanks', createRng('d'))).toBeNull();
+    expect(w.rig).toMatchObject({ mods: [], factory: [], fuel: 10 });
+    expect(buildMod(tinyCtx, w, 'supplementary-tanks', 'scrap', createRng('d'))).toBeNull();
+    expect(w.rig).toMatchObject({ mods: ['supplementary-tanks'], factory: [], backlog: {} });
+    w.crew = [operator('a', { skills: {} })];
+    upkeep(tinyCtx, w);
+    expect(w.rig.backlog).toEqual({ 'supplementary-tanks': 1 });
   });
 
   it('stops the rig after a week without upkeep, until the mod comes off', () => {

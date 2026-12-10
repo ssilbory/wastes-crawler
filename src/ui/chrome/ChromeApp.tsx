@@ -24,12 +24,16 @@ import { WastesSlots } from './WastesSlots.tsx';
 import { WastesApp } from './WastesApp.tsx';
 import { vehicleLine } from './VehiclesStep.tsx';
 import { fittingsOf, vehicleStats } from '../../game/cwn/vehicles.ts';
+import { modsOf } from '../../game/cwn/vehicle-mods.ts';
 import { OperatorSheet, type SheetView } from './OperatorSheet.tsx';
 import { loadOperators, saveOperators } from './storage.ts';
 import { recruitStarterCrew } from '../../game/cwn/starter-crew.ts';
 import { operatorSheet } from '../../game/cwn/sheet.ts';
 
 const rigStats = vehicleStats(cwn, chromeRules.vehicles, chromeRules.vehicles.rig);
+const factoryMods = chromeRules.vehicles.rig.mods.map(
+  (id) => modsOf(cwn, chromeRules.vehicles).find((m) => m.id === id)?.name ?? id,
+);
 
 type View =
   | { kind: 'list' }
@@ -211,9 +215,14 @@ export function ChromeApp() {
             {chromeRules.vehicles.rig.fittings
               .map((f) => fittingsOf(cwn, chromeRules.vehicles).find((x) => x.id === f)?.name ?? f)
               .join(', ')}
+            {factoryMods.length > 0 &&
+              `, and factory-fitted ${factoryMods.join(', ')} that need no upkeep`}
             .
           </p>
-          <p>{vehicleLine(rigStats)}</p>
+          <p>
+            {vehicleLine(rigStats)} · {rigStats.tankDays} day{rigStats.tankDays === 1 ? '' : 's'} of
+            driving on a tank
+          </p>
           <p class="hint">
             Or build your own when you roll out: a car, truck, APC, or GEV with its fittings and
             guns, on {dollars(chromeRules.vehicles.rigBudget.dollars)} plus whatever the crew chips

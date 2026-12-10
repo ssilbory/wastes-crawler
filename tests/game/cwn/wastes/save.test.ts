@@ -15,4 +15,15 @@ describe('a Chrome Wastes save slot', () => {
     expect(readWastesSlot('{}')).toEqual({ kind: 'unreadable' });
     expect(readWastesSlot('')).toEqual({ kind: 'unreadable' });
   });
+
+  it('loads a save from before factory mods with none, keeping its own mods', () => {
+    const w = world();
+    const rig: Partial<typeof w.rig> = { ...w.rig, mods: ['engine-1'] };
+    delete rig.factory;
+    const old = readWastesSlot(JSON.stringify({ ...w, rig }));
+    expect(old).toMatchObject({
+      kind: 'world',
+      world: { rig: { mods: ['engine-1'], factory: [] } },
+    });
+  });
 });

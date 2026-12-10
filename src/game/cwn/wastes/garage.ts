@@ -15,7 +15,8 @@ import { viewOf } from './map.ts';
 import { payFor, type Payment } from './money.ts';
 import { paymentProblem, siteHere } from './sites.ts';
 import { passDay } from './travel.ts';
-import { addLog, rigDesign, type WastesContext } from './world.ts';
+import { factorySlots } from './upkeep.ts';
+import { addLog, rigDesign, rigTank, type WastesContext } from './world.ts';
 
 const skill = (o: WastesWorld['crew'][number], id: string) => o.skills[id] ?? null;
 
@@ -107,10 +108,16 @@ export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: R
     'tool-rack',
   );
   if (!garageHere(ctx, w) && !tools) return 'it takes a garage or a Tool Rack';
+  const factory = factorySlots(w).has(at);
   w.rig.mods = rest;
   w.rig.backlog = Object.fromEntries(
     Object.entries(w.rig.backlog).filter(([k]) => k !== id || rest.includes(id)),
   );
+  // A stripped factory mod is gone for good; one built again later needs upkeep.
+  const drop = factory ? w.rig.factory.lastIndexOf(id) : -1;
+  w.rig.factory = w.rig.factory.filter((_, i) => i !== drop);
+  // Fuel past a smaller tank is lost.
+  w.rig.fuel = Math.min(w.rig.fuel, rigTank(ctx, w));
   const name = modsOf(ctx.data, ctx.rules.vehicles).find((m) => m.id === id)?.name ?? id;
   addLog(w, `The crew spends the day stripping ${name} off the rig.`);
   passDay(ctx, w, rng);

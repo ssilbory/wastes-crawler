@@ -77,6 +77,7 @@ export function vehicleRulesProblems(cwn: CwnData, rules: VehicleRules): string[
   for (const f of rules.rig.fittings)
     if (!fittings.has(f)) problems.push(`rig: unknown fitting ${f}`);
   for (const w of rules.rig.weapons) if (!weapons.has(w)) problems.push(`rig: unknown weapon ${w}`);
+  for (const m of rules.rig.mods) if (!mods.has(m)) problems.push(`rig: unknown mod ${m}`);
   // The models a crew may build its rig on (Sam's call, 9c).
   for (const m of rules.rigBudget.models)
     if (!vehicles.has(m)) problems.push(`rigBudget: unknown vehicle ${m}`);

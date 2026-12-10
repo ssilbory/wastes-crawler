@@ -44,6 +44,7 @@ describe('a game with a built rig', () => {
     const apc = { model: 'apc', fittings: [], weapons: [] };
     const w = newWastesWorld(tinyCtx, crew(20000), createRng('r'), false, 'wastes', apc);
     expect(w.rig.design).toEqual(apc);
+    expect(w.rig.mods).toEqual([]);
     expect(rigDesign(tinyCtx, w)).toEqual(apc);
     expect(w.rig.hp).toBe(rigStats(tinyCtx, w).hp);
     expect(w.rig.fuel).toBe(rigTank(tinyCtx, w));
@@ -65,10 +66,27 @@ describe('a game with a built rig', () => {
     ).toThrow(/the rig carries/);
   });
 
+  it('builds past the budget with an unlimited one, the crew keeping its cash', () => {
+    const apc = { model: 'apc', fittings: [], weapons: [] };
+    expect(checkRig(tinyCtx, apc, crew(), true)).toMatchObject({ chipIn: 0, problem: null });
+    expect(checkRig(tinyCtx, { ...apc, model: 'tank' }, crew(), true).problem).toBe(
+      "it can't be built on that",
+    );
+    const crammed = { ...car, weapons: ['rifle', 'rifle', 'rifle'] };
+    expect(checkRig(tinyCtx, crammed, crew(), true).problem).not.toBeNull();
+    expect(() => newWastesWorld(tinyCtx, crew(), createRng('r'), false, 'wastes', apc)).toThrow(
+      /costs \$60000/,
+    );
+    const w = newWastesWorld(tinyCtx, crew(), createRng('r'), false, 'wastes', apc, true);
+    expect(w.rig.design).toEqual(apc);
+    expect(w.crew.map((o) => o.cash)).toEqual(crew().map((o) => o.cash));
+  });
+
   it('keeps the stock rig when none is built', () => {
     const w = newWastesWorld(tinyCtx, crew(), createRng('r'));
     expect(w.rig.design).toBeNull();
     expect(rigDesign(tinyCtx, w).model).toBe('truck');
+    expect(w.rig).toMatchObject({ mods: ['supplementary-tanks'], fuel: 30, spare: 30 });
     expect(nth(w.crew, 0).cash).toBe(100);
   });
 });
