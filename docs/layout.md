@@ -15,7 +15,7 @@ Snapshot: 2026-10-26, about 1,120 tracked files.
 | `package.json`                          | Scripts and dependencies. Runtime deps: preact, zod, and three @fontsource font packages                                                            |
 | `pnpm-workspace.yaml`, `pnpm-lock.yaml` | pnpm policy (7-day release age, no install scripts) and lockfile                                                                                    |
 | `index.html`, `src/main.ts`             | Browser entry: links the web app manifest, loads theme CSS and fonts, registers the service worker, then mounts `src/ui/Shell.tsx` on `#app`        |
-| `public/`                               | Copied as is into the build: `manifest.webmanifest` (installable app) and `icons/` (`icon.svg` and the PNGs drawn from it)                          |
+| `public/`                               | Copied into the build: `manifest.webmanifest`, `icons/` (app icons), and `art/` (generated portraits and prompts)                                   |
 | `vite.config.ts`                        | Vite build (relative base for GitHub Pages, Preact JSX via Oxc, the service worker plugin) and Vitest config (100% coverage on rules, game, render) |
 | `tsconfig.json`, `eslint.config.js`     | TypeScript and ESLint config                                                                                                                        |
 | `.prettierrc.json`, `.prettierignore`   | Formatting                                                                                                                                          |

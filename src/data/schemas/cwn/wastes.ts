@@ -187,6 +187,7 @@ export type WastesMap = z.infer<typeof WastesMapSchema>;
 export const MachineSchema = z.strictObject({
   id: IdSchema,
   name: z.string().min(1),
+  portrait: IdSchema.optional(),
   drone: IdSchema,
   fittings: z.array(IdSchema),
   weapons: z.array(IdSchema),

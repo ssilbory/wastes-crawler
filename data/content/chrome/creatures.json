@@ -118,6 +118,7 @@
       "arts": [],
       "id": "troll",
       "name": "Troll",
+      "portrait": "troll",
       "text": "Grey-hided and patient, it waits under the overpasses for anything that stops.",
       "line": {
         "source": "Predator, Large Vicious",
@@ -330,6 +331,7 @@
       "arts": [],
       "id": "rage-zombie",
       "name": "Rage Zombie",
+      "portrait": "rage-zombie",
       "text": "Alive, infected, and murderous; it runs.",
       "line": {
         "source": "Sam's Rage Zombie",
@@ -366,6 +368,7 @@
       "arts": [],
       "id": "zombie-dog",
       "name": "Zombie Dog",
+      "portrait": "zombie-dog",
       "text": "A dead pack hunter, faster and hungrier than it ever was alive.",
       "line": {
         "source": "Sam's Animal Zombie on Small Pack Predator",
