@@ -5,6 +5,7 @@ import {
   boostsTaken,
   changeClass,
   creditSkill,
+  levelLoadout,
   prepareSpells,
   raiseSkill,
   spendPoints,
@@ -252,5 +253,41 @@ describe('spending points in one go', () => {
     });
     expect(snag.character.skills.lead).toBe(0);
     expect(snag.character.advancement.skillPoints).toBe(2);
+  });
+
+  it('prepares a newly learned spell and adds a form using a newly learned art on level-up', () => {
+    const w = world();
+    const snag = member(w, 'Snag');
+    const current = 'elementalist-partial-skinshifter';
+    const oldForm = { name: 'Wolf', humanoid: false, arts: ['savage-talons'] };
+    snag.character = {
+      ...snag.character,
+      xp: 3,
+      classes: { current, levels: { [current]: 1 } },
+      arts: ['change-form', 'savage-talons'],
+      forms: [oldForm],
+      spells: { prepared: [], known: [] },
+    };
+    const spell = 'the-coruscating-coffin';
+    const choices = { foci: [{ id: 'die-hard' }], arts: ['eyes-of-the-hawk'], spells: [spell] };
+    const form = { name: 'Hawk', humanoid: false, arts: ['eyes-of-the-hawk'] };
+    const original = snag.character;
+    expect(levelUpMember(w, data, snag.id, choices, [], { prepared: ['unknown'] })).toEqual({
+      ok: false,
+      reason: 'prepare only known spells',
+    });
+    expect(levelUpMember(w, data, snag.id, choices, [], { newForms: [oldForm] })).toEqual({
+      ok: false,
+      reason: 'each form needs its own name',
+    });
+    expect(snag.character).toEqual(original);
+    expect(
+      levelUpMember(w, data, snag.id, choices, [], { prepared: [spell], newForms: [form] }),
+    ).toEqual({ ok: true });
+    expect(snag.character.spells.prepared).toEqual([spell]);
+    expect(snag.character.forms).toEqual([oldForm, form]);
+    const olderCharacter = { ...snag.character };
+    delete olderCharacter.forms;
+    expect(ok(levelLoadout(data, olderCharacter, { newForms: [form] })).forms).toEqual([form]);
   });
 });

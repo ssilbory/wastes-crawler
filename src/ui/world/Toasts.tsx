@@ -16,7 +16,13 @@ import { data } from '../builder/data.ts';
  */
 const LIFE_MS = 10_000;
 const MOST = 5;
-const ICONS: Record<Alert['kind'], string> = { strain: '⚠', quest: '✦', inn: '♪', siege: '⚔' };
+const ICONS: Record<Alert['kind'], string> = {
+  strain: '⚠',
+  quest: '✦',
+  inn: '♪',
+  siege: '⚔',
+  craft: '⚠',
+};
 
 /**
  * The notices beside the screen. `track` runs after every change to the world and raises a notice
@@ -57,7 +63,7 @@ function Toast(props: { alert: Shown; onDismiss: () => void }) {
   const entries = alert.entries;
   useEffect(() => {
     // The strain window waits to be dismissed; the others go by themselves.
-    if (entries) return;
+    if (entries || alert.kind === 'craft') return;
     const timer = setTimeout(props.onDismiss, LIFE_MS);
     return () => clearTimeout(timer);
   }, []);

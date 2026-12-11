@@ -16,6 +16,12 @@ export function note(w: World, text: string): void {
   w.log.push(`Day ${w.day + 1}, ${quarterName(w.quarter)}: ${text}`);
 }
 
+/** A failed crafting roll belongs in the journal and in the on-screen notices. */
+export function craftFailure(w: World, text: string): void {
+  note(w, text);
+  (w.craftFailures ??= []).push(text);
+}
+
 /** The action a member takes in a fight when the player leaves it to the default. */
 export function setDefaultAction(w: World, id: string, preset: DefaultPreset): void {
   const m = w.members.find((x) => x.id === id);

@@ -15,7 +15,7 @@ import { tenths } from '../character/items.ts';
 import { heldSpell } from '../character/spell-items.ts';
 import { putLine } from '../character/stacks.ts';
 import { casterLevelOf } from '../combat/combatants.ts';
-import { memberCheck, note } from './members.ts';
+import { craftFailure, memberCheck, note } from './members.ts';
 import { fightScribable } from './scribing.ts';
 import type { TownResult } from './services.ts';
 import type { Member, World } from './types.ts';
@@ -132,7 +132,7 @@ export function completeDevice(w: World, data: GameData, p: Project, maker: Memb
   const check = memberCheck(w, data, maker, rules(data).skill, rules(data).attributes, difficulty);
   const who = maker.character.name;
   if (!check.success) {
-    note(w, `${who}'s ${d.name} cracks as the binding fails; the materials are lost.`);
+    craftFailure(w, `${who}'s ${d.name} cracks as the binding fails; the materials are lost.`);
     return;
   }
   const level = Math.max(1, casterLevelOf(data, maker.character));

@@ -186,6 +186,8 @@ export interface World {
   /** The hardcore options on (hardcore.ts). */
   hardcore: WorldSave['hardcore'];
   log: string[];
+  /** Crafting failures from this session, for the on-screen notices. */
+  craftFailures?: string[];
 }
 
 /** No light burning, nothing left in hand, and the kits ready to draw on. */

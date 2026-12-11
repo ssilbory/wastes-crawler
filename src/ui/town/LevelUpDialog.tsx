@@ -1,30 +1,47 @@
 import { usePressHint } from '../hint.tsx';
 import { useRef, useState } from 'preact/hooks';
-import type { Character } from '../../data/schemas/index.ts';
+import type { Character, Form } from '../../data/schemas/index.ts';
 import { advance, levelPlan, type LevelPlan } from '../../game/character/advance.ts';
 import { classOption } from '../../game/character/class-step.ts';
 import type { FocusChoice } from '../../game/character/foci.ts';
-import type { SpendStep } from '../../game/character/training.ts';
+import { characterSheet } from '../../game/character/derived.ts';
+import { maxForms } from '../../game/character/forms.ts';
 import { levelUpMember, trainMember } from '../../game/world/training.ts';
-import { spendPoints } from '../../game/character/training.ts';
+import {
+  levelLoadout,
+  spendPoints,
+  type LevelLoadout,
+  type SpendStep,
+} from '../../game/character/training.ts';
 import type { World } from '../../game/world/types.ts';
 import { levelSummary } from '../../render/level-view.ts';
 import { createRng } from '../../rules/rng.ts';
 import { data } from '../builder/data.ts';
+import { FormsEditor } from '../builder/FormsEditor.tsx';
 import { useDialog } from '../dialog.ts';
 import { cue } from '../sound.ts';
-import { FociPicks, fociNeeds, MagicPicks, magicNeeds, magicPicks } from './LevelPicks.tsx';
+import {
+  FociPicks,
+  fociNeeds,
+  MagicPicks,
+  magicNeeds,
+  magicPicks,
+  PreparePicks,
+} from './LevelPicks.tsx';
+import { formArtOptions } from './FormsTraining.tsx';
 import { SkillSpend } from './SkillSpend.tsx';
 import type { Act } from './TownScreen.tsx';
 
-type Screen = 'foci' | 'magic' | 'skills';
+type Screen = 'foci' | 'magic' | 'skills' | 'prepare' | 'forms';
 const TITLES: Record<Screen, string> = {
   foci: 'Foci',
   magic: 'Spells and abilities',
   skills: 'Skills',
+  prepare: 'Prepare spells',
+  forms: 'New forms',
 };
 
-/** The screens a level shows: only those with something to pick, and skills last. */
+/** The level's picks before spell preparation and new forms. */
 function screensFor(c: Character, plan: LevelPlan | null): Screen[] {
   if (!plan) return ['skills'];
   const picks = magicPicks(c, plan);
@@ -42,7 +59,11 @@ function screensFor(c: Character, plan: LevelPlan | null): Screen[] {
 function LevelSteps(props: {
   character: Character;
   plan: LevelPlan | null;
-  onCommit: (choices: Parameters<typeof levelUpMember>[3], spend: SpendStep[]) => void;
+  onCommit: (
+    choices: Parameters<typeof levelUpMember>[3],
+    spend: SpendStep[],
+    loadout: LevelLoadout,
+  ) => void;
   onCancel: () => void;
 }) {
   const pressHint = usePressHint();
@@ -52,23 +73,48 @@ function LevelSteps(props: {
   const [arts, setArts] = useState<string[]>([]);
   const [spells, setSpells] = useState<string[]>([]);
   const [spend, setSpend] = useState<SpendStep[]>([]);
-  const screens = screensFor(c, plan);
-  const screen = screens[at] as Screen;
+  const [preparation, setPreparation] = useState(c.spells.prepared);
+  const [forms, setForms] = useState<Form[]>([]);
   const choices = { foci: foci.filter((f) => f.id !== ''), arts, spells };
   // The game's own check decides; a throwaway RNG leaves the real one untouched.
   const check = plan ? advance(data, c, choices, createRng('level-check')) : null;
   const base = check?.ok ? check.character : c;
+  const spent = spendPoints(data, base, spend);
+  const trained = spent.ok ? spent.character : base;
+  const limit = characterSheet(trained, data).magic?.slots.spellsPrepared ?? 0;
+  const kept = c.forms?.length ?? 0;
+  const vacant = maxForms(data, trained) - kept;
+  const canPrepare = plan !== null && limit > 0 && trained.spells.known.length > 0;
+  const screens = screensFor(c, plan);
+  if (canPrepare) screens.push('prepare');
+  if (plan && vacant > 0) screens.push('forms');
+  const screen = screens[at] as Screen;
+  const prepared = preparation.filter((id) => trained.spells.known.includes(id));
+  const preparationChoices = canPrepare ? { prepared } : {};
+  const formOptions = formArtOptions(trained);
+  const newForms = forms.map(({ feral, ...form }) => {
+    const arts = form.arts.filter((id) => formOptions.some((art) => art.id === id));
+    return { ...form, arts, ...(arts.includes('feral-prowess') ? { feral } : {}) };
+  });
+  const loadout = { ...preparationChoices, newForms };
+  const preparedCheck = levelLoadout(data, trained, preparationChoices);
+  const formsCheck = levelLoadout(data, trained, { newForms });
   const needs = !plan
     ? []
     : screen === 'foci'
       ? fociNeeds(c, foci)
       : screen === 'magic'
         ? magicNeeds(c, plan, arts, spells)
-        : check && !check.ok
-          ? [check.reason]
-          : [];
+        : screen === 'prepare' && !preparedCheck.ok
+          ? [preparedCheck.reason]
+          : screen === 'forms' && !formsCheck.ok
+            ? [formsCheck.reason]
+            : check && !check.ok
+              ? [check.reason]
+              : screen === 'skills' && !spent.ok
+                ? [spent.reason]
+                : [];
   const last = at === screens.length - 1;
-  const spent = spendPoints(data, base, spend).ok;
   return (
     <>
       <p class="hint">
@@ -101,6 +147,23 @@ function LevelSteps(props: {
           />
         )}
         {screen === 'skills' && <SkillSpend base={base} steps={spend} onChange={setSpend} />}
+        {screen === 'prepare' && (
+          <PreparePicks
+            known={trained.spells.known}
+            prepared={prepared}
+            limit={limit}
+            onChange={setPreparation}
+          />
+        )}
+        {screen === 'forms' && (
+          <FormsEditor
+            forms={newForms}
+            arts={formOptions}
+            max={vacant}
+            offset={kept}
+            onChange={setForms}
+          />
+        )}
       </section>
       {needs.length > 0 && (
         <ul class="hint needed" aria-label="Still needed">
@@ -127,8 +190,14 @@ function LevelSteps(props: {
           <button
             type="button"
             class="create"
-            disabled={needs.length > 0 || !spent || (!plan && spend.length === 0)}
-            onClick={() => props.onCommit(choices, spend)}
+            disabled={
+              needs.length > 0 ||
+              !spent.ok ||
+              !preparedCheck.ok ||
+              !formsCheck.ok ||
+              (!plan && spend.length === 0)
+            }
+            onClick={() => props.onCommit(choices, spend, loadout)}
           >
             {plan ? 'Level up' : 'Spend points'}
           </button>
@@ -138,7 +207,7 @@ function LevelSteps(props: {
   );
 }
 
-/** Leveling up as a popup: foci, spells and abilities, then skills; one level after another. */
+/** Leveling up as a popup, one level after another. */
 export function LevelUpDialog(props: {
   world: World;
   memberId: string;
@@ -153,12 +222,16 @@ export function LevelUpDialog(props: {
   if (!m) return null;
   const c = m.character;
   const plan = levelPlan(data, c);
-  const commit = (choices: Parameters<typeof levelUpMember>[3], spend: SpendStep[]) => {
+  const commit = (
+    choices: Parameters<typeof levelUpMember>[3],
+    spend: SpendStep[],
+    loadout: LevelLoadout,
+  ) => {
     const before = c;
     let done = false;
     props.act(() => {
       const r = plan
-        ? cue(levelUpMember(props.world, data, m.id, choices, spend), 'level')
+        ? cue(levelUpMember(props.world, data, m.id, choices, spend, loadout), 'level')
         : trainMember(props.world, data, m.id, (x) => spendPoints(data, x, spend));
       done = r.ok;
       return r;

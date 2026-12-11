@@ -3,12 +3,13 @@
 // points), the Expert's Quick Learner (1.0 Character Creation/1.5.0 Class List/1.5.8 The
 // Expert.md), preparing spells (4.0 Magic and Spellcasting/4.2.0), and class switching
 // (docs/rules-adaptation.md).
-import type { Attribute, Character } from '../../data/schemas/index.ts';
+import type { Attribute, Character, Form } from '../../data/schemas/index.ts';
 import { attributeBoostCost, MAX_SKILL_LEVEL, skillRaiseCost } from '../../rules/advancement.ts';
 import { switchClass } from '../../rules/progression.ts';
 import { classOption } from './class-step.ts';
 import { findProgression, isSkill, type GameData } from './context.ts';
 import { characterSheet, finalScores } from './derived.ts';
+import { formProblem } from './forms.ts';
 import { COMBAT_SKILLS } from './skills.ts';
 
 export type TrainResult = { ok: true; character: Character } | { ok: false; reason: string };
@@ -131,6 +132,22 @@ export function prepareSpells(data: GameData, c: Character, prepared: string[]):
   if (prepared.length > magic.slots.spellsPrepared)
     return no(`${c.name} can prepare ${magic.slots.spellsPrepared} spells`);
   return { ok: true, character: { ...c, spells: { ...c.spells, prepared } } };
+}
+
+export interface LevelLoadout {
+  prepared?: string[];
+  newForms?: Form[];
+}
+
+/** Uses the new level's preparation limit (4.2.0) and appends forms without reshaping them (1.5.15). */
+export function levelLoadout(data: GameData, c: Character, choices: LevelLoadout): TrainResult {
+  const prepared = choices.prepared
+    ? prepareSpells(data, c, choices.prepared)
+    : { ok: true as const, character: c };
+  if (!prepared.ok || !choices.newForms?.length) return prepared;
+  const forms = [...(c.forms ?? []), ...choices.newForms];
+  const problem = formProblem(data, prepared.character, forms);
+  return problem ? no(problem) : { ok: true, character: { ...prepared.character, forms } };
 }
 
 /** Switches the class new levels go into; town only, after 4th level in the current class. */
