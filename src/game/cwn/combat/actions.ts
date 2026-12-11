@@ -9,6 +9,7 @@ import { hackAct, hackWhyNot, isHackAction, type HackAction } from './hacking.ts
 import { castAct, castWhyNot, isCastAction, type CastAction } from './casting.ts';
 import { isSummonAction, misled, summonAct, summonWhyNot, type SummonAction } from './spirits.ts';
 import { isRoadAction, roadAct, roadWhyNot, type RoadAction } from './road-actions.ts';
+import { roadExit } from './driving.ts';
 import { gracedAct, gracedWhyNot, isGracedAction, type GracedAction } from './graced-actions.ts';
 import { artCheck } from './arts.ts';
 import { isWandAction, wandAct, wandWhyNot, type WandAction } from './wands.ts';
@@ -79,6 +80,7 @@ export function whyNot(b: Battle, a: Action): string | null {
   const actor = find(b, a.actor);
   if (!actor || !isUp(actor)) return 'that combatant can’t act';
   if (b.winner || b.turn !== actor.side) return 'it isn’t their turn';
+  if (roadExit(b)) return 'choose whether to drive away or fight on';
   if (actor.kind === 'drone') return 'drones act through their pilot';
   if (actor.kind === 'vehicle') return 'vehicles act through their crew';
   if (actor.kind === 'spirit') return 'spirits act on their own';

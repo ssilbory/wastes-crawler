@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectRoadLog, ROSTER } from './chrome-wastes-world.ts';
+import { expectRoadLog, hereAction, ROSTER } from './chrome-wastes-world.ts';
 
 // Chrome Wastes on the road: driving, road maps, encounters, and chases.
 // Chrome Wastes phase 6b: rolling out of the city into the wastes in the rig.
@@ -30,6 +30,59 @@ test('rolls out of Gate Nine, drives the highway, and camps', async ({ page }, t
   // The game is saved: a reload picks it up.
   await page.reload();
   await expect(page.getByRole('heading', { name: 'The City Edge: day 2' })).toBeVisible();
+});
+
+test('buys less than a full tank at the map popup and in town', async ({ page }) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  await page.goto('/#/chrome/wastes/seed/road-1');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  for (const hex of ['3,12', '2,12']) {
+    await page.locator(`[data-hex="${hex}"]`).click();
+    await page.getByRole('button', { name: 'Travel there' }).click();
+  }
+  const status = page.getByRole('region', { name: 'Status' });
+  await expect(status).toContainText('Fuel 27.5/30 + 30.0');
+  await page.getByRole('button', { name: 'Here', exact: true }).click();
+  const popup = page.getByRole('dialog', { name: 'Here' });
+  await popup.getByRole('combobox', { name: 'Pay in' }).selectOption('credits');
+  await popup.getByRole('spinbutton', { name: 'Fuel units' }).fill('0.5');
+  await popup.getByRole('button', { name: 'Buy fuel for $5 credits' }).click();
+  await expect(status).toContainText('Fuel 28.0/30 + 30.0');
+  await hereAction(page, 'Visit Gate Nine');
+  const fuel = page.getByRole('group', { name: 'Fuel', exact: true });
+  await page.setViewportSize({ width: 390, height: 680 });
+  await fuel.getByRole('combobox', { name: 'Pay in' }).selectOption('credits');
+  await fuel.getByRole('spinbutton', { name: 'Fuel units' }).fill('1');
+  await fuel.getByRole('button', { name: 'Buy fuel for $10 credits' }).click();
+  await expect(status).toContainText('Fuel 29.0/30 + 30.0');
+  await expect(status).toContainText('$195');
+});
+
+test('scavenges one hex of fuel when stranded and drives out', async ({ page }) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  await page.goto('/#/chrome/wastes/seed/road-1');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await page.evaluate(() => {
+    const key = 'wastes-crawler.chrome.world';
+    const w = JSON.parse(localStorage.getItem(key) as string);
+    w.rig.fuel = w.rig.spare = 0;
+    localStorage.setItem(key, JSON.stringify(w));
+  });
+  await page.reload();
+  const scavenge = page.getByRole('button', { name: 'Scavenge fuel' });
+  await scavenge.click();
+  await expect(page.getByRole('heading', { name: 'The City Edge: day 2' })).toBeVisible();
+  await expect(scavenge).toHaveCount(0);
+  await page.locator('[data-hex="3,12"]').click();
+  await page.getByRole('button', { name: 'Drive today only' }).click();
+  await expect(page.getByRole('region', { name: 'Hex' })).toContainText('The rig is here.');
+  await expect(scavenge).toBeVisible();
 });
 
 test('buys a road map at Gate Nine and saves the route to Rustwater', async ({ page }) => {
@@ -63,7 +116,7 @@ test('buys a road map at Gate Nine and saves the route to Rustwater', async ({ p
   await expect(destination).toHaveAttribute('aria-label', /Rustwater/);
 });
 
-test('meets a gang on the highway and fights it out', async ({ page }) => {
+test('meets feral roaches on the highway and fights them on foot', async ({ page }) => {
   await page.addInitScript((roster) => {
     localStorage.setItem('wastes-crawler.chrome.operators', roster);
   }, ROSTER);
@@ -77,13 +130,31 @@ test('meets a gang on the highway and fights it out', async ({ page }) => {
   await expect(encounter).toContainText('3 × Feral Roach come at the rig on foot.');
   await expect(encounter.getByRole('button', { name: 'Drive on' })).toHaveCount(0);
   await expect(encounter.getByRole('button', { name: 'Drive off' })).toBeVisible();
-  await encounter.getByRole('button', { name: 'Fight' }).click();
+  await encounter.getByRole('button', { name: 'Fight on foot' }).click();
   await expect(page.getByRole('heading', { name: /Fight, round/ })).toBeVisible();
   await page.getByRole('button', { name: 'Auto-resolve' }).click();
   await expect(page.getByRole('status')).toHaveText(/Victory\.|Defeat\./);
   await page.getByRole('button', { name: 'Back to the road' }).click();
   await expect(page.getByRole('heading', { name: 'The City Edge: day 1' })).toBeVisible();
   await expectRoadLog(page, /The crew wins|The crew is lost in the wastes\./);
+});
+
+test('gives foes on foot initiative when the crew fights from the rig', async ({ page }) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  await page.goto('/#/chrome/wastes/seed/road-2');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await page.locator('[data-hex="10,12"]').click();
+  await page.getByRole('button', { name: 'Drive today only' }).click();
+  const encounter = page.getByRole('group', { name: 'Encounter' });
+  await expect(encounter.getByRole('button', { name: 'Drive off' })).toBeVisible();
+  await encounter.getByRole('button', { name: 'Fight from the rig' }).click();
+  await expect(page.getByRole('region', { name: 'Fight log' })).toContainText(
+    'The side on foot wins initiative.',
+  );
+  await expect(page.getByRole('group', { name: 'The road' })).toContainText('The Rig');
 });
 
 // Chrome Wastes phase 6b2: foes in vehicles, chases, and fights from the rig.

@@ -4,6 +4,9 @@
 // says why it can't be taken now, if it can't (vendor/cwn-srd/ 2.4.3, 2.4.4, 2.4.8, 3.8.4).
 import { whyNot, type Action } from '../game/cwn/combat/actions.ts';
 import { aim, isUp } from '../game/cwn/combat/attack.ts';
+import { canRunOver } from '../game/cwn/combat/road-actions.ts';
+import { ROAD_BANDS } from '../game/cwn/combat/driving.ts';
+import { hasWorkingVehicle } from '../game/cwn/combat/harm.ts';
 import type { Battle, Combatant, CombatWeapon } from '../game/cwn/combat/types.ts';
 
 export type CommandGroup = 'Attack' | 'Drive' | 'Gun' | 'Move' | 'Defend' | 'Aid' | 'Drone';
@@ -35,20 +38,40 @@ export function commandsFor(b: Battle, c: Combatant, t: Combatant | undefined): 
   const vehicle = b.combatants.find((v) => v.id === c.aboard && isUp(v));
   if (vehicle && c.driving) {
     if (t) {
-      add('Drive', `Close in on ${t.name}`, {
-        kind: 'drive',
-        actor: c.id,
-        target: t.id,
-        toward: true,
-      });
-      add('Drive', `${vehicle.band === 'extreme' ? 'Get away from' : 'Pull back from'} ${t.name}`, {
-        kind: 'drive',
-        actor: c.id,
-        target: t.id,
-        toward: false,
-      });
+      const opposed = hasWorkingVehicle(b, t.side);
+      if (opposed) {
+        add('Drive', `Close in on ${t.name}`, {
+          kind: 'drive',
+          actor: c.id,
+          target: t.id,
+          toward: true,
+        });
+      } else {
+        for (const band of ROAD_BANDS) {
+          add('Drive', `Drive to ${band} range`, {
+            kind: 'set-range',
+            actor: c.id,
+            target: t.id,
+            band,
+          });
+        }
+      }
+      if (opposed || vehicle.band === 'extreme') {
+        add(
+          'Drive',
+          `${vehicle.band === 'extreme' ? 'Get away from' : 'Pull back from'} ${t.name}`,
+          {
+            kind: 'drive',
+            actor: c.id,
+            target: t.id,
+            toward: false,
+          },
+        );
+      }
       if (t.kind === 'vehicle')
         add('Drive', `Ram ${t.name}`, { kind: 'ram', actor: c.id, target: t.id });
+      else if (canRunOver(b, t))
+        add('Drive', `Run over ${t.name}`, { kind: 'ram', actor: c.id, target: t.id });
     }
   } else if (vehicle) {
     vehicle.weapons.forEach((g, mount) => {

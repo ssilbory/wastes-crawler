@@ -242,7 +242,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
                 onScreen={onScreen}
               />
             }
-            onFight={() => startFight((w, rng) => beginFight(ctx, w, rng))}
+            onFight={(fromRig) => startFight((w, rng) => beginFight(ctx, w, rng, fromRig))}
             onTown={town ? () => setScreen('town') : null}
           />
         )}

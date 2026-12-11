@@ -4,6 +4,7 @@ import {
   beginFight,
   endFight,
   foeName,
+  haul,
   meet,
   passBy,
   rollEncounter,
@@ -14,7 +15,7 @@ import { wastesCells, wastesPixels } from '../../../../src/render/wastes-view.ts
 import { createRng } from '../../../../src/rules/rng.ts';
 import { scriptedRng } from '../../../helpers/scripted-rng.ts';
 import { nth } from '../combat/helpers.ts';
-import { operator, tiny, tinyCtx } from './helpers.ts';
+import { ctx, operator, tiny, tinyCtx } from './helpers.ts';
 
 const roach = { model: 'hummingbird', fittings: [], weapons: [], hp: 5, focusGear: false };
 const fresh = (ops = [operator('a')]) => newWastesWorld(tinyCtx, ops, createRng('e'));
@@ -65,6 +66,22 @@ describe('meeting foes (CWN 5.1.0)', () => {
 });
 
 describe('fighting an encounter', () => {
+  it('gives foes on foot initiative when the crew attacks from a working rig', () => {
+    const w = fresh([operator('a'), operator('b')]);
+    w.encounter = { entry: 0, count: 1, hostile: true, scouted: false, caught: false };
+    const mounted = beginFight(tinyCtx, w, scriptedRng([]), true);
+    expect(mounted.first).toBe('enemy');
+    expect(mounted.combatants.filter((c) => c.aboard === 'rig').map((c) => c.id)).toEqual([
+      'a',
+      'b',
+    ]);
+    expect(mounted.log[0]).toBe('The side on foot wins initiative.');
+    w.rig.hp = 0;
+    const disabled = beginFight(tinyCtx, w, scriptedRng([8, 8, 1]), true);
+    expect(disabled.first).toBe('party');
+    expect(disabled.combatants.every((c) => c.aboard === null && c.kind !== 'vehicle')).toBe(true);
+  });
+
   it('lines up the crew, their working drones, and the foes, sharing out the bullets', () => {
     const w = fresh([operator('a', { drones: [roach, { ...roach, hp: 0 }] }), operator('b')]);
     w.stash.bullets = 7;
@@ -96,6 +113,7 @@ describe('fighting an encounter', () => {
       operator('c'),
     ]);
     w.stash.bullets = 30;
+    w.rig.fuel = 28;
     w.encounter = { entry: 1, count: 1, hostile: true, scouted: false, caught: false };
     const b = beginFight(tinyCtx, w, createRng('g'));
     const a = nth(b.combatants, 0);
@@ -124,7 +142,23 @@ describe('fighting an encounter', () => {
       grimoires: [],
     });
     expect(w.encounter).toBeNull();
+    expect(w.rig).toMatchObject({ fuel: 30, spare: 30 });
     expect(w.log.at(-1)).toBe('The crew wins, and picks up 0 bullets, 3 scrap, and 2 fuel.');
+  });
+
+  it('recovers the early raiders’ fuel and scrap, including with full jerrycans', () => {
+    const w = newWastesWorld(ctx, [operator('a')], createRng('salvage'));
+    w.rig.fuel = 0;
+    const roadGangers = ctx.content.maps
+      .find((map) => map.id === w.map)
+      ?.encounters.find((foe) => foe.id === 'gang-member' && !foe.ride);
+    if (!roadGangers) throw new Error('Missing early gang encounter');
+    expect(haul(ctx, w, roadGangers, 2, scriptedRng([1, 1, 1, 1, 1, 1]))).toEqual({
+      bullets: 2,
+      scrap: 4,
+      fuel: 8,
+    });
+    expect(w.rig).toMatchObject({ fuel: 8, spare: 30 });
   });
 
   it('loses the dying with no medic, counts fled foes out, and ends a beaten crew', () => {

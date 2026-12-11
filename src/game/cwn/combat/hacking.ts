@@ -123,10 +123,20 @@ export function hackAct(b: Battle, rng: Rng, actor: Combatant, a: HackAction): v
 }
 
 /** Held machines keep on at their last target each of their side's turns (4.2.6 Issue Command). */
-export function heldAct(b: Battle, rng: Rng, side: Combatant['side']): void {
-  for (const m of b.combatants.filter((c) => c.side === side && c.hijackedBy !== null && isUp(c))) {
+export function heldAct(
+  b: Battle,
+  rng: Rng,
+  side: Combatant['side'],
+  start = 0,
+  pause = () => false,
+): number | undefined {
+  for (const [offset, m] of b.combatants.slice(start).entries()) {
+    if (m.side !== side || m.hijackedBy === null || !isUp(m)) continue;
     const t = m.order ? get(b, m.order) : undefined;
-    if (t && isUp(t) && t.side !== m.side) strike(b, rng, m, t);
+    if (t && isUp(t) && t.side !== m.side) {
+      strike(b, rng, m, t);
+      if (pause()) return start + offset + 1;
+    }
   }
 }
 

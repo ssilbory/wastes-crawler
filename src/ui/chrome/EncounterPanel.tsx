@@ -12,7 +12,7 @@ export function EncounterPanel(props: {
   ctx: WastesContext;
   world: WastesWorld;
   play: Play;
-  onFight: () => void;
+  onFight: (fromRig: boolean) => void;
   /** Runs from foes in vehicles some other way (the chase screen keeps the dice). */
   onRun?: () => void;
 }) {
@@ -22,6 +22,8 @@ export function EncounterPanel(props: {
   const line = viewOf(ctx.content, world.map).map.encounters[
     enc.entry
   ] as WastesContext['content']['maps'][number]['encounters'][number];
+  const rigChoice = !line.ride && world.rig.hp > 0;
+  const attack = enc.hostile ? 'Fight' : 'Attack';
   return (
     <div role="group" aria-label="Encounter">
       <p>
@@ -35,9 +37,14 @@ export function EncounterPanel(props: {
             : 'watch the rig pass.'}
       </p>
       <div class="actions">
-        <button type="button" class="create" onClick={onFight}>
-          {enc.hostile ? 'Fight' : 'Attack them'}
+        <button type="button" class="create" onClick={() => onFight(false)}>
+          {rigChoice ? `${attack} on foot` : enc.hostile ? attack : 'Attack them'}
         </button>
+        {rigChoice && (
+          <button type="button" onClick={() => onFight(true)}>
+            {attack} from the rig
+          </button>
+        )}
         {enc.hostile && !enc.caught && world.rig.hp > 0 && (
           <button
             type="button"

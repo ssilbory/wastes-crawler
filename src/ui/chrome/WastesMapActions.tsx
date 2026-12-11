@@ -1,6 +1,6 @@
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { travelTo } from '../../game/cwn/wastes/journey.ts';
-import { camp, driveTo } from '../../game/cwn/wastes/travel.ts';
+import { camp, driveTo, fuelShortfall, scavengeFuel } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Hex } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
@@ -38,6 +38,11 @@ export function WastesMapActions(props: {
       {!busy && (
         <button type="button" onClick={() => play((w, rng) => camp(ctx, w, rng))}>
           Make camp
+        </button>
+      )}
+      {!busy && fuelShortfall(ctx, world) > 0 && (
+        <button type="button" onClick={() => play((w, rng) => scavengeFuel(ctx, w, rng))}>
+          Scavenge fuel
         </button>
       )}
       {!busy && props.somethingHere && (

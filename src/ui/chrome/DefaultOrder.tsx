@@ -6,6 +6,7 @@ const options = {
   attack: 'Attack selected target',
   cover: 'Take cover',
   'total-defense': 'Total defense',
+  approach: 'Drive toward target',
   retreat: 'Drive away from target',
 };
 type Preset = keyof typeof options;
@@ -33,7 +34,11 @@ export function DefaultOrder(props: {
     if (why !== null) return false;
     if (preset === 'attack')
       return action.kind === 'fire-mount' || (action.kind === 'attack' && !action.burst);
-    if (preset === 'retreat') return action.kind === 'drive' && !action.toward;
+    if (preset === 'approach' || preset === 'retreat') {
+      const toward = preset === 'approach';
+      if (action.kind === 'set-range') return action.band === (toward ? 'close' : 'extreme');
+      return action.kind === 'drive' && action.toward === toward;
+    }
     return action.kind === preset;
   });
   return (

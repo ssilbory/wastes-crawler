@@ -248,6 +248,8 @@ export interface Combatant {
   mountsFired: number[];
   /** A driver's stunt this turn, such as a ram. */
   stunt: boolean;
+  /** Unopposed driving for range, already used this turn. */
+  rangeSet?: boolean;
   /** A sentry gun bolted in place: it can't move. */
   fixed: boolean;
   /** Frail (2.5.1): dropped to 0 HP again by a lethal hit, they die. */
@@ -315,6 +317,10 @@ export interface Battle {
   sabotaged: string[];
   /** The crew's vehicle got away (Driving for range): the fight is over for those aboard. */
   escaped?: boolean;
+  /** The crew has answered the offer to leave the remaining foot foes. */
+  roadExitAnswered?: boolean;
+  /** End-of-turn effects still to run after a road exit choice. */
+  endPhase?: { stage: 'held' | 'drones' | 'spirits'; next: number };
   /** Operators bitten by infecting zombies this fight (8f2). */
   bitten?: string[];
   /** Morale checks already made this fight (5.2.1). */

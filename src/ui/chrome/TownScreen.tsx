@@ -3,7 +3,7 @@ import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { buyRoadMap, roadMapOffer, roadMapPrice } from '../../game/cwn/wastes/road-maps.ts';
 import { acceptContract, buyRemoteLink, sellPaydata } from '../../game/cwn/wastes/paydata.ts';
 import { busy, priceHere, siteHere } from '../../game/cwn/wastes/sites.ts';
-import { refuel, type Payment } from '../../game/cwn/wastes/travel.ts';
+import type { Payment } from '../../game/cwn/wastes/travel.ts';
 import { rigDesign, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import { rigCar } from '../../render/chase-view.ts';
 import { WastesTownScene } from './WastesTownScene.tsx';
@@ -14,6 +14,7 @@ import { DocPanel } from './DocPanel.tsx';
 import { RecruitPanel } from './RecruitPanel.tsx';
 import { TradePanel } from './TradePanel.tsx';
 import { RoadLog } from './RoadLog.tsx';
+import { FuelPurchase } from './FuelPurchase.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -73,20 +74,14 @@ export function TownScreen(props: {
           </p>
         )}
         {here.services.fuel && (
-          <div class="actions">
-            <button type="button" onClick={() => play((w) => refuel(ctx, w, pay))}>
-              Fill up
-            </button>
-            <select
-              aria-label="Pay in"
-              value={pay}
-              onChange={(e) => setPay((e.target as HTMLSelectElement).value as Payment)}
-            >
-              <option value="bullets">bullets</option>
-              <option value="scrap">scrap</option>
-              {here.services.credits && <option value="credits">credits</option>}
-            </select>
-          </div>
+          <FuelPurchase
+            ctx={ctx}
+            world={world}
+            credits={here.services.credits}
+            payment={pay}
+            onPayment={setPay}
+            play={play}
+          />
         )}
         {roadMap && mapPrice !== null && (
           <div role="group" aria-label="Road map">

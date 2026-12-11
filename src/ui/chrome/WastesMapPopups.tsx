@@ -3,12 +3,13 @@ import { enterSite } from '../../game/cwn/crawl/walk.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
 import { scout, scouts } from '../../game/cwn/wastes/scout.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
-import { refuel, takeExit, type Payment } from '../../game/cwn/wastes/travel.ts';
+import { takeExit, type Payment } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { PopOut } from '../world/PopOut.tsx';
 import { LeadsPanel } from './LadderPanels.tsx';
 import { RoadLog } from './RoadLog.tsx';
+import { FuelPurchase } from './FuelPurchase.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -65,8 +66,6 @@ function HereActions(props: {
 }) {
   const { ctx, world, act } = props;
   const here = siteHere(ctx, world);
-  // A stop that takes no credits falls back to bullets.
-  const pay = props.pay === 'credits' && !here?.services.credits ? 'bullets' : props.pay;
   const exit = viewOf(ctx.content, world.map).exit(world.position);
   return (
     <section class="sheet" aria-label="Here">
@@ -81,22 +80,6 @@ function HereActions(props: {
           <button type="button" onClick={() => act((w) => enterSite(ctx, w))}>
             Go into {here.name}
           </button>
-        )}
-        {here?.services.fuel && (
-          <button type="button" onClick={() => act((w) => refuel(ctx, w, pay))}>
-            Fill up
-          </button>
-        )}
-        {here?.services.fuel && (
-          <select
-            aria-label="Pay in"
-            value={pay}
-            onChange={(e) => props.onPay((e.target as HTMLSelectElement).value as Payment)}
-          >
-            <option value="bullets">bullets</option>
-            <option value="scrap">scrap</option>
-            {here.services.credits && <option value="credits">credits</option>}
-          </select>
         )}
         {exit && (
           <button type="button" onClick={() => act((w) => takeExit(ctx, w))}>
@@ -113,6 +96,16 @@ function HereActions(props: {
           </button>
         ))}
       </div>
+      {here?.services.fuel && (
+        <FuelPurchase
+          ctx={ctx}
+          world={world}
+          credits={here.services.credits}
+          payment={props.pay}
+          onPayment={props.onPay}
+          play={act}
+        />
+      )}
     </section>
   );
 }

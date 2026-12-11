@@ -15,6 +15,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { operatorSheet } from '../sheet.ts';
 import { artSkillBonus } from '../graced.ts';
 import { findMagic } from '../wastes/magic-items.ts';
+import { storeFuel } from '../wastes/fuel.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
 import { spend, springTrap, wanderCheck } from './hazards.ts';
 import { unlockedDevice } from '../net/effects.ts';
@@ -33,7 +34,7 @@ export function takeLoot(ctx: WastesContext, w: WastesWorld, rng: Rng, loot: Cra
   w.stash.bullets += got.bullets;
   w.stash.scrap += got.scrap;
   w.stash.components += got.components;
-  w.rig.spare += Math.min(ctx.content.fuel.spareUnits - w.rig.spare, got.fuel);
+  got.fuel = storeFuel(ctx, w, got.fuel, 'spare');
   const lead = w.crew[0] as Operator;
   const items = loot.items.filter((i) => rng.int(1, i.odds) === 1);
   let inventory = lead.inventory;

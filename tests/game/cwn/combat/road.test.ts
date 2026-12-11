@@ -93,9 +93,63 @@ describe('ramming (CWN 2.4.8.4)', () => {
     expect([t.hp, v.status, a.status]).toEqual([6, 'destroyed', 'mortal']);
     expect(b.log).toContain('v is disabled.');
   });
+
+  it('lets a foe on foot dodge the vehicle or take damage with Trauma', () => {
+    const v = car('v');
+    const d = fighter('d', { skills: { drive: 1 } });
+    const t = foe('t', { hp: 110, maxHp: 110, soak: 3, evasionSave: 10 });
+    board(v, [d]);
+    const b = battle([v, d, t]);
+    const order = { kind: 'ram', actor: d.id, target: t.id } as const;
+    expect(whyNot(b, order)).toBeNull();
+    act(b, scriptedRng([6, 6, 1, 1]), order);
+    expect([t.hp, t.soak, v.hp]).toEqual([110, 3, 30]);
+    beginTurn(b, 'party');
+    act(b, scriptedRng([1, 1, 6, 6, 20]), order);
+    expect([t.hp, t.soak, v.hp]).toEqual([110, 3, 30]);
+    beginTurn(b, 'party');
+    act(b, scriptedRng([1, 1, 6, 6, 1, 12]), order);
+    expect([t.hp, t.soak, v.hp, t.traumatized]).toEqual([23, 0, 30, true]);
+    beginTurn(b, 'party');
+    act(b, scriptedRng([1, 1, 6, 6, 1, 1]), order);
+    expect(t.status).toBe('dead');
+  });
+
+  it('uses Exert when trained and lets an untrained driver try to run over a ground machine', () => {
+    const v = car('v');
+    const d = fighter('d');
+    const target = foe('t', { kind: 'machine', skills: { exert: 2 }, evasionSave: 10 });
+    board(v, [d]);
+    const b = battle([v, d, target]);
+    ram(b, scriptedRng([4, 4, 5, 5]), d, target);
+    expect(b.log.at(-1)).toBe('t gets clear of v.');
+    target.skills = {};
+    ram(b, scriptedRng([1, 1, 6, 6, 1, 1]), d, target);
+    expect(target.status).toBe('destroyed');
+  });
 });
 
 describe('wrecks (CWN 2.4.8.1, 2.4.8.2)', () => {
+  it('leaves earlier wreck survivors behind and puts only the last crew on foot', () => {
+    const first = car('first', 'enemy', { hp: 2 });
+    const last = car('last', 'enemy', { hp: 2 });
+    const driver = foe('driver');
+    const passenger = foe('passenger');
+    const survivor = foe('survivor');
+    board(first, [driver, passenger]);
+    board(last, [survivor]);
+    const b = battle([first, last, driver, passenger, survivor]);
+    hurt(b, scriptedRng([20, 20, 20, 20, 20, 20]), first, 2, false);
+    expect([driver.status, passenger.status, survivor.aboard]).toEqual(['fled', 'fled', last.id]);
+    hurt(b, scriptedRng([20, 20, 20]), last, 2, false);
+    expect([driver.status, passenger.status, survivor.status, survivor.aboard]).toEqual([
+      'fled',
+      'fled',
+      'up',
+      null,
+    ]);
+  });
+
   const crash = (faces: number[], hp = 10) => {
     const v = car('v', 'enemy');
     const p = foe('p', { hp, maxHp: 10 });
@@ -192,12 +246,14 @@ describe('aboard a vehicle', () => {
     );
   });
 
-  it('rams only from the wheel, once a turn, and only vehicles', () => {
+  it('rams only from the wheel, once a turn, and targets vehicles while the enemy still has one', () => {
     const { b, d, g, t, walker } = road();
     expect(whyNot(b, { kind: 'ram', actor: g.id, target: t.id })).toBe(
       'only the driver can do that',
     );
-    expect(whyNot(b, { kind: 'ram', actor: d.id, target: walker.id })).toBe('ram a vehicle');
+    expect(whyNot(b, { kind: 'ram', actor: d.id, target: walker.id })).toBe(
+      'can’t run over this target',
+    );
     expect(whyNot(b, { kind: 'ram', actor: d.id, target: t.id })).toBeNull();
     act(b, scriptedRng([1, 1, 1, 1]), { kind: 'ram', actor: d.id, target: t.id });
     expect(d.stunt).toBe(true);

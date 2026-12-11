@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { around, route, viewOf } from '../../../../src/game/cwn/wastes/map.ts';
-import { camp, driveTo, refuel, step, takeExit } from '../../../../src/game/cwn/wastes/travel.ts';
+import {
+  camp,
+  driveTo,
+  fuelShortfall,
+  refuel,
+  scavengeFuel,
+  step,
+  takeExit,
+} from '../../../../src/game/cwn/wastes/travel.ts';
 import {
   addLog,
   crewLimit,
@@ -13,6 +21,60 @@ import { scriptedRng } from '../../../helpers/scripted-rng.ts';
 import { ctx, operator, tiny, tinyCtx } from './helpers.ts';
 
 const fresh = (ops = [operator('a')]) => newWastesWorld(tinyCtx, ops, createRng('t'));
+
+it('spends the day scavenging only the fuel the rig needs for a neighboring hex', () => {
+  const w = fresh();
+  w.rig.fuel = 0;
+  w.rig.spare = 0.5;
+  const next = { col: 2, row: 1 };
+  expect(step(tinyCtx, w, next, scriptedRng([]))).toBe('not enough fuel');
+  expect(fuelShortfall(tinyCtx, w)).toBe(0.75);
+  expect(scavengeFuel(tinyCtx, w, createRng('forage'))).toBeNull();
+  expect(w).toMatchObject({ day: 2, steps: 0, rig: { fuel: 0.75, spare: 0.5 } });
+  expect(scavengeFuel(tinyCtx, w, scriptedRng([]))).toBe('the rig is not stranded for fuel');
+  expect(step(tinyCtx, w, next, scriptedRng([6]))).toBeNull();
+  expect(w).toMatchObject({ position: next, rig: { fuel: 0, spare: 0 } });
+  w.over = true;
+  expect(scavengeFuel(tinyCtx, w, scriptedRng([]))).toBe('the game is over');
+});
+
+it('scavenges enough to cross open ground when no road hex is adjacent', () => {
+  const w = fresh();
+  w.map = 'city-edge';
+  w.position = { col: 12, row: 7 };
+  w.rig.fuel = w.rig.spare = 0;
+  const rng = createRng('no-road');
+  expect(fuelShortfall(ctx, w)).toBe(2.5);
+  expect(scavengeFuel(ctx, w, rng)).toBeNull();
+  expect(w.rig.fuel).toBe(2.5);
+  w.rig.hp = 0;
+  w.rig.fuel = 0;
+  expect(fuelShortfall(ctx, w)).toBe(0);
+});
+
+it('only scavenges somewhere the rig can drive onward', () => {
+  const w = fresh();
+  w.rig.fuel = w.rig.spare = 0;
+  const isolated = {
+    ...tinyCtx,
+    content: {
+      ...tiny,
+      maps: tiny.maps.map((map) => ({ ...map, terrain: ['MMM', 'MpM', 'MMM'] })),
+    },
+  };
+  expect(fuelShortfall(isolated, w)).toBe(0);
+  expect(scavengeFuel(isolated, w, scriptedRng([]))).toBe('the rig is not stranded for fuel');
+  expect(w.day).toBe(1);
+});
+
+it('does not collect fuel if infection takes the crew during scavenging', () => {
+  const w = fresh();
+  w.rig.fuel = w.rig.spare = 0;
+  w.infected = ['a'];
+  w.strain = { a: 99 };
+  expect(scavengeFuel(tinyCtx, w, createRng('infected'))).toBeNull();
+  expect(w).toMatchObject({ over: true, rig: { fuel: 0, spare: 0 } });
+});
 
 it('stops driving when the last operator turns, before meeting the scouted foes', () => {
   const w = fresh();
@@ -243,5 +305,34 @@ describe('camping, highways, and fuel', () => {
     expect(refuel(tinyCtx, w, 'credits')).toBe('there’s no fuel for sale here');
     w.over = true;
     expect(refuel(tinyCtx, w, 'credits')).toBe('the game is over');
+  });
+
+  it('sells a smaller amount, filling the tank before the jerrycans', () => {
+    const w = fresh();
+    w.rig.fuel = 29;
+    w.rig.spare = 25;
+    w.stash.bullets = 20;
+    expect(refuel(tinyCtx, w, 'bullets', 6.1)).toBe('that much fuel won’t fit');
+    expect(refuel(tinyCtx, w, 'bullets', Infinity)).toBe('enter a positive amount of fuel');
+    expect(refuel(tinyCtx, w, 'bullets', 0)).toBe('enter a positive amount of fuel');
+    expect(refuel(tinyCtx, w, 'bullets', 3)).toBe("that's 30 bullets, and the rig holds 20");
+    expect(w).toMatchObject({ rig: { fuel: 29, spare: 25 }, stash: { bullets: 20 } });
+    expect(refuel(tinyCtx, w, 'bullets', 0.5)).toBeNull();
+    expect(w).toMatchObject({ rig: { fuel: 29.5, spare: 25 }, stash: { bullets: 15 } });
+    expect(refuel(tinyCtx, w, 'bullets', 1.5)).toBeNull();
+    expect(w).toMatchObject({ rig: { fuel: 30, spare: 26 }, stash: { bullets: 0 } });
+  });
+
+  it.each([
+    [17.4, 126],
+    [29.9, 1],
+  ])('charges the exact whole-dollar total after buying %s units and filling up', (units, left) => {
+    const w = fresh();
+    w.rig.fuel = 0;
+    w.stash.bullets = 300;
+    expect(refuel(tinyCtx, w, 'bullets', units)).toBeNull();
+    expect(w.stash.bullets).toBe(left);
+    expect(refuel(tinyCtx, w, 'bullets')).toBeNull();
+    expect(w).toMatchObject({ rig: { fuel: 30, spare: 30 }, stash: { bullets: 0 } });
   });
 });
