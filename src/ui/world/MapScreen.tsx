@@ -50,7 +50,7 @@ export function MapScreen(props: {
   onFight: () => void;
   onLeave: () => void;
   onTown: () => void;
-  onOpen: (screen: PartyScreen) => void;
+  onOpen: (screen: PartyScreen, memberId?: string) => void;
   onRide: () => void;
   onEnter: () => void;
   onCross: () => void;
@@ -356,7 +356,7 @@ export function MapScreen(props: {
         </div>
       </div>
       <footer class="exploration-party">
-        <PartyPanel members={w.members} strip />
+        <PartyPanel members={w.members} strip onMember={(id) => props.onOpen('character', id)} />
       </footer>
     </div>
   );

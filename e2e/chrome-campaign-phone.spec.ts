@@ -27,6 +27,24 @@ function crawlFight(kind: 'machine' | 'creature', id: string) {
   };
 }
 
+test('opens the live operator sheet from the crawl and the map', async ({ page }) => {
+  await enterTransitHub(page);
+  const rook = page.getByRole('button', { name: "Open Rook's character sheet" });
+  const characters = page.getByRole('dialog', { name: 'Characters' });
+  await expect(rook).toBeInViewport();
+  await rook.tap();
+  await expect(characters.getByRole('heading', { name: 'Rook', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(characters).toHaveCount(0);
+  await expect(rook).toBeFocused();
+  await page.getByRole('button', { name: 'Back to the rig' }).tap();
+  await expect(rook).toBeInViewport();
+  await rook.tap();
+  await expect(characters.getByRole('region', { name: 'Operator sheet' })).toContainText('Rook');
+  await characters.getByRole('button', { name: 'Close', exact: true }).tap();
+  await expect(characters).toHaveCount(0);
+});
+
 test('drives, fights in a crawl, returns to town and carries the campaign to another phone', async ({
   page,
   browser,

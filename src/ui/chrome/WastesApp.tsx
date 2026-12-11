@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { toPartyTurn } from '../../game/cwn/combat/ai.ts';
 import type { Battle } from '../../game/cwn/combat/types.ts';
@@ -24,6 +24,8 @@ import { TownScreen } from './TownScreen.tsx';
 import { WastesHud } from './WastesHud.tsx';
 import { WastesTabs, type WastesScreen } from './WastesReadouts.tsx';
 import { WastesMapScreen } from './WastesMapScreen.tsx';
+import { OperatorSheet, sheetOf } from './OperatorSheet.tsx';
+import { SheetDialog } from '../world/SheetDialog.tsx';
 import { wastesCtx } from './data.ts';
 import type { Slot } from '../storage.ts';
 import {
@@ -76,6 +78,8 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   const fightRng = useRef<Rng | null>(null);
   const [, redraw] = useState(0);
   const [cyber, setCyber] = useState(false);
+  const [characterId, setCharacterId] = useState<string | null>(null);
+  const closeCharacter = useCallback(() => setCharacterId(null), []);
 
   /** Runs a world action with the world's own dice, then saves. */
   const play = (fn: (w: WastesWorld, rng: Rng) => string | null, dice?: Rng) => {
@@ -144,6 +148,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
     setScreen(s);
   };
   const onCreate = world.over || world.encounter ? null : () => setCreatingOperator(true);
+  const character = world.crew.find((o) => o.id === characterId);
   const canNavigate = !battle && !ending && !world.crawl && !creatingOperator;
   const menu = (
     <CampaignMenu
@@ -158,6 +163,11 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
       <>
         {menu}
         {view}
+        {character && (
+          <SheetDialog title="Characters" onClose={closeCharacter}>
+            <OperatorSheet view={sheetOf(character)} />
+          </SheetDialog>
+        )}
       </>
     );
   }
@@ -209,6 +219,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
         play={play}
         message={message}
         onFight={() => startFight((w, rng) => beginCrawlFight(ctx, w, rng))}
+        onCharacter={setCharacterId}
       />,
     );
   }
@@ -243,6 +254,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
               />
             }
             onFight={(fromRig) => startFight((w, rng) => beginFight(ctx, w, rng, fromRig))}
+            onCharacter={setCharacterId}
             onTown={town ? () => setScreen('town') : null}
           />
         )}
@@ -253,6 +265,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
             play={play}
             message={message}
             operators={props.operators}
+            onCharacter={setCharacterId}
           />
         )}
         {shown === 'crew' && <CrewScreen ctx={ctx} world={world} play={play} message={message} />}

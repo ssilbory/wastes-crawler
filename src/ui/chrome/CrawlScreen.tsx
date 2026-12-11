@@ -35,6 +35,7 @@ export function CrawlScreen(props: {
   world: WastesWorld;
   play: Play;
   onFight: () => void;
+  onCharacter: (id: string) => void;
   onCyber: () => void;
   message: string | null;
 }) {
@@ -248,7 +249,7 @@ export function CrawlScreen(props: {
           )}
         </div>
       </div>
-      <CrewStrip world={world} />
+      <CrewStrip world={world} onCharacter={props.onCharacter} />
     </div>
   );
 }

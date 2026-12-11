@@ -29,7 +29,11 @@ function tags(m: Member): string[] {
  * small card a member, so it stays on screen while the rest scrolls (party-strip.css); the level
  * line moves into each card's hover text there.
  */
-export function PartyPanel(props: { members: Member[]; strip?: boolean }) {
+export function PartyPanel(props: {
+  members: Member[];
+  strip?: boolean;
+  onMember?: (id: string) => void;
+}) {
   const strip = props.strip === true;
   return (
     <section class={strip ? 'party-panel party-strip' : 'panel party-panel'} aria-label="Party">
@@ -39,11 +43,16 @@ export function PartyPanel(props: { members: Member[]; strip?: boolean }) {
           const c = m.character;
           const conditions = tags(m);
           const max = characterSheet(c, data).strainMax;
+          const details = strip ? [levelLine(data, c), ...conditions] : [];
+          if (strip && props.onMember && !m.dead) {
+            details.push('Str: System Strain');
+            if (m.frail) details.push('F: Frail');
+          }
           return (
             <li
               key={m.id}
               class={m.dead ? 'gone' : undefined}
-              title={strip ? [levelLine(data, c), ...conditions].join(' · ') : undefined}
+              title={strip ? details.join(' · ') : undefined}
             >
               <span class="member-head">
                 <strong>{c.name}</strong>
@@ -76,6 +85,14 @@ export function PartyPanel(props: { members: Member[]; strip?: boolean }) {
                     </span>
                   ))}
                 </span>
+              )}
+              {props.onMember && (
+                <button
+                  type="button"
+                  class="party-member-open"
+                  aria-label={`Open ${c.name}'s character sheet`}
+                  onClick={() => props.onMember?.(m.id)}
+                />
               )}
             </li>
           );

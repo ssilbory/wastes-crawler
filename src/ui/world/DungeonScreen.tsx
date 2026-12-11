@@ -49,7 +49,7 @@ export function DungeonScreen(props: {
   onChange: () => void;
   onFight: () => void;
   onLeave: () => void;
-  onOpen: (screen: PartyScreen) => void;
+  onOpen: (screen: PartyScreen, memberId?: string) => void;
   onExport: () => void;
   /** Back to the Overland's start screen. */
   onStart: () => void;
@@ -282,7 +282,7 @@ export function DungeonScreen(props: {
         </div>
       </div>
       <footer class="exploration-party">
-        <PartyPanel members={w.members} strip />
+        <PartyPanel members={w.members} strip onMember={(id) => props.onOpen('character', id)} />
       </footer>
     </div>
   );

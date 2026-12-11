@@ -12,7 +12,12 @@ type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 const SUPPLY_LOTS = [100, 500, 2500];
 
 /** A settlement's trade post: the week's shelf, the crew's packs to sell from, and cyber supplies. */
-export function TradePanel(props: { ctx: WastesContext; world: WastesWorld; play: Play }) {
+export function TradePanel(props: {
+  ctx: WastesContext;
+  world: WastesWorld;
+  play: Play;
+  onCharacter: (id: string) => void;
+}) {
   const { ctx, world, play } = props;
   const [pay, setPay] = useState<'bullets' | 'scrap'>('scrap');
   const [buyer, setBuyer] = useState(world.crew[0]?.id ?? '');
@@ -72,6 +77,11 @@ export function TradePanel(props: { ctx: WastesContext; world: WastesWorld; play
         ))}
       </ul>
       <h3>Sell</h3>
+      {world.crew.some((o) => o.id === buyer) && (
+        <button type="button" onClick={() => props.onCharacter(buyer)}>
+          Characters
+        </button>
+      )}
       <ul>
         {world.crew.flatMap((o) =>
           o.inventory.map((item) => (

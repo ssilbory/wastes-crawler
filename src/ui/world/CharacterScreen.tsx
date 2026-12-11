@@ -6,12 +6,13 @@ import { CharacterSheet } from '../builder/Sheet.tsx';
 /** Each member's full sheet, from the map or a dungeon (Phase 17); their gear is a click away. */
 export function CharacterScreen(props: {
   world: World;
+  memberId: string | undefined;
   backLabel: string;
   onInventory: (memberId: string) => void;
   onBack: () => void;
 }) {
   const w = props.world;
-  const [who, setWho] = useState(w.members[0]?.id ?? '');
+  const [who, setWho] = useState(props.memberId ?? w.members[0]?.id ?? '');
   const m = w.members.find((x) => x.id === who) ?? w.members[0];
   return (
     <div class="world characters">

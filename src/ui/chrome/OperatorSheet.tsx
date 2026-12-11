@@ -1,12 +1,21 @@
 import type { Attribute } from '../../data/schemas/index.ts';
-import type { OperatorItem } from '../../data/schemas/cwn/index.ts';
+import type { Operator, OperatorItem } from '../../data/schemas/cwn/index.ts';
 import type { CyberState } from '../../game/cwn/cyber.ts';
 import type { OperatorNumbers } from '../../game/cwn/numbers.ts';
-import type { DroneSheet } from '../../game/cwn/sheet.ts';
+import { operatorSheet, type DroneSheet } from '../../game/cwn/sheet.ts';
 import type { VehicleStats } from '../../game/cwn/vehicles.ts';
 import { vehicleLine } from './VehiclesStep.tsx';
 import { CWN_ATTRIBUTES } from '../../rules/cwn/creation.ts';
-import { backgroundName, cwn, dollars, edgeName, focusName, signed, skillName } from './data.ts';
+import {
+  backgroundName,
+  chromeRules,
+  cwn,
+  dollars,
+  edgeName,
+  focusName,
+  signed,
+  skillName,
+} from './data.ts';
 import { inventoryText } from './EndSteps.tsx';
 
 /** What a sheet shows, from a finished operator or the builder's preview. */
@@ -43,6 +52,36 @@ export interface SheetView {
   darkArts?: readonly string[];
   /** Vehicles, with hit points left once saved. */
   vehicles: readonly { stats: VehicleStats; hp?: number }[];
+}
+
+export function sheetOf(o: Operator): SheetView {
+  const sheet = operatorSheet(cwn, chromeRules, o);
+  return {
+    name: o.name,
+    magic: o.magic,
+    background: o.background,
+    scores: sheet.scores,
+    modifiers: sheet.modifiers,
+    skills: o.skills,
+    edges: o.edges,
+    foci: o.foci,
+    hp: `${o.hp} / ${o.maxHp}`,
+    numbers: sheet.numbers,
+    worn: o.worn,
+    inventory: o.inventory,
+    cash: o.cash,
+    cyberIds: o.cyber.map((c) => c.id),
+    programs: o.programs.map((p) => p.id),
+    spells: o.spells,
+    prepared: o.prepared,
+    arts: o.arts,
+    darkArts: sheet.arts?.dark ?? [],
+    syndromes: o.syndromes,
+    cyber: sheet.cyber,
+    alienation: o.alienation,
+    drones: sheet.drones,
+    vehicles: sheet.vehicles,
+  };
 }
 
 export function OperatorSheet(props: { view: SheetView }) {

@@ -36,6 +36,7 @@ export function WastesMapScreen(props: {
   message: string | null;
   tabs: ComponentChildren;
   onFight: (fromRig: boolean) => void;
+  onCharacter: (id: string) => void;
   onTown: (() => void) | null;
 }) {
   const { ctx, world } = props;
@@ -218,7 +219,7 @@ export function WastesMapScreen(props: {
           />
         </div>
       </div>
-      <CrewStrip world={world} />
+      <CrewStrip world={world} onCharacter={props.onCharacter} />
     </div>
   );
 }

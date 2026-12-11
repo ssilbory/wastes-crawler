@@ -1,5 +1,26 @@
 import { readJournal } from './journal.ts';
 import { expect, test } from '@playwright/test';
+import { startAtBarrow } from './barrow.ts';
+
+test('opens the selected party member from exploration and from inventory', async ({ page }) => {
+  await startAtBarrow(page);
+  const grukk = page.getByRole('button', { name: "Open Grukk's character sheet" });
+  const sheet = page.getByTestId('character-sheet');
+  await expect(grukk.locator('..')).toHaveAttribute('title', /Str: System Strain/);
+  await grukk.click();
+  await expect(sheet).toContainText('Grukk');
+  await page.getByRole('button', { name: 'Back to the map' }).click();
+  await page.getByRole('button', { name: 'Enter The Old Barrow' }).click();
+  await grukk.click();
+  await expect(sheet).toContainText('Grukk');
+  await page.getByRole('button', { name: 'Inventory', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Grukk' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name: 'Snag' }).click();
+  await page.getByRole('button', { name: 'Characters', exact: true }).click();
+  await expect(sheet).toContainText('Snag');
+  await page.getByRole('button', { name: 'Back to the dungeon' }).click();
+  await expect(page.getByRole('img', { name: 'Dungeon view' })).toBeVisible();
+});
 
 // Phase 17: the starter party, the character screen, and managing gear in play.
 test('sets out with the starter party and sorts gear on the inventory screen', async ({

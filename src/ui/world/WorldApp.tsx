@@ -81,13 +81,13 @@ function WorldScreens(props: {
   const settled = useRef(new WeakSet<object>());
   const [version, setVersion] = useState(0);
   const [screen, setScreen] = useState<'start' | 'intro' | 'map' | 'town' | PartyScreen>('start');
-  /** Where a party screen returns to, and the member the inventory opens on. */
+  /** Where a party screen returns to, and the member it opens on. */
   const [from, setFrom] = useState<'map' | 'town'>('map');
   const [member, setMember] = useState<string | undefined>(undefined);
   const [townTab, setTownTab] = useState<Tab>('quests');
-  const openFrom = (back: 'map' | 'town') => (next: PartyScreen) => {
+  const openFrom = (back: 'map' | 'town') => (next: PartyScreen, id?: string) => {
     setFrom(back);
-    setMember(undefined);
+    setMember(id);
     setScreen(next);
   };
   const [fight, setFight] = useState<Fight | null>(null);
