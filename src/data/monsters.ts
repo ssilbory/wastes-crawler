@@ -5,7 +5,7 @@ export function allMonsters(srd: SrdData, content: ContentData): Monster[] {
   const lines: Monster[] = [...srd.monsters, ...content.monsters];
   const reskins = content.settingMonsters.flatMap((r) => {
     const base = lines.find((m) => m.id === r.base);
-    return base ? [{ ...base, id: r.id, name: r.name }] : [];
+    return base ? [{ ...base, id: r.id, name: r.name, portrait: r.portrait }] : [];
   });
   return [...lines, ...reskins];
 }
