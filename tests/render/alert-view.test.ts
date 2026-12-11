@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { step } from '../../src/game/dungeon/explore.ts';
-import { addMemberStrain } from '../../src/game/world/members.ts';
+import { addMemberStrain, craftFailure } from '../../src/game/world/members.ts';
 import { abandonQuest } from '../../src/game/world/quest-board.ts';
 import {
   addAlerts,
@@ -15,6 +15,18 @@ import { data, member, siege, world } from '../game/world/helpers.ts';
 import { startFactions } from '../../src/game/factions/state.ts';
 
 describe('alerts', () => {
+  it('pops up crafting failures once and keeps their details in the journal', () => {
+    const w = world();
+    const before = alertSnapshot(w, data);
+    const text = 'The brew spoils in the pot.';
+    craftFailure(w, text);
+    expect(w.log.at(-1)).toContain(text);
+    expect(alertsSince(before, w, data)).toEqual([
+      { kind: 'craft', title: 'Crafting failed', text },
+    ]);
+    expect(alertsSince(alertSnapshot(w, data), w, data)).toEqual([]);
+  });
+
   it('warns of strain taken while time passes, with Broken and death', () => {
     const w = world();
     const before = alertSnapshot(w, data);

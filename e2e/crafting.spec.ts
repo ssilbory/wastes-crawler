@@ -117,6 +117,27 @@ async function edit(page: Page, change: string) {
   await page.getByRole('button', { name: 'Continue journey' }).click();
 }
 
+test('pops up the outcome when a brew fails at the workshop', async ({ page }) => {
+  await start(page);
+  await edit(
+    page,
+    `const brewer = save.members.find((m) => m.character.name === 'Fizzwick');
+     brewer.character.skills.alchemy = 0;
+     save.rng = [0, 0, 0, 1];
+     save.projects = [{
+       crafter: brewer.id, kind: 'brew', item: 'greater-healing', doses: 1,
+       quality: 'normal', daysLeft: 1, town: 'rubblegate', staying: false,
+     }];`,
+  );
+  await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
+  await page.getByRole('tab', { name: 'Workshop' }).click();
+  await page.getByRole('button', { name: 'Work a day and sleep at the inn' }).click();
+  const failure = page.getByRole('status', { name: 'Crafting failed' });
+  await expect(failure).toContainText('spoils in the pot; the reagents are lost.');
+  await failure.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(failure).toHaveCount(0);
+});
+
 // Phase 10 exit: build a mod from loot dice and components, keep it maintained at camp, and
 // commission a magic weapon from a craftsman.
 test('builds a mod, keeps it up in camp, and commissions a magic sword', async ({

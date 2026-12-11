@@ -185,6 +185,76 @@ test('levels up a character with XP to spend', async ({ page }, testInfo) => {
   );
 });
 
+test('prepares a newly learned spell and adds a beast form in the same level-up', async ({
+  page,
+}) => {
+  await startInRubblegate(page);
+  await page.evaluate((key) => {
+    const save = JSON.parse(localStorage.getItem(key) as string);
+    const c = save.members[0].character;
+    const current = 'elementalist-partial-skinshifter';
+    c.xp = 3;
+    c.classes = { current, levels: { [current]: 1 } };
+    c.arts = ['change-form', 'savage-talons'];
+    c.spells = {
+      known: ['apprehending-the-arcane-form'],
+      prepared: ['apprehending-the-arcane-form'],
+    };
+    c.forms = [{ name: 'Wolf', humanoid: false, arts: ['savage-talons'] }];
+    localStorage.setItem(key, JSON.stringify(save));
+  }, WORLD_KEY);
+  await page.reload();
+  await page.getByRole('button', { name: 'Continue journey' }).click();
+  await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
+  await page.getByRole('tab', { name: 'Training' }).click();
+  const forms = page.getByRole('region', { name: 'Forms', exact: true });
+  await forms.getByRole('textbox', { name: 'Form 1 name' }).fill('Grey Wolf');
+  await page.getByRole('button', { name: 'Level up', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Level up Snag' });
+  const next = dialog.getByRole('button', { name: 'Next', exact: true });
+  await dialog.getByRole('combobox', { name: 'Focus (any)' }).selectOption({ label: 'Die Hard' });
+  await next.click();
+  await dialog.getByRole('checkbox', { name: 'Feral Prowess', exact: true }).check();
+  await dialog.getByRole('checkbox', { name: /The Coruscating Coffin/ }).check();
+  await next.click();
+  await next.click();
+  const preparation = dialog.getByRole('region', { name: 'Prepare spells' });
+  await preparation.getByRole('checkbox', { name: 'Apprehending the Arcane Form' }).uncheck();
+  await preparation.getByRole('checkbox', { name: 'The Coruscating Coffin' }).check();
+  await next.click();
+  await dialog.getByRole('button', { name: 'Add a form' }).click();
+  await dialog.getByRole('textbox', { name: 'Form 2 name' }).fill('Hawk');
+  await dialog.getByRole('checkbox', { name: 'Feral Prowess', exact: true }).check();
+  const attribute = dialog.getByRole('combobox', { name: 'Form 2: Feral Prowess raises' });
+  await expect(attribute.locator('option[value=""]')).toHaveCount(0);
+  await attribute.selectOption('con');
+  for (let i = 0; i < 3; i++)
+    await dialog.getByRole('button', { name: 'Back', exact: true }).click();
+  await dialog.getByRole('checkbox', { name: 'Feral Prowess', exact: true }).uncheck();
+  await dialog.getByRole('checkbox', { name: 'Eyes of the Hawk', exact: true }).check();
+  for (let i = 0; i < 3; i++) await next.click();
+  await expect(attribute).toHaveCount(0);
+  await expect(dialog.getByRole('textbox', { name: 'Form 2 name' })).toHaveValue('Hawk');
+  await dialog.getByRole('checkbox', { name: 'Eyes of the Hawk', exact: true }).check();
+  await dialog.getByRole('button', { name: 'Level up', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(
+    page
+      .getByRole('region', { name: 'Prepared spells' })
+      .getByRole('checkbox', { name: 'The Coruscating Coffin' }),
+  ).toBeChecked();
+  await expect(forms.getByRole('textbox', { name: 'Form 1 name' })).toHaveValue('Grey Wolf');
+  await expect(forms.getByRole('textbox', { name: 'Form 2 name' })).toHaveValue('Hawk');
+  await expect(
+    forms
+      .getByRole('group', { name: 'Form 2' })
+      .getByRole('checkbox', { name: 'Eyes of the Hawk' }),
+  ).toBeChecked();
+  await forms.getByRole('button', { name: 'Keep these forms' }).click();
+  await expect(forms.getByRole('button', { name: 'Keep these forms' })).toHaveCount(0);
+  await expect(forms.getByRole('textbox', { name: 'Form 2 name' })).toHaveValue('Hawk');
+});
+
 test('plays the common room for the party’s lodging', async ({ page }) => {
   await startInRubblegate(page);
   await page.getByRole('tab', { name: 'Inn and healer' }).click();

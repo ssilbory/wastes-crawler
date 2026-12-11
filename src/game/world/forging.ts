@@ -17,7 +17,7 @@ import { findPeople } from '../character/people.ts';
 import type { People } from '../../data/schemas/index.ts';
 import { pickComponents, removeComponents } from './components.ts';
 import { tierOf } from './craftsmen.ts';
-import { memberCheck, note } from './members.ts';
+import { craftFailure, memberCheck, note } from './members.ts';
 import { craftLevel } from './mods.ts';
 import type { TownResult } from './services.ts';
 import type { Member, World } from './types.ts';
@@ -165,7 +165,7 @@ export function completeForge(w: World, data: GameData, p: Project, smith: Membe
   if (!check.success) {
     // A smith who stayed behind is free to rejoin and decide.
     w.projects.push({ ...p, failed: true, staying: false, daysLeft: p.days as number });
-    note(w, `${who}'s +${bonus} ${name} won't take the binding.`);
+    craftFailure(w, `${who}'s +${bonus} ${name} won't take the binding.`);
     return;
   }
   const entry: InventoryEntry = {

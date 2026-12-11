@@ -14,7 +14,7 @@ export function Select(props: {
   value: string;
   options: readonly Option[];
   onChange: (value: string) => void;
-  placeholder?: string;
+  placeholder?: string | false;
   hint?: string;
 }) {
   return (
@@ -24,7 +24,7 @@ export function Select(props: {
         value={props.value}
         onChange={(e) => props.onChange((e.target as HTMLSelectElement).value)}
       >
-        <option value="">{props.placeholder ?? 'Choose…'}</option>
+        {props.placeholder !== false && <option value="">{props.placeholder ?? 'Choose…'}</option>}
         {props.options.map((o) => (
           <option key={o.value} value={o.value} title={o.hint}>
             {o.label}

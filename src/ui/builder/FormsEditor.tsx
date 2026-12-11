@@ -1,8 +1,8 @@
 import type { Form } from '../../data/schemas/index.ts';
+import { FERAL_ATTRIBUTES } from '../../game/character/forms.ts';
 import { ATTRIBUTE_NAMES } from './data.ts';
 import { Check, Select } from './Field.tsx';
 
-const FERAL = ['str', 'dex', 'con'] as const;
 /** Arts applied to a form, at most three (1.5.15). */
 const MOST_ARTS = 3;
 
@@ -11,6 +11,7 @@ export function FormsEditor(props: {
   forms: readonly Form[];
   arts: readonly { id: string; name: string; hint?: string }[];
   max: number;
+  offset?: number;
   onChange: (forms: Form[]) => void;
 }) {
   const set = (i: number, form: Form) =>
@@ -20,15 +21,16 @@ export function FormsEditor(props: {
     const next: Form = { name: f.name, humanoid: f.humanoid, arts };
     return arts.includes('feral-prowess') ? { ...next, feral: f.feral ?? 'str' } : next;
   };
+  const number = (i: number) => (props.offset ?? 0) + i + 1;
   return (
     <fieldset class="picks">
       <legend>
         Forms: up to {props.max}, each with up to {MOST_ARTS} arts
       </legend>
       {props.forms.map((f, i) => (
-        <div key={i} class="form-shape" role="group" aria-label={`Form ${i + 1}`}>
+        <div key={i} class="form-shape" role="group" aria-label={`Form ${number(i)}`}>
           <label class="field">
-            <span>Form {i + 1} name</span>
+            <span>Form {number(i)} name</span>
             <input
               type="text"
               value={f.name}
@@ -55,17 +57,18 @@ export function FormsEditor(props: {
           ))}
           {f.feral && (
             <Select
-              label={`Form ${i + 1}: Feral Prowess raises`}
+              label={`Form ${number(i)}: Feral Prowess raises`}
               value={f.feral}
-              options={FERAL.map((x) => ({ value: x, label: ATTRIBUTE_NAMES[x] }))}
-              onChange={(v) => set(i, { ...f, feral: v as (typeof FERAL)[number] })}
+              options={FERAL_ATTRIBUTES.map((x) => ({ value: x, label: ATTRIBUTE_NAMES[x] }))}
+              placeholder={false}
+              onChange={(v) => set(i, { ...f, feral: v as (typeof FERAL_ATTRIBUTES)[number] })}
             />
           )}
           <button
             type="button"
             onClick={() => props.onChange(props.forms.filter((_, j) => j !== i))}
           >
-            Drop form {i + 1}
+            Drop form {number(i)}
           </button>
         </div>
       ))}
@@ -75,7 +78,7 @@ export function FormsEditor(props: {
           onClick={() =>
             props.onChange([
               ...props.forms,
-              { name: `Form ${props.forms.length + 1}`, humanoid: false, arts: [] },
+              { name: `Form ${number(props.forms.length)}`, humanoid: false, arts: [] },
             ])
           }
         >

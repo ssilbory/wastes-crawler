@@ -12,7 +12,7 @@ import { findItem, tenths, type CatalogItem } from '../character/items.ts';
 import { toTenths } from '../../rules/economy.ts';
 import { partsText, pickComponents, removeComponents } from './components.ts';
 import { putLine } from '../character/stacks.ts';
-import { memberCheck, note } from './members.ts';
+import { craftFailure, memberCheck, note } from './members.ts';
 import type { TownResult } from './services.ts';
 import type { Member, World } from './types.ts';
 import { daysText } from './wording.ts';
@@ -115,7 +115,7 @@ export function completeBrew(w: World, data: GameData, p: Project, brewer: Membe
   const name = brewItem(data, p.item).name;
   const who = brewer.character.name;
   if (!check.success) {
-    note(w, `${who}'s ${name} spoils in the pot; the reagents are lost.`);
+    craftFailure(w, `${who}'s ${name} spoils in the pot; the reagents are lost.`);
     return;
   }
   const inventory = putLine(brewer.character.inventory, {

@@ -93,6 +93,7 @@ describe('a Skinshifter’s alternate forms (1.5.15)', () => {
     );
     const feral = 'Feral Prowess needs an attribute, and only Feral Prowess takes one';
     expect(problem([{ ...WOLF, feral: undefined } as unknown as Form])).toBe(`Wolf: ${feral}`);
+    expect(problem([{ ...WOLF, feral: '' } as unknown as Form])).toBe(`Wolf: ${feral}`);
     expect(problem([{ ...WAR, feral: 'con' }])).toBe(`War Shape: ${feral}`);
   });
 

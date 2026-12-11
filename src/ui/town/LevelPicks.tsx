@@ -7,10 +7,40 @@ import { artChoices, learnableSpells } from '../../game/character/magic.ts';
 import { data } from '../builder/data.ts';
 import { FocusPicker, focusNeeds } from './FocusPicker.tsx';
 import { HintButton } from '../hint.tsx';
+import { spellName } from '../builder/MagicStep.tsx';
 
 function toggle(list: string[], id: string, max: number): string[] {
   if (list.includes(id)) return list.filter((x) => x !== id);
   return list.length < max ? [...list, id] : list;
+}
+
+export function PreparePicks(props: {
+  known: string[];
+  prepared: string[];
+  limit: number;
+  onChange: (prepared: string[]) => void;
+}) {
+  return (
+    <>
+      <p class="hint">
+        {props.prepared.length} of {props.limit} prepared
+      </p>
+      {props.known.map((id) => {
+        const on = props.prepared.includes(id);
+        return (
+          <label key={id} class="check" title={spellHint(data, id)}>
+            <input
+              type="checkbox"
+              checked={on}
+              disabled={!on && props.prepared.length >= props.limit}
+              onChange={() => props.onChange(toggle(props.prepared, id, props.limit))}
+            />{' '}
+            {spellName(id)}
+          </label>
+        );
+      })}
+    </>
+  );
 }
 
 /** The spells the level could teach: the class's, up to its new spell level, not yet known. */

@@ -14,6 +14,7 @@ import type { GameData } from './context.ts';
 
 /** Arts the Skinshifter holds for themselves, never applied to a form (1.5.15.1). */
 const INTRINSIC = ['change-form', 'pliant-flesh'];
+export const FERAL_ATTRIBUTES = ['str', 'dex', 'con'] as const;
 
 /** The arts table of the Skinshifter class held at the highest level, and that level. */
 function shifterClass(data: GameData, classes: ClassLevels) {
@@ -59,7 +60,10 @@ export function formProblem(data: GameData, c: Shifter, forms: readonly Form[]):
     if (new Set(f.arts).size < f.arts.length) return `${f.name}: each art can be applied once`;
     const stray = f.arts.find((a) => !held.includes(a));
     if (stray) return `${f.name}: ${c.name} can't give a form ${stray}`;
-    if (f.arts.includes('feral-prowess') !== (f.feral !== undefined))
+    const validFeral = f.arts.includes('feral-prowess')
+      ? f.feral !== undefined && FERAL_ATTRIBUTES.includes(f.feral)
+      : f.feral === undefined;
+    if (!validFeral)
       return `${f.name}: Feral Prowess needs an attribute, and only Feral Prowess takes one`;
   }
   return null;

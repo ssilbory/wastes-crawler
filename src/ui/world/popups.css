@@ -79,7 +79,8 @@
   animation: toast-in 0.2s ease-out;
 }
 
-.toast-strain {
+.toast-strain,
+.toast-craft {
   border-color: var(--error);
   background: linear-gradient(
     180deg,

@@ -16,7 +16,7 @@ import { toTenths } from '../../rules/economy.ts';
 import { partsText, pickComponents, removeComponents } from './components.ts';
 import { putLine } from '../character/stacks.ts';
 import { casterLevelOf } from '../combat/combatants.ts';
-import { memberCheck, note } from './members.ts';
+import { craftFailure, memberCheck, note } from './members.ts';
 import type { TownResult } from './services.ts';
 import type { Member, World } from './types.ts';
 import { daysText } from './wording.ts';
@@ -120,7 +120,7 @@ export function completeScroll(w: World, data: GameData, p: Project, scribe: Mem
   const check = memberCheck(w, data, scribe, rules(data).skill, rules(data).attributes, difficulty);
   const who = scribe.character.name;
   if (!check.success) {
-    note(w, `${who}'s scroll of ${spell.name} blots and burns; the inks are lost.`);
+    craftFailure(w, `${who}'s scroll of ${spell.name} blots and burns; the inks are lost.`);
     return;
   }
   const inventory = putLine(scribe.character.inventory, {

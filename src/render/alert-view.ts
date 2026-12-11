@@ -18,13 +18,18 @@ export type AlertSnapshot = {
   performedDay: number | null;
   /** How long the journal was, so a show's lines can be found among the new ones. */
   logLength: number;
+  craftFailureCount: number;
   /** The sieges under way, as town:attacker (Phase 23a). */
   sieges: string[];
   /** The ally's settlements held against it, as town:holder (Phase 23b). */
   held: string[];
 };
 
-export type Alert = { kind: 'strain' | 'quest' | 'inn' | 'siege'; title: string; text: string };
+export type Alert = {
+  kind: 'strain' | 'quest' | 'inn' | 'siege' | 'craft';
+  title: string;
+  text: string;
+};
 
 /** One line in the strain window. */
 export type Entry = { title: string; text: string };
@@ -91,6 +96,7 @@ export function alertSnapshot(w: World, data: GameData): AlertSnapshot {
     ),
     performedDay: w.performedDay,
     logLength: w.log.length,
+    craftFailureCount: w.craftFailures?.length ?? 0,
     sieges: w.sieges.map(siegeKey),
     held: heldKeys(w, data),
   };
@@ -104,6 +110,9 @@ export function alertsSince(before: AlertSnapshot, w: World, data: GameData): Al
     ...innAlerts(before, w),
     ...siegeAlerts(before, w, data),
     ...heldAlerts(before, w, data),
+    ...(w.craftFailures ?? [])
+      .slice(before.craftFailureCount)
+      .map((text): Alert => ({ kind: 'craft', title: 'Crafting failed', text })),
   ];
 }
 
