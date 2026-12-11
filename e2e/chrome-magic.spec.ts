@@ -185,7 +185,7 @@ test('identifies, links, and fires a wand at a foe', async ({ page }) => {
   );
   await page
     .getByRole('group', { name: 'Encounter' })
-    .getByRole('button', { name: 'Fight' })
+    .getByRole('button', { name: 'Fight on foot', exact: true })
     .click();
   await page.getByRole('group', { name: 'Acting' }).getByRole('button', { name: /^Mox/ }).click();
   await page
@@ -214,7 +214,7 @@ test('starts in the magical world and banishes a foe summoner’s spirit', async
   await expect(page.getByRole('group', { name: 'Encounter' })).toContainText('Street Summoner');
   await page
     .getByRole('group', { name: 'Encounter' })
-    .getByRole('button', { name: 'Fight' })
+    .getByRole('button', { name: 'Fight on foot', exact: true })
     .click();
   await expect(page.getByRole('region', { name: 'Foes' })).toContainText(
     "Street Summoner 1's Hound spirit",
