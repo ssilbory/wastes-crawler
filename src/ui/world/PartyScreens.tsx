@@ -9,7 +9,7 @@ export function PartyScreens(props: {
   world: World;
   screen: PartyScreen;
   from: 'map' | 'town';
-  /** The member the inventory opens on, when reached from their character sheet. */
+  /** The member whose sheet or inventory opens first. */
   member: string | undefined;
   onChange: () => void;
   onScreen: (screen: PartyScreen | 'map' | 'town') => void;
@@ -23,6 +23,7 @@ export function PartyScreens(props: {
     return (
       <CharacterScreen
         world={w}
+        memberId={props.member}
         backLabel={backLabel}
         onInventory={(id) => {
           props.onMember(id);
@@ -41,6 +42,10 @@ export function PartyScreens(props: {
       memberId={props.member}
       backLabel={backLabel}
       onChange={props.onChange}
+      onCharacter={(id) => {
+        props.onMember(id);
+        props.onScreen('character');
+      }}
       onBack={onBack}
     />
   );

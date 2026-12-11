@@ -25,10 +25,9 @@ import { WastesApp } from './WastesApp.tsx';
 import { vehicleLine } from './VehiclesStep.tsx';
 import { fittingsOf, vehicleStats } from '../../game/cwn/vehicles.ts';
 import { modsOf } from '../../game/cwn/vehicle-mods.ts';
-import { OperatorSheet, type SheetView } from './OperatorSheet.tsx';
+import { OperatorSheet, sheetOf } from './OperatorSheet.tsx';
 import { loadOperators, saveOperators } from './storage.ts';
 import { recruitStarterCrew } from '../../game/cwn/starter-crew.ts';
-import { operatorSheet } from '../../game/cwn/sheet.ts';
 
 const rigStats = vehicleStats(cwn, chromeRules.vehicles, chromeRules.vehicles.rig);
 const factoryMods = chromeRules.vehicles.rig.mods.map(
@@ -60,36 +59,6 @@ function viewOf(hash: string): View {
 const go = (hash: string) => {
   location.hash = hash;
 };
-
-function sheetOf(o: Operator): SheetView {
-  const sheet = operatorSheet(cwn, chromeRules, o);
-  return {
-    name: o.name,
-    magic: o.magic,
-    background: o.background,
-    scores: sheet.scores,
-    modifiers: sheet.modifiers,
-    skills: o.skills,
-    edges: o.edges,
-    foci: o.foci,
-    hp: `${o.hp} / ${o.maxHp}`,
-    numbers: sheet.numbers,
-    worn: o.worn,
-    inventory: o.inventory,
-    cash: o.cash,
-    cyberIds: o.cyber.map((c) => c.id),
-    programs: o.programs.map((p) => p.id),
-    spells: o.spells,
-    prepared: o.prepared,
-    arts: o.arts,
-    darkArts: sheet.arts?.dark ?? [],
-    syndromes: o.syndromes,
-    cyber: sheet.cyber,
-    alienation: o.alienation,
-    drones: sheet.drones,
-    vehicles: sheet.vehicles,
-  };
-}
 
 /** Chrome Wastes: operators on the Cities Without Number rules (docs/decisions/0005-chrome-wastes.md). */
 export function ChromeApp() {

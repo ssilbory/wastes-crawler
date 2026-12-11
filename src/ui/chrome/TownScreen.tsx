@@ -28,6 +28,7 @@ export function TownScreen(props: {
   play: Play;
   message: string | null;
   operators: readonly Operator[];
+  onCharacter: (id: string) => void;
 }) {
   const { ctx, world, play } = props;
   const [pay, setPay] = useState<Payment>('bullets');
@@ -141,7 +142,9 @@ export function TownScreen(props: {
           )}
         </section>
       )}
-      {here.services.trade && <TradePanel ctx={ctx} world={world} play={play} />}
+      {here.services.trade && (
+        <TradePanel ctx={ctx} world={world} play={play} onCharacter={props.onCharacter} />
+      )}
       <DocPanel ctx={ctx} world={world} play={play} />
       <RecruitPanel ctx={ctx} world={world} operators={props.operators} play={play} />
       <RoadLog world={world} lines={6} />

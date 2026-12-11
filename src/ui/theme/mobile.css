@@ -28,6 +28,11 @@
     min-height: 44px;
   }
 
+  /* Keep the sheet button at least 44px inside the borders and centered portraits on whole pixels. */
+  .party-strip li:has(> .party-member-open) {
+    min-height: 47px;
+  }
+
   .app-menu-list a,
   .app-menu-list .app-menu-pick,
   .app-menu-list .app-menu-item {

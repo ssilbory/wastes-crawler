@@ -243,7 +243,11 @@ test('travels to Rustwater in one go, camping on the way, and visits it', async 
     .getByRole('dialog', { name: 'Here' })
     .getByRole('button', { name: 'Visit Rustwater' })
     .click();
-  await expect(page.getByRole('region', { name: 'Trade post' })).toBeVisible();
+  const trade = page.getByRole('region', { name: 'Trade post' });
+  await trade.getByRole('button', { name: 'Characters', exact: true }).click();
+  const characters = page.getByRole('dialog', { name: 'Characters' });
+  await expect(characters.getByRole('heading', { name: 'Rook', exact: true })).toBeVisible();
+  await characters.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Street doc' })).toContainText('Doc Okafor');
   await page
     .getByRole('navigation', { name: 'Screens' })

@@ -11,6 +11,7 @@ export function InventoryScreen(props: {
   memberId?: string | undefined;
   backLabel: string;
   onChange: () => void;
+  onCharacter: (memberId: string) => void;
   onBack: () => void;
 }) {
   const w = props.world;
@@ -31,6 +32,11 @@ export function InventoryScreen(props: {
           onSelect={setWho}
         />
         <span class="bar-actions">
+          {m && (
+            <button type="button" onClick={() => props.onCharacter(m.id)}>
+              Characters
+            </button>
+          )}
           <button type="button" class="create" onClick={props.onBack}>
             {props.backLabel}
           </button>

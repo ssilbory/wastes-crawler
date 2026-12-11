@@ -5,7 +5,7 @@ import { hpLevel } from '../../render/hp-level.ts';
  * The crew along the bottom of the map and the crawl, one card an operator: hit points, a gauge,
  * and Frail or Infected under them, red under half health (party-strip.css).
  */
-export function CrewStrip(props: { world: WastesWorld }) {
+export function CrewStrip(props: { world: WastesWorld; onCharacter: (id: string) => void }) {
   const w = props.world;
   return (
     <footer class="exploration-party">
@@ -43,6 +43,12 @@ export function CrewStrip(props: { world: WastesWorld }) {
                     ))}
                   </span>
                 )}
+                <button
+                  type="button"
+                  class="party-member-open"
+                  aria-label={`Open ${o.name}'s character sheet`}
+                  onClick={() => props.onCharacter(o.id)}
+                />
               </li>
             );
           })}
