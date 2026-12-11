@@ -93,6 +93,7 @@
   },
   {
     "id": "gnawing-dead",
+    "portrait": "gnawing-dead",
     "name": "Gnawing Dead",
     "category": "Unnatural Entities",
     "hitDice": 2,

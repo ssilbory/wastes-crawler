@@ -10,6 +10,7 @@ import { potionView, usable } from '../../render/potion-view.ts';
 import { castersOf } from '../../game/world/waygates.ts';
 import type { TownResult } from '../../game/world/services.ts';
 import type { World } from '../../game/world/types.ts';
+import { allMonsters } from '../../data/monsters.ts';
 import { beastOfferText, knownFoes } from '../../render/bestiary-view.ts';
 import { orderChoices } from '../../render/setting-view.ts';
 import { crowns } from '../../render/town-view.ts';
@@ -35,6 +36,9 @@ export function EncounterPanel(props: {
   const [message, setMessage] = useState<string | null>(null);
   const threat = useThreat(w);
   if (!e) return null;
+  const enemies = e.enemies.flat();
+  const monsters = allMonsters(data.srd, data.content);
+  const portrait = enemies.map((id) => monsters.find((m) => m.id === id)?.portrait).find(Boolean);
   const order = orderChoices(w, data);
   // Each kind of speech goes to whoever in the party is best at it.
   const speaker = (speech: Speech) => bestSpeaker(w, data, speech);
@@ -52,8 +56,17 @@ export function EncounterPanel(props: {
   return (
     <section class="panel encounter" aria-label="Encounter">
       <h2>Encounter</h2>
-      {/* Only what changes is read out: the meeting's text as a parley moves it on, and a refusal. */}
-      <p aria-live="polite">{e.text}</p>
+      <div class={portrait ? 'encounter-illustrated' : undefined}>
+        {portrait && (
+          <img
+            src={`${import.meta.env.BASE_URL}art/${portrait}.png`}
+            width={96}
+            height={96}
+            alt=""
+          />
+        )}
+        <p aria-live="polite">{e.text}</p>
+      </div>
       <KnownFoes foes={knownFoes(w, data, e.enemies)} />
       <p class="hint threat" aria-live="polite">
         {threat ?? 'Weighing the odds…'}

@@ -61,6 +61,7 @@
   },
   {
     "id": "warbreed-hound",
+    "portrait": "warbreed-hound",
     "name": "Warbreed Hound",
     "base": "small-pack-predator",
     "description": "A flesh-crafted hound bred to run down slaves. The packs went feral when their masters died."
@@ -73,6 +74,7 @@
   },
   {
     "id": "vat-spawn",
+    "portrait": "vat-spawn",
     "name": "Vat Spawn",
     "base": "slime-or-ooze",
     "description": "Something that crawled out of a breeding lab's tanks when the power failed."
@@ -103,6 +105,7 @@
   },
   {
     "id": "clockwork-servitor",
+    "portrait": "clockwork-servitor",
     "name": "Rogue Clockwork Servitor",
     "base": "automaton-humanlike",
     "description": "A brass servant from some lieutenant's household, still winding itself and still serving a master twenty years dead. It treats the living as intruders."
@@ -271,6 +274,7 @@
   },
   {
     "id": "mire-gnasher",
+    "portrait": "mire-gnasher",
     "name": "Mire Gnasher",
     "base": "predator-small-vicious",
     "description": "A snapping, small, vicious thing from the Mire Vats, mottled with vat-slime. It attacks anything smaller than itself, and some things larger."
@@ -373,6 +377,7 @@
   },
   {
     "id": "barrow-rat",
+    "portrait": "barrow-rat",
     "name": "Barrow Rat",
     "base": "predator-small-vicious",
     "description": "A rat the size of a goblin, fat on grave offerings and anything that falls asleep in the dark."
@@ -463,6 +468,7 @@
   },
   {
     "id": "glass-scorpion",
+    "portrait": "glass-scorpion",
     "name": "Glass Scorpion",
     "base": "giant-scorpion",
     "description": "A scorpion the size of a cart, its shell fused clear where the old fire glassed the flats."

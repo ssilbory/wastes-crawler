@@ -46,13 +46,14 @@ export const AuthoredMonsterSchema = z.strictObject({
   name: z.string().min(1),
   ...stats,
   description: z.string().min(1),
+  portrait: IdSchema.optional(),
 });
 export type AuthoredMonster = z.infer<typeof AuthoredMonsterSchema>;
 
 export type SrdMonster = z.infer<typeof MonsterSchema>;
 
 /** What the engine needs of any monster, SRD or authored. */
-export type Monster = Omit<z.infer<typeof MonsterSchema>, 'source'>;
+export type Monster = Omit<SrdMonster, 'source'> & Pick<AuthoredMonster, 'portrait'>;
 
 /**
  * A setting monster on an existing stat line (Sam's call: reskin, so combat balance and the sims
@@ -64,6 +65,7 @@ export const SettingMonsterSchema = z.strictObject({
   /** The monster whose statistics, combat entry, loot, and component drops it shares. */
   base: IdSchema,
   description: z.string().min(1),
+  portrait: IdSchema.optional(),
   /** Magic of its own, in place of its base's (Sam's call: the elven patriarch). */
   caster: MonsterCasterSchema.optional(),
   /** A weapon of its own, in place of its base's (Sam's call: the sand-riders' pikes). */

@@ -55,6 +55,17 @@
   font-weight: 600;
 }
 
+.encounter-illustrated {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.encounter-illustrated img {
+  flex: none;
+  image-rendering: pixelated;
+}
+
 .encounter .parley,
 .encounter .beast,
 .npc-panel .first-aid {
