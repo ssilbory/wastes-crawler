@@ -1,13 +1,10 @@
-import { devices, expect, test } from '@playwright/test';
+import { devices, expect, test, type Page } from '@playwright/test';
 import { hereAction, ROSTER } from './chrome-wastes-world.ts';
 
 const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices['Pixel 7'];
 test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch });
 
-test('drives, fights in a crawl, returns to town and carries the campaign to another phone', async ({
-  page,
-  browser,
-}, info) => {
+async function enterTransitHub(page: Page) {
   await page.addInitScript(
     (roster) => localStorage.setItem('wastes-crawler.chrome.operators', roster),
     ROSTER,
@@ -18,6 +15,23 @@ test('drives, fights in a crawl, returns to town and carries the campaign to ano
   await page.locator('[data-hex="12,7"]').tap();
   await page.getByRole('button', { name: 'Travel there' }).tap();
   await hereAction(page, 'Go into Old Transit Hub');
+}
+
+function crawlFight(kind: 'machine' | 'creature', id: string) {
+  return {
+    foes: { kind, id, count: 1, weight: 1, bullets: null, scrap: null, fuel: null },
+    sentry: null,
+    rung: null,
+    count: 1,
+    key: null,
+  };
+}
+
+test('drives, fights in a crawl, returns to town and carries the campaign to another phone', async ({
+  page,
+  browser,
+}, info) => {
+  await enterTransitHub(page);
   const moves = page.getByRole('group', { name: 'Move', exact: true });
   const explore = page.getByRole('group', { name: 'Explore' });
   await expect(moves.getByRole('button')).toHaveCount(6);
@@ -34,34 +48,30 @@ test('drives, fights in a crawl, returns to town and carries the campaign to ano
   await windows.getByRole('button', { name: 'Leads' }).tap();
   await page.getByRole('dialog', { name: 'Leads' }).getByRole('button', { name: 'Close' }).tap();
   // Put one roach at the entrance so the test exercises a combat order on every run.
-  const badLevel = await page.evaluate(() => {
-    const key = 'wastes-crawler.chrome.world';
-    const w = JSON.parse(localStorage.getItem(key) as string);
-    w.crawl.fight = {
-      foes: {
-        kind: 'machine',
-        id: 'feral-roach',
-        count: 1,
-        weight: 1,
-        bullets: null,
-        scrap: null,
-        fuel: null,
-      },
-      sentry: null,
-      rung: null,
-      count: 1,
-      key: null,
-    };
-    w.crew[0].maxHp = w.crew[0].hp = 100;
-    w.stash.bullets = 100;
-    w.rig.spare = 100;
-    localStorage.setItem(key, JSON.stringify(w));
-    return JSON.stringify({ ...w, crawl: { ...w.crawl, level: 999 } });
-  });
+  const badLevel = await page.evaluate(
+    (fight) => {
+      const key = 'wastes-crawler.chrome.world';
+      const w = JSON.parse(localStorage.getItem(key) as string);
+      w.crawl.fight = fight;
+      w.crew[0].maxHp = w.crew[0].hp = 100;
+      w.stash.bullets = 100;
+      w.rig.spare = 100;
+      localStorage.setItem(key, JSON.stringify(w));
+      return JSON.stringify({ ...w, crawl: { ...w.crawl, level: 999 } });
+    },
+    crawlFight('machine', 'feral-roach'),
+  );
   await page.reload();
+  const foes = page.getByRole('dialog', { name: 'Foes' });
+  const portrait = foes.locator('img');
+  await expect(portrait).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(192);
+  await expect(portrait).toHaveScreenshot('feral-roach-portrait.png', { scale: 'css' });
   // The network stays in reach over the foes, for a hacker already jacked in.
   await expect(page.getByRole('button', { name: 'Jack in', exact: true })).toBeInViewport();
-  await page.getByRole('button', { name: 'Fight', exact: true }).tap();
+  const fight = foes.getByRole('button', { name: 'Fight', exact: true });
+  await expect(fight).toBeInViewport({ ratio: 1 });
+  await fight.tap();
   await menu.tap();
   await windows.getByRole('button', { name: 'Road log' }).tap();
   const fightLog = page.getByRole('region', { name: 'Fight log' });
@@ -130,4 +140,47 @@ test('drives, fights in a crawl, returns to town and carries the campaign to ano
   } finally {
     await fresh.close();
   }
+});
+
+test('shows the matching crawl portraits and keeps Fight in view on a narrow phone', async ({
+  page,
+}) => {
+  await enterTransitHub(page);
+  await page.setViewportSize({ width: 320, height: 568 });
+  const foes = page.getByRole('dialog', { name: 'Foes' });
+  const fight = foes.getByRole('button', { name: 'Fight', exact: true });
+  const portrait = foes.locator('img');
+  const readyFight = async (kind: 'machine' | 'creature', id: string) => {
+    await page.evaluate(
+      (pending) => {
+        const key = 'wastes-crawler.chrome.world';
+        const w = JSON.parse(localStorage.getItem(key) as string);
+        w.magic = true;
+        w.crawl.fight = pending;
+        localStorage.setItem(key, JSON.stringify(w));
+      },
+      crawlFight(kind, id),
+    );
+    await page.reload();
+    await expect(fight).toBeInViewport({ ratio: 1 });
+  };
+  for (const [kind, id] of [
+    ['machine', 'feral-pitbull'],
+    ['machine', 'feral-javelin'],
+    ['machine', 'kerberos-sentinel'],
+    ['creature', 'rage-zombie'],
+    ['creature', 'zombie-dog'],
+    ['creature', 'troll'],
+  ] as const) {
+    await readyFight(kind, id);
+    await expect(portrait).toHaveAttribute('src', `./art/${id}.png`);
+    await expect(portrait).toBeInViewport({ ratio: 1 });
+    await expect
+      .poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBe(192);
+    await expect(portrait).toHaveScreenshot(`${id}-portrait.png`, { scale: 'css' });
+  }
+  await readyFight('creature', 'trioxin-corpse');
+  await expect(foes).toContainText('Trioxin');
+  await expect(portrait).toHaveCount(0);
 });

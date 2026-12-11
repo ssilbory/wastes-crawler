@@ -31,6 +31,7 @@ export type WwnLine = z.infer<typeof WwnLineSchema>;
 export const CreatureSchema = z.strictObject({
   id: IdSchema,
   name: z.string().min(1),
+  portrait: IdSchema.optional(),
   text: z.string().min(1),
   line: WwnLineSchema,
   /** What its natural attack is called (Bite, Claws), for lines with their own damage. */

@@ -1534,6 +1534,7 @@
     {
       "id": "feral-roach",
       "name": "Feral Roach",
+      "portrait": "feral-roach",
       "drone": "roach",
       "fittings": [],
       "weapons": [],
@@ -1543,6 +1544,7 @@
     {
       "id": "feral-pitbull",
       "name": "Feral Pitbull",
+      "portrait": "feral-pitbull",
       "drone": "pitbull",
       "fittings": [],
       "weapons": ["shotgun"]
@@ -1550,6 +1552,7 @@
     {
       "id": "feral-javelin",
       "name": "Feral Javelin",
+      "portrait": "feral-javelin",
       "drone": "javelin",
       "fittings": [],
       "weapons": ["rifle"]
@@ -1557,6 +1560,7 @@
     {
       "id": "kerberos-sentinel",
       "name": "Kerberos Sentinel",
+      "portrait": "kerberos-sentinel",
       "drone": "kerberos",
       "fittings": ["improved-targeting-logic"],
       "weapons": ["combat-rifle", "combat-rifle", "shotgun"]

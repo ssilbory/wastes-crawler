@@ -11,8 +11,9 @@ read.
 - **No external assets for now.** Every texture, glyph, and portrait is
   generated in code: SVG geometry from `src/render/`, drawn by `src/ui/`. If
   generated art doesn't hold up, the fallback is images made from prompts to
-  an image model, checked into the repo as our own work. No third-party art
-  packs.
+  an image model, checked into the repo with their prompts. The Chrome crawl
+  portraits follow [ADR 0006](decisions/0006-generated-encounter-art.md).
+  No third-party art packs.
 - **Layers stay as they are.** `src/render/` returns plain drawing data
   (points, path strings, colors) and stays covered at 100%. `src/ui/` only
   turns that data into elements and CSS.
@@ -332,3 +333,10 @@ different profiles.
 On the road, dust trails sit behind vehicles and brake lights flash as they drop back.
 The road keeps its range labels at a readable size on phones and scrolls to the selected
 target when needed. Reduced-motion mode holds the dust still and skips the brake flash.
+
+### V6: Chrome crawl portraits
+
+The Chrome crawl encounter card shows a generated pixel-art portrait when `wastes.json`
+or `creatures.json` names one. The initial set covers the Feral Roach, Feral Pitbull,
+Feral Javelin, Kerberos Sentinel, Rage Zombie, Zombie Dog, and Troll. The phone campaign
+tests check that the portraits load and that the encounter controls stay in view.

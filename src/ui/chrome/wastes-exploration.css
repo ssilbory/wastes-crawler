@@ -102,6 +102,11 @@
   margin: 0;
 }
 
+.crawl-foe-portrait {
+  justify-self: center;
+  image-rendering: pixelated;
+}
+
 /* The crawl's notes on the square: beside the view's bottom left where there is room, over it
    where there is not, as the map preview sits at its top right. */
 .wastes-exploration .dungeon-main > .crawl-notes {

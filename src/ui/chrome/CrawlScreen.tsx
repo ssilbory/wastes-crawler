@@ -45,6 +45,15 @@ export function CrawlScreen(props: {
   const behind = popup === 'network' ? null : props.message;
   const h = here(ctx, world);
   const fight = h.crawl.fight;
+  const foes = fight?.foes;
+  const picturedFoes = {
+    machine: ctx.content.machines,
+    creature: ctx.content.creatures,
+  };
+  const portrait =
+    !fight?.sentry && foes && foes.kind !== 'npc'
+      ? picturedFoes[foes.kind].find((entry) => entry.id === foes.id)?.portrait
+      : undefined;
   const scene = crawlView(h);
   const style = viewStyle(h);
   const exhibit = scene.panels.some((p) => p.furniture?.kind === `${style}-display`);
@@ -170,6 +179,15 @@ export function CrawlScreen(props: {
           {fight && (
             <PopOut label="Foes">
               <div class="exploration-popup">
+                {portrait && (
+                  <img
+                    class="crawl-foe-portrait"
+                    src={`${import.meta.env.BASE_URL}art/${portrait}.png`}
+                    alt=""
+                    width={96}
+                    height={96}
+                  />
+                )}
                 <p>
                   <strong>{target}</strong> attack.
                 </p>
