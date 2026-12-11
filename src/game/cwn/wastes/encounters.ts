@@ -18,6 +18,7 @@ import type { Battle } from '../combat/types.ts';
 import { operatorSheet } from '../sheet.ts';
 import { bringBackCrew } from './aftermath.ts';
 import { viewOf } from './map.ts';
+import { storeFuel } from './fuel.ts';
 import { crewSide, footFoes, riders } from './road-fight.ts';
 import { addLog, type WastesContext } from './world.ts';
 
@@ -79,16 +80,21 @@ export function passBy(w: WastesWorld): string | null {
 
 /**
  * The fight with the waiting encounter, at far range if a scout saw them coming, close otherwise.
- * Foes in vehicles make it a road fight: the crew rides in the rig, unless it's disabled
- * (vendor/cwn-srd/ 2.4.8).
+ * The crew can ride in a working rig (vendor/cwn-srd/ 2.4.8) and yields initiative when
+ * choosing to attack foes on foot from the rig (Sam's call, changes 2.4.2).
  */
-export function beginFight(ctx: WastesContext, w: WastesWorld, rng: Rng): Battle {
+export function beginFight(ctx: WastesContext, w: WastesWorld, rng: Rng, fromRig = false): Battle {
   const enc = w.encounter;
   if (!enc) throw new Error('no encounter');
   const band = enc.scouted ? 'far' : 'close';
   const e = tableOf(ctx, w)[enc.entry] as WastesEncounter;
   const foes = e.ride ? riders(ctx, e, e.ride, enc.count, band) : footFoes(ctx, e, enc.count, band);
-  const b = startBattle(rng, [...crewSide(ctx, w, band, e.ride !== undefined), ...foes]);
+  const mounted = w.rig.hp > 0 && (Boolean(e.ride) || fromRig);
+  const b = startBattle(
+    rng,
+    [...crewSide(ctx, w, band, mounted), ...foes],
+    mounted && !e.ride ? 'enemy' : undefined,
+  );
   b.access = { ...w.access };
   return b;
 }
@@ -143,8 +149,7 @@ export function haul(
   }
   w.stash.bullets += bullets;
   w.stash.scrap += scrap;
-  w.rig.spare += Math.min(ctx.content.fuel.spareUnits - w.rig.spare, fuel);
-  return { bullets, scrap, fuel };
+  return { bullets, scrap, fuel: storeFuel(ctx, w, fuel, 'spare') };
 }
 
 /**

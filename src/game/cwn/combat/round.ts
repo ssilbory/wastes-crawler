@@ -17,21 +17,30 @@ function sideInitiative(rng: Rng, members: readonly Combatant[], side: Side): nu
   return (twice ? Math.max(roll, rollDie(rng, 8)) : roll) + best;
 }
 
-export function startBattle(rng: Rng, combatants: Combatant[]): Battle {
+function rollInitiative(rng: Rng, combatants: Combatant[]): { first: Side; log: string } {
   const party = combatants.filter((c) => c.side === 'party');
   const enemy = combatants.filter((c) => c.side === 'enemy');
   const p = sideInitiative(rng, party, 'party');
   const e = sideInitiative(rng, enemy, 'enemy');
   // PC sides win ties.
   const first: Side = p >= e ? 'party' : 'enemy';
+  return {
+    first,
+    log: `Initiative: party ${p}, foes ${e}. The ${first === 'party' ? 'party' : 'foes'} act first.`,
+  };
+}
+
+export function startBattle(rng: Rng, combatants: Combatant[], footSide?: Side): Battle {
+  // Road fights against the rig give the side on foot initiative (Sam's call, changes 2.4.2).
+  const { first, log } = footSide
+    ? { first: footSide, log: 'The side on foot wins initiative.' }
+    : rollInitiative(rng, combatants);
   const b: Battle = {
     round: 1,
     turn: first,
     first,
     combatants,
-    log: [
-      `Initiative: party ${p}, foes ${e}. The ${first === 'party' ? 'party' : 'foes'} act first.`,
-    ],
+    log: [log],
     moraleChecked: { firstDeath: false, halfDown: false },
     winner: null,
     programs: [],
@@ -93,6 +102,7 @@ export function beginTurn(b: Battle, side: Side): void {
     c.totalDefense = false;
     c.withdrawn = false;
     c.stunt = false;
+    c.rangeSet = false;
     c.mountsFired = [];
     c.freeHack = false;
     startSpellTurn(c);

@@ -65,7 +65,7 @@ export function bringBackCrew(w: WastesWorld, b: Battle, rng: Rng): void {
     });
     // Knocked out by overcasting, they keep their hit points (6.1.3.3).
     const out = c.status === 'down' && c.spell.outUntil !== null;
-    const hp = c.status === 'up' || out ? c.hp : 1;
+    const hp = c.status === 'up' || c.status === 'fled' || out ? c.hp : 1;
     return [{ ...o, hp, drones }];
   });
   spiritsAfterFight(w, b);

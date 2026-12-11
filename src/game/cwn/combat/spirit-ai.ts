@@ -116,10 +116,17 @@ function spiritTurn(b: Battle, rng: Rng, c: Combatant): void {
 }
 
 /** Every ready spirit on the acting side takes its turn (6.2.6). */
-export function spiritsAct(b: Battle, rng: Rng, settle: (b: Battle, rng: Rng) => void): void {
-  for (const c of b.combatants.filter((x) => x.spirit && x.side === b.turn && isUp(x))) {
-    if (b.winner || !isUp(c)) continue;
+export function spiritsAct(
+  b: Battle,
+  rng: Rng,
+  settle: (b: Battle, rng: Rng) => void,
+  start = 0,
+  pause = () => false,
+): number | undefined {
+  for (const [offset, c] of b.combatants.slice(start).entries()) {
+    if (b.winner || !c.spirit || c.side !== b.turn || !isUp(c)) continue;
     spiritTurn(b, rng, c);
     settle(b, rng);
+    if (pause()) return start + offset + 1;
   }
 }

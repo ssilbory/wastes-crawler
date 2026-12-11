@@ -2,7 +2,7 @@
 // Fuel), camping (CWN 2.5.3 natural healing), highways between maps, and refueling at a gate.
 import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { fuelForSteps, hexSteps, naturalHealing } from '../../../rules/cwn/wastes.ts';
-import { distance, hexKey, type Hex } from '../../../rules/hex.ts';
+import { distance, hexKey, neighbors, type Hex } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { meet, rollEncounter } from './encounters.ts';
 import { route, viewOf } from './map.ts';
@@ -15,9 +15,10 @@ import { hasArt } from '../graced.ts';
 import { hasTrait } from '../race.ts';
 import { VITALITY_HEALING } from '../../../rules/cwn/graced.ts';
 import { payFor, type Payment } from './money.ts';
-import { paymentProblem, priceHere, siteHere } from './sites.ts';
+import { paymentProblem, siteHere } from './sites.ts';
 import { brokenDown, upkeep } from './upkeep.ts';
-import { addLog, explore, rigDaily, rigTank, type WastesContext } from './world.ts';
+import { addLog, explore, rigDaily, type WastesContext } from './world.ts';
+import { fuelPrice, fuelSpace, storeFuel } from './fuel.ts';
 
 export type { Payment } from './money.ts';
 
@@ -129,22 +130,56 @@ export function takeExit(ctx: WastesContext, w: WastesWorld): string | null {
   return null;
 }
 
-/**
- * Fills the rig's tank and jerrycans where fuel is sold, at the map's markup, in bullets or scrap
- * at their worth, or in credits at a city gate (Sam's calls: Money, Currency, Fuel, Prices).
- */
-export function refuel(ctx: WastesContext, w: WastesWorld, pay: Payment): string | null {
+/** Buys fuel at local prices, filling the tank before the jerrycans (Sam's call, Fuel). */
+export function refuel(
+  ctx: WastesContext,
+  w: WastesWorld,
+  pay: Payment,
+  amount?: number,
+): string | null {
   const stop = blocked(w);
   if (stop) return stop;
   const site = siteHere(ctx, w);
   if (!site?.services.fuel) return 'there’s no fuel for sale here';
-  const units = rigTank(ctx, w) - w.rig.fuel + (ctx.content.fuel.spareUnits - w.rig.spare);
-  if (units <= 0) return 'the tank and the jerrycans are full';
-  const dollars = priceHere(ctx, w, Math.ceil(units * ctx.content.fuel.unitPrice));
+  const room = fuelSpace(ctx, w);
+  const capacity = room.fuel + room.spare;
+  if (capacity <= 1e-9) return 'the tank and the jerrycans are full';
+  if (amount !== undefined && (!Number.isFinite(amount) || amount <= 0))
+    return 'enter a positive amount of fuel';
+  if (amount !== undefined && amount > capacity + 1e-9) return 'that much fuel won’t fit';
+  const units = Math.min(amount ?? capacity, capacity);
+  const dollars = fuelPrice(ctx, w, units);
   const unpaid = paymentProblem(site, pay) ?? payFor(ctx, w, dollars, pay);
   if (unpaid) return unpaid;
-  w.rig.fuel = Math.max(w.rig.fuel, rigTank(ctx, w));
-  w.rig.spare = ctx.content.fuel.spareUnits;
-  addLog(w, `The rig fills up at ${site.name} for $${dollars} in ${pay}.`);
+  storeFuel(ctx, w, units, 'fuel');
+  const sale = amount === undefined ? 'fills up' : `buys ${units} units of fuel`;
+  addLog(w, `The rig ${sale} at ${site.name} for $${dollars} in ${pay}.`);
+  return null;
+}
+
+/** How much fuel the rig lacks to reach even its cheapest passable neighbor. */
+export function fuelShortfall(ctx: WastesContext, w: WastesWorld): number {
+  if (w.rig.hp === 0 || brokenDown(w)) return 0;
+  const view = viewOf(ctx.content, w.map);
+  const adjacent = neighbors(w.position).filter(view.passable);
+  if (adjacent.length === 0) return 0;
+  const travel = ctx.content.travel;
+  const steps = Math.min(...adjacent.map((h) => hexSteps(view.danger(h) === 'road', travel)));
+  const missing =
+    fuelForSteps(rigDaily(ctx, w), steps, travel.stepsPerDay) - w.rig.fuel - w.rig.spare;
+  return missing > 1e-9 ? missing : 0;
+}
+
+/** Sam's call (Fuel): spend the day finding enough fuel for one neighboring hex. */
+export function scavengeFuel(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
+  const stop = blocked(w);
+  if (stop) return stop;
+  const missing = fuelShortfall(ctx, w);
+  if (missing === 0) return 'the rig is not stranded for fuel';
+  passDay(ctx, w, rng);
+  if (!w.over) {
+    const found = storeFuel(ctx, w, missing, 'fuel');
+    addLog(w, `The crew spends the day scavenging and finds ${found} fuel.`);
+  }
   return null;
 }

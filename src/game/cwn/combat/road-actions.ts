@@ -2,22 +2,34 @@
 // mounted gun or reload it, ram or drive for range (the driver's stunts, driving.ts), or climb out.
 import type { Rng } from '../../../rules/rng.ts';
 import { aim, attack, isUp } from './attack.ts';
+import { hasWorkingVehicle } from './harm.ts';
 import type { Battle, Combatant, CombatWeapon } from './types.ts';
 import { ram } from './vehicles.ts';
 import { stalled } from './possession.ts';
-import { drive, driveWhyNot, gapTo } from './driving.ts';
+import { drive, driveWhyNot, escape, gapTo, moveForRange, type RoadBand } from './driving.ts';
 
 export type RoadAction =
   | { kind: 'fire-mount'; actor: string; mount: number; target: string }
   | { kind: 'ram'; actor: string; target: string }
   | { kind: 'drive'; actor: string; target: string; toward: boolean }
+  | { kind: 'set-range'; actor: string; target: string; band: RoadBand }
   | { kind: 'reload-mount'; actor: string; mount: number }
   | { kind: 'bail-out'; actor: string };
 
-const ROAD = ['fire-mount', 'reload-mount', 'ram', 'drive', 'bail-out'];
+const ROAD = ['fire-mount', 'reload-mount', 'ram', 'drive', 'set-range', 'bail-out'];
 export const isRoadAction = (a: { kind: string }): a is RoadAction => ROAD.includes(a.kind);
 
 const get = (b: Battle, id: string) => b.combatants.find((c) => c.id === id);
+
+export function canRunOver(b: Battle, target: Combatant): boolean {
+  return (
+    !target.aboard &&
+    target.droneMove?.mode !== 'fly' &&
+    target.spirit?.form !== 'spirit' &&
+    !target.spirit?.powers.includes('iron-eidolon') &&
+    !hasWorkingVehicle(b, target.side)
+  );
+}
 
 /** A passenger reloads a mounted gun from their own rounds, as a Main action (3.4.2). */
 function reloadProblem(actor: Combatant, gun: CombatWeapon | undefined): string | null {
@@ -35,13 +47,21 @@ export function roadWhyNot(b: Battle, actor: Combatant, a: RoadAction): string |
   if (a.kind === 'reload-mount') return reloadProblem(actor, vehicle.weapons[a.mount]);
   const target = get(b, a.target);
   if (!target || target.side === actor.side || !isUp(target)) return 'no such target';
-  if (a.kind === 'ram' || a.kind === 'drive') {
+  if (a.kind === 'ram' || a.kind === 'drive' || a.kind === 'set-range') {
     if (!actor.driving) return 'only the driver can do that';
-    if (actor.stunt) return 'already pulled a stunt this turn';
     // A hexed engine can't ram or race (8g).
     if (stalled(b, vehicle)) return 'the engine has stalled';
+    const opposed = hasWorkingVehicle(b, target.side);
+    if (a.kind === 'set-range') {
+      if (opposed) return 'an enemy vehicle can contest the maneuver';
+      if (actor.rangeSet) return 'already changed range this turn';
+      return gapTo(vehicle, target) === a.band ? 'already at that range' : null;
+    }
+    if (actor.stunt) return 'already pulled a stunt this turn';
+    if (a.kind === 'drive' && !opposed)
+      return !a.toward && vehicle.band === 'extreme' ? null : 'choose a range directly';
     if (a.kind === 'drive') return driveWhyNot(vehicle, target, a.toward);
-    if (target.kind !== 'vehicle') return 'ram a vehicle';
+    if (target.kind !== 'vehicle' && !canRunOver(b, target)) return 'can’t run over this target';
     return gapTo(vehicle, target) === 'close' ? null : 'ram from close range';
   }
   if (actor.driving) return 'the driver is busy driving';
@@ -80,8 +100,16 @@ export function roadAct(b: Battle, rng: Rng, actor: Combatant, a: RoadAction): v
       return;
     case 'drive':
       actor.stunt = true;
-      drive(b, rng, actor, get(b, a.target) as Combatant, a.toward);
+      if (!hasWorkingVehicle(b, (get(b, a.target) as Combatant).side)) escape(b, vehicle);
+      else drive(b, rng, actor, get(b, a.target) as Combatant, a.toward);
       return;
+    case 'set-range': {
+      actor.rangeSet = true;
+      const target = get(b, a.target) as Combatant;
+      moveForRange(b, vehicle, target, a.band);
+      b.log.push(`${actor.name} drives to ${a.band} range from ${target.name}.`);
+      return;
+    }
     case 'fire-mount':
       actor.mainUsed = true;
       vehicle.mountsFired.push(a.mount);

@@ -1,7 +1,8 @@
 // Vehicles in a Chrome Wastes road fight (vendor/cwn-srd/ 2.4.8 Vehicle Combat, 3.9.3 Vehicle
 // Weapons): a vehicle as a combatant, its mounted guns, and ramming.
 import type { CwnData, CwnWeapon } from '../../../data/schemas/cwn/index.ts';
-import { cwnSkillCheck } from '../../../rules/cwn/core.ts';
+import { applySoak, rollTrauma } from '../../../rules/cwn/combat.ts';
+import { cwnSave, cwnSkillCheck } from '../../../rules/cwn/core.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import type { VehicleStats } from '../vehicles.ts';
 import { hurt } from './harm.ts';
@@ -112,6 +113,10 @@ export function driveCheck(
  */
 export function ram(b: Battle, rng: Rng, driver: Combatant, target: Combatant): void {
   const mine = b.combatants.find((c) => c.id === driver.aboard) as Combatant;
+  if (target.kind !== 'vehicle') {
+    runOver(b, rng, driver, mine, target);
+    return;
+  }
   const theirs = driveCheck(b, rng, driverOf(b, target.id), target);
   const ours = driveCheck(b, rng, driver, mine);
   if (ours <= theirs) {
@@ -123,4 +128,42 @@ export function ram(b: Battle, rng: Rng, driver: Combatant, target: Combatant): 
   const toUs = ramDamage(target.maxHp, mine.armor, mine.ramPlate);
   hurt(b, rng, target, toThem, false);
   hurt(b, rng, mine, toUs, false);
+}
+
+/** 2.4.8.4: a foe on foot can outmaneuver the driver or make an Evasion save. */
+function runOver(
+  b: Battle,
+  rng: Rng,
+  driver: Combatant,
+  vehicle: Combatant,
+  target: Combatant,
+): void {
+  // 2.3.2: an NPC's general Skill bonus is stored as Drive for opposed driving checks.
+  const exert = target.skills.exert ?? (target.kind === 'npc' ? target.skills.drive : null);
+  const theirs = cwnSkillCheck(
+    rng,
+    exert ?? null,
+    target.dexModifier + artCheck(target, 'exert'),
+    0,
+  );
+  const ours = cwnSkillCheck(
+    rng,
+    driver.skills.drive ?? null,
+    driver.dexModifier + artCheck(driver, 'drive') + vehicle.spell.driveBonus,
+    0,
+  );
+  if (ours.score <= theirs.score || cwnSave(rng, target.evasionSave).success) {
+    b.log.push(`${target.name} gets clear of ${vehicle.name}.`);
+    return;
+  }
+  const trauma = { die: { count: 1, sides: 12, modifier: 0 }, rating: 3 };
+  const { traumatic } = rollTrauma(rng, trauma, target.traumaTarget);
+  const damage = vehicle.maxHp * (traumatic ? trauma.rating : 1);
+  const soaked = applySoak({ damage, shock: 0 }, target.soak);
+  target.soak = soaked.soakLeft;
+  if (traumatic) target.traumatized = true;
+  b.log.push(
+    `${driver.name} runs over ${target.name} for ${soaked.toHp}${traumatic ? ' (Traumatic Hit)' : ''}.`,
+  );
+  hurt(b, rng, target, soaked.toHp, false);
 }

@@ -93,6 +93,16 @@ describe('settlements, when the crew is broke or many', () => {
 });
 
 describe('Frailty in a fight (CWN 2.5.1)', () => {
+  it('keeps the hit points of crew who get away from a fight', () => {
+    const w = broke();
+    const side = crewSide(townCtx, w, 'close', true);
+    const driver = side.find((c) => c.driving) as (typeof side)[number];
+    driver.status = 'fled';
+    driver.hp = 4;
+    bringBackCrew(w, battle(side), createRng('x'));
+    expect(w.crew.find((c) => c.id === driver.id)?.hp).toBe(4);
+  });
+
   it('kills the Frail when they drop again, and marks the stabilized Frail afterwards', () => {
     const w = broke();
     w.frail = [

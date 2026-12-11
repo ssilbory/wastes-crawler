@@ -223,8 +223,8 @@
           },
           "scrap": {
             "count": 1,
-            "sides": 2,
-            "modifier": 0
+            "sides": 4,
+            "modifier": 2
           },
           "fuel": null
         },
@@ -242,11 +242,15 @@
             "sides": 4,
             "modifier": 0
           },
-          "scrap": null,
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 1
+          },
           "fuel": {
             "count": 1,
-            "sides": 2,
-            "modifier": -1
+            "sides": 4,
+            "modifier": 3
           }
         },
         {
@@ -263,8 +267,16 @@
             "sides": 6,
             "modifier": 0
           },
-          "scrap": null,
-          "fuel": null
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 1
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 3
+          }
         },
         {
           "kind": "creature",
@@ -344,12 +356,12 @@
           "scrap": {
             "count": 1,
             "sides": 4,
-            "modifier": 0
+            "modifier": 2
           },
           "fuel": {
             "count": 1,
-            "sides": 2,
-            "modifier": 0
+            "sides": 4,
+            "modifier": 4
           }
         }
       ]

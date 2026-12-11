@@ -91,6 +91,10 @@ describe('orders aboard', () => {
       'Pull back from W',
       'Bail out of Rig',
     ]);
+    car.status = 'destroyed';
+    expect(labels(commandsFor(b, d, w))).toContain('Run over W');
+    w.droneMove = { meters: 20, mode: 'fly' };
+    expect(labels(commandsFor(b, d, w))).not.toContain('Run over W');
     expect(labels(commandsFor(b, d, undefined))).toEqual(['Bail out of Rig']);
     const far = road('extreme');
     expect(labels(commandsFor(far.b, far.d, far.car))[1]).toBe('Get away from Car');

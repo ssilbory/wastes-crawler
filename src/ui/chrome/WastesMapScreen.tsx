@@ -35,7 +35,7 @@ export function WastesMapScreen(props: {
   play: Play;
   message: string | null;
   tabs: ComponentChildren;
-  onFight: () => void;
+  onFight: (fromRig: boolean) => void;
   onTown: (() => void) | null;
 }) {
   const { ctx, world } = props;
@@ -134,9 +134,9 @@ export function WastesMapScreen(props: {
                   ctx={ctx}
                   world={world}
                   play={play}
-                  onFight={() => {
+                  onFight={(fromRig) => {
                     setLast(null);
-                    props.onFight();
+                    props.onFight(fromRig);
                   }}
                   onRun={runChase}
                 />

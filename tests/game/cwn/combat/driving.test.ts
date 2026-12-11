@@ -1,8 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { act, whyNot } from '../../../../src/game/cwn/combat/actions.ts';
-import { autoTurn } from '../../../../src/game/cwn/combat/ai.ts';
-import { moveVehicle, wantedGap } from '../../../../src/game/cwn/combat/driving.ts';
-import { checkWinner } from '../../../../src/game/cwn/combat/round.ts';
+import {
+  advance,
+  autoResolve,
+  autoTurn,
+  playSide,
+  settle,
+} from '../../../../src/game/cwn/combat/ai.ts';
+import {
+  answerRoadExit,
+  moveVehicle,
+  roadExit,
+  wantedGap,
+} from '../../../../src/game/cwn/combat/driving.ts';
+import { beginTurn, checkWinner } from '../../../../src/game/cwn/combat/round.ts';
 import type { Combatant } from '../../../../src/game/cwn/combat/types.ts';
 import { board, vehicleCombatant } from '../../../../src/game/cwn/combat/vehicles.ts';
 import { vehicleStats } from '../../../../src/game/cwn/vehicles.ts';
@@ -149,7 +160,155 @@ describe('where a driver wants to be', () => {
   it('chases foes on foot once the vehicles are gone', () => {
     const { b, d, t } = road('far');
     t.status = 'destroyed';
-    autoTurn(b, scriptedRng([1, 1]), d);
-    expect(b.log.at(-1)).toBe('d closes in on w: close range.');
+    answerRoadExit(b, false);
+    autoTurn(b, scriptedRng([1, 1, 6, 6, 20]), d);
+    expect(b.log).toContain('d drives to close range from w.');
+    expect(d.stunt).toBe(true);
+  });
+
+  it('holds its range when the only foe is out of reach of a ram and the guns reach it', () => {
+    const { b, d, g, t, e, walker } = road('far');
+    t.status = 'destroyed';
+    e.status = 'fled';
+    walker.droneMove = { mode: 'fly', meters: 20 };
+    g.weapons = [weapon({ range: { normal: 300, max: 600 } })];
+    answerRoadExit(b, false);
+    autoTurn(b, scriptedRng([]), d);
+    expect([d.band, d.stunt, b.log]).toEqual(['far', false, []]);
+  });
+});
+
+describe('after the enemy vehicles are gone', () => {
+  const againstFoot = () => {
+    const r = road('extreme', 'far');
+    r.t.status = 'destroyed';
+    r.e.aboard = null;
+    r.e.status = 'fled';
+    return r;
+  };
+
+  it('pauses manual orders, turn advancement, and auto-resolve for the decision', () => {
+    const { b, v, d } = againstFoot();
+    const rng = scriptedRng([]);
+    expect(roadExit(b)).toBe(v);
+    expect(act(b, rng, { kind: 'bail-out', actor: d.id })).toBe(
+      'choose whether to drive away or fight on',
+    );
+    playSide(b, rng);
+    advance(b, rng);
+    autoResolve(b, rng);
+    expect([b.round, b.turn, b.winner]).toEqual([1, 'party', null]);
+    answerRoadExit(b, false);
+    answerRoadExit(b, true);
+    expect(roadExit(b)).toBeUndefined();
+    expect(v.status).toBe('up');
+  });
+
+  it.each(['held', 'drones', 'spirits'] as const)(
+    'pauses between %s attacks when the first wrecks the last vehicle',
+    (stage) => {
+      const { b, v, d, t, e, walker } = road('close', 'close');
+      t.hp = 1;
+      t.armor = 0;
+      e.weapons = walker.weapons = [];
+      const attacker = (id: string, target: string) =>
+        fighter(id, {
+          kind: stage === 'spirits' ? 'spirit' : 'drone',
+          autonomous: stage === 'drones',
+          hijackedBy: stage === 'held' ? d.id : null,
+          order: target,
+          pilot: d.id,
+          weapons: [weapon({ hit: 30, trauma: null })],
+          spirit:
+            stage === 'spirits'
+              ? {
+                  summoner: d.id,
+                  ritual: true,
+                  hitDice: 1,
+                  form: 'physical',
+                  powers: [],
+                  level: 1,
+                  readyRound: 1,
+                  uses: {},
+                  misleadRound: null,
+                  aura: null,
+                }
+              : null,
+        });
+      const first = attacker('first', t.id);
+      const second = attacker('second', walker.id);
+      b.combatants.push(first, second);
+      advance(b, scriptedRng([10, 2, 20, 20, 20]));
+      expect(roadExit(b)).toBe(v);
+      expect(b.endPhase).toMatchObject({ stage });
+      expect([b.turn, b.round, e.moveUsed]).toEqual(['party', 1, false]);
+      expect([first.weapons[0]?.loaded, second.weapons[0]?.loaded]).toEqual([7, 8]);
+
+      answerRoadExit(b, false);
+      advance(b, scriptedRng([10, 2]));
+      expect([b.endPhase, b.turn, b.round]).toEqual([undefined, 'party', 2]);
+      expect([first.weapons[0]?.loaded, second.weapons[0]?.loaded]).toEqual([7, 7]);
+    },
+  );
+
+  it('lets the rig pick any range without a roll, and ram in the same turn', () => {
+    const { b, v, d, g, walker } = againstFoot();
+    const close = { kind: 'set-range', actor: d.id, target: walker.id, band: 'close' } as const;
+    answerRoadExit(b, false);
+    expect(act(b, scriptedRng([]), close)).toBeNull();
+    expect([v.band, d.band, g.band, walker.band]).toEqual(Array(4).fill('close'));
+    expect(whyNot(b, { ...close, band: 'far' })).toBe('already changed range this turn');
+    expect(
+      act(b, scriptedRng([1, 1, 6, 6, 20]), { kind: 'ram', actor: d.id, target: walker.id }),
+    ).toBeNull();
+    expect(d.stunt).toBe(true);
+    beginTurn(b, 'party');
+    expect(whyNot(b, close)).toBe('already at that range');
+    expect(act(b, scriptedRng([]), { ...close, band: 'extreme' })).toBeNull();
+    expect(v.band).toBe('extreme');
+  });
+
+  it('reserves direct range changes for unopposed drivers and lets them escape from extreme', () => {
+    const opposed = road('far');
+    const far = { kind: 'set-range', actor: 'd', target: 'w', band: 'extreme' } as const;
+    expect(whyNot(opposed.b, far)).toBe('an enemy vehicle can contest the maneuver');
+    const { b, v } = againstFoot();
+    answerRoadExit(b, false);
+    expect(whyNot(b, drive('d', 'w', true))).toBe('choose a range directly');
+    expect(act(b, scriptedRng([]), drive('d', 'w', false))).toBeNull();
+    expect(v.status).toBe('fled');
+  });
+
+  it('waits until the crew has a way to drive away', () => {
+    const { b, v, d, g, walker } = againstFoot();
+    v.spell.stalledUntil = b.round;
+    expect(roadExit(b)).toBeUndefined();
+    v.spell.stalledUntil = null;
+    d.aboard = g.aboard = null;
+    expect(roadExit(b)).toBeUndefined();
+    d.aboard = v.id;
+    walker.status = 'dead';
+    expect(roadExit(b)).toBeUndefined();
+  });
+
+  it('can instead leave immediately with those aboard, while foot crew keep fighting', () => {
+    const { b, v, d, g, walker } = againstFoot();
+    const onFoot = fighter('foot');
+    b.combatants.push(onFoot);
+    answerRoadExit(b, true);
+    settle(b, scriptedRng([]));
+    expect([v.status, d.status, g.status, onFoot.status, walker.status]).toEqual([
+      'fled',
+      'fled',
+      'fled',
+      'up',
+      'up',
+    ]);
+    expect(b.escaped).toBe(true);
+    expect(b.winner).toBeNull();
+    onFoot.status = 'down';
+    checkWinner(b);
+    expect(b.winner).toBe('enemy');
+    expect(b.log.at(-1)).toBe('The crew gets away.');
   });
 });

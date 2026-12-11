@@ -6,14 +6,17 @@ import { cwnSave } from '../../../rules/cwn/core.ts';
 import { rollMajorInjury } from '../../../rules/cwn/injury.ts';
 import { crashOutcome, wreckDamage } from '../../../rules/cwn/vehicles.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import type { Battle, Combatant } from './types.ts';
+import type { Battle, Combatant, Side } from './types.ts';
 
 export const isUp = (c: Combatant) => c.status === 'up';
+
+export const hasWorkingVehicle = (b: Battle, side: Side): boolean =>
+  b.combatants.some((c) => c.side === side && c.kind === 'vehicle' && isUp(c));
 
 /**
  * 2.4.8.1 and 2.4.8.2: everyone aboard takes the hit that wrecked the vehicle (halved on a Luck
  * save), then the crash: both Physical and Luck saves made, unhurt; one failed, half their
- * maximum HP; both failed, Mortally Wounded. Survivors climb out into the close band.
+ * maximum HP; both failed, Mortally Wounded. See Wreck survivors for who can fight on.
  */
 function wreck(b: Battle, rng: Rng, vehicle: Combatant, damage: number): void {
   for (const c of b.combatants.filter((x) => x.aboard === vehicle.id)) {
@@ -29,7 +32,11 @@ function wreck(b: Battle, rng: Rng, vehicle: Combatant, damage: number): void {
     );
     if (outcome === 'half-hp') hurt(b, rng, c, Math.floor(c.maxHp / 2), false);
     if (outcome === 'mortally-wounded') hurt(b, rng, c, c.hp, false);
-    if (isUp(c)) b.log.push(`${c.name} crawls out of the wreck.`);
+    if (!isUp(c)) continue;
+    if (hasWorkingVehicle(b, vehicle.side)) {
+      c.status = 'fled';
+      b.log.push(`${c.name} is left behind at the wreck.`);
+    } else b.log.push(`${c.name} crawls out of the wreck.`);
   }
 }
 

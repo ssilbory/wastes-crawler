@@ -21,6 +21,45 @@ async function begin(page: Page) {
   await page.getByRole('button', { name: 'Begin the journey' }).click();
 }
 
+test('keeps the overland action bar below the zoomed map when the phone rotates', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 680 });
+  await begin(page);
+  await edit(page, 'save.destination = { col: 5, row: 10 };');
+  const map = page.locator('.map-wrap');
+  const screen = page.locator('.world.map-screen');
+  const bar = screen.locator('.exploration-actions');
+  for (const viewport of [
+    { width: 390, height: 680 },
+    { width: 680, height: 390 },
+  ]) {
+    await page.setViewportSize(viewport);
+    if (viewport.width > viewport.height)
+      await expect(page.getByRole('group', { name: 'Overland map' })).toHaveAttribute(
+        'data-west-up',
+        'true',
+      );
+    const zoom = page.getByRole('button', { name: 'Zoom in' });
+    if (await zoom.isEnabled()) await zoom.click();
+    await expect(map).toHaveClass(/zoomed/);
+    await expect(bar).toBeInViewport({ ratio: 1 });
+    await expect(bar.getByRole('button', { name: 'Plan', exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(bar.getByRole('button', { name: 'Travel on' })).toBeInViewport({ ratio: 1 });
+    await expect(bar.getByRole('button', { name: 'Journal' })).toBeInViewport({ ratio: 1 });
+    const fits = await screen.evaluate(
+      (element) => element.scrollHeight <= element.clientHeight + 1,
+    );
+    expect(fits).toBe(true);
+    const mapBox = await map.boundingBox();
+    const barBox = await bar.boundingBox();
+    if (!mapBox || !barBox) throw new Error('The map or its action bar is missing');
+    expect(barBox.y).toBeGreaterThanOrEqual(mapBox.y + mapBox.height);
+  }
+});
+
 test('travels on toward a targeted hex until it arrives or something stops it', async ({
   page,
 }) => {

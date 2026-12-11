@@ -126,6 +126,57 @@ test('goes straight to a road fight', async ({ page }) => {
   );
 });
 
+test('closes on the target with the driver’s default order', async ({ page }) => {
+  await startRoadFight(page);
+  await page.getByRole('group', { name: 'Acting' }).getByRole('button', { name: /^Rook/ }).click();
+  await page.getByLabel('Default order').selectOption({ label: 'Drive toward target' });
+  await page.getByRole('button', { name: /Use default.*Close in on Motorcycle 1/ }).click();
+  await expect(page.getByRole('region', { name: 'Fight log' })).toContainText(
+    /Rook (closes in on Motorcycle 1: close range|can’t catch Motorcycle 1)\./,
+  );
+});
+
+async function wreckLastMotorcycle(page: Page) {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  await page.goto('/#/chrome/skirmish/seed/exit-4');
+  await page.getByRole('button', { name: 'On the road' }).click();
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByLabel('Who rides (1)').selectOption('npc:legendary-hired-killer');
+  await page.getByLabel('Vehicles (1)').selectOption('1');
+  await page.getByLabel('Opening').selectOption('fight');
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await page.getByRole('button', { name: 'Auto-resolve' }).click();
+}
+
+test('pauses auto-resolve when the last wreck leaves a foe on foot', async ({ page }) => {
+  await wreckLastMotorcycle(page);
+  const decision = page.getByRole('region', { name: 'Leave the fight' });
+  await expect(decision).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Auto-resolve' })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Fight log' })).toContainText(
+    'Legendary Hired Killer 1 crawls out of the wreck.',
+  );
+  await decision.getByRole('button', { name: 'Fight on' }).click();
+  await expect(decision).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Run over Legendary Hired Killer 1' }),
+  ).toBeDisabled();
+  await page.getByRole('button', { name: 'Drive to extreme range' }).click();
+  await expect(page.getByRole('region', { name: 'Fight log' })).toContainText(
+    'Rook drives to extreme range from Legendary Hired Killer 1.',
+  );
+});
+
+test('drives away directly from the last wreck', async ({ page }) => {
+  await wreckLastMotorcycle(page);
+  const decision = page.getByRole('region', { name: 'Leave the fight' });
+  await decision.getByRole('button', { name: 'Drive away' }).click();
+  await expect(page.getByRole('status')).toHaveText('The crew gets away.');
+  await expect(page.getByRole('button', { name: 'New skirmish' })).toBeVisible();
+});
+
 test('keeps targets and range labels readable on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 760 });
   await startRoadFight(page);

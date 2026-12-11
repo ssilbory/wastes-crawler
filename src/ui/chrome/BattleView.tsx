@@ -3,6 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { act, type Action } from '../../game/cwn/combat/actions.ts';
 import { advance, autoResolve, settle } from '../../game/cwn/combat/ai.ts';
+import { answerRoadExit, roadExit } from '../../game/cwn/combat/driving.ts';
 import type { Battle } from '../../game/cwn/combat/types.ts';
 import { commandsFor } from '../../render/cwn-commands.ts';
 import {
@@ -69,8 +70,10 @@ export function BattleView(props: {
     tab: 'combat',
   });
   const actors = actorsOf(battle);
+  const exit = roadExit(battle);
   const actorId = whoActs(battle, picked);
-  const current = battle.winner ? undefined : battle.combatants.find((c) => c.id === actorId);
+  const current =
+    battle.winner || exit ? undefined : battle.combatants.find((c) => c.id === actorId);
   const foes = targets(battle);
   const aimed = foes.find((c) => c.id === target) ?? foes[0];
   const commands = current ? commandsFor(battle, current, aimed) : [];
@@ -94,6 +97,16 @@ export function BattleView(props: {
       // A Main action spent: on to the next of the crew with one left.
       if (current?.mainUsed) setPicked(nextActor(battle, current.id) ?? current.id);
     });
+  const answerExit = (leave: boolean) =>
+    step(() => {
+      setMessage(null);
+      answerRoadExit(battle, leave);
+      if (leave) settle(battle, rng);
+      if (battle.endPhase) {
+        advance(battle, rng);
+        setPicked(null);
+      }
+    });
   const flip = (by: number) => {
     const at = actors.findIndex((a) => a.id === actorId);
     const next = actors[(at + by + actors.length) % actors.length];
@@ -102,7 +115,7 @@ export function BattleView(props: {
   const keys = useRef<(e: KeyboardEvent) => void>(() => undefined);
   keys.current = (e) => {
     const el = e.target as HTMLElement | null;
-    if (battle.winner || !isShortcut(e)) return;
+    if (battle.winner || exit || !isShortcut(e)) return;
     // The tabs use the arrow keys themselves.
     if (el?.getAttribute('role') === 'tab') return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -128,7 +141,7 @@ export function BattleView(props: {
     actor: current?.id ?? null,
     target: battle.winner ? null : (aimed?.id ?? null),
     changes,
-    canPick: (c: FieldChip) => !battle.winner && (able.has(c.id) || foeIds.has(c.id)),
+    canPick: (c: FieldChip) => !battle.winner && !exit && (able.has(c.id) || foeIds.has(c.id)),
     onPick: (c: FieldChip) => (c.side === 'party' ? setPicked(c.id) : setTarget(c.id)),
   };
   return (
@@ -139,7 +152,7 @@ export function BattleView(props: {
             {props.title}, round {battle.round}
           </h1>
           {battle.winner && <p role="status">{outcome(battle)}</p>}
-          {!battle.winner && (
+          {!battle.winner && !exit && (
             <div class="actions">
               <button
                 type="button"
@@ -168,7 +181,20 @@ export function BattleView(props: {
           )}
           {battle.winner && <div class="actions">{props.children}</div>}
         </div>
-        {!battle.winner && (
+        {exit && (
+          <section class="sheet" aria-label="Leave the fight">
+            <p>No enemy vehicles remain. Anyone on foot stays behind if {exit.name} leaves.</p>
+            <div class="actions">
+              <button type="button" onClick={() => answerExit(true)}>
+                Drive away
+              </button>
+              <button type="button" onClick={() => answerExit(false)}>
+                Fight on
+              </button>
+            </div>
+          </section>
+        )}
+        {!battle.winner && !exit && (
           <div class="turn-row">
             <button
               type="button"

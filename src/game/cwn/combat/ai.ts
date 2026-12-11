@@ -14,9 +14,11 @@ import { releaseSpirits } from './spirits.ts';
 import { spiritsAct } from './spirit-ai.ts';
 import { foeMagic } from './foe-magic.ts';
 import type { Battle, Combatant } from './types.ts';
-import { gapTo, wantedGap } from './driving.ts';
+import { gapTo, roadExit, wantedGap } from './driving.ts';
+import { hasWorkingVehicle } from './harm.ts';
 import { closeIn, engage } from './engage.ts';
 import { nearer } from '../../../rules/cwn/bands.ts';
+import { canRunOver } from './road-actions.ts';
 
 /** After every action: foes may break, and the fight may be over (5.2.1). */
 export function settle(b: Battle, rng: Rng): void {
@@ -54,16 +56,20 @@ function driverTurn(
   tryAct: (a: Action) => boolean,
 ): void {
   const foes = foesOf(b, c).filter((f) => isUp(f) && !f.aboard);
-  const prey = foes.find((f) => f.kind === 'vehicle' && f.maxHp <= vehicle.maxHp);
+  const prey = foes.find((f) =>
+    f.kind === 'vehicle' ? f.maxHp <= vehicle.maxHp : canRunOver(b, f),
+  );
   const target = prey ?? foes.find((f) => f.kind === 'vehicle') ?? foes[0];
   if (!target) return;
   const gap = gapTo(vehicle, target);
-  if (prey && gap === 'close') {
-    tryAct({ kind: 'ram', actor: c.id, target: target.id });
+  const want = wantedGap(b, vehicle, gap, prey !== undefined);
+  if (!hasWorkingVehicle(b, target.side)) {
+    if (want !== gap) tryAct({ kind: 'set-range', actor: c.id, target: target.id, band: want });
+    if (prey) tryAct({ kind: 'ram', actor: c.id, target: prey.id });
     return;
   }
-  const want = wantedGap(b, vehicle, gap, prey !== undefined);
-  if (want !== gap)
+  if (prey && gap === 'close') tryAct({ kind: 'ram', actor: c.id, target: target.id });
+  else if (want !== gap)
     tryAct({ kind: 'drive', actor: c.id, target: target.id, toward: nearer(want, gap) });
 }
 
@@ -91,7 +97,7 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
   if (c.aboard) roadTurn(b, c, tryAct);
   // Foe mages and summoners use their magic first (8f3).
   if (c.side === 'enemy') foeMagic(b, c, tryAct);
-  for (let i = 0; i < 3 && !c.mainUsed && !b.winner && isUp(c); i++) {
+  for (let i = 0; i < 3 && !c.mainUsed && !b.winner && isUp(c) && !roadExit(b); i++) {
     const shot = bestAttack(b, c);
     if (shot) {
       tryAct(shot);
@@ -114,11 +120,16 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
 }
 
 /** 3.8.4.1: drones under Command Deck/Kill fire every gun at a foe on their own. */
-function autonomousDrones(b: Battle, rng: Rng): void {
-  for (const d of b.combatants.filter(
-    (x) =>
-      x.kind === 'drone' && x.autonomous && x.side === 'party' && x.hijackedBy === null && isUp(x),
-  )) {
+function autonomousDrones(b: Battle, rng: Rng, start: number): number | undefined {
+  for (const [offset, d] of b.combatants.slice(start).entries()) {
+    if (
+      d.kind !== 'drone' ||
+      !d.autonomous ||
+      d.side !== 'party' ||
+      d.hijackedBy !== null ||
+      !isUp(d)
+    )
+      continue;
     const target = foesOf(b, d).find((f) => isUp(f) && d.weapons.some((w) => aim(b, d, w, f).ok));
     for (const w of d.weapons) {
       if (target && isUp(target) && !b.winner && aim(b, d, w, target).ok) {
@@ -126,6 +137,7 @@ function autonomousDrones(b: Battle, rng: Rng): void {
         settle(b, rng);
       }
     }
+    if (roadExit(b)) return start + offset + 1;
   }
 }
 
@@ -141,6 +153,7 @@ export function playSide(b: Battle, rng: Rng): void {
       x.kind !== 'spirit' &&
       isUp(x),
   )) {
+    if (roadExit(b)) return;
     autoTurn(b, rng, c);
   }
   finishTurn(b, rng);
@@ -148,12 +161,34 @@ export function playSide(b: Battle, rng: Rng): void {
 
 /** Ends the acting side's turn, letting autonomous drones fire first on the party's. */
 export function finishTurn(b: Battle, rng: Rng): void {
-  if (b.turn === 'party') {
-    heldAct(b, rng, 'party');
-    autonomousDrones(b, rng);
+  if (b.winner) {
+    delete b.endPhase;
+    return;
+  }
+  if (roadExit(b)) return;
+  const phase = b.endPhase;
+  const pause = () => roadExit(b) !== undefined;
+  if (b.turn === 'party' && (!phase || phase.stage === 'held')) {
+    const next = heldAct(b, rng, 'party', phase?.next ?? 0, pause);
+    if (next !== undefined) {
+      b.endPhase = { stage: 'held', next };
+      return;
+    }
+  }
+  if (b.turn === 'party' && phase?.stage !== 'spirits') {
+    const next = autonomousDrones(b, rng, phase?.stage === 'drones' ? phase.next : 0);
+    if (next !== undefined) {
+      b.endPhase = { stage: 'drones', next };
+      return;
+    }
   }
   // Spirits act on their summoner's initiative (6.2.6).
-  spiritsAct(b, rng, settle);
+  const next = spiritsAct(b, rng, settle, phase?.stage === 'spirits' ? phase.next : 0, pause);
+  if (next !== undefined) {
+    b.endPhase = { stage: 'spirits', next };
+    return;
+  }
+  delete b.endPhase;
   // The round ends with this turn: the Cursed and Slowed try to throw it off (6.1.3.5).
   if (b.turn !== b.first && !b.winner) roundSaves(b, rng);
   endTurn(b);
@@ -173,7 +208,7 @@ export function advance(b: Battle, rng: Rng): void {
 /** Auto-resolves the fight: both sides play themselves until one wins, or a round limit. */
 export function autoResolve(b: Battle, rng: Rng, maxRounds = 50): void {
   toPartyTurn(b, rng);
-  while (!b.winner && b.round <= maxRounds) {
+  while (!b.winner && !roadExit(b) && b.round <= maxRounds) {
     playSide(b, rng);
     toPartyTurn(b, rng);
   }

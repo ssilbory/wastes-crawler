@@ -8,6 +8,11 @@
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 
+/* Keep the map's absolutely positioned screen-reader hint inside the scrolling pane. */
+.zoom-scroll {
+  position: relative;
+}
+
 .zoom-scroll.fit > .zoom-content {
   display: contents;
 }

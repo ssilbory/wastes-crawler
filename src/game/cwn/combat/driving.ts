@@ -6,11 +6,14 @@
 import { distance, nearer, rangeModifier, step, type Band } from '../../../rules/cwn/bands.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { driverOf, isUp } from './attack.ts';
+import { hasWorkingVehicle } from './harm.ts';
+import { stalled } from './possession.ts';
 import type { Battle, Combatant } from './types.ts';
 import { driveCheck } from './vehicles.ts';
 
 /** The bands a vehicle can be in, nearest first. */
-export const ROAD_BANDS: readonly Band[] = ['close', 'far', 'extreme'];
+export type RoadBand = Exclude<Band, 'melee'>;
+export const ROAD_BANDS: readonly RoadBand[] = ['close', 'far', 'extreme'];
 
 /** Moves a vehicle to a band, with everyone aboard. */
 export function moveVehicle(b: Battle, v: Combatant, band: Band): void {
@@ -53,11 +56,7 @@ export function drive(
     return;
   }
   const band = step(gap, toward, 'close', 'extreme');
-  moveVehicle(b, mine, band);
-  if (toward && nearer(band, target.band)) {
-    if (target.kind === 'vehicle') moveVehicle(b, target, band);
-    else target.band = band;
-  }
+  moveForRange(b, mine, target, band);
   b.log.push(
     toward
       ? `${driver.name} closes in on ${target.name}: ${band} range.`
@@ -65,12 +64,45 @@ export function drive(
   );
 }
 
+/** The selected foe comes into range along with the vehicle when it closes in. */
+export function moveForRange(b: Battle, mine: Combatant, target: Combatant, band: Band): void {
+  moveVehicle(b, mine, band);
+  if (nearer(band, target.band)) {
+    if (target.kind === 'vehicle') moveVehicle(b, target, band);
+    else target.band = band;
+  }
+}
+
 /** A vehicle gets away with everyone aboard; when it's the crew's, the fight may end for them. */
-function escape(b: Battle, v: Combatant): void {
+export function escape(b: Battle, v: Combatant): void {
   for (const c of [v, ...b.combatants.filter((x) => x.aboard === v.id && isUp(x))])
     c.status = 'fled';
   if (v.side === 'party') b.escaped = true;
   b.log.push(`${v.name} gets away.`);
+}
+
+/** The rig can leave when the vehicle fight gives way to a fight against foot foes. */
+export function roadExit(b: Battle): Combatant | undefined {
+  if (b.winner || b.turn !== 'party' || b.roadExitAnswered) return;
+  if (hasWorkingVehicle(b, 'enemy')) return;
+  if (!b.combatants.some((c) => c.kind === 'vehicle' && c.side === 'enemy')) return;
+  if (!b.combatants.some((c) => c.side === 'enemy' && isUp(c))) return;
+  return b.combatants.find(
+    (v) =>
+      v.side === 'party' &&
+      v.kind === 'vehicle' &&
+      isUp(v) &&
+      !stalled(b, v) &&
+      b.combatants.some((c) => c.kind === 'operator' && c.aboard === v.id && isUp(c)),
+  );
+}
+
+/** Sam's call, Wreck survivors: leave without a pursuer (CWN SRD 2.6.2), or fight on. */
+export function answerRoadExit(b: Battle, leave: boolean): void {
+  const v = roadExit(b);
+  if (!v) return;
+  b.roadExitAnswered = true;
+  if (leave) escape(b, v);
 }
 
 /** How well a vehicle's guns, mounted and in hand, do at a band: 2 a gun in range, 1 at -2. */
@@ -87,9 +119,9 @@ function gunScore(b: Battle, v: Combatant, band: Band): number {
  * Where a foe driver (or the crew's, on auto-resolve) wants to be (Sam's call): close to ram,
  * else the band its guns do best at, staying put on a tie, else the nearer.
  */
-export function wantedGap(b: Battle, v: Combatant, now: Band, toRam: boolean): Band {
+export function wantedGap(b: Battle, v: Combatant, now: Band, toRam: boolean): RoadBand {
   if (toRam) return 'close';
   const best = Math.max(...ROAD_BANDS.map((band) => gunScore(b, v, band)));
   const top = ROAD_BANDS.filter((band) => gunScore(b, v, band) === best);
-  return top.includes(now) ? now : (top[0] as Band);
+  return top.find((band) => band === now) ?? (top[0] as RoadBand);
 }
