@@ -340,3 +340,21 @@ The Chrome crawl encounter card shows a generated pixel-art portrait when `waste
 or `creatures.json` names one. The initial set covers the Feral Roach, Feral Pitbull,
 Feral Javelin, Kerberos Sentinel, Rage Zombie, Zombie Dog, and Troll. The phone campaign
 tests check that the portraits load and that the encounter controls stay in view.
+
+### V10a: Creatures in the first-person view
+
+During a pending encounter, the dungeon and Chrome crawl show the foes in the scene.
+Both graphics modes use the full-body art from [ADR 0006](decisions/0006-generated-encounter-art.md).
+Foes without art keep their silhouettes, including while an image loads. Pitch darkness
+hides the formation. Overland encounters keep their illustrated cards.
+
+`src/render/encounter-portrait.ts` places up to five figures per row in three rows.
+Fantasy uses the encounter formation. Chrome shows bosses and cores with their guards,
+using the group’s rolled count. The site view handles ordinary
+sentries. The art takes the light's tint, dims with distance and picks
+up light from nearby lamps. Shadows sit at floor level. Flying drones hover, grounded
+machines stand still and other creatures breathe. Reduced motion holds them still.
+
+The encounter dialog sits below the scene in place of the movement pad. Long choices
+scroll within the dialog. The journal or road log and the crawl's network controls
+remain available. The minimap and crawl notes return when the encounter closes.

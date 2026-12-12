@@ -81,14 +81,16 @@ test('drives, fights in a crawl, returns to town and carries the campaign to ano
   );
   await page.reload();
   const foes = page.getByRole('dialog', { name: 'Foes' });
-  const portrait = foes.locator('img');
-  await expect(portrait).toBeInViewport({ ratio: 1 });
-  await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(192);
-  await expect(portrait).toHaveScreenshot('feral-roach-portrait.png', { scale: 'css' });
+  const view = page.getByRole('img', { name: 'Old Transit Hub view' });
+  await expect(view.locator('[data-portrait="feral-roach"]')).toBeInViewport({ ratio: 1 });
+  await expect(view).toHaveScreenshot('feral-roach-portrait.png', { scale: 'css' });
   // The network stays in reach over the foes, for a hacker already jacked in.
   await expect(page.getByRole('button', { name: 'Jack in', exact: true })).toBeInViewport();
   const fight = foes.getByRole('button', { name: 'Fight', exact: true });
   await expect(fight).toBeInViewport({ ratio: 1 });
+  await fight.focus();
+  await page.keyboard.press('Tab');
+  await expect(foes.getByRole('button', { name: 'Jack in' })).toBeFocused();
   await fight.tap();
   await menu.tap();
   await windows.getByRole('button', { name: 'Road log' }).tap();
@@ -167,7 +169,8 @@ test('shows the matching crawl portraits and keeps Fight in view on a narrow pho
   await page.setViewportSize({ width: 320, height: 568 });
   const foes = page.getByRole('dialog', { name: 'Foes' });
   const fight = foes.getByRole('button', { name: 'Fight', exact: true });
-  const portrait = foes.locator('img');
+  const view = page.getByRole('img', { name: 'Old Transit Hub view' });
+  const portrait = view.locator('.encounter-art');
   const readyFight = async (kind: 'machine' | 'creature', id: string) => {
     await page.evaluate(
       (pending) => {
@@ -191,14 +194,13 @@ test('shows the matching crawl portraits and keeps Fight in view on a narrow pho
     ['creature', 'troll'],
   ] as const) {
     await readyFight(kind, id);
-    await expect(portrait).toHaveAttribute('src', `./art/${id}.png`);
+    await expect(portrait).toHaveAttribute('data-portrait', id);
     await expect(portrait).toBeInViewport({ ratio: 1 });
-    await expect
-      .poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalWidth))
-      .toBe(192);
-    await expect(portrait).toHaveScreenshot(`${id}-portrait.png`, { scale: 'css' });
+    await expect(view).toHaveScreenshot(`${id}-portrait.png`, { scale: 'css' });
   }
+  await page.screenshot({ path: test.info().outputPath('chrome-phone.png') });
   await readyFight('creature', 'trioxin-corpse');
   await expect(foes).toContainText('Trioxin');
   await expect(portrait).toHaveCount(0);
+  await expect(view).toHaveScreenshot('trioxin-silhouette.png', { scale: 'css' });
 });

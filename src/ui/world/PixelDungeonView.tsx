@@ -4,6 +4,7 @@ import { renderScene } from '../../render/pixel/scene.ts';
 import { lampsOf } from '../../render/dungeon-lamps.ts';
 import { flickers, lightFrame } from '../../render/pixel/shade.ts';
 import type { DungeonViewProps } from './DungeonView.tsx';
+import { EncounterFigures } from './EncounterFigures.tsx';
 import { rasterize } from './pixel-raster.ts';
 
 /**
@@ -62,6 +63,7 @@ function Marks(props: { panels: Panel[] }) {
  */
 export function PixelDungeonView(props: DungeonViewProps) {
   const { light } = props;
+  const illustrated = props.foes?.some((f) => f.portrait);
   const scene = useRef<HTMLDivElement>(null);
   const canvases = useRef<(HTMLCanvasElement | null)[]>([]);
   // The screen draws the view afresh on every change to the game; the frame is only painted when
@@ -73,7 +75,7 @@ export function PixelDungeonView(props: DungeonViewProps) {
     if (key === drawn.current) return;
     drawn.current = key;
     if (!light) return;
-    const frame = renderScene(props.panels, props.foes ?? [], rasterize);
+    const frame = renderScene(props.panels, illustrated ? [] : (props.foes ?? []), rasterize);
     const lamps = lampsOf(props.panels);
     levels.forEach((level, i) => {
       const ctx = canvases.current[i]?.getContext('2d');
@@ -118,6 +120,15 @@ export function PixelDungeonView(props: DungeonViewProps) {
             }}
           />
         ))}
+        {light && illustrated && props.foes && (
+          <svg
+            class="encounter-layer"
+            viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+            aria-hidden="true"
+          >
+            <EncounterFigures foes={props.foes} panels={props.panels} light={light} />
+          </svg>
+        )}
         {light && <Marks panels={props.panels} />}
       </div>
       {!light && <span class="pitch-dark">Pitch dark</span>}

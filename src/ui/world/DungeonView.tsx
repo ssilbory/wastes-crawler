@@ -7,7 +7,7 @@ import type { TrapArt } from '../../render/trap-art.ts';
 import type { Motion } from '../../render/dungeon-motion.ts';
 import type { PortraitFigure } from '../../render/encounter-portrait.ts';
 import type { Flicker } from '../../data/schemas/index.ts';
-import { FigureParts } from '../arena/Figure.tsx';
+import { EncounterFigures } from './EncounterFigures.tsx';
 import { useSettings } from '../settings-store.ts';
 import { FurnitureShape, OccupantShape } from './DungeonProps.tsx';
 import { PixelDungeonView } from './PixelDungeonView.tsx';
@@ -250,21 +250,9 @@ export function VectorDungeonView(props: DungeonViewProps) {
               </g>
             ),
           )}
-          {light &&
-            props.foes?.map((f) => (
-              <svg
-                key={f.key}
-                class="foe"
-                x={f.x}
-                y={f.y}
-                width={f.size}
-                height={f.size}
-                viewBox="0 0 48 48"
-                opacity={1 - darkness(light, f.depth)}
-              >
-                <FigureParts figure={f.figure} down={false} light={f.light} mirror={f.mirror} />
-              </svg>
-            ))}
+          {light && props.foes && (
+            <EncounterFigures foes={props.foes} panels={props.panels} light={light} />
+          )}
         </g>
       </g>
       {light && <rect class="glow" width={VIEW_WIDTH} height={VIEW_HEIGHT} fill="url(#dv-glow)" />}

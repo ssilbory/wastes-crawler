@@ -130,7 +130,7 @@ test('fights a wanderer, camps on a safe square, and goes dark', async ({ page }
   );
   const encounter = page.getByRole('region', { name: 'Encounter' });
   await expect(encounter).toContainText('scuttles out of the dark');
-  // The encounter pops out over the view and its buttons; the keys still try to move.
+  // The encounter replaces the movement pad. The keys still try to move.
   await page.keyboard.press('w');
   await expect(page.locator('.bump')).toHaveText('Settle the encounter first.');
   await page.screenshot({ path: testInfo.outputPath('dungeon-encounter.png'), fullPage: true });

@@ -77,5 +77,9 @@ describe('crawl target', () => {
     crawl.fight = { ...fight, sentry: null, foes: thugs, count: 2 };
     expect(crawlTarget(crawlCtx, here(crawlCtx, w))).toMatch(/^2 × \S/);
     expect(crawlTarget(crawlCtx, here(crawlCtx, w))).not.toBe('2 × foes');
+    crawl.fight.rung = 'razor';
+    expect(crawlTarget(crawlCtx, here(crawlCtx, w))).toMatch(/^Razor Kane and 2 × /);
+    crawl.fight.sentry = 'ai-core';
+    expect(crawlTarget(crawlCtx, here(crawlCtx, w))).toMatch(/^The Warden core and 2 × /);
   });
 });

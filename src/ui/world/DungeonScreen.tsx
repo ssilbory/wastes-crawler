@@ -128,6 +128,12 @@ export function DungeonScreen(props: {
     : 'surface' in stairs.to
       ? exitLabel(data, s.dungeon)
       : `Take the stairs to ${levelOf(data, s.dungeon, stairs.to.level).level.name}`;
+  const tools = (
+    <>
+      <JournalPanel world={w} compact />
+      <KeyHelp rows={dungeonKeys(getSettings())} />
+    </>
+  );
   return (
     <div class="world dungeon exploration">
       <DungeonReadouts world={w} trap={trap?.name ?? null} />
@@ -213,8 +219,7 @@ export function DungeonScreen(props: {
                   Camp
                 </button>
               )}
-              <JournalPanel world={w} compact />
-              <KeyHelp rows={dungeonKeys(getSettings())} />
+              {!w.encounter && tools}
             </DungeonControls>
           </div>
           {map && mapOpen && !w.encounter && (
@@ -244,13 +249,14 @@ export function DungeonScreen(props: {
             </PopOut>
           )}
           {w.encounter && (
-            <PopOut label="Encounter">
+            <PopOut label="Encounter" docked>
               <EncounterPanel
                 world={w}
                 onFight={props.onFight}
                 onLeave={props.onLeave}
                 onChange={props.onChange}
               />
+              <div class="actions exploration-actions">{tools}</div>
             </PopOut>
           )}
           {revive.open && (

@@ -1,56 +1,59 @@
-// The foes of a pending encounter as they stand in the corridor ahead (docs/presentation-plan.md,
-// V4): their silhouettes over the first-person view, the front row two cells ahead (clear of the
-// encounter panel over the foot of the view) and each row behind smaller and higher, as the view's
-// perspective puts them. Read-only drawing data; the figures are
-// those of the fight screen (figure-view.ts).
+// Pending encounters in the first-person view (docs/presentation-plan.md, V10a).
+import { allMonsters } from '../data/monsters.ts';
 import type { GameData } from '../game/character/context.ts';
-import { VIEW_HEIGHT, VIEW_WIDTH } from './dungeon-geometry.ts';
+import type { Here } from '../game/cwn/crawl/levels.ts';
+import type { WastesContext } from '../game/cwn/wastes/world.ts';
+import { VIEW_WIDTH } from './dungeon-geometry.ts';
 import { facesMiddle, lightFrom, type Relief } from './figure-draw.ts';
 import { monsterFigureOf, type FigureView } from './figure-view.ts';
 
-export interface PortraitFigure {
-  key: string;
+interface Foe {
   figure: FigureView;
-  /** The figure's 48-unit box in view pixels. */
+  portrait: string | undefined;
+  motion: 'breathe' | 'hover' | 'still';
+}
+
+export interface PortraitFigure extends Foe {
+  key: string;
   x: number;
   y: number;
   size: number;
-  /** Cells from the party, for how dark the light leaves it. */
   depth: number;
-  /** Which edge catches the party's light (figure-draw.ts). */
   light: Relief;
-  /** A beast left of the middle turns to face it (figure-draw.ts). */
   mirror: boolean;
 }
 
 /** The most figures one row shows; a crowd stands behind its first few. */
 export const ROW_SHOWN = 5;
 
-/** Each row's box size and the line its feet stand on, front row first. */
 const ROWS = [
-  { size: 84, feet: VIEW_HEIGHT - 74 },
-  { size: 62, feet: VIEW_HEIGHT - 88 },
-  { size: 46, feet: VIEW_HEIGHT - 98 },
+  { size: 132, feet: 201, width: 304 },
+  { size: 89, feet: 155, width: 230 },
+  { size: 63, feet: 133, width: 172 },
 ];
 
-/** Back rows first, so the front row stands in front of them. */
-export function encounterPortrait(data: GameData, enemies: readonly string[][]): PortraitFigure[] {
-  return enemies
-    .slice(0, ROWS.length)
+/** Back to front, with room between shoulders and a slight stagger at the feet. */
+function formation(rows: Foe[][]): PortraitFigure[] {
+  let maxSize = Infinity;
+  return rows
     .flatMap((row, r) => {
-      const { size, feet } = ROWS[r] as (typeof ROWS)[number];
-      const shown = row.slice(0, ROW_SHOWN);
-      // Spread across the corridor, closer together the further back they stand.
-      const span = VIEW_WIDTH * (0.72 - r * 0.16);
-      return shown.map((id, i) => {
-        const cx = VIEW_WIDTH / 2 + span * ((i + 1) / (shown.length + 1) - 0.5);
+      const { size, feet, width } = ROWS[r] as (typeof ROWS)[number];
+      const pitch = Math.min(size * (r === 0 ? 0.84 : 1.13), width / row.length);
+      const sideLimit = Math.min(size, pitch * 1.19, maxSize);
+      maxSize = sideLimit * 0.75;
+      // A lone rear foe would disappear behind the one in front.
+      const shift = row.length === 1 && rows[r - 1]?.length === 1 ? (r === 1 ? -68 : 68) : 0;
+      return row.map((foe, i) => {
+        const offset = i - (row.length - 1) / 2;
+        const cx = VIEW_WIDTH / 2 + shift + offset * pitch;
+        const scale = 1 - Math.abs(offset) * 0.05;
+        const side = Math.round(sideLimit * scale);
         return {
+          ...foe,
           key: `${r}-${i}`,
-          figure: monsterFigureOf(data, id),
-          x: cx - size / 2,
-          // The figure stands on y = 46 of its 48-unit box.
-          y: feet - (size * 46) / 48,
-          size,
+          x: cx - side / 2,
+          y: Math.round(feet - Math.abs(offset) * 5) - side,
+          size: side,
           depth: r + 2,
           light: lightFrom(cx),
           mirror: facesMiddle(cx),
@@ -58,4 +61,57 @@ export function encounterPortrait(data: GameData, enemies: readonly string[][]):
       });
     })
     .reverse();
+}
+
+export function encounterPortrait(data: GameData, enemies: readonly string[][]): PortraitFigure[] {
+  const monsters = allMonsters(data.srd, data.content);
+  return formation(
+    enemies.slice(0, ROWS.length).map((row) =>
+      row.slice(0, ROW_SHOWN).map((id) => {
+        const figure = monsterFigureOf(data, id);
+        return {
+          figure,
+          portrait: monsters.find((m) => m.id === id)?.portrait,
+          motion: figure.shape === 'automaton' ? 'still' : 'breathe',
+        };
+      }),
+    ),
+  );
+}
+
+/** Only show foes after the crawl has revealed them and resolved the group size. */
+export function crawlPortrait(ctx: WastesContext, fight: Here['crawl']['fight']): PortraitFigure[] {
+  if (!fight?.foes) return [];
+  const { id, kind } = fight.foes;
+  const machine = kind === 'machine' ? ctx.content.machines.find((m) => m.id === id) : undefined;
+  const creature = kind === 'creature' ? ctx.content.creatures.find((c) => c.id === id) : undefined;
+  const flies = machine && ctx.data.drones.find((d) => d.id === machine.drone)?.move.mode === 'fly';
+  const foe: Foe = {
+    figure: {
+      kind: 'monster',
+      shape: machine
+        ? 'automaton'
+        : creature?.zombie
+          ? 'walking-dead'
+          : kind === 'npc'
+            ? 'soldier'
+            : 'beast',
+      large: false,
+    },
+    portrait: machine?.portrait ?? creature?.portrait,
+    motion: flies ? 'hover' : machine ? 'still' : 'breathe',
+  };
+  const rows: Foe[][] = [];
+  const leader = ctx.ladder.rungs.find((r) => r.id === fight.rung);
+  if (leader)
+    rows.push([
+      {
+        figure: { kind: 'monster', shape: leader.boss ? 'soldier' : 'automaton', large: true },
+        portrait: undefined,
+        motion: 'still',
+      },
+    ]);
+  for (let left = fight.count; left > 0 && rows.length < ROWS.length; left -= ROW_SHOWN)
+    rows.push(Array<Foe>(Math.min(ROW_SHOWN, left)).fill(foe));
+  return formation(rows);
 }
