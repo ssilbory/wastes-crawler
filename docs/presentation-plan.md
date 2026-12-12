@@ -358,3 +358,13 @@ machines stand still and other creatures breathe. Reduced motion holds them stil
 The encounter dialog sits below the scene in place of the movement pad. Long choices
 scroll within the dialog. The journal or road log and the crawl's network controls
 remain available. The minimap and crawl notes return when the encounter closes.
+
+### V10b: Dungeon lighting
+
+In pixel mode, both campaigns use deeper shadows where walls meet floors and ceilings.
+Doors, trap markings and creatures stay readable. Grounded figures and props cast
+short shadows on exposed floor. Smooth mode keeps its existing lighting.
+
+Flames and work lamps cast amber light, working transit strips cast green light and
+relay indicators glow red. Broken highlights pick out water, wet floors and polished
+metal. Their pattern holds steady through the torch flicker. Magical darkness stays black.

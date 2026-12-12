@@ -1,7 +1,7 @@
 // The pixel view's colours (docs/presentation-plan.md, V8): every material is a ramp of eight shades
 // from the shared near-black up to its brightest, the shadows leaning cool and the highlights warm,
 // as hand-shaded pixel art does. The ramps are built for each light, so a torch warms the stone it
-// lights and sight without light leaves it cold; the view never shows a colour outside them.
+// lights and sight without light leaves it cold. Local lights tint the result in shade.ts.
 
 /** What a pixel is made of, which picks its ramp. */
 export const MAT = {

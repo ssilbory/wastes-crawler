@@ -3,6 +3,7 @@
 // pending encounter's foes in front of all. shade.ts lights it.
 import type { Panel } from '../dungeon-panel.ts';
 import type { PortraitFigure } from '../encounter-portrait.ts';
+import { LightField, castShadow, scatter } from './light-field.ts';
 import { drawSurface, newFrame, type Frame } from './frame.ts';
 import {
   drawSprite,
@@ -19,14 +20,31 @@ export function renderScene(
   raster: Rasterize,
 ): Frame {
   const f = newFrame();
+  const field = new LightField(f.mat.length);
+  f.field = field;
+  const shadow = (piece: { x: number; y: number; size: number }) =>
+    castShadow(f, field, piece.x + piece.size / 2, piece.y + (piece.size * 46) / 48, piece.size);
   for (const p of panels) {
-    if (p.furniture) drawSprite(f, furnitureSprite(p, f), raster);
-    else if (p.occupant) for (const s of occupantSprites(p, f)) drawSprite(f, s, raster);
-    else {
+    if (p.furniture) {
+      shadow(p.furniture);
+      drawSprite(f, furnitureSprite(p, f), raster);
+    } else if (p.occupant) {
+      p.occupant.pieces.forEach(shadow);
+      for (const s of occupantSprites(p, f)) drawSprite(f, s, raster);
+    } else {
       drawSurface(f, p);
       if (p.trap) drawSprite(f, trapSprite(p, f), raster);
     }
   }
-  for (const foe of foes) drawSprite(f, foeSprite(foe, f), raster);
+  const illustrated = foes.some((foe) => foe.portrait);
+  for (const foe of foes) {
+    if (foe.motion !== 'hover') {
+      // The illustrated overlay aligns the feet to the box bottom. Sprites stand at 46 of 48.
+      if (illustrated) castShadow(f, field, foe.x + foe.size / 2, foe.y + foe.size, foe.size);
+      else shadow(foe);
+    }
+    if (!illustrated) drawSprite(f, foeSprite(foe, f), raster);
+  }
+  scatter(f, field);
   return f;
 }
