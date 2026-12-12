@@ -10,7 +10,10 @@ test('makes a Chrome Wastes operator from the title screen', async ({ page }, te
   await expect(page.getByRole('navigation', { name: 'Sections' })).toContainText('Operators');
   await expect(page.getByRole('navigation', { name: 'Sections' })).not.toContainText('Characters');
   await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('button', { name: /^Character creation/ }).click();
+  await page
+    .getByRole('navigation', { name: 'Start', exact: true })
+    .getByRole('link', { name: /^Character creation/ })
+    .click();
   await expect(page.getByRole('heading', { name: 'Chrome Wastes: operators' })).toHaveCount(0);
   await page.goto('/#/chrome');
   await expect(page.getByRole('heading', { name: 'Chrome Wastes: operators' })).toBeVisible();

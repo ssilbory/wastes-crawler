@@ -39,6 +39,10 @@
   padding: 6px 2px;
 }
 
+.title-link .title-sub {
+  display: block;
+}
+
 .title-more {
   text-align: center;
   color: var(--muted);

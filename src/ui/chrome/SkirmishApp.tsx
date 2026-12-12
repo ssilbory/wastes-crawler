@@ -31,6 +31,11 @@ export function SkirmishApp(props: { operators: readonly Operator[]; seed: strin
         <main>
           <h1>Skirmish</h1>
           <p class="hint">A practice fight. Wounds, spent ammo, and deaths here aren’t saved.</p>
+          {props.operators.length === 0 && (
+            <p class="hint">
+              <a href="#/chrome/new">Create an operator</a> before starting a skirmish.
+            </p>
+          )}
           <div class="actions choice-toggle" role="group" aria-label="Where">
             <button type="button" aria-pressed={!road} onClick={() => setRoad(false)}>
               On foot
