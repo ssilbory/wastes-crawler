@@ -111,3 +111,32 @@
   font-size: 1.6rem;
   letter-spacing: 0.08em;
 }
+
+.dungeon-view.pixel .atmosphere {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.dungeon-view.pixel .atmosphere > canvas {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dungeon-view.pixel .atmosphere > canvas {
+    animation: px-atmosphere 4s steps(1, end) infinite;
+  }
+}
+
+/* Each group has one 125 ms slot in the four-second loop. */
+@keyframes px-atmosphere {
+  0% {
+    visibility: visible;
+  }
+  3.125%,
+  100% {
+    visibility: hidden;
+  }
+}

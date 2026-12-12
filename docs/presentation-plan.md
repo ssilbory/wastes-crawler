@@ -368,3 +368,13 @@ short shadows on exposed floor. Smooth mode keeps its existing lighting.
 Flames and work lamps cast amber light, working transit strips cast green light and
 relay indicators glow red. Broken highlights pick out water, wet floors and polished
 metal. Their pattern holds steady through the torch flicker. Magical darkness stays black.
+
+### V10c: Environmental animation
+
+In both campaigns, dust drifts through the light in the first-person pixel view.
+Ripples spread across channels and puddles in the waterworks. Red lamps on relay
+equipment dim in sequence. The effects stay behind creatures and clear of trap markings.
+
+The renderer builds a four-second loop from the visible surfaces and the current cell.
+CSS steps through eight frames per second. Reduced motion keeps the still view.
+Smooth mode, game time and the game's random sequence stay unchanged.

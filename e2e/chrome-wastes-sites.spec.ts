@@ -1,3 +1,4 @@
+import { checkAtmosphere } from './atmosphere.ts';
 import { devices, expect, test } from '@playwright/test';
 import { swipeUp } from './touch.ts';
 import { inWindow } from './windows.ts';
@@ -172,6 +173,7 @@ for (const [name, map, col, row, entry, snapshot] of [
     await expect(view).toHaveScreenshot(`${snapshot}.png`, options);
     await page.setViewportSize({ width: 390, height: 680 });
     await expect(view).toHaveScreenshot(`${snapshot}-phone.png`, options);
+    if (snapshot === 'relay-station') await checkAtmosphere(page, view, snapshot);
   });
 }
 
