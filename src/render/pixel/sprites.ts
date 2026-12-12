@@ -99,7 +99,8 @@ function layers(parts: Part[], look: Look, matrix: Affine, box: Box): Layer[] {
     const [mat, level] = p.tone ? TONES[p.tone] : p.kind === 'cut' ? look.cut : look.body;
     return {
       shape: { d: p.d, stroke: p.kind === 'fill' ? null : (p.width ?? 1), matrix, box },
-      mat,
+      // The chest lock shares the vector flame colour, but only catches light.
+      mat: look === LOOKS.chest && mat === MAT.flame ? MAT.glint : mat,
       level,
       body: !p.tone && p.kind !== 'cut',
     };

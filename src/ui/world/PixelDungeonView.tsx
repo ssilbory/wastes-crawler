@@ -75,7 +75,7 @@ export function PixelDungeonView(props: DungeonViewProps) {
     if (key === drawn.current) return;
     drawn.current = key;
     if (!light) return;
-    const frame = renderScene(props.panels, illustrated ? [] : (props.foes ?? []), rasterize);
+    const frame = renderScene(props.panels, props.foes ?? [], rasterize);
     const lamps = lampsOf(props.panels);
     levels.forEach((level, i) => {
       const ctx = canvases.current[i]?.getContext('2d');

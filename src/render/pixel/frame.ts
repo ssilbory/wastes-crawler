@@ -4,6 +4,7 @@
 // texel found through its panel's perspective so the texture recedes with it.
 import { VIEW_HEIGHT, VIEW_WIDTH } from '../dungeon-geometry.ts';
 import type { Panel } from '../dungeon-panel.ts';
+import { surfaceLight, type LightField } from './light-field.ts';
 import { invert, project, squareToQuad } from './homography.ts';
 import { ceiling, flag, plate, stairs } from './floors.ts';
 import { MAT, type Mat } from './palette.ts';
@@ -17,6 +18,7 @@ export interface Frame {
   mat: Uint8Array;
   level: Float32Array;
   depth: Float32Array;
+  field?: LightField;
 }
 
 /** Further than anything in view. */
@@ -35,6 +37,7 @@ export function newFrame(width = VIEW_WIDTH, height = VIEW_HEIGHT): Frame {
 
 /** Writes one pixel. */
 export function put(f: Frame, i: number, m: Mat, level: number, depth: number): void {
+  f.field?.clear(i);
   f.mat[i] = m;
   f.level[i] = level;
   f.depth[i] = depth;
@@ -107,6 +110,10 @@ export function drawSurface(f: Frame, p: Panel): void {
       const tv = swapAxes ? cu : cv;
       const t = tex(flipU ? 1 - tu : tu, flipV ? 1 - tv : tv, seed, p.kind);
       if (t === CLEAR) continue;
-      put(f, y * f.width + x, matOf(t), levelOf(t) * shade, depthAt(p, cu, cv));
+      const i = y * f.width + x;
+      const mat = matOf(t);
+      put(f, i, mat, levelOf(t) * shade, depthAt(p, cu, cv));
+      if (f.field)
+        f.level[i] = (f.level[i] as number) * surfaceLight(f.field, i, p, mat, seed, cu, cv);
     }
 }

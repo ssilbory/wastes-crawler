@@ -6,7 +6,8 @@ import { darkness, poolAt, type LightView } from '../dungeon-light.ts';
 import { lampLight, lateralAt, type Lamp } from '../dungeon-lamps.ts';
 import type { Flicker } from '../../data/schemas/index.ts';
 import type { Frame } from './frame.ts';
-import { glows, palette, step, type Mat, type Rgb } from './palette.ts';
+import type { Emitter } from './light-field.ts';
+import { bayer, glows, MAT, palette, SHADES, step, type Mat, type Rgb } from './palette.ts';
 
 /** What the dark leaves of a lit surface past the light's reach: shapes, not nothing. */
 const AMBIENT = 0.18;
@@ -50,6 +51,19 @@ export function glowAt(x: number, y: number, width: number, height: number): num
   return Math.max(0, 1 - d);
 }
 
+// Narrow the dither threshold in bright areas and keep the wider crosshatch in shadow.
+function shadeIndex(v: number, x: number, y: number) {
+  const position = Math.max(0, Math.min(1, v)) * (SHADES - 1);
+  const threshold = (bayer(x, y) - 0.5) * (position < 2 ? 0.8 : 0.44);
+  return Math.min(SHADES - 1, Math.floor(position + 0.5 + threshold));
+}
+
+const SPILL: Record<Emitter, Rgb> = {
+  [MAT.strip]: [16, 129, 102],
+  [MAT.signal]: [172, 28, 17],
+  [MAT.flame]: [173, 81, 14],
+};
+
 /**
  * The frame lit by `light`, as RGBA. `flicker` scales the light (not its pool), so a torch's
  * frames can be drawn a little dimmer and stepped between.
@@ -77,8 +91,17 @@ export function lightFrame(
         flicker,
         lamp,
       );
-      const rgb = (pal[mat] as Rgb[])[step(v, x, y)] as Rgb;
-      out.set(rgb, i * 4);
+      const ramp = pal[mat] as Rgb[];
+      const emissive = glows(mat);
+      const rgb = ramp[emissive ? step(v, x, y) : shadeIndex(v, x, y)] as Rgb;
+      const spill = f.field ? (f.field.intensity[i] as number) : 0;
+      if (spill && f.field) {
+        const color = SPILL[f.field.source[i] as Emitter];
+        const amount = spill / (1 + depth * 0.28);
+        out[i * 4] = rgb[0] + color[0] * amount;
+        out[i * 4 + 1] = rgb[1] + color[1] * amount;
+        out[i * 4 + 2] = rgb[2] + color[2] * amount;
+      } else out.set(rgb, i * 4);
       out[i * 4 + 3] = 255;
     }
   return out;
