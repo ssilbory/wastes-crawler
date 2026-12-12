@@ -10,6 +10,7 @@ import { useDialog } from '../dialog.ts';
  */
 export function PopOut(props: {
   label: string;
+  docked?: boolean;
   /** Holds the screen's keys too, so nothing moves on under it (keys.ts). */
   modal?: boolean;
   /** Escape closes it, when it can be put aside. */
@@ -19,7 +20,7 @@ export function PopOut(props: {
   const card = useRef<HTMLDivElement>(null);
   useDialog({ box: card, trap: true, onEscape: props.onEscape });
   return (
-    <div class="pop-out">
+    <div class={props.docked ? 'pop-out encounter-dock' : 'pop-out'}>
       <div
         ref={card}
         class="pop-out-card"

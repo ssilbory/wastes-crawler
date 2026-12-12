@@ -116,3 +116,86 @@
   fill: none;
   stroke: #ac874b;
 }
+
+.dungeon-view .encounter-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.dungeon-view .encounter-art {
+  image-rendering: pixelated;
+  transform-origin: 0 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .encounter-art.breathe {
+    animation: foe-breathe 2.1s steps(2) infinite alternate;
+  }
+
+  .encounter-art.hover {
+    animation: foe-hover 1.6s steps(4) infinite alternate;
+  }
+}
+
+@keyframes foe-breathe {
+  to {
+    transform: scaleY(0.984);
+  }
+}
+
+@keyframes foe-hover {
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+/* Reserve the middle row for the decision and keep long lists of actions scrollable. */
+.exploration.dungeon .world-left:has(> .encounter-dock) {
+  grid-template-rows: minmax(0, 1fr) fit-content(48%) auto;
+}
+
+.exploration .world-left > .encounter-dock {
+  position: relative;
+  grid-area: 2 / 1;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  padding: 2px;
+  background: none;
+}
+
+.exploration .world-left:has(> .encounter-dock) .dungeon-side {
+  grid-row: 3;
+}
+
+.exploration .world-left:has(> .encounter-dock) :is(.moves, .map-preview, .crawl-notes),
+.encounter-dock .encounter h2 {
+  display: none;
+}
+
+.exploration .encounter-dock .exploration-actions {
+  margin: 4px 0 0;
+}
+
+.encounter-dock .pop-out-card > .panel,
+.encounter-dock .crawl-encounter {
+  padding: 6px 10px;
+  border: 1px solid var(--accent);
+  box-shadow: var(--bevel-out);
+}
+
+.encounter-dock .encounter p,
+.encounter-dock .pop-out-card .actions {
+  margin: 3px 0;
+}
+
+.encounter-dock .crawl-encounter {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.encounter-dock .crawl-encounter p {
+  margin: 0;
+}

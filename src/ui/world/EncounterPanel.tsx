@@ -38,7 +38,8 @@ export function EncounterPanel(props: {
   if (!e) return null;
   const enemies = e.enemies.flat();
   const monsters = allMonsters(data.srd, data.content);
-  const portrait = enemies.map((id) => monsters.find((m) => m.id === id)?.portrait).find(Boolean);
+  const portrait =
+    !w.dungeon && enemies.map((id) => monsters.find((m) => m.id === id)?.portrait).find(Boolean);
   const order = orderChoices(w, data);
   // Each kind of speech goes to whoever in the party is best at it.
   const speaker = (speech: Speech) => bestSpeaker(w, data, speech);

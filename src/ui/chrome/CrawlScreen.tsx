@@ -8,6 +8,7 @@ import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { actionForKey } from '../../game/settings.ts';
 import { FACING_NAMES } from '../../render/automap-view.ts';
 import { crawlNotes, crawlTarget } from '../../render/crawl-notes.ts';
+import { crawlPortrait } from '../../render/encounter-portrait.ts';
 import { crawlView, viewStyle } from '../../render/crawl-view.ts';
 import type { PartyMove } from '../../render/dungeon-motion.ts';
 import type { WalkResult } from '../../rules/grid-path.ts';
@@ -46,15 +47,6 @@ export function CrawlScreen(props: {
   const behind = popup === 'network' ? null : props.message;
   const h = here(ctx, world);
   const fight = h.crawl.fight;
-  const foes = fight?.foes;
-  const picturedFoes = {
-    machine: ctx.content.machines,
-    creature: ctx.content.creatures,
-  };
-  const portrait =
-    !fight?.sentry && foes && foes.kind !== 'npc'
-      ? picturedFoes[foes.kind].find((entry) => entry.id === foes.id)?.portrait
-      : undefined;
   const scene = crawlView(h);
   const style = viewStyle(h);
   const exhibit = scene.panels.some((p) => p.furniture?.kind === `${style}-display`);
@@ -136,7 +128,11 @@ export function CrawlScreen(props: {
             class={`dungeon-main crawl-view${style ? ` ${style}-view` : ''}`}
             aria-label="Crawl view"
           >
-            <DungeonView {...scene} label={`${h.site.name} view`} />
+            <DungeonView
+              {...scene}
+              foes={crawlPortrait(ctx, fight)}
+              label={`${h.site.name} view`}
+            />
             <button
               type="button"
               class="map-preview"
@@ -158,10 +154,6 @@ export function CrawlScreen(props: {
                 <p class="bump" aria-live="polite">
                   {behind}
                 </p>
-                <div class="actions exploration-actions" role="group" aria-label="Explore">
-                  {network && open('network', 'Jack in')}
-                  {open('log', 'Road log')}
-                </div>
               </div>
             ) : (
               <DungeonControls bump={behind} onMove={move}>
@@ -178,23 +170,18 @@ export function CrawlScreen(props: {
             )}
           </div>
           {fight && (
-            <PopOut label="Foes">
-              <div class="exploration-popup">
-                {portrait && (
-                  <img
-                    class="crawl-foe-portrait"
-                    src={`${import.meta.env.BASE_URL}art/${portrait}.png`}
-                    alt=""
-                    width={96}
-                    height={96}
-                  />
-                )}
+            <PopOut label="Foes" docked>
+              <div class="exploration-popup crawl-encounter">
                 <p>
                   <strong>{target}</strong> attack.
                 </p>
                 <button type="button" class="create" onClick={props.onFight}>
                   Fight
                 </button>
+              </div>
+              <div class="actions exploration-actions" role="group" aria-label="Explore">
+                {network && open('network', 'Jack in')}
+                {open('log', 'Road log')}
               </div>
             </PopOut>
           )}

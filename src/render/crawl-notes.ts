@@ -46,8 +46,12 @@ export function crawlNotes(ctx: WastesContext, h: Here): string[] {
 export function crawlTarget(ctx: WastesContext, h: Here): string {
   const fight = h.crawl.fight;
   if (fight) {
-    if (fight.sentry) return 'A sentry gun';
-    return `${fight.count} × ${fight.foes ? foeName(ctx, fight.foes) : 'foes'}`;
+    if (fight.sentry && !fight.foes) return 'A sentry gun';
+    const group = `${fight.count} × ${fight.foes ? foeName(ctx, fight.foes) : 'foes'}`;
+    const leader = fight.sentry
+      ? ctx.crawl.sentries.find((s) => s.id === fight.sentry)?.name
+      : ctx.ladder.rungs.find((r) => r.id === fight.rung)?.boss?.name;
+    return leader ? `${leader} and ${group}` : group;
   }
   if (lockAhead(h) !== null) return 'Locked door ahead';
   const trap = trapsAhead(ctx, h)[0];

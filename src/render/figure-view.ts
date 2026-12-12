@@ -36,7 +36,10 @@ function monsterFigure(data: GameData, c: Combatant, id: string | null): FigureV
 }
 
 /** A monster's figure by its id alone, as an encounter not yet fought shows it. */
-export function monsterFigureOf(data: GameData, id: string): FigureView {
+export function monsterFigureOf(
+  data: GameData,
+  id: string,
+): Extract<FigureView, { kind: 'monster' }> {
   const entry = data.content.monsterCombat.find((m) => m.id === id);
   return {
     kind: 'monster',
