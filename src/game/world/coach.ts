@@ -67,6 +67,8 @@ function roadPath(map: RegionMap, from: Hex, to: Hex): Hex[] | null {
 export function boardCoach(w: World, data: GameData, routeId: string): TownResult {
   if (w.encounter) return no('Settle the encounter first.');
   if (w.coach) return no('The party is already on a coach.');
+  const laden = ladenReason(w, data);
+  if (laden) return no(laden);
   const here = townHere(w, data);
   const trip = routesFrom(w, data, here.id).find((r) => r.route.id === routeId);
   if (!trip) return no(`No coach runs from ${here.name} on that route.`);

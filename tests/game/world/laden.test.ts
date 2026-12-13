@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { enterDungeon, stairsHere, step, takeStairs } from '../../../src/game/dungeon/explore.ts';
 import { campUnderground } from '../../../src/game/dungeon/time.ts';
-import { coachQuarter } from '../../../src/game/world/coach.ts';
+import { boardCoach, coachQuarter } from '../../../src/game/world/coach.ts';
 import { bindable } from '../../../src/game/world/companions.ts';
 import { crossOver } from '../../../src/game/world/crossing.ts';
 import { memberSheet } from '../../../src/game/world/members.ts';
@@ -22,6 +22,7 @@ import { WORLD_MIGRATIONS } from '../../../src/game/world/save-migrations.ts';
 import { addLoot } from '../../../src/game/world/shop.ts';
 import { stopAfter, snapshot, travelOn } from '../../../src/game/world/travel-on.ts';
 import type { Member, World } from '../../../src/game/world/types.ts';
+import { openHighRoad, sigilEscape } from '../../../src/game/world/waygates.ts';
 import { data, world as stocked } from './helpers.ts';
 import { ranger } from './helpers-ranger.ts';
 
@@ -172,9 +173,13 @@ describe('a pickup too heavy to carry (docs/rules-adaptation.md, Party stash)', 
 });
 
 describe('moving on while too laden', () => {
-  it('refuses overland quarters, travel, the coach, and the road between regions', () => {
+  it('refuses overland quarters, travel, the coach, the High Road, and the road between regions', () => {
     const w = laden();
     const lines = w.log.length;
+    const purse = w.purse;
+    expect(boardCoach(w, data, 'west-road')).toEqual({ ok: false, reason: TOO_LADEN });
+    expect(w.purse).toBe(purse);
+    expect(openHighRoad(w, data, 'x', 'eastmarch')).toEqual({ ok: false, reason: TOO_LADEN });
     expect(passQuarter(w, data, { kind: 'camp', activities: {} })).toBe(false);
     w.destination = { col: w.position.col + 2, row: w.position.row };
     expect(travelOn(w, data)).toEqual({ quarters: 0, stop: TOO_LADEN });
@@ -195,7 +200,7 @@ describe('moving on while too laden', () => {
     expect(stopAfter(w, before, 'x')).toBe('The party is too laden to go on.');
   });
 
-  it('refuses steps, stairs, and camps underground', () => {
+  it('refuses steps, stairs, camps, and the Ochre Sigil underground', () => {
     const w = stocked();
     w.position = { col: 5, row: 10 };
     expect(enterDungeon(w, data)).toEqual({ ok: true });
@@ -205,6 +210,7 @@ describe('moving on while too laden', () => {
     expect(step(w, data, 'forward')).toEqual({ ok: false, reason: TOO_LADEN });
     expect(takeStairs(w, data)).toEqual({ ok: false, reason: TOO_LADEN });
     expect(campUnderground(w, data, {})).toEqual({ ok: false, reason: TOO_LADEN });
+    expect(sigilEscape(w, data, 'x')).toEqual({ ok: false, reason: TOO_LADEN });
   });
 
   it('keeps a Beastmaster from spending the quarter in the wilds', () => {
