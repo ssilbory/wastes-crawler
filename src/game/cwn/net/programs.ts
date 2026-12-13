@@ -149,7 +149,7 @@ export function runProgram(
       return null;
     }
     const rolled = avatarDamage(rng, program ?? 0);
-    // 4.3.4 Kill: a Trauma Die against the watchdog's Trauma Target, which armor doesn't raise.
+    // 4.3.4 Kill: base Trauma Target, as watchdogs carry no cyber or other Trauma Target modifiers.
     const traumatic =
       verb.id === 'kill' && rollTrauma(rng, KILL_TRAUMA, BASE_TRAUMA_TARGET).traumatic;
     const damage = traumatic ? rolled * KILL_TRAUMA.rating : rolled;
