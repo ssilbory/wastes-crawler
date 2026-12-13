@@ -196,19 +196,25 @@ test('follows the leads up the ladder to the ending, and levels up', async ({ pa
     const key = 'wastes-crawler.chrome.world';
     const w = JSON.parse(localStorage.getItem(key) as string);
     w.ladder.beaten = ['razor', 'dogfather', 'halvorsen', 'rattlesnake', 'warden'];
-    w.crew[0].skillPoints = 3;
+    Object.assign(w.crew[0], { xp: 3, level: 2, skillPoints: 3, pendingFoci: 1 });
     localStorage.setItem(key, JSON.stringify(w));
   });
   await page.reload();
   await expect(page.getByRole('heading', { name: 'The Warden falls' })).toBeVisible();
   await page.getByRole('button', { name: 'Keep roaming' }).click();
   await readLeads('The Warden is dead.');
-  await page.getByRole('button', { name: 'Crew and rig' }).click();
+  await page.getByRole('button', { name: 'Crew and rig · Level ups' }).click();
   const levels = page.getByRole('group', { name: 'Rook levels up' });
-  await expect(levels).toContainText('Rook, level 1: 3 skill points');
+  await expect(levels).toContainText('Rook, level 2: 3 skill points, 1 Focus pick');
+  await expect(page.getByRole('region', { name: 'Level ups' })).toContainText(
+    'Level 2 · 3 XP · Level 3 at 6 XP',
+  );
   await levels.getByRole('combobox', { name: 'Skill' }).selectOption('fix');
   await levels.getByRole('button', { name: 'Raise skill' }).click();
-  await expect(levels).toContainText('Rook, level 1: 2 skill points');
+  await expect(levels).toContainText('Rook, level 2: 2 skill points');
+  await page.getByRole('button', { name: 'Rook · Sheet and inventory' }).click();
+  await page.getByRole('button', { name: 'Spend level-up points and picks' }).click();
+  await expect(levels).toBeFocused();
 });
 
 // Chrome Wastes phase 7a: a deck, programs, and writing them at the rig.

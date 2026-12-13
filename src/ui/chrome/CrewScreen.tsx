@@ -18,6 +18,7 @@ export function CrewScreen(props: {
   world: WastesWorld;
   play: Play;
   message: string | null;
+  onCharacter: (id: string) => void;
 }) {
   const { ctx, world, play } = props;
   return (
@@ -27,8 +28,8 @@ export function CrewScreen(props: {
           {props.message}
         </p>
       )}
+      <LevelUpPanel ctx={ctx} world={world} play={play} onCharacter={props.onCharacter} />
       <FrailtyPanel ctx={ctx} world={world} play={play} />
-      <LevelUpPanel ctx={ctx} world={world} play={play} />
       <MagicPanel ctx={ctx} world={world} play={play} />
       <TreasurePanel ctx={ctx} world={world} play={play} />
       <HackingPanel ctx={ctx} world={world} play={play} />

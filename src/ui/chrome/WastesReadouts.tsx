@@ -1,10 +1,13 @@
 import type { ComponentChildren } from 'preact';
+import type { Operator } from '../../data/schemas/cwn/index.ts';
+import { crewLabel } from './level-progress.ts';
 
 export type WastesScreen = 'map' | 'town' | 'crew';
 
 /** The way between the map, the crew and rig, a town, and making an operator. */
 export function WastesTabs(props: {
   screen: WastesScreen;
+  crew: Operator[];
   town: string | null;
   onCreateOperator: (() => void) | null;
   onScreen: (s: WastesScreen) => void;
@@ -17,7 +20,7 @@ export function WastesTabs(props: {
   return (
     <nav class="actions hud-tabs" aria-label="Screens">
       {tab('map', 'Map')}
-      {tab('crew', 'Crew and rig')}
+      {tab('crew', crewLabel(props.crew))}
       {props.town && tab('town', props.town)}
       {props.onCreateOperator && (
         <button type="button" onClick={props.onCreateOperator}>

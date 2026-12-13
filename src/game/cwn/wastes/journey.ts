@@ -9,6 +9,7 @@ import { addLog, rigDaily, type WastesContext } from './world.ts';
 
 /** How many nights the rig will camp on one journey before it waits for the player. */
 export const MAX_NIGHTS = 14;
+export const LOW_FUEL = 'fuel is running low: refuel before travelling on';
 
 const there = (w: WastesWorld, to: Hex) => hexKey(w.position) === hexKey(to);
 
@@ -36,7 +37,7 @@ export function travelTo(
     if (w.over) return null;
     if (fuelLeft(w) < rigDaily(ctx, w)) {
       addLog(w, 'The rig stops: the fuel won’t last another day’s driving.');
-      return 'fuel is running low: refuel before travelling on';
+      return LOW_FUEL;
     }
   }
 }

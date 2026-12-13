@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import type { Attribute } from '../../data/schemas/index.ts';
 import type { Operator, OperatorItem } from '../../data/schemas/cwn/index.ts';
 import type { CyberState } from '../../game/cwn/cyber.ts';
@@ -84,13 +85,19 @@ export function sheetOf(o: Operator): SheetView {
   };
 }
 
-export function OperatorSheet(props: { view: SheetView }) {
+export function OperatorSheet(props: {
+  view: SheetView;
+  children?: ComponentChildren;
+  inventory?: ComponentChildren;
+}) {
   const v = props.view;
   const n = v.numbers;
   const armor = cwn.armor.find((a) => a.id === v.worn)?.name ?? 'Ordinary clothes';
   return (
     <section class="sheet" aria-label="Operator sheet">
       <h2>{v.name || 'New operator'}</h2>
+      {props.children}
+      {props.inventory}
       {v.background && <p>{backgroundName(v.background)}</p>}
       {v.magic && <p>Made with magic</p>}
       {v.scores && v.modifiers && (
@@ -134,9 +141,11 @@ export function OperatorSheet(props: { view: SheetView }) {
       </p>
       <p>Edges: {v.edges.map(edgeName).join(', ') || 'none yet'}</p>
       <p>Foci: {v.foci.map((f) => `${focusName(f.id)}-${f.level}`).join(', ') || 'none yet'}</p>
-      <p>
-        Gear: {inventoryText(v.inventory) || 'none'} · {dollars(v.cash)}
-      </p>
+      {!props.inventory && (
+        <p>
+          Gear: {inventoryText(v.inventory) || 'none'} · {dollars(v.cash)}
+        </p>
+      )}
       {v.cyberIds.length > 0 && (
         <p>
           Cyber:{' '}
