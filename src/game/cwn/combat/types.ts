@@ -310,7 +310,7 @@ export interface Battle {
   first: Side;
   combatants: Combatant[];
   log: string[];
-  /** Every attack's result, for the floating numbers; absent in battles begun before it was kept. */
+  /** Every attack's result, for the floats; absent in battles begun before it was kept. */
   events?: BattleEvent[];
   /** Ongoing hacking programs (4.3.4): who runs them, the Verb, the target, and when Glitch ends. */
   programs: { hacker: string; verb: string; target: string; until: number | null }[];

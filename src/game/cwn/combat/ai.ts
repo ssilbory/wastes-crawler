@@ -208,10 +208,7 @@ export function advance(b: Battle, rng: Rng): void {
 const autoDone = (b: Battle, maxRounds: number) =>
   b.winner !== null || roadExit(b) !== undefined || b.round > maxRounds;
 
-/**
- * One step of auto-resolve: the party plays itself, then the foes, so the screen can pause
- * between rounds. False once the fight is won, waits on the road exit, or hits the round limit.
- */
+/** Plays one auto-resolve round; false once the fight ends, waits on the road, or times out. */
 export function autoRound(b: Battle, rng: Rng, maxRounds = 50): boolean {
   toPartyTurn(b, rng);
   if (autoDone(b, maxRounds)) return false;

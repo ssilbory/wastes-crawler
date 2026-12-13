@@ -1,11 +1,7 @@
-// The blows of a Chrome Wastes fight, kept for the fight screen's floating numbers and flashes
-// (src/render/fight-fx.ts), alongside the log.
+// A Chrome fight's blows, for the fight screen's floats and flashes (src/render/fight-fx.ts).
 import type { Battle, Combatant } from './types.ts';
 
-/**
- * One attack's result: a hit and the HP it took, a miss with or without Shock, or Shock that
- * armor shrugged off. The same shape as the fantasy fight's events, so both share the numbers.
- */
+/** One attack's result, shaped like the fantasy fight's events so both share the floats. */
 export interface BattleEvent {
   kind: 'hit' | 'shock' | 'miss' | 'turned';
   actor: string;
