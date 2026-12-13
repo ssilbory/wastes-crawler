@@ -10,7 +10,6 @@ import { componentDrops } from './components.ts';
 import { dropGear, type DropContext } from './gear-drops.ts';
 import { note } from './members.ts';
 import { dropPotion } from './potion-drops.ts';
-import { accrueShares } from './npcs.ts';
 import { pickUp } from './party-load.ts';
 import { addLoot } from './shop.ts';
 import type { World } from './types.ts';
@@ -50,13 +49,13 @@ export function spoils(
   if (worth) dropPotion(w, data, enemies.flat(), worth);
   const dice = value > 0 ? cutLoot(won, value, data.content.craftingRules.drops.lootKept) : won;
   // Too much to carry waits on the party to choose what to leave (Party stash).
-  const kept = pickUp(w, data, () => {
+  const gain = () => {
     componentDrops(w, data, enemies.flat());
     addLoot(w, dice);
     const text = lootTaken(dice);
     if (text) note(w, `The party takes ${text} of loot.`);
-  });
-  accrueShares(w, data, kept);
+  };
+  pickUp(w, data, gain, true);
 }
 
 /** "2d6 + 1d8", the dice by size, or empty for none. */

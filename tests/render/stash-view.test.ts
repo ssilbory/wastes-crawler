@@ -39,7 +39,7 @@ describe('the party stash', () => {
     const w = world();
     w.rations = 0;
     expect(ladenView(w, data)).toBeNull();
-    w.laden = { dice: [6, 6, 12], components: ['beast-hide'], owe: 999 };
+    w.laden = { dice: [6, 6, 12], components: ['beast-hide'], owe: 999, shared: [] };
     // Carrying nothing, the party isn't too heavy, whatever the pickup was.
     expect(ladenView(w, data)).toBeNull();
     w.loot = [{ count: 200, sides: 4 }];
@@ -48,7 +48,7 @@ describe('the party stash', () => {
       over: `The party is too heavy by ${by}.`,
       fresh: '1d12 + 2d6, beast hide',
     });
-    w.laden = { dice: [], components: [], owe: by - 1 };
+    w.laden = { dice: [], components: [], owe: by - 1, shared: [] };
     const more = ladenView(w, data);
     expect(more?.over).toBe(`The party is too heavy by ${by - 1} more than before the pickup.`);
     expect(more?.fresh).toBe('nothing');

@@ -11,7 +11,6 @@ import { hexRng, hiddenRuin, regionLoot, strongestBand } from '../dungeon/hidden
 import type { WorldEvent } from './bus.ts';
 import { meetGroup } from './encounters.ts';
 import { alive, bestAt, memberCheck, note } from './members.ts';
-import { accrueShares } from './npcs.ts';
 import { pickUp } from './party-load.ts';
 import { regionMap } from './region.ts';
 import { addLoot } from './shop.ts';
@@ -138,11 +137,7 @@ function springLair(w: World, data: GameData, s: HiddenSite, lead: string): void
 function takeLoot(w: World, data: GameData, count: number): void {
   const loot = regionLoot(data, w.region, count);
   note(w, `The party takes ${count}d${(loot[0] as LootDice).sides} of loot.`);
-  accrueShares(
-    w,
-    data,
-    pickUp(w, data, () => addLoot(w, loot)),
-  );
+  pickUp(w, data, () => addLoot(w, loot), true);
 }
 
 function blessing(w: World, boon: 'heal' | 'strain' | 'none'): void {

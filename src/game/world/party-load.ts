@@ -9,6 +9,7 @@ import { componentName } from './components.ts';
 import { load } from './mounts.ts';
 import { carriers } from './loads.ts';
 import { alive, memberSheet, note } from './members.ts';
+import { accrueShares } from './npcs.ts';
 import type { TownResult } from './services.ts';
 import type { Member, World } from './types.ts';
 
@@ -106,25 +107,48 @@ function weightOf(data: GameData, got: { dice: number[]; components: string[] })
   return got.dice.length * lootDie + got.components.length * component;
 }
 
-/** Runs `gain` and keeps it all; the weight it puts the party over by waits on a choice. */
-export function pickUp(w: World, data: GameData, gain: () => void): LootDice[] {
+/** Loot dice by size, from a list of sides. */
+function asDice(sides: readonly number[]): LootDice[] {
+  const n = new Map<number, number>();
+  for (const s of sides) n.set(s, (n.get(s) ?? 0) + 1);
+  return [...n].map(([s, count]) => ({ count, sides: s }));
+}
+
+/**
+ * Runs `gain` and keeps it all; the weight it puts the party over by waits on a choice. With
+ * `shared`, hirelings take their shares of its dice now, or of those kept once the party has chosen.
+ */
+export function pickUp(w: World, data: GameData, gain: () => void, shared = false): void {
   const before = snapshot(w);
   stillLaden(w, data);
   const was = partyLoad(w, data).overflow;
   gain();
   const got = gained(w, before);
   const over = Math.min(partyLoad(w, data).overflow - was, weightOf(data, got));
-  if (over > 0) {
-    if (!w.laden) note(w, 'Too laden to carry it all, the party must choose what to leave behind.');
-    w.laden = {
-      dice: [...(w.laden?.dice ?? []), ...got.dice].sort((a, b) => a - b),
-      components: [...(w.laden?.components ?? []), ...got.components],
-      owe: (w.laden?.owe ?? 0) + over,
-    };
+  if (over <= 0) {
+    if (shared) accrueShares(w, data, asDice(got.dice));
+    return;
   }
-  const kept = new Map<number, number>();
-  for (const sides of got.dice) kept.set(sides, (kept.get(sides) ?? 0) + 1);
-  return [...kept].map(([sides, n]) => ({ count: n, sides }));
+  if (!w.laden) note(w, 'Too laden to carry it all, the party must choose what to leave behind.');
+  w.laden = {
+    dice: [...(w.laden?.dice ?? []), ...got.dice].sort((a, b) => a - b),
+    components: [...(w.laden?.components ?? []), ...got.components],
+    owe: (w.laden?.owe ?? 0) + over,
+    shared: [...(w.laden?.shared ?? []), ...(shared ? got.dice : [])].sort((a, b) => a - b),
+  };
+}
+
+/** Ends the choice: hirelings take their shares of the shared dice still kept. */
+function settle(w: World, data: GameData): void {
+  const { dice, shared } = w.laden as Laden;
+  w.laden = null;
+  const kept = [...dice];
+  const paid = shared.filter((s) => {
+    const i = kept.indexOf(s);
+    if (i >= 0) kept.splice(i, 1);
+    return i >= 0;
+  });
+  accrueShares(w, data, asDice(paid));
 }
 
 /** How much weight the party must still leave for the pickups it must choose about, or 0. */
@@ -134,7 +158,7 @@ export function ladenBy(w: World, data: GameData): number {
 
 /** Whether a pickup still waits on the party to choose; clears it once the load is back. */
 export function stillLaden(w: World, data: GameData): boolean {
-  if (w.laden && ladenBy(w, data) <= 0) w.laden = null;
+  if (w.laden && ladenBy(w, data) <= 0) settle(w, data);
   return w.laden !== null;
 }
 
@@ -152,11 +176,13 @@ export function leaveNewSmallest(w: World, data: GameData): TownResult {
   const { lootDie, component } = data.content.equipmentRules.stash;
   let excess = ladenBy(w, data);
   const left: string[] = [];
+  const kept = [...laden.dice];
   for (const sides of laden.dice) {
     if (excess <= 0) break;
     // Dice of a size are alike, so any of them will do; one left by hand is already gone.
     if (!w.loot.some((d) => d.sides === sides)) continue;
     dropDie(w, sides);
+    kept.splice(kept.indexOf(sides), 1);
     left.push(`a d${sides}`);
     excess -= lootDie;
   }
@@ -167,7 +193,8 @@ export function leaveNewSmallest(w: World, data: GameData): TownResult {
     left.push(componentName(data, id).toLowerCase());
     excess -= component;
   }
-  w.laden = null;
+  laden.dice = kept;
+  settle(w, data);
   if (left.length > 0)
     note(w, `Too laden to carry it all, the party leaves behind ${left.join(', ')}.`);
   return { ok: true };

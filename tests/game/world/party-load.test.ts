@@ -111,30 +111,30 @@ describe('picking up loot (Party stash)', () => {
 
   it('keeps everything that fits', () => {
     const w = world();
-    expect(pickUp(w, data, () => addLoot(w, [{ count: 2, sides: 6 }]))).toEqual([
-      { count: 2, sides: 6 },
-    ]);
+    pickUp(w, data, () => addLoot(w, [{ count: 2, sides: 6 }]));
+    expect(w.laden).toBeNull();
     expect(w.loot).toEqual([{ count: 2, sides: 6 }]);
   });
 
   it('keeps a pickup too heavy to carry, and waits on the party to choose', () => {
     const w = nearlyFull(2);
-    const kept = pickUp(w, data, () => {
+    pickUp(w, data, () => {
       addLoot(w, [
         { count: 1, sides: 12 },
         { count: 2, sides: 6 },
       ]);
       w.components = { 'beast-hide': 1 };
     });
-    expect(kept).toEqual([
-      { count: 2, sides: 6 },
-      { count: 1, sides: 12 },
-    ]);
-    expect(w.laden).toEqual({ dice: [6, 6, 12], components: ['beast-hide'], owe: 1.5 });
+    expect(w.laden).toEqual({
+      dice: [6, 6, 12],
+      components: ['beast-hide'],
+      owe: 1.5,
+      shared: [],
+    });
     expect(w.log.at(-1)).toContain('the party must choose what to leave behind.');
   });
 
-  it('leaves winnings it can’t carry for the party to choose, paying shares on all of them', () => {
+  it('leaves winnings it can’t carry for the party to choose, its shares waiting on it', () => {
     const w = nearlyFull(0);
     w.purse = 1000;
     hire(w, data, 'porter');
@@ -145,7 +145,8 @@ describe('picking up loot (Party stash)', () => {
     expect(w.log.slice(lines).join(' ')).toContain('of loot.');
     expect(w.log.at(-1)).toContain('must choose what to leave behind.');
     expect(w.laden?.dice.length).toBeGreaterThan(0);
-    expect(w.npcs[0]?.owed).toBeGreaterThan(0);
+    expect(w.laden?.shared).toEqual(w.laden?.dice);
+    expect(w.npcs[0]?.owed).toBe(0);
   });
 
   it('shows the whole overflow on the strongest PC when no one has any margin left', () => {

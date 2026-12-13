@@ -19,7 +19,6 @@ import { meetGroup } from './encounters.ts';
 import { cannotWork, disarmLock, lookOver, newLock, tryLock } from './lockwork.ts';
 import { memberSheet, note } from './members.ts';
 import { placeKey } from './necromancy.ts';
-import { accrueShares } from './npcs.ts';
 import { pickUp } from './party-load.ts';
 import type { TownResult } from './services.ts';
 import { addLoot } from './shop.ts';
@@ -184,11 +183,7 @@ function payOut(w: World, data: GameData, c: ChestState, opener: Member): void {
   if (c.loot) {
     note(w, `The chest holds ${c.loot.map((d) => `${d.count}d${d.sides}`).join(' + ')} of loot.`);
     const loot = c.loot;
-    accrueShares(
-      w,
-      data,
-      pickUp(w, data, () => addLoot(w, loot)),
-    );
+    pickUp(w, data, () => addLoot(w, loot), true);
   }
   if (!c.spoils && !c.cache && !c.loot) note(w, 'The chest is empty.');
 }

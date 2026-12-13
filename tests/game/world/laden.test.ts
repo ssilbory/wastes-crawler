@@ -91,7 +91,7 @@ describe('a pickup too heavy to carry (docs/rules-adaptation.md, Party stash)', 
     pickUp(w, data, () => {
       w.components = { 'beast-hide': 1 };
     });
-    expect(w.laden).toEqual({ dice: [], components: ['beast-hide'], owe: 0.5 });
+    expect(w.laden).toEqual({ dice: [], components: ['beast-hide'], owe: 0.5, shared: [] });
     expect(leaveComponent(w, data, 'beast-hide')).toEqual({ ok: true });
     expect(w.laden).toBeNull();
     expect(w.log.at(-1)).toContain('the party leaves behind beast hide.');
@@ -144,7 +144,7 @@ describe('a pickup too heavy to carry (docs/rules-adaptation.md, Party stash)', 
   it('drops what is left by hand from what the pickup brought', () => {
     const w = laden();
     leaveComponent(w, data, 'beast-hide');
-    expect(w.laden).toEqual({ dice: [6, 6, 12], components: [], owe: 1 });
+    expect(w.laden).toEqual({ dice: [6, 6, 12], components: [], owe: 1, shared: [] });
     expect(ladenView(w, data)?.fresh).toBe('1d12 + 2d6');
     // A d6 the party already had is like a new one; leaving the smallest then skips it.
     const v = nearlyFull(0);
@@ -160,7 +160,7 @@ describe('a pickup too heavy to carry (docs/rules-adaptation.md, Party stash)', 
       ]),
     );
     leaveDie(v, data, 6);
-    expect(v.laden).toEqual({ dice: [12], components: [], owe: 1 });
+    expect(v.laden).toMatchObject({ dice: [12], components: [], owe: 1 });
     leaveNewSmallest(v, data);
     expect(v.loot).toEqual([
       { count: d4s - 2, sides: 4 },
@@ -183,7 +183,7 @@ describe('a pickup too heavy to carry (docs/rules-adaptation.md, Party stash)', 
     const w = laden();
     const lines = w.log.length;
     pickUp(w, data, () => addLoot(w, [{ count: 1, sides: 4 }]));
-    expect(w.laden).toEqual({ dice: [4, 6, 6, 12], components: ['beast-hide'], owe: 2.5 });
+    expect(w.laden).toMatchObject({ dice: [4, 6, 6, 12], components: ['beast-hide'], owe: 2.5 });
     expect(ladenBy(w, data)).toBe(2.5);
     expect(w.log).toHaveLength(lines);
   });
@@ -255,7 +255,7 @@ describe('moving on while too laden', () => {
   it('stops travel after a quarter that leaves the party laden', () => {
     const w = stocked();
     const before = snapshot(w);
-    w.laden = { dice: [6], components: [], owe: 1 };
+    w.laden = { dice: [6], components: [], owe: 1, shared: [] };
     expect(stopAfter(w, before, 'x')).toBe('The party is too laden to go on.');
   });
 
@@ -264,7 +264,7 @@ describe('moving on while too laden', () => {
     w.position = { col: 5, row: 10 };
     expect(enterDungeon(w, data)).toEqual({ ok: true });
     nearlyFull(-1, w);
-    w.laden = { dice: [4], components: [], owe: 1 };
+    w.laden = { dice: [4], components: [], owe: 1, shared: [] };
     expect(stairsHere(w, data)).toBeDefined();
     expect(step(w, data, 'forward')).toEqual({ ok: false, reason: TOO_LADEN });
     expect(takeStairs(w, data)).toEqual({ ok: false, reason: TOO_LADEN });
@@ -277,7 +277,7 @@ describe('moving on while too laden', () => {
     const m = ranger(w, [], 1);
     expect(bindable(w, data, m)).not.toEqual([]);
     nearlyFull(-1, w);
-    w.laden = { dice: [4], components: [], owe: 1 };
+    w.laden = { dice: [4], components: [], owe: 1, shared: [] };
     expect(bindable(w, data, m)).toEqual([]);
   });
 });
