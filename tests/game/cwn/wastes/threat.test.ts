@@ -73,14 +73,23 @@ describe('weighing a wastes encounter by trial fights', () => {
     expect(weighEncounter(ctx, w)).toEqual([]);
   });
 
-  it('seeds from the world’s RNG without advancing it, and leaves the world alone', () => {
+  it('seeds from what a fight reads, not the world’s RNG, and leaves the world alone', () => {
     const w = world(THUGS);
     const before = structuredClone(w);
     const trials = weighEncounter(ctx, w, 10);
     expect(w).toEqual(before);
-    expect(threatSeed(w)).toBe(`wastes-threat-${w.rng.join('-')}`);
     expect(trials.map((t) => t.way)).toEqual(['foot', 'rig']);
     expect(weighEncounter(ctx, w, 10)).toEqual(trials);
+    // A failed Drive off moves the RNG and leaves the rig caught, but the fight is the same.
+    w.rng = createRng('moved').state() as typeof w.rng;
+    (w.encounter as NonNullable<typeof w.encounter>).caught = true;
+    expect(threatKey(w)).toBe(threatKey(before));
+    expect(weighEncounter(ctx, w, 10)).toEqual(trials);
+    const key = threatKey(w) as string;
+    expect(threatSeed(key)).toBe(threatSeed(key));
+    expect(threatSeed(key)).toMatch(/^wastes-threat-\d+-\d+-\d+-\d+$/);
+    (w.encounter as NonNullable<typeof w.encounter>).count = 3;
+    expect(threatSeed(threatKey(w) as string)).not.toBe(threatSeed(key));
   });
 
   it('runs as many trial fights as the content says', () => {

@@ -1,7 +1,7 @@
 // How a wastes encounter looks before the crew meets it, by the fantasy's method (trial fights,
 // src/game/world/difficulty.ts): the crew as it stands fights it many times on auto-resolve. Each
-// trial runs on its own copy of the parts of the world a fight reads, and its own seeded stream,
-// never the world or its RNG. The trials run a slice at a time, so the page can paint between.
+// trial runs on its own copy of the parts of the world a fight reads, and a stream seeded from
+// them, never the world or its RNG. The trials run a slice at a time, so the page can paint between.
 import type { WastesEncounter, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { createRng } from '../../../rules/rng.ts';
 import { autoResolve, toPartyTurn } from '../combat/ai.ts';
@@ -45,13 +45,19 @@ type FightInputs = Pick<WastesWorld, (typeof FIGHT_FIELDS)[number]>;
 const fightInputs = (w: WastesWorld): FightInputs =>
   Object.fromEntries(FIGHT_FIELDS.map((f) => [f, w[f]])) as FightInputs;
 
-/** A seed from the world's RNG state, read without advancing it. */
-export const threatSeed = (w: WastesWorld): string => `wastes-threat-${w.rng.join('-')}`;
-
-/** What the trials depend on, to weigh again only when it changes; null without an encounter. */
+/**
+ * What the trials depend on, to weigh again only when it changes; null without an encounter. Of
+ * the encounter, only which foes, how many, and how far: a fight reads no more of it.
+ */
 export function threatKey(w: WastesWorld): string | null {
-  return w.encounter ? JSON.stringify([threatSeed(w), fightInputs(w)]) : null;
+  const enc = w.encounter;
+  if (!enc) return null;
+  return JSON.stringify({ ...fightInputs(w), encounter: [enc.entry, enc.count, enc.scouted] });
 }
+
+/** A seed from what the trials read, never the world's RNG, so the same fight weighs the same. */
+export const threatSeed = (key: string): string =>
+  `wastes-threat-${createRng(key).state().join('-')}`;
 
 /** The fights the encounter panel offers: on foot or from a working rig against foes on foot. */
 export function fightWays(ctx: WastesContext, w: WastesWorld): FightWay[] {
@@ -73,11 +79,12 @@ export interface Weighing {
 
 /** Trial fights for each way the panel offers, none run yet; null without an encounter. */
 export function startWeighing(ctx: WastesContext, w: WastesWorld, fights: number): Weighing | null {
-  if (!w.encounter) return null;
+  const key = threatKey(w);
+  if (!key) return null;
   const ways = fightWays(ctx, w);
   return {
     inputs: structuredClone(fightInputs(w)),
-    seed: threatSeed(w),
+    seed: threatSeed(key),
     fights,
     ways,
     tallies: ways.map(() => ({ wins: 0, downs: 0 })),
