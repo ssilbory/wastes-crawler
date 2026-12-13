@@ -28,10 +28,8 @@ export function barterLeft(ctx: WastesContext, w: WastesWorld): number | null {
   return Math.round(left * 1e9) / 1e9;
 }
 
-/** Units to one decimal, rounded down so the shown amount is always tradeable. */
-function tenthsDown(units: number): string {
-  return (Math.floor(units * 10 + 1e-6) / 10).toFixed(1);
-}
+/** Units as traded, in quarters at most, without float noise. */
+const shownUnits = (units: number): string => `${+units.toFixed(2)}`;
 
 /** Scrap that many units cost here: the local fuel price, times the barter markup, in scrap. */
 export function barterScrap(ctx: WastesContext, w: WastesWorld, units: number): number {
@@ -50,7 +48,7 @@ export function barterFuel(ctx: WastesContext, w: WastesWorld, units: number): s
   if (room.fuel + room.spare <= 1e-9) return 'the tank and the jerrycans are full';
   const left = barterLeft(ctx, w) as number;
   if (left <= 1e-9) return 'they won’t trade more fuel today';
-  if (units > left + 1e-9) return `they’ll trade ${tenthsDown(left)} units at most`;
+  if (units > left + 1e-9) return `they’ll trade ${shownUnits(left)} units at most`;
   const amount = Math.min(units, left);
   const scrap = barterScrap(ctx, w, amount);
   const unpaid = payFor(ctx, w, scrap * ctx.content.currency.scrap, 'scrap');
