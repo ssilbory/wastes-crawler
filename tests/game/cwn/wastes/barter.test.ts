@@ -45,7 +45,7 @@ it('trades scrap for fuel at double the price, tank first, up to 10 units a day'
   expect(w.rig).toMatchObject({ fuel: 29, spare: 20 });
   expect(w.stash.scrap).toBe(92);
   expect(w.log.at(-1)).toBe('The crew trades 8 scrap for 4 fuel at The Gate.');
-  expect(barterFuel(c, w, 7)).toBe('they’ll trade 6 units at most');
+  expect(barterFuel(c, w, 7)).toBe('they’ll trade 6.0 units at most');
   expect(barterFuel(c, w, 6)).toBeNull();
   expect(w.rig).toMatchObject({ fuel: 30, spare: 25 });
   expect(w.stash.scrap).toBe(80);
@@ -128,4 +128,17 @@ it('keeps each post’s daily limit as the rig drives between posts', () => {
   expect(barterLeft(c, w)).toBe(10);
   expect(barterFuel(c, w, 1)).toBeNull();
   expect(w.bartered).toEqual({ day: 2, units: { gate: 1 } });
+});
+
+it('shows what is left to trade without float noise after fractional trades', () => {
+  const c = post();
+  const w = atPost(c);
+  w.rig.fuel = 10;
+  w.rig.spare = 30;
+  expect(barterFuel(c, w, 1.1)).toBeNull();
+  expect(barterFuel(c, w, 2.2)).toBeNull();
+  expect(barterLeft(c, w)).toBe(6.7);
+  expect(barterFuel(c, w, 6.8)).toBe('they’ll trade 6.7 units at most');
+  w.rig.fuel = 26.25;
+  expect(barterFuel(c, w, 4)).toBe('they’ll trade 3.7 units at most');
 });
