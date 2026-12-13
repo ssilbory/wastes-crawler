@@ -54,9 +54,10 @@ function attackProblem(
   if (!weapon || !target || target.side === actor.side || !isUp(target)) return 'no such target';
   if (a.kind === 'charge') {
     if (actor.moveUsed) return 'a charge needs the Move action too';
-    return actor.band === 'close' && weapon.melee
-      ? null
-      : 'charge from close range with a melee weapon';
+    if (actor.band !== 'close' || !weapon.melee)
+      return 'charge from close range with a melee weapon';
+    const reach = aim(b, { ...actor, band: 'melee' }, weapon, target);
+    return reach.ok ? null : reach.reason;
   }
   const sighted = aim(b, actor, weapon, target);
   if (!sighted.ok) return sighted.reason;

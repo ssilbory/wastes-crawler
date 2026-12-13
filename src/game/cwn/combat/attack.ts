@@ -112,7 +112,7 @@ export interface AttackOptions {
   charge?: boolean;
 }
 
-/** Rolls one attack and applies it. The caller has checked aim() and spent the action. */
+/** Rolls one attack and applies it, if aim() allows it. The caller has spent the action. */
 export function attack(
   b: Battle,
   rng: Rng,
@@ -121,7 +121,8 @@ export function attack(
   target: Combatant,
   options: AttackOptions = {},
 ): void {
-  const sighted = aim(b, attacker, weapon, target) as { ok: true; modifier: number };
+  const sighted = aim(b, attacker, weapon, target);
+  if (!sighted.ok) return;
   const burst = options.burst === true && weapon.burst;
   if (weapon.loaded !== null) weapon.loaded -= burst ? BURST_ROUNDS : 1;
   // Bless and Curse (6.1.3.5) count on hit rolls, damage, and Shock.

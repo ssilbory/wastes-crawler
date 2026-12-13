@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { act, whyNot, type Action } from '../../../../src/game/cwn/combat/actions.ts';
+import { attack } from '../../../../src/game/cwn/combat/attack.ts';
 import { scriptedRng } from '../../../helpers/scripted-rng.ts';
 import { battle, fighter, foe, knife, weapon, nth } from './helpers.ts';
 
@@ -46,6 +47,9 @@ describe('whyNot (CWN 2.4.3, 2.4.4)', () => {
     expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 0, target: 't' })).toBe(
       'charge from close range with a melee weapon',
     );
+    // A charge ends in the melee band, so it reaches only a foe there (Range bands).
+    expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 1, target: 't' })).toBe('not in melee');
+    t.band = 'melee';
     expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 1, target: 't' })).toBeNull();
     a.moveUsed = true;
     expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 1, target: 't' })).toBe(
@@ -152,8 +156,9 @@ describe('act (CWN 2.4.4)', () => {
   });
 
   it('charges into melee', () => {
-    const { a, b } = setup();
+    const { a, t, b } = setup();
     a.cover = true;
+    t.band = 'melee';
     act(b, scriptedRng([1]), { kind: 'charge', actor: 'a', weapon: 1, target: 't' });
     expect(a).toMatchObject({
       band: 'melee',
@@ -162,6 +167,19 @@ describe('act (CWN 2.4.4)', () => {
       mainUsed: true,
       moveUsed: true,
     });
+    expect(b.log.at(-1)).toBe('a misses t but deals 1 Shock.');
+  });
+
+  it('won’t charge what the weapon can’t touch (CWN 6.2.7), and never swings a blocked attack', () => {
+    const { a, t, b } = setup();
+    t.band = 'melee';
+    t.spirit = { form: 'spirit', powers: [] } as unknown as NonNullable<typeof t.spirit>;
+    expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 1, target: 't' })).toBe(
+      'only bare hands touch a spirit form',
+    );
+    const before = { hp: t.hp, log: b.log.length };
+    attack(b, scriptedRng([]), a, nth(a.weapons, 1), t, { charge: true });
+    expect({ hp: t.hp, log: b.log.length }).toEqual(before);
   });
 
   it('moves, twice using the Main action, and draws free attacks leaving melee', () => {
