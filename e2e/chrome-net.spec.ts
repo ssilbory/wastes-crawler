@@ -1,4 +1,5 @@
 import { devices, expect, test, type Page } from '@playwright/test';
+import { createRng } from '../src/rules/rng.ts';
 import { swipeUp } from './touch.ts';
 import { hereAction, ROSTER } from './chrome-wastes-world.ts';
 
@@ -10,24 +11,35 @@ async function start(page: Page) {
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
 }
-async function jackIn(page: Page, at: { x: number; y: number }, wireless?: string) {
-  await page.evaluate((at) => {
-    const key = 'wastes-crawler.chrome.world';
-    const w = JSON.parse(localStorage.getItem(key) as string);
-    const rook = w.crew[0];
-    rook.inventory.push({ kind: 'deck', id: 'scrap-deck', quantity: 1 });
-    rook.deck = 'scrap-deck';
-    rook.skills.program = 2;
-    rook.cyber.push({ id: 'cranial-jack', complication: null });
-    rook.programs = [
-      { id: 'unlock', kind: 'verb', from: 'bought' },
-      { id: 'door', kind: 'subject', from: 'bought' },
-    ];
-    rook.loaded = ['unlock', 'door'];
-    w.access = { [rook.id]: 4 };
-    w.crawl.at = at;
-    localStorage.setItem(key, JSON.stringify(w));
-  }, at);
+async function jackIn(
+  page: Page,
+  at: { x: number; y: number },
+  { wireless, seed }: { wireless?: string; seed?: number } = {},
+) {
+  await page.evaluate(
+    ({ at, rng }) => {
+      const key = 'wastes-crawler.chrome.world';
+      const w = JSON.parse(localStorage.getItem(key) as string);
+      const rook = w.crew[0];
+      rook.inventory.push({ kind: 'deck', id: 'scrap-deck', quantity: 1 });
+      rook.deck = 'scrap-deck';
+      rook.skills.program = 2;
+      rook.cyber.push({ id: 'cranial-jack', complication: null });
+      rook.programs = [
+        { id: 'unlock', kind: 'verb', from: 'bought' },
+        { id: 'door', kind: 'subject', from: 'bought' },
+        { id: 'stun', kind: 'verb', from: 'bought' },
+        { id: 'avatar', kind: 'subject', from: 'bought' },
+        { id: 'barrier', kind: 'subject', from: 'bought' },
+      ];
+      rook.loaded = rook.programs.map((p: { id: string }) => p.id);
+      if (rng) w.rng = rng;
+      w.access = { [rook.id]: 4 };
+      w.crawl.at = at;
+      localStorage.setItem(key, JSON.stringify(w));
+    },
+    { at, rng: seed === undefined ? null : createRng(seed).state() },
+  );
   await page.reload();
   await page.getByRole('button', { name: 'Jack in', exact: true }).click();
   const network = page.getByRole('dialog', { name: 'Network' });
@@ -109,10 +121,14 @@ test.describe('Cyberspace on a phone', () => {
       ratio: 1,
     });
     await page.getByRole('combobox', { name: 'Target' }).selectOption({ label: 'Safe at 2,6' });
-    await page.getByRole('button', { name: 'Run (Main)' }).click();
+    const run = page.getByRole('button', { name: 'Run (Main)' });
+    await run.evaluate((el) => el.scrollIntoView({ block: 'end' }));
+    await expect(jackOut).not.toBeInViewport();
+    await run.tap();
     await expect(page.getByRole('region', { name: 'Net log' })).toContainText(
       /The safe at 2,6 is unlocked\.|Unlock Door fails against the network's security\./,
     );
+    await expect(page.getByRole('status', { name: 'Action result' })).toBeInViewport({ ratio: 1 });
     await page.getByRole('button', { name: 'End round' }).click();
     await expect(
       page.getByRole('heading', { name: 'Old Transit Hub: the network, round 2' }),
@@ -141,7 +157,7 @@ async function enterRelay(page: Page) {
 
 test('wireless sessions can target other nodes without a move control', async ({ page }) => {
   await enterRelay(page);
-  await jackIn(page, { x: 3, y: 0 }, 'Camera at 3,0');
+  await jackIn(page, { x: 3, y: 0 }, { wireless: 'Camera at 3,0' });
   const map = page.getByRole('region', { name: 'Network nodes' });
   await map.getByRole('button', { name: 'Server' }).click();
   await expect(map).toContainText('Wireless · no movement');
@@ -197,4 +213,105 @@ test('selects nodes and moves through the relay server without crossing a closed
   await map.locator('details').getByRole('button', { name: 'Camera at 3,0' }).click();
   await expect(target).toHaveValue('0:3,0:camera');
   await expect(map.getByRole('alert')).toHaveCount(0);
+});
+
+async function reachServer(page: Page, seed: number) {
+  await enterRelay(page);
+  await jackIn(page, { x: 3, y: 0 }, { seed });
+  await page.getByRole('button', { name: /^Server/ }).click();
+  await page.getByRole('button', { name: 'Move here' }).click();
+}
+
+test('shows a parting Stun at the server as the hacker reaches the camera', async ({ page }) => {
+  await enterRelay(page);
+  await page.evaluate(() => {
+    const key = 'wastes-crawler.chrome.world';
+    const w = JSON.parse(localStorage.getItem(key) as string);
+    w.sites[w.crawl.site].net.fragged = { 'demon-0': 60, 'demon-1': 60 };
+    localStorage.setItem(key, JSON.stringify(w));
+  });
+  await jackIn(page, { x: 3, y: 0 }, { seed: 0 });
+  const map = page.getByRole('region', { name: 'Network nodes' });
+  await map.getByRole('button', { name: /^Server/ }).click();
+  await map.getByRole('button', { name: 'Move here' }).click();
+  await page.getByRole('button', { name: 'End round' }).click();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await map.getByRole('button', { name: /Camera at 3,0/ }).click();
+  await expect(map.getByRole('status', { name: 'Move result' })).toBeEmpty();
+  await map.getByRole('button', { name: 'Move here' }).click();
+  await expect(map.locator('.net-node[aria-current]')).toHaveAccessibleName(/Camera at 3,0/);
+  await expect(map.locator('.server .net-pulse.hit')).toHaveCount(1);
+  await expect(map.getByRole('status')).toHaveText('Shielding −5 · HP −2');
+  await expect(map.getByRole('status')).toBeInViewport({ ratio: 1 });
+});
+
+test('sends a packet to a breached barrier and clears it on a rejected action', async ({
+  page,
+}) => {
+  await reachServer(page, 2);
+  await page.getByRole('combobox', { name: 'Subject' }).selectOption('barrier');
+  await page.getByRole('button', { name: /Safe at 7,0/ }).click();
+  const run = page.getByRole('button', { name: 'Run (Main)' });
+  await expect(page.getByRole('status', { name: 'Action result' })).toBeEmpty();
+  await run.click();
+  await expect(page.getByRole('status', { name: 'Action result' })).toHaveText(
+    'The barrier is open.',
+  );
+  await expect(page.locator('.net-lock.open .net-shards')).toHaveCount(1);
+  await expect(page.locator('.net-node.safe .net-pulse.breach')).toHaveCount(1);
+  await page.evaluate(() => {
+    for (const animation of document.getAnimations()) {
+      animation.pause();
+      animation.currentTime = 385;
+    }
+  });
+  await expect(page.getByRole('region', { name: 'Network nodes' })).toHaveScreenshot(
+    'relay-breach.png',
+    { animations: 'allow' },
+  );
+  await run.click();
+  await expect(page.getByRole('alert')).toContainText('Main action is spent');
+  await expect(page.locator('.net-pulse, .net-packet, .net-shards')).toHaveCount(0);
+  await expect(page.getByRole('status', { name: 'Action result' })).toBeEmpty();
+});
+
+test('shows hits on the selected defender and separates incoming shielding and HP damage', async ({
+  page,
+}) => {
+  await reachServer(page, 2);
+  await page.getByRole('combobox', { name: 'Verb' }).selectOption('stun');
+  await page.getByRole('combobox', { name: 'Subject' }).selectOption('avatar');
+  const target = page.getByRole('button', { name: /Cataphract/ });
+  await target.click();
+  await page.getByRole('button', { name: 'Run (Main)' }).click();
+  await expect(target.locator('.net-loss')).toHaveText('−3');
+  await expect(target).toContainText('HP 17/20');
+  await expect(page.getByRole('status', { name: 'Action result' })).toContainText(
+    'hits the Cataphract for 3',
+  );
+  await page.getByRole('button', { name: 'End round' }).click();
+  await expect(page.getByRole('status', { name: 'Action result' })).toBeEmpty();
+  await page.getByRole('button', { name: 'End round' }).click();
+  await expect(page.locator('.net-stats')).toContainText('HP 0/8');
+  await expect(page.locator('.net-stats')).toContainText('Shielding 0');
+  await expect(page.getByRole('status', { name: 'Action result' })).toHaveText(
+    'Shielding −5 · HP −8',
+  );
+  await expect(page.locator('.net-vital .net-loss')).toHaveCount(2);
+  await expect(target.locator('.net-loss')).toHaveCount(0);
+});
+
+test('keeps failed program feedback without animation in reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await reachServer(page, 8);
+  await page.getByRole('combobox', { name: 'Subject' }).selectOption('barrier');
+  await page.getByRole('button', { name: /Safe at 7,0/ }).click();
+  await page.getByRole('button', { name: 'Run (Main)' }).click();
+  await expect(page.getByRole('status', { name: 'Action result' })).toContainText('fails against');
+  await expect(page.locator('.net-lock.closed')).toHaveCount(2);
+  await expect(page.locator('.net-node.safe .net-pulse.miss')).toHaveCount(1);
+  await expect(page.locator('.net-node.safe .net-pulse.miss')).toBeHidden();
+  expect(
+    await page.locator('.net-screen').evaluate((el) => el.getAnimations({ subtree: true }).length),
+  ).toBe(0);
 });

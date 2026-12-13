@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { here } from '../../game/cwn/crawl/levels.ts';
 import { copyFile, moveNode, terminate } from '../../game/cwn/net/actions.ts';
@@ -12,6 +12,8 @@ import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { networkMap, type MapNode } from '../../render/net-map.ts';
 import { DEFENDER_ART } from '../../render/net-defenders.ts';
+import { hackerEffect, programEffect, type NetEffect } from '../../render/net-fx.ts';
+import { NetPulse } from './NetPulse.tsx';
 import { NetMap } from './NetMap.tsx';
 import { Select } from '../builder/Field.tsx';
 import './net-screen.css';
@@ -42,9 +44,20 @@ export function NetScreen(props: {
   const [subject, setSubject] = useState(subjects[0] ?? '');
   const [choice, setChoice] = useState(s.node);
   const [feedback, setFeedback] = useState<'move' | 'action' | null>(null);
+  const [effect, setEffect] = useState<NetEffect | null>(null);
+  const resultRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    if (effect) resultRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [effect]);
+  const result = effect && (
+    <span ref={resultRef} key={s.log.length} class={effect.kind}>
+      {effect.message}
+    </span>
+  );
   const setTarget = (key: string) => {
     setChoice(key);
     setFeedback(null);
+    setEffect(null);
   };
   const defender = defenders.find((d) => d.key === choice);
   const target = defender || nodes.some((n) => n.key === choice) ? choice : '';
@@ -55,13 +68,25 @@ export function NetScreen(props: {
       ?.name ?? id;
   const deck = deckOf(ctx.data, o);
   const hacker = o.edges.includes('hacker');
-  const btn = (label: string, fn: Parameters<Play>[0], disabled = false) => (
+  const act = (fn: Parameters<Play>[0], program = false) => {
+    play((w, rng) => {
+      const { shield, node } = s;
+      const hp = o.hp;
+      const before = { botches: state.botches, damage: state.damage[target] ?? 0 };
+      const why = fn(w, rng);
+      if (why || !w.net) setEffect(null);
+      else if (program)
+        setEffect(programEffect(nodes, target, subject, before, state, s.log.at(-1) as string));
+      else setEffect(hackerEffect(node, shield - s.shield, hp - hackerOf(w).hp));
+      return why;
+    });
+  };
+  const btn = (label: string, fn: Parameters<Play>[0], program = false) => (
     <button
       type="button"
-      disabled={disabled}
       onClick={() => {
         setFeedback('action');
-        play(fn);
+        act(fn, program);
       }}
     >
       {label}
@@ -92,10 +117,22 @@ export function NetScreen(props: {
           </h1>
           <div class="net-stats">
             <strong>{o.name}</strong>
-            <span>
+            <span class="net-vital">
               HP {o.hp}/{o.maxHp}
+              {!!effect?.hp && (
+                <span key={s.log.length} aria-hidden="true" class="net-loss">
+                  −{effect.hp}
+                </span>
+              )}
             </span>
-            <span>Shielding {s.shield}</span>
+            <span class="net-vital">
+              Shielding {s.shield}
+              {!!effect?.shield && (
+                <span key={s.log.length} aria-hidden="true" class="net-loss shield">
+                  −{effect.shield}
+                </span>
+              )}
+            </span>
             <span>Access {world.access[o.id] ?? 0}</span>
             <span>{s.via}</span>
             <span>Main {s.main ? 'spent' : 'ready'}</span>
@@ -109,6 +146,11 @@ export function NetScreen(props: {
         </div>
         <NetMap
           nodes={nodes}
+          effect={
+            effect?.defender && defenders.some((d) => d.key === effect.defender) ? null : effect
+          }
+          sequence={s.log.length}
+          moveResult={feedback === 'move' ? result : null}
           level={s.level}
           defender={defender?.name}
           target={target}
@@ -118,7 +160,7 @@ export function NetScreen(props: {
           error={feedback === 'move' ? props.message : null}
           move={(key) => {
             setFeedback('move');
-            play((w, rng) => moveNode(ctx, w, rng, key));
+            act((w, rng) => moveNode(ctx, w, rng, key));
           }}
         />
         <div class="net-tools">
@@ -153,12 +195,16 @@ export function NetScreen(props: {
               />
             </div>
             <div class="net-actions">
-              {btn('Run (Main)', (w, rng) =>
-                runProgram(ctx, w, rng, verb, subject, target, 'main'),
+              {btn(
+                'Run (Main)',
+                (w, rng) => runProgram(ctx, w, rng, verb, subject, target, 'main'),
+                true,
               )}
               {hacker &&
-                btn('Run (free Main)', (w, rng) =>
-                  runProgram(ctx, w, rng, verb, subject, target, 'free'),
+                btn(
+                  'Run (free Main)',
+                  (w, rng) => runProgram(ctx, w, rng, verb, subject, target, 'free'),
+                  true,
                 )}
               {btn('Copy a datafile', (w) => copyFile(ctx, w))}
               {s.outUntil === null
@@ -168,6 +214,9 @@ export function NetScreen(props: {
               <button type="button" onClick={props.onCrew}>
                 Back to the crew
               </button>
+            </div>
+            <div role="status" aria-label="Action result" class="net-result">
+              {feedback === 'action' && result}
             </div>
           </section>
           <section aria-label="Defenders">
@@ -181,6 +230,7 @@ export function NetScreen(props: {
                     aria-pressed={target === d.key}
                     onClick={() => setTarget(d.key)}
                   >
+                    {effect?.defender === d.key && <NetPulse key={s.log.length} effect={effect} />}
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       {DEFENDER_ART.get(d.id)?.map(([fill, path]) => (
                         <path key={fill} fill={fill} d={path} />

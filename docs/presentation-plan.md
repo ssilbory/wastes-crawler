@@ -397,3 +397,14 @@ watchdogs wear amber headsets with cyan visors.
 
 Selecting a defender by touch, mouse or keyboard updates the program target.
 The hacker stays in place. Running an Avatar program still requires the server node.
+
+### V11c: Hacking effects
+
+A program scans its target in cyan. A failed check pulses amber. Opening a closed
+barrier sends a packet down its link and scatters pixels around the lock. Defender
+hits flash on the portrait, or at the server if the defender drops out. When
+the hacker takes damage, Shielding and HP show their losses separately.
+
+Results stay by the program controls or Move here until the next action or target selection.
+Reduced motion keeps the text and skips the animated overlays. Effects draw
+from resolved actions and never delay input or change saved game state.
