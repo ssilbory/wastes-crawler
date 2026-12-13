@@ -16,10 +16,8 @@ import { PartyPanel } from './PartyPanel.tsx';
 import { RevivePopOut, useReviveAsk } from './HealerPanel.tsx';
 import { ScreenWindows } from './ScreenWindows.tsx';
 import { SurrenderPopOut, surrenderOpen } from './SurrenderPanel.tsx';
-import { LockPopOut } from './LockPopOut.tsx';
 import { DeadPopOut, useDeadAsk } from './DeadAsk.tsx';
-import { FreedPopOut, freedOpen } from './FreedPanel.tsx';
-import { LadenPopOut, ladenOpen } from './LadenPopOut.tsx';
+import { ChoicePopOuts, ladenOpen } from './LadenPopOut.tsx';
 import type { PartyScreen } from './PartyButtons.tsx';
 import { JournalPanel } from './JournalPanel.tsx';
 import { PopOut } from './PopOut.tsx';
@@ -60,6 +58,7 @@ export function DungeonScreen(props: {
   const revive = useReviveAsk(w);
   const dead = useDeadAsk(w);
   const deadOpen = dead.offer !== null && !revive.open && !surrenderOpen(w);
+  const blocked = revive.open || surrenderOpen(w) || deadOpen;
   const s = w.dungeon as NonNullable<World['dungeon']>;
   const [mapOpen, setMapOpen] = useState(false);
   const [campOpen, setCampOpen] = useState(false);
@@ -268,19 +267,7 @@ export function DungeonScreen(props: {
             <SurrenderPopOut world={w} onChange={props.onChange} />
           )}
           {deadOpen && <DeadPopOut world={w} ask={dead} onChange={props.onChange} />}
-          {freedOpen(w) && !revive.open && !surrenderOpen(w) && !deadOpen && (
-            <FreedPopOut world={w} onChange={props.onChange} />
-          )}
-          <LadenPopOut
-            world={w}
-            hidden={revive.open || surrenderOpen(w) || deadOpen || freedOpen(w)}
-            onChange={props.onChange}
-          />
-          <LockPopOut
-            world={w}
-            hidden={revive.open || surrenderOpen(w) || deadOpen || ladenOpen(w)}
-            onChange={props.onChange}
-          />
+          <ChoicePopOuts world={w} blocked={blocked} onChange={props.onChange} />
           {/* Everything but the camp is a window from the ☰ menu (Sam's call). */}
           <ScreenWindows
             world={w}

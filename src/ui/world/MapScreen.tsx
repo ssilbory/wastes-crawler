@@ -13,9 +13,7 @@ import { RevivePopOut, useReviveAsk } from './HealerPanel.tsx';
 import { ScreenWindows } from './ScreenWindows.tsx';
 import { DeadPopOut, useDeadAsk } from './DeadAsk.tsx';
 import { SurrenderPopOut, surrenderOpen } from './SurrenderPanel.tsx';
-import { FreedPopOut, freedOpen } from './FreedPanel.tsx';
-import { LadenPopOut, ladenOpen } from './LadenPopOut.tsx';
-import { LockPopOut } from './LockPopOut.tsx';
+import { ChoicePopOuts, ladenOpen } from './LadenPopOut.tsx';
 import { PopOut } from './PopOut.tsx';
 import { useKeys } from '../keys.ts';
 import { useSettings } from '../settings-store.ts';
@@ -64,6 +62,7 @@ export function MapScreen(props: {
   // Then about the dead, where someone can question or raise them (Sam's call).
   const dead = useDeadAsk(w);
   const deadOpen = dead.offer !== null && !revive.open && !surrenderOpen(w);
+  const blocked = revive.open || surrenderOpen(w) || deadOpen;
   const map = regionMap(data, w.region);
   const [plan, setPlan] = useState<{ version: number; plan: QuarterPlan } | null>(null);
   const current = plan?.version === props.version ? plan.plan : suggestPlan(w, data);
@@ -100,7 +99,7 @@ export function MapScreen(props: {
   // over an encounter or on a coach.
   const planning = !w.encounter && !w.coach;
   const pass = () => props.onPass(current);
-  const canPlan = !w.encounter && !revive.open && !surrenderOpen(w) && !deadOpen && !ladenOpen(w);
+  const canPlan = !w.encounter && !blocked && !ladenOpen(w);
   const target = destination
     ? (destination.dungeon ?? destination.lair ?? destination.label)
     : 'None';
@@ -225,19 +224,7 @@ export function MapScreen(props: {
             <SurrenderPopOut world={w} onChange={props.onChange} />
           )}
           {deadOpen && <DeadPopOut world={w} ask={dead} onChange={props.onChange} />}
-          {freedOpen(w) && !revive.open && !surrenderOpen(w) && !deadOpen && (
-            <FreedPopOut world={w} onChange={props.onChange} />
-          )}
-          <LadenPopOut
-            world={w}
-            hidden={revive.open || surrenderOpen(w) || deadOpen || freedOpen(w)}
-            onChange={props.onChange}
-          />
-          <LockPopOut
-            world={w}
-            hidden={revive.open || surrenderOpen(w) || deadOpen || ladenOpen(w)}
-            onChange={props.onChange}
-          />
+          <ChoicePopOuts world={w} blocked={blocked} onChange={props.onChange} />
           {/* Everything but the quarter's plan is a window from the ☰ menu (Sam's call). */}
           <ScreenWindows
             world={w}

@@ -2,6 +2,8 @@ import { leaveNewSmallest } from '../../game/world/party-load.ts';
 import type { World } from '../../game/world/types.ts';
 import { ladenView } from '../../render/stash-view.ts';
 import { data } from '../builder/data.ts';
+import { FreedPopOut, freedOpen } from './FreedPanel.tsx';
+import { LockPopOut } from './LockPopOut.tsx';
 import { PopOut } from './PopOut.tsx';
 import { StashPanel } from './StashPanel.tsx';
 
@@ -35,5 +37,17 @@ export function LadenPopOut(props: { world: World; hidden: boolean; onChange: ()
         </div>
       </section>
     </PopOut>
+  );
+}
+
+/** The freed captive, Too laden, and lock prompts, one at a time, once no earlier ask is open. */
+export function ChoicePopOuts(props: { world: World; blocked: boolean; onChange: () => void }) {
+  const { world: w, blocked, onChange } = props;
+  return (
+    <>
+      {freedOpen(w) && !blocked && <FreedPopOut world={w} onChange={onChange} />}
+      <LadenPopOut world={w} hidden={blocked || freedOpen(w)} onChange={onChange} />
+      <LockPopOut world={w} hidden={blocked || ladenOpen(w)} onChange={onChange} />
+    </>
   );
 }
