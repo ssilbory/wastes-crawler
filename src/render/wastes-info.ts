@@ -89,5 +89,8 @@ export function wastesHexInfo(
 export function lowFuelWarning(ctx: WastesContext, w: WastesWorld): string | null {
   const low = lowFuel(ctx, w);
   if (!low) return null;
-  return `Low fuel: ${low.carried.toFixed(1)} aboard, ${low.need.toFixed(1)} to reach ${low.site.name}.`;
+  // Tenths: the need rounds up and the fuel aboard down, so a shortfall never reads as enough.
+  const need = Math.ceil(low.need * 10 - 1e-6);
+  const carried = Math.min(Math.floor(low.carried * 10 + 1e-6), need - 1);
+  return `Low fuel: ${(carried / 10).toFixed(1)} aboard, ${(need / 10).toFixed(1)} to reach ${low.site.name}.`;
 }

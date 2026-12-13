@@ -24,8 +24,12 @@ export function barterLeft(ctx: WastesContext, w: WastesWorld): number | null {
   if (!site) return null;
   const room = fuelSpace(ctx, w);
   const allowed = ctx.content.fuel.barter.unitsPerDay - tradedToday(w, site.id);
-  return Math.max(0, Math.min(allowed, room.fuel + room.spare));
+  const left = Math.max(0, Math.min(allowed, room.fuel + room.spare));
+  return Math.round(left * 1e9) / 1e9;
 }
+
+/** Units to the hundredth, rounded down so the shown limit is always tradeable. */
+const shownUnits = (units: number): string => `${Math.floor(units * 100 + 1e-6) / 100}`;
 
 /** Scrap that many units cost here: the local fuel price, times the barter markup, in scrap. */
 export function barterScrap(ctx: WastesContext, w: WastesWorld, units: number): number {
@@ -44,7 +48,7 @@ export function barterFuel(ctx: WastesContext, w: WastesWorld, units: number): s
   if (room.fuel + room.spare <= 1e-9) return 'the tank and the jerrycans are full';
   const left = barterLeft(ctx, w) as number;
   if (left <= 1e-9) return 'they won’t trade more fuel today';
-  if (units > left + 1e-9) return `they’ll trade ${left} units at most`;
+  if (units > left + 1e-9) return `they’ll trade ${shownUnits(left)} units at most`;
   const amount = Math.min(units, left);
   const scrap = barterScrap(ctx, w, amount);
   const unpaid = payFor(ctx, w, scrap * ctx.content.currency.scrap, 'scrap');
