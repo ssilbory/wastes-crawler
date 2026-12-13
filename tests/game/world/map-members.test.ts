@@ -9,6 +9,7 @@ import {
   memberCheck,
   note,
   restQuarter,
+  setHp,
 } from '../../../src/game/world/members.ts';
 import { findPath, regionMap, seenHexes } from '../../../src/game/world/region.ts';
 import { hexKey } from '../../../src/rules/hex.ts';
@@ -121,6 +122,11 @@ describe('party members', () => {
     expect(grukk.character.strain.value).toBe(1);
     hurt(w, grukk, 99);
     expect(grukk.character.hp.current).toBe(1);
+    // A member at 0 HP, asleep after a revive, isn't brought up to 1 by a mishap.
+    setHp(grukk, 0);
+    hurt(w, grukk, 3);
+    expect(grukk.character.hp.current).toBe(0);
+    setHp(grukk, 1);
     healNight(data, grukk);
     expect(grukk.character.hp.current).toBe(2);
     grukk.frail = true;
