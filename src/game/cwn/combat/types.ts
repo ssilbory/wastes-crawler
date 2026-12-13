@@ -11,10 +11,12 @@ import type {
 } from '../../../data/schemas/cwn/index.ts';
 import type { Dice } from '../../../data/schemas/index.ts';
 import type { Band } from '../../../rules/cwn/bands.ts';
+import type { BattleEvent } from './events.ts';
 import type { GracedKit, ReflexKit } from './graced-kit.ts';
 import type { WandKit } from './item-kit.ts';
 import type { ZombieKit } from './zombie-kit.ts';
 
+export type { BattleEvent } from './events.ts';
 export type { GracedKit, ReflexKit } from './graced-kit.ts';
 export type { WandKit } from './item-kit.ts';
 export type { ZombieKit } from './zombie-kit.ts';
@@ -308,6 +310,8 @@ export interface Battle {
   first: Side;
   combatants: Combatant[];
   log: string[];
+  /** Every attack's result, for the floats; absent in battles begun before it was kept. */
+  events?: BattleEvent[];
   /** Ongoing hacking programs (4.3.4): who runs them, the Verb, the target, and when Glitch ends. */
   programs: { hacker: string; verb: string; target: string; until: number | null }[];
   /** Access left for the day, by hacker (4.1.3). */

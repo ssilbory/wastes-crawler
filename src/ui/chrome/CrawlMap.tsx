@@ -5,6 +5,7 @@ import {
   lockMarks,
   MAP_KEY,
   mapKeyKinds,
+  minimapMarks,
   seenSquares,
   seenStairs,
   squareMarks,
@@ -35,31 +36,27 @@ export const crawlWindow = (h: Here): MapWindow =>
     CRAWL_CELL,
   );
 
-/**
- * The squares the crew has seen on this level, with their walls and doors, and the crew. The full
- * map fills the seen squares, marks what's on them, and has a scale and compass under it; a square
- * clicked walks the crew there. `linesOnly` draws just the walls, doors, stairs, and the crew's
- * arrow, for the preview beside the view.
- */
+/** The seen squares of this level and the crew; `mini` is the outline preview beside the view. */
 export function CrawlMap(props: {
   h: Here;
   label: string;
-  linesOnly?: boolean;
+  variant?: 'full' | 'mini';
   onPick?: ((cell: Cell) => void) | undefined;
   /** Only this part of the map, with no legend, as a phone shows it. */
   window?: MapWindow | undefined;
 }) {
-  const { h, linesOnly, onPick, window: part } = props;
+  const { h, onPick, window: part } = props;
+  const mini = props.variant === 'mini';
   const squares = seenSquares(h);
   const lines = mapLines(squares, h.map.edge, CRAWL_CELL);
   const stairs = seenStairs(h);
-  const marks = linesOnly ? [] : squareMarks(h);
+  const marks = mini ? minimapMarks(squareMarks(h)) : squareMarks(h);
   const { x, y } = h.crawl.at;
   const crewOn = (s: Cell) => s.x === x && s.y === y;
   const marked = (s: Cell) => marks.some((m) => m.x === s.x && m.y === s.y);
   const arrow = { n: '▲', e: '▶', s: '▼', w: '◀' }[h.crawl.facing];
   const foes =
-    !linesOnly && h.state.net.analyzed.includes(h.crawl.level)
+    !mini && h.state.net.analyzed.includes(h.crawl.level)
       ? h.level.features.filter(
           (f) =>
             (f.kind === 'foes' || f.kind === 'boss' || (f.kind === 'sentry' && !marked(f.at))) &&
@@ -68,7 +65,7 @@ export function CrawlMap(props: {
       : [];
   const width = h.map.width * CRAWL_CELL;
   const height = h.map.height * CRAWL_CELL;
-  const box = linesOnly
+  const box = mini
     ? [
         (x - (WINDOW.width - 1) / 2) * CRAWL_CELL,
         (y - (WINDOW.height - 1) / 2) * CRAWL_CELL,
@@ -80,16 +77,14 @@ export function CrawlMap(props: {
       : [-2, -2, width + 4, height + LEGEND_HEIGHT + 4];
   return (
     <svg
-      class={['crawl-map', linesOnly && 'lines-only', onPick && 'pickable']
-        .filter(Boolean)
-        .join(' ')}
+      class={['crawl-map', mini && 'mini', onPick && 'pickable'].filter(Boolean).join(' ')}
       viewBox={box.join(' ')}
       role="img"
       aria-label={props.label}
       data-cell-size={CRAWL_CELL}
       onClick={onPick && ((e) => pickSquare(e, CRAWL_CELL, h.map.width, h.map.height, onPick))}
     >
-      {!linesOnly && <path class="mapped-floor" d={floorPath(squares, CRAWL_CELL)} />}
+      {!mini && <path class="mapped-floor" d={floorPath(squares, CRAWL_CELL)} />}
       <path class="walls" d={wallPath(lines)} />
       {lines
         .filter((l) => l.kind === 'door')
@@ -112,7 +107,7 @@ export function CrawlMap(props: {
           )}
         </g>
       ))}
-      {!linesOnly && <LockBars locks={lockMarks(h)} size={CRAWL_CELL} title={MAP_KEY.lock.title} />}
+      <LockBars locks={lockMarks(h)} size={CRAWL_CELL} title={MAP_KEY.lock.title} />
       <MapMarks marks={marks} table={MAP_KEY} size={CRAWL_CELL} at={h.crawl.at} />
       {foes.map((f) => (
         <circle
@@ -126,7 +121,7 @@ export function CrawlMap(props: {
       <text class="crew" x={x * CRAWL_CELL + CRAWL_CELL / 2} y={y * CRAWL_CELL + CRAWL_CELL * 0.75}>
         {arrow}
       </text>
-      {!linesOnly && !part && <MapLegend legend={crawlLegend(h, CRAWL_CELL)} />}
+      {!mini && !part && <MapLegend legend={crawlLegend(h, CRAWL_CELL)} />}
     </svg>
   );
 }

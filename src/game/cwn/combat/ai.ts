@@ -205,11 +205,19 @@ export function advance(b: Battle, rng: Rng): void {
   toPartyTurn(b, rng);
 }
 
+const autoDone = (b: Battle, maxRounds: number) =>
+  b.winner !== null || roadExit(b) !== undefined || b.round > maxRounds;
+
+/** Plays one auto-resolve round; false once the fight ends, waits on the road, or times out. */
+export function autoRound(b: Battle, rng: Rng, maxRounds = 50): boolean {
+  toPartyTurn(b, rng);
+  if (autoDone(b, maxRounds)) return false;
+  playSide(b, rng);
+  toPartyTurn(b, rng);
+  return !autoDone(b, maxRounds);
+}
+
 /** Auto-resolves the fight: both sides play themselves until one wins, or a round limit. */
 export function autoResolve(b: Battle, rng: Rng, maxRounds = 50): void {
-  toPartyTurn(b, rng);
-  while (!b.winner && !roadExit(b) && b.round <= maxRounds) {
-    playSide(b, rng);
-    toPartyTurn(b, rng);
-  }
+  while (autoRound(b, rng, maxRounds));
 }

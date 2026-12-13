@@ -78,6 +78,8 @@ describe('zombies in a fight', () => {
     attack(b, s([20]), a, nth(a.weapons, 0), z);
     expect(b.log).toContain('A head shot drops Cannibal Zombie 1.');
     expect(z.status).toBe('dead');
+    // The blow shows the HP it took: all of it.
+    expect(b.events?.at(-1)).toMatchObject({ kind: 'hit', target: z.id, amount: z.maxHp });
     const r = foe('rage-zombie');
     attack(battle([a, r]), s([20]), a, nth(a.weapons, 0), r);
     expect(r.hp).toBeGreaterThan(0);

@@ -1,6 +1,6 @@
 // What the fight screen shows moving (docs/presentation-plan.md, V3): who acts next this round, and
 // the numbers that float up off a slot after a batch of turns. Read-only; the blows come from the
-// battle's events (src/game/combat/attack.ts) and everything else from the change in HP.
+// battle's events (src/game/combat/attack.ts, src/game/cwn/combat/events.ts), else HP change.
 import { describe } from '../game/combat/commands.ts';
 import { canAct } from '../game/combat/targeting.ts';
 import type { Battle, BattleEvent, SideId } from '../game/combat/types.ts';
@@ -37,12 +37,18 @@ const TEXT: Record<BattleEvent['kind'], (n: number) => string> = {
   turned: () => 'turned',
 };
 
+/** Either game's fight: its blows (same shape in src/game/cwn/combat/events.ts) and HP now. */
+export interface FxSource {
+  events?: readonly Pick<BattleEvent, 'kind' | 'target' | 'amount'>[] | null | undefined;
+  combatants: readonly { id: string; hp: number }[];
+}
+
 /**
  * The numbers to float over each slot after a batch of turns: every blow since `eventsFrom`, and,
  * for anyone whose HP changed without a blow (a spell, a fire, a healing), the change itself.
  */
 export function floats(
-  b: Battle,
+  b: FxSource,
   eventsFrom: number,
   hpBefore: ReadonlyMap<string, number>,
 ): Map<string, Float[]> {
