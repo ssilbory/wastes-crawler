@@ -1613,6 +1613,19 @@
   "salvage": {
     "componentOdds": 6
   },
+  "wrecks": {
+    "odds": {
+      "road": 8,
+      "ordinary": 12,
+      "dangerous": 10
+    },
+    "fuel": {
+      "count": 1,
+      "sides": 6,
+      "modifier": 0
+    },
+    "encounterOdds": 6
+  },
   "market": {
     "restockDays": 7,
     "sellPercent": 50

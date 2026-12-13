@@ -232,6 +232,7 @@ export function newWastesWorld(
     living: { paidThrough: ctx.content.living.monthDays, squatting: false },
     cyberCare: tracks.cyberCare,
     explored: {},
+    siphoned: {},
     scouted: {},
     dronesFlown: [],
     encounter: null,

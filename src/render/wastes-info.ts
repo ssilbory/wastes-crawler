@@ -1,10 +1,12 @@
 // What the crew knows of a hex on a Chrome Wastes map, for the overlay on it: the drive from the
-// rig first, then the land, a site and its services, a highway off the map, and what a scout saw.
+// rig first, then the land, a site and its services, a highway off the map, a wreck, and what a
+// scout saw.
 import type { WastesSite, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { foeName } from '../game/cwn/wastes/encounters.ts';
 import { route, viewOf } from '../game/cwn/wastes/map.ts';
 import { siteAt } from '../game/cwn/wastes/sites.ts';
 import { rigDaily, type WastesContext } from '../game/cwn/wastes/world.ts';
+import { wreckAt } from '../game/cwn/wastes/wrecks.ts';
 import { fuelForSteps, hexSteps } from '../rules/cwn/wastes.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
 
@@ -73,6 +75,7 @@ export function wastesHexInfo(
         : `${terrain.name}: impassable`,
       ...(site ? servicesOf(site) : []),
       ...(exit ? [`Off the map: ${exit.name}`] : []),
+      ...(wreckAt(ctx, w, h) ? ['A wreck by the road, with fuel to siphon'] : []),
       ...(scouted === undefined
         ? []
         : [entry ? `Scouted: ${foeName(ctx, entry)} waiting` : 'Scouted: nothing moving']),

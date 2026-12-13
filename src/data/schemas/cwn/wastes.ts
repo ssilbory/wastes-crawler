@@ -238,6 +238,19 @@ export const WastesContentSchema = z.strictObject({
   }),
   /** 1 in N chance of a special component from each foe vehicle wrecked (Sam's call). */
   salvage: z.strictObject({ componentOdds: z.int().min(1) }),
+  /**
+   * Roadside wrecks (Sam's call): 1 in N of a map's open hexes by danger holds one, the fuel the
+   * crew siphons from it, and 1 in N that siphoning brings the map's encounter.
+   */
+  wrecks: z.strictObject({
+    odds: z.strictObject({
+      road: z.int().min(1),
+      ordinary: z.int().min(1),
+      dangerous: z.int().min(1),
+    }),
+    fuel: DiceSchema,
+    encounterOdds: z.int().min(1),
+  }),
   /** Trading (Sam's calls): stock changes every so many days; goods sell for a share of list. */
   market: z.strictObject({ restockDays: z.int().min(1), sellPercent: z.int().min(1).max(100) }),
   /**
@@ -447,6 +460,8 @@ export const WastesWorldSchema = z.strictObject({
     .default({}),
   /** Hex keys seen, by map. */
   explored: z.record(IdSchema, z.array(z.string())),
+  /** Wrecks already siphoned, as hex keys by map; where wrecks lie follows from stockSeed. */
+  siphoned: z.record(IdSchema, z.array(z.string())).default({}),
   /** Today's encounter checks already made by scouting drones: hex key to table line, or -1. */
   scouted: z.record(z.string(), z.int().min(-1)),
   /** Drones flown today, as "operator:index". */

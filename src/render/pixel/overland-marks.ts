@@ -1,5 +1,5 @@
 // The pixel overland's icons and its light (docs/presentation-plan.md, V8). Icons sit on a layer
-// of their own over the land: towns, dungeon mouths, groves, lairs, camps, roads off the map, the
+// of their own over the land: towns, dungeon mouths, groves, lairs, camps, roads off the map, wrecks, the
 // party's banner, and the compass, so moving the party never redraws the land. Both layers are lit
 // by the hour (hex-art.ts's tint for the quarter of the day) through the material ramps: a warm
 // morning, a plain day, a red evening, a dim blue night. Hexes only seen show paler, as the chart's
@@ -28,6 +28,7 @@ export function marksFrame(cells: readonly HexCell[], size: number, w: number, h
     if (c.lair) blit(f, ICONS.lair, ...at(c), 0);
     if (c.camp) blit(f, ICONS.camp, ...at(c), 0);
     if (c.exit) blit(f, ICONS.exit, ...at(c), 0);
+    if (c.wreck) blit(f, ICONS.wreck, ...at(c), 0);
   }
   // The banner last, a little aside so the place it stands at still shows.
   for (const c of cells) if (c.party) blit(f, ICONS.party, ...at(c, 0.45, -0.15), 0);

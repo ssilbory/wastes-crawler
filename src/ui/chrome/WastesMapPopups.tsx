@@ -47,9 +47,9 @@ function Legend(props: { ctx: WastesContext; world: WastesWorld }) {
         ))}
       </ul>
       <p class="hint">
-        The rig sits on its hex; towns, gates, and sites show their marks; a highway runs in a dark
-        band; the route is dotted to the destination. Grey hexes are unexplored. Drag to pan, and
-        use − and + (or Ctrl and the wheel) to zoom.
+        The rig sits on its hex; towns, gates, and sites show their marks; a wrecked car marks fuel
+        to siphon; a highway runs in a dark band; the route is dotted to the destination. Grey hexes
+        are unexplored. Drag to pan, and use − and + (or Ctrl and the wheel) to zoom.
       </p>
     </section>
   );

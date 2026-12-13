@@ -266,8 +266,23 @@
 .hex .grove,
 .hex .lair,
 .hex .camp,
+.hex .wreck,
 .hex .exit {
   pointer-events: none;
+}
+
+#hi-wreck .body {
+  fill: #7a4a2a;
+  stroke: #2a1d14;
+  stroke-width: 0.08;
+}
+
+#hi-wreck .glass {
+  fill: #140d08;
+}
+
+#hi-wreck .wheel {
+  fill: #2a1d14;
 }
 
 #hi-camp .tent {

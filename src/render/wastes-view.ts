@@ -3,8 +3,12 @@
 import type { WastesContent, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { contractObjective } from '../game/cwn/wastes/contract.ts';
 import { viewOf } from '../game/cwn/wastes/map.ts';
+import { unspentWrecks } from '../game/cwn/wastes/wrecks.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
 import { hexCenter, hexPoints, type HexCell } from './hex-view.ts';
+
+/** What the map calls a wreck still holding fuel. */
+export const WRECK = 'A wreck to siphon';
 
 export function wastesCells(
   w: WastesWorld,
@@ -18,6 +22,7 @@ export function wastesCells(
   const onRoute = new Set(route.map(hexKey));
   const target = contractObjective(content, w)?.place;
   const targetKey = target?.map.id === w.map ? hexKey(target.site) : null;
+  const wrecks = unspentWrecks(content, w);
   const cells: HexCell[] = [];
   for (let row = 0; row < view.height; row++) {
     for (let col = 0; col < view.width; col++) {
@@ -57,6 +62,7 @@ export function wastesCells(
         grove: null,
         lair: null,
         camp: null,
+        wreck: known && wrecks.has(key) ? WRECK : null,
       });
     }
   }

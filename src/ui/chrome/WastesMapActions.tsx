@@ -2,6 +2,7 @@ import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { travelTo } from '../../game/cwn/wastes/journey.ts';
 import { camp, driveTo, fuelShortfall, scavengeFuel } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { siphonWreck, wreckAt } from '../../game/cwn/wastes/wrecks.ts';
 import type { Hex } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
 import type { MapPopup } from './WastesMapPopups.tsx';
@@ -43,6 +44,11 @@ export function WastesMapActions(props: {
       {!busy && fuelShortfall(ctx, world) > 0 && (
         <button type="button" onClick={() => play((w, rng) => scavengeFuel(ctx, w, rng))}>
           Scavenge fuel
+        </button>
+      )}
+      {!busy && wreckAt(ctx, world) && (
+        <button type="button" onClick={() => play((w, rng) => siphonWreck(ctx, w, rng))}>
+          Siphon the wreck
         </button>
       )}
       {!busy && props.somethingHere && (

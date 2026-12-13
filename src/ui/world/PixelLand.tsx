@@ -21,8 +21,12 @@ function toURL(f: Frame, light: ReturnType<typeof overlandLight>): string {
 /** What the icon layer draws from: each place's icons and where the party stands. */
 const marksSignature = (cells: readonly HexCell[]) =>
   cells
-    .filter((c) => c.site || c.dungeon || c.grove || c.lair || c.camp || c.exit || c.party)
-    .map((c) => [c.key, c.site, c.dungeon, c.grove, c.lair, c.camp, c.exit, c.party].join(':'))
+    .filter(
+      (c) => c.site || c.dungeon || c.grove || c.lair || c.camp || c.exit || c.wreck || c.party,
+    )
+    .map((c) =>
+      [c.key, c.site, c.dungeon, c.grove, c.lair, c.camp, c.exit, c.wreck, c.party].join(':'),
+    )
     .join('|');
 
 /**
