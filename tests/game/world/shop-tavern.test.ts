@@ -12,7 +12,9 @@ import {
 } from '../../../src/game/world/shop.ts';
 import { bench, catchUpXp, inWorld, recruit, rejoin } from '../../../src/game/world/tavern.ts';
 import { wipe } from '../../../src/game/world/town.ts';
-import { freeSlot } from '../../../src/game/world/npcs.ts';
+import { addNpc, freeSlot } from '../../../src/game/world/npcs.ts';
+import { projectText } from '../../../src/render/crafting-view.ts';
+import type { World } from '../../../src/game/world/types.ts';
 import { scriptedRng } from '../../helpers/scripted-rng.ts';
 import { inventoryErrors } from '../../../src/game/character/equipment.ts';
 import { findPeople } from '../../../src/game/character/people.ts';
@@ -314,6 +316,41 @@ describe('the tavern', () => {
     expect(recruit(w, data, fresh, 'auto')).toEqual({ ok: true });
     expect(w.members.map((m) => m.character.xp)).toEqual([1]);
     expect(w.members[0]).toMatchObject({ row: 0, column: 0 });
+  });
+
+  it('clears what the fallen party had going, and never hands out a fallen lead’s id', () => {
+    const w = world();
+    bench(w, data, 'm-3');
+    const work = { kind: 'gear' as const, item: 'axe-war', quality: 'normal' as const };
+    const at = { daysLeft: 3, town: w.lastTown };
+    w.projects.push({ ...work, ...at, crafter: 'm-0', staying: false });
+    w.projects.push({ ...work, ...at, crafter: 'm-3', staying: true });
+    Object.assign(addNpc(w, data, 'beast', 'herd-beast', 'herd-beast', 'Bess', true) ?? {}, {
+      master: 'm-1',
+    });
+    addNpc(w, data, 'hireling', 'guard', 'thug-or-militia', 'Pell', true);
+    const horse = { type: 'horse', hp: 5, maxHp: 5, inventory: [] };
+    w.mounts.push({ ...horse, id: 'mount-0', name: 'Dun', rider: 'm-1' });
+    w.mounts.push({ ...horse, id: 'mount-1', name: 'Bay', rider: null });
+    w.workings.push({
+      working: 'w',
+      town: w.lastTown,
+      lead: 'm-1',
+      daysLeft: 9,
+      away: 0,
+      done: null,
+    });
+    const lost = w.projects[0] as World['projects'][number];
+    wipe(w, data);
+    expect(w.projects.map((p) => p.crafter)).toEqual(['m-3']);
+    expect(w.npcs.map((n) => n.name)).toEqual(['Pell']);
+    expect(w.mounts.map((m) => m.rider)).toEqual([null, null]);
+    expect(projectText(w, data, lost)).toBe('A lost crafter: Axe, War, 3 days left');
+    for (const n of [5, 6]) {
+      const c = { ...starter('snag'), id: `char-0000000${n}0000000${n}` };
+      expect(recruit(w, data, c, 'auto')).toEqual({ ok: true });
+    }
+    expect(w.members.map((m) => m.id)).toEqual(['m-2', 'm-4']);
   });
 
   it('holds six PCs', () => {
