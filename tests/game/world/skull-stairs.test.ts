@@ -10,7 +10,8 @@ import { locatedStairs, stairsOf } from '../../../src/game/world/skull-stairs.ts
 import { queryTheSkull } from '../../../src/game/world/skull.ts';
 import type { Member, World } from '../../../src/game/world/types.ts';
 import { minimapFeatures } from '../../../src/render/automap-mini.ts';
-import { automap } from '../../../src/render/automap-view.ts';
+import { automap, MAP_CELL } from '../../../src/render/automap-view.ts';
+import { automapWindow } from '../../../src/render/automap-window.ts';
 import { below, place, state } from '../dungeon/helpers.ts';
 import { data, member, world } from './helpers.ts';
 
@@ -131,6 +132,21 @@ describe('Query the Skull: where the stairs lie', () => {
     expect(map.key).toEqual(['out', 'down']);
     expect(map.cells.map((c) => c.key)).not.toContain('9,0');
     expect(minimapFeatures(map).marks).toEqual(map.marks);
+  });
+
+  it("widens the phone's and the minimap's window to show a stair named but not seen", () => {
+    const w = below();
+    const shows = (x: number, y: number) => {
+      const map = automap(w, data);
+      if (!map) throw new Error('no map');
+      const r = automapWindow(map, state(w).at);
+      const [cx, cy] = [x * MAP_CELL, y * MAP_CELL];
+      return cx >= r.x && cx < r.x + r.width && cy >= r.y && cy < r.y + r.height;
+    };
+    expect(shows(9, 0)).toBe(false);
+    ask(w);
+    expect(shows(9, 0)).toBe(true);
+    expect(shows(1, 8)).toBe(true);
   });
 
   it('keeps the marks on the chart when the party climbs out, and through a save', () => {
