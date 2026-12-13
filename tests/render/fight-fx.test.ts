@@ -4,6 +4,13 @@ import { flash, floats, MAX_FLOATS, turnOrder } from '../../src/render/fight-fx.
 import type { Attack } from '../../src/game/combat/types.ts';
 import { scriptedRng } from '../helpers/scripted-rng.ts';
 import { standardBattle, who } from '../game/combat/helpers.ts';
+import { attack as cwnAttack } from '../../src/game/cwn/combat/attack.ts';
+import {
+  battle as cwnBattle,
+  fighter as cwnFighter,
+  foe as cwnFoe,
+  knife,
+} from '../game/cwn/combat/helpers.ts';
 
 const hpOf = (b: ReturnType<typeof standardBattle>) =>
   new Map(b.combatants.map((c) => [c.id, c.hp]));
@@ -92,5 +99,34 @@ describe('floating numbers', () => {
           { text: '-1', kind },
         ]),
       ).toBe('struck');
+  });
+});
+
+describe('floating numbers in a Chrome Wastes fight', () => {
+  it('floats each attack’s result, and an unexplained change in HP', () => {
+    const a = cwnFighter('a', { band: 'melee', hp: 20, maxHp: 20 });
+    const t = cwnFoe('t', { band: 'melee', meleeAc: 15, hp: 30, maxHp: 30, soak: 0 });
+    const b = cwnBattle([a, t], { events: [] });
+    const hp = new Map(b.combatants.map((c) => [c.id, c.hp]));
+    cwnAttack(b, scriptedRng([2]), a, knife({ shock: null }), t);
+    cwnAttack(b, scriptedRng([2]), a, knife(), t);
+    cwnAttack(b, scriptedRng([19, 4]), a, knife({ shock: null, trauma: null }), t);
+    a.hp -= 3;
+    const out = floats(b, 0, hp);
+    expect(out.get('t')).toEqual([
+      { text: 'miss', kind: 'miss' },
+      { text: '-1 Shock', kind: 'shock' },
+      { text: '-4', kind: 'hit' },
+    ]);
+    expect(out.get('a')).toEqual([{ text: '-3', kind: 'harm' }]);
+    expect(flash(out.get('t'))).toBe('struck');
+  });
+
+  it('reads a battle that kept no blows from its HP alone', () => {
+    const t = cwnFoe('t');
+    const b = cwnBattle([t]);
+    const hp = new Map([['t', t.hp]]);
+    t.hp += 2;
+    expect(floats(b, 0, hp).get('t')).toEqual([{ text: '+2', kind: 'heal' }]);
   });
 });

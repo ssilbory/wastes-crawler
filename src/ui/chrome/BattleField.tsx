@@ -1,6 +1,7 @@
 import type { ChaseArt } from '../../render/chase-art.ts';
 import { VehicleArt } from './VehicleArt.tsx';
 import type { FieldArt, FieldChip, FieldSide } from '../../render/cwn-field.ts';
+import { flash, type Float } from '../../render/fight-fx.ts';
 import { FIELD_ART, FIELD_TRIM } from '../../render/field-art.ts';
 import type { Band } from '../../rules/cwn/bands.ts';
 
@@ -31,11 +32,13 @@ function Art(props: { art: FieldArt; flip: boolean }) {
 function Chip(props: {
   chip: FieldChip;
   state: 'acting' | 'target' | null;
-  change: number | undefined;
+  floats: Float[] | undefined;
+  batchKey: number;
   onPick: ((c: FieldChip) => void) | null;
 }) {
-  const { chip: c, state, change } = props;
+  const { chip: c, state } = props;
   const level = c.health > 0.5 ? 'ok' : c.health > 0.25 ? 'hurt' : 'low';
+  const hit = flash(props.floats);
   const inner = (
     <>
       <Art art={c.art} flip={c.side === 'enemy'} />
@@ -48,9 +51,14 @@ function Chip(props: {
         {c.status ? ` · ${c.status}` : ''}
       </span>
       {c.tags.length > 0 && <span class="bf-tags">{c.tags.join(' · ')}</span>}
-      {change !== undefined && (
-        <span class={`bf-change ${change < 0 ? 'bf-loss' : 'bf-gain'}`}>
-          {change > 0 ? `+${change}` : `−${-change}`}
+      {hit && (
+        // Keyed by the batch, so each batch plays its flash and numbers afresh (fight-fx.css).
+        <span class={`fx ${hit}`} key={props.batchKey} aria-hidden="true">
+          {props.floats?.map((f, i) => (
+            <span key={i} class={`float ${f.kind}`} style={{ animationDelay: `${i * 0.25}s` }}>
+              {f.text}
+            </span>
+          ))}
         </span>
       )}
     </>
@@ -87,7 +95,9 @@ export function BattleField(props: {
   enemy: FieldSide;
   actor: string | null;
   target: string | null;
-  changes: Record<string, number>;
+  /** Numbers to float up off each chip from the last step, and that step's key. */
+  floats: ReadonlyMap<string, Float[]>;
+  batchKey: number;
   canPick: (c: FieldChip) => boolean;
   onPick: (c: FieldChip) => void;
 }) {
@@ -96,7 +106,8 @@ export function BattleField(props: {
       key={c.id}
       chip={c}
       state={c.id === props.actor ? 'acting' : c.id === props.target ? 'target' : null}
-      change={props.changes[c.id]}
+      floats={props.floats.get(c.id)}
+      batchKey={props.batchKey}
       onPick={props.canPick(c) ? props.onPick : null}
     />
   );

@@ -559,19 +559,13 @@
   font-size: 0.7rem;
   opacity: 0.7;
 }
-.bf-change {
-  position: absolute;
-  top: 1px;
-  right: 4px;
-  font-weight: 800;
-  font-size: 0.9rem;
-  animation: bf-pop 1.6s ease-out forwards;
+/* The fight's flash and floating numbers (fight-fx.css), sized down to fit a chip. */
+.bf .float {
+  font-size: 1.15rem;
 }
-.bf-loss {
-  color: #ff7a63;
-}
-.bf-gain {
-  color: #9fdc7a;
+.bf .float.miss,
+.bf .float.turned {
+  font-size: 0.95rem;
 }
 @keyframes bf-pop {
   0% {
@@ -786,7 +780,6 @@ button.cmd kbd {
   fill: #9fdc7a;
 }
 @media (prefers-reduced-motion: reduce) {
-  .bf-change,
   .rs-unit .rs-change {
     animation: none;
   }
