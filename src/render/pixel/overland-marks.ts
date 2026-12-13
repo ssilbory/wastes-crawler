@@ -1,9 +1,9 @@
 // The pixel overland's icons and its light (docs/presentation-plan.md, V8). Icons sit on a layer
-// of their own over the land: towns, dungeon mouths, groves, lairs, camps, roads off the map, wrecks, the
-// party's banner, and the compass, so moving the party never redraws the land. Both layers are lit
-// by the hour (hex-art.ts's tint for the quarter of the day) through the material ramps: a warm
-// morning, a plain day, a red evening, a dim blue night. Hexes only seen show paler, as the chart's
-// wash did, and fog dims less than the land, so the known world stands out at night.
+// of their own over the land: towns, dungeon mouths, groves, lairs, camps, roads off the map,
+// wrecks, the party's banner, and the compass, so moving the party never redraws the land. Both
+// layers are lit by the hour (hex-art.ts's tint for the quarter of the day) through the material
+// ramps: a warm morning, a plain day, a red evening, a dim blue night. Hexes only seen show paler,
+// as the chart's wash did, and fog dims less than the land, so the known world stands out at night.
 import type { DayTint } from '../hex-art.ts';
 import type { HexCell } from '../hex-view.ts';
 import { ICONS } from './bitmaps.ts';
