@@ -140,6 +140,23 @@ describe('Query the Skull: where the stairs lie', () => {
     expect(state(deep).stairs['barrow-lower']).toEqual(['0,0']);
   });
 
+  it('says a stair the party stands on lies right here', () => {
+    const w = place(below(), 'barrow-upper', 9, 0, 'n');
+    ask(w);
+    expect(lastNote(w)).toBe(
+      'The dead tell of 2 stairs on this level; the nearest, a stair down, lies right here.',
+    );
+  });
+
+  it('names the north-westerly of two stairs equally near', () => {
+    // 4 across and 4 down from each of the stair down and the way out.
+    const w = place(below(), 'barrow-upper', 5, 4, 'n');
+    ask(w);
+    expect(lastNote(w)).toBe(
+      'The dead tell of 2 stairs on this level; the nearest, a stair down, lies 4 squares north and 4 east.',
+    );
+  });
+
   it('gives a plain no on a level with no stairs, marking nothing', () => {
     const w = place(below(), 'barrow-lower', 3, 3, 'n');
     ask(w, stairless);

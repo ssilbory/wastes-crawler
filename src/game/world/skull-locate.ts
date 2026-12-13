@@ -95,6 +95,7 @@ export function locatedMarks(
 
 /** The place nearest a cell, in squares across and down. */
 export const nearestTo = <T extends { at: Cell }>(at: Cell, cells: T[]): T =>
+  // Ties go to the first listed: for stairs, the most north-westerly (stairsOf lists row by row).
   cells.reduce((a, b) =>
     Math.abs(b.at.x - at.x) + Math.abs(b.at.y - at.y) <
     Math.abs(a.at.x - at.x) + Math.abs(a.at.y - at.y)
