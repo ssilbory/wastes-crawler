@@ -66,7 +66,7 @@ describe('floating numbers', () => {
     expect(floats(b, 0, new Map()).size).toBe(0);
   });
 
-  it('floats what the blows leave unexplained: healed or burned after a hit, harmed after a miss', () => {
+  it('floats what the blows leave unexplained: burned after a hit, harmed after a miss', () => {
     const b = standardBattle([['thug-or-militia']]);
     const [snag, thug] = [who(b, 'Snag'), who(b, 'foe-0-0')];
     thug.hp = 20;
@@ -74,15 +74,11 @@ describe('floating numbers', () => {
     const hp = hpOf(b);
     b.rng = scriptedRng([15, 4]);
     resolveAttack(b, snag, snag.attacks[0] as Attack, thug);
-    thug.hp += 3;
-    expect(floats(b, 0, hp).get(thug.id)).toEqual([
-      { text: '-7', kind: 'hit' },
-      { text: '+3', kind: 'heal' },
-    ]);
+    expect(thug.hp).toBe(13);
     thug.hp -= 5;
     expect(floats(b, 0, hp).get(thug.id)).toEqual([
       { text: '-7', kind: 'hit' },
-      { text: '-2', kind: 'harm' },
+      { text: '-5', kind: 'harm' },
     ]);
     b.rng = scriptedRng([1]);
     const [from, was] = [b.events?.length ?? 0, thug.hp];
@@ -92,6 +88,25 @@ describe('floating numbers', () => {
       { text: 'miss', kind: 'miss' },
       { text: '-4', kind: 'harm' },
     ]);
+  });
+
+  it('floats healing for a struck slot only when its HP ends above where it began', () => {
+    const b = standardBattle([['thug-or-militia']]);
+    const [snag, thug] = [who(b, 'Snag'), who(b, 'foe-0-0')];
+    thug.hp = 20;
+    const hp = hpOf(b);
+    b.rng = scriptedRng([15, 4]);
+    resolveAttack(b, snag, snag.attacks[0] as Attack, thug);
+    const hit = { text: '-7', kind: 'hit' };
+    // A blow a ward absorbed: recorded, but no HP lost.
+    thug.hp = 20;
+    expect(floats(b, 0, hp).get(thug.id)).toEqual([hit]);
+    // Struck, then healed back but still below the start.
+    thug.hp = 16;
+    expect(floats(b, 0, hp).get(thug.id)).toEqual([hit]);
+    // Struck, then healed past the start: the float is the net rise.
+    thug.hp = 23;
+    expect(floats(b, 0, hp).get(thug.id)).toEqual([hit, { text: '+3', kind: 'heal' }]);
   });
 
   it('floats no healing for a killing blow that rolled more than the HP left', () => {
@@ -163,16 +178,18 @@ describe('floating numbers in a Chrome Wastes fight', () => {
     expect(flash(out.get('t'))).toBe('struck');
   });
 
-  it('floats HP the blows leave unexplained, but no healing from overkill', () => {
+  it('floats harm the blows leave unexplained, but no healing below the start or from overkill', () => {
     const a = cwnFighter('a', { band: 'melee', hp: 20, maxHp: 20 });
     const t = cwnFoe('t', { band: 'melee', meleeAc: 15, hp: 30, maxHp: 30, soak: 0 });
     const b = cwnBattle([a, t], { events: [] });
     const hp = new Map(b.combatants.map((c) => [c.id, c.hp]));
     cwnAttack(b, scriptedRng([19, 4]), a, knife({ shock: null, trauma: null }), t);
     t.hp += 1;
+    expect(floats(b, 0, hp).get('t')).toEqual([{ text: '-4', kind: 'hit' }]);
+    t.hp -= 3;
     expect(floats(b, 0, hp).get('t')).toEqual([
       { text: '-4', kind: 'hit' },
-      { text: '+1', kind: 'heal' },
+      { text: '-2', kind: 'harm' },
     ]);
     t.hp = 2;
     const from = b.events?.length ?? 0;

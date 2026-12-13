@@ -44,8 +44,8 @@ export interface FxSource {
 }
 
 /**
- * The numbers to float over each slot after a batch of turns: every blow since `eventsFrom`, and,
- * for any change in HP the blows don't explain (a spell, a fire, a healing), that change itself.
+ * The numbers to float over each slot after a batch of turns: every blow since `eventsFrom`, any
+ * loss of HP the blows don't explain (a spell, a fire), and any net rise in HP (a healing).
  */
 export function floats(
   b: FxSource,
@@ -65,9 +65,10 @@ export function floats(
     if (before === undefined) continue;
     // Blows record the damage rolled, so they explain no more loss than there was HP to lose.
     const explained = Math.min(lost.get(c.id) ?? 0, Math.max(0, before));
-    const delta = c.hp - (before - explained);
-    if (delta === 0) continue;
-    add(c.id, delta < 0 ? { text: `${delta}`, kind: 'harm' } : { text: `+${delta}`, kind: 'heal' });
+    const harm = c.hp - (before - explained);
+    if (harm < 0) add(c.id, { text: `${harm}`, kind: 'harm' });
+    // A blow can record more than was lost (a ward, a hold on death), so only a net rise heals.
+    else if (c.hp > before) add(c.id, { text: `+${c.hp - before}`, kind: 'heal' });
   }
   for (const [id, list] of out) out.set(id, list.slice(-MAX_FLOATS));
   return out;
