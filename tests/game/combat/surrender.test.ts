@@ -62,6 +62,32 @@ describe('a row that breaks', () => {
     expect(rest.map((c) => [c.status, c.surrendered])).toEqual(Array(4).fill(['fled', false]));
   });
 
+  it('lets slow pursuers roll their Exert total even when it is below 0 (SRD 2.6.1)', () => {
+    const b = standardBattle([thugs(5)]);
+    for (const c of fighters(b, 'party')) {
+      c.skills = Object.fromEntries(Object.entries(c.skills).filter(([k]) => k !== 'exert'));
+      c.modifiers = { ...c.modifiers, dex: -1, con: -1 };
+    }
+    expect(partyExert(b)).toBeLessThan(0);
+    const [t1, ...rest] = foes(b) as Combatant[];
+    (t1 as Combatant).status = 'dead';
+    // The thugs flee on 1 + 1 + 1; the party's 1 + 2, its Exert total, and +2 can't beat that.
+    const pursue = 3 - 2 - partyExert(b);
+    b.rng = scriptedRng([6, 6, 1, 1, 1, pursue - 1]);
+    checkMorale(b);
+    expect(rest.map((c) => [c.status, c.surrendered])).toEqual(Array(4).fill(['fled', false]));
+  });
+
+  it('gets away when no one is left to give chase', () => {
+    const b = standardBattle([thugs(5)]);
+    for (const c of fighters(b, 'party')) c.noncombatant = true;
+    const [t1, ...rest] = foes(b) as Combatant[];
+    (t1 as Combatant).status = 'dead';
+    b.rng = scriptedRng([6, 6, 1, 1, 6, 6]);
+    checkMorale(b);
+    expect(rest.map((c) => [c.status, c.surrendered])).toEqual(Array(4).fill(['fled', false]));
+  });
+
   it('surrenders when run down', () => {
     const b = standardBattle([thugs(5)]);
     const [t1, ...rest] = foes(b) as Combatant[];
