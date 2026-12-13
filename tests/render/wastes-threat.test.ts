@@ -4,14 +4,19 @@ import { dangerWord, threatLines } from '../../src/render/wastes-threat.ts';
 import { content } from '../game/cwn/wastes/helpers.ts';
 
 const { dangers } = content.threat;
-const odds = (winRate: number, downRate: number): Trial => ({ way: 'only', winRate, downRate });
+const odds = (winRate: number, downRate: number): Trial => ({
+  way: 'only',
+  winRate,
+  downRate,
+  foughtOn: false,
+});
 
 describe('wastes threat', () => {
   it('words each way of fighting with its danger, as the fantasy words its trial fights', () => {
     expect(
       threatLines(dangers, [
-        { way: 'foot', winRate: 0.824, downRate: 0.45 },
-        { way: 'rig', winRate: 1, downRate: 0 },
+        { way: 'foot', winRate: 0.824, downRate: 0.45, foughtOn: false },
+        { way: 'rig', winRate: 1, downRate: 0, foughtOn: false },
       ]),
     ).toEqual([
       'On foot, risky: the crew wins 82% of trial fights, and someone goes down in 45%.',
@@ -22,6 +27,12 @@ describe('wastes threat', () => {
     ]);
     expect(threatLines(dangers, [odds(0.1, 1)])[0]).toMatch(/^Deadly: the crew wins 10%/);
     expect(threatLines(dangers, [])).toEqual([]);
+  });
+
+  it('says when the trials fought on where the player may drive away', () => {
+    expect(threatLines(dangers, [{ ...odds(0.7, 0.2), foughtOn: true }])).toEqual([
+      'Risky: the crew wins 70% of trial fights, and someone goes down in 20%, fighting on rather than driving away once their vehicles are wrecked.',
+    ]);
   });
 
   it('names a danger at each boundary of the odds (Sam’s call, Threat readout)', () => {

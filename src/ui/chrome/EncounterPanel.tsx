@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { foeName, passBy } from '../../game/cwn/wastes/encounters.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
+import { fightWays } from '../../game/cwn/wastes/threat.ts';
 import { driveOff, run } from '../../game/cwn/wastes/road.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
@@ -37,7 +38,7 @@ export function EncounterPanel(props: {
   const line = viewOf(ctx.content, world.map).map.encounters[
     enc.entry
   ] as WastesContext['content']['maps'][number]['encounters'][number];
-  const rigChoice = !line.ride && world.rig.hp > 0;
+  const rigChoice = fightWays(ctx, world).includes('rig');
   const attack = enc.hostile ? 'Fight' : 'Attack';
   return (
     <div role="group" aria-label="Encounter">

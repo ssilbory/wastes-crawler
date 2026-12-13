@@ -26,7 +26,7 @@ const bikers: WastesEncounter = {
   kind: 'npc',
   id: 'gang-member',
   count: 2,
-  ride: { model: 'van', fittings: [], weapons: ['rifle'], crew: 2 },
+  ride: { model: 'van', fittings: [], weapons: ['rifle'], crew: 1 },
   weight: 1,
   bullets: null,
   scrap: null,
@@ -62,7 +62,7 @@ const world = (entry: number, count = 2) => {
 };
 
 describe('weighing a wastes encounter by trial fights', () => {
-  it('weighs the fights the panel offers', () => {
+  it('weighs the fights the panel offers, as it offers them', () => {
     const w = world(THUGS);
     expect(fightWays(ctx, w)).toEqual(['foot', 'rig']);
     w.rig.hp = 0;
@@ -151,7 +151,7 @@ describe('weighing a wastes encounter by trial fights', () => {
 
   it('counts wins and the crew going down', () => {
     const easy = way(THUGS, 1, 'rig', 20);
-    expect(easy).toEqual({ way: 'rig', winRate: 1, downRate: 0 });
+    expect(easy).toEqual({ way: 'rig', winRate: 1, downRate: 0, foughtOn: false });
     const hard = way(SNIPERS, 6, 'foot', 20) as Trial;
     expect(hard.winRate).toBeLessThan(0.5);
     expect(hard.downRate).toBeGreaterThan(0.5);
@@ -159,6 +159,7 @@ describe('weighing a wastes encounter by trial fights', () => {
 
   it('fights on when the last foe vehicle is wrecked with foes left on foot', () => {
     const t = way(ROAD, 2, 'only', 30) as Trial;
+    expect(t.foughtOn).toBe(true);
     expect(t.winRate + t.downRate).toBeGreaterThan(0);
   });
 });

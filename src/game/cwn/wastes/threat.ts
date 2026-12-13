@@ -19,6 +19,8 @@ export interface Trial {
   winRate: number;
   /** The share of trials in which one of the crew ends mortally wounded, stabilized, down, or dead. */
   downRate: number;
+  /** Whether a trial wrecked the foes' last vehicle and fought on, where the player may drive away. */
+  foughtOn: boolean;
 }
 
 const DOWN: ReadonlySet<Status> = new Set(['mortal', 'stable', 'down', 'dead']);
@@ -59,7 +61,10 @@ export function threatKey(w: WastesWorld): string | null {
 export const threatSeed = (key: string): string =>
   `wastes-threat-${createRng(key).state().join('-')}`;
 
-/** The fights the encounter panel offers: on foot or from a working rig against foes on foot. */
+/**
+ * The fights the encounter panel offers (EncounterPanel.tsx): on foot or from a working rig
+ * against foes on foot, else the one fight.
+ */
 export function fightWays(ctx: WastesContext, w: WastesWorld): FightWay[] {
   const enc = w.encounter;
   if (!enc) return [];
@@ -73,7 +78,7 @@ export interface Weighing {
   seed: string;
   fights: number;
   ways: FightWay[];
-  tallies: { wins: number; downs: number }[];
+  tallies: { wins: number; downs: number; foughtOn: boolean }[];
   run: number;
 }
 
@@ -87,7 +92,7 @@ export function startWeighing(ctx: WastesContext, w: WastesWorld, fights: number
     seed: threatSeed(key),
     fights,
     ways,
-    tallies: ways.map(() => ({ wins: 0, downs: 0 })),
+    tallies: ways.map(() => ({ wins: 0, downs: 0, foughtOn: false })),
     run: 0,
   };
 }
@@ -102,6 +107,7 @@ function trialFight(ctx: WastesContext, g: Weighing, at: number, i: number): voi
   autoResolve(b, rng);
   // With the last foe vehicle wrecked and foes left on foot, the trial fights on.
   if (roadExit(b)) {
+    tally.foughtOn = true;
     answerRoadExit(b, false);
     autoResolve(b, rng);
   }
@@ -118,7 +124,7 @@ export function weighSome(ctx: WastesContext, g: Weighing, slice: number): Trial
   if (g.run < total) return null;
   return g.ways.map((way, at) => {
     const t = g.tallies[at] as Weighing['tallies'][number];
-    return { way, winRate: t.wins / g.fights, downRate: t.downs / g.fights };
+    return { way, winRate: t.wins / g.fights, downRate: t.downs / g.fights, foughtOn: t.foughtOn };
   });
 }
 

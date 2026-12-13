@@ -22,7 +22,10 @@ export function dangerWord(dangers: readonly ThreatDanger[], t: Trial): string {
 export function threatLines(dangers: readonly ThreatDanger[], trials: readonly Trial[]): string[] {
   return trials.map((t) => {
     const word = dangerWord(dangers, t);
-    const odds = `the crew wins ${percent(t.winRate)} of trial fights, and someone goes down in ${percent(t.downRate)}.`;
+    const exit = t.foughtOn
+      ? ', fighting on rather than driving away once their vehicles are wrecked'
+      : '';
+    const odds = `the crew wins ${percent(t.winRate)} of trial fights, and someone goes down in ${percent(t.downRate)}${exit}.`;
     return t.way === 'only'
       ? `${word.charAt(0).toUpperCase()}${word.slice(1)}: ${odds}`
       : `${WAY[t.way]}, ${word}: ${odds}`;
