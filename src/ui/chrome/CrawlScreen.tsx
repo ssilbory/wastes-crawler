@@ -15,6 +15,8 @@ import type { WalkResult } from '../../rules/grid-path.ts';
 import type { Cell } from '../../rules/grid.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { isShortcut } from '../keys.ts';
+import { KeyHelp } from '../world/KeyHelp.tsx';
+import { crawlKeys } from '../../render/key-help.ts';
 import { PHONE, useMedia } from '../media.ts';
 import { getSettings } from '../settings-store.ts';
 import { play as playSound } from '../sound.ts';
@@ -117,6 +119,7 @@ export function CrawlScreen(props: {
       {label}
     </button>
   );
+  const keyHelp = <KeyHelp rows={crawlKeys(getSettings())} />;
   const noteList = (
     <ul>
       {notes.map((n) => (
@@ -181,6 +184,7 @@ export function CrawlScreen(props: {
                 {network && open('network', 'Jack in')}
                 {open('log', 'Road log')}
                 {button('Back to the rig', (w) => leaveSite(ctx, w), atExit)}
+                {keyHelp}
               </DungeonControls>
             )}
           </div>
@@ -197,6 +201,7 @@ export function CrawlScreen(props: {
               <div class="actions exploration-actions" role="group" aria-label="Explore">
                 {network && open('network', 'Jack in')}
                 {open('log', 'Road log')}
+                {keyHelp}
               </div>
             </PopOut>
           )}

@@ -2,7 +2,7 @@ import { castWhyNot } from '../../game/cwn/combat/casting.ts';
 import type { Action } from '../../game/cwn/combat/actions.ts';
 import { isUp } from '../../game/cwn/combat/attack.ts';
 import type { Battle, Combatant } from '../../game/cwn/combat/types.ts';
-import type { Command } from '../../render/cwn-commands.ts';
+import { ORDER_KEYS, type Command } from '../../render/cwn-commands.ts';
 import { Select } from '../builder/Field.tsx';
 import { panelProps, Tabs } from '../tabs.tsx';
 import { DefaultOrder } from './DefaultOrder.tsx';
@@ -15,9 +15,6 @@ import { WandOrders } from './WandOrders.tsx';
 /** Who can be aimed at: foes still up and not riding inside something (shoot the vehicle). */
 export const targets = (b: Battle) =>
   b.combatants.filter((x) => x.side === 'enemy' && isUp(x) && !x.aboard);
-
-/** The keys for the first ten commands: 1 to 9, then 0. */
-export const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
 
 export type OrdersTab = 'combat' | 'spells' | 'summons' | 'arts';
 
@@ -96,7 +93,7 @@ export function BattleOrders(props: {
                       title={x.why ?? undefined}
                       onClick={() => props.onAct(x.action)}
                     >
-                      {KEYS[i] && <kbd aria-hidden="true">{KEYS[i]}</kbd>}
+                      {ORDER_KEYS[i] && <kbd aria-hidden="true">{ORDER_KEYS[i]}</kbd>}
                       {x.label}
                     </button>
                   ),

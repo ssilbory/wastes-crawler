@@ -7,7 +7,7 @@ import { advance, autoResolve, autoRound, settle } from '../../game/cwn/combat/a
 import { answerRoadExit, roadExit } from '../../game/cwn/combat/driving.ts';
 import type { Battle } from '../../game/cwn/combat/types.ts';
 import { roundDelay } from '../../game/settings.ts';
-import { commandsFor } from '../../render/cwn-commands.ts';
+import { commandsFor, ORDER_KEYS } from '../../render/cwn-commands.ts';
 import { floats, type Float } from '../../render/fight-fx.ts';
 import {
   actorsOf,
@@ -24,7 +24,9 @@ import { getSettings } from '../settings-store.ts';
 import { BattleField } from './BattleField.tsx';
 import { cwn } from './data.ts';
 import { RoadStrip } from './RoadStrip.tsx';
-import { BattleOrders, KEYS, targets, type OrdersTab } from './BattleOrders.tsx';
+import { BattleOrders, targets, type OrdersTab } from './BattleOrders.tsx';
+import { KeyHelp } from '../world/KeyHelp.tsx';
+import { CHROME_FIGHT_KEYS } from '../../render/key-help.ts';
 
 /** The fight's log, newest at the bottom and kept in view; the last action's lines stand out. */
 function FightLog(props: { log: readonly string[]; fresh: number }) {
@@ -151,7 +153,7 @@ export function BattleView(props: {
       return;
     }
     // The number keys give the Combat tab's orders.
-    const cmd = shownTab === 'combat' ? commands[KEYS.indexOf(e.key)] : undefined;
+    const cmd = shownTab === 'combat' ? commands[ORDER_KEYS.indexOf(e.key)] : undefined;
     if (cmd && cmd.why === null) onAct(cmd.action);
   };
   useEffect(() => {
@@ -195,6 +197,7 @@ export function BattleView(props: {
               <button type="button" onClick={auto}>
                 Auto-resolve
               </button>
+              <KeyHelp rows={CHROME_FIGHT_KEYS} />
             </div>
           )}
           {battle.winner && <div class="actions">{props.children}</div>}

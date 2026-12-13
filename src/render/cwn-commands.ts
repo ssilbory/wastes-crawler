@@ -9,6 +9,9 @@ import { ROAD_BANDS } from '../game/cwn/combat/driving.ts';
 import { hasWorkingVehicle } from '../game/cwn/combat/harm.ts';
 import type { Battle, Combatant, CombatWeapon } from '../game/cwn/combat/types.ts';
 
+/** The keys for the first ten commands: 1 to 9, then 0. */
+export const ORDER_KEYS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+
 export type CommandGroup = 'Attack' | 'Drive' | 'Gun' | 'Move' | 'Defend' | 'Aid' | 'Drone';
 
 export interface Command {

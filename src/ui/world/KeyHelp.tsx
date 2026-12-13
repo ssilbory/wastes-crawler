@@ -1,12 +1,23 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { KeyRow } from '../../render/key-help.ts';
 import { useKeys } from '../keys.ts';
 import { SheetDialog } from './SheetDialog.tsx';
 
-/** A Keys button, and `?`, for the list of keys this screen answers to (render/key-help.ts). */
+/** A Keys button, and `?` (again to close), for the list of keys this screen answers to (render/key-help.ts). */
 export function KeyHelp(props: { rows: readonly KeyRow[] }) {
   const [open, setOpen] = useState(false);
   useKeys({ '?': () => setOpen(true) });
+  // The open sheet owns the keyboard, so `?` closing it is heard here rather than in useKeys.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== '?' || e.repeat) return;
+      e.preventDefault();
+      setOpen(false);
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [open]);
   return (
     <>
       <button
