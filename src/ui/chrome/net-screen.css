@@ -124,7 +124,7 @@
 .net-actions {
   margin-top: 12px;
 }
-.net-screen button:not(.net-node) {
+.net-screen button:not(.net-node, .net-defenders button) {
   color: #d8f9fa;
   background: #15374a;
   box-shadow:
@@ -133,7 +133,7 @@
     0 2px #010911;
   padding: 7px;
 }
-.net-screen button:not(.net-node):hover {
+.net-screen button:not(.net-node, .net-defenders button):hover {
   background: #245068;
 }
 .net-screen .net-actions button:first-child,
@@ -148,6 +148,70 @@
 .net-screen .net-actions button:first-child:hover,
 .net-screen .net-pick button:hover {
   background: #a1fff9;
+}
+.net-screen .net-defenders {
+  display: grid;
+  list-style: none;
+  padding: 0;
+  gap: 5px;
+}
+.net-defenders button {
+  --accent: #ff7bad;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 3px 9px 3px 4px;
+  text-align: left;
+  background: #0c2130;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px #020a10;
+}
+.net-defenders .watchdog {
+  --accent: var(--amber);
+}
+.net-defenders svg {
+  width: 48px;
+  height: 48px;
+  shape-rendering: crispEdges;
+  background: radial-gradient(color-mix(in srgb, var(--accent) 22%, #040e19), #040e19);
+}
+.net-profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 6px;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.net-profile strong {
+  color: var(--accent);
+  font: 1.3rem/1 var(--font-term);
+}
+.net-commands,
+.net-health {
+  grid-column: 1/-1;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.net-health {
+  height: 4px;
+  background: #020a10;
+  mask: repeating-linear-gradient(to right, black 0 calc(10% - 2px), transparent 0 10%);
+}
+.net-health span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.net-defenders button:hover:not(:disabled) {
+  background: #193849;
+}
+.net-defenders button[aria-pressed='true'] {
+  background: #124657;
+  border-color: var(--signal);
+  box-shadow: inset 3px 0 var(--signal);
 }
 @media (max-width: 760px) {
   .net-screen {
