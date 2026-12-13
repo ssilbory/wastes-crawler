@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   advance,
   autoResolve,
+  autoRound,
   autoTurn,
   bestAttack,
   playSide,
@@ -222,5 +223,21 @@ describe('the AI', () => {
     const stalemate = battle([fighter('a', { weapons: [] }), foe('t', { weapons: [] })]);
     autoResolve(stalemate, scriptedRng([]), 3);
     expect(stalemate).toMatchObject({ winner: null, round: 4 });
+  });
+
+  it('auto-resolves a round at a time, the foes first when they won initiative', () => {
+    const b = battle([fighter('a', { weapons: [] }), foe('t', { weapons: [] })], {
+      turn: 'enemy',
+      first: 'enemy',
+    });
+    expect(autoRound(b, scriptedRng([]), 2)).toBe(true);
+    expect(b).toMatchObject({ round: 2, turn: 'party' });
+    expect(autoRound(b, scriptedRng([]), 2)).toBe(false);
+    expect(b.round).toBe(3);
+    // Already over: nothing more is played.
+    expect(autoRound(b, scriptedRng([]), 2)).toBe(false);
+    expect(b.round).toBe(3);
+    const won = battle([fighter('a'), foe('t', { status: 'dead' })], { winner: 'party' });
+    expect(autoRound(won, scriptedRng([]))).toBe(false);
   });
 });
