@@ -369,6 +369,18 @@ describe('hitting a vehicle (CWN 2.4.8, 2.4.8.3)', () => {
     expect(b.log.at(-1)).toBe('a hits v with Heavy Pistol for 5.');
   });
 
+  it('keeps each hit and miss for the floating numbers, armor taken off', () => {
+    const v = car('v', 'enemy');
+    const a = fighter('a');
+    const b = battle([a, v]);
+    attack(b, scriptedRng([20, 8]), a, nth(a.weapons, 0), v);
+    attack(b, scriptedRng([1]), a, nth(a.weapons, 0), v);
+    expect(b.events).toEqual([
+      { kind: 'hit', actor: 'a', target: 'v', amount: 2 },
+      { kind: 'miss', actor: 'a', target: 'v', amount: 0 },
+    ]);
+  });
+
   it('suffers Traumatic Hits only from machine-breaking guns, which may be heavy', () => {
     const v = car('v', 'enemy', { traumaTarget: 1, immunity: 'heavy-only' });
     const a = fighter('a');

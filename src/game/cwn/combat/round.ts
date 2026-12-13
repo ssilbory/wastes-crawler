@@ -42,6 +42,7 @@ export function startBattle(rng: Rng, combatants: Combatant[], footSide?: Side):
     first,
     combatants,
     log: [log],
+    events: [],
     moraleChecked: { firstDeath: false, halfDown: false },
     winner: null,
     programs: [],

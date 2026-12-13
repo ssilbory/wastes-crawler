@@ -21,7 +21,7 @@ import { battle, fighter, foe, knife, weapon, nth } from './helpers.ts';
 describe('startBattle (CWN 2.4.2)', () => {
   it('rolls side initiative with the best Dex, PCs winning ties', () => {
     const b = startBattle(scriptedRng([3, 4]), [fighter('a', { dexModifier: 1 }), foe('t')]);
-    expect(b).toMatchObject({ turn: 'party', first: 'party', round: 1 });
+    expect(b).toMatchObject({ turn: 'party', first: 'party', round: 1, events: [] });
     expect(startBattle(scriptedRng([2, 4]), [fighter('a'), foe('t')]).first).toBe('enemy');
     // A clumsy crew's -2 counts; its drone's 0 doesn't lift it.
     const slow = [fighter('a', { dexModifier: -2 }), fighter('d', { kind: 'drone' }), foe('t')];

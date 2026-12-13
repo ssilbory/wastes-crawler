@@ -19,6 +19,7 @@ import {
   WINDOW_FIRE_PENALTY,
   canHarmVehicle,
 } from '../../../rules/cwn/vehicles.ts';
+import { recordBlow } from './events.ts';
 import { driverOf, hurt, isUp, moving } from './harm.ts';
 import { foresee, spellBonus } from './spell-state.ts';
 import { braveAura, shieldHit } from './spirit-guard.ts';
@@ -149,7 +150,11 @@ export function attack(
   if (!roll.hit && spiritbaneReroll(b, attacker, target)) roll = swing();
   const bane = spiritbaneBonus(attacker, target);
   // A natural 20 kills an undead zombie outright (Sam's call, 8f2).
-  if (roll.hit && headShot(b, rng, roll.natural, target)) return;
+  const hpBefore = target.hp;
+  if (roll.hit && headShot(b, rng, roll.natural, target)) {
+    recordBlow(b, 'hit', attacker, target, hpBefore);
+    return;
+  }
   const shockImmune = target.totalDefense || (weapon.melee && target.ignoresMeleeShock);
   const ctx = () => ({ meleeAc: target.meleeAc, immune: shockImmune, shieldNegates: false });
   if (!roll.hit) {
@@ -157,9 +162,11 @@ export function attack(
       ? cwnShockDamage(weapon.shock, 0, weapon.shockBonus + spell + bane, ctx())
       : 0;
     if (shock > 0 && shockShield(target)) {
+      recordBlow(b, 'turned', attacker, target);
       b.log.push(`${attacker.name} misses ${target.name}; their armor shrugs off the Shock.`);
       return;
     }
+    recordBlow(b, shock > 0 ? 'shock' : 'miss', attacker, target, shock);
     b.log.push(
       shock > 0
         ? `${attacker.name} misses ${target.name} but deals ${shock} Shock.`
@@ -195,6 +202,7 @@ export function attack(
   const soaked = applySoak({ damage: landed.damage + extra, shock }, target.soak);
   target.soak = soaked.soakLeft;
   if (landed.traumatic) target.traumatized = true;
+  recordBlow(b, 'hit', attacker, target, soaked.toHp);
   b.log.push(
     `${attacker.name} hits ${target.name} with ${weapon.name}${landed.traumatic ? ', a Traumatic Hit,' : ''} for ${soaked.toHp}` +
       (soaked.toHp < landed.damage ? ` (${landed.damage - soaked.toHp} soaked)` : '') +
@@ -248,6 +256,7 @@ function hitVehicle(
     targetAc: ac,
   });
   if (!roll.hit) {
+    recordBlow(b, 'miss', attacker, v);
     b.log.push(`${attacker.name} misses ${v.name} with ${weapon.name}.`);
     return;
   }
@@ -267,6 +276,7 @@ function hitVehicle(
     { meleeAc: v.meleeAc, immune: true, shieldNegates: false },
   );
   const through = damageThroughArmor(hit.damage, v.armor);
+  recordBlow(b, 'hit', attacker, v, through);
   b.log.push(
     `${attacker.name} hits ${v.name} with ${weapon.name}${hit.traumatic ? ', a Traumatic Hit,' : ''} for ${through}${through < hit.damage ? ` (${hit.damage - through} stopped by armor)` : ''}.`,
   );
