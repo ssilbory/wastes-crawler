@@ -16,7 +16,7 @@ import { operatorSheet } from '../sheet.ts';
 import { artSkillBonus } from '../graced.ts';
 import { findMagic } from '../wastes/magic-items.ts';
 import { storeFuel } from '../wastes/fuel.ts';
-import { addLog, type WastesContext } from '../wastes/world.ts';
+import { addLog, replaceOperator, type WastesContext } from '../wastes/world.ts';
 import { spend, springTrap, wanderCheck } from './hazards.ts';
 import { unlockedDevice } from '../net/effects.ts';
 import { featureKey, here, liveAt, lockKey, walkers, type Here } from './levels.ts';
@@ -44,7 +44,7 @@ export function takeLoot(ctx: WastesContext, w: WastesWorld, rng: Rng, loot: Cra
       ? inventory.map((x) => (x === has ? { ...x, quantity: x.quantity + 1 } : x))
       : [...inventory, { kind: i.kind, id: i.id, quantity: 1 }];
   }
-  w.crew = w.crew.map((o) => (o === lead ? { ...o, inventory } : o));
+  replaceOperator(w, lead.id, (o) => ({ ...o, inventory }));
   const implants = loot.implants.filter((i) => rng.int(1, i.odds) === 1).map((i) => ({ id: i.id }));
   w.stash.implants = [...w.stash.implants, ...implants];
   // Sam's call: magic turns up in loot, in games with magic on.

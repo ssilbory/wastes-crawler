@@ -11,7 +11,7 @@ import type {
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
 import { hexKey } from '../../../rules/hex.ts';
-import type { Rng } from '../../../rules/rng.ts';
+import { rngFromState, type Rng } from '../../../rules/rng.ts';
 import { BULLETS } from '../combat/setup.ts';
 import type { ChromeRules } from '../evaluate.ts';
 import { vehicleStats, type VehicleStats } from '../vehicles.ts';
@@ -94,6 +94,23 @@ export function explore(world: WastesWorld, ctx: WastesContext): void {
 export function addLog(world: WastesWorld, line: string): void {
   world.log.push(line);
   if (world.log.length > 200) world.log.splice(0, world.log.length - 200);
+}
+
+/** Puts an operator back in the crew, by id: a new one, or what `change` makes of them. */
+export function replaceOperator(
+  w: WastesWorld,
+  id: string,
+  change: Operator | ((o: Operator) => Operator),
+): void {
+  w.crew = w.crew.map((o) => (o.id !== id ? o : typeof change === 'function' ? change(o) : change));
+}
+
+/** Runs an action on the world with its own dice, or those given, and keeps where they left off. */
+export function withDice<T>(w: WastesWorld, act: (w: WastesWorld, rng: Rng) => T, dice?: Rng): T {
+  const rng = dice ?? rngFromState(w.rng);
+  const out = act(w, rng);
+  w.rng = rng.state() as WastesWorld['rng'];
+  return out;
 }
 
 /** The crew can't be more than the rig carries. */

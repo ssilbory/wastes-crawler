@@ -13,7 +13,7 @@ import {
   type Result,
 } from '../../game/cwn/advance.ts';
 import { nextRung, rungOf, seeEnding } from '../../game/cwn/crawl/ladder.ts';
-import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { replaceOperator, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { Select } from '../builder/Field.tsx';
 
@@ -64,7 +64,7 @@ function LevelUp(props: { ctx: WastesContext; o: Operator; play: Play }) {
     play((w) => {
       const r = fn(w.crew.find((x) => x.id === o.id) as Operator);
       if (!r.ok) return r.reason;
-      w.crew = w.crew.map((x) => (x.id === o.id ? r.operator : x));
+      replaceOperator(w, o.id, r.operator);
       return null;
     });
   const picked = ctx.data.foci.find((f) => f.id === focus);

@@ -9,7 +9,7 @@ import {
   summonEffortLeft,
   summonEffortMax,
 } from '../../game/cwn/wastes/spirits.ts';
-import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { replaceOperator, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { Select } from '../builder/Field.tsx';
 
@@ -71,7 +71,7 @@ function DesignBuilder(props: { ctx: WastesContext; o: Operator; play: Play }) {
               design,
             );
             if (!r.ok) return r.reason;
-            w.crew = w.crew.map((x) => (x.id === o.id ? r.operator : x));
+            replaceOperator(w, o.id, r.operator);
             return null;
           })
         }
@@ -118,7 +118,7 @@ export function Summoner(props: {
             type="button"
             onClick={() =>
               play((w) => {
-                w.crew = w.crew.map((x) => (x.id === o.id ? dropDesign(x, d.id) : x));
+                replaceOperator(w, o.id, (x) => dropDesign(x, d.id));
                 return null;
               })
             }

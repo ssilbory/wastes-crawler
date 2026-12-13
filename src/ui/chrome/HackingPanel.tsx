@@ -11,7 +11,7 @@ import {
 } from '../../game/cwn/wastes/codesmith.ts';
 import { priceHere, siteHere } from '../../game/cwn/wastes/sites.ts';
 import { buyRemoteLink, sellPaydata } from '../../game/cwn/wastes/paydata.ts';
-import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { replaceOperator, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { Select } from '../builder/Field.tsx';
 import { dollars } from './data.ts';
@@ -31,7 +31,7 @@ function Hacker(props: { ctx: WastesContext; world: WastesWorld; o: Operator; pl
     play((w) => {
       const r = fn(w.crew.find((x) => x.id === o.id) as Operator);
       if (!r.ok) return r.reason;
-      w.crew = w.crew.map((x) => (x.id === o.id ? r.operator : x));
+      replaceOperator(w, o.id, r.operator);
       return null;
     });
   const name = (id: string) => all.find((p) => p.id === id)?.name ?? id;

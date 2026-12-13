@@ -12,7 +12,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { MEDKITS } from '../combat/setup.ts';
 import { operatorSheet } from '../sheet.ts';
 import { artSkillBonus, hasArt } from '../graced.ts';
-import { addLog, type WastesContext } from '../wastes/world.ts';
+import { addLog, replaceOperator, type WastesContext } from '../wastes/world.ts';
 import { afterLoss, loseOperator } from '../wastes/losses.ts';
 import { crawlSite, walkers, type Crawl } from './levels.ts';
 import { sealedLevel } from '../net/effects.ts';
@@ -61,7 +61,7 @@ export function harm(
   const o = w.crew.find((x) => x.id === id);
   if (!o || damage <= 0) return;
   if (o.hp > damage) {
-    w.crew = w.crew.map((x) => (x.id === id ? { ...x, hp: x.hp - damage } : x));
+    replaceOperator(w, id, (x) => ({ ...x, hp: x.hp - damage }));
     return;
   }
   const frail = w.frail.some((f) => f.id === id);
@@ -75,7 +75,7 @@ export function harm(
       artSkillBonus(ctx.data, medic, 'heal') > 0);
   // 6.3.1.1 Refulgent Vitality: stable at once.
   if (!frail && hasArt(ctx.data, o, 'refulgent-vitality')) {
-    w.crew = w.crew.map((x) => (x.id === id ? { ...x, hp: 1 } : x));
+    replaceOperator(w, id, (x) => ({ ...x, hp: 1 }));
     w.frail = [...w.frail, { id, tried: false }];
     addLog(w, `${o.name} goes down, and their flesh knits. ${o.name} is Frail.`);
     return;
@@ -94,7 +94,7 @@ export function harm(
       cwnStabilizeDifficulty(0, kit),
     ).success;
   if (saved) {
-    w.crew = w.crew.map((x) => (x.id === id ? { ...x, hp: 1 } : x));
+    replaceOperator(w, id, (x) => ({ ...x, hp: 1 }));
     w.frail = [...w.frail, { id, tried: false }];
     addLog(w, `${o.name} goes down, and ${medic.name} stabilizes them. ${o.name} is Frail.`);
     return;

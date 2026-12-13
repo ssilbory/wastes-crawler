@@ -17,6 +17,7 @@ import { NetScreen } from './NetScreen.tsx';
 import { EndingScreen } from './LadderPanels.tsx';
 import { won } from '../../game/cwn/crawl/ladder.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
+import { withDice } from '../../game/cwn/wastes/world.ts';
 import { NewGame } from './NewWastesGame.tsx';
 import { CampaignMenu } from './CampaignMenu.tsx';
 import { CrewScreen } from './CrewScreen.tsx';
@@ -84,9 +85,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   /** Runs a world action with the world's own dice, then saves. */
   const play = (fn: (w: WastesWorld, rng: Rng) => string | null, dice?: Rng) => {
     if (!world) return;
-    const rng = dice ?? rngFromState(world.rng);
-    const why = fn(world, rng);
-    world.rng = rng.state() as WastesWorld['rng'];
+    const why = withDice(world, fn, dice);
     setMessage(typeof why === 'string' ? why : null);
     props.onSaved(saveWastesWorld(props.slot, world));
     redraw((n) => n + 1);
