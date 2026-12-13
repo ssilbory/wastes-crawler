@@ -186,10 +186,17 @@ export function roomFor(w: World, data: GameData, id: string): boolean {
   return after <= before;
 }
 
+type Laden = NonNullable<World['laden']>;
+
+/** The list without its first `x`. */
+function without<T>(xs: T[], x: T): T[] {
+  const i = xs.indexOf(x);
+  return i < 0 ? xs : [...xs.slice(0, i), ...xs.slice(i + 1)];
+}
+
 /** Counts what a too-laden party chose to leave against its pickups, and notes it. */
 function chose(w: World, data: GameData, weight: number, what: string): void {
-  const laden = w.laden as NonNullable<World['laden']>;
-  laden.owe -= weight;
+  (w.laden as Laden).owe -= weight;
   note(w, `Too laden to carry it all, the party leaves behind ${what}.`);
   stillLaden(w, data);
 }
@@ -200,7 +207,11 @@ export function leaveDie(w: World, data: GameData, sides: number): TownResult {
     return { ok: false, reason: `No d${sides} to leave.` };
   const choosing = stillLaden(w, data);
   dropDie(w, sides);
-  if (choosing) chose(w, data, data.content.equipmentRules.stash.lootDie, `a d${sides}`);
+  if (choosing) {
+    const laden = w.laden as Laden;
+    laden.dice = without(laden.dice, sides);
+    chose(w, data, data.content.equipmentRules.stash.lootDie, `a d${sides}`);
+  }
   return { ok: true };
 }
 
@@ -210,6 +221,10 @@ export function leaveComponent(w: World, data: GameData, id: string): TownResult
   if (!w.components[id]) return { ok: false, reason: `No ${name} to leave.` };
   const choosing = stillLaden(w, data);
   dropComponent(w, id);
-  if (choosing) chose(w, data, data.content.equipmentRules.stash.component, name);
+  if (choosing) {
+    const laden = w.laden as Laden;
+    laden.components = without(laden.components, id);
+    chose(w, data, data.content.equipmentRules.stash.component, name);
+  }
   return { ok: true };
 }

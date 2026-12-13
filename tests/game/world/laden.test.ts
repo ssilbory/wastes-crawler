@@ -20,6 +20,7 @@ import { passQuarter } from '../../../src/game/world/quarter.ts';
 import { parseWorld, serializeWorld } from '../../../src/game/world/save.ts';
 import { WORLD_MIGRATIONS } from '../../../src/game/world/save-migrations.ts';
 import { addLoot } from '../../../src/game/world/shop.ts';
+import { ladenView } from '../../../src/render/stash-view.ts';
 import { wipe } from '../../../src/game/world/town.ts';
 import { stopAfter, snapshot, travelOn } from '../../../src/game/world/travel-on.ts';
 import type { Member, World } from '../../../src/game/world/types.ts';
@@ -138,6 +139,33 @@ describe('a pickup too heavy to carry (docs/rules-adaptation.md, Party stash)', 
     leaveNewSmallest(v, data);
     expect(v.laden).toBeNull();
     expect(v.log).toHaveLength(lines);
+  });
+
+  it('drops what is left by hand from what the pickup brought', () => {
+    const w = laden();
+    leaveComponent(w, data, 'beast-hide');
+    expect(w.laden).toEqual({ dice: [6, 6, 12], components: [], owe: 1 });
+    expect(ladenView(w, data)?.fresh).toBe('1d12 + 2d6');
+    // A d6 the party already had is like a new one; leaving the smallest then skips it.
+    const v = nearlyFull(0);
+    const d4s = v.loot[0]?.count as number;
+    v.loot = [
+      { count: d4s - 2, sides: 4 },
+      { count: 2, sides: 6 },
+    ];
+    pickUp(v, data, () =>
+      addLoot(v, [
+        { count: 1, sides: 6 },
+        { count: 1, sides: 12 },
+      ]),
+    );
+    leaveDie(v, data, 6);
+    expect(v.laden).toEqual({ dice: [12], components: [], owe: 1 });
+    leaveNewSmallest(v, data);
+    expect(v.loot).toEqual([
+      { count: d4s - 2, sides: 4 },
+      { count: 2, sides: 6 },
+    ]);
   });
 
   it('leaves only what it gained, not weight it was already too heavy by', () => {
