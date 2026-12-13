@@ -16,13 +16,7 @@ import { MapLegend } from './MapLegend.tsx';
 import { LockBars, MapMarks } from './MapMarks.tsx';
 import { pickSquare } from './map-pick.ts';
 
-/**
- * The dungeon automap: the cells seen on this level, their walls and doors, the stairs, traps,
- * locks, and chests marked, magic sensed, what the dead have located, groups seen standing in
- * their cells, and the party's arrow, with a scale and a compass under it (docs/presentation-plan.md,
- * V4). The `mini` variant, beside the view, draws the walls and doors in outline, the found fixed
- * features (automap-mini.ts), and the party's arrow.
- */
+/** The dungeon automap (docs/presentation-plan.md, V4); `mini` draws automap-mini.ts's set. */
 export function Automap(props: {
   map: AutomapData;
   label: string;
