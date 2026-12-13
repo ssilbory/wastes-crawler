@@ -66,6 +66,25 @@ export function step(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): str
   return null;
 }
 
+// Driving can still be possible when another neighbor is too expensive.
+// Scavenging eligibility stays with fuelShortfall.
+export function fuelExit(ctx: WastesContext, w: WastesWorld, next?: Hex) {
+  if (w.rig.hp === 0 || brokenDown(w)) return null;
+  const view = viewOf(ctx.content, w.map);
+  const adjacent = neighbors(w.position).filter(view.passable);
+  if (adjacent.length === 0) return null;
+  const travel = ctx.content.travel;
+  const daily = rigDaily(ctx, w);
+  const canDrive = (h: Hex) => {
+    const steps = hexSteps(view.danger(h) === 'road', travel);
+    return fuelForSteps(daily, steps, travel.stepsPerDay) <= w.rig.fuel + w.rig.spare + 1e-9;
+  };
+  return {
+    reachable: adjacent.find(canDrive),
+    routeBlocked: next !== undefined && !canDrive(next),
+  };
+}
+
 /** Drives toward a hex until it's reached, something happens, or the rig must stop. */
 export function driveTo(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): string | null {
   const path = route(viewOf(ctx.content, w.map), w.position, to, ctx.content.travel);
@@ -157,28 +176,17 @@ export function refuel(
   return null;
 }
 
-/** The cheapest exit and whether the first step of the picked route needs more fuel. */
-export function fuelExit(ctx: WastesContext, w: WastesWorld, next?: Hex) {
-  if (w.rig.hp === 0 || brokenDown(w)) return null;
+/** How much fuel the rig lacks to reach even its cheapest passable neighbor. */
+export function fuelShortfall(ctx: WastesContext, w: WastesWorld): number {
+  if (w.rig.hp === 0 || brokenDown(w)) return 0;
   const view = viewOf(ctx.content, w.map);
   const adjacent = neighbors(w.position).filter(view.passable);
-  if (adjacent.length === 0) return null;
+  if (adjacent.length === 0) return 0;
   const travel = ctx.content.travel;
-  const daily = rigDaily(ctx, w);
-  const cost = (h: Hex) =>
-    fuelForSteps(daily, hexSteps(view.danger(h) === 'road', travel), travel.stepsPerDay);
-  const cheapest = adjacent.reduce((a, b) => (cost(a) <= cost(b) ? a : b));
-  const left = w.rig.fuel + w.rig.spare;
-  const missing = cost(cheapest) - left;
-  return {
-    cheapest,
-    shortfall: missing > 1e-9 ? missing : 0,
-    routeBlocked: next !== undefined && cost(next) > left + 1e-9,
-  };
-}
-
-export function fuelShortfall(ctx: WastesContext, w: WastesWorld): number {
-  return fuelExit(ctx, w)?.shortfall ?? 0;
+  const steps = Math.min(...adjacent.map((h) => hexSteps(view.danger(h) === 'road', travel)));
+  const missing =
+    fuelForSteps(rigDaily(ctx, w), steps, travel.stepsPerDay) - w.rig.fuel - w.rig.spare;
+  return missing > 1e-9 ? missing : 0;
 }
 
 /** Sam's call (Fuel): spend the day finding enough fuel for one neighboring hex. */

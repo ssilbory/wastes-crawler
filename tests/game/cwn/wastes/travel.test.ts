@@ -45,14 +45,13 @@ it('shows the reachable highway when an off-road first step costs more than the 
   w.rig.spare = 1.25;
   const road = { col: 2, row: 1 };
   expect(fuelExit(tinyCtx, w, { col: 1, row: 0 })).toEqual({
-    cheapest: road,
+    reachable: road,
     routeBlocked: true,
-    shortfall: 0,
   });
   expect(fuelExit(tinyCtx, w, road)?.routeBlocked).toBe(false);
   // From the upper edge the first passable neighbor is dirt, then comes the highway.
   w.position = { col: 1, row: 0 };
-  expect(fuelExit(tinyCtx, w)?.cheapest).toEqual(road);
+  expect(fuelExit(tinyCtx, w)?.reachable).toEqual(road);
 });
 
 it('scavenges enough to cross open ground when no road hex is adjacent', () => {
@@ -66,6 +65,7 @@ it('scavenges enough to cross open ground when no road hex is adjacent', () => {
   expect(w.rig.fuel).toBe(2.5);
   w.rig.hp = 0;
   w.rig.fuel = 0;
+  expect(fuelExit(ctx, w)).toBeNull();
   expect(fuelShortfall(ctx, w)).toBe(0);
 });
 
@@ -79,6 +79,7 @@ it('only scavenges somewhere the rig can drive onward', () => {
       maps: tiny.maps.map((map) => ({ ...map, terrain: ['MMM', 'MpM', 'MMM'] })),
     },
   };
+  expect(fuelExit(isolated, w)).toBeNull();
   expect(fuelShortfall(isolated, w)).toBe(0);
   expect(scavengeFuel(isolated, w, scriptedRng([]))).toBe('the rig is not stranded for fuel');
   expect(w.day).toBe(1);

@@ -97,6 +97,15 @@ test('offers fuel scavenging after auto-travel empties the tank and camps', asyn
   await expect(page.getByRole('button', { name: 'Drive today only' })).toBeVisible();
 });
 
+test('offers a highway exit when the next route step is too expensive', async ({ page }) => {
+  await stopOvernight(page, 1.25);
+  await page.getByRole('button', { name: 'Scavenge fuel' }).click();
+  await page.locator('[data-hex="3,11"]').click();
+  await expect(page.getByText(/Too little fuel for this route/)).toBeVisible();
+  await page.getByRole('button', { name: 'Select reachable hex 4,12' }).click();
+  await expect(page.getByRole('button', { name: 'Drive today only' })).toBeVisible();
+});
+
 test('scavenges one hex of fuel when stranded and drives out', async ({ page }) => {
   await page.addInitScript((roster) => {
     localStorage.setItem('wastes-crawler.chrome.operators', roster);
@@ -112,13 +121,10 @@ test('scavenges one hex of fuel when stranded and drives out', async ({ page }) 
   });
   await page.reload();
   const scavenge = page.getByRole('button', { name: 'Scavenge fuel' });
-  await expect(page.getByText(/Stranded\. Scavenge fuel/)).toBeVisible();
-  await page.locator('[data-hex="2,11"]').click();
   await scavenge.click();
   await expect(page.getByRole('heading', { name: 'The City Edge: day 2' })).toBeVisible();
   await expect(scavenge).toHaveCount(0);
-  await expect(page.getByText(/Too little fuel for this route/)).toBeVisible();
-  await page.getByRole('button', { name: 'Select reachable hex 3,12' }).click();
+  await page.locator('[data-hex="3,12"]').click();
   await page.getByRole('button', { name: 'Drive today only' }).click();
   await expect(page.getByRole('region', { name: 'Hex' })).toContainText('The rig is here.');
   await expect(scavenge).toBeVisible();

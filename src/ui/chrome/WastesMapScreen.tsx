@@ -85,7 +85,8 @@ export function WastesMapScreen(props: {
   const info = wastesHexInfo(ctx, world, dest ?? world.position, path);
   const busy = world.over || enc !== null;
   const exit = busy ? null : fuelExit(ctx, world, path?.[0]);
-  const stranded = exit && exit.shortfall > 0;
+  const stranded = exit && !exit.reachable;
+  const alternative = exit?.routeBlocked && exit.reachable;
   // Fuel advice follows the current route, even when auto-travel just stopped overnight.
   const low = props.message === LOW_FUEL;
   const error = !low && props.message !== NO_FUEL && props.message;
@@ -184,12 +185,15 @@ export function WastesMapScreen(props: {
             </ul>
           </section>
           <WastesMapActions
-            exit={exit}
-            onPick={setDest}
+            alternative={
+              alternative
+                ? { label: hexKey(alternative), select: () => setDest(alternative) }
+                : null
+            }
             ctx={ctx}
             world={world}
             play={play}
-            to={away && path !== null ? dest : null}
+            to={away && path !== null && !exit?.routeBlocked ? dest : null}
             busy={busy}
             somethingHere={somethingHere}
             onOpen={setPopup}
