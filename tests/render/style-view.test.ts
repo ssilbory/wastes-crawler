@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { parseLevelMap, type LevelMap } from '../../src/data/dungeon-map.ts';
 import type { DungeonState, DungeonViewStyle } from '../../src/data/schemas/index.ts';
 import { generateRuin, ruinDungeonId } from '../../src/game/dungeon/generate.ts';
-import { dungeonOf } from '../../src/game/dungeon/levels.ts';
+import { dungeonOf, levelOf } from '../../src/game/dungeon/levels.ts';
+import { edgeKey } from '../../src/game/dungeon/secrets.ts';
 import type { World } from '../../src/game/world/types.ts';
-import { FACINGS, type Facing } from '../../src/rules/grid.ts';
+import { FACINGS, type Cell, type Facing } from '../../src/rules/grid.ts';
 import { inQuad, type Quad } from '../../src/render/dungeon-quad.ts';
 import { dungeonView, viewPanels, type Panel } from '../../src/render/dungeon-view.ts';
 import { drawSurface, newFrame } from '../../src/render/pixel/frame.ts';
@@ -160,14 +161,40 @@ describe('styled dungeons (src/render/style-view.ts)', () => {
     ]);
     if (!parsed.ok) throw new Error(parsed.errors.join('; '));
     const map: LevelMap = parsed.map;
-    expect(grainTurn(map, '0,0')).toBe(1);
+    const edge = map.edge;
+    expect(grainTurn(edge, '0,0')).toBe(1);
     // Doors count as open: a corridor through a door still runs east and west.
-    expect(grainTurn(map, '2,0')).toBe(1);
-    expect(grainTurn(map, '1,1')).toBe(0);
-    expect(grainTurn(map, '1,0')).toBe(0);
-    expect(grainTurn(map, '3,1')).toBe(1);
-    // A secret door is a wall until found.
-    expect(grainTurn(map, '3,2')).toBe(0);
+    expect(grainTurn(edge, '2,0')).toBe(1);
+    expect(grainTurn(edge, '1,1')).toBe(0);
+    expect(grainTurn(edge, '1,0')).toBe(0);
+    expect(grainTurn(edge, '3,1')).toBe(1);
+    // A secret door is a wall until found; found, or the wall beside it dug through, it opens.
+    expect(grainTurn(edge, '3,2')).toBe(0);
+    const opened =
+      (side: Facing, as: 'door' | 'open'): typeof edge =>
+      (c, s) =>
+        c.x === 3 && c.y === 2 && s === side ? as : edge(c, s);
+    expect(grainTurn(opened('w', 'door'), '3,2')).toBe(1);
+    expect(grainTurn(opened('e', 'open'), '3,2')).toBe(1);
+  });
+
+  it('turns a corridor’s floor by the edges the party knows, dug walls included', () => {
+    const id = data.content.dungeons.find((d) => d.view?.style)?.id as string;
+    const w0 = at(id, 'e');
+    const s0 = w0.dungeon as DungeonState;
+    const { map } = levelOf(data, id, s0.level);
+    const cells = Array.from({ length: map.width * map.height }, (_, i) => ({
+      x: i % map.width,
+      y: Math.floor(i / map.width),
+    }));
+    const c = cells.find((x) => grainTurn(map.edge, `${x.x},${x.y}`) === 1) as Cell;
+    const floor = (w: World) =>
+      styledView(w, data).find((p) => p.kind === 'floor' && p.seed === `${c.x},${c.y}`)
+        ?.surfaceTurn;
+    const w = at(id, 'e', c);
+    expect(floor(w)).toBe(2);
+    (w.dungeon as DungeonState).dug[s0.level] = [edgeKey(c, 'n'), edgeKey(c, 's')];
+    expect(floor(w)).toBe(1);
   });
 
   it('leaves plain dungeons, ruins, and the surface as dungeonView draws them', () => {

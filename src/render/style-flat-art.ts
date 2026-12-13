@@ -2,6 +2,7 @@
 // turned to the world (`turned`), so a channel or a runner keeps its way as the party turns.
 import { hash01, inset, line, shape, type Quad } from './dungeon-quad.ts';
 import { grain, NO_RELIEF, relief, type Stone } from './dungeon-relief.ts';
+import type { DungeonViewStyle } from '../data/schemas/index.ts';
 import { rock, TIMBER, type Art } from './style-art.ts';
 
 /**
@@ -17,8 +18,23 @@ const plain = (lines: string[], patches: string[] = []): Art['detail'] => ({
   relief: NO_RELIEF,
 });
 
-/** Two long grave slabs with incised borders. */
-function cryptFloor(q: Quad, key: string): Art {
+/** A stone laid in a quad turned `turn` quarters, as the same stone in the unturned quad. */
+function unturned(s: Stone, turn: number): Stone {
+  const { u0, u1, v0, v1 } = s;
+  switch (turn % 4) {
+    case 1:
+      return { ...s, u0: v0, u1: v1, v0: 1 - u1, v1: 1 - u0 };
+    case 2:
+      return { ...s, u0: 1 - u1, u1: 1 - u0, v0: 1 - v1, v1: 1 - v0 };
+    case 3:
+      return { ...s, u0: 1 - v1, u1: 1 - v0, v0: u0, v1: u1 };
+    default:
+      return s;
+  }
+}
+
+/** Two long grave slabs with incised borders, lit along the edge nearest the viewer. */
+function cryptFloor(q: Quad, key: string, turn = 0): Art {
   const slabs: Stone[] = [0, 0.5].map((u0, i) => ({
     u0,
     u1: u0 + 0.5,
@@ -36,7 +52,11 @@ function cryptFloor(q: Quad, key: string): Art {
     detail: {
       lines: lines.join(''),
       patches: '',
-      relief: relief(q, slabs, { lit: 'near', grime: false, cracks: true }),
+      relief: relief(
+        turned(q, (4 - (turn % 4)) % 4),
+        slabs.map((s) => unturned(s, turn)),
+        { lit: 'near', grime: false, cracks: true },
+      ),
     },
   };
 }
@@ -190,11 +210,14 @@ const shrineCeiling = (q: Quad): Art => ({
   },
 });
 
-export const FLAT_ART = {
+/** A look's floor or ceiling art: `q` is turned `turn` quarters to the world. */
+type Flat = (q: Quad, key: string, turn: number) => Art;
+
+export const FLAT_ART: Record<DungeonViewStyle, Record<'floor' | 'ceiling', Flat>> = {
   crypt: { floor: cryptFloor, ceiling: cryptCeiling },
   keep: { floor: keepFloor, ceiling: keepCeiling },
   waterworks: { floor: waterFloor, ceiling: waterCeiling },
   mine: { floor: mineFloor, ceiling: mineCeiling },
   library: { floor: libraryFloor, ceiling: libraryCeiling },
   shrine: { floor: shrineFloor, ceiling: shrineCeiling },
-} as const;
+};

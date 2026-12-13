@@ -15,7 +15,7 @@ import { viewOf } from './map.ts';
 import { payFor, type Payment } from './money.ts';
 import { paymentProblem, siteHere } from './sites.ts';
 import { passDay } from './travel.ts';
-import { addLog, factorySlots, rigDesign, rigTank, type WastesContext } from './world.ts';
+import { addLog, factorySlots, rigDesign, fittedTank, type WastesContext } from './world.ts';
 
 const skill = (o: WastesWorld['crew'][number], id: string) => o.skills[id] ?? null;
 
@@ -117,8 +117,8 @@ export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: R
   w.rig.backlog = Object.fromEntries(
     Object.entries(w.rig.backlog).filter(([k]) => k !== id || built),
   );
-  // Fuel past a smaller tank is lost; a tank out of upkeep still holds what it held.
-  w.rig.fuel = Math.min(w.rig.fuel, rigTank(ctx, w, w.rig.mods));
+  // Fuel past a smaller tank is lost.
+  w.rig.fuel = Math.min(w.rig.fuel, fittedTank(ctx, w));
   const name = modsOf(ctx.data, ctx.rules.vehicles).find((m) => m.id === id)?.name ?? id;
   addLog(w, `The crew spends the day stripping ${name} off the rig.`);
   passDay(ctx, w, rng);

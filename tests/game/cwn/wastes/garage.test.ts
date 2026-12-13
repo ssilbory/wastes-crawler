@@ -5,6 +5,7 @@ import { camp, refuel, step } from '../../../../src/game/cwn/wastes/travel.ts';
 import { brokenDown, keptUp, modSlots, upkeep } from '../../../../src/game/cwn/wastes/upkeep.ts';
 import {
   factorySlots,
+  fittedTank,
   newWastesWorld,
   rigStats,
   rigTank,
@@ -83,6 +84,16 @@ describe('the garage (CWN 2.8.2, 3.9.4)', () => {
     expect(rigTank(tinyCtx, w)).toBe(30);
     expect(refuel(tinyCtx, w, 'scrap')).toBeNull();
     expect(w.rig.fuel).toBe(30);
+  });
+
+  it('fills a tank out of upkeep to its fitted size, the size stripping keeps', () => {
+    const w = at();
+    w.rig.mods = ['supplementary-tanks'];
+    w.rig.backlog = { 'supplementary-tanks': 8 };
+    w.rig.fuel = w.rig.spare = 0;
+    expect([rigTank(tinyCtx, w), fittedTank(tinyCtx, w)]).toEqual([10, 30]);
+    expect(refuel(tinyCtx, w, 'scrap')).toBeNull();
+    expect(w.rig).toMatchObject({ fuel: 30, spare: 30 });
   });
 
   it('strips a mod in a day, with a garage or the Tool Rack, last tier first', () => {

@@ -1,10 +1,10 @@
 import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { priceHere } from './sites.ts';
-import { rigTank, type WastesContext } from './world.ts';
+import { fittedTank, type WastesContext } from './world.ts';
 
 export function fuelSpace(ctx: WastesContext, w: WastesWorld): { fuel: number; spare: number } {
   return {
-    fuel: Math.max(0, rigTank(ctx, w) - w.rig.fuel),
+    fuel: Math.max(0, fittedTank(ctx, w) - w.rig.fuel),
     spare: Math.max(0, ctx.content.fuel.spareUnits - w.rig.spare),
   };
 }
