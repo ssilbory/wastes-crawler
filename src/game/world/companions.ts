@@ -20,6 +20,7 @@ import { artUsable, awake, note } from './members.ts';
 import { mindOf } from './minds.ts';
 import { addNpc, monsterOf, placeNpc, removeNpc } from './npcs.ts';
 import { passQuarter } from './quarter.ts';
+import { ladenReason } from './party-load.ts';
 import { regionMap } from './region.ts';
 import type { TownResult } from './services.ts';
 import type { Member, World } from './types.ts';
@@ -41,7 +42,7 @@ function wildsProblem(w: World, data: GameData): string | null {
   if (w.encounter) return 'Deal with the encounter first.';
   if (w.dungeon || w.coach) return 'Companions are found in the open wilds.';
   if (regionMap(data, w.region).siteAt(w.position)) return 'There are no wild beasts in town.';
-  return null;
+  return ladenReason(w, data);
 }
 
 /** Animals of this hex's encounter table that the member could bind: level plus one hit dice. */

@@ -9,6 +9,7 @@ import type { GameData } from '../character/context.ts';
 import { endOfDay } from './day.ts';
 import { meetGroup, rollEnemies } from './encounters.ts';
 import { alive, note } from './members.ts';
+import { ladenReason } from './party-load.ts';
 import { findPath, regionMap, type RegionMap } from './region.ts';
 import type { TownResult } from './services.ts';
 import { emit } from './bus.ts';
@@ -66,6 +67,8 @@ function roadPath(map: RegionMap, from: Hex, to: Hex): Hex[] | null {
 export function boardCoach(w: World, data: GameData, routeId: string): TownResult {
   if (w.encounter) return no('Settle the encounter first.');
   if (w.coach) return no('The party is already on a coach.');
+  const laden = ladenReason(w, data);
+  if (laden) return no(laden);
   const here = townHere(w, data);
   const trip = routesFrom(w, data, here.id).find((r) => r.route.id === routeId);
   if (!trip) return no(`No coach runs from ${here.name} on that route.`);
@@ -113,7 +116,7 @@ function endCoachQuarter(w: World, data: GameData): void {
 /** One quarter aboard the coach. Returns false if an encounter must be settled first. */
 export function coachQuarter(w: World, data: GameData): boolean {
   const trip = w.coach;
-  if (!trip || w.encounter) return false;
+  if (!trip || w.encounter || ladenReason(w, data)) return false;
   const { hexesPerQuarter, travelQuarters } = data.content.coachRules;
   if (travelQuarters.includes(w.quarter)) {
     if (trip.checkedDay !== w.day) {

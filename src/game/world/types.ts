@@ -173,6 +173,8 @@ export interface World {
   surrendered: WorldSave['surrendered'];
   /** A freed captive waiting on room in the party, by id (rescue.ts). */
   freedCaptive: string | null;
+  /** A pickup the party is too laden to carry, until it chooses what to leave (party-load.ts). */
+  laden: WorldSave['laden'];
   performedDay: number | null;
   bestiary: string[];
   /** Faction state by id (Phase 13). */
