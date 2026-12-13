@@ -55,6 +55,29 @@ describe('placing wrecks', () => {
   });
 });
 
+it('moves no other wreck when one hex of the map changes', () => {
+  const w = newWastesWorld(ctx, [operator('a')], createRng('one'));
+  const before = wrecksOn(ctx.content, w, 'city-edge');
+  const [first] = [...before];
+  const [col, row] = (first as string).split(',').map(Number) as [number, number];
+  const edited: WastesContent = {
+    ...ctx.content,
+    maps: ctx.content.maps.map((m) =>
+      m.id !== 'city-edge'
+        ? m
+        : {
+            ...m,
+            terrain: m.terrain.map((line, r) =>
+              r === row ? `${line.slice(0, col)}L${line.slice(col + 1)}` : line,
+            ),
+          },
+    ),
+  };
+  const after = wrecksOn(edited, w, 'city-edge');
+  expect(after.has(first as string)).toBe(false);
+  expect([...after]).toEqual([...before].filter((k) => k !== first));
+});
+
 describe('siphoning a wreck', () => {
   it('finds 1d6 fuel for the jerrycans first, once, in no time', () => {
     const c = everywhere();

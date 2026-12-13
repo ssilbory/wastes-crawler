@@ -10,17 +10,21 @@ import { viewOf } from './map.ts';
 import { busy } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
 
-/** Every wreck on a map, siphoned or not: hex keys. Sites never hold one. */
+/**
+ * Every wreck on a map, siphoned or not: hex keys. Sites never hold one. Each hex rolls from its own
+ * seed, so editing one hex of a map moves no wreck but its own.
+ */
 export function wrecksOn(content: WastesContent, w: WastesWorld, mapId: string): Set<string> {
   const view = viewOf(content, mapId);
   const odds = content.wrecks.odds;
-  const rng = createRng(`${w.stockSeed}:wrecks:${mapId}`);
   const out = new Set<string>();
   for (let row = 0; row < view.height; row++) {
     for (let col = 0; col < view.width; col++) {
       const h = { col, row };
       if (!view.passable(h) || view.site(h)) continue;
-      if (rollDie(rng, odds[view.danger(h)]) === 1) out.add(hexKey(h));
+      const key = hexKey(h);
+      const rng = createRng(`${w.stockSeed}:wreck:${mapId}:${key}`);
+      if (rollDie(rng, odds[view.danger(h)]) === 1) out.add(key);
     }
   }
   return out;
