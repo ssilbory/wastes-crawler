@@ -95,6 +95,27 @@ describe('Query the Skull: where the stairs lie', () => {
     ]);
   });
 
+  it('counts a square linked to the surface as the way out, stairs drawn there or not', () => {
+    const flat: GameData = {
+      ...data,
+      content: {
+        ...data.content,
+        dungeons: data.content.dungeons.map((d) =>
+          d === barrow
+            ? {
+                ...d,
+                levels: [{ ...upper, map: upper.map.map((row) => row.replace('<', ' ')) }, lower],
+              }
+            : d,
+        ),
+      },
+    };
+    expect(stairsOf(flat, state(below()))).toEqual([
+      { at: { x: 9, y: 0 }, kind: 'down' },
+      { at: { x: 1, y: 8 }, kind: 'out' },
+    ]);
+  });
+
   it('marks every stair and names the way to the nearest, without mapping the passages', () => {
     const w = place(below(), 'barrow-upper', 4, 6, 'n');
     const seen = structuredClone(state(w).seen);

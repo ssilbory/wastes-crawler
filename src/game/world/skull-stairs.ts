@@ -18,16 +18,16 @@ export interface Stair {
 
 type Underground = NonNullable<World['dungeon']>;
 
-/** Every stair on the party's level, row by row from the north-west. */
+/** Every stair and way out to the surface on the party's level, row by row from the north-west. */
 export function stairsOf(data: GameData, s: Underground): Stair[] {
   const { level, map } = levelOf(data, s.dungeon, s.level);
   const out = new Set(level.links.filter((l) => 'surface' in l.to).map((l) => cellKey(l.at)));
   const found: Stair[] = [];
   for (let y = 0; y < map.height; y++)
     for (let x = 0; x < map.width; x++) {
-      const cell = map.cell({ x, y });
-      if (cell !== 'up' && cell !== 'down') continue;
-      found.push({ at: { x, y }, kind: out.has(cellKey({ x, y })) ? 'out' : cell });
+      // A square linked to the surface is the way out whatever it is, as on the automap.
+      const kind = out.has(cellKey({ x, y })) ? 'out' : map.cell({ x, y });
+      if (kind === 'out' || kind === 'up' || kind === 'down') found.push({ at: { x, y }, kind });
     }
   return found;
 }
