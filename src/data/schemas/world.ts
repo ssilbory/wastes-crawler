@@ -25,7 +25,7 @@ import {
 } from './world-state.ts';
 import { DungeonChartSchema, DungeonStateSchema, LightSchema } from './world-dungeon.ts';
 
-export const WORLD_SCHEMA_VERSION = 60;
+export const WORLD_SCHEMA_VERSION = 61;
 
 /** A world save (docs/plan.md, Save/load): versioned, with the RNG state. */
 export const WorldSaveSchema = z.strictObject({
@@ -106,6 +106,15 @@ export const WorldSaveSchema = z.strictObject({
   workshops: z.array(IdSchema),
   /** Crafting components carried, by id; like loot dice they weigh nothing. */
   components: z.record(IdSchema, z.int().min(1)),
+  /** Pickups waiting on a choice: what they gained, the weight owed, and dice shares wait on. */
+  laden: z
+    .strictObject({
+      dice: z.array(z.int().min(1)),
+      components: z.array(IdSchema),
+      owe: z.number().positive(),
+      shared: z.array(z.int().min(1)),
+    })
+    .nullable(),
   /** Salvaged fractions of a component, by type, short of a whole scrap part. */
   scrap: z.partialRecord(ComponentTypeSchema, z.number().positive().lt(1)),
   /** Standing orders whose countersigns the party knows, and those it has ended (Phase 12b). */

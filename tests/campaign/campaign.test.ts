@@ -15,7 +15,7 @@ import { decideSeal, epilogue } from '../../src/game/world/seal.ts';
 import type { World } from '../../src/game/world/types.ts';
 import { createRng } from '../../src/rules/rng.ts';
 import { data, world } from '../game/world/helpers.ts';
-import { attempt, delve, settle, stairs, townRest, walkTo } from './driver.ts';
+import { attempt, delve, settle, stairs, townRest, unload, walkTo } from './driver.ts';
 
 const DARK = 'dark-lands';
 const PALE = 'pale-reach';
@@ -33,6 +33,7 @@ function turnIn(w: World, quest: string, region = DARK, town: Town = CINDERHOLD)
   townRest(w, data, region, town, 1);
   expect(w.quests[quest]?.status).toBe('ready');
   expect(turnInQuest(w, data, quest)).toEqual({ ok: true });
+  unload(w, data);
   expect(w.quests[quest]?.status).toBe('done');
 }
 

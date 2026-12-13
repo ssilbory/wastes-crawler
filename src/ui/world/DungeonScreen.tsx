@@ -16,9 +16,8 @@ import { PartyPanel } from './PartyPanel.tsx';
 import { RevivePopOut, useReviveAsk } from './HealerPanel.tsx';
 import { ScreenWindows } from './ScreenWindows.tsx';
 import { SurrenderPopOut, surrenderOpen } from './SurrenderPanel.tsx';
-import { LockPopOut } from './LockPopOut.tsx';
 import { DeadPopOut, useDeadAsk } from './DeadAsk.tsx';
-import { FreedPopOut, freedOpen } from './FreedPanel.tsx';
+import { ChoicePopOuts, ladenOpen } from './LadenPopOut.tsx';
 import type { PartyScreen } from './PartyButtons.tsx';
 import { JournalPanel } from './JournalPanel.tsx';
 import { PopOut } from './PopOut.tsx';
@@ -59,6 +58,7 @@ export function DungeonScreen(props: {
   const revive = useReviveAsk(w);
   const dead = useDeadAsk(w);
   const deadOpen = dead.offer !== null && !revive.open && !surrenderOpen(w);
+  const blocked = revive.open || surrenderOpen(w) || deadOpen;
   const s = w.dungeon as NonNullable<World['dungeon']>;
   const [mapOpen, setMapOpen] = useState(false);
   const [campOpen, setCampOpen] = useState(false);
@@ -120,7 +120,8 @@ export function DungeonScreen(props: {
   const stairs = stairsHere(w, data);
   const map = automap(w, data);
   const dark = automapDark(w, data);
-  const canCamp = !w.encounter && !revive.open && !surrenderOpen(w) && onSafeSquare(w, data);
+  const canCamp =
+    !w.encounter && !revive.open && !surrenderOpen(w) && !ladenOpen(w) && onSafeSquare(w, data);
   // Lit on the way out, as Chrome's Back to the rig is (Sam's call, 2026-12-09).
   const onExit = stairs !== undefined && 'surface' in stairs.to;
   const stairsLabel = !stairs
@@ -266,14 +267,7 @@ export function DungeonScreen(props: {
             <SurrenderPopOut world={w} onChange={props.onChange} />
           )}
           {deadOpen && <DeadPopOut world={w} ask={dead} onChange={props.onChange} />}
-          {freedOpen(w) && !revive.open && !surrenderOpen(w) && !deadOpen && (
-            <FreedPopOut world={w} onChange={props.onChange} />
-          )}
-          <LockPopOut
-            world={w}
-            hidden={revive.open || surrenderOpen(w) || deadOpen}
-            onChange={props.onChange}
-          />
+          <ChoicePopOuts world={w} blocked={blocked} onChange={props.onChange} />
           {/* Everything but the camp is a window from the ☰ menu (Sam's call). */}
           <ScreenWindows
             world={w}

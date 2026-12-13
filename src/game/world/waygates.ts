@@ -13,6 +13,7 @@ import { cannotCast, spellReady, spendCast } from './casting.ts';
 import { remountOnSurface } from './companion-mounts.ts';
 import { hexesToAvoid } from './groves.ts';
 import { alive, note } from './members.ts';
+import { ladenReason } from './party-load.ts';
 import { findPath, regionMap } from './region.ts';
 import type { TownResult } from './services.ts';
 import { enterTown } from './town.ts';
@@ -40,6 +41,8 @@ function caster(w: World, data: GameData, memberId: string, spell: string): Memb
 export function sigilEscape(w: World, data: GameData, memberId: string): TownResult {
   if (!w.dungeon) return no('The party is not in a dungeon.');
   if (w.encounter) return no('Settle the encounter first.');
+  const laden = ladenReason(w, data);
+  if (laden) return no(laden);
   const m = caster(w, data, memberId, SIGIL);
   if (typeof m === 'string') return no(m);
   spendCast(data, m, SIGIL);
@@ -89,6 +92,8 @@ export function openHighRoad(
   if (w.dungeon) return no('The High Road opens only under the sky.');
   if (w.encounter) return no('Settle the encounter first.');
   if (w.coach) return no('The party is on a coach.');
+  const laden = ladenReason(w, data);
+  if (laden) return no(laden);
   const town = highRoads(w, data).find((s) => s.id === townId);
   if (!town) return no('The party knows no such town to open the road to.');
   const m = caster(w, data, memberId, HIGH_ROAD);
