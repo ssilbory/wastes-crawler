@@ -107,7 +107,8 @@ export function beginCrawlFight(ctx: WastesContext, w: WastesWorld, rng: Rng): B
     const npc = ctx.data.npcs.find((n) => n.id === boss.npc) as Npc;
     foes.unshift({ ...npcCombatant(ctx.data, npc, 99, 'close'), id: 'boss', name: boss.name });
   }
-  noteMet(w, crawlFightKeys(ctx, fight));
+  if (!fight.counted) noteMet(w, crawlFightKeys(ctx, fight));
+  fight.counted = true;
   // A hacker with the crew jacks out to fight; one left behind isn't in it (Sam's calls, Networks).
   if (w.net && !(w.crawl as Crawl).hacker) jackOut(w);
   const crew = crewSide(ctx, { ...w, crew: walkers(w) }, 'close', false);

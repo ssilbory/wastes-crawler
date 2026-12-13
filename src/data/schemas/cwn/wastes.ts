@@ -130,6 +130,8 @@ export const WastesWorldSchema = z.strictObject({
           /** A boss fight: the rung. */
           rung: IdSchema.nullable().default(null),
           count: z.int().min(1),
+          /** Met on the Known foes list: begun again after a reload, it isn't met twice. */
+          counted: z.boolean().optional(),
         })
         .nullable(),
     })

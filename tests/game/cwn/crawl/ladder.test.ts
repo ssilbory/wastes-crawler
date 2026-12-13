@@ -113,6 +113,10 @@ describe('the boss ladder', () => {
       'boss:razor': { met: 1, beaten: 0 },
       'npc:gang-member': { met: 1, beaten: 0 },
     });
+    // Saved mid-fight and begun again after a reload, the fight isn't met twice.
+    const reloaded = parseWastesWorld(wastesWorldText(w)) as typeof w;
+    beginCrawlFight(bossCtx, reloaded, createRng('b'));
+    expect(reloaded.foes).toEqual(w.foes);
     for (const c of b.combatants.filter((x) => x.side === 'enemy')) c.status = 'dead';
     b.winner = 'party';
     const before = w.crew.map((o) => ({ level: o.level, maxHp: o.maxHp }));
