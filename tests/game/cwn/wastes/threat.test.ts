@@ -1,15 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import type { WastesContent, WastesEncounter } from '../../../../src/data/schemas/cwn/index.ts';
 import {
+  FIGHT_FIELDS,
   fightWays,
+  startWeighing,
+  threatKey,
   threatSeed,
-  trialFights,
-  TRIAL_FIGHTS,
   weighEncounter,
+  weighSome,
+  type FightWay,
+  type Trial,
+  type Weighing,
 } from '../../../../src/game/cwn/wastes/threat.ts';
+import type { SpiritDesign } from '../../../../src/data/schemas/cwn/index.ts';
+import { autoResolve } from '../../../../src/game/cwn/combat/ai.ts';
+import { beginFight } from '../../../../src/game/cwn/wastes/encounters.ts';
+import { ritualSummon } from '../../../../src/game/cwn/wastes/spirits.ts';
 import { newWastesWorld, type WastesContext } from '../../../../src/game/cwn/wastes/world.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { nth } from '../combat/helpers.ts';
+import { mage, summoner } from '../mage-fixture.ts';
 import { operator, tiny, tinyCtx } from './helpers.ts';
 
 const bikers: WastesEncounter = {
@@ -30,6 +40,17 @@ const content: WastesContent = {
   maps: [{ ...map, encounters: [...map.encounters, bikers, snipers] }, nth(tiny.maps, 1)],
 };
 const ctx: WastesContext = { ...tinyCtx, content };
+const way = (entry: number, count: number, w: FightWay, fights: number) => {
+  const g = startWeighing(ctx, world(entry, count), fights) as Weighing;
+  const trials = weighSome(ctx, g, Infinity) ?? [];
+  return trials.find((t) => t.way === w);
+};
+const wolf: SpiritDesign = {
+  id: 'wolf',
+  name: 'Wolf',
+  form: 'physical-form-i',
+  powers: ['violent-will'],
+};
 const THUGS = 0;
 const ROAD = 2;
 const SNIPERS = 3;
@@ -60,19 +81,75 @@ describe('weighing a wastes encounter by trial fights', () => {
     expect(threatSeed(w)).toBe(`wastes-threat-${w.rng.join('-')}`);
     expect(trials.map((t) => t.way)).toEqual(['foot', 'rig']);
     expect(weighEncounter(ctx, w, 10)).toEqual(trials);
-    expect(TRIAL_FIGHTS).toBe(100);
+  });
+
+  it('runs as many trial fights as the content says', () => {
+    const threat = { ...content.threat, trialFights: 4 };
+    const few = { ...ctx, content: { ...content, threat } };
+    const [foot] = weighEncounter(few, world(THUGS));
+    expect(Number.isInteger((foot as Trial).winRate * 4)).toBe(true);
+    expect(tiny.threat.trialFights).toBe(100);
+  });
+
+  it('runs a slice at a time, to the same odds, on a copy taken at the start', () => {
+    const w = world(THUGS);
+    const whole = weighEncounter(ctx, w, 5);
+    const g = startWeighing(ctx, w, 5) as Weighing;
+    w.crew = [];
+    w.encounter = null;
+    const slices = [1, 2, 3, 4].map(() => weighSome(ctx, g, 3));
+    expect(slices.slice(0, 3)).toEqual([null, null, null]);
+    expect(slices[3]).toEqual(whole);
+    expect(g.run).toBe(10);
+    expect(startWeighing(ctx, w, 5)).toBeNull();
+  });
+
+  it('reads only the parts of the world it keys on', () => {
+    const w = newWastesWorld(
+      ctx,
+      [summoner({ id: 's', name: 'Sid', level: 3, designs: [wolf] }), mage({ id: 'm' })],
+      createRng('t'),
+      true,
+    );
+    w.summonEffort = { s: 5 };
+    expect(ritualSummon(ctx, w, 's', 'wolf')).toBeNull();
+    const reads = new Set<string>();
+    const watched = new Proxy(w, {
+      get: (t, p, r) => (reads.add(String(p)), Reflect.get(t, p, r)),
+    });
+    for (const entry of [THUGS, ROAD]) {
+      w.encounter = { entry, count: 2, hostile: true, scouted: false, caught: false };
+      fightWays(ctx, watched);
+      for (const fromRig of [false, true]) {
+        const rng = createRng(`read-${entry}`);
+        autoResolve(beginFight(ctx, watched, rng, fromRig), rng);
+      }
+    }
+    expect([...reads].sort()).toEqual([...FIGHT_FIELDS]);
+  });
+
+  it('keys on what a fight reads, and nothing else', () => {
+    const w = world(THUGS);
+    const key = threatKey(w);
+    w.log.push('A quiet mile.');
+    w.day += 1;
+    expect(threatKey(w)).toBe(key);
+    (w.crew[0] as (typeof w.crew)[number]).hp -= 1;
+    expect(threatKey(w)).not.toBe(key);
+    w.encounter = null;
+    expect(threatKey(w)).toBeNull();
   });
 
   it('counts wins and the crew going down', () => {
-    const easy = trialFights(ctx, world(THUGS, 1), 'rig', 's', 20);
+    const easy = way(THUGS, 1, 'rig', 20);
     expect(easy).toEqual({ way: 'rig', winRate: 1, downRate: 0 });
-    const hard = trialFights(ctx, world(SNIPERS, 6), 'foot', 's', 20);
+    const hard = way(SNIPERS, 6, 'foot', 20) as Trial;
     expect(hard.winRate).toBeLessThan(0.5);
     expect(hard.downRate).toBeGreaterThan(0.5);
   });
 
   it('fights on when the last foe vehicle is wrecked with foes left on foot', () => {
-    const t = trialFights(ctx, world(ROAD), 'only', 's', 30);
+    const t = way(ROAD, 2, 'only', 30) as Trial;
     expect(t.winRate + t.downRate).toBeGreaterThan(0);
   });
 });

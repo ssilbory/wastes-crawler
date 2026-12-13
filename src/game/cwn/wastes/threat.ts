@@ -1,6 +1,7 @@
 // How a wastes encounter looks before the crew meets it, by the fantasy's method (trial fights,
 // src/game/world/difficulty.ts): the crew as it stands fights it many times on auto-resolve. Each
-// trial runs on a copy of the world and its own seeded stream, never the world or its RNG.
+// trial runs on its own copy of the parts of the world a fight reads, and its own seeded stream,
+// never the world or its RNG. The trials run a slice at a time, so the page can paint between.
 import type { WastesEncounter, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { createRng } from '../../../rules/rng.ts';
 import { autoResolve, toPartyTurn } from '../combat/ai.ts';
@@ -20,13 +21,37 @@ export interface Trial {
   downRate: number;
 }
 
-/** Trial fights per way of fighting. */
-export const TRIAL_FIGHTS = 100;
-
 const DOWN: ReadonlySet<Status> = new Set(['mortal', 'stable', 'down', 'dead']);
+
+/** The parts of the world a fight reads: beginFight, the crew it lines up, and the foes' table. */
+export const FIGHT_FIELDS = [
+  'access',
+  'crew',
+  'effort',
+  'encounter',
+  'frail',
+  'living',
+  'map',
+  'rig',
+  'spellUses',
+  'spirits',
+  'stash',
+  'strain',
+  'summonEffort',
+] as const satisfies readonly (keyof WastesWorld)[];
+
+type FightInputs = Pick<WastesWorld, (typeof FIGHT_FIELDS)[number]>;
+
+const fightInputs = (w: WastesWorld): FightInputs =>
+  Object.fromEntries(FIGHT_FIELDS.map((f) => [f, w[f]])) as FightInputs;
 
 /** A seed from the world's RNG state, read without advancing it. */
 export const threatSeed = (w: WastesWorld): string => `wastes-threat-${w.rng.join('-')}`;
+
+/** What the trials depend on, to weigh again only when it changes; null without an encounter. */
+export function threatKey(w: WastesWorld): string | null {
+  return w.encounter ? JSON.stringify([threatSeed(w), fightInputs(w)]) : null;
+}
 
 /** The fights the encounter panel offers: on foot or from a working rig against foes on foot. */
 export function fightWays(ctx: WastesContext, w: WastesWorld): FightWay[] {
@@ -36,34 +61,66 @@ export function fightWays(ctx: WastesContext, w: WastesWorld): FightWay[] {
   return !line.ride && w.rig.hp > 0 ? ['foot', 'rig'] : ['only'];
 }
 
-export function trialFights(
-  ctx: WastesContext,
-  w: WastesWorld,
-  way: FightWay,
-  seed: string,
-  fights: number,
-): Trial {
-  let wins = 0;
-  let downs = 0;
-  for (let i = 0; i < fights; i++) {
-    const rng = createRng(`${seed}-${way}-${i}`);
-    const b = beginFight(ctx, structuredClone(w), rng, way === 'rig');
-    toPartyTurn(b, rng);
-    autoResolve(b, rng);
-    // With the last foe vehicle wrecked and foes left on foot, the trial fights on.
-    if (roadExit(b)) {
-      answerRoadExit(b, false);
-      autoResolve(b, rng);
-    }
-    if (b.winner === 'party') wins += 1;
-    const crew = b.combatants.filter((c) => c.side === 'party' && c.kind === 'operator');
-    if (crew.some((c) => DOWN.has(c.status))) downs += 1;
-  }
-  return { way, winRate: wins / fights, downRate: downs / fights };
+/** Trial fights under way: a copy of what they read, each way's tally, and how many have run. */
+export interface Weighing {
+  inputs: FightInputs;
+  seed: string;
+  fights: number;
+  ways: FightWay[];
+  tallies: { wins: number; downs: number }[];
+  run: number;
 }
 
-/** Each fight the panel offers, weighed by trial fights; none without an encounter. */
-export function weighEncounter(ctx: WastesContext, w: WastesWorld, fights = TRIAL_FIGHTS): Trial[] {
-  const seed = threatSeed(w);
-  return fightWays(ctx, w).map((way) => trialFights(ctx, w, way, seed, fights));
+/** Trial fights for each way the panel offers, none run yet; null without an encounter. */
+export function startWeighing(ctx: WastesContext, w: WastesWorld, fights: number): Weighing | null {
+  if (!w.encounter) return null;
+  const ways = fightWays(ctx, w);
+  return {
+    inputs: structuredClone(fightInputs(w)),
+    seed: threatSeed(w),
+    fights,
+    ways,
+    tallies: ways.map(() => ({ wins: 0, downs: 0 })),
+    run: 0,
+  };
+}
+
+function trialFight(ctx: WastesContext, g: Weighing, at: number, i: number): void {
+  const way = g.ways[at] as FightWay;
+  const tally = g.tallies[at] as Weighing['tallies'][number];
+  const rng = createRng(`${g.seed}-${way}-${i}`);
+  // Each trial gets its own copy, so no fight's changes reach the next.
+  const b = beginFight(ctx, structuredClone(g.inputs) as WastesWorld, rng, way === 'rig');
+  toPartyTurn(b, rng);
+  autoResolve(b, rng);
+  // With the last foe vehicle wrecked and foes left on foot, the trial fights on.
+  if (roadExit(b)) {
+    answerRoadExit(b, false);
+    autoResolve(b, rng);
+  }
+  if (b.winner === 'party') tally.wins += 1;
+  const crew = b.combatants.filter((c) => c.side === 'party' && c.kind === 'operator');
+  if (crew.some((c) => DOWN.has(c.status))) tally.downs += 1;
+}
+
+/** Runs up to `slice` more trial fights; each way's odds once all have run, else null. */
+export function weighSome(ctx: WastesContext, g: Weighing, slice: number): Trial[] | null {
+  const total = g.ways.length * g.fights;
+  for (const end = Math.min(total, g.run + slice); g.run < end; g.run++)
+    trialFight(ctx, g, Math.floor(g.run / g.fights), g.run % g.fights);
+  if (g.run < total) return null;
+  return g.ways.map((way, at) => {
+    const t = g.tallies[at] as Weighing['tallies'][number];
+    return { way, winRate: t.wins / g.fights, downRate: t.downs / g.fights };
+  });
+}
+
+/** Each fight the panel offers, weighed by trial fights at once; none without an encounter. */
+export function weighEncounter(
+  ctx: WastesContext,
+  w: WastesWorld,
+  fights = ctx.content.threat.trialFights,
+): Trial[] {
+  const g = startWeighing(ctx, w, fights);
+  return g ? (weighSome(ctx, g, Infinity) as Trial[]) : [];
 }

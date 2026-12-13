@@ -1654,6 +1654,8 @@
   },
   "magicByDefault": false,
   "threat": {
+    "trialFights": 100,
+    "sliceFights": 10,
     "dangers": [
       {
         "word": "looks easy",

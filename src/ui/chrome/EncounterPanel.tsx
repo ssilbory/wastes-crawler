@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { foeName, passBy } from '../../game/cwn/wastes/encounters.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
@@ -29,7 +30,9 @@ export function EncounterPanel(props: {
 }) {
   const { ctx, world, play, onFight } = props;
   const enc = world.encounter;
-  const threat = useWastesThreat(ctx, world);
+  // Foes who mean no harm are weighed only when asked, as the crew may never fight them.
+  const [asked, setAsked] = useState<WastesWorld['encounter']>(null);
+  const threat = useWastesThreat(ctx, world, Boolean(enc && (enc.hostile || asked === enc)));
   if (!enc) return null;
   const line = viewOf(ctx.content, world.map).map.encounters[
     enc.entry
@@ -49,11 +52,17 @@ export function EncounterPanel(props: {
             : 'watch the rig pass.'}
       </p>
       <div class="threat" aria-live="polite">
-        {(threat ?? ['Weighing the odds…']).map((line) => (
-          <p key={line} class="hint">
-            {line}
-          </p>
-        ))}
+        {!enc.hostile && asked !== enc ? (
+          <button type="button" class="secondary" onClick={() => setAsked(enc)}>
+            Weigh the odds
+          </button>
+        ) : (
+          (threat ?? ['Weighing the odds…']).map((line) => (
+            <p key={line} class="hint">
+              {line}
+            </p>
+          ))
+        )}
       </div>
       <div class="actions">
         <button type="button" class="create" onClick={() => onFight(false)}>

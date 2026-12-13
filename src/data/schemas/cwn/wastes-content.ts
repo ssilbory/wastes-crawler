@@ -222,6 +222,10 @@ export const WastesContentSchema = z.strictObject({
   magicByDefault: z.boolean(),
   /** The encounter panel's threat readout (Sam's call, Threat readout). */
   threat: z.strictObject({
+    /** Trial fights per way of fighting: enough that the odds hold steady. */
+    trialFights: z.int().min(1),
+    /** Trial fights run between paints, so the page stays responsive while they run. */
+    sliceFights: z.int().min(1),
     /** Easiest first; the last must name any odds. */
     dangers: z
       .array(ThreatDangerSchema)
