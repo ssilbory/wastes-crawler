@@ -19,7 +19,7 @@ import { crewSide, footFoes } from '../wastes/road-fight.ts';
 import { takeLoot } from './act.ts';
 import { beatBoss, checkCleared, rungOf } from './ladder.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
-import { featureKey, here, type Crawl, type SiteState } from './levels.ts';
+import { featureKey, here, walkers, type Crawl, type SiteState } from './levels.ts';
 import { jackOut } from '../net/session.ts';
 import { networkOf } from '../net/graph.ts';
 
@@ -108,8 +108,7 @@ export function beginCrawlFight(ctx: WastesContext, w: WastesWorld, rng: Rng): B
   }
   // A hacker with the crew jacks out to fight; one left behind isn't in it (Sam's calls, Networks).
   if (w.net && !(w.crawl as Crawl).hacker) jackOut(w);
-  const away = (w.crawl as Crawl).hacker?.id;
-  const crew = crewSide(ctx, { ...w, crew: w.crew.filter((o) => o.id !== away) }, 'close', false);
+  const crew = crewSide(ctx, { ...w, crew: walkers(w) }, 'close', false);
   // Sentry guns held with Hijack fight for the crew (4.3.4).
   const held = (w.net?.running ?? [])
     .filter(
@@ -140,6 +139,7 @@ export function endCrawlFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng
   const crawl = w.crawl as Crawl;
   const fight = crawl.fight as NonNullable<Crawl['fight']>;
   bringBackCrew(w, b, rng);
+  if (w.over) return;
   crawl.fight = null;
   if (b.winner === 'party') {
     if (fight.key) (w.sites[crawl.site] as SiteState).done.push(fight.key);
@@ -150,8 +150,11 @@ export function endCrawlFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng
       beatBoss(ctx, w, fight.rung, rng);
     }
     checkCleared(ctx, w, rng);
+    return;
   }
-  if (w.crew.length === 0 || b.winner === 'enemy') {
+  // Walkers who all died leave a hacker who sat the fight out, and play goes on (afterLoss).
+  const fought = w.crew.some((o) => b.combatants.some((c) => c.id === o.id));
+  if (b.winner === 'enemy' && fought) {
     w.over = true;
     w.crawl = null;
     addLog(w, 'The crew is lost in the wastes.');

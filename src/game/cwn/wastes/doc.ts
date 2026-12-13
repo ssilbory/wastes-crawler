@@ -19,7 +19,7 @@ import { stockRng } from './market.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
 import { passDay } from './travel.ts';
-import { addLog, type WastesContext } from './world.ts';
+import { addLog, replaceOperator, type WastesContext } from './world.ts';
 import { raceCyber, racePrice } from '../race.ts';
 
 export const docHere = (ctx: WastesContext, w: WastesWorld): WastesDoc | null =>
@@ -75,7 +75,7 @@ export function quote(
 
 const opIn = (w: WastesWorld, id: string) => w.crew.find((o) => o.id === id);
 const update = (w: WastesWorld, o: Operator) => {
-  w.crew = w.crew.map((x) => (x.id === o.id ? o : x));
+  replaceOperator(w, o.id, o);
 };
 
 /** Why a system can't go into an operator, with any new chrome syndromes taken (3.6.8.3). */

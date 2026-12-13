@@ -19,12 +19,12 @@ import {
   WINDOW_FIRE_PENALTY,
   canHarmVehicle,
 } from '../../../rules/cwn/vehicles.ts';
-import { hurt, isUp } from './harm.ts';
+import { driverOf, hurt, isUp, moving } from './harm.ts';
 import { foresee, spellBonus } from './spell-state.ts';
 import { braveAura, shieldHit } from './spirit-guard.ts';
 import { magicSave, spiritbaneBonus, spiritbaneReroll, withInstinct } from './arts.ts';
 import { isMagicWeapon } from './weapon-lines.ts';
-import { GHOST_AC, GHOST_HIT, possessed, stalled } from './possession.ts';
+import { GHOST_AC, GHOST_HIT, possessed } from './possession.ts';
 import { bite, frenzyPenalty, headShot, zombieDamage } from './zombies.ts';
 import { rollDice } from '../../../rules/dice.ts';
 import type { Rng } from '../../../rules/rng.ts';
@@ -32,24 +32,12 @@ import type { Battle, Combatant, CombatWeapon, MageKit } from './types.ts';
 
 const UNARMED = 'unarmed-attack';
 
-export { hurt, isUp } from './harm.ts';
+export { driverOf, hurt, isUp, moving } from './harm.ts';
 export const foesOf = (b: Battle, c: Combatant) => b.combatants.filter((x) => x.side !== c.side);
 
 /** Whether an enemy stands with this combatant in the melee band. */
 export function engaged(b: Battle, c: Combatant): boolean {
   return c.band === 'melee' && foesOf(b, c).some((f) => isUp(f) && f.band === 'melee');
-}
-
-/** The driver at a vehicle's wheel, if anyone is (2.4.8). */
-export function driverOf(b: Battle, vehicleId: string): Combatant | undefined {
-  return b.combatants.find((c) => c.aboard === vehicleId && c.driving && isUp(c));
-}
-
-/** A vehicle with someone at the wheel is moving. */
-export function moving(b: Battle, vehicleId: string): boolean {
-  const v = b.combatants.find((c) => c.id === vehicleId);
-  // A hexed engine stalls it (8g).
-  return driverOf(b, vehicleId) !== undefined && !(v && stalled(b, v));
 }
 
 /** 4.3.4 Blind: -4 to AC and melee hit rolls. */
@@ -112,7 +100,7 @@ export interface AttackOptions {
   charge?: boolean;
 }
 
-/** Rolls one attack and applies it. The caller has checked aim() and spent the action. */
+/** Rolls one attack and applies it, if aim() allows it. The caller has spent the action. */
 export function attack(
   b: Battle,
   rng: Rng,
@@ -121,7 +109,8 @@ export function attack(
   target: Combatant,
   options: AttackOptions = {},
 ): void {
-  const sighted = aim(b, attacker, weapon, target) as { ok: true; modifier: number };
+  const sighted = aim(b, attacker, weapon, target);
+  if (!sighted.ok) return;
   const burst = options.burst === true && weapon.burst;
   if (weapon.loaded !== null) weapon.loaded -= burst ? BURST_ROUNDS : 1;
   // Bless and Curse (6.1.3.5) count on hit rolls, damage, and Shock.
@@ -137,7 +126,8 @@ export function attack(
     frenzyPenalty(attacker) +
     // A machine spirit in the vehicle steadies its mounted guns (8g).
     (weapon.mounted && attacker.aboard && possessed(b, attacker.aboard) ? GHOST_HIT : 0);
-  if (target.kind === 'vehicle') return hitVehicle(b, rng, attacker, weapon, target, modifier);
+  if (target.kind === 'vehicle')
+    return hitVehicle(b, rng, attacker, weapon, target, modifier, burst ? BURST_BONUS : 0);
   if (!braveAura(b, rng, attacker, weapon, target)) return;
   const ac =
     (weapon.melee ? target.meleeAc : target.rangedAc) +
@@ -145,7 +135,7 @@ export function attack(
     (target.charging ? CHARGE_AC : 0);
   const swing = () =>
     cwnAttack(rng, {
-      attackBonus: weapon.hit,
+      attackBonus: bonusOf(attacker, weapon),
       attributeModifier: 0,
       skill: 0,
       modifier,
@@ -194,12 +184,14 @@ export function attack(
     },
     ctx(),
   );
-  const shock = hit.shock > 0 && shockShield(target) ? 0 : hit.shock;
   const extra = touch ? disrupted(b, rng, touch, target) : 0;
   const shielded = shieldHit(b, rng, target, weapon, hit);
   // Bullets do half damage to the undead (Sam's call, 8f2).
   const landed = { ...shielded, damage: zombieDamage(weapon, target, shielded.damage) };
   bite(b, attacker, target);
+  // The once-a-round Shock immunity goes only on a Shock floor that raises the damage (2.4.6.4).
+  const bare = applySoak({ damage: landed.damage + extra, shock: 0 }, target.soak).toHp;
+  const shock = hit.shock > bare && shockShield(target) ? 0 : hit.shock;
   const soaked = applySoak({ damage: landed.damage + extra, shock }, target.soak);
   target.soak = soaked.soakLeft;
   if (landed.traumatic) target.traumatized = true;
@@ -241,6 +233,7 @@ function hitVehicle(
   weapon: CombatWeapon,
   v: Combatant,
   modifier: number,
+  burstDamage: number,
 ): void {
   const driver = driverOf(b, v.id);
   // A machine spirit aboard adds to it (8g).
@@ -263,7 +256,8 @@ function hitVehicle(
     {
       dice: weapon.damage,
       attributeModifier: 0,
-      bonus: weapon.damageBonus,
+      // 3.4.1.1: a burst adds +2 to damage, against vehicles too.
+      bonus: weapon.damageBonus + burstDamage,
       trauma: weapon.vsMachines ? weapon.trauma : null,
       traumaBonus: weapon.traumaBonus,
       traumaTarget: v.traumaTarget,

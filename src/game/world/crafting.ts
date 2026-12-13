@@ -284,7 +284,8 @@ export function campBrew(w: World, data: GameData, m: Member) {
   if (batch?.kind !== 'brew' || batch.staying) return null;
   if (!hasKit(data, m))
     return { batch, reason: `${name} needs an ${data.content.alchemy.kit.name}.` };
-  const reason = campProject(w, data, m) ? null : 'Camp outside a settlement to continue brewing.';
+  const where = w.dungeon ? 'Leave the dungeon and camp in the wilds' : 'Camp outside a settlement';
+  const reason = campProject(w, data, m) ? null : `${where} to continue brewing.`;
   return { batch, reason };
 }
 

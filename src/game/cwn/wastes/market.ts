@@ -16,7 +16,7 @@ import { createRng, type Rng } from '../../../rules/rng.ts';
 import { BULLETS } from '../combat/setup.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
-import { addLog, type WastesContext } from './world.ts';
+import { addLog, replaceOperator, type WastesContext } from './world.ts';
 
 export type Goods = { kind: OperatorItem['kind']; id: string; name: string; price: number };
 
@@ -118,7 +118,7 @@ export function buy(
   const inventory = has
     ? buyer.inventory.map((i) => (i === has ? { ...i, quantity: i.quantity + 1 } : i))
     : [...buyer.inventory, { kind, id, quantity: 1 }];
-  w.crew = w.crew.map((o) => (o.id === operatorId ? { ...o, inventory } : o));
+  replaceOperator(w, operatorId, (o) => ({ ...o, inventory }));
   addLog(w, `${buyer.name} buys ${goods.name} at ${site.name} for $${goods.price} in ${pay}.`);
   return null;
 }
@@ -157,9 +157,7 @@ export function sell(
     i !== item ? [i] : i.quantity > 1 ? [{ ...i, quantity: i.quantity - 1 }] : [],
   );
   const stillWorn = inventory.some((i) => i.kind === 'armor' && i.id === op.worn);
-  w.crew = w.crew.map((o) =>
-    o.id === operatorId ? { ...o, inventory, worn: stillWorn ? o.worn : null } : o,
-  );
+  replaceOperator(w, operatorId, (o) => ({ ...o, inventory, worn: stillWorn ? o.worn : null }));
   w.stash[take] += got;
   addLog(w, `${op.name} sells ${id} at ${site.name} for ${got} ${take}.`);
   return null;

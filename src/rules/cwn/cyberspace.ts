@@ -1,6 +1,7 @@
 // Cyberspace on the Cities Without Number SRD (vendor/cwn-srd/): 4.1.4 Running Programs, 4.1.5
 // Demons, 4.2.3 Cyberspace Combat, 4.2.5 Security Levels, and 3.7.0 Shielding; with Sam's calls in
 // docs/rules-adaptation.md (Chrome Wastes: Networks, Remote links).
+import type { Trauma } from '../../data/schemas/cwn/index.ts';
 import { rollDie } from '../dice.ts';
 import type { Rng } from '../rng.ts';
 import { cwnSkillCheck } from './core.ts';
@@ -35,6 +36,9 @@ export function avatarDamage(rng: Rng, level: number): number {
   for (let i = 0; i < Math.max(1, level); i++) total += rollDie(rng, 10);
   return total;
 }
+
+/** 4.3.4 Kill: its damage has a Trauma Die of 1d8 and a x3 Trauma Rating. */
+export const KILL_TRAUMA: Trauma = { die: { count: 1, sides: 8, modifier: 0 }, rating: 3 };
 
 /** 3.7.0: damage comes off the deck's Shielding before the hacker's hit points. */
 export function absorb(shield: number, damage: number): { shield: number; hp: number } {

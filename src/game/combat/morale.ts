@@ -78,7 +78,7 @@ function escape(b: Battle, side: SideId, fleeing: Combatant[]): void {
   const chase = footChase(
     b.rng,
     Math.max(...runners.map(exertTotal)),
-    Math.max(0, ...pursuers.map(exertTotal)),
+    pursuers.length > 0 ? Math.max(...pursuers.map(exertTotal)) : 0,
     pursuers.length > runners.length,
   );
   if (!chase.caught || pursuers.length === 0) {

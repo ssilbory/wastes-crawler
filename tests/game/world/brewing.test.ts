@@ -211,6 +211,11 @@ describe('brewing (docs/rules-adaptation.md, Potions: Brewing)', () => {
     const { w, lirael } = brewer([6, 6]);
     startBrew(w, data, lirael.id, 'waking-tonic', 1);
     expect(campBrew(w, data, lirael)?.reason).toContain('Camp outside a settlement');
+    w.dungeon = {} as World['dungeon'];
+    expect(campBrew(w, data, lirael)?.reason).toBe(
+      'Leave the dungeon and camp in the wilds to continue brewing.',
+    );
+    w.dungeon = null;
     drop(lirael, KIT);
     give(lirael, data.content.craftingRules.tools.id);
     w.position = { col: 3, row: 3 };

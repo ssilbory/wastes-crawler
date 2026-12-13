@@ -2,7 +2,7 @@
 // 2026-11-29, after the fantasy fight's command menu): attacks with each weapon at the target,
 // driving stunts (Driving for range), mounted guns, moves, defense, first aid, and drones. Each
 // says why it can't be taken now, if it can't (vendor/cwn-srd/ 2.4.3, 2.4.4, 2.4.8, 3.8.4).
-import { whyNot, type Action } from '../game/cwn/combat/actions.ts';
+import { chargeable, whyNot, type Action } from '../game/cwn/combat/actions.ts';
 import { aim, isUp } from '../game/cwn/combat/attack.ts';
 import { canRunOver } from '../game/cwn/combat/road-actions.ts';
 import { ROAD_BANDS } from '../game/cwn/combat/driving.ts';
@@ -103,7 +103,7 @@ export function commandsFor(b: Battle, c: Combatant, t: Combatant | undefined): 
             target: t.id,
             burst: true,
           });
-        if (w.melee && !vehicle)
+        if (w.melee && !vehicle && chargeable(t))
           add('Attack', `Charge: ${w.name}`, { kind: 'charge', actor: c.id, weapon, target: t.id });
       }
       if (w.magazine !== null && !vehicle)

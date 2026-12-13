@@ -123,6 +123,7 @@ function overcastFallout(b: Battle, rng: Rng, c: Combatant, mage: MageKit, day: 
     c.hp = 0;
     c.status = 'mortal';
     c.mortalRounds = 0;
+    c.fellRound = b.round;
     return;
   }
   if (!forceStrain(b, c, r.strain)) return;

@@ -9,9 +9,10 @@ import { endPrograms } from './hacking.ts';
 import { endSpellRound, startSpellTurn } from './conditions.ts';
 import type { Battle, Combatant, Side } from './types.ts';
 
-/** 2.4.2: a side rolls 1d8 plus its best Dex modifier, twice with Alert (1.6.1); NPCs add nothing. */
+/** 2.4.2: 1d8 plus the operators' best Dex modifier, even below 0; twice with Alert (1.6.1). */
 function sideInitiative(rng: Rng, members: readonly Combatant[], side: Side): number {
-  const best = side === 'party' ? Math.max(0, ...members.map((m) => m.dexModifier)) : 0;
+  const ops = members.filter((m) => m.kind === 'operator');
+  const best = side === 'party' && ops.length > 0 ? Math.max(...ops.map((m) => m.dexModifier)) : 0;
   const twice = members.some((m) => m.alert);
   const roll = rollDie(rng, 8);
   return (twice ? Math.max(roll, rollDie(rng, 8)) : roll) + best;
@@ -119,12 +120,12 @@ export function beginTurn(b: Battle, side: Side): void {
   }
 }
 
-/** 2.5.1: the Mortally Wounded die at the end of the sixth round after falling. */
+/** 2.5.1: the Mortally Wounded die at the end of the sixth round after the one they fell in. */
 function endRound(b: Battle): void {
   for (const c of b.combatants) {
     c.charging = false;
     c.shockIgnoredThisRound = false;
-    if (c.status === 'mortal') {
+    if (c.status === 'mortal' && c.fellRound !== b.round) {
       c.mortalRounds += 1;
       if (c.mortalRounds >= CWN_MORTAL_ROUNDS) {
         c.status = 'dead';

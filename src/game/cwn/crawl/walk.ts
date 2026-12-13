@@ -16,7 +16,7 @@ import { addLog, type WastesContext } from '../wastes/world.ts';
 import { groupSize, spend, springTrap } from './hazards.ts';
 import { bossFight, rungOf } from './ladder.ts';
 import { deviceQuiet } from '../net/effects.ts';
-import { leaveHackerBehind, leaveNetwork, rejoinHacker } from '../net/session.ts';
+import { leaveHackerBehind, leaveNetwork, rejoinHacker, tiedToJack } from '../net/session.ts';
 import {
   crawlSite,
   featureKey,
@@ -28,6 +28,7 @@ import {
   siteState,
   stairsAt,
   inSight,
+  walkers,
   type Crawl,
   type Here,
 } from './levels.ts';
@@ -173,7 +174,7 @@ export function stepCrew(
   rng: Rng,
   way: StepWay,
 ): string | null {
-  const why = blocked(w);
+  const why = blocked(w) ?? tiedToJack(w);
   if (why) return why;
   const h = here(ctx, w);
   const side = sideFor(h.crawl.facing, way);
@@ -201,9 +202,11 @@ export function stepCrew(
   rejoinHacker(w);
   look(h);
   if (trap) {
+    const behind = h.crawl.hacker;
     h.state.done.push(key);
-    springTrap(ctx, w, rng, kind as CrawlTrap, (w.crew[0] as WastesWorld['crew'][number]).id);
-    if (!w.crawl) return null;
+    springTrap(ctx, w, rng, kind as CrawlTrap, (walkers(w)[0] as WastesWorld['crew'][number]).id);
+    // The trap killed the walkers: the game is over, or the hacker is the crew where they sit.
+    if (w.over || !w.crawl || (behind && !w.crawl.hacker)) return null;
   }
   arrive(ctx, w, rng, h);
   spend(ctx, w, rng, ctx.crawl.rules.minutesPerStep);
@@ -212,7 +215,7 @@ export function stepCrew(
 
 /** The crew's best Notice check (Int or Wis) against a difficulty. */
 function spots(ctx: WastesContext, w: WastesWorld, rng: Rng, difficulty: number): boolean {
-  const eyes = w.crew.map((o) => {
+  const eyes = walkers(w).map((o) => {
     const m = operatorSheet(ctx.data, ctx.rules, o).modifiers;
     // Arcane Skill in Notice: +1 (6.3.1.1).
     return {
@@ -227,7 +230,7 @@ function spots(ctx: WastesContext, w: WastesWorld, rng: Rng, difficulty: number)
 
 /** Takes the stairs where the crew stands, a minute's climb. */
 export function takeStairs(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
-  const why = blocked(w);
+  const why = blocked(w) ?? tiedToJack(w);
   if (why) return why;
   const h = here(ctx, w);
   const kind = h.map.cell(h.crawl.at);

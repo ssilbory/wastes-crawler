@@ -95,12 +95,33 @@ describe('attack (CWN 2.4.5, 2.4.6)', () => {
     expect(t.hp).toBe(26);
   });
 
+  it('fires a mounted gun at someone on foot with its gunner’s bonus (CWN 3.9.3)', () => {
+    const g = fighter('g', { gunnery: 3 });
+    const t = foe('t', { rangedAc: 14, hp: 30, soak: 0 });
+    const b = battle([g, t]);
+    // 11 + 3 against 14; the mount's own +0 would miss.
+    attack(b, scriptedRng([11, 1, 1]), g, weapon({ mounted: true, hit: 0 }), t);
+    expect(t.hp).toBe(29);
+  });
+
   it('lets Dermal Armor shrug off a hit’s Shock floor', () => {
     const a = fighter('a', { band: 'melee' });
     const t = foe('t', { band: 'melee', ignoresFirstShock: true, hp: 30 });
     const b = battle([a, t]);
     attack(b, scriptedRng([15, 1, 1]), a, knife({ shock: { damage: 5, maxAc: null } }), t);
     expect(t).toMatchObject({ hp: 29, shockIgnoredThisRound: true });
+  });
+
+  it('keeps Dermal Armor’s Shock immunity through a hit its Shock floor doesn’t raise', () => {
+    const a = fighter('a', { band: 'melee' });
+    const t = foe('t', { band: 'melee', ignoresFirstShock: true, hp: 30, meleeAc: 10 });
+    const b = battle([a, t]);
+    const blade = knife({ shock: { damage: 2, maxAc: null } });
+    // A hit for 4 is past the Shock of 2, so the miss after it is the round's first real Shock.
+    attack(b, scriptedRng([15, 4, 1]), a, blade, t);
+    expect(t).toMatchObject({ hp: 26, shockIgnoredThisRound: false });
+    attack(b, scriptedRng([2]), a, blade, t);
+    expect(t).toMatchObject({ hp: 26, shockIgnoredThisRound: true });
   });
 
   it('gives drones Traumatic Hits only from machine-breaking guns', () => {

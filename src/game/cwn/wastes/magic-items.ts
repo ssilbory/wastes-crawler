@@ -12,7 +12,7 @@ import { itemOf } from './links.ts';
 import { cureInfection, passSteps } from './infection.ts';
 import { effortLeft, strainRoom } from './magic.ts';
 import { summonEffortLeft } from './spirits.ts';
-import { addLog, type WastesContext } from './world.ts';
+import { addLog, replaceOperator, type WastesContext } from './world.ts';
 
 type Held = WastesWorld['stash']['magic'][number];
 const KIND_NAMES = {
@@ -177,7 +177,7 @@ export function drink(
   if (!o) return 'no such operator';
   if (w.encounter) return 'not now';
   const healed = item.heal ? Math.max(0, roll(rng, item.heal).total) : 0;
-  w.crew = w.crew.map((x) => (x.id === who ? { ...x, hp: Math.min(x.maxHp, x.hp + healed) } : x));
+  replaceOperator(w, who, (x) => ({ ...x, hp: Math.min(x.maxHp, x.hp + healed) }));
   const eased = Math.min(item.strain, w.strain[who] ?? 0);
   if (eased > 0) {
     const rest = (w.strain[who] as number) - eased;
@@ -217,7 +217,7 @@ export function study(ctx: WastesContext, w: WastesWorld, who: string, uid: stri
   }
   const studied = Object.fromEntries(Object.entries(g.studied).filter(([k]) => k !== who));
   w.stash.grimoires = w.stash.grimoires.map((x) => (x === g ? { ...x, studied } : x));
-  w.crew = w.crew.map((x) => (x.id === who ? { ...x, spells: [...x.spells, g.spell] } : x));
+  replaceOperator(w, who, (x) => ({ ...x, spells: [...x.spells, g.spell] }));
   addLog(w, `${o.name} learns ${name} from the grimoire.`);
   return null;
 }

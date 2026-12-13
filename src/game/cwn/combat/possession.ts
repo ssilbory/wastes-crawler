@@ -3,6 +3,8 @@
 import { isUp } from './harm.ts';
 import type { Battle, Combatant } from './types.ts';
 
+export { stalled } from './harm.ts';
+
 export const GHOST = 'ghost-in-the-machine';
 /** Its bonuses: AC +2, Speed +1, mounted guns +1 to hit. */
 export const GHOST_AC = 2;
@@ -20,7 +22,3 @@ export function possessed(b: Battle, vehicleId: string): boolean {
 export function possess(spirit: Combatant, summoner: Combatant): void {
   if (spirit.spirit?.powers.includes(GHOST) && summoner.aboard) spirit.aboard = summoner.aboard;
 }
-
-/** A hexed engine: stalled through this round (8g). */
-export const stalled = (b: Battle, v: Combatant): boolean =>
-  v.spell.stalledUntil !== null && v.spell.stalledUntil >= b.round;

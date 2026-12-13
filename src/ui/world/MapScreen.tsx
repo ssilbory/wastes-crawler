@@ -1,16 +1,11 @@
-import { foundSitesIn } from '../../game/world/hidden-sites.ts';
-import { useCallback, useMemo, useState } from 'preact/hooks';
-import { describeDate } from '../../game/world/calendar.ts';
-import { crowns, lootText } from '../../render/town-view.ts';
+import { useCallback, useState } from 'preact/hooks';
 import type { World } from '../../game/world/types.ts';
-import { headForTown, route, setDestination, suggestPlan } from '../../game/world/plans.ts';
+import { headForTown, setDestination, suggestPlan } from '../../game/world/plans.ts';
 import { regionMap } from '../../game/world/region.ts';
 import { hexKey } from '../../rules/hex.ts';
-import { hexCells, mapPixels } from '../../render/hex-view.ts';
 import { data } from '../builder/data.ts';
-import { HEX_SIZE, HexMap } from './HexMap.tsx';
+import { HexMap } from './HexMap.tsx';
 import { ZoomFrame } from './ZoomFrame.tsx';
-import { knownBounds, mapDisplay } from '../../render/map-zoom.ts';
 import { dayTint } from '../../render/hex-art.ts';
 import { PartyPanel } from './PartyPanel.tsx';
 import { EncounterPanel } from './EncounterPanel.tsx';
@@ -28,15 +23,14 @@ import { MAP_KEYS } from '../../render/key-help.ts';
 import { openQuests } from './QuestLog.tsx';
 import type { PartyScreen } from './PartyButtons.tsx';
 import { JournalPanel } from './JournalPanel.tsx';
-import { questPlaces, revealedHexes } from '../../render/quest-view.ts';
 import { CoachPanel } from './CoachPanel.tsx';
 import { QuarterPanel } from './QuarterPanel.tsx';
 import { typeOf } from '../../game/world/npcs.ts';
-import { entrancesIn, wayDownHere } from '../../game/dungeon/ruins.ts';
+import { wayDownHere } from '../../game/dungeon/ruins.ts';
 import type { QuarterPlan } from '../../game/world/types.ts';
-import { grovesHere } from '../../game/world/groves.ts';
 import { useMedia, PHONE_LANDSCAPE } from '../media.ts';
-import { campMarkers } from '../../render/siege-view.ts';
+import { useMapView } from './map-view.ts';
+import { MapReadouts } from './MapReadouts.tsx';
 
 const stampOf = (w: World) => `${w.day}/${w.quarter}/${hexKey(w.position)}`;
 
@@ -88,47 +82,13 @@ export function MapScreen(props: {
   const able = w.members.filter((m) => !m.dead && m.character.hp.current > 0);
   const hike = () => choose(suggestPlan(w, data, 'hike'));
   const camp = () => choose(suggestPlan(w, data, 'camp'));
-  const { width, height } = mapPixels(map, HEX_SIZE);
-  const found = foundSitesIn(w, data, w.region);
-  // Ruins found by exploring are ways down like any other.
-  const entrances = [
-    ...entrancesIn(data, w.region, w.rumors),
-    ...found.filter((s) => s.kind === 'ruin'),
-  ];
-  // The hexes change only with the world, so picking a plan or zooming reuses them.
-  const cells = useMemo(
-    () =>
-      hexCells(
-        map,
-        w,
-        route(w, data),
-        HEX_SIZE,
-        // A freed captive's home is marked like a quest's goal, and shows through the fog.
-        questPlaces(w, data),
-        entrances,
-        grovesHere(w, data),
-        revealedHexes(w, data),
-        found.filter((s) => s.kind === 'lair'),
-        campMarkers(w, data),
-      ),
-    [w, props.version],
+  const { cells, destination, routeLength, partyFocus, display, known, width, height } = useMapView(
+    w,
+    map,
+    props.version,
+    westUp,
+    wideOverlandMaps,
   );
-  const destination = cells.find((c) => c.destination);
-  const routeLength = destination ? cells.filter((c) => c.route).length : 0;
-  // Zooming in from the whole map closes in on the party.
-  const party = cells.find((c) => c.party);
-  const partyFocus = party
-    ? westUp
-      ? { x: 1 - party.cy / height, y: party.cx / width }
-      : { x: party.cx / width, y: party.cy / height }
-    : null;
-  const display = mapDisplay({ width, height }, wideOverlandMaps, westUp);
-  // It opens on what the party knows, with a few hexes of fog about it, not the whole chart.
-  const bounds = knownBounds(cells, { width, height }, HEX_SIZE * 3);
-  const known =
-    westUp && bounds
-      ? { x0: 1 - bounds.y1, x1: 1 - bounds.y0, y0: bounds.x0, y1: bounds.x1 }
-      : bounds;
   const town = map.siteAt(w.position);
   const here = town?.name ?? map.terrainAt(w.position).name;
   const way = wayDownHere(w, data);
@@ -162,32 +122,13 @@ export function MapScreen(props: {
   });
   return (
     <div class="world map-screen exploration">
-      <header class="world-bar exploration-readouts">
-        <div>
-          <small>Location</small>
-          <strong>
-            {here} ({hexKey(w.position)})
-          </strong>
-          <span class="location-region">{map.name}</span>
-        </div>
-        <div>
-          <small>Target</small>
-          <strong>
-            {target}
-            {routeLength > 0 && ` · ${routeLength} hex${routeLength === 1 ? '' : 'es'}`}
-          </strong>
-        </div>
-        <div>
-          <small>Status</small>
-          <span class="date">{describeDate(data.content.overlandRules, w.day, w.quarter)}</span>
-          <span>
-            Rations {w.rations ? `d${w.rations}` : '0'} · Water {w.water ? `d${w.water}` : '0'}
-          </span>
-          <span>
-            Purse: {crowns(w.purse)} · Loot: {lootText(w.loot)}
-          </span>
-        </div>
-      </header>
+      <MapReadouts
+        world={w}
+        here={here}
+        region={map.name}
+        target={target}
+        routeLength={routeLength}
+      />
       <div class="world-main">
         <div class="world-left">
           <ZoomFrame

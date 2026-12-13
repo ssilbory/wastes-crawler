@@ -13,7 +13,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
 import { passDay } from './travel.ts';
-import { addLog, type WastesContext } from './world.ts';
+import { addLog, replaceOperator, type WastesContext } from './world.ts';
 
 export type Program = (ProgramVerb | ProgramSubject) & { kind: 'verb' | 'subject' };
 
@@ -27,7 +27,7 @@ export function programs(ctx: WastesContext): Program[] {
 
 const opIn = (w: WastesWorld, id: string) => w.crew.find((o) => o.id === id);
 const update = (w: WastesWorld, o: Operator) => {
-  w.crew = w.crew.map((x) => (x.id === o.id ? o : x));
+  replaceOperator(w, o.id, o);
 };
 
 /** Buys a program from the codesmith here (4.3.1: "any competent hacker will know where"). */
