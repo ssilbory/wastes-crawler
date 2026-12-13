@@ -405,10 +405,10 @@ test.describe('on a phone', () => {
 
     await page.setViewportSize({ width: 320, height: 568 });
 
-    // The map is line-only until expanded. Movement and the PCs fit below the view.
+    // The map is walls and found features until expanded. Movement and the PCs fit below the view.
     const preview = page.getByRole('button', { name: 'Expand dungeon map' });
     await expect(preview.locator('.wall-outline')).toHaveAttribute('d', /^M/);
-    await expect(preview.locator('line:not(.door), rect, .mapped-floor')).toHaveCount(0);
+    await expect(preview.locator('line:not(.door), .mapped-floor')).toHaveCount(0);
     const view = await page.getByRole('img', { name: 'Dungeon view' }).boundingBox();
     expect(view?.height).toBeGreaterThan(100);
     const mapButton = await preview.boundingBox();
