@@ -115,6 +115,7 @@ describe('the boss ladder', () => {
     });
     for (const c of b.combatants.filter((x) => x.side === 'enemy')) c.status = 'dead';
     b.winner = 'party';
+    const before = w.crew.map((o) => ({ level: o.level, maxHp: o.maxHp }));
     endCrawlFight(bossCtx, w, b, s([]));
     expect(w.ladder.beaten).toEqual(['razor']);
     expect(w.crew.every((o) => o.xp === 3)).toBe(true);
@@ -122,6 +123,9 @@ describe('the boss ladder', () => {
       'boss:razor': { met: 1, beaten: 1 },
       'npc:gang-member': { met: 1, beaten: 1 },
     });
+    // The levels wait to be shown, against the crew as it was before them.
+    expect(w.levelUps).toEqual({ a: before[0], b: before[1] });
+    expect(w.log).toContain('a reaches level 2!');
     // The test site's top level still has foes and a sentry gun: not cleared yet.
     expect(here(bossCtx, w).state.cleared).toBe(false);
     here(bossCtx, w).state.done.push('0:3,0:foes');

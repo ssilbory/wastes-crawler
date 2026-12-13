@@ -28,7 +28,13 @@ export function CrewScreen(props: {
           {props.message}
         </p>
       )}
-      <LevelUpPanel ctx={ctx} world={world} play={play} onCharacter={props.onCharacter} />
+      <LevelUpPanel
+        ctx={ctx}
+        world={world}
+        play={play}
+        message={props.message}
+        onCharacter={props.onCharacter}
+      />
       <FrailtyPanel ctx={ctx} world={world} play={play} />
       <MagicPanel ctx={ctx} world={world} play={play} />
       <TreasurePanel ctx={ctx} world={world} play={play} />

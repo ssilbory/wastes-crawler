@@ -26,6 +26,7 @@ describe('an operator lost (Sam’s calls: Networks, Left behind; CWN 6.2.3)', (
     const w = leftBehind();
     w.infected = ['h', 'a'];
     w.frail = [{ id: 'h', tried: false }];
+    w.levelUps = { h: { level: 1, maxHp: 6 }, a: { level: 1, maxHp: 7 } };
     w.strain = { h: 2, a: 1 };
     w.access = { h: 3 };
     w.effort = { h: 1 };
@@ -49,6 +50,7 @@ describe('an operator lost (Sam’s calls: Networks, Left behind; CWN 6.2.3)', (
     ];
     loseOperator(w, 'h');
     expect(w.stash.magic.map((m) => m.linked)).toEqual([null, 'a', null]);
+    expect(w.levelUps).toEqual({ a: { level: 1, maxHp: 7 } });
     expect([w.dronesFlown, w.stash.grimoires[0]?.studied, w.stash.paydata]).toEqual([
       ['hx:0', 'a:1'],
       { a: 1 },

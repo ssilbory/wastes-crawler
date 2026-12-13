@@ -221,6 +221,8 @@ export const WastesWorldSchema = z.strictObject({
     .nullable(),
   /** Each kind of foe the crew has met ("kind:id"), and how many fights met and won against it. */
   foes: z.record(z.string(), z.strictObject({ met: z.int().min(0), beaten: z.int().min(0) })),
+  /** Operators with new levels not yet shown: their level and maximum hit points before them. */
+  levelUps: z.record(IdSchema, z.strictObject({ level: z.int().min(1), maxHp: z.int().min(1) })),
   log: z.array(z.string()),
   over: z.boolean(),
 });

@@ -15,6 +15,7 @@ import { beginCrawlFight, endCrawlFight } from '../../game/cwn/crawl/fight.ts';
 import { CrawlScreen } from './CrawlScreen.tsx';
 import { NetScreen } from './NetScreen.tsx';
 import { EndingScreen } from './LadderPanels.tsx';
+import { LevelUpPrompt } from './LevelUpDialog.tsx';
 import { hasLevelChoices, levelProgress } from './level-progress.ts';
 import { won } from '../../game/cwn/crawl/ladder.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
@@ -153,12 +154,15 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   const inventory = character && <CrewInventory operator={character} world={world} play={play} />;
   const canNavigate = !battle && !ending && !world.crawl && !creatingOperator;
   const menu = (
-    <CampaignMenu
-      world={world}
-      town={town}
-      onScreen={canNavigate ? onScreen : null}
-      onCreate={canNavigate ? onCreate : null}
-    />
+    <>
+      <CampaignMenu
+        world={world}
+        town={town}
+        onScreen={canNavigate ? onScreen : null}
+        onCreate={canNavigate ? onCreate : null}
+      />
+      {canNavigate && <LevelUpPrompt ctx={ctx} world={world} play={play} message={message} />}
+    </>
   );
   function campaign(view: JSX.Element) {
     return (

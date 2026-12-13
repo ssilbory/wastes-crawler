@@ -2,11 +2,11 @@
 import { WastesWorldSchema, type WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { migrateOperator } from '../roster.ts';
 
-/** Brings a world saved by an older version up to date: 1 kept no known foes. */
+/** Brings a world saved by an older version up to date: 1 kept no known foes or level-ups. */
 export function migrateWastesWorld(raw: unknown): unknown {
   if (typeof raw !== 'object' || raw === null) return raw;
   let w = raw as Record<string, unknown>;
-  if (w.version === 1) w = { ...w, version: 2, foes: {} };
+  if (w.version === 1) w = { ...w, version: 2, foes: {}, levelUps: {} };
   return w;
 }
 

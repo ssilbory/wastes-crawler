@@ -260,6 +260,7 @@ export function newWastesWorld(
     dronesFlown: [],
     encounter: null,
     foes: {},
+    levelUps: {},
     log: [],
     over: false,
   };
