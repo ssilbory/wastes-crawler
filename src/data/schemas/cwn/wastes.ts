@@ -467,9 +467,9 @@ export const WastesWorldSchema = z.strictObject({
   explored: z.record(IdSchema, z.array(z.string())),
   /** Wrecks already siphoned, as hex keys by map; where wrecks lie follows from stockSeed. */
   siphoned: z.record(IdSchema, z.array(z.string())).default({}),
-  /** Fuel bartered for scrap at a trade post: where, on which day, and how many units. */
+  /** Fuel bartered for scrap at trade posts on one day: units by site. */
   bartered: z
-    .strictObject({ site: IdSchema, day: z.int().min(1), units: z.number().min(0) })
+    .strictObject({ day: z.int().min(1), units: z.record(IdSchema, z.number().min(0)) })
     .nullable()
     .default(null),
   /** Today's encounter checks already made by scouting drones: hex key to table line, or -1. */

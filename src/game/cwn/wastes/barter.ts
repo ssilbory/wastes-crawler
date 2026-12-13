@@ -15,7 +15,7 @@ function barterPost(ctx: WastesContext, w: WastesWorld) {
 /** Units already bartered at this site today. */
 function tradedToday(w: WastesWorld, site: string): number {
   const b = w.bartered;
-  return b && b.site === site && b.day === w.day ? b.units : 0;
+  return b && b.day === w.day ? (b.units[site] ?? 0) : 0;
 }
 
 /** Units the post here will still trade today and the rig can hold, or null with no such post. */
@@ -50,7 +50,8 @@ export function barterFuel(ctx: WastesContext, w: WastesWorld, units: number): s
   const unpaid = payFor(ctx, w, scrap * ctx.content.currency.scrap, 'scrap');
   if (unpaid) return unpaid;
   storeFuel(ctx, w, amount, 'fuel');
-  w.bartered = { site: site.id, day: w.day, units: tradedToday(w, site.id) + amount };
+  const today = w.bartered?.day === w.day ? w.bartered.units : {};
+  w.bartered = { day: w.day, units: { ...today, [site.id]: tradedToday(w, site.id) + amount } };
   addLog(w, `The crew trades ${scrap} scrap for ${amount} fuel at ${site.name}.`);
   return null;
 }

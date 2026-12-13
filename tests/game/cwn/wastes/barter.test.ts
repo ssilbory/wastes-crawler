@@ -102,3 +102,30 @@ it('loads a save from before bartering with nothing traded', () => {
   delete old.bartered;
   expect(parseWastesWorld(JSON.stringify(old))?.bartered).toBeNull();
 });
+
+it('keeps each post’s daily limit as the rig drives between posts', () => {
+  const base = post();
+  const map = nth(base.content.maps, 0);
+  const gate = nth(map.sites, 0);
+  const other = { ...gate, id: 'other-post', name: 'The Other Post', col: 2, row: 1 };
+  const c: WastesContext = {
+    ...base,
+    content: {
+      ...base.content,
+      maps: [{ ...map, sites: [gate, other] }, nth(base.content.maps, 1)],
+    },
+  };
+  const w = atPost(c);
+  w.rig.spare = 0;
+  expect(barterFuel(c, w, 6)).toBeNull();
+  w.position = { col: 2, row: 1 };
+  expect(barterLeft(c, w)).toBe(10);
+  expect(barterFuel(c, w, 4)).toBeNull();
+  w.position = { col: 1, row: 1 };
+  expect(barterLeft(c, w)).toBe(4);
+  expect(w.bartered).toEqual({ day: 1, units: { gate: 6, 'other-post': 4 } });
+  w.day += 1;
+  expect(barterLeft(c, w)).toBe(10);
+  expect(barterFuel(c, w, 1)).toBeNull();
+  expect(w.bartered).toEqual({ day: 2, units: { gate: 1 } });
+});
