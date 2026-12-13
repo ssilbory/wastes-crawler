@@ -37,10 +37,7 @@ const TEXT: Record<BattleEvent['kind'], (n: number) => string> = {
   turned: () => 'turned',
 };
 
-/**
- * What the numbers read from a fight, either game's: its blows, and everyone's HP now. The Chrome
- * Wastes battle (src/game/cwn/combat/events.ts) keeps blows of the same shape.
- */
+/** Either game's fight: its blows (same shape in src/game/cwn/combat/events.ts) and HP now. */
 export interface FxSource {
   events?: readonly Pick<BattleEvent, 'kind' | 'target' | 'amount'>[] | null | undefined;
   combatants: readonly { id: string; hp: number }[];
