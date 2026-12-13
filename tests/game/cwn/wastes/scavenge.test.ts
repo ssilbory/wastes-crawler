@@ -36,6 +36,10 @@ it('scavenges for an off-road hex the rig can’t reach though a road hex is in 
 it('scavenges only the cheapest shortfall when no neighbor is in reach', () => {
   const w = onHighway(1);
   expect(fuelShortfall(ctx, w)).toBe(0.25);
+  expect(scavengeFuel(ctx, w, createRng('scavenge'))).toBeNull();
+  expect(w.rig.fuel).toBe(1.25);
+  expect(w.log.at(-1)).toBe('The crew spends the day scavenging and finds 0.25 fuel.');
+  expect(step(ctx, w, road, scriptedRng([6]))).toBeNull();
 });
 
 it('offers no scavenging when every neighbor is in reach', () => {
