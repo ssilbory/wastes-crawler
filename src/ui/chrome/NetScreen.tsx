@@ -11,6 +11,7 @@ import { deckOf } from '../../game/cwn/hacking.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { networkMap, type MapNode } from '../../render/net-map.ts';
+import { DEFENDER_ART } from '../../render/net-defenders.ts';
 import { NetMap } from './NetMap.tsx';
 import { Select } from '../builder/Field.tsx';
 import './net-screen.css';
@@ -171,10 +172,33 @@ export function NetScreen(props: {
           </section>
           <section aria-label="Defenders">
             <h2>Server defenders</h2>
-            <ul>
+            <ul class="net-defenders">
               {defenders.map((d) => (
                 <li key={d.key}>
-                  {d.name} · HP {d.left}/{d.hp} · skill +{d.skill} · {d.lines.join(', ')}
+                  <button
+                    type="button"
+                    class={d.human ? 'watchdog' : 'demon'}
+                    aria-pressed={target === d.key}
+                    onClick={() => setTarget(d.key)}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      {DEFENDER_ART.get(d.id)?.map(([fill, path]) => (
+                        <path key={fill} fill={fill} d={path} />
+                      ))}
+                    </svg>
+                    <span class="net-profile">
+                      <strong>{d.name}</strong>
+                      <span>
+                        HP {d.left}/{d.hp}
+                      </span>
+                      <span class="net-health" aria-hidden="true">
+                        <span style={{ width: `${(100 * d.left) / d.hp}%` }} />
+                      </span>
+                      <span class="net-commands">
+                        {!d.human && 'Demon · '}Skill +{d.skill} · {d.lines.join(', ')}
+                      </span>
+                    </span>
+                  </button>
                 </li>
               ))}
               {defenders.length === 0 && <li>None up.</li>}

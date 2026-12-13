@@ -48,6 +48,29 @@ test.describe('Cyberspace on a phone', () => {
     hasTouch,
   });
 
+  test('targets a watchdog by touch with a damaged Demon and a fragged one', async ({ page }) => {
+    await enterRelay(page);
+    await page.evaluate(() => {
+      const key = 'wastes-crawler.chrome.world';
+      const world = JSON.parse(localStorage.getItem(key) as string);
+      const net = world.sites[world.crawl.site].net;
+      net.fragged['demon-0'] = world.crawl.minutes + 60;
+      net.damage['demon-1'] = 3;
+      localStorage.setItem(key, JSON.stringify(world));
+    });
+    await jackIn(page, { x: 3, y: 0 });
+    const panel = page.getByRole('region', { name: 'Defenders' });
+    const dog = panel.getByRole('button', { name: /Veteran Tech/ });
+    await expect(panel.getByRole('button')).toHaveCount(2);
+    await expect(panel.getByRole('button', { name: /Siren/ })).toContainText('HP 5/8');
+    await dog.tap();
+    await expect(dog).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('combobox', { name: 'Target' })).toHaveValue('watchdog');
+    await expect(page.locator('.net-node[aria-current]')).toHaveAccessibleName(/Camera at 3,0/);
+    await expect(panel).toHaveScreenshot('relay-defenders-phone.png', { scale: 'css' });
+    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  });
+
   test('jacks into the Old Transit Hub’s network at a safe and runs a program', async ({
     page,
   }) => {
@@ -149,7 +172,17 @@ test('selects nodes and moves through the relay server without crossing a closed
   await expect(server).toBeFocused();
   await expect(current).toHaveAccessibleName(/Server/);
   const target = page.getByRole('combobox', { name: 'Target' });
+  const siren = page.getByRole('button', { name: /Siren/ });
+  await siren.press('Enter');
+  await expect(target).toHaveValue('demon-1');
+  await expect(siren).toHaveAttribute('aria-pressed', 'true');
+  await expect(current).toHaveAccessibleName(/Server/);
   await target.selectOption({ label: 'Cataphract' });
+  await expect(siren).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('button', { name: /Cataphract/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await expect(map).toContainText('Cataphract');
   await expect(map.locator('.net-node[aria-pressed=true]')).toHaveCount(0);
   await expect(move).toHaveCount(0);

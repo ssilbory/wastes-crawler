@@ -388,3 +388,12 @@ barrier. The green marker follows the hacker and cyan brackets mark the program 
 Selecting a node on the map, in the expandable list or in the Target field changes the
 same target. Only Move here attempts a move. Wireless sessions can select targets but
 cannot move. Phones put the program controls below the map.
+
+### V11b: Server defender portraits
+
+Each active defender has a 24 × 24 pixel portrait, a segmented HP bar and its
+commands in priority order. Demons have mirrored magenta silhouettes. Human
+watchdogs wear amber headsets with cyan visors.
+
+Selecting a defender by touch, mouse or keyboard updates the program target.
+The hacker stays in place. Running an Avatar program still requires the server node.

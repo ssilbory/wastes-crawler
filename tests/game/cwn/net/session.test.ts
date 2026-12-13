@@ -44,6 +44,7 @@ describe('a crawl site’s network (Sam’s calls; CWN 4.1, 4.4, 4.5)', () => {
     expect(defendersOf(net, site)).toEqual([
       {
         key: 'demon-0',
+        id: 'tripwire',
         name: 'Tripwire',
         human: false,
         hp: 3,
@@ -53,6 +54,7 @@ describe('a crawl site’s network (Sam’s calls; CWN 4.1, 4.4, 4.5)', () => {
       },
       {
         key: 'watchdog',
+        id: 'veteran-tech',
         name: 'Veteran Tech (watchdog)',
         human: true,
         hp: 9,

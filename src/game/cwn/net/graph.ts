@@ -84,6 +84,8 @@ export function nodesOf(ctx: WastesContext, h: Here, level: number): NetNode[] {
 
 export interface Defender {
   key: string;
+  /** Catalogue id, independent of the defender's slot in this network. */
+  id: string;
   name: string;
   human: boolean;
   hp: number;
@@ -102,6 +104,7 @@ export function defendersOf(ctx: WastesContext, net: SiteNetwork): Defender[] {
     ) as WastesContext['data']['demons'][number];
     return {
       key: `demon-${i}`,
+      id: demon.id,
       name: demon.name,
       human: false,
       hp: demon.hp,
@@ -116,6 +119,7 @@ export function defendersOf(ctx: WastesContext, net: SiteNetwork): Defender[] {
     ) as WastesContext['data']['watchdogs'][number];
     out.push({
       key: 'watchdog',
+      id: dog.id,
       name: `${dog.name} (watchdog)`,
       human: true,
       hp: Math.floor(dog.hitDice * 4.5),
