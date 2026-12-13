@@ -3,6 +3,7 @@
 // and the foes behind, all heading right. Riders are listed under their vehicle.
 import { BANDS, type Band } from '../rules/cwn/bands.ts';
 import type { FieldChip, FieldSide, FieldUnit } from './cwn-field.ts';
+import { flash, type Float } from './fight-fx.ts';
 
 export const STRIP_WIDTH = 1000;
 /** Where each band sits along the road, by side: the further apart, the longer the gap. */
@@ -66,4 +67,71 @@ export function roadStrip(party: FieldSide, enemy: FieldSide): Strip {
     }
   }
   return { width: STRIP_WIDTH, height: Math.max(tallest, TOP + VEHICLE) + BOTTOM, units };
+}
+
+/** Where a unit's vehicle or figure stands, down from the unit's top. */
+export const unitBase = (chip: FieldChip): number => (chip.vehicle ? 54 : 42);
+
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The box around a unit's vehicle or figure, relative to the unit. */
+export const chipBox = (chip: FieldChip): Box => ({
+  x: -48,
+  y: 0,
+  width: 96,
+  height: unitBase(chip) + 12,
+});
+
+/** The line of a vehicle's `i`th rider, relative to the unit. */
+export const riderBox = (chip: FieldChip, i: number): Box => ({
+  x: -48,
+  y: unitBase(chip) + 25 + i * RIDER,
+  width: 96,
+  height: 14,
+});
+
+/** Each further number from one batch sits this far below the one before. */
+export const FLOAT_LINE = 17;
+
+export interface StripFloat extends Float {
+  x: number;
+  y: number;
+  /** Seconds before it rises, so a batch's numbers come one after another. */
+  delay: number;
+}
+
+export interface StripFx {
+  id: string;
+  flash: NonNullable<ReturnType<typeof flash>>;
+  box: Box;
+  floats: StripFloat[];
+}
+
+/**
+ * The flash and floating numbers (src/render/fight-fx.ts) over a unit's vehicle or figure and
+ * each of its riders, relative to the unit; the numbers start just right of the box.
+ */
+export function unitFx(
+  unit: Pick<StripUnit, 'chip' | 'riders'>,
+  floats: ReadonlyMap<string, readonly Float[]>,
+): StripFx[] {
+  const spots = [
+    { id: unit.chip.id, box: chipBox(unit.chip), x: 50, y: 26 },
+    ...unit.riders.map((r, i) => {
+      const box = riderBox(unit.chip, i);
+      return { id: r.id, box, x: 56, y: box.y + 11 };
+    }),
+  ];
+  return spots.flatMap(({ id, box, x, y }) => {
+    const list = floats.get(id);
+    const hit = flash(list);
+    if (!list || !hit) return [];
+    const placed = list.map((f, i) => ({ ...f, x, y: y + i * FLOAT_LINE, delay: i * 0.25 }));
+    return [{ id, flash: hit, box, floats: placed }];
+  });
 }

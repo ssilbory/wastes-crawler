@@ -81,6 +81,33 @@
   }
 }
 
+/* The same in an SVG (the road strip): a box flashes, and the numbers are text placed by
+   src/render/road-strip.ts, already stacked. */
+.fx-svg {
+  animation: none;
+}
+
+.fx-svg .fx-box {
+  fill: var(--fx);
+  fill-opacity: 0;
+  animation: fx-box 0.7s ease-out both;
+}
+
+@keyframes fx-box {
+  from {
+    fill-opacity: 0.38;
+  }
+  to {
+    fill-opacity: 0;
+  }
+}
+
+.fx-svg .float {
+  fill: currentColor;
+  font-weight: 700;
+  text-anchor: start;
+}
+
 /* Without motion the numbers stay put, stacked, until the next batch. */
 @media (prefers-reduced-motion: reduce) {
   .fx {
@@ -93,6 +120,10 @@
 
   .float {
     position: static;
+    animation: none;
+  }
+
+  .fx-svg .fx-box {
     animation: none;
   }
 }

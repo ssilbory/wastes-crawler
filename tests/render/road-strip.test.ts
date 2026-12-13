@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { fieldSide } from '../../src/render/cwn-field.ts';
-import { roadStrip, STRIP_WIDTH, STRIP_X } from '../../src/render/road-strip.ts';
+import {
+  chipBox,
+  FLOAT_LINE,
+  riderBox,
+  roadStrip,
+  STRIP_WIDTH,
+  STRIP_X,
+  unitBase,
+  unitFx,
+} from '../../src/render/road-strip.ts';
 import { board } from '../../src/game/cwn/combat/vehicles.ts';
 import { battle, fighter, foe } from '../game/cwn/combat/helpers.ts';
 
@@ -44,5 +53,57 @@ describe('the road strip', () => {
       fieldSide(battle([]), 'enemy', sizes),
     );
     expect([s.units, s.height]).toEqual([[], 30 + 82 + 14]);
+  });
+});
+
+describe('the road strip’s flashes and floating numbers', () => {
+  const rig = fighter('rig', { kind: 'vehicle', model: 'car', band: 'far' });
+  const [a, c] = [fighter('a'), fighter('c')];
+  board(rig, [a, c]);
+  const b = battle([rig, a, c, foe('f')]);
+  const [car, walker] = [
+    fieldSide(b, 'party', sizes).far[0],
+    fieldSide(b, 'enemy', sizes).close[0],
+  ];
+
+  it('boxes a vehicle taller than someone on foot, and each rider’s line under it', () => {
+    if (!car || !walker) throw new Error('no units');
+    expect([unitBase(car.chip), unitBase(walker.chip)]).toEqual([54, 42]);
+    expect(chipBox(car.chip)).toEqual({ x: -48, y: 0, width: 96, height: 66 });
+    expect(chipBox(walker.chip).height).toBe(54);
+    expect(riderBox(car.chip, 1)).toEqual({ x: -48, y: 54 + 25 + 15, width: 96, height: 14 });
+  });
+
+  it('flashes and floats each combatant’s numbers just right of its box, stacked', () => {
+    if (!car || !walker) throw new Error('no units');
+    const floats = new Map([
+      ['rig', [{ text: '-24', kind: 'hit' as const }]],
+      [
+        'c',
+        [
+          { text: 'miss', kind: 'miss' as const },
+          { text: '+2', kind: 'heal' as const },
+        ],
+      ],
+      ['a', []],
+    ]);
+    expect(unitFx(car, floats)).toEqual([
+      {
+        id: 'rig',
+        flash: 'struck',
+        box: chipBox(car.chip),
+        floats: [{ text: '-24', kind: 'hit', x: 50, y: 26, delay: 0 }],
+      },
+      {
+        id: 'c',
+        flash: 'healed',
+        box: riderBox(car.chip, 1),
+        floats: [
+          { text: 'miss', kind: 'miss', x: 56, y: 54 + 25 + 15 + 11, delay: 0 },
+          { text: '+2', kind: 'heal', x: 56, y: 54 + 25 + 15 + 11 + FLOAT_LINE, delay: 0.25 },
+        ],
+      },
+    ]);
+    expect(unitFx(walker, floats)).toEqual([]);
   });
 });
