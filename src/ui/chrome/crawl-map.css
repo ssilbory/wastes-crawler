@@ -35,7 +35,7 @@
   fill: #2f6b3a;
 }
 
-/* The preview beside the view: walls and doors in thin lines. */
+/* The preview beside the view: thin walls and doors, dimmer stairs. */
 .crawl-map.mini .stairs rect {
   fill-opacity: 0.7;
 }
