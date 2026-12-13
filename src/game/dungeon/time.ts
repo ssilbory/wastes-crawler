@@ -9,6 +9,7 @@ import { rollEnemies, startEncounter } from '../world/encounters.ts';
 import { VIGOR_TURNS, vigor } from '../world/arts.ts';
 import { MASTERS_VIGOR_HP, MASTERS_VIGOR_TURNS, mastersVigor } from '../world/vowed-arts.ts';
 import { alive, bestAt, note, restQuarter } from '../world/members.ts';
+import { ladenReason } from '../world/party-load.ts';
 import type { Activity, World } from '../world/types.ts';
 import { burn, blind } from './light.ts';
 import { levelOf } from './levels.ts';
@@ -100,6 +101,8 @@ export function campUnderground(
 ): CampResult {
   if (!w.dungeon) throw new Error('the party is not in a dungeon');
   if (w.encounter) return { ok: false, reason: 'Settle the encounter first.' };
+  const laden = ladenReason(w, data);
+  if (laden) return { ok: false, reason: laden };
   if (!onSafeSquare(w, data)) return { ok: false, reason: 'This is no place to camp.' };
   const doing = (a: Activity) => alive(w).filter((m) => activities[m.id] === a);
   const s = state(w);

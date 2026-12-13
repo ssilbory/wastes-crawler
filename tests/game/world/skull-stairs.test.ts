@@ -248,16 +248,16 @@ describe('Query the Skull: where the stairs lie', () => {
   });
 
   it('gives older saves no stairs marked, underground or on their charts', () => {
-    const up = WORLD_MIGRATIONS[60] as (raw: Record<string, unknown>) => Record<string, unknown>;
-    expect(up({ schemaVersion: 60, dungeon: null, charted: {} })).toEqual({
-      schemaVersion: 61,
+    const up = WORLD_MIGRATIONS[61] as (raw: Record<string, unknown>) => Record<string, unknown>;
+    expect(up({ schemaVersion: 61, dungeon: null, charted: {} })).toEqual({
+      schemaVersion: 62,
       dungeon: null,
       charted: {},
     });
     expect(
-      up({ schemaVersion: 60, dungeon: { located: {} }, charted: { a: { located: {} } } }),
+      up({ schemaVersion: 61, dungeon: { located: {} }, charted: { a: { located: {} } } }),
     ).toEqual({
-      schemaVersion: 61,
+      schemaVersion: 62,
       dungeon: { located: {}, stairs: {} },
       charted: { a: { located: {}, stairs: {} } },
     });

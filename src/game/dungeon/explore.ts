@@ -8,6 +8,7 @@ import { ahead, cellKey, turn, type Cell, type Facing } from '../../rules/grid.t
 import type { GameData } from '../character/context.ts';
 import { dismountForDungeon, remountOnSurface } from '../world/companion-mounts.ts';
 import { note } from '../world/members.ts';
+import { ladenReason } from '../world/party-load.ts';
 import { emit } from '../world/bus.ts';
 import { dungeonHere, dungeonOf, levelOf } from './levels.ts';
 import { ruinOfDungeon } from './hidden-ruins.ts';
@@ -82,6 +83,8 @@ export function enterDungeon(w: World, data: GameData): TownResult {
   if (w.dungeon) return no('The party is already underground.');
   if (w.encounter) return no('Settle the encounter first.');
   if (w.coach) return no('The party is on a coach.');
+  const laden = ladenReason(w, data);
+  if (laden) return no(laden);
   const d = dungeonHere(w, data) ?? openRuin(w, data, ruin as Ruin);
   w.destination = null;
   // The party's map from its last visit, if the layout still matches (Charts).
@@ -124,6 +127,8 @@ export function step(w: World, data: GameData, dir: Step, stepIn = false): TownR
   const s = w.dungeon;
   if (!s) throw new Error('the party is not in a dungeon');
   if (w.encounter) return no('Settle the encounter first.');
+  const laden = ladenReason(w, data);
+  if (laden) return no(laden);
   const way =
     dir === 'forward' ? s.facing : dir === 'back' ? turn(s.facing, 'around') : turn(s.facing, dir);
   const edge = knownEdges(w, data)(s.at, way);
@@ -168,6 +173,8 @@ export function takeStairs(w: World, data: GameData): TownResult {
   const link = stairsHere(w, data);
   if (!link) return no('There are no stairs here.');
   if (w.encounter) return no('Settle the encounter first.');
+  const laden = ladenReason(w, data);
+  if (laden) return no(laden);
   const s = w.dungeon as NonNullable<World['dungeon']>;
   if ('surface' in link.to) {
     const name = dungeonOf(data, s.dungeon).name;

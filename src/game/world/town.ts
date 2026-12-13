@@ -72,6 +72,7 @@ export function wipe(w: World, data: GameData, nightPassed = false): void {
     if (mount.rider !== null && gone.has(mount.rider)) mount.rider = null;
   w.fallen = null;
   w.freedCaptive = null;
+  w.laden = null;
   w.disguise = null;
   w.palanquin = null;
   w.pacts = null;

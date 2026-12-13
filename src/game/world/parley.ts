@@ -10,7 +10,7 @@ import { fights, MOODS } from './encounters.ts';
 import { alive, awake, memberCheck, note } from './members.ts';
 import { mindOf, parleyReach } from './minds.ts';
 import { offerBeast } from './beasts.ts';
-import { accrueShares, addNpc, fights as npcFights, hirelingType, monsterOf } from './npcs.ts';
+import { addNpc, fights as npcFights, hirelingType, monsterOf } from './npcs.ts';
 import { freeCaptive } from './rescue.ts';
 import type { TownResult } from './services.ts';
 import { addLoot } from './shop.ts';
@@ -63,12 +63,8 @@ export function goodwill(w: World, data: GameData): void {
     return loot ? [loot] : [];
   });
   if (dice.length > 0) {
-    accrueShares(
-      w,
-      data,
-      pickUp(w, data, () => addLoot(w, dice)),
-    );
     note(w, 'They offer tribute to be left in peace.');
+    pickUp(w, data, () => addLoot(w, dice), true);
   }
   const kin = data.content.npcRules.hirelings.find((h) => e.enemies.flat().includes(h.monster));
   if (kin) {

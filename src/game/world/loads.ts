@@ -37,6 +37,18 @@ export function carriers(w: World, data: GameData): Carrier[] {
   return [...npcs, ...mounts];
 }
 
+/** Who carries the stash: porters, other hirelings (Sam's call), then pack beasts and mounts. */
+export function stashCarriers(w: World, data: GameData): Omit<Carrier, 'kind'>[] {
+  const gear = carriers(w, data);
+  const hired = w.npcs.flatMap((n) =>
+    n.kind === 'hireling' && hirelingType(data, n.type).role !== 'porter'
+      ? [{ holder: n, capacity: data.content.npcRules.hirelingCapacity }]
+      : [],
+  );
+  const porters = gear.filter((c) => c.kind === 'porter');
+  return [...porters, ...hired, ...gear.filter((c) => c.kind !== 'porter')];
+}
+
 function carrier(w: World, data: GameData, id: string): Carrier {
   const c = carriers(w, data).find((x) => x.holder.id === id);
   if (!c) throw new Error(`no carrier ${id}`);

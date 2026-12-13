@@ -163,13 +163,15 @@ export const WORLD_MIGRATIONS: Migrations = {
   }),
   // Version 60 adds hardcore options: all off.
   59: (raw) => ({ ...raw, schemaVersion: 60, hardcore: { ...NO_HARDCORE } }),
-  // Version 61 lets Query the Skull mark the stairs, underground and on charts: none marked yet.
-  60: (raw) => {
+  // Version 61 lets a pickup wait on the party to choose what to leave behind: none waits yet.
+  60: (raw) => ({ ...raw, schemaVersion: 61, laden: null }),
+  // Version 62 lets Query the Skull mark the stairs, underground and on charts: none marked yet.
+  61: (raw) => {
     const d = raw.dungeon as Raw | null | undefined;
     const charted = raw.charted as Record<string, Raw>;
     return {
       ...raw,
-      schemaVersion: 61,
+      schemaVersion: 62,
       dungeon: d && { ...d, stairs: {} },
       charted: Object.fromEntries(
         Object.entries(charted).map(([id, c]) => [id, { ...c, stairs: {} }]),

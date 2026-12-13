@@ -122,8 +122,8 @@ export function turnInQuest(w: World, data: GameData, id: string, raise?: string
     if (m.dead) m.pendingXp += xp;
     else m.character = { ...m.character, xp: m.character.xp + xp };
   }
-  pickUp(w, data, () => addLoot(w, q.reward.loot));
   note(w, `${payerName(data, q)} pays for ${q.name}: ${q.reward.crowns} crowns and ${xp} XP each.`);
+  pickUp(w, data, () => addLoot(w, q.reward.loot));
   for (const o of q.reward.countersigns ?? []) learnCountersign(w, data, o);
   if (q.reward.authority) gainAuthority(w, data, q.reward.authority);
   fulfilOrders(w, data, id);

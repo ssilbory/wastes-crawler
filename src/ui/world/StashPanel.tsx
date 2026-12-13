@@ -60,7 +60,7 @@ export function StashPanel(props: { world: World; onChange?: () => void }) {
             <button
               key={d.sides}
               type="button"
-              onClick={() => run(`d${d.sides}`, () => leaveDie(w, d.sides))}
+              onClick={() => run(`d${d.sides}`, () => leaveDie(w, data, d.sides))}
             >
               {label(`d${d.sides}`, `Leave a ${d.label}`)}
             </button>

@@ -14,6 +14,7 @@ import {
   pendingOrder,
   presentAuthority,
 } from '../../src/game/world/orders.ts';
+import { leaveNewSmallest } from '../../src/game/world/party-load.ts';
 import { settleByFighting, settleByLeaving } from '../../src/game/world/quarter.ts';
 import { cureSickness, raiseDead, stayAtInn } from '../../src/game/world/services.ts';
 import { enterTown } from '../../src/game/world/town.ts';
@@ -44,7 +45,12 @@ function townCare(w: World, data: GameData): void {
   }
 }
 
-/** Settles the pending encounter: stand a garrison down if the party can, else fight. */
+/** Leaves the smallest new loot of a pickup too heavy to carry, so the next move isn't refused. */
+export function unload(w: World, data: GameData): void {
+  if (w.laden) leaveNewSmallest(w, data);
+}
+
+/** Settles the pending encounter (a garrison stood down, else a fight), then any laden pickup. */
 export function settle(w: World, data: GameData): void {
   for (let guard = 0; w.encounter && guard < 10; guard++) {
     const order = pendingOrder(w, data);
@@ -60,6 +66,7 @@ export function settle(w: World, data: GameData): void {
     if (result.outcome === 'enemy')
       throw new Wiped(`the party fell to ${fight.enemies.flat().join(', ')}`);
   }
+  unload(w, data);
 }
 
 /** The shortest route on the current level through open edges and doors. */
@@ -134,6 +141,7 @@ export function delve(
   hex: { col: number; row: number },
 ): void {
   enterRegion(w, region, hex);
+  unload(w, data);
   const r = enterDungeon(w, data);
   if (!r.ok) throw new Error(`can't go down at ${hex.col},${hex.row}: ${r.reason}`);
   settle(w, data);
