@@ -1,3 +1,4 @@
+import { checkAtmosphere } from './atmosphere.ts';
 import { expect, test } from '@playwright/test';
 import { edit, startAtBarrow } from './barrow.ts';
 
@@ -26,5 +27,6 @@ for (const [style, dungeon, level, x, y, facing] of LOOKS) {
     const view = page.getByRole('img', { name: 'Dungeon view' });
     await expect(view).toBeVisible();
     await expect(view).toHaveScreenshot(`look-${style}.png`);
+    if (style === 'waterworks') await checkAtmosphere(page, view, style);
   });
 }

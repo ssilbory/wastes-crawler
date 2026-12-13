@@ -1,4 +1,6 @@
-import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
+import { environment, type AmbientFrame } from '../../render/pixel/environment.ts';
+import { seedOf } from '../../render/pixel/texel.ts';
 import { VIEW_HEIGHT, VIEW_WIDTH, type Panel } from '../../render/dungeon-view.ts';
 import { renderScene } from '../../render/pixel/scene.ts';
 import { lampsOf } from '../../render/dungeon-lamps.ts';
@@ -55,6 +57,43 @@ function Marks(props: { panels: Panel[] }) {
   );
 }
 
+function Atmosphere({ frames, tint }: { frames: AmbientFrame[]; tint: string }) {
+  const layer = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    layer.current?.querySelectorAll('canvas').forEach((canvas, i) => {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+      const paint = (path: string, color: string, opacity: number) => {
+        if (!path) return;
+        ctx.globalAlpha = opacity;
+        ctx.fillStyle = color;
+        ctx.fill(new Path2D(path));
+      };
+      const f = frames[i] as AmbientFrame;
+      paint(f.faint, tint, 0.27);
+      paint(f.dust, '#fff4cd', 0.54);
+      paint(f.wake, '#a0dbda', 0.22);
+      paint(f.ripple, '#c3fff5', 0.45);
+      paint(f.lamps, '#420c17', 0.67);
+    });
+  }, [frames, tint]);
+  if (!frames.some((f) => f.dust || f.faint || f.ripple || f.wake || f.lamps)) return null;
+  // Match the base canvas's pixel boundaries even when the viewport scale is fractional.
+  return (
+    <div class="atmosphere" ref={layer} aria-hidden="true">
+      {frames.map((_, i) => (
+        <canvas
+          key={i}
+          width={VIEW_WIDTH}
+          height={VIEW_HEIGHT}
+          style={{ animationDelay: `${(i - frames.length) * 125}ms` }}
+        />
+      ))}
+    </div>
+  );
+}
+
 /**
  * The first-person view as pixel art (docs/presentation-plan.md, V8): the panels laid into a 320
  * by 240 frame with procedural textures, lit and dithered to each material's ramp, and scaled up
@@ -68,24 +107,25 @@ export function PixelDungeonView(props: DungeonViewProps) {
   const canvases = useRef<(HTMLCanvasElement | null)[]>([]);
   // The screen draws the view afresh on every change to the game; the frame is only painted when
   // what it shows has changed.
-  const drawn = useRef('');
   const levels = light ? flickers(light, props.flicker) : [];
-  useLayoutEffect(() => {
-    const key = JSON.stringify([props.panels, props.foes ?? [], light, levels]);
-    if (key === drawn.current) return;
-    drawn.current = key;
-    if (!light) return;
+  const key = JSON.stringify([props.panels, props.foes ?? [], light, levels]);
+  const drawing = useMemo(() => {
+    if (!light) return null;
     const frame = renderScene(props.panels, props.foes ?? [], rasterize);
     const lamps = lampsOf(props.panels);
-    levels.forEach((level, i) => {
-      const ctx = canvases.current[i]?.getContext('2d');
-      ctx?.putImageData(
-        new ImageData(lightFrame(frame, light, level, lamps), VIEW_WIDTH, VIEW_HEIGHT),
-        0,
-        0,
-      );
+    const seed = seedOf(props.panels.find((p) => p.key === 'floor-0-0')?.seed ?? '');
+    return {
+      images: levels.map(
+        (level) => new ImageData(lightFrame(frame, light, level, lamps), VIEW_WIDTH, VIEW_HEIGHT),
+      ),
+      air: environment(frame, light, seed),
+    };
+  }, [key]);
+  useLayoutEffect(() => {
+    drawing?.images.forEach((image, i) => {
+      canvases.current[i]?.getContext('2d')?.putImageData(image, 0, 0);
     });
-  });
+  }, [drawing]);
   useLayoutEffect(() => {
     const g = scene.current;
     if (!g || !props.moves) return;
@@ -120,6 +160,7 @@ export function PixelDungeonView(props: DungeonViewProps) {
             }}
           />
         ))}
+        {light && drawing && <Atmosphere frames={drawing.air} tint={light.tint} />}
         {light && illustrated && props.foes && (
           <svg
             class="encounter-layer"

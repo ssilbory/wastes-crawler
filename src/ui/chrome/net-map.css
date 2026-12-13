@@ -1,0 +1,255 @@
+.net-map-head,
+.net-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  gap: 8px;
+}
+.net-map-head h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+.net-map-head span {
+  color: var(--avatar);
+  font: 1.25rem/1 var(--font-term);
+}
+.net-board {
+  --pitch: 132px;
+  position: relative;
+  height: max(344px, calc(var(--rows) * var(--pitch)));
+  background:
+    radial-gradient(circle, #12465970, transparent 44%),
+    radial-gradient(#225363 1px, transparent 1px) center / 20px 20px,
+    linear-gradient(#1331434d 1px, transparent 1px) center / 20px 20px,
+    linear-gradient(90deg, #1331434d 1px, transparent 1px) center / 20px 20px,
+    #04111d;
+  border-block: 1px solid var(--trace);
+  box-shadow: inset 0 0 38px #000a;
+}
+.net-board::before,
+.net-board::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  background:
+    linear-gradient(currentColor 0 0) left top/16px 2px,
+    linear-gradient(currentColor 0 0) left top/2px 16px,
+    linear-gradient(currentColor 0 0) right top/16px 2px,
+    linear-gradient(currentColor 0 0) right top/2px 16px;
+  background-repeat: no-repeat;
+  color: var(--trace);
+  pointer-events: none;
+}
+.net-board::after {
+  transform: rotate(180deg);
+}
+.net-traces {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #37b1c1;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 4px #2edee88c);
+}
+.net-traces .blocked {
+  stroke: var(--amber);
+  stroke-dasharray: 5 4;
+}
+.net-traces .occupied {
+  stroke: var(--avatar);
+  stroke-width: 3;
+}
+.net-traces .picked {
+  stroke: #deffff;
+  stroke-width: 3;
+}
+.net-lock {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  color: var(--signal);
+  background: #061723;
+  shape-rendering: crispEdges;
+}
+.net-lock.closed {
+  color: var(--amber);
+}
+.net-board .net-node {
+  --rim: #397284;
+  position: absolute;
+  translate: -50% -50%;
+  width: min(24%, 116px);
+  height: 96px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 0;
+  background: linear-gradient(150deg, #12354a, #081927 75%);
+  color: var(--ink);
+  border: 2px solid var(--rim);
+  box-shadow:
+    inset 0 0 0 3px #07111c,
+    0 4px #010a10;
+  font: 1.3rem/1 var(--font-term);
+  text-transform: uppercase;
+}
+.net-node svg {
+  width: 44px;
+  shape-rendering: crispEdges;
+  filter: drop-shadow(0 2px 0 #010709);
+}
+.net-node small {
+  color: #98bfca;
+  font-size: 1.1rem;
+}
+.net-board .net-node.server {
+  height: 112px;
+  background: linear-gradient(#195061, #0b2331);
+  color: var(--signal);
+  box-shadow:
+    inset 0 0 0 4px #06131e,
+    0 0 0 5px #0b2130,
+    0 0 0 6px var(--trace),
+    0 0 28px #36deff40;
+}
+.net-node.server svg {
+  width: 64px;
+}
+.net-board .net-node:hover,
+.net-board .net-node:focus-visible {
+  background: #205066;
+}
+.net-board .net-node[aria-pressed='true'] {
+  --rim: var(--signal);
+  background: #124657;
+}
+.net-node[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border: 3px solid var(--signal);
+  clip-path: polygon(
+    0 0,
+    12% 0,
+    12% 12%,
+    88% 12%,
+    88% 0,
+    100% 0,
+    100% 12%,
+    88% 12%,
+    88% 88%,
+    100% 88%,
+    100% 100%,
+    88% 100%,
+    88% 88%,
+    12% 88%,
+    12% 100%,
+    0 100%,
+    0 88%,
+    12% 88%,
+    12% 12%,
+    0 12%
+  );
+}
+.net-board .net-node[aria-current] {
+  --rim: var(--avatar);
+}
+.net-avatar {
+  position: absolute;
+  top: -11px;
+  padding: 0 5px;
+  background: var(--avatar);
+  color: #08201b;
+  font-size: 1.12rem;
+  box-shadow: 0 2px 0 #04161a;
+  white-space: nowrap;
+}
+.net-state {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 7px;
+  height: 7px;
+  background: var(--amber);
+}
+.net-pick {
+  min-height: 60px;
+  color: var(--muted);
+}
+.net-pick small {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font: 1.1rem/1 var(--font-term);
+}
+.net-pick strong {
+  color: var(--signal);
+}
+.net-pick button {
+  flex: none;
+}
+.net-map details {
+  border-top: 1px solid var(--trace);
+  padding: 0 12px;
+  color: var(--muted);
+}
+.net-map summary {
+  line-height: 44px;
+  cursor: pointer;
+}
+.net-map details li {
+  margin-bottom: 8px;
+}
+.net-map details button[aria-pressed='true'] {
+  outline: 2px solid var(--signal);
+}
+@media (max-width: 760px) {
+  .net-board {
+    --pitch: 100px;
+    height: max(216px, calc(var(--rows) * var(--pitch)));
+  }
+  .net-board .net-node {
+    height: 75px;
+    font-size: 1.05rem;
+  }
+  .net-node svg {
+    width: 32px;
+  }
+  .net-node small,
+  .net-avatar {
+    font-size: 1rem;
+  }
+  .net-board .net-node.server {
+    height: 84px;
+  }
+  .net-node.server svg {
+    width: 44px;
+  }
+  .net-lock {
+    width: 16px;
+    height: 16px;
+  }
+  .net-map-head,
+  .net-pick {
+    padding: 6px 8px;
+  }
+  .net-pick {
+    font-size: 0.92rem;
+  }
+  .net-board::before,
+  .net-board::after {
+    inset: 3px;
+  }
+  .net-map-head h2 {
+    font-size: 1.2rem;
+  }
+  .net-map-head span {
+    font-size: 1.1rem;
+  }
+}

@@ -95,7 +95,7 @@ describe('local light in the pixel view', () => {
     expect(f.level[3]).toBe(1);
     field.spill(4, MAT.flame, 0.5);
     put(f, 4, MAT.stone, 1, 0);
-    expect(field.floor[4]).toBe(0);
+    expect(field.surface[4]).toBe(0);
     expect(field.intensity[4]).toBe(0);
   });
 

@@ -6,21 +6,22 @@ import { grid, noise } from './texel.ts';
 import { poweredStrip } from './transit.ts';
 
 export type Emitter = typeof MAT.strip | typeof MAT.signal | typeof MAT.flame;
+export const SURFACE = { backdrop: 1, floor: 2 } as const;
 
 /** Reused across the torch frames. Only exposed floor pixels receive cast shadows. */
 export class LightField {
-  readonly floor: Uint8Array;
+  readonly surface: Uint8Array;
   readonly source: Uint8Array;
   readonly intensity: Float32Array;
 
   constructor(length: number) {
-    this.floor = new Uint8Array(length);
+    this.surface = new Uint8Array(length);
     this.source = new Uint8Array(length);
     this.intensity = new Float32Array(length);
   }
 
   clear(i: number) {
-    this.floor[i] = 0;
+    this.surface[i] = 0;
     this.source[i] = 0;
     this.intensity[i] = 0;
   }
@@ -51,6 +52,7 @@ export function surfaceLight(
 ): number {
   if (glows(mat)) return 1;
   const { kind, surface } = panel;
+  if (kind !== 'trap') field.surface[i] = SURFACE.backdrop;
   const across = Math.abs(2 * u - 1);
   const along = Math.abs(2 * v - 1);
   if (kind === 'wall' || kind === 'door' || kind === 'dug') {
@@ -63,7 +65,7 @@ export function surfaceLight(
   }
   if (kind === 'ceiling') return 0.94 - 0.35 * across ** 3;
   if (kind !== 'floor') return 1;
-  field.floor[i] = 1;
+  field.surface[i] = SURFACE.floor;
   const edge = 1 - 0.27 * across ** 4;
   if (surface === 'tile' || surface === 'shop-floor') {
     if (surface === 'tile' && !poweredStrip(seed)) return edge * 0.68;
@@ -128,7 +130,7 @@ export function castShadow(f: Frame, field: LightField, cx: number, feet: number
       x++
     ) {
       const i = y * f.width + x;
-      if (!field.floor[i]) continue;
+      if (field.surface[i] !== SURFACE.floor) continue;
       const shadow =
         Math.max(0, 1 - ((x - xMid) / radius) ** 2) *
         Math.max(0, 1 - Math.abs(t) * (t < 0 ? 6 : 1));
