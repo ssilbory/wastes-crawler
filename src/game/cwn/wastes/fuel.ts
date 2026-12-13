@@ -16,7 +16,7 @@ export function fuelPrice(ctx: WastesContext, w: WastesWorld, units: number): nu
   return priceHere(ctx, w, Math.ceil(dollars - tolerance));
 }
 
-/** Purchases fill the tank first and salvage fills the jerrycans first (Sam's call, Fuel). */
+/** Purchases, barter, and scavenging fill the tank first; salvage fills the jerrycans first. */
 export function storeFuel(
   ctx: WastesContext,
   w: WastesWorld,
