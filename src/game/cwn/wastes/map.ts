@@ -95,3 +95,29 @@ export function route(
   }
   return path;
 }
+
+/** Eighths of a day the quickest drive takes from a hex to every hex it can reach, by hex key. */
+export function stepsFrom(
+  view: WastesView,
+  from: Hex,
+  travel: WastesContent['travel'],
+): Map<string, number> {
+  const done = new Map<string, number>();
+  const open = new Map<string, { hex: Hex; cost: number }>([
+    [hexKey(from), { hex: from, cost: 0 }],
+  ]);
+  while (open.size > 0) {
+    let here: { hex: Hex; cost: number } | null = null;
+    for (const o of open.values()) if (!here || o.cost < here.cost) here = o;
+    const { hex, cost } = here as { hex: Hex; cost: number };
+    open.delete(hexKey(hex));
+    done.set(hexKey(hex), cost);
+    for (const next of neighbors(hex).filter(view.passable)) {
+      const key = hexKey(next);
+      if (done.has(key)) continue;
+      const step = cost + hexSteps(view.danger(next) === 'road', travel);
+      if (step < (open.get(key)?.cost ?? Infinity)) open.set(key, { hex: next, cost: step });
+    }
+  }
+  return done;
+}

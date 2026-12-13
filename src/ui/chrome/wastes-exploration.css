@@ -237,3 +237,9 @@
     font-size: 0.75rem;
   }
 }
+
+.wastes-actions .wastes-fuel-warning {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
+}

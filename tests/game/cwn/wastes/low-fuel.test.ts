@@ -1,0 +1,74 @@
+import { expect, it } from 'vitest';
+import { lowFuel, nearestPump } from '../../../../src/game/cwn/wastes/low-fuel.ts';
+import { route, stepsFrom, viewOf } from '../../../../src/game/cwn/wastes/map.ts';
+import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
+import { lowFuelWarning } from '../../../../src/render/wastes-info.ts';
+import { hexSteps } from '../../../../src/rules/cwn/wastes.ts';
+import { hexKey } from '../../../../src/rules/hex.ts';
+import { createRng } from '../../../../src/rules/rng.ts';
+import { ctx, operator, tiny, tinyCtx } from './helpers.ts';
+
+const fresh = () => newWastesWorld(ctx, [operator('a')], createRng('low'));
+
+it('finds the quickest drive to every hex, as the route planner does', () => {
+  const view = viewOf(ctx.content, 'city-edge');
+  const from = { col: 12, row: 7 };
+  const steps = stepsFrom(view, from, ctx.content.travel);
+  expect(steps.get(hexKey(from))).toBe(0);
+  for (const to of [
+    { col: 14, row: 12 },
+    { col: 25, row: 18 },
+    { col: 2, row: 12 },
+    { col: 20, row: 4 },
+  ]) {
+    const path = route(view, from, to, ctx.content.travel) ?? [];
+    const cost = path.reduce(
+      (n, h) => n + hexSteps(view.danger(h) === 'road', ctx.content.travel),
+      0,
+    );
+    expect(steps.get(hexKey(to))).toBe(cost);
+  }
+  expect(steps.has('0,0')).toBe(false);
+});
+
+it('reaches nothing past impassable land', () => {
+  const walled = {
+    ...tiny,
+    maps: tiny.maps.map((m) => ({ ...m, terrain: ['MMM', 'MpM', 'MMM'] })),
+  };
+  const steps = stepsFrom(viewOf(walled, 'tiny'), { col: 1, row: 1 }, tiny.travel);
+  expect([...steps.keys()]).toEqual(['1,1']);
+});
+
+it('picks the settlement selling fuel the rig reaches on the least fuel', () => {
+  const w = fresh();
+  w.position = { col: 16, row: 12 };
+  // Two highway hexes west to Rustwater: a quarter of the truck's 10-unit day.
+  expect(nearestPump(ctx, w)).toMatchObject({ site: { name: 'Rustwater' }, need: 2.5 });
+  w.position = { col: 20, row: 4 };
+  expect(nearestPump(ctx, w)).toMatchObject({ site: { name: 'Sawtooth Market' }, need: 0 });
+});
+
+it('warns when the tank and the jerrycans won’t reach the nearest pump', () => {
+  const w = fresh();
+  w.position = { col: 16, row: 12 };
+  w.rig.fuel = 1.5;
+  w.rig.spare = 1;
+  expect(lowFuel(ctx, w)).toBeNull();
+  expect(lowFuelWarning(ctx, w)).toBeNull();
+  w.rig.spare = 0.9;
+  expect(lowFuel(ctx, w)).toMatchObject({ need: 2.5, carried: 2.4 });
+  expect(lowFuelWarning(ctx, w)).toBe('Low fuel: 2.4 aboard, 2.5 to reach Rustwater.');
+  w.position = { col: 14, row: 12 };
+  w.rig.fuel = w.rig.spare = 0;
+  expect(lowFuel(ctx, w)).toBeNull();
+});
+
+it('says nothing on a map with no pump the rig can reach', () => {
+  const w = newWastesWorld(tinyCtx, [operator('a')], createRng('low'));
+  w.map = 'other';
+  w.position = { col: 0, row: 0 };
+  w.rig.fuel = w.rig.spare = 0;
+  expect(nearestPump(tinyCtx, w)).toBeNull();
+  expect(lowFuelWarning(tinyCtx, w)).toBeNull();
+});

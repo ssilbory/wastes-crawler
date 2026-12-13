@@ -3,6 +3,7 @@ import { travelTo } from '../../game/cwn/wastes/journey.ts';
 import { camp, driveTo, fuelShortfall, scavengeFuel } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { siphonWreck, wreckAt } from '../../game/cwn/wastes/wrecks.ts';
+import { lowFuelWarning } from '../../render/wastes-info.ts';
 import type { Hex } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
 import type { MapPopup } from './WastesMapPopups.tsx';
@@ -24,8 +25,14 @@ export function WastesMapActions(props: {
   onOpen: (popup: MapPopup) => void;
 }) {
   const { ctx, world, play, to, busy } = props;
+  const warning = world.over ? null : lowFuelWarning(ctx, world);
   return (
     <div class="exploration-actions wastes-actions">
+      {warning && (
+        <p class="hud-warn wastes-fuel-warning" role="status">
+          {warning}
+        </p>
+      )}
       {!busy && to && (
         <button type="button" onClick={() => play((w, rng) => travelTo(ctx, w, to, rng))}>
           Travel there

@@ -7,6 +7,7 @@ import { route, viewOf } from '../game/cwn/wastes/map.ts';
 import { siteAt } from '../game/cwn/wastes/sites.ts';
 import { rigDaily, type WastesContext } from '../game/cwn/wastes/world.ts';
 import { wreckAt } from '../game/cwn/wastes/wrecks.ts';
+import { lowFuel } from '../game/cwn/wastes/low-fuel.ts';
 import { fuelForSteps, hexSteps } from '../rules/cwn/wastes.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
 
@@ -82,4 +83,11 @@ export function wastesHexInfo(
         : [entry ? `Scouted: ${foeName(ctx, entry)} waiting` : 'Scouted: nothing moving']),
     ],
   };
+}
+
+/** A warning when the fuel aboard won't reach the nearest pump on this map, or null. */
+export function lowFuelWarning(ctx: WastesContext, w: WastesWorld): string | null {
+  const low = lowFuel(ctx, w);
+  if (!low) return null;
+  return `Low fuel: ${low.carried.toFixed(1)} aboard, ${low.need.toFixed(1)} to reach ${low.site.name}.`;
 }
