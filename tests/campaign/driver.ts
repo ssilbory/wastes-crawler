@@ -45,10 +45,7 @@ function townCare(w: World, data: GameData): void {
   }
 }
 
-/**
- * Settles the pending encounter: stand a garrison down if the party can, else fight. A pickup too
- * heavy to carry leaves the new pickup's smallest dice.
- */
+/** Settles the pending encounter (a garrison stood down, else a fight), then any laden pickup. */
 export function settle(w: World, data: GameData): void {
   for (let guard = 0; w.encounter && guard < 10; guard++) {
     const order = pendingOrder(w, data);

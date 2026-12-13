@@ -8,11 +8,7 @@ import { StashPanel } from './StashPanel.tsx';
 /** Whether a pickup waits on the party to choose what to leave, once the encounter is over. */
 export const ladenOpen = (w: World): boolean => !w.encounter && ladenView(w, data) !== null;
 
-/**
- * A pickup too heavy to carry (docs/rules-adaptation.md, Party stash): the party leaves dice or
- * components behind, old or new, until it is no more too heavy than before, or leaves the new
- * pickup's smallest. It can't move on until it has chosen.
- */
+/** Too laden (docs/rules-adaptation.md, Party stash): choose what to leave before moving on. */
 export function LadenPopOut(props: { world: World; hidden: boolean; onChange: () => void }) {
   const w = props.world;
   const view = ladenView(w, data);

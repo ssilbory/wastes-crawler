@@ -145,10 +145,7 @@ export function ladenReason(w: World, data: GameData): string | null {
   return ladenBy(w, data) > 0 ? TOO_LADEN : null;
 }
 
-/**
- * The old default for a pickup too heavy to carry: leaves its smallest dice first, then its
- * components, until the party is no more too heavy than before it, and says what was left.
- */
+/** Leaves the pickups' smallest dice, then their components, until nothing more is owed. */
 export function leaveNewSmallest(w: World, data: GameData): TownResult {
   const laden = w.laden;
   if (!laden) return { ok: false, reason: 'The party carries all it picked up.' };
