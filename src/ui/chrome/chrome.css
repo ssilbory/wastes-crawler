@@ -834,6 +834,14 @@ button.cmd kbd {
   color: #ffe6b6;
 }
 
+.wastes-town-heading:has(.town-panorama) {
+  container-type: inline-size;
+}
+
+.wastes-town-heading:has(.town-panorama) span {
+  font-size: clamp(1.1rem, 6.25cqi, 1.45rem);
+}
+
 .wastes-town-heading span {
   position: relative;
   padding-inline: 0.3em;

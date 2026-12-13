@@ -112,6 +112,31 @@ h4 {
   color: var(--ink);
 }
 
+/* Keep the name as heading text over the shaded near side of each street. */
+:is(.town-title, .wastes-town-heading):has(.town-panorama) {
+  position: relative;
+  isolation: isolate;
+  padding: 0;
+  min-width: 0;
+}
+
+.town-panorama {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+:is(.town-title, .wastes-town-heading):has(.town-panorama) > span {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  bottom: 0;
+  padding: 0.05em 0.65em 0.12em 0.3em;
+  background: linear-gradient(90deg, #130f1df5 0%, #130f1dd9 84%, transparent);
+  text-shadow: 2px 2px #100c16;
+}
+
 strong,
 b {
   font-weight: 600;

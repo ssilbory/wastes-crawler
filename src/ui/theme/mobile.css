@@ -200,6 +200,29 @@
     margin-left: 0;
   }
 
+  @media (max-height: 540px) {
+    .town-title:has(.town-panorama) {
+      max-width: min(100%, 16rem);
+    }
+  }
+
+  /* Fit the purse and map button beside Rubblegate on a sideways phone. */
+  @media (min-width: 500px) and (max-height: 540px) {
+    .town .world-bar:has(.town-panorama) {
+      display: grid;
+      grid-template-columns: 51% minmax(0, 1fr);
+    }
+
+    .town .town-title:has(.town-panorama) {
+      grid-row: span 2;
+      max-width: 100%;
+    }
+
+    .world-bar:has(.town-panorama) .party-strip {
+      grid-column: 1 / -1;
+    }
+  }
+
   .world-main {
     flex: none;
     display: flex;

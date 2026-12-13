@@ -263,3 +263,38 @@
   min-width: 0;
   pointer-events: none;
 }
+
+.town-title:has(.town-panorama) {
+  flex: 1 1 27rem;
+  max-width: min(100%, 34rem);
+}
+
+/* Stack the controls and party beside the scene instead of below it. */
+@media (min-width: 761px) {
+  .town .world-bar:has(.town-panorama) {
+    display: grid;
+    grid-template-columns: min(40%, 34rem) minmax(0, 1fr);
+  }
+
+  .town-title:has(.town-panorama) {
+    grid-row: span 3;
+  }
+
+  .world-bar:has(.town-panorama) .bar-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .world-bar:has(.town-panorama) .bar-status > span {
+    max-width: 100%;
+    height: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .world-bar:has(.town-panorama) .bar-actions {
+    margin-left: 0;
+    order: 0;
+  }
+}
