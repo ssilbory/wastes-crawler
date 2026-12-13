@@ -1,0 +1,65 @@
+// Roadside wrecks (Sam's call, docs/rules-adaptation.md, Chrome Wastes: Fuel): some open hexes of
+// each map hold a wreck, placed from the game's stock seed. The crew can siphon each one once.
+import type { WastesContent, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import { roll, rollDie } from '../../../rules/dice.ts';
+import { hexKey, type Hex } from '../../../rules/hex.ts';
+import { createRng, type Rng } from '../../../rules/rng.ts';
+import { meet, pickEncounter } from './encounters.ts';
+import { fuelSpace, storeFuel } from './fuel.ts';
+import { viewOf } from './map.ts';
+import { busy } from './sites.ts';
+import { addLog, type WastesContext } from './world.ts';
+
+/**
+ * Every wreck on a map, siphoned or not: hex keys. Sites never hold one. Each hex rolls from its own
+ * seed, so editing one hex of a map moves no wreck but its own.
+ */
+export function wrecksOn(content: WastesContent, w: WastesWorld, mapId: string): Set<string> {
+  const view = viewOf(content, mapId);
+  const odds = content.wrecks.odds;
+  const out = new Set<string>();
+  for (let row = 0; row < view.height; row++) {
+    for (let col = 0; col < view.width; col++) {
+      const h = { col, row };
+      if (!view.passable(h) || view.site(h)) continue;
+      const key = hexKey(h);
+      const rng = createRng(`${w.stockSeed}:wreck:${mapId}:${key}`);
+      if (rollDie(rng, odds[view.danger(h)]) === 1) out.add(key);
+    }
+  }
+  return out;
+}
+
+/** The map's wrecks not yet siphoned. */
+export function unspentWrecks(content: WastesContent, w: WastesWorld, mapId = w.map): Set<string> {
+  const spent = new Set(w.siphoned[mapId] ?? []);
+  return new Set([...wrecksOn(content, w, mapId)].filter((k) => !spent.has(k)));
+}
+
+/** Whether the tank or the jerrycans have room for any fuel. */
+export function roomForFuel(ctx: WastesContext, w: WastesWorld): boolean {
+  const room = fuelSpace(ctx, w);
+  return room.fuel + room.spare > 1e-9;
+}
+
+/** Whether a wreck waits to be siphoned at a hex of the rig's map. */
+export function wreckAt(ctx: WastesContext, w: WastesWorld, h: Hex = w.position): boolean {
+  return unspentWrecks(ctx.content, w).has(hexKey(h));
+}
+
+/**
+ * Siphons the wreck where the rig stands: no time, fuel into the jerrycans first, and on a 1 in N
+ * the noise brings the map's encounter as if the rig had just driven in.
+ */
+export function siphonWreck(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
+  const stop = busy(w);
+  if (stop) return stop;
+  if (!wreckAt(ctx, w)) return 'there’s no wreck to siphon here';
+  if (!roomForFuel(ctx, w)) return 'no room for more fuel';
+  w.siphoned[w.map] = [...(w.siphoned[w.map] ?? []), hexKey(w.position)];
+  const rules = ctx.content.wrecks;
+  const found = storeFuel(ctx, w, Math.max(0, roll(rng, rules.fuel).total), 'spare');
+  addLog(w, `The crew siphons ${found} fuel from the wreck.`);
+  if (rollDie(rng, rules.encounterOdds) === 1) meet(ctx, w, pickEncounter(ctx, w, rng), false, rng);
+  return null;
+}

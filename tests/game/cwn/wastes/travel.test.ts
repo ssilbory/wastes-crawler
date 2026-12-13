@@ -32,7 +32,8 @@ it('spends the day scavenging only the fuel the rig needs for a neighboring hex'
   expect(fuelShortfall(tinyCtx, w)).toBe(0.75);
   expect(scavengeFuel(tinyCtx, w, createRng('forage'))).toBeNull();
   expect(w).toMatchObject({ day: 2, steps: 0, rig: { fuel: 0.75, spare: 0.5 } });
-  expect(scavengeFuel(tinyCtx, w, scriptedRng([]))).toBe('the rig is not stranded for fuel');
+  // The open ground beside the highway is still out of reach.
+  expect(fuelShortfall(tinyCtx, w)).toBe(1.25);
   expect(step(tinyCtx, w, next, scriptedRng([6]))).toBeNull();
   expect(w).toMatchObject({ position: next, rig: { fuel: 0, spare: 0 } });
   w.over = true;

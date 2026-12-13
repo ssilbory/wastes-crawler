@@ -89,7 +89,13 @@ describe('hex info', () => {
         codesmith: true,
       },
     } as WastesSite;
-    expect(servicesOf(town)).toEqual(['Fuel', 'Trade post', 'Street doc: Doc', 'Codesmith']);
+    expect(servicesOf(town)).toEqual([
+      'Fuel',
+      'Trade post',
+      'Fuel bartered for scrap',
+      'Street doc: Doc',
+      'Codesmith',
+    ]);
     expect(servicesOf({ ...town, kind: 'crawl' })).toEqual(['A site to go into']);
     expect(servicesOf({ ...town, services: { ...town.services, fuel: false } })[0]).toBe(
       'Trade post',

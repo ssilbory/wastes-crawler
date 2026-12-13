@@ -3,14 +3,23 @@ import { canFieldFix } from '../../game/cwn/wastes/road.ts';
 import { fittingsOf } from '../../game/cwn/vehicles.ts';
 import { modsOf } from '../../game/cwn/vehicle-mods.ts';
 import { modSlots } from '../../game/cwn/wastes/upkeep.ts';
-import { rigDesign, rigStats, rigTank, type WastesContext } from '../../game/cwn/wastes/world.ts';
+import {
+  rigDesign,
+  rigStats,
+  fittedTank,
+  type WastesContext,
+} from '../../game/cwn/wastes/world.ts';
+import { lowFuelWarning } from '../../render/wastes-info.ts';
 
 /** The rig in full (Sam's call, phase 9c): its chassis, numbers, fittings, guns, mods, and fuel. */
 export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
   const { ctx, world: w } = props;
   const d = rigDesign(ctx, w);
   const s = rigStats(ctx, w);
+  // The tank as fitted: a mod out of upkeep still holds its fuel.
+  const tankDays = rigStats(ctx, w, w.rig.mods).tankDays;
   const disabled = w.rig.hp === 0;
+  const warning = w.over ? null : lowFuelWarning(ctx, w);
   const recovery = canFieldFix(ctx, w) ? 'make camp to fix it' : 'needs a Tool Rack or workshop';
   const chassis = ctx.data.vehicles.find((v) => v.id === d.model)?.name ?? d.model;
   const fitting = (id: string) => fittingsOf(ctx.data, ctx.rules.vehicles).find((f) => f.id === id);
@@ -47,9 +56,10 @@ export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
         {row('Mass', `${s.massUsed}/${s.mass}`)}
         {row(
           'Fuel',
-          `${w.rig.fuel.toFixed(1)}/${rigTank(ctx, w)} in the tank (${s.tankDays} day${s.tankDays === 1 ? '' : 's'} of driving), ${w.rig.spare.toFixed(1)} in jerrycans`,
+          `${w.rig.fuel.toFixed(1)}/${fittedTank(ctx, w)} in the tank (${tankDays} day${tankDays === 1 ? '' : 's'} of driving), ${w.rig.spare.toFixed(1)} in jerrycans`,
         )}
       </dl>
+      {warning && <p class="hud-warn">{warning}</p>}
       <h3>Fittings</h3>
       <ul>
         {d.fittings.length === 0 && <li>None</li>}

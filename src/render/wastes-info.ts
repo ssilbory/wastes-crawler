@@ -1,10 +1,13 @@
 // What the crew knows of a hex on a Chrome Wastes map, for the overlay on it: the drive from the
-// rig first, then the land, a site and its services, a highway off the map, and what a scout saw.
+// rig first, then the land, a site and its services, a highway off the map, a wreck, and what a
+// scout saw.
 import type { WastesSite, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { foeName } from '../game/cwn/wastes/encounters.ts';
 import { route, viewOf } from '../game/cwn/wastes/map.ts';
 import { siteAt } from '../game/cwn/wastes/sites.ts';
 import { rigDaily, type WastesContext } from '../game/cwn/wastes/world.ts';
+import { wreckAt } from '../game/cwn/wastes/wrecks.ts';
+import { lowFuel } from '../game/cwn/wastes/low-fuel.ts';
 import { fuelForSteps, hexSteps } from '../rules/cwn/wastes.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
 
@@ -22,6 +25,7 @@ export function servicesOf(site: WastesSite): string[] {
   return [
     ...(s.fuel ? [`Fuel${s.credits ? ', and credits taken' : ''}`] : []),
     ...(s.trade ? ['Trade post'] : []),
+    ...(s.trade ? ['Fuel bartered for scrap'] : []),
     ...(s.doc ? [`Street doc: ${s.doc.name}`] : []),
     ...(s.workshop ? ['Garage'] : []),
     ...(s.codesmith ? ['Codesmith'] : []),
@@ -73,9 +77,17 @@ export function wastesHexInfo(
         : `${terrain.name}: impassable`,
       ...(site ? servicesOf(site) : []),
       ...(exit ? [`Off the map: ${exit.name}`] : []),
+      ...(wreckAt(ctx, w, h) ? ['A wreck with fuel to siphon'] : []),
       ...(scouted === undefined
         ? []
         : [entry ? `Scouted: ${foeName(ctx, entry)} waiting` : 'Scouted: nothing moving']),
     ],
   };
+}
+
+/** A warning when the fuel aboard won't reach the nearest pump on this map, or null. */
+export function lowFuelWarning(ctx: WastesContext, w: WastesWorld): string | null {
+  const low = lowFuel(ctx, w);
+  if (!low) return null;
+  return `Low fuel: ${low.carried.toFixed(1)} aboard, ${low.need.toFixed(1)} to reach ${low.site.name}.`;
 }

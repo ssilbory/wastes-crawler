@@ -2,12 +2,13 @@
 // style restyles its walls, floors, ceilings, and the wall round each door, in both graphics modes.
 // Traps, dug holes, darkness, stairs, occupants, furniture, and the light stay as dungeonView draws
 // them. The pixel textures are in pixel/style-walls.ts and pixel/style-flats.ts.
-import type { LevelMap } from '../data/dungeon-map.ts';
+import type { EdgeKind } from '../data/dungeon-map.ts';
 import type { DungeonViewStyle } from '../data/schemas/index.ts';
 import type { GameData } from '../game/character/context.ts';
-import { dungeonOf, levelOf } from '../game/dungeon/levels.ts';
+import { dungeonOf } from '../game/dungeon/levels.ts';
+import { knownEdges } from '../game/dungeon/secrets.ts';
 import type { World } from '../game/world/types.ts';
-import { FACINGS, type Facing } from '../rules/grid.ts';
+import { FACINGS, type Cell, type Facing } from '../rules/grid.ts';
 import { lightness, type Panel } from './dungeon-panel.ts';
 import { dungeonView } from './dungeon-view.ts';
 import { FLAT_ART, turned } from './style-flat-art.ts';
@@ -62,7 +63,7 @@ export function stylePanel(style: DungeonViewStyle, p: Panel, turn: number): Pan
     case 'floor':
     case 'ceiling':
       return {
-        ...paint(p, FLAT_ART[style][p.kind](turned(q, turn), p.seed)),
+        ...paint(p, FLAT_ART[style][p.kind](turned(q, turn), p.seed, turn)),
         surface: `${style}-${p.kind}`,
         surfaceTurn: turn,
         fill: fill(p, tone[p.kind]),
@@ -74,11 +75,12 @@ export function stylePanel(style: DungeonViewStyle, p: Panel, turn: number): Pan
 
 /**
  * A quarter turn for a floor or ceiling in a corridor running east and west, so a channel, a runner,
- * or boards run along it; 0 elsewhere, rooms included. Doors count as open.
+ * or boards run along it; 0 elsewhere, rooms included. Doors count as open. `edge` gives the edges
+ * as the party knows them (knownEdges), so a found secret door and a dug wall open the way.
  */
-export function grainTurn(map: LevelMap, seed: string): number {
+export function grainTurn(edge: (c: Cell, side: Facing) => EdgeKind, seed: string): number {
   const [x, y] = seed.split(',').map(Number) as [number, number];
-  const shut = (side: Facing) => ['wall', 'secret'].includes(map.edge({ x, y }, side));
+  const shut = (side: Facing) => ['wall', 'secret'].includes(edge({ x, y }, side));
   return shut('n') && shut('s') && !(shut('e') && shut('w')) ? 1 : 0;
 }
 
@@ -105,6 +107,6 @@ export function styledView(w: World, data: GameData): Panel[] {
   const s = w.dungeon;
   const style = s && dungeonOf(data, s.dungeon).view?.style;
   if (!style) return panels;
-  const { map } = levelOf(data, s.dungeon, s.level);
-  return stylePanels(style, panels, s.facing, (seed) => grainTurn(map, seed));
+  const known = knownEdges(w, data);
+  return stylePanels(style, panels, s.facing, (seed) => grainTurn(known, seed));
 }

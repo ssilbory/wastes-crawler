@@ -176,17 +176,23 @@ export function refuel(
   return null;
 }
 
-/** How much fuel the rig lacks to reach even its cheapest passable neighbor. */
+/**
+ * How much fuel the rig lacks for the cheapest passable neighbor it can't reach, or 0 when it can
+ * reach them all. A highway hex in reach doesn't hide the shortfall for open ground beside it.
+ */
 export function fuelShortfall(ctx: WastesContext, w: WastesWorld): number {
   if (w.rig.hp === 0 || brokenDown(w)) return 0;
   const view = viewOf(ctx.content, w.map);
-  const adjacent = neighbors(w.position).filter(view.passable);
-  if (adjacent.length === 0) return 0;
   const travel = ctx.content.travel;
-  const steps = Math.min(...adjacent.map((h) => hexSteps(view.danger(h) === 'road', travel)));
-  const missing =
-    fuelForSteps(rigDaily(ctx, w), steps, travel.stepsPerDay) - w.rig.fuel - w.rig.spare;
-  return missing > 1e-9 ? missing : 0;
+  const carried = w.rig.fuel + w.rig.spare;
+  const missing = neighbors(w.position)
+    .filter(view.passable)
+    .map((h) => {
+      const steps = hexSteps(view.danger(h) === 'road', travel);
+      return fuelForSteps(rigDaily(ctx, w), steps, travel.stepsPerDay) - carried;
+    })
+    .filter((m) => m > 1e-9);
+  return missing.length > 0 ? Math.min(...missing) : 0;
 }
 
 /** Sam's call (Fuel): spend the day finding enough fuel for one neighboring hex. */

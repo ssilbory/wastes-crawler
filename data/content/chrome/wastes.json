@@ -1607,10 +1607,28 @@
       "medium": 5,
       "large": 10
     },
-    "spareUnits": 30
+    "spareUnits": 30,
+    "rideSiphonPercent": 50,
+    "barter": {
+      "unitsPerDay": 10,
+      "priceTimes": 2
+    }
   },
   "salvage": {
     "componentOdds": 6
+  },
+  "wrecks": {
+    "odds": {
+      "road": 8,
+      "ordinary": 12,
+      "dangerous": 10
+    },
+    "fuel": {
+      "count": 1,
+      "sides": 6,
+      "modifier": 0
+    },
+    "encounterOdds": 6
   },
   "market": {
     "restockDays": 7,

@@ -1,10 +1,10 @@
 import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { priceHere } from './sites.ts';
-import { rigTank, type WastesContext } from './world.ts';
+import { fittedTank, type WastesContext } from './world.ts';
 
 export function fuelSpace(ctx: WastesContext, w: WastesWorld): { fuel: number; spare: number } {
   return {
-    fuel: Math.max(0, rigTank(ctx, w) - w.rig.fuel),
+    fuel: Math.max(0, fittedTank(ctx, w) - w.rig.fuel),
     spare: Math.max(0, ctx.content.fuel.spareUnits - w.rig.spare),
   };
 }
@@ -16,7 +16,7 @@ export function fuelPrice(ctx: WastesContext, w: WastesWorld, units: number): nu
   return priceHere(ctx, w, Math.ceil(dollars - tolerance));
 }
 
-/** Purchases fill the tank first and salvage fills the jerrycans first (Sam's call, Fuel). */
+/** Purchases, barter, and scavenging fill the tank first; salvage fills the jerrycans first. */
 export function storeFuel(
   ctx: WastesContext,
   w: WastesWorld,

@@ -174,9 +174,23 @@ export const WastesContentSchema = z.strictObject({
     tankUnits: z.record(VehicleSizeSchema, z.int().min(1)),
     /** Spare fuel the rig's bed holds in jerrycans (Sam's call: 3 spare tanks). */
     spareUnits: z.int().min(0),
+    /** Percent of its tank a beaten foe vehicle leaves to siphon, rounded down (Sam's call). */
+    rideSiphonPercent: z.int().min(0).max(100),
+    /** Every trade post barters fuel for scrap (Sam's call): units a day, at times the fuel price. */
+    barter: z.strictObject({ unitsPerDay: z.number().positive(), priceTimes: z.int().min(1) }),
   }),
   /** 1 in N chance of a special component from each foe vehicle wrecked (Sam's call). */
   salvage: z.strictObject({ componentOdds: z.int().min(1) }),
+  /** Roadside wrecks (Sam's call): 1 in N open hexes by danger, their fuel, 1 in N encounter. */
+  wrecks: z.strictObject({
+    odds: z.strictObject({
+      road: z.int().min(1),
+      ordinary: z.int().min(1),
+      dangerous: z.int().min(1),
+    }),
+    fuel: DiceSchema,
+    encounterOdds: z.int().min(1),
+  }),
   /** Trading (Sam's calls): stock changes every so many days; goods sell for a share of list. */
   market: z.strictObject({ restockDays: z.int().min(1), sellPercent: z.int().min(1).max(100) }),
   /**

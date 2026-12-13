@@ -5,6 +5,7 @@ import {
   fuelForSteps,
   hexSteps,
   naturalHealing,
+  siphonUnits,
   weightedPick,
 } from '../../../src/rules/cwn/wastes.ts';
 import { scriptedRng } from '../../helpers/scripted-rng.ts';
@@ -20,6 +21,12 @@ describe('travel in the wastes', () => {
   it('burns a tank over a day of driving', () => {
     expect(fuelForSteps(10, 1, 8)).toBe(1.25);
     expect(fuelForSteps(10, 8, 8)).toBe(10);
+  });
+
+  it('siphons a percent of a tank, rounded down', () => {
+    expect([2, 5, 10].map((t) => siphonUnits(t, 50))).toEqual([1, 2, 5]);
+    expect(siphonUnits(10, 0)).toBe(0);
+    expect(siphonUnits(10, 100)).toBe(10);
   });
 
   it('meets something on a 1 in N', () => {

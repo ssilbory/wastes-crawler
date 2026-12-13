@@ -1,6 +1,6 @@
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
-import { rigStats, rigTank, type WastesContext } from '../../game/cwn/wastes/world.ts';
+import { fittedTank, rigStats, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import { dollars } from './data.ts';
 import { WastesTabs, type WastesScreen } from './WastesReadouts.tsx';
 
@@ -28,7 +28,7 @@ export function WastesHud(props: {
         {per - w.steps}/{per} of the day left
       </span>
       <span title="Fuel in the tank, and in jerrycans">
-        Fuel {w.rig.fuel.toFixed(1)}/{rigTank(ctx, w)} + {w.rig.spare.toFixed(1)}
+        Fuel {w.rig.fuel.toFixed(1)}/{fittedTank(ctx, w)} + {w.rig.spare.toFixed(1)}
       </span>
       <span class={w.rig.hp < hp / 2 ? 'hud-warn' : undefined}>
         Rig {w.rig.hp}/{hp}

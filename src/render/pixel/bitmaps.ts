@@ -83,6 +83,7 @@ export const ICONS = {
   grove: art(true, '.3332..', '3332221', '3O22O21', '.22211.', '..1t1..', '...t...', '..ttt..'),
   lair: art(true, '..ddd..', '.dDDdd.', 'dDkkkdd', 'dDkkkdd', 'CC.C.CC'),
   camp: art(true, '...t...', '..RRr..', '.RRkrr.', 'RRRkrrr', 'RRkkkrr'),
+  wreck: art(true, '..RRr..', '.RkkRr.', 'RRRRrrr', 'rkrrrkr', '.k...k.'),
   exit: art(true, 'OOOOO.', 'OOOOOO', 'OOOOO.', '..t...', '..t...', '..t...', '.ttt..'),
   party: art(true, 'tFFF..', 'tFFFF.', 'tFFf..', 'tf....', 't.....', 't.....', 't.....', 'tt....'),
   bridgeAcross: art(true, 'TTTTT', 'ttttt', 'TTTTT'),

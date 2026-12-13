@@ -5,7 +5,7 @@ import { chase, type ChaseResult } from '../../game/cwn/wastes/road.ts';
 import { route, viewOf } from '../../game/cwn/wastes/map.ts';
 import { scouts } from '../../game/cwn/wastes/scout.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
-import { rigStats, rigTank, type WastesContext } from '../../game/cwn/wastes/world.ts';
+import { fittedTank, rigStats, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import { chaseScene, type ChaseScene } from '../../render/chase-view.ts';
 import { wastesHexInfo } from '../../render/wastes-info.ts';
 import { wastesCells, wastesPixels } from '../../render/wastes-view.ts';
@@ -118,7 +118,7 @@ export function WastesMapScreen(props: {
               </span>
               {' · '}
               <span title="Fuel in the tank, and in jerrycans">
-                Fuel {world.rig.fuel.toFixed(1)}/{rigTank(ctx, world)} +{' '}
+                Fuel {world.rig.fuel.toFixed(1)}/{fittedTank(ctx, world)} +{' '}
                 {world.rig.spare.toFixed(1)}
               </span>
             </span>

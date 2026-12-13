@@ -123,7 +123,7 @@ test('scavenges one hex of fuel when stranded and drives out', async ({ page }) 
   const scavenge = page.getByRole('button', { name: 'Scavenge fuel' });
   await scavenge.click();
   await expect(page.getByRole('heading', { name: 'The City Edge: day 2' })).toBeVisible();
-  await expect(scavenge).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Fuel 1.3/30 + 0.0');
   await page.locator('[data-hex="3,12"]').click();
   await page.getByRole('button', { name: 'Drive today only' }).click();
   await expect(page.getByRole('region', { name: 'Hex' })).toContainText('The rig is here.');

@@ -80,6 +80,10 @@ export function rigTank(ctx: WastesContext, w?: WastesWorld, mods?: string[]): n
   return rigDaily(ctx, w) * rigStats(ctx, w, mods).tankDays;
 }
 
+/** The tank as built, every fitted mod counted: one out of upkeep still holds what it held. */
+export const fittedTank = (ctx: WastesContext, w: WastesWorld): number =>
+  rigTank(ctx, w, w.rig.mods);
+
 /** How far the crew sees from the rig, in hexes (Sam's call, Sight). */
 export const SIGHT = 2;
 
@@ -249,6 +253,8 @@ export function newWastesWorld(
     living: { paidThrough: ctx.content.living.monthDays, squatting: false },
     cyberCare: tracks.cyberCare,
     explored: {},
+    siphoned: {},
+    bartered: null,
     scouted: {},
     dronesFlown: [],
     encounter: null,

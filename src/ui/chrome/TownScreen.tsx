@@ -14,6 +14,7 @@ import { DocPanel } from './DocPanel.tsx';
 import { RecruitPanel } from './RecruitPanel.tsx';
 import { TradePanel } from './TradePanel.tsx';
 import { RoadLog } from './RoadLog.tsx';
+import { FuelBarter } from './FuelBarter.tsx';
 import { FuelPurchase } from './FuelPurchase.tsx';
 import { cueDone } from '../sound.ts';
 
@@ -85,6 +86,7 @@ export function TownScreen(props: {
             play={play}
           />
         )}
+        <FuelBarter ctx={ctx} world={world} play={play} />
         {roadMap && mapPrice !== null && (
           <div role="group" aria-label="Road map">
             <h3>Road map to {roadMap.destination.name}</h3>

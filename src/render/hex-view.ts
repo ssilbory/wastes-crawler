@@ -39,6 +39,8 @@ export interface HexCell {
   lair: string | null;
   /** A besieging army's camp (Phase 23a), shown even under fog, since word of the siege spreads. */
   camp: string | null;
+  /** A roadside wreck not yet siphoned, on a Chrome Wastes map, once the hex is known. */
+  wreck?: string | null;
 }
 
 const SQRT3 = Math.sqrt(3);

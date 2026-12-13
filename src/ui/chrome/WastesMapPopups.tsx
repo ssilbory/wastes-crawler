@@ -9,6 +9,7 @@ import type { Rng } from '../../rules/rng.ts';
 import { PopOut } from '../world/PopOut.tsx';
 import { LeadsPanel } from './LadderPanels.tsx';
 import { RoadLog } from './RoadLog.tsx';
+import { FuelBarter } from './FuelBarter.tsx';
 import { FuelPurchase } from './FuelPurchase.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
@@ -47,9 +48,9 @@ function Legend(props: { ctx: WastesContext; world: WastesWorld }) {
         ))}
       </ul>
       <p class="hint">
-        The rig sits on its hex; towns, gates, and sites show their marks; a highway runs in a dark
-        band; the route is dotted to the destination. Grey hexes are unexplored. Drag to pan, and
-        use − and + (or Ctrl and the wheel) to zoom.
+        The rig sits on its hex; towns, gates, and sites show their marks; a wrecked car marks fuel
+        to siphon; a highway runs in a dark band; the route is dotted to the destination. Grey hexes
+        are unexplored. Drag to pan, and use − and + (or Ctrl and the wheel) to zoom.
       </p>
     </section>
   );
@@ -106,6 +107,7 @@ function HereActions(props: {
           play={act}
         />
       )}
+      <FuelBarter ctx={ctx} world={world} play={act} />
     </section>
   );
 }

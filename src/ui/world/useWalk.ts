@@ -12,7 +12,7 @@ export interface Walk {
 }
 
 /** One step of a walk: takes it, tells `onStep`, and gives the walk on, or null once it stops. */
-export function walkStep(
+export function advanceWalk(
   walk: Walk,
   step: (to: Cell) => WalkResult,
   onStep: (r: WalkResult) => void,
@@ -38,7 +38,7 @@ export function useWalk(
     if (!walk) return;
     const stop = () => setWalk(null);
     const timer = setTimeout(
-      () => setWalk(walkStep(walk, latest.current.step, latest.current.onStep)),
+      () => setWalk(advanceWalk(walk, latest.current.step, latest.current.onStep)),
       STEP_MS,
     );
     addEventListener('keydown', stop);

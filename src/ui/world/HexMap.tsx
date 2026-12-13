@@ -239,6 +239,18 @@ export function HexMap(props: {
                   <title>{c.camp}</title>
                 </use>
               )}
+              {c.wreck && (
+                <use
+                  class="wreck"
+                  href="#hi-wreck"
+                  x={c.cx - SIZE * 0.4}
+                  y={c.cy - SIZE * 0.3}
+                  width={SIZE * 0.8}
+                  height={SIZE * 0.8}
+                >
+                  <title>{c.wreck}</title>
+                </use>
+              )}
               {c.exit && (
                 <use
                   class="exit"

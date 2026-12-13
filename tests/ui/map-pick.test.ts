@@ -6,7 +6,7 @@ import type { WalkResult } from '../../src/rules/grid-path.ts';
 import type { Cell } from '../../src/rules/grid.ts';
 import { CRAWL_CELL, crawlWindow } from '../../src/ui/chrome/CrawlMap.tsx';
 import { pickSquare } from '../../src/ui/world/map-pick.ts';
-import { walkStep } from '../../src/ui/world/useWalk.ts';
+import { advanceWalk } from '../../src/ui/world/useWalk.ts';
 import { atSite, crawlCtx } from '../game/cwn/crawl/helpers.ts';
 
 /** An affine matrix as the browser's DOMMatrix keeps it, enough for pickSquare. */
@@ -121,10 +121,10 @@ describe('a walk a step at a time (src/ui/world/useWalk.ts)', () => {
       return results.shift() as WalkResult;
     };
     const walk = { to: { x: 3, y: 1 }, n: 0 };
-    const next = walkStep(walk, step, (r) => heard.push(r));
+    const next = advanceWalk(walk, step, (r) => heard.push(r));
     expect(next).toEqual({ to: { x: 3, y: 1 }, n: 1 });
-    expect(walkStep(next as typeof walk, step, (r) => heard.push(r))).toBeNull();
-    expect(walkStep(walk, step, (r) => heard.push(r))).toBeNull();
+    expect(advanceWalk(next as typeof walk, step, (r) => heard.push(r))).toBeNull();
+    expect(advanceWalk(walk, step, (r) => heard.push(r))).toBeNull();
     expect(asked).toEqual([walk.to, walk.to, walk.to]);
     expect(heard.map((r) => r.kind)).toEqual(['moved', 'arrived', 'stopped']);
   });
