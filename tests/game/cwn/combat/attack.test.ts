@@ -159,6 +159,15 @@ describe('blows kept for the floating numbers', () => {
     expect(b.events).toEqual([blow('hit', 9)]);
   });
 
+  it('records a hit that Soak takes all of as turned', () => {
+    const a = fighter('a');
+    const t = foe('t', { soak: 30, hp: 30, maxHp: 30 });
+    const b = battle([a, t], { events: [] });
+    attack(b, scriptedRng([15, 4, 6]), a, nth(a.weapons, 0), t);
+    expect(t).toMatchObject({ hp: 30, soak: 18 });
+    expect(b.events).toEqual([blow('turned', 0)]);
+  });
+
   it('records nothing when the weapon can’t reach', () => {
     const a = fighter('a');
     const t = foe('t');

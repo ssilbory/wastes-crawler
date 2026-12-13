@@ -202,7 +202,7 @@ export function attack(
   const soaked = applySoak({ damage: landed.damage + extra, shock }, target.soak);
   target.soak = soaked.soakLeft;
   if (landed.traumatic) target.traumatized = true;
-  recordBlow(b, 'hit', attacker, target, soaked.toHp);
+  recordBlow(b, soaked.toHp > 0 ? 'hit' : 'turned', attacker, target, soaked.toHp);
   b.log.push(
     `${attacker.name} hits ${target.name} with ${weapon.name}${landed.traumatic ? ', a Traumatic Hit,' : ''} for ${soaked.toHp}` +
       (soaked.toHp < landed.damage ? ` (${landed.damage - soaked.toHp} soaked)` : '') +
@@ -276,7 +276,7 @@ function hitVehicle(
     { meleeAc: v.meleeAc, immune: true, shieldNegates: false },
   );
   const through = damageThroughArmor(hit.damage, v.armor);
-  recordBlow(b, 'hit', attacker, v, through);
+  recordBlow(b, through > 0 ? 'hit' : 'turned', attacker, v, through);
   b.log.push(
     `${attacker.name} hits ${v.name} with ${weapon.name}${hit.traumatic ? ', a Traumatic Hit,' : ''} for ${through}${through < hit.damage ? ` (${hit.damage - through} stopped by armor)` : ''}.`,
   );

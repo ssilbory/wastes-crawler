@@ -381,6 +381,15 @@ describe('hitting a vehicle (CWN 2.4.8, 2.4.8.3)', () => {
     ]);
   });
 
+  it('keeps a hit its armor stops whole as turned', () => {
+    const v = car('v', 'enemy');
+    const a = fighter('a');
+    const b = battle([a, v]);
+    attack(b, scriptedRng([20, 3]), a, nth(a.weapons, 0), v);
+    expect(v.hp).toBe(30);
+    expect(b.events).toEqual([{ kind: 'turned', actor: 'a', target: 'v', amount: 0 }]);
+  });
+
   it('suffers Traumatic Hits only from machine-breaking guns, which may be heavy', () => {
     const v = car('v', 'enemy', { traumaTarget: 1, immunity: 'heavy-only' });
     const a = fighter('a');
