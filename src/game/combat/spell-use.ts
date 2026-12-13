@@ -1,5 +1,4 @@
-// Whether a caster can use a spell or art now, on a target (spells.ts casts it); SRD citations as
-// in spells.ts.
+// Can a caster use a spell or art now, on a target (spells.ts casts it); citations as in spells.ts.
 import type { CombatMagic } from '../../data/schemas/index.ts';
 import { gameSpells } from '../../data/spells.ts';
 import { inTouch } from '../../rules/formation.ts';

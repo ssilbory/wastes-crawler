@@ -1,6 +1,4 @@
-// An operator lost to the crew, dead or turned (Sam's calls, docs/rules-adaptation.md, Chrome
-// Wastes): everything the world keeps for them goes with them, their spirits too (vendor/cwn-srd/
-// 6.2.3: "Spirits are dispelled instantly if the summoner dies"), and the crew may be lost with them.
+// An operator lost, spirits too (docs/rules-adaptation.md, Chrome Wastes; vendor/cwn-srd/ 6.2.3).
 import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { addLog } from './world.ts';
 
