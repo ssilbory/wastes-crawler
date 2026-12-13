@@ -1,6 +1,5 @@
-// An operator lost to the crew, dead or turned (Sam's calls, docs/rules-adaptation.md, Chrome
-// Wastes): everything the world keeps for them goes with them, their spirits too (vendor/cwn-srd/
-// 6.2.3: "Spirits are dispelled instantly if the summoner dies"), and the crew may be lost with them.
+// An operator lost, spirits too (docs/rules-adaptation.md, Chrome Wastes).
+// Spirits: vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt 6.2.3, gone when the summoner dies.
 import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { addLog } from './world.ts';
 
@@ -26,6 +25,7 @@ export function loseOperator(w: WastesWorld, id: string): void {
   w.stash.paydata = w.stash.paydata.map((p) =>
     p.holder === id ? { site: p.site, value: p.value } : p,
   );
+  w.stash.magic = w.stash.magic.map((m) => (m.linked === id ? { ...m, linked: null } : m));
   w.spirits = w.spirits.filter((s) => s.summoner !== id);
   if (w.net?.hacker === id) w.net = null;
   if (w.crawl?.hacker?.id === id) w.crawl.hacker = null;

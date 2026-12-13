@@ -10,11 +10,27 @@ import { viewOf } from './map.ts';
 import { busy } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
 
-/**
- * Every wreck on a map, siphoned or not: hex keys. Sites never hold one. Each hex rolls from its own
- * seed, so editing one hex of a map moves no wreck but its own.
- */
-export function wrecksOn(content: WastesContent, w: WastesWorld, mapId: string): Set<string> {
+/** Placed wrecks by content, then by stock seed and map, since placing rolls every hex. */
+const placed = new WeakMap<WastesContent, Map<string, ReadonlySet<string>>>();
+
+/** Every wreck on a map, siphoned or not: hex keys. Sites never hold one. Cached; never mutate. */
+export function wrecksOn(
+  content: WastesContent,
+  w: WastesWorld,
+  mapId: string,
+): ReadonlySet<string> {
+  const byMap = placed.get(content) ?? new Map<string, ReadonlySet<string>>();
+  placed.set(content, byMap);
+  const key = `${w.stockSeed}:${mapId}`;
+  const hit = byMap.get(key);
+  if (hit) return hit;
+  const out = placeWrecks(content, w.stockSeed, mapId);
+  byMap.set(key, out);
+  return out;
+}
+
+/** Each hex rolls from its own seed, so editing one hex of a map moves no wreck but its own. */
+function placeWrecks(content: WastesContent, stockSeed: number, mapId: string): Set<string> {
   const view = viewOf(content, mapId);
   const odds = content.wrecks.odds;
   const out = new Set<string>();
@@ -23,7 +39,7 @@ export function wrecksOn(content: WastesContent, w: WastesWorld, mapId: string):
       const h = { col, row };
       if (!view.passable(h) || view.site(h)) continue;
       const key = hexKey(h);
-      const rng = createRng(`${w.stockSeed}:wreck:${mapId}:${key}`);
+      const rng = createRng(`${stockSeed}:wreck:${mapId}:${key}`);
       if (rollDie(rng, odds[view.danger(h)]) === 1) out.add(key);
     }
   }
