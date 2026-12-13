@@ -161,7 +161,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
         onScreen={canNavigate ? onScreen : null}
         onCreate={canNavigate ? onCreate : null}
       />
-      {canNavigate && <LevelUpPrompt ctx={ctx} world={world} play={play} message={message} />}
+      {canNavigate && <LevelUpPrompt ctx={ctx} world={world} play={play} />}
     </>
   );
   function campaign(view: JSX.Element) {

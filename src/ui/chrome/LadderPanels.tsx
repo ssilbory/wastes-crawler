@@ -47,7 +47,6 @@ export function LevelUpPanel(props: {
   ctx: WastesContext;
   world: WastesWorld;
   play: Play;
-  message: string | null;
   onCharacter: (id: string) => void;
 }) {
   const [open, setOpen] = useState<string | null>(null);
@@ -94,7 +93,6 @@ export function LevelUpPanel(props: {
           world={props.world}
           id={open}
           play={props.play}
-          message={props.message}
           onClose={() => setOpen(null)}
         />
       )}

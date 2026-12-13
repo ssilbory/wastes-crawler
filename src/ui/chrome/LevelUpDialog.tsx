@@ -34,15 +34,23 @@ function LevelUpPicks(props: { ctx: WastesContext; o: Operator; play: Play }) {
   const [focus, setFocus] = useState(ctx.data.foci[0]?.id ?? '');
   const [edge, setEdge] = useState('');
   const [bonus, setBonus] = useState('');
-  const apply = (fn: (o: Operator) => Result) =>
+  // The dialog keeps its own refusal, so the screen behind it doesn't show it too.
+  const [refused, setRefused] = useState<string | null>(null);
+  const apply = (fn: (o: Operator) => Result) => {
+    let why: string | null = null;
     play((w) => {
       const r = fn(w.crew.find((x) => x.id === o.id) as Operator);
-      if (!r.ok) return r.reason;
+      if (!r.ok) {
+        why = r.reason;
+        return null;
+      }
       const { skillPoints, pendingFoci, pendingEdges } = r.operator;
       if (skillPoints + pendingFoci + pendingEdges === 0) playSound('level');
       replaceOperator(w, o.id, r.operator);
       return null;
     });
+    setRefused(why);
+  };
   const picked = ctx.data.foci.find((f) => f.id === focus);
   const pickedEdge = ctx.data.edges.find((e) => e.id === edge);
   const open = [...(picked?.bonusSkills ?? []), ...(pickedEdge?.bonusSkills ?? [])]
@@ -50,6 +58,11 @@ function LevelUpPicks(props: { ctx: WastesContext; o: Operator; play: Play }) {
     .find((c) => c.length > 1);
   return (
     <div role="group" aria-label="Points and picks" {...pressHint}>
+      {refused && (
+        <p class="error" role="alert">
+          {refused}
+        </p>
+      )}
       <div class="actions">
         <Select
           label="Skill"
@@ -144,7 +157,6 @@ export function LevelUpDialog(props: {
   world: WastesWorld;
   id: string;
   play: Play;
-  message?: string | null;
   onClose: () => void;
 }) {
   const { ctx, world, play } = props;
@@ -166,11 +178,6 @@ export function LevelUpDialog(props: {
             <li key={line}>{line}</li>
           ))}
         </ul>
-        {props.message && (
-          <p class="error" role="alert">
-            {props.message}
-          </p>
-        )}
         {hasLevelChoices(o) && <LevelUpPicks ctx={ctx} o={o} play={play} />}
       </section>
     </SheetDialog>
@@ -178,12 +185,7 @@ export function LevelUpDialog(props: {
 }
 
 /** Opens the level-up dialog at the rig for each operator whose new levels haven't been seen. */
-export function LevelUpPrompt(props: {
-  ctx: WastesContext;
-  world: WastesWorld;
-  play: Play;
-  message: string | null;
-}) {
+export function LevelUpPrompt(props: { ctx: WastesContext; world: WastesWorld; play: Play }) {
   const { world } = props;
   const next = world.over ? undefined : world.crew.find((o) => world.levelUps[o.id]);
   if (!next) return null;
