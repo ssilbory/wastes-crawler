@@ -1,4 +1,5 @@
 import { isShortcut } from '../keys.ts';
+import { play as playSound } from '../sound.ts';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { act, type Action } from '../../game/cwn/combat/actions.ts';
@@ -88,6 +89,9 @@ export function BattleView(props: {
     setChanges(hpChanges(before, battle));
     setStamp((n) => n + 1);
   };
+  useEffect(() => {
+    if (battle.winner) playSound(battle.winner === 'party' || battle.escaped ? 'win' : 'lose');
+  }, [battle, battle.winner]);
   const onAct = (a: Action) =>
     step(() => {
       const why = act(battle, rng, a);

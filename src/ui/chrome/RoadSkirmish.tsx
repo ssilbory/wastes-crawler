@@ -14,6 +14,7 @@ import { crewLimit, rigDesign, type RigDesign } from '../../game/cwn/wastes/worl
 import { roadScene, type ChaseScene } from '../../render/chase-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { Select } from '../builder/Field.tsx';
+import { play as playSound } from '../sound.ts';
 import { ChaseScreen } from './ChaseScreen.tsx';
 import { wastesCtx as ctx } from './data.ts';
 import { OperatorPicks } from './OperatorPicks.tsx';
@@ -66,7 +67,11 @@ export function RoadSkirmish(props: {
           {result === null && (
             <button
               type="button"
-              onClick={() => setChase({ ...chase, ...roadSkirmishChase(ctx, w, groups, rng) })}
+              onClick={() => {
+                const ran = roadSkirmishChase(ctx, w, groups, rng);
+                if (ran.caught.length === 0) playSound('win');
+                setChase({ ...chase, ...ran });
+              }}
             >
               Run
             </button>
