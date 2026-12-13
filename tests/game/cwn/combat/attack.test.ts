@@ -147,6 +147,48 @@ describe('attack (CWN 2.4.5, 2.4.6)', () => {
   });
 });
 
+describe('blows kept for the floating numbers', () => {
+  const blow = (kind: string, amount: number) => ({ kind, actor: 'a', target: 't', amount });
+
+  it('records a miss, Shock on a miss, and Shock that armor shrugs off', () => {
+    const a = fighter('a', { band: 'melee' });
+    const t = foe('t', { band: 'melee', meleeAc: 15, rangedAc: 15, soak: 5 });
+    // A battle begun before blows were kept starts its list on the first one.
+    const b = battle([a, t]);
+    expect(b.events).toBeUndefined();
+    attack(b, scriptedRng([2]), a, knife({ shock: null }), t);
+    attack(b, scriptedRng([2]), a, knife({ shockBonus: 1 }), t);
+    t.ignoresFirstShock = true;
+    attack(b, scriptedRng([2]), a, knife(), t);
+    expect(b.events).toEqual([blow('miss', 0), blow('shock', 2), blow('turned', 0)]);
+  });
+
+  it('records a hit with the HP it took after Soak', () => {
+    const a = fighter('a');
+    const t = foe('t', { soak: 3, hp: 30, maxHp: 30 });
+    const b = battle([a, t], { events: [] });
+    attack(b, scriptedRng([15, 4, 6]), a, nth(a.weapons, 0), t);
+    expect(b.events).toEqual([blow('hit', 9)]);
+  });
+
+  it('records a hit that Soak takes all of as turned', () => {
+    const a = fighter('a');
+    const t = foe('t', { soak: 30, hp: 30, maxHp: 30 });
+    const b = battle([a, t], { events: [] });
+    attack(b, scriptedRng([15, 4, 6]), a, nth(a.weapons, 0), t);
+    expect(t).toMatchObject({ hp: 30, soak: 18 });
+    expect(b.events).toEqual([blow('turned', 0)]);
+  });
+
+  it('records nothing when the weapon can’t reach', () => {
+    const a = fighter('a');
+    const t = foe('t');
+    const b = battle([a, t], { events: [] });
+    attack(b, scriptedRng([]), a, knife(), t);
+    expect(b.events).toEqual([]);
+  });
+});
+
 describe('falling (CWN 2.5.1, 2.5.6)', () => {
   it('knocks out, destroys, kills, or mortally wounds', () => {
     const b = battle([]);

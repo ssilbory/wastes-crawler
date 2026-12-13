@@ -3,10 +3,12 @@ import { play as playSound } from '../sound.ts';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { act, type Action } from '../../game/cwn/combat/actions.ts';
-import { advance, autoResolve, settle } from '../../game/cwn/combat/ai.ts';
+import { advance, autoResolve, autoRound, settle } from '../../game/cwn/combat/ai.ts';
 import { answerRoadExit, roadExit } from '../../game/cwn/combat/driving.ts';
 import type { Battle } from '../../game/cwn/combat/types.ts';
+import { roundDelay } from '../../game/settings.ts';
 import { commandsFor } from '../../render/cwn-commands.ts';
+import { floats, type Float } from '../../render/fight-fx.ts';
 import {
   actorsOf,
   fieldSide,
@@ -17,6 +19,8 @@ import {
   type FieldChip,
 } from '../../render/cwn-field.ts';
 import type { Rng } from '../../rules/rng.ts';
+import { data } from '../builder/data.ts';
+import { getSettings } from '../settings-store.ts';
 import { BattleField } from './BattleField.tsx';
 import { cwn } from './data.ts';
 import { RoadStrip } from './RoadStrip.tsx';
@@ -63,7 +67,9 @@ export function BattleView(props: {
   const [target, setTarget] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [changes, setChanges] = useState<Record<string, number>>({});
+  const [fx, setFx] = useState<ReadonlyMap<string, Float[]>>(new Map());
   const [stamp, setStamp] = useState(0);
+  const [autoPlaying, setAutoPlaying] = useState(false);
   const [fresh, setFresh] = useState(battle.log.length);
   // The orders' tab, back to Combat whenever someone else acts.
   const [tab, setTab] = useState<{ actor: string | null; tab: OrdersTab }>({
@@ -73,8 +79,9 @@ export function BattleView(props: {
   const actors = actorsOf(battle);
   const exit = roadExit(battle);
   const actorId = whoActs(battle, picked);
-  const current =
-    battle.winner || exit ? undefined : battle.combatants.find((c) => c.id === actorId);
+  // No orders while auto-resolve plays the rounds out.
+  const live = !battle.winner && !exit && !autoPlaying;
+  const current = live ? battle.combatants.find((c) => c.id === actorId) : undefined;
   const foes = targets(battle);
   const aimed = foes.find((c) => c.id === target) ?? foes[0];
   const commands = current ? commandsFor(battle, current, aimed) : [];
@@ -84,11 +91,27 @@ export function BattleView(props: {
   /** Runs a step of the fight, then shows what it did to everyone's hit points. */
   const step = (run: () => void) => {
     const before = hpOf(battle);
+    const eventsFrom = battle.events?.length ?? 0;
     setFresh(battle.log.length);
     run();
     setChanges(hpChanges(before, battle));
+    setFx(floats(battle, eventsFrom, new Map(Object.entries(before))));
     setStamp((n) => n + 1);
   };
+  // Auto-resolve at the Combat speed setting: all at once, or a round at a time.
+  const auto = () => {
+    setMessage(null);
+    if (roundDelay(data, getSettings()) === 0) step(() => autoResolve(battle, rng));
+    else step(() => setAutoPlaying(autoRound(battle, rng)));
+  };
+  useEffect(() => {
+    if (!autoPlaying) return;
+    const timer = setTimeout(
+      () => step(() => setAutoPlaying(autoRound(battle, rng))),
+      roundDelay(data, getSettings()),
+    );
+    return () => clearTimeout(timer);
+  }, [autoPlaying, stamp]);
   useEffect(() => {
     if (battle.winner) playSound(battle.winner === 'party' || battle.escaped ? 'win' : 'lose');
   }, [battle, battle.winner]);
@@ -119,7 +142,7 @@ export function BattleView(props: {
   const keys = useRef<(e: KeyboardEvent) => void>(() => undefined);
   keys.current = (e) => {
     const el = e.target as HTMLElement | null;
-    if (battle.winner || exit || !isShortcut(e)) return;
+    if (!live || !isShortcut(e)) return;
     // The tabs use the arrow keys themselves.
     if (el?.getAttribute('role') === 'tab') return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -144,8 +167,7 @@ export function BattleView(props: {
     enemy: fieldSide(battle, 'enemy', cwn.vehicles),
     actor: current?.id ?? null,
     target: battle.winner ? null : (aimed?.id ?? null),
-    changes,
-    canPick: (c: FieldChip) => !battle.winner && !exit && (able.has(c.id) || foeIds.has(c.id)),
+    canPick: (c: FieldChip) => live && (able.has(c.id) || foeIds.has(c.id)),
     onPick: (c: FieldChip) => (c.side === 'party' ? setPicked(c.id) : setTarget(c.id)),
   };
   return (
@@ -156,7 +178,7 @@ export function BattleView(props: {
             {props.title}, round {battle.round}
           </h1>
           {battle.winner && <p role="status">{outcome(battle)}</p>}
-          {!battle.winner && !exit && (
+          {live && (
             <div class="actions">
               <button
                 type="button"
@@ -170,15 +192,7 @@ export function BattleView(props: {
               >
                 End turn
               </button>
-              <button
-                type="button"
-                onClick={() =>
-                  step(() => {
-                    setMessage(null);
-                    autoResolve(battle, rng);
-                  })
-                }
-              >
+              <button type="button" onClick={auto}>
                 Auto-resolve
               </button>
             </div>
@@ -198,7 +212,7 @@ export function BattleView(props: {
             </div>
           </section>
         )}
-        {!battle.winner && !exit && (
+        {live && (
           <div class="turn-row">
             <button
               type="button"
@@ -239,7 +253,11 @@ export function BattleView(props: {
           </div>
         )}
         <div class="battle-field">
-          {road ? <RoadStrip {...field} stamp={stamp} /> : <BattleField {...field} />}
+          {road ? (
+            <RoadStrip {...field} changes={changes} stamp={stamp} />
+          ) : (
+            <BattleField {...field} floats={fx} batchKey={stamp} />
+          )}
         </div>
         {current && (
           <BattleOrders
