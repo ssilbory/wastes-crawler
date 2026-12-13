@@ -14,6 +14,7 @@ import {
   pendingOrder,
   presentAuthority,
 } from '../../src/game/world/orders.ts';
+import { leaveNewSmallest } from '../../src/game/world/party-load.ts';
 import { settleByFighting, settleByLeaving } from '../../src/game/world/quarter.ts';
 import { cureSickness, raiseDead, stayAtInn } from '../../src/game/world/services.ts';
 import { enterTown } from '../../src/game/world/town.ts';
@@ -44,7 +45,10 @@ function townCare(w: World, data: GameData): void {
   }
 }
 
-/** Settles the pending encounter: stand a garrison down if the party can, else fight. */
+/**
+ * Settles the pending encounter: stand a garrison down if the party can, else fight. A pickup too
+ * heavy to carry leaves the new pickup's smallest dice.
+ */
 export function settle(w: World, data: GameData): void {
   for (let guard = 0; w.encounter && guard < 10; guard++) {
     const order = pendingOrder(w, data);
@@ -60,6 +64,7 @@ export function settle(w: World, data: GameData): void {
     if (result.outcome === 'enemy')
       throw new Wiped(`the party fell to ${fight.enemies.flat().join(', ')}`);
   }
+  if (w.laden) leaveNewSmallest(w, data);
 }
 
 /** The shortest route on the current level through open edges and doors. */

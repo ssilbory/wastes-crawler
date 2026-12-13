@@ -63,12 +63,12 @@ export function goodwill(w: World, data: GameData): void {
     return loot ? [loot] : [];
   });
   if (dice.length > 0) {
+    note(w, 'They offer tribute to be left in peace.');
     accrueShares(
       w,
       data,
       pickUp(w, data, () => addLoot(w, dice)),
     );
-    note(w, 'They offer tribute to be left in peace.');
   }
   const kin = data.content.npcRules.hirelings.find((h) => e.enemies.flat().includes(h.monster));
   if (kin) {

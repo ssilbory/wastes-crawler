@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { stashView, weightText } from '../../src/render/stash-view.ts';
+import { partyLoad } from '../../src/game/world/party-load.ts';
+import { ladenView, stashView, weightText } from '../../src/render/stash-view.ts';
 import { data, world } from '../game/world/helpers.ts';
 
 describe('the party stash', () => {
@@ -32,5 +33,24 @@ describe('the party stash', () => {
     expect(weightText({ weight: 40, shares: {}, overflow: 2.5 })).toBe(
       'Weighs 40 Stowed items; the party is too heavy by 2.5',
     );
+  });
+
+  it('says how far a pickup leaves the party too heavy, and what it brought', () => {
+    const w = world();
+    w.rations = 0;
+    expect(ladenView(w, data)).toBeNull();
+    w.laden = { dice: [6, 6, 12], components: ['beast-hide'], before: 0 };
+    // Carrying nothing, the party isn't too heavy, whatever the pickup was.
+    expect(ladenView(w, data)).toBeNull();
+    w.loot = [{ count: 200, sides: 4 }];
+    const by = partyLoad(w, data).overflow;
+    expect(ladenView(w, data)).toEqual({
+      over: `The party is too heavy by ${by}.`,
+      fresh: '1d12 + 2d6, beast hide',
+    });
+    w.laden = { dice: [], components: [], before: 1 };
+    const more = ladenView(w, data);
+    expect(more?.over).toBe(`The party is too heavy by ${by - 1} more than before the pickup.`);
+    expect(more?.fresh).toBe('nothing');
   });
 });

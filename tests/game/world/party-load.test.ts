@@ -117,10 +117,8 @@ describe('picking up loot (Party stash)', () => {
     expect(w.loot).toEqual([{ count: 2, sides: 6 }]);
   });
 
-  it('leaves the smallest gained dice behind first, then components', () => {
+  it('keeps a pickup too heavy to carry, and waits on the party to choose', () => {
     const w = nearlyFull(2);
-    const before = w.loot[0]?.count;
-    // 3 dice and half an item of hide into 2 items of room: both d6s stay behind.
     const kept = pickUp(w, data, () => {
       addLoot(w, [
         { count: 1, sides: 12 },
@@ -128,37 +126,26 @@ describe('picking up loot (Party stash)', () => {
       ]);
       w.components = { 'beast-hide': 1 };
     });
-    expect(kept).toEqual([{ count: 1, sides: 12 }]);
-    expect(w.loot).toEqual([
-      { count: before, sides: 4 },
+    expect(kept).toEqual([
+      { count: 2, sides: 6 },
       { count: 1, sides: 12 },
     ]);
-    expect(w.components).toEqual({ 'beast-hide': 1 });
-    expect(w.log.at(-1)).toContain('leaves behind a d6, a d6.');
-    // With no dice gained, components are left instead.
-    const v = nearlyFull(0);
-    pickUp(v, data, () => {
-      v.components = { 'beast-hide': 1, ironwood: 1 };
-    });
-    expect(v.components).toEqual({});
-    expect(v.log.at(-1)).toContain('leaves behind beast hide, ironwood heart.');
+    expect(w.laden).toEqual({ dice: [6, 6, 12], components: ['beast-hide'], before: 0 });
+    expect(w.log.at(-1)).toContain('the party must choose what to leave behind.');
   });
 
-  it('leaves only what it gained, not weight it was already too heavy by', () => {
-    const w = nearlyFull(-3);
-    expect(partyLoad(w, data).overflow).toBe(3);
-    expect(pickUp(w, data, () => addLoot(w, [{ count: 1, sides: 8 }]))).toEqual([]);
-    expect(w.loot.find((d) => d.sides === 4)?.count).toBeGreaterThan(0);
-    expect(w.loot.some((d) => d.sides === 8)).toBe(false);
-  });
-
-  it('leaves winnings it can’t carry after a fight, and pays shares only on what it keeps', () => {
+  it('leaves winnings it can’t carry for the party to choose, paying shares on all of them', () => {
     const w = nearlyFull(0);
+    w.purse = 1000;
+    hire(w, data, 'porter');
+    w.loot = [{ count: (w.loot[0]?.count ?? 0) + 12, sides: 4 }];
     w.rng = scriptedRng(Array<number>(20).fill(100));
     const lines = w.log.length;
     winnings(w, data, [['thug-or-militia']]);
-    expect(w.log.slice(lines).join(' ')).toContain('leaves behind');
-    expect(w.log.slice(lines).join(' ')).not.toContain('of loot.');
+    expect(w.log.slice(lines).join(' ')).toContain('of loot.');
+    expect(w.log.at(-1)).toContain('must choose what to leave behind.');
+    expect(w.laden?.dice.length).toBeGreaterThan(0);
+    expect(w.npcs[0]?.owed).toBeGreaterThan(0);
   });
 
   it('shows the whole overflow on the strongest PC when no one has any margin left', () => {
@@ -185,11 +172,11 @@ describe('leaving loot behind by hand', () => {
     const w = world();
     w.loot = [{ count: 2, sides: 6 }];
     w.components = { ironwood: 1 };
-    expect(leaveDie(w, 6)).toEqual({ ok: true });
+    expect(leaveDie(w, data, 6)).toEqual({ ok: true });
     expect(w.loot).toEqual([{ count: 1, sides: 6 }]);
-    expect(leaveDie(w, 6)).toEqual({ ok: true });
+    expect(leaveDie(w, data, 6)).toEqual({ ok: true });
     expect(w.loot).toEqual([]);
-    expect(leaveDie(w, 6)).toEqual({ ok: false, reason: 'No d6 to leave.' });
+    expect(leaveDie(w, data, 6)).toEqual({ ok: false, reason: 'No d6 to leave.' });
     expect(leaveComponent(w, data, 'ironwood')).toEqual({ ok: true });
     expect(w.components).toEqual({});
     expect(leaveComponent(w, data, 'ironwood')).toEqual({

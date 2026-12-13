@@ -2,6 +2,7 @@
 // their components, the butcher's cuts, now and then a weapon or suit of armor (Gear drops), which
 // costs some of the dice, and now and then a potion (Potions: Drops); hirelings take their shares
 // as the dice are won.
+import type { LootDice } from '../../data/schemas/index.ts';
 import { cutLoot } from '../../rules/gear-drops.ts';
 import type { GameData } from '../character/context.ts';
 import { butcher } from './butcher.ts';
@@ -48,15 +49,19 @@ export function spoils(
   const value = worth ? dropGear(w, data, enemies.flat(), worth) : 0;
   if (worth) dropPotion(w, data, enemies.flat(), worth);
   const dice = value > 0 ? cutLoot(won, value, data.content.craftingRules.drops.lootKept) : won;
-  // What the party can't carry is left behind (Party stash).
+  // Too much to carry waits on the party to choose what to leave (Party stash).
   const kept = pickUp(w, data, () => {
     componentDrops(w, data, enemies.flat());
     addLoot(w, dice);
+    const text = lootTaken(dice);
+    if (text) note(w, `The party takes ${text} of loot.`);
   });
-  if (kept.length === 0) return;
   accrueShares(w, data, kept);
+}
+
+/** "2d6 + 1d8", the dice by size, or empty for none. */
+function lootTaken(dice: readonly LootDice[]): string {
   const total = new Map<number, number>();
-  for (const d of kept) total.set(d.sides, (total.get(d.sides) ?? 0) + d.count);
-  const text = [...total].map(([sides, count]) => `${count}d${sides}`).join(' + ');
-  note(w, `The party takes ${text} of loot.`);
+  for (const d of dice) total.set(d.sides, (total.get(d.sides) ?? 0) + d.count);
+  return [...total].map(([sides, count]) => `${count}d${sides}`).join(' + ');
 }

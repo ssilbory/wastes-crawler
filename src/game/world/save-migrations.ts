@@ -163,4 +163,6 @@ export const WORLD_MIGRATIONS: Migrations = {
   }),
   // Version 60 adds hardcore options: all off.
   59: (raw) => ({ ...raw, schemaVersion: 60, hardcore: { ...NO_HARDCORE } }),
+  // Version 61 lets a pickup wait on the party to choose what to leave behind: none waits yet.
+  60: (raw) => ({ ...raw, schemaVersion: 61, laden: null }),
 };

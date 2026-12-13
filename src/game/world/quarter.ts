@@ -11,6 +11,7 @@ import { leaveEncounter, maybeEncounter } from './encounters.ts';
 import type { Difficulty } from './difficulty.ts';
 import { applyBattle, type WorldBattle } from './fight.ts';
 import { alive } from './members.ts';
+import { ladenReason } from './party-load.ts';
 import { checkRealmEnd } from './realm-end.ts';
 import type { QuarterPlan, World } from './types.ts';
 
@@ -18,9 +19,9 @@ export function isDarkNow(w: World, data: GameData): boolean {
   return isDark(quarterName(w.quarter), dateOf(data.content.overlandRules, w.day).season);
 }
 
-/** Plays a quarter; returns false if an encounter must be settled first. */
+/** Plays a quarter; returns false if an encounter or a pickup must be settled first. */
 export function passQuarter(w: World, data: GameData, plan: QuarterPlan): boolean {
-  if (w.encounter || w.coach || w.dungeon) return false;
+  if (w.encounter || w.coach || w.dungeon || ladenReason(w, data)) return false;
   const dark = isDarkNow(w, data);
   let extra: number;
   let watcher;

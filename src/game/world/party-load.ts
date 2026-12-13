@@ -101,36 +101,76 @@ function dropComponent(w: World, id: string): void {
 }
 
 /**
- * Runs `gain`, which adds loot dice or components to the stash, then leaves behind what the party
- * can't carry of what it gained: the smallest dice first, then components. Weight the party was
- * already too heavy by before stays. Returns the loot dice kept from the gain.
+ * Runs `gain`, which adds loot dice or components to the stash, and keeps all of it. If that leaves
+ * the party too heavy, past what it already was, the pickup waits on the party to choose what to
+ * leave behind (`w.laden`); a second pickup before then joins the first. Returns the dice gained.
  */
 export function pickUp(w: World, data: GameData, gain: () => void): LootDice[] {
   const before = snapshot(w);
-  const already = partyLoad(w, data).overflow;
+  stillLaden(w, data);
+  const already = w.laden?.before ?? partyLoad(w, data).overflow;
   gain();
   const got = gained(w, before);
+  if (partyLoad(w, data).overflow > already) {
+    if (!w.laden) note(w, 'Too laden to carry it all, the party must choose what to leave behind.');
+    w.laden = {
+      dice: [...(w.laden?.dice ?? []), ...got.dice].sort((a, b) => a - b),
+      components: [...(w.laden?.components ?? []), ...got.components],
+      before: already,
+    };
+  }
+  const kept = new Map<number, number>();
+  for (const sides of got.dice) kept.set(sides, (kept.get(sides) ?? 0) + 1);
+  return [...kept].map(([sides, n]) => ({ count: n, sides }));
+}
+
+/** How much heavier the party is than before the pickup it must choose about, or 0. */
+export function ladenBy(w: World, data: GameData): number {
+  return w.laden ? Math.max(0, partyLoad(w, data).overflow - w.laden.before) : 0;
+}
+
+/** Whether a pickup still waits on the party to choose; clears it once the load is back. */
+export function stillLaden(w: World, data: GameData): boolean {
+  if (w.laden && ladenBy(w, data) <= 0) w.laden = null;
+  return w.laden !== null;
+}
+
+export const TOO_LADEN = 'The party is too laden to move on. Choose what to leave behind first.';
+
+/** Why the party can't move on, travel, or camp: a pickup it must choose about. */
+export function ladenReason(w: World, data: GameData): string | null {
+  return ladenBy(w, data) > 0 ? TOO_LADEN : null;
+}
+
+/**
+ * The old default for a pickup too heavy to carry: leaves its smallest dice first, then its
+ * components, until the party is no more too heavy than before it, and says what was left.
+ */
+export function leaveNewSmallest(w: World, data: GameData): TownResult {
+  const laden = w.laden;
+  if (!laden) return { ok: false, reason: 'The party carries all it picked up.' };
   const { lootDie, component } = data.content.equipmentRules.stash;
-  let excess = partyLoad(w, data).overflow - already;
+  let excess = ladenBy(w, data);
   const left: string[] = [];
-  const dice = [...got.dice];
-  while (excess > 0 && dice.length > 0) {
-    const sides = dice.shift() as number;
+  for (const sides of laden.dice) {
+    if (excess <= 0) break;
+    // Dice of a size are alike, so any of them will do; one left by hand is already gone.
+    if (!w.loot.some((d) => d.sides === sides)) continue;
     dropDie(w, sides);
     left.push(`a d${sides}`);
     excess -= lootDie;
   }
-  for (const id of got.components) {
+  for (const id of laden.components) {
     if (excess <= 0) break;
+    if (!w.components[id]) continue;
     dropComponent(w, id);
     left.push(componentName(data, id).toLowerCase());
     excess -= component;
   }
+  w.laden = null;
   if (left.length > 0)
     note(w, `Too laden to carry it all, the party leaves behind ${left.join(', ')}.`);
-  const kept = new Map<number, number>();
-  for (const sides of dice) kept.set(sides, (kept.get(sides) ?? 0) + 1);
-  return [...kept].map(([sides, n]) => ({ count: n, sides }));
+  return { ok: true };
 }
 
 /** Whether one more of a component fits without leaving anything behind. */
@@ -143,11 +183,19 @@ export function roomFor(w: World, data: GameData, id: string): boolean {
   return after <= before;
 }
 
+/** Notes what a too-laden party chose to leave, and lets it move on once the load is back. */
+function chose(w: World, data: GameData, what: string): void {
+  note(w, `Too laden to carry it all, the party leaves behind ${what}.`);
+  stillLaden(w, data);
+}
+
 /** Leaves one loot die of a size behind for good. */
-export function leaveDie(w: World, sides: number): TownResult {
+export function leaveDie(w: World, data: GameData, sides: number): TownResult {
   if (!w.loot.some((d) => d.sides === sides))
     return { ok: false, reason: `No d${sides} to leave.` };
+  const choosing = stillLaden(w, data);
   dropDie(w, sides);
+  if (choosing) chose(w, data, `a d${sides}`);
   return { ok: true };
 }
 
@@ -155,6 +203,8 @@ export function leaveDie(w: World, sides: number): TownResult {
 export function leaveComponent(w: World, data: GameData, id: string): TownResult {
   if (!w.components[id])
     return { ok: false, reason: `No ${componentName(data, id).toLowerCase()} to leave.` };
+  const choosing = stillLaden(w, data);
   dropComponent(w, id);
+  if (choosing) chose(w, data, componentName(data, id).toLowerCase());
   return { ok: true };
 }

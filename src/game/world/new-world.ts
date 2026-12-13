@@ -119,6 +119,7 @@ export function newWorld(
     fallen: null,
     surrendered: null,
     freedCaptive: null,
+    laden: null,
     performedDay: null,
     bestiary: [],
     disguise: null,
