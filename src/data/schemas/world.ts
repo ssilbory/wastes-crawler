@@ -25,7 +25,7 @@ import {
 } from './world-state.ts';
 import { DungeonChartSchema, DungeonStateSchema, LightSchema } from './world-dungeon.ts';
 
-export const WORLD_SCHEMA_VERSION = 60;
+export const WORLD_SCHEMA_VERSION = 61;
 
 /** A world save (docs/plan.md, Save/load): versioned, with the RNG state. */
 export const WorldSaveSchema = z.strictObject({

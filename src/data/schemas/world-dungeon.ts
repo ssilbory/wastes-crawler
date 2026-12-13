@@ -31,7 +31,7 @@ export const DungeonStateSchema = z.strictObject({
   /** Magical squares the party has sensed with it, by level, as "x,y". */
   sensed: z.record(IdSchema, z.array(z.string())),
   /** What Query the Skull has said lies where, by level and cell (skull-locate.ts). */
-  located: z.record(IdSchema, z.record(z.string(), z.enum(['boss', 'vault', 'hoard']))),
+  located: z.record(IdSchema, z.record(z.string(), z.enum(['boss', 'vault', 'hoard', 'stairs']))),
   /** Locked doors the party has reached this visit, by level and edge (dungeon/doors.ts). */
   doors: z.record(IdSchema, z.record(z.string(), DoorStateSchema)).optional(),
 });

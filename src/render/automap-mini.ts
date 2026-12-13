@@ -1,4 +1,5 @@
-// The found fixed features the dungeon minimap draws: stairs, traps, locks, chests, vaults, hoards.
+// The found fixed features the dungeon minimap draws: stairs (seen or named by Query the Skull),
+// traps, locks, chests, vaults, hoards.
 import type { Automap, AutomapCell } from './automap-view.ts';
 
 const FEATURE_CELLS = new Set<AutomapCell['kind']>(['out', 'up', 'down', 'trap']);

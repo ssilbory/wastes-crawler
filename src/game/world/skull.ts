@@ -2,8 +2,9 @@
 // call, docs/rules-adaptation.md, Necromancer spells outside fights): the corpses where the party
 // last won a fight, dead no more than a day per caster level, answer one question per caster level.
 // The questions are fixed: below ground, the level's map, its traps, its secret doors, and where
-// its boss, vault, or hoards lie (one of those three a casting, skull-locate.ts); above ground, the
-// lay of the land around. The spell may not be cast twice on the same corpses.
+// its boss, vault, hoards, or stairs lie (one of those four a casting, skull-locate.ts and
+// skull-stairs.ts); above ground, the lay of the land around. The spell may not be cast twice on
+// the same corpses.
 import { cellKey, FACINGS, type Cell } from '../../rules/grid.ts';
 import { distance, hexKey } from '../../rules/hex.ts';
 import type { GameData } from '../character/context.ts';
@@ -13,6 +14,7 @@ import { note } from './members.ts';
 import { corpsesHere } from './necromancy.ts';
 import { regionMap } from './region.ts';
 import { isLocate, LOCATE, locate, type LocateQuestion } from './skull-locate.ts';
+import { locateStairs } from './skull-stairs.ts';
 import type { TownResult } from './services.ts';
 import type { Member, World } from './types.ts';
 import { levelOf } from '../dungeon/levels.ts';
@@ -84,6 +86,7 @@ const answers: Record<SkullQuestion, (w: World, data: GameData) => string> = {
   boss: (w, data) => locate(w, data, 'boss'),
   vault: (w, data) => locate(w, data, 'vault'),
   hoard: (w, data) => locate(w, data, 'hoard'),
+  stairs: locateStairs,
 };
 
 /** What the dead (or the surrendered, Phase 19) answer to one question where the party stands. */
@@ -109,7 +112,7 @@ export function queryTheSkull(
   if (asked.length === 0 || asked.some((q) => !open.includes(q)))
     return no('Ask the dead something they can answer here.');
   if (asked.filter(isLocate).length > 1)
-    return no('The dead can locate only one of the boss, the vault, or a hoard.');
+    return no('The dead can locate only one of the boss, the vault, a hoard, or the stairs.');
   const level = castLevel(caster, QUERY_THE_SKULL);
   if (asked.length > level)
     return no(

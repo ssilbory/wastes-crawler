@@ -1,9 +1,9 @@
 // Query the Skull's locating questions (vendor/wwn-srd/4.0 Magic and Spellcasting/4.6.0
 // Necromancer Spells.md; Sam's call, docs/rules-adaptation.md, Necromancer spells outside fights):
-// below ground the dead can say where the level's boss waits, where its vault lies, or where its
-// caches of loot still lie, one of the three a casting. Each answer is a sentence giving the way
-// from the party in squares, and the squares named are marked on the automap until the hoard there
-// is taken or its boss falls.
+// below ground the dead can say where the level's boss waits, where its vault lies, where its
+// caches of loot still lie, or where its stairs lie, one of the four a casting. Each answer is a
+// sentence giving the way from the party in squares, and the squares named are marked on the
+// automap until the hoard there is taken or its boss falls; stairs stay marked.
 import { cellKey, type Cell } from '../../rules/grid.ts';
 import type { Special } from '../../data/schemas/index.ts';
 import type { GameData } from '../character/context.ts';
@@ -12,8 +12,11 @@ import { orderEnded } from './orders.ts';
 import type { World } from './types.ts';
 
 /** The questions that locate something on the level; a casting may ask only one of them. */
-export const LOCATE = ['boss', 'vault', 'hoard'] as const;
+export const LOCATE = ['boss', 'vault', 'hoard', 'stairs'] as const;
 export type LocateQuestion = (typeof LOCATE)[number];
+
+/** What a located cache is drawn as on the automap. */
+export type CacheMark = Exclude<LocateQuestion, 'stairs'>;
 
 export const isLocate = (q: string): q is LocateQuestion =>
   (LOCATE as readonly string[]).includes(q);
@@ -39,7 +42,7 @@ export function bossCache(caches: readonly Cache[]): Cache | undefined {
     );
 }
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /** The way from one cell to another in squares, north up: "4 squares north and 2 east". */
 export function wayTo(from: Cell, to: Cell): string {
@@ -70,28 +73,28 @@ const standing = (w: World, s: Underground, boss: Cache) =>
   !w.beaten.includes(keyOf(s, boss)) &&
   !(boss.order && orderEnded(w, boss.order));
 
-/** A square's mark gives way only to a weightier one: a boss over a vault over a hoard. */
-const WEIGHT: Record<LocateQuestion, number> = { hoard: 0, vault: 1, boss: 2 };
+/** A square's mark gives way only to a weightier one: boss, then vault, hoard, and stairs. */
+const WEIGHT: Record<LocateQuestion, number> = { stairs: -1, hoard: 0, vault: 1, boss: 2 };
 
 /** The marks still worth drawing on this level's automap: hoards untaken, each boss's or its hoard's. */
 export function locatedMarks(
   w: World,
   data: GameData,
-): { key: string; x: number; y: number; what: LocateQuestion }[] {
+): { key: string; x: number; y: number; what: CacheMark }[] {
   const s = w.dungeon;
   if (!s) return [];
   const marks = s.located[s.level] ?? {};
   return cachesOf(data, s).flatMap((c) => {
     const what = marks[cellKey(c.at)];
-    if (!what || w.caches.includes(keyOf(s, c))) return [];
+    if (!what || what === 'stairs' || w.caches.includes(keyOf(s, c))) return [];
     // A boss beaten leaves its hoard behind.
     const now = what === 'boss' && !standing(w, s, c) ? 'hoard' : what;
     return [{ key: cellKey(c.at), x: c.at.x, y: c.at.y, what: now }];
   });
 }
 
-/** The cache nearest a cell, in squares across and down. */
-const nearestTo = (at: Cell, cells: Cache[]): Cache =>
+/** The place nearest a cell, in squares across and down. */
+export const nearestTo = <T extends { at: Cell }>(at: Cell, cells: T[]): T =>
   cells.reduce((a, b) =>
     Math.abs(b.at.x - at.x) + Math.abs(b.at.y - at.y) <
     Math.abs(a.at.x - at.x) + Math.abs(a.at.y - at.y)
@@ -116,8 +119,8 @@ export function locateTreasure(w: World, data: GameData): string {
   return `They say a ${what} lies ${wayTo(s.at, c.at)}.`;
 }
 
-/** Answers one locating question, marking the squares it names on the automap. */
-export function locate(w: World, data: GameData, q: LocateQuestion): string {
+/** Answers one locating question about caches, marking the squares it names on the automap. */
+export function locate(w: World, data: GameData, q: CacheMark): string {
   const s = w.dungeon as Underground;
   const caches = cachesOf(data, s);
   const left = caches.filter((c) => !w.caches.includes(keyOf(s, c)));
