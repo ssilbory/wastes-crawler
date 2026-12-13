@@ -9,7 +9,7 @@ import { ctx, operator } from '../game/cwn/wastes/helpers.ts';
 // The Chrome Wastes Known foes panel, the fantasy bestiary's equivalent.
 const known = (keys: string[]) => {
   const w = newWastesWorld(ctx, [operator('a')], createRng('k'));
-  keys.forEach((k, i) => (w.foes[k] = { met: i + 1, beaten: i }));
+  keys.forEach((k, i) => (w.foes[k] = { met: i + 2, beaten: i + 1 }));
   return knownCwnFoes(ctx, w);
 };
 
@@ -19,26 +19,40 @@ describe('known foes', () => {
       {
         key: 'npc:gang-member',
         name: 'Gang Member',
-        met: 1,
-        beaten: 0,
+        met: 2,
+        beaten: 1,
         stats:
           'HP 5, Soak 3, AC 13 ranged, 12 melee, Trauma Target 6, Heavy Pistol +1 for 1d8, Knife +1 for 1d4, Morale 8, save 15+',
       },
       {
         key: 'machine:feral-roach',
         name: 'Feral Roach',
-        met: 2,
-        beaten: 1,
+        met: 3,
+        beaten: 2,
         stats: 'HP 8, AC 13, Trauma Target 6, Bite +2 for 1d2, Morale 6',
       },
       {
         key: 'sentry:sentry-rifle',
         name: 'Sentry gun',
-        met: 3,
-        beaten: 2,
+        met: 4,
+        beaten: 3,
         stats: 'HP 12, AC 14, Trauma Target 8, Rifle +2 for 1d10+2, never breaks',
       },
     ]);
+  });
+
+  it('keeps a foe’s numbers back until the crew has beaten one, with no Know check', () => {
+    const w = newWastesWorld(ctx, [operator('a')], createRng('k'));
+    w.foes['machine:feral-roach'] = { met: 2, beaten: 0 };
+    w.foes['boss:razor'] = { met: 1, beaten: 0 };
+    expect(knownCwnFoes(ctx, w)).toEqual([
+      { key: 'machine:feral-roach', name: 'Feral Roach', met: 2, beaten: 0, stats: null },
+      { key: 'boss:razor', name: 'Razor Kane', met: 1, beaten: 0, stats: null },
+    ]);
+    w.foes['machine:feral-roach'].beaten = 1;
+    expect(knownCwnFoes(ctx, w)[0]?.stats).toBe(
+      'HP 8, AC 13, Trauma Target 6, Bite +2 for 1d2, Morale 6',
+    );
   });
 
   it('names a boss by name, and tells creatures’ magic, spirits, undeath, and attacks', () => {

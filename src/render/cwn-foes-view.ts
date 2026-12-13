@@ -14,7 +14,8 @@ export interface KnownCwnFoe {
   name: string;
   met: number;
   beaten: number;
-  stats: string;
+  /** Its numbers, or null until the crew has beaten one (Sam's call, Known foes). */
+  stats: string | null;
 }
 
 const signed = (n: number) => (n < 0 ? `${n}` : `+${n}`);
@@ -73,10 +74,11 @@ function foeOf(ctx: WastesContext, key: string): Foe | null {
     : null;
 }
 
-/** Every kind of foe the crew has met, in the order first met. */
+/** Every kind of foe the crew has met, in the order first met; numbers only for those beaten. */
 export function knownCwnFoes(ctx: WastesContext, w: WastesWorld): KnownCwnFoe[] {
   return Object.entries(w.foes).flatMap(([key, seen]) => {
     const foe = foeOf(ctx, key);
-    return foe ? [{ key, name: foe.name, ...seen, stats: foeStats(foe.c) }] : [];
+    if (!foe) return [];
+    return [{ key, name: foe.name, ...seen, stats: seen.beaten > 0 ? foeStats(foe.c) : null }];
   });
 }

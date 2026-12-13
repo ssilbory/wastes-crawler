@@ -182,7 +182,7 @@ test('meets feral roaches on the highway and fights them on foot', async ({ page
   await page.getByRole('button', { name: 'Back to the road' }).click();
   await expect(page.getByRole('heading', { name: 'The City Edge: day 1' })).toBeVisible();
   await expectRoadLog(page, /The crew wins|The crew is lost in the wastes\./);
-  // The roaches go on the Known foes list, with their numbers.
+  // The roaches go on the Known foes list; their numbers show once the crew has beaten one.
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page
     .getByRole('navigation', { name: 'Windows' })
@@ -190,8 +190,9 @@ test('meets feral roaches on the highway and fights them on foot', async ({ page
     .click();
   const foes = page.getByRole('dialog', { name: 'Known foes' });
   await expect(foes.getByRole('term')).toHaveText(['Feral Roach']);
-  await expect(foes).toContainText(/Met 1 time, beaten [01]/);
-  await expect(foes).toContainText('HP 8, AC 13, Trauma Target 6, Bite +2 for 1d2, Morale 6');
+  await expect(foes).toContainText(
+    /Met 1 time, beaten 0\s*Beat one to learn its numbers\.|Met 1 time, beaten 1\s*HP 8, AC 13, Trauma Target 6, Bite \+2 for 1d2, Morale 6/,
+  );
   await foes.getByRole('button', { name: 'Close', exact: true }).click();
 });
 
