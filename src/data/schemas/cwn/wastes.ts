@@ -236,7 +236,7 @@ export const WastesContentSchema = z.strictObject({
     /** Percent of its tank a beaten foe vehicle leaves to siphon, rounded down (Sam's call). */
     rideSiphonPercent: z.int().min(0).max(100),
     /**
-     * A trade post with no fuel for sale barters it for scrap (Sam's call): so many units a day,
+     * Every trade post barters fuel for scrap (Sam's call): so many units a day,
      * at so many times the local fuel price.
      */
     barter: z.strictObject({ unitsPerDay: z.number().positive(), priceTimes: z.int().min(1) }),
