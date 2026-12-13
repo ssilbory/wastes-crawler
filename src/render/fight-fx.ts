@@ -38,11 +38,20 @@ const TEXT: Record<BattleEvent['kind'], (n: number) => string> = {
 };
 
 /**
+ * What the numbers read from a fight, either game's: its blows, and everyone's HP now. The Chrome
+ * Wastes battle (src/game/cwn/combat/events.ts) keeps blows of the same shape.
+ */
+export interface FxSource {
+  events?: readonly Pick<BattleEvent, 'kind' | 'target' | 'amount'>[] | null | undefined;
+  combatants: readonly { id: string; hp: number }[];
+}
+
+/**
  * The numbers to float over each slot after a batch of turns: every blow since `eventsFrom`, and,
  * for anyone whose HP changed without a blow (a spell, a fire, a healing), the change itself.
  */
 export function floats(
-  b: Battle,
+  b: FxSource,
   eventsFrom: number,
   hpBefore: ReadonlyMap<string, number>,
 ): Map<string, Float[]> {
