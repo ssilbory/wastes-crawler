@@ -90,7 +90,7 @@ describe('a pickup too heavy to carry (docs/rules-adaptation.md, Party stash)', 
     pickUp(w, data, () => {
       w.components = { 'beast-hide': 1 };
     });
-    expect(w.laden).toEqual({ dice: [], components: ['beast-hide'], before: 0 });
+    expect(w.laden).toEqual({ dice: [], components: ['beast-hide'], owe: 0.5 });
     expect(leaveComponent(w, data, 'beast-hide')).toEqual({ ok: true });
     expect(w.laden).toBeNull();
     expect(w.log.at(-1)).toContain('the party leaves behind beast hide.');
@@ -144,18 +144,48 @@ describe('a pickup too heavy to carry (docs/rules-adaptation.md, Party stash)', 
     const w = nearlyFull(-3);
     expect(partyLoad(w, data).overflow).toBe(3);
     pickUp(w, data, () => addLoot(w, [{ count: 1, sides: 8 }]));
-    expect(w.laden?.before).toBe(3);
+    expect(w.laden?.owe).toBe(1);
+    expect(ladenBy(w, data)).toBe(1);
     leaveNewSmallest(w, data);
     expect(w.loot).toEqual([{ count: w.loot[0]?.count, sides: 4 }]);
     expect(partyLoad(w, data).overflow).toBe(3);
   });
 
-  it('joins a second pickup to the first, keeping the first one’s baseline', () => {
+  it('joins a second pickup to the first, adding its own excess', () => {
     const w = laden();
     const lines = w.log.length;
     pickUp(w, data, () => addLoot(w, [{ count: 1, sides: 4 }]));
-    expect(w.laden).toEqual({ dice: [4, 6, 6, 12], components: ['beast-hide'], before: 0 });
+    expect(w.laden).toEqual({ dice: [4, 6, 6, 12], components: ['beast-hide'], owe: 2.5 });
+    expect(ladenBy(w, data)).toBe(2.5);
     expect(w.log).toHaveLength(lines);
+  });
+
+  it('asks the party to leave no more when it grows heavier some other way', () => {
+    const w = laden();
+    const snag = w.members.find((m) => m.character.name === 'Snag') as Member;
+    const wood = { id: 'firewood-one-nights-fire', quantity: 5, location: 'stowed' as const };
+    snag.character = { ...snag.character, inventory: [...snag.character.inventory, wood] };
+    const other = w.members.find((m) => m !== snag) as Member;
+    other.dead = true;
+    expect(partyLoad(w, data).overflow).toBeGreaterThan(1.5);
+    expect(ladenBy(w, data)).toBe(1.5);
+    // Leaving the pickup's own excess lets the party go, still too heavy.
+    leaveDie(w, data, 4);
+    expect(ladenBy(w, data)).toBe(0.5);
+    leaveDie(w, data, 4);
+    expect(w.laden).toBeNull();
+    expect(partyLoad(w, data).overflow).toBeGreaterThan(0);
+  });
+
+  it('asks for no more than it takes to end the overload', () => {
+    const w = laden();
+    const count = w.loot.find((d) => d.sides === 4)?.count as number;
+    w.loot = w.loot.map((d) => (d.sides === 4 ? { ...d, count: count - 1 } : d));
+    expect(ladenBy(w, data)).toBe(0.5);
+    expect(ladenReason(w, data)).toBe(TOO_LADEN);
+    w.loot = w.loot.map((d) => (d.sides === 4 ? { ...d, count: count - 2 } : d));
+    expect(ladenReason(w, data)).toBeNull();
+    expect(stillLaden(w, data)).toBe(false);
   });
 
   it('lets go of a pickup the load has come back from some other way', () => {
@@ -197,7 +227,7 @@ describe('moving on while too laden', () => {
   it('stops travel after a quarter that leaves the party laden', () => {
     const w = stocked();
     const before = snapshot(w);
-    w.laden = { dice: [6], components: [], before: 0 };
+    w.laden = { dice: [6], components: [], owe: 1 };
     expect(stopAfter(w, before, 'x')).toBe('The party is too laden to go on.');
   });
 
@@ -206,7 +236,7 @@ describe('moving on while too laden', () => {
     w.position = { col: 5, row: 10 };
     expect(enterDungeon(w, data)).toEqual({ ok: true });
     nearlyFull(-1, w);
-    w.laden = { dice: [4], components: [], before: 0 };
+    w.laden = { dice: [4], components: [], owe: 1 };
     expect(stairsHere(w, data)).toBeDefined();
     expect(step(w, data, 'forward')).toEqual({ ok: false, reason: TOO_LADEN });
     expect(takeStairs(w, data)).toEqual({ ok: false, reason: TOO_LADEN });
@@ -219,7 +249,7 @@ describe('moving on while too laden', () => {
     const m = ranger(w, [], 1);
     expect(bindable(w, data, m)).not.toEqual([]);
     nearlyFull(-1, w);
-    w.laden = { dice: [4], components: [], before: 0 };
+    w.laden = { dice: [4], components: [], owe: 1 };
     expect(bindable(w, data, m)).toEqual([]);
   });
 });

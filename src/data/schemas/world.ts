@@ -106,16 +106,12 @@ export const WorldSaveSchema = z.strictObject({
   workshops: z.array(IdSchema),
   /** Crafting components carried, by id; like loot dice they weigh nothing. */
   components: z.record(IdSchema, z.int().min(1)),
-  /**
-   * A pickup that left the party too heavy, waiting on it to choose what to leave behind: the loot
-   * dice sizes and component ids it gained, and how far too heavy the party was before it
-   * (docs/rules-adaptation.md, Party stash).
-   */
+  /** Pickups waiting on the party to choose what to leave: what they gained, and the weight owed. */
   laden: z
     .strictObject({
       dice: z.array(z.int().min(1)),
       components: z.array(IdSchema),
-      before: z.number().min(0),
+      owe: z.number().positive(),
     })
     .nullable(),
   /** Salvaged fractions of a component, by type, short of a whole scrap part. */

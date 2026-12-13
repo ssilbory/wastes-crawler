@@ -58,11 +58,12 @@ export function ladenView(w: World, data: GameData): LadenView | null {
   const laden = w.laden;
   const by = ladenBy(w, data);
   if (!laden || by <= 0) return null;
+  const { overflow } = partyLoad(w, data);
   const sizes = [...new Set(laden.dice)].sort((a, b) => b - a);
   const dice = sizes.map((s) => `${laden.dice.filter((d) => d === s).length}d${s}`).join(' + ');
   const parts = laden.components.map((id) => componentName(data, id).toLowerCase());
   return {
-    over: `The party is too heavy by ${by}${laden.before > 0 ? ' more than before the pickup' : ''}.`,
+    over: `The party is too heavy by ${by}${overflow > by ? ' more than before the pickup' : ''}.`,
     fresh: [dice, ...parts].filter(Boolean).join(', ') || 'nothing',
   };
 }

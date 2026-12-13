@@ -130,7 +130,7 @@ describe('picking up loot (Party stash)', () => {
       { count: 2, sides: 6 },
       { count: 1, sides: 12 },
     ]);
-    expect(w.laden).toEqual({ dice: [6, 6, 12], components: ['beast-hide'], before: 0 });
+    expect(w.laden).toEqual({ dice: [6, 6, 12], components: ['beast-hide'], owe: 1.5 });
     expect(w.log.at(-1)).toContain('the party must choose what to leave behind.');
   });
 
