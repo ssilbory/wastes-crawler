@@ -95,6 +95,15 @@ describe('attack (CWN 2.4.5, 2.4.6)', () => {
     expect(t.hp).toBe(26);
   });
 
+  it('fires a mounted gun at someone on foot with its gunner’s bonus (CWN 3.9.3)', () => {
+    const g = fighter('g', { gunnery: 3 });
+    const t = foe('t', { rangedAc: 14, hp: 30, soak: 0 });
+    const b = battle([g, t]);
+    // 11 + 3 against 14; the mount's own +0 would miss.
+    attack(b, scriptedRng([11, 1, 1]), g, weapon({ mounted: true, hit: 0 }), t);
+    expect(t.hp).toBe(29);
+  });
+
   it('lets Dermal Armor shrug off a hit’s Shock floor', () => {
     const a = fighter('a', { band: 'melee' });
     const t = foe('t', { band: 'melee', ignoresFirstShock: true, hp: 30 });

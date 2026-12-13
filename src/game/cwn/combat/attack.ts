@@ -146,7 +146,7 @@ export function attack(
     (target.charging ? CHARGE_AC : 0);
   const swing = () =>
     cwnAttack(rng, {
-      attackBonus: weapon.hit,
+      attackBonus: bonusOf(attacker, weapon),
       attributeModifier: 0,
       skill: 0,
       modifier,
