@@ -5,6 +5,7 @@ import {
   crawlLegend,
   lockMarks,
   mapKeyKinds,
+  minimapMarks,
   seenStairs,
   squareMarks,
 } from '../../src/render/crawl-marks.ts';
@@ -116,5 +117,23 @@ describe('crawl map marks', () => {
   it('labels the scale in meters, three a square', () => {
     const { h } = seeing([]);
     expect(crawlLegend(h(), 18).label).toBe('3 meters');
+  });
+});
+
+describe('crawl minimap marks', () => {
+  it('keeps the crew’s marks and the finds, and drops sentries and cameras', () => {
+    expect(
+      minimapMarks([
+        { x: 0, y: 0, kinds: ['hacker', 'link'] },
+        { x: 1, y: 0, kinds: ['terminal', 'safe', 'cache', 'trap'] },
+        { x: 2, y: 0, kinds: ['sentry', 'camera'] },
+        { x: 3, y: 0, kinds: ['camera', 'cache'] },
+      ]),
+    ).toEqual([
+      { x: 0, y: 0, kinds: ['hacker', 'link'] },
+      { x: 1, y: 0, kinds: ['terminal', 'safe', 'cache', 'trap'] },
+      { x: 3, y: 0, kinds: ['cache'] },
+    ]);
+    expect(minimapMarks([])).toEqual([]);
   });
 });

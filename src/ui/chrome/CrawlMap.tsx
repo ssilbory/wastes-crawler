@@ -5,6 +5,7 @@ import {
   lockMarks,
   MAP_KEY,
   mapKeyKinds,
+  minimapMarks,
   seenSquares,
   seenStairs,
   squareMarks,
@@ -35,12 +36,7 @@ export const crawlWindow = (h: Here): MapWindow =>
     CRAWL_CELL,
   );
 
-/**
- * The squares the crew has seen on this level, with their walls and doors, and the crew. The full
- * map fills the seen squares, marks what's on them, and has a scale and compass under it; a square
- * clicked walks the crew there. The `mini` variant, the preview beside the view, draws the walls
- * and doors in outline, the stairs, marks, and locks the full map draws, and the crew's arrow.
- */
+/** The seen squares of this level and the crew; `mini` is the outline preview beside the view. */
 export function CrawlMap(props: {
   h: Here;
   label: string;
@@ -54,7 +50,7 @@ export function CrawlMap(props: {
   const squares = seenSquares(h);
   const lines = mapLines(squares, h.map.edge, CRAWL_CELL);
   const stairs = seenStairs(h);
-  const marks = squareMarks(h);
+  const marks = mini ? minimapMarks(squareMarks(h)) : squareMarks(h);
   const { x, y } = h.crawl.at;
   const crewOn = (s: Cell) => s.x === x && s.y === y;
   const marked = (s: Cell) => marks.some((m) => m.x === s.x && m.y === s.y);
