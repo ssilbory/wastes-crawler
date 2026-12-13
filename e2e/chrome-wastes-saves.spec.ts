@@ -221,6 +221,27 @@ test('opens character creation from the campaign and returns to the same map', a
   await expect(page).toHaveURL(/seed\/road-1$/);
 });
 
+test('parks the chosen car at the Gate Nine checkpoint', async ({ page }, testInfo) => {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  await page.goto('/#/chrome/wastes/seed/road-1');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('combobox', { name: 'Chassis' }).selectOption('car');
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await hereAction(page, 'Visit Gate Nine');
+  const heading = page.getByRole('heading', { name: 'Gate Nine', exact: true });
+  await expect(heading).toHaveScreenshot('gate-nine-desktop.png', { scale: 'css' });
+  for (const [width, height] of [
+    [320, 568],
+    [568, 320],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: testInfo.outputPath(`gate-nine-${width}.png`) });
+  }
+});
+
 test('a roster operator joins the crew under way at Gate Nine, once', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 680 });
   const roster = JSON.parse(ROSTER);

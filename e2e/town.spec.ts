@@ -77,14 +77,26 @@ test('rests at the inn, shops, and changes the party at the tavern', async ({ pa
   await expect(page.getByRole('group', { name: 'Overland map' })).toBeVisible();
 });
 
-test('shows the Rubblegate gatehouse in the phone title row', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 680 });
+test('shows the Rubblegate gatehouse above the services', async ({ page }, testInfo) => {
   await startInRubblegate(page);
-  await expect(page.getByRole('heading', { name: 'Rubblegate' })).toHaveScreenshot(
-    'rubblegate-phone.png',
-  );
+  const heading = page.getByRole('heading', { name: 'Rubblegate' });
+  await expect(heading).toHaveScreenshot('rubblegate-desktop.png');
+  await page.setViewportSize({ width: 390, height: 680 });
+  await expect(heading).toHaveScreenshot('rubblegate-phone.png');
+  for (const [width, height] of [
+    [320, 568],
+    [568, 320],
+    [844, 390],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('tab', { name: 'Inn and healer' })).toBeInViewport();
+    await page.screenshot({ path: testInfo.outputPath(`rubblegate-${width}.png`) });
+  }
   await page.getByRole('tab', { name: 'Inn and healer' }).click();
-  await expect(page.getByRole('button', { name: /^Stay the night/ })).toBeVisible();
+  const stay = page.getByRole('button', { name: /^Stay the night/ });
+  await stay.scrollIntoViewIfNeeded();
+  await expect(stay).toBeInViewport({ ratio: 1 });
 });
 
 test('moves between the town tabs with the arrow keys', async ({ page }) => {
@@ -108,7 +120,7 @@ test('moves between the town tabs with the arrow keys', async ({ page }) => {
   await expect(tab('Quests')).toHaveAttribute('aria-selected', 'true');
 });
 
-test('levels up a character with XP to spend', async ({ page }, testInfo) => {
+async function editPartyAtTitle(page: Page) {
   await startInRubblegate(page);
   // Wait for the autosave to hold the party, then edit it from the title screen, where nothing
   // autosaves over the change (a pending town autosave could, which made this test flaky).
@@ -124,6 +136,28 @@ test('levels up a character with XP to spend', async ({ page }, testInfo) => {
     .toBe(true);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Continue journey' })).toBeVisible();
+}
+
+test('wraps long trade notices beside the gatehouse on narrow desktops', async ({ page }) => {
+  await editPartyAtTitle(page);
+  await page.evaluate((key) => {
+    const save = JSON.parse(localStorage.getItem(key) as string);
+    const trader = save.members[0].character;
+    trader.name = 'Fenn of the Western Marches';
+    trader.skills.trade = 1;
+    localStorage.setItem(key, JSON.stringify(save));
+  }, WORLD_KEY);
+  await page.setViewportSize({ width: 761, height: 720 });
+  await page.reload();
+  await page.getByRole('button', { name: 'Continue journey' }).click();
+  await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
+  const notice = page.getByText(/Fenn of the Western Marches haggles/);
+  await expect(notice).toBeInViewport({ ratio: 1 });
+  expect(await notice.evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true);
+});
+
+test('levels up a character with XP to spend', async ({ page }, testInfo) => {
+  await editPartyAtTitle(page);
   // Grant Snag the 3 XP for 2nd level through the save, then pick the journey back up.
   await page.evaluate((key) => {
     const save = JSON.parse(localStorage.getItem(key) as string);
