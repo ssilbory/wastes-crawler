@@ -219,6 +219,41 @@ test('builds a mod, keeps it up in camp, and commissions a magic sword', async (
   await page.screenshot({ path: testInfo.outputPath('craftsman.png'), fullPage: true });
 });
 
+test('works on a town brew with only the alchemist’s kit on the road', async ({ page }) => {
+  await start(page);
+  await edit(
+    page,
+    `const brewer = save.members[1].character;
+    brewer.skills.alchemy = 0;
+    brewer.inventory = [{ id: 'alchemists-kit', quantity: 1, location: 'stowed' }];
+    save.components = { 'spore-essence': 1 };`,
+  );
+  const plan = page.getByRole('region', { name: 'Quarter plan' });
+  const activity = plan.getByRole('combobox', { name: 'Fizzwick' });
+  await page.getByRole('button', { name: 'Plan', exact: true }).click();
+  await expect(activity).toHaveAccessibleDescription(/Start one in a settlement/);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
+  await page.getByRole('tab', { name: 'Workshop' }).click();
+  await page
+    .getByRole('region', { name: 'Brew' })
+    .getByRole('button', { name: /^Start/ })
+    .click();
+  await page.getByRole('button', { name: 'Back to the map' }).click();
+  await page.locator('[data-hex="4,8"]').click();
+  await page.getByRole('button', { name: 'Hike for the quarter' }).click();
+  await page.getByRole('button', { name: 'Plan', exact: true }).click();
+  await expect(activity.locator('option:checked')).toHaveText('Brew');
+  await expect(activity).toHaveAccessibleDescription(/Healing Draught, 7 days left/);
+  await plan.getByRole('button', { name: 'Camp for the quarter' }).click();
+  expect(
+    await page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key) as string).projects[0].daysLeft,
+      WORLD_KEY,
+    ),
+  ).toBe(6.5);
+});
+
 test('describes the brew picked, before the party pays for it', async ({ page }) => {
   await start(page);
   // Fizzwick takes up alchemy.

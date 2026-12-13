@@ -29,6 +29,9 @@
   grid-template-columns: subgrid;
   align-items: center;
 }
+.roles > .hint {
+  grid-column: 1 / -1;
+}
 
 .party-panel ul {
   list-style: none;

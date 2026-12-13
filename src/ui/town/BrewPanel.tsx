@@ -84,7 +84,8 @@ export function BrewPanel(props: { world: World; act: Act }) {
           <p class="hint">
             Int/Alchemy against {brewDifficulty(data, item, doses)}, +1 with another brewer in the
             party; a failed brew is lost. Takes an {alchemy.kit.name} and{' '}
-            {partsText(recipeOf(data, item).components)}.
+            {partsText(recipeOf(data, item).components)}. Start here to buy reagents. On the road,
+            choose Plan → Camp → Brew with the kit.
           </p>
           <button
             type="button"
