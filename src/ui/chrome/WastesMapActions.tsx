@@ -1,8 +1,8 @@
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { travelTo } from '../../game/cwn/wastes/journey.ts';
-import { camp, driveTo, fuelShortfall, scavengeFuel } from '../../game/cwn/wastes/travel.ts';
+import { camp, driveTo, type fuelExit, scavengeFuel } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
-import type { Hex } from '../../rules/hex.ts';
+import { hexKey, type Hex } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
 import type { MapPopup } from './WastesMapPopups.tsx';
 
@@ -18,31 +18,43 @@ export function WastesMapActions(props: {
   play: Play;
   /** The picked hex, when it is somewhere else and the rig can reach it. */
   to: Hex | null;
+  exit: ReturnType<typeof fuelExit>;
+  onPick: (hex: Hex) => void;
   busy: boolean;
   somethingHere: boolean;
   onOpen: (popup: MapPopup) => void;
 }) {
-  const { ctx, world, play, to, busy } = props;
+  const { ctx, world, play, to, busy, exit } = props;
   return (
     <div class="exploration-actions wastes-actions">
-      {!busy && to && (
-        <button type="button" onClick={() => play((w, rng) => travelTo(ctx, w, to, rng))}>
-          Travel there
+      {exit && exit.shortfall > 0 ? (
+        <button
+          class="create"
+          type="button"
+          onClick={() => play((w, rng) => scavengeFuel(ctx, w, rng))}
+        >
+          Scavenge fuel · 1 day
         </button>
-      )}
-      {!busy && to && (
-        <button type="button" onClick={() => play((w, rng) => driveTo(ctx, w, to, rng))}>
-          Drive today only
+      ) : exit?.routeBlocked ? (
+        <button class="create" type="button" onClick={() => props.onPick(exit.cheapest)}>
+          Select reachable hex {hexKey(exit.cheapest)}
         </button>
+      ) : (
+        !busy &&
+        to && (
+          <>
+            <button type="button" onClick={() => play((w, rng) => travelTo(ctx, w, to, rng))}>
+              Travel there
+            </button>
+            <button type="button" onClick={() => play((w, rng) => driveTo(ctx, w, to, rng))}>
+              Drive today only
+            </button>
+          </>
+        )
       )}
       {!busy && (
         <button type="button" onClick={() => play((w, rng) => camp(ctx, w, rng))}>
           Make camp
-        </button>
-      )}
-      {!busy && fuelShortfall(ctx, world) > 0 && (
-        <button type="button" onClick={() => play((w, rng) => scavengeFuel(ctx, w, rng))}>
-          Scavenge fuel
         </button>
       )}
       {!busy && props.somethingHere && (
