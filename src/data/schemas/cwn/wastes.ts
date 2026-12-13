@@ -52,9 +52,9 @@ export const WastesWorldSchema = z.strictObject({
     supplies: z.int().min(0).default(0),
     /** Remote link kits (Sam's call): a jack point a hacker can walk away from. */
     remoteLinks: z.int().min(0).default(0),
-    /** Paydata copied out of networks (4.2.6 Copy File), each worth so many dollars. */
+    /** Paydata copied out of networks (4.2.6 Copy File); its holder is unset once they are lost. */
     paydata: z
-      .array(z.strictObject({ site: IdSchema, value: z.int().min(0), holder: IdSchema }))
+      .array(z.strictObject({ site: IdSchema, value: z.int().min(0), holder: IdSchema.optional() }))
       .default([]),
     /** Cyber out of a body, kept to sell or reinstall: used, so no new-cyber bonus (3.6.1). */
     implants: z.array(z.strictObject({ id: IdSchema })).default([]),

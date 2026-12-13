@@ -34,7 +34,21 @@ describe('an operator lost (Sam’s calls: Networks, Left behind; CWN 6.2.3)', (
     w.spellUses = { 'h:pierce': 2, 'a:pierce': 1 };
     const spirit = { summoner: 'h', design: {}, cost: 1, hp: 1, called: true };
     w.spirits = [{ ...spirit, id: 's1' } as (typeof w.spirits)[number]];
+    w.dronesFlown = ['h:0', 'hx:0', 'a:1'];
+    w.stash.grimoires = [{ uid: 'g1', spell: 'pierce', studied: { h: 2, a: 1 } }];
+    w.stash.paydata = [
+      { site: 'x', value: 1, holder: 'h' },
+      { site: 'x', value: 2, holder: 'a' },
+    ];
     loseOperator(w, 'h');
+    expect([w.dronesFlown, w.stash.grimoires[0]?.studied, w.stash.paydata]).toEqual([
+      ['hx:0', 'a:1'],
+      { a: 1 },
+      [
+        { site: 'x', value: 1 },
+        { site: 'x', value: 2, holder: 'a' },
+      ],
+    ]);
     expect([w.crew.map((o) => o.id), w.infected, w.frail, w.strain]).toEqual([
       ['a'],
       ['a'],
