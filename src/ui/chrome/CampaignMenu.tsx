@@ -4,6 +4,7 @@ import { useProvideScreenMenu } from '../screen-menu.ts';
 import { SheetDialog } from '../world/SheetDialog.tsx';
 import { wastesCtx } from './data.ts';
 import { ContractEntry } from './ContractEntry.tsx';
+import { KnownFoesPanel } from './KnownFoesPanel.tsx';
 import { LeadsPanel } from './LadderPanels.tsx';
 import { crewLabel } from './level-progress.ts';
 import { RoadLog } from './RoadLog.tsx';
@@ -15,7 +16,9 @@ export function CampaignMenu(props: {
   onScreen: ((screen: WastesScreen) => void) | null;
   onCreate: (() => void) | null;
 }) {
-  const [panel, setPanel] = useState<'Contracts' | 'Leads' | 'Road log' | null>(null);
+  const [panel, setPanel] = useState<'Contracts' | 'Leads' | 'Known foes' | 'Road log' | null>(
+    null,
+  );
   const close = useCallback(() => setPanel(null), []);
   useProvideScreenMenu(
     [
@@ -28,6 +31,7 @@ export function CampaignMenu(props: {
         : []),
       ...(!props.world.over ? [{ id: 'leads', label: 'Leads' }] : []),
       { id: 'contracts', label: 'Contracts' },
+      { id: 'foes', label: 'Known foes' },
       { id: 'log', label: 'Road log' },
       ...(props.onCreate ? [{ id: 'create', label: 'Character creation' }] : []),
       { id: 'slots', label: 'Return to campaign slots', rule: true },
@@ -36,6 +40,7 @@ export function CampaignMenu(props: {
       if (id === 'map' || id === 'crew' || id === 'town') props.onScreen?.(id);
       if (id === 'leads') setPanel('Leads');
       if (id === 'contracts') setPanel('Contracts');
+      if (id === 'foes') setPanel('Known foes');
       if (id === 'log') setPanel('Road log');
       if (id === 'create') props.onCreate?.();
       if (id === 'slots') location.hash = '#/chrome/wastes';
@@ -46,6 +51,8 @@ export function CampaignMenu(props: {
       <SheetDialog title={panel} onClose={close}>
         {panel === 'Leads' ? (
           <LeadsPanel ctx={wastesCtx} world={props.world} />
+        ) : panel === 'Known foes' ? (
+          <KnownFoesPanel ctx={wastesCtx} world={props.world} />
         ) : panel === 'Contracts' ? (
           <section class="sheet" aria-label="Contracts">
             <ContractEntry content={wastesCtx.content} world={props.world} />

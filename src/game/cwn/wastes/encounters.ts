@@ -21,6 +21,7 @@ import { vehicleStats } from '../vehicles.ts';
 import { bringBackCrew } from './aftermath.ts';
 import { viewOf } from './map.ts';
 import { storeFuel } from './fuel.ts';
+import { encounterKey, noteBeaten, noteMet } from './known-foes.ts';
 import { crewSide, footFoes, riders } from './road-fight.ts';
 import { addLog, type WastesContext } from './world.ts';
 
@@ -70,6 +71,7 @@ export function meet(
   const reaction = mindless(ctx, e) ? null : cwnReaction(rng, cha).reaction;
   const hostile = reaction === null || reaction === 'violent' || reaction === 'hostile';
   w.encounter = { entry, count, hostile, scouted, caught: false };
+  noteMet(w, [encounterKey(e)]);
   addLog(
     w,
     `${count} × ${foeName(ctx, e)}${scouted ? ', seen coming,' : ''} ${hostile ? 'move to attack' : `watch the rig pass (${reaction})`}.`,
@@ -182,6 +184,7 @@ export function endFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng
   ] as WastesEncounter;
   bringBackCrew(w, b, rng);
   if (b.winner === 'party' && !b.escaped && !w.over) {
+    noteBeaten(w, [encounterKey(e)]);
     spoils(ctx, w, b, e, rng);
     salvage(ctx, w, b, rng);
   }

@@ -52,6 +52,26 @@ describe('meeting foes (CWN 5.1.0)', () => {
       caught: false,
     });
     expect(w.log.at(-1)).toBe('2 × Feral Roach, seen coming, move to attack.');
+    expect(w.foes).toEqual({
+      'npc:unaffiliated-street-thug': { met: 1, beaten: 0 },
+      'machine:feral-roach': { met: 1, beaten: 0 },
+    });
+  });
+
+  it('counts a won fight against the foes, but not one fled or lost', () => {
+    const w = fresh([operator('a'), operator('b')]);
+    const fight = (winner: 'party' | 'enemy', escaped: boolean) => {
+      meet(tinyCtx, w, 1, false, scriptedRng([2]));
+      const b = beginFight(tinyCtx, w, createRng('f'));
+      b.winner = winner;
+      b.escaped = escaped;
+      endFight(tinyCtx, w, b, scriptedRng([]));
+    };
+    fight('party', false);
+    fight('enemy', true);
+    expect(w.foes).toEqual({ 'machine:feral-roach': { met: 2, beaten: 1 } });
+    fight('enemy', false);
+    expect(w.foes).toEqual({ 'machine:feral-roach': { met: 3, beaten: 1 } });
   });
 
   it('lets the rig drive past the peaceable only', () => {
