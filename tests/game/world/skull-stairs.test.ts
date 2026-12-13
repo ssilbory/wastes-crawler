@@ -5,7 +5,7 @@ import { enterDungeon, takeStairs } from '../../../src/game/dungeon/explore.ts';
 import { leaveCorpses } from '../../../src/game/world/necromancy.ts';
 import { parseWorld, serializeWorld } from '../../../src/game/world/save.ts';
 import { WORLD_MIGRATIONS } from '../../../src/game/world/save-migrations.ts';
-import { locatedMarks } from '../../../src/game/world/skull-locate.ts';
+import { locate, locatedMarks, locateTreasure } from '../../../src/game/world/skull-locate.ts';
 import { locatedStairs, stairsOf } from '../../../src/game/world/skull-stairs.ts';
 import { queryTheSkull } from '../../../src/game/world/skull.ts';
 import type { Member, World } from '../../../src/game/world/types.ts';
@@ -62,6 +62,31 @@ const stairless: GameData = {
   },
 };
 
+// The barrow's upper level with a hoard on its stair down.
+const cached: GameData = {
+  ...data,
+  content: {
+    ...data.content,
+    dungeons: data.content.dungeons.map((d) =>
+      d === barrow
+        ? {
+            ...d,
+            levels: [
+              {
+                ...upper,
+                specials: [
+                  ...upper.specials,
+                  { kind: 'cache', at: { x: 9, y: 0 }, loot: [{ count: 1, sides: 6 }] },
+                ],
+              },
+              lower,
+            ],
+          }
+        : d,
+    ),
+  },
+};
+
 describe('Query the Skull: where the stairs lie', () => {
   it('finds every stair and the way out, the way out and stairs down by their own kinds', () => {
     expect(stairsOf(data, state(below()))).toEqual([
@@ -77,7 +102,8 @@ describe('Query the Skull: where the stairs lie', () => {
     expect(lastNote(w)).toBe(
       'The dead tell of 2 stairs on this level; the nearest, the way out, lies 2 squares south and 3 west.',
     );
-    expect(state(w).located['barrow-upper']).toEqual({ '9,0': 'stairs', '1,8': 'stairs' });
+    expect(state(w).stairs['barrow-upper']).toEqual(['9,0', '1,8']);
+    expect(state(w).located['barrow-upper']).toBeUndefined();
     expect(state(w).seen).toEqual(seen);
   });
 
@@ -90,29 +116,45 @@ describe('Query the Skull: where the stairs lie', () => {
     const deep = place(below(), 'barrow-lower', 3, 3, 'n');
     ask(deep);
     expect(lastNote(deep)).toBe('The dead say a stair up lies 3 squares north and 3 west.');
-    expect(state(deep).located['barrow-lower']).toEqual({ '0,0': 'stairs' });
+    expect(state(deep).stairs['barrow-lower']).toEqual(['0,0']);
   });
 
   it('gives a plain no on a level with no stairs, marking nothing', () => {
     const w = place(below(), 'barrow-lower', 3, 3, 'n');
     ask(w, stairless);
     expect(lastNote(w)).toBe('The dead know of no stairs on this level.');
-    expect(state(w).located['barrow-lower']).toBeUndefined();
+    expect(state(w).stairs['barrow-lower']).toBeUndefined();
   });
 
-  it('leaves a square already marked for a cache as it is', () => {
+  it('marks the stairs and a cache on the same square apart, asked of in either order', () => {
+    const drawn = (w: World) => {
+      const map = automap(w, cached);
+      return {
+        stairs: locatedStairs(w, cached).map((x) => x.key),
+        caches: locatedMarks(w, cached).map((x) => [x.key, x.what]),
+        glyphs: map?.marks.filter((m) => m.x === 9 && m.y === 0).map((m) => m.kinds),
+      };
+    };
+    const both = { stairs: ['9,0', '1,8'], caches: [['9,0', 'hoard']], glyphs: [['down']] };
+    const stairsFirst = below();
+    ask(stairsFirst, cached);
+    expect(locate(stairsFirst, cached, 'hoard')).toBe(
+      'The dead say a hoard lies 8 squares north and 8 east.',
+    );
+    expect(drawn(stairsFirst)).toEqual(both);
+    const cacheFirst = below();
+    locate(cacheFirst, cached, 'hoard');
+    ask(cacheFirst, cached);
+    expect(state(cacheFirst).located['barrow-upper']).toEqual({ '9,0': 'hoard' });
+    expect(drawn(cacheFirst)).toEqual(both);
+  });
+
+  it('lets the surrendered name a cache on a stair already marked', () => {
     const w = below();
-    state(w).located['barrow-upper'] = { '9,0': 'hoard' };
-    ask(w);
-    expect(state(w).located['barrow-upper']).toEqual({ '9,0': 'hoard', '1,8': 'stairs' });
-    expect(locatedStairs(w, data).map((s) => s.key)).toEqual(['1,8']);
-  });
-
-  it("never draws a cache's square marked for stairs as a cache", () => {
-    const w = place(below(), 'buried-waterworks-1', 4, 2, 'n');
-    Object.assign(state(w), { dungeon: 'buried-waterworks' });
-    state(w).located['buried-waterworks-1'] = { '1,0': 'stairs', '9,3': 'hoard' };
-    expect(locatedMarks(w, data)).toEqual([{ key: '9,3', x: 9, y: 3, what: 'hoard' }]);
+    ask(w, cached);
+    expect(locateTreasure(w, cached)).toBe('They say a hoard lies 8 squares north and 8 east.');
+    expect(state(w).located['barrow-upper']).toEqual({ '9,0': 'hoard' });
+    expect(state(w).stairs['barrow-upper']).toEqual(['9,0', '1,8']);
   });
 
   it('draws the stairs it names with their own glyphs, seen or not, on the map and minimap', () => {
@@ -153,9 +195,7 @@ describe('Query the Skull: where the stairs lie', () => {
     const w = below();
     ask(w);
     expect(takeStairs(w, data)).toEqual({ ok: true });
-    expect(w.charted['old-barrow']?.located).toEqual({
-      'barrow-upper': { '9,0': 'stairs', '1,8': 'stairs' },
-    });
+    expect(w.charted['old-barrow']?.stairs).toEqual({ 'barrow-upper': ['9,0', '1,8'] });
     const back = parseWorld(serializeWorld(w), data);
     expect(back.ok && back.world.charted).toEqual(w.charted);
     w.quarter = 0;
@@ -169,8 +209,19 @@ describe('Query the Skull: where the stairs lie', () => {
     expect(locatedStairs(below(), data)).toEqual([]);
   });
 
-  it('gives older saves nothing new to mark', () => {
+  it('gives older saves no stairs marked, underground or on their charts', () => {
     const up = WORLD_MIGRATIONS[60] as (raw: Record<string, unknown>) => Record<string, unknown>;
-    expect(up({ schemaVersion: 60, charted: {} })).toEqual({ schemaVersion: 61, charted: {} });
+    expect(up({ schemaVersion: 60, dungeon: null, charted: {} })).toEqual({
+      schemaVersion: 61,
+      dungeon: null,
+      charted: {},
+    });
+    expect(
+      up({ schemaVersion: 60, dungeon: { located: {} }, charted: { a: { located: {} } } }),
+    ).toEqual({
+      schemaVersion: 61,
+      dungeon: { located: {}, stairs: {} },
+      charted: { a: { located: {}, stairs: {} } },
+    });
   });
 });

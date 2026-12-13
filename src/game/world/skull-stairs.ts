@@ -38,13 +38,12 @@ const NAMES: Record<StairsKind, string> = {
   down: 'a stair down',
 };
 
-/** Answers where the level's stairs lie, marking each square not already marked for a cache. */
+/** Answers where the level's stairs lie, marking every one on the automap. */
 export function locateStairs(w: World, data: GameData): string {
   const s = w.dungeon as Underground;
   const stairs = stairsOf(data, s);
   if (stairs.length === 0) return 'The dead know of no stairs on this level.';
-  const marks = (s.located[s.level] ??= {});
-  for (const { at } of stairs) marks[cellKey(at)] ??= 'stairs';
+  s.stairs[s.level] = stairs.map(({ at }) => cellKey(at));
   const near = nearestTo(s.at, stairs);
   const [name, way] = [NAMES[near.kind], wayTo(s.at, near.at)];
   if (stairs.length === 1) return `The dead say ${name} lies ${way}.`;
@@ -59,8 +58,8 @@ export function locatedStairs(
 ): (Cell & { key: string; kind: StairsKind })[] {
   const s = w.dungeon;
   if (!s) return [];
-  const marks = s.located[s.level] ?? {};
+  const named = new Set(s.stairs[s.level]);
   return stairsOf(data, s)
-    .filter(({ at }) => marks[cellKey(at)] === 'stairs')
+    .filter(({ at }) => named.has(cellKey(at)))
     .map(({ at, kind }) => ({ key: cellKey(at), x: at.x, y: at.y, kind }));
 }

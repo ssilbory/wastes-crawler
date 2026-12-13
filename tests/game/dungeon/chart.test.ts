@@ -27,6 +27,7 @@ describe('charts (docs/rules-adaptation.md, Dungeon exploration: Charts)', () =>
     s.glimpsed = { 'barrow-upper': ['1,1,n'] };
     s.sensed = { 'barrow-upper': ['2,2'] };
     s.located = { 'barrow-upper': { '3,1': 'hoard' } };
+    s.stairs = { 'barrow-upper': ['9,0'] };
     s.dug = { 'barrow-upper': ['1,2,w'] };
     s.read = { 'barrow-upper': ['3,3'] };
     s.traps = { 'barrow-upper': { '4,4': 'disarmed', '5,5': 'noticed' } };
@@ -40,6 +41,7 @@ describe('charts (docs/rules-adaptation.md, Dungeon exploration: Charts)', () =>
       traps: { 'barrow-upper': { '4,4': 'noticed', '5,5': 'noticed' } },
       sensed: { 'barrow-upper': ['2,2'] },
       located: { 'barrow-upper': { '3,1': 'hoard' } },
+      stairs: { 'barrow-upper': ['9,0'] },
     });
     w.quarter = 0;
     below(w);
@@ -48,6 +50,7 @@ describe('charts (docs/rules-adaptation.md, Dungeon exploration: Charts)', () =>
       found: { 'barrow-upper': ['1,1,n'] },
       traps: { 'barrow-upper': { '4,4': 'noticed', '5,5': 'noticed' } },
       located: { 'barrow-upper': { '3,1': 'hoard' } },
+      stairs: { 'barrow-upper': ['9,0'] },
       // Dug passages close and messages wait to be read again.
       dug: {},
       read: {},

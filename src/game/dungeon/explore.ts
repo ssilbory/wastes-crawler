@@ -102,6 +102,7 @@ export function enterDungeon(w: World, data: GameData): TownResult {
     sight: null,
     sensed: known.sensed,
     located: known.located,
+    stairs: known.stairs,
   };
   note(w, `The party ${goesDown(data, d.id) ? 'goes down into' : 'enters'} ${d.name}.`);
   dismountForDungeon(w);

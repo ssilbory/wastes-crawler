@@ -3,7 +3,7 @@
 // below ground the dead can say where the level's boss waits, where its vault lies, where its
 // caches of loot still lie, or where its stairs lie, one of the four a casting. Each answer is a
 // sentence giving the way from the party in squares, and the squares named are marked on the
-// automap until the hoard there is taken or its boss falls; stairs stay marked.
+// automap until the hoard there is taken or its boss falls; stairs stay marked (skull-stairs.ts).
 import { cellKey, type Cell } from '../../rules/grid.ts';
 import type { Special } from '../../data/schemas/index.ts';
 import type { GameData } from '../character/context.ts';
@@ -73,8 +73,8 @@ const standing = (w: World, s: Underground, boss: Cache) =>
   !w.beaten.includes(keyOf(s, boss)) &&
   !(boss.order && orderEnded(w, boss.order));
 
-/** A square's mark gives way only to a weightier one: boss, then vault, hoard, and stairs. */
-const WEIGHT: Record<LocateQuestion, number> = { stairs: -1, hoard: 0, vault: 1, boss: 2 };
+/** A square's mark gives way only to a weightier one: a boss over a vault over a hoard. */
+const WEIGHT: Record<CacheMark, number> = { hoard: 0, vault: 1, boss: 2 };
 
 /** The marks still worth drawing on this level's automap: hoards untaken, each boss's or its hoard's. */
 export function locatedMarks(
@@ -86,7 +86,7 @@ export function locatedMarks(
   const marks = s.located[s.level] ?? {};
   return cachesOf(data, s).flatMap((c) => {
     const what = marks[cellKey(c.at)];
-    if (!what || what === 'stairs' || w.caches.includes(keyOf(s, c))) return [];
+    if (!what || w.caches.includes(keyOf(s, c))) return [];
     // A boss beaten leaves its hoard behind.
     const now = what === 'boss' && !standing(w, s, c) ? 'hoard' : what;
     return [{ key: cellKey(c.at), x: c.at.x, y: c.at.y, what: now }];

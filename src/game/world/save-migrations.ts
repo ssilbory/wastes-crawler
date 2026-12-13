@@ -163,6 +163,17 @@ export const WORLD_MIGRATIONS: Migrations = {
   }),
   // Version 60 adds hardcore options: all off.
   59: (raw) => ({ ...raw, schemaVersion: 60, hardcore: { ...NO_HARDCORE } }),
-  // Version 61 lets Query the Skull mark the stairs: none marked yet.
-  60: (raw) => ({ ...raw, schemaVersion: 61 }),
+  // Version 61 lets Query the Skull mark the stairs, underground and on charts: none marked yet.
+  60: (raw) => {
+    const d = raw.dungeon as Raw | null | undefined;
+    const charted = raw.charted as Record<string, Raw>;
+    return {
+      ...raw,
+      schemaVersion: 61,
+      dungeon: d && { ...d, stairs: {} },
+      charted: Object.fromEntries(
+        Object.entries(charted).map(([id, c]) => [id, { ...c, stairs: {} }]),
+      ),
+    };
+  },
 };
