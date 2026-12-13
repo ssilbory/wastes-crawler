@@ -35,17 +35,17 @@
   fill: #2f6b3a;
 }
 
-/* The preview beside the view: walls and doors in thin lines. */
-.crawl-map.lines-only .stairs rect {
+/* The preview beside the view: thin walls and doors, dimmer stairs. */
+.crawl-map.mini .stairs rect {
   fill-opacity: 0.7;
 }
-.crawl-map.lines-only .walls {
+.crawl-map.mini .walls {
   stroke: #d7d9dd;
   stroke-width: 1.5px;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
-.crawl-map.lines-only line.door {
+.crawl-map.mini line.door {
   stroke-width: 2px;
   vector-effect: non-scaling-stroke;
 }
@@ -84,4 +84,9 @@
 }
 .crawl-map .mark.lock rect {
   fill: #e06a55;
+}
+
+/* The preview's glyphs go up a size so the small ones still read. */
+.crawl-map.mini :is(.stairs, .mark) text {
+  font-size: 15px;
 }

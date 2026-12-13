@@ -71,6 +71,15 @@ export function squareMarks(h: Here): SquareMark<MarkKind>[] {
   );
 }
 
+const MINIMAP_KINDS = new Set<MarkKind>(['hacker', 'link', 'terminal', 'safe', 'cache', 'trap']);
+
+/** The marks the minimap draws: the crew's own and the finds, no sentries or cameras. */
+export const minimapMarks = (marks: SquareMark<MarkKind>[]): SquareMark<MarkKind>[] =>
+  marks.flatMap((m) => {
+    const kinds = m.kinds.filter((k) => MINIMAP_KINDS.has(k));
+    return kinds.length ? [{ ...m, kinds }] : [];
+  });
+
 /** The locked doors on the edges of seen squares, each once, until unlocked. */
 export const lockMarks = (h: Here): LockMark[] =>
   locksOn(
