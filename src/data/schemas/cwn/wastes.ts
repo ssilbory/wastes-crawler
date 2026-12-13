@@ -235,6 +235,11 @@ export const WastesContentSchema = z.strictObject({
     spareUnits: z.int().min(0),
     /** Percent of its tank a beaten foe vehicle leaves to siphon, rounded down (Sam's call). */
     rideSiphonPercent: z.int().min(0).max(100),
+    /**
+     * A trade post with no fuel for sale barters it for scrap (Sam's call): so many units a day,
+     * at so many times the local fuel price.
+     */
+    barter: z.strictObject({ unitsPerDay: z.number().positive(), priceTimes: z.int().min(1) }),
   }),
   /** 1 in N chance of a special component from each foe vehicle wrecked (Sam's call). */
   salvage: z.strictObject({ componentOdds: z.int().min(1) }),
@@ -462,6 +467,11 @@ export const WastesWorldSchema = z.strictObject({
   explored: z.record(IdSchema, z.array(z.string())),
   /** Wrecks already siphoned, as hex keys by map; where wrecks lie follows from stockSeed. */
   siphoned: z.record(IdSchema, z.array(z.string())).default({}),
+  /** Fuel bartered for scrap at a trade post: where, on which day, and how many units. */
+  bartered: z
+    .strictObject({ site: IdSchema, day: z.int().min(1), units: z.number().min(0) })
+    .nullable()
+    .default(null),
   /** Today's encounter checks already made by scouting drones: hex key to table line, or -1. */
   scouted: z.record(z.string(), z.int().min(-1)),
   /** Drones flown today, as "operator:index". */

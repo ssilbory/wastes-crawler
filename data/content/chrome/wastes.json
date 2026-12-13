@@ -1608,7 +1608,11 @@
       "large": 10
     },
     "spareUnits": 30,
-    "rideSiphonPercent": 50
+    "rideSiphonPercent": 50,
+    "barter": {
+      "unitsPerDay": 10,
+      "priceTimes": 2
+    }
   },
   "salvage": {
     "componentOdds": 6

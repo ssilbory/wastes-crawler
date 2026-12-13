@@ -233,6 +233,7 @@ export function newWastesWorld(
     cyberCare: tracks.cyberCare,
     explored: {},
     siphoned: {},
+    bartered: null,
     scouted: {},
     dronesFlown: [],
     encounter: null,

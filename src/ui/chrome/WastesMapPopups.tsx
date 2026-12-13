@@ -9,6 +9,7 @@ import type { Rng } from '../../rules/rng.ts';
 import { PopOut } from '../world/PopOut.tsx';
 import { LeadsPanel } from './LadderPanels.tsx';
 import { RoadLog } from './RoadLog.tsx';
+import { FuelBarter } from './FuelBarter.tsx';
 import { FuelPurchase } from './FuelPurchase.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
@@ -106,6 +107,7 @@ function HereActions(props: {
           play={act}
         />
       )}
+      <FuelBarter ctx={ctx} world={world} play={act} />
     </section>
   );
 }
