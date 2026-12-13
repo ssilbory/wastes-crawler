@@ -112,6 +112,18 @@ describe('attack (CWN 2.4.5, 2.4.6)', () => {
     expect(t).toMatchObject({ hp: 29, shockIgnoredThisRound: true });
   });
 
+  it('keeps Dermal Armor’s Shock immunity through a hit its Shock floor doesn’t raise', () => {
+    const a = fighter('a', { band: 'melee' });
+    const t = foe('t', { band: 'melee', ignoresFirstShock: true, hp: 30, meleeAc: 10 });
+    const b = battle([a, t]);
+    const blade = knife({ shock: { damage: 2, maxAc: null } });
+    // A hit for 4 is past the Shock of 2, so the miss after it is the round's first real Shock.
+    attack(b, scriptedRng([15, 4, 1]), a, blade, t);
+    expect(t).toMatchObject({ hp: 26, shockIgnoredThisRound: false });
+    attack(b, scriptedRng([2]), a, blade, t);
+    expect(t).toMatchObject({ hp: 26, shockIgnoredThisRound: true });
+  });
+
   it('gives drones Traumatic Hits only from machine-breaking guns', () => {
     const a = fighter('a');
     const d = foe('d', { kind: 'drone', hp: 30 });

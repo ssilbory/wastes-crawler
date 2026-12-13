@@ -184,12 +184,14 @@ export function attack(
     },
     ctx(),
   );
-  const shock = hit.shock > 0 && shockShield(target) ? 0 : hit.shock;
   const extra = touch ? disrupted(b, rng, touch, target) : 0;
   const shielded = shieldHit(b, rng, target, weapon, hit);
   // Bullets do half damage to the undead (Sam's call, 8f2).
   const landed = { ...shielded, damage: zombieDamage(weapon, target, shielded.damage) };
   bite(b, attacker, target);
+  // The once-a-round Shock immunity goes only on a Shock floor that raises the damage (2.4.6.4).
+  const bare = applySoak({ damage: landed.damage + extra, shock: 0 }, target.soak).toHp;
+  const shock = hit.shock > bare && shockShield(target) ? 0 : hit.shock;
   const soaked = applySoak({ damage: landed.damage + extra, shock }, target.soak);
   target.soak = soaked.soakLeft;
   if (landed.traumatic) target.traumatized = true;
