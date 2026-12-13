@@ -56,6 +56,19 @@ describe('placing wrecks', () => {
   });
 });
 
+it('places each map’s wrecks once per game and reuses them, siphoned or not', () => {
+  const w = newWastesWorld(ctx, [operator('a')], createRng('cache'));
+  const first = wrecksOn(ctx.content, w, 'city-edge');
+  const [hex] = [...first];
+  w.siphoned['city-edge'] = [hex as string];
+  expect(wrecksOn(ctx.content, structuredClone(w), 'city-edge')).toBe(first);
+  expect(unspentWrecks(ctx.content, w, 'city-edge').has(hex as string)).toBe(false);
+  expect([...wrecksOn(ctx.content, w, 'dead-suburbs')]).not.toEqual([...first]);
+  const other = wrecksOn(ctx.content, { ...w, stockSeed: w.stockSeed + 1 }, 'city-edge');
+  expect(other).not.toBe(first);
+  expect([...other]).not.toEqual([...first]);
+});
+
 it('moves no other wreck when one hex of the map changes', () => {
   const w = newWastesWorld(ctx, [operator('a')], createRng('one'));
   const before = wrecksOn(ctx.content, w, 'city-edge');

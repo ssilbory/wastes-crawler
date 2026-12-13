@@ -29,12 +29,7 @@ export function moving(b: Battle, vehicleId: string): boolean {
   return driverOf(b, vehicleId) !== undefined && !(v && stalled(b, v));
 }
 
-/**
- * 2.4.8.1 and 2.4.8.2: everyone aboard takes the hit that wrecked the vehicle (halved on a Luck
- * save), then, if it was moving, the crash: both Physical and Luck saves made, unhurt; one
- * failed, half their maximum HP; both failed, Mortally Wounded with a Major Injury. See Wreck
- * survivors for who can fight on.
- */
+/** 2.4.8.1-2.4.8.2: all aboard take the wrecking hit (half on a Luck save), then the crash. */
 function wreck(b: Battle, rng: Rng, vehicle: Combatant, damage: number): void {
   const crashing = moving(b, vehicle.id);
   for (const c of b.combatants.filter((x) => x.aboard === vehicle.id)) {

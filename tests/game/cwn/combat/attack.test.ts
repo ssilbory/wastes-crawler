@@ -104,6 +104,18 @@ describe('attack (CWN 2.4.5, 2.4.6)', () => {
     expect(t.hp).toBe(29);
   });
 
+  it('fires a mounted gun at a vehicle with its gunner’s bonus too (CWN 3.9.3)', () => {
+    const g = fighter('g', { gunnery: 3 });
+    const car = foe('car', { kind: 'vehicle', rangedAc: 18, hp: 30, armor: 0 });
+    const b = battle([g, car]);
+    // 11 + 3 against the parked car's 18 - 4; the mount's own +0 would miss.
+    attack(b, scriptedRng([11, 1, 1]), g, weapon({ mounted: true, hit: 0 }), car);
+    expect(car.hp).toBe(29);
+    g.gunnery = 0;
+    attack(b, scriptedRng([11, 1, 1]), g, weapon({ mounted: true, hit: 3 }), car);
+    expect(b.log.at(-1)).toBe('g misses car with Heavy Pistol.');
+  });
+
   it('lets Dermal Armor shrug off a hit’s Shock floor', () => {
     const a = fighter('a', { band: 'melee' });
     const t = foe('t', { band: 'melee', ignoresFirstShock: true, hp: 30 });
