@@ -109,6 +109,7 @@ function fall(
       b.log.push(`${c.name} falls, and their flesh knits: stable${with_}.`);
     } else {
       c.status = 'mortal';
+      c.fellRound = b.round;
       b.log.push(`${c.name} is mortally wounded${with_}.`);
     }
   }

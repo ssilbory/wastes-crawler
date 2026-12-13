@@ -123,12 +123,12 @@ export function beginTurn(b: Battle, side: Side): void {
   }
 }
 
-/** 2.5.1: the Mortally Wounded die at the end of the sixth round after falling. */
+/** 2.5.1: the Mortally Wounded die at the end of the sixth round after the one they fell in. */
 function endRound(b: Battle): void {
   for (const c of b.combatants) {
     c.charging = false;
     c.shockIgnoredThisRound = false;
-    if (c.status === 'mortal') {
+    if (c.status === 'mortal' && c.fellRound !== b.round) {
       c.mortalRounds += 1;
       if (c.mortalRounds >= CWN_MORTAL_ROUNDS) {
         c.status = 'dead';
