@@ -1,6 +1,4 @@
-// The Chrome Wastes Known foes panel: each kind of foe the crew has met, how often met and beaten,
-// and its numbers as a fight sets them up from the Chrome foe content (the fantasy game's
-// equivalent is bestiary-view.ts).
+// The Chrome Wastes Known foes panel (docs/rules-adaptation.md, Known foes; cf. bestiary-view.ts).
 import type { Npc, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { creatureCombatant } from '../game/cwn/combat/creatures.ts';
 import { machineCombatant, npcCombatant } from '../game/cwn/combat/foes.ts';

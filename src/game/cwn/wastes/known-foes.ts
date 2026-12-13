@@ -1,5 +1,4 @@
-// The kinds of foe the crew has met and beaten, kept for the Known foes panel, as the fantasy
-// game's bestiary keeps the monsters the party has named (src/game/world/bestiary.ts).
+// The kinds of foe the crew has met and beaten, for Known foes (cf. src/game/world/bestiary.ts).
 import type { WastesEncounter, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import type { Crawl } from '../crawl/levels.ts';
 import type { WastesContext } from './world.ts';

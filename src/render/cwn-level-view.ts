@@ -1,7 +1,4 @@
-// What a Chrome Wastes level brought (vendor/cwn-srd/ 2.7.1; Sam's calls, docs/rules-adaptation.md,
-// Chrome Wastes: Advancement): hit points, attack bonus, and saves against the operator before the
-// levels, then the skill points and Focus and Edge picks left to spend. The fantasy game's
-// level-up summary is level-view.ts.
+// What a Chrome Wastes level brought (vendor/cwn-srd/ 2.7.1; rules-adaptation.md, Advancement).
 import type { CwnData, Operator, WastesWorld } from '../data/schemas/cwn/index.ts';
 import type { ChromeRules } from '../game/cwn/evaluate.ts';
 import { operatorSheet } from '../game/cwn/sheet.ts';
