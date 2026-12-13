@@ -42,6 +42,13 @@ function moveSlot(c: Combatant): 'move' | 'main' | null {
   return c.mainUsed ? null : 'main';
 }
 
+/**
+ * A charge goes from close to melee (Sam's call, docs/rules-adaptation.md, Chrome Wastes: Range
+ * bands), pulling a foe on foot in the close band into melee as an engaging foe does (engage.ts).
+ */
+export const chargeable = (t: Combatant) =>
+  !t.aboard && t.kind !== 'vehicle' && (t.band === 'close' || t.band === 'melee');
+
 const NEEDS_MAIN = ['attack', 'charge', 'withdraw', 'total-defense', 'first-aid', 'drone-attack'];
 
 function attackProblem(
@@ -56,7 +63,8 @@ function attackProblem(
     if (actor.moveUsed) return 'a charge needs the Move action too';
     if (actor.band !== 'close' || !weapon.melee)
       return 'charge from close range with a melee weapon';
-    const reach = aim(b, { ...actor, band: 'melee' }, weapon, target);
+    if (!chargeable(target)) return 'out of a charge’s reach';
+    const reach = aim(b, { ...actor, band: 'melee' }, weapon, { ...target, band: 'melee' });
     return reach.ok ? null : reach.reason;
   }
   const sighted = aim(b, actor, weapon, target);
@@ -217,6 +225,8 @@ export function act(b: Battle, rng: Rng, a: Action): string | null {
       actor.band = 'melee';
       actor.cover = false;
       actor.charging = true;
+      target.band = 'melee';
+      target.cover = false;
       b.log.push(`${actor.name} charges.`);
       attack(b, rng, actor, actor.weapons[a.weapon] as CombatWeapon, target, { charge: true });
       break;

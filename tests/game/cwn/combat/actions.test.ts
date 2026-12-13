@@ -47,10 +47,15 @@ describe('whyNot (CWN 2.4.3, 2.4.4)', () => {
     expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 0, target: 't' })).toBe(
       'charge from close range with a melee weapon',
     );
-    // A charge ends in the melee band, so it reaches only a foe there (Range bands).
-    expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 1, target: 't' })).toBe('not in melee');
+    // A charge goes from close to melee, reaching a foe in either band (Range bands).
+    expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 1, target: 't' })).toBeNull();
     t.band = 'melee';
     expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 1, target: 't' })).toBeNull();
+    t.band = 'far';
+    expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 1, target: 't' })).toBe(
+      'out of a charge’s reach',
+    );
+    t.band = 'close';
     a.moveUsed = true;
     expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 1, target: 't' })).toBe(
       'a charge needs the Move action too',
@@ -158,7 +163,7 @@ describe('act (CWN 2.4.4)', () => {
   it('charges into melee', () => {
     const { a, t, b } = setup();
     a.cover = true;
-    t.band = 'melee';
+    t.cover = true;
     act(b, scriptedRng([1]), { kind: 'charge', actor: 'a', weapon: 1, target: 't' });
     expect(a).toMatchObject({
       band: 'melee',
@@ -167,12 +172,13 @@ describe('act (CWN 2.4.4)', () => {
       mainUsed: true,
       moveUsed: true,
     });
+    // The foe charged from the close band is pulled into melee, as an engaging foe pulls prey.
+    expect(t).toMatchObject({ band: 'melee', cover: false });
     expect(b.log.at(-1)).toBe('a misses t but deals 1 Shock.');
   });
 
   it('won’t charge what the weapon can’t touch (CWN 6.2.7), and never swings a blocked attack', () => {
     const { a, t, b } = setup();
-    t.band = 'melee';
     t.spirit = { form: 'spirit', powers: [] } as unknown as NonNullable<typeof t.spirit>;
     expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 1, target: 't' })).toBe(
       'only bare hands touch a spirit form',
