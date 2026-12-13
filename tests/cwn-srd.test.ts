@@ -263,6 +263,12 @@ describe('data/cwn-srd', () => {
   it('has authored wastes whose maps, foes, and machines check out', () => {
     expect(WastesContentSchema.parse(SHIPPED_WASTES)).toStrictEqual(SHIPPED_WASTES);
     const w = loadWastes();
+    const dangers = WastesContentSchema.shape.threat.shape.dangers;
+    const easy = { word: 'easy', minWinRate: 0.9, downBelow: 0.25 };
+    expect(dangers.safeParse([easy, { word: 'any', minWinRate: 0 }]).success).toBe(true);
+    expect(dangers.safeParse([easy]).success).toBe(false);
+    expect(dangers.safeParse([{ ...easy, minWinRate: 0 }]).success).toBe(false);
+    expect(dangers.safeParse([]).success).toBe(false);
     // Creatures may use Sam's house magic (8g), folded into the SRD's.
     expect(wastesProblems(withHouseMagic(cwn, loadMagicRules()), w)).toEqual([]);
     expect(w.maps.map((m) => m.id)).toEqual([

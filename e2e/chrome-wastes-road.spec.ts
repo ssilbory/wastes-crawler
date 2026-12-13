@@ -175,9 +175,11 @@ test('meets feral roaches on the highway and fights them on foot', async ({ page
   await expect(encounter).toContainText('3 × Feral Roach come at the rig on foot.');
   // Before choosing, the fight on foot and from the rig are each weighed by trial fights.
   await expect(encounter).toContainText(
-    /On foot: the crew wins \d+% of trial fights, and someone goes down in \d+%\./,
+    /On foot, (looks easy|risky|looks hard|deadly): the crew wins \d+% of trial fights, and someone goes down in \d+%\./,
   );
-  await expect(encounter).toContainText(/From the rig: the crew wins \d+% of trial fights/);
+  await expect(encounter).toContainText(
+    /From the rig, [a-z ]+: the crew wins \d+% of trial fights/,
+  );
   await expect(encounter.getByRole('button', { name: 'Drive on' })).toHaveCount(0);
   await expect(encounter.getByRole('button', { name: 'Drive off' })).toBeVisible();
   await encounter.getByRole('button', { name: 'Fight on foot' }).click();
@@ -245,7 +247,7 @@ test('is caught by bikers and fights from the rig', async ({ page }, testInfo) =
   await page.getByRole('button', { name: 'Drive today only' }).click();
   const encounter = page.getByRole('group', { name: 'Encounter' });
   await expect(encounter).toContainText('3 × Gang Member come at the rig in their vehicles.');
-  await expect(encounter).toContainText(/The crew wins \d+% of trial fights/);
+  await expect(encounter).toContainText(/(Looks easy|Risky|Looks hard|Deadly): the crew wins \d+%/);
   await encounter.getByRole('button', { name: 'Run' }).click();
   await expect(encounter).toContainText('3 × Gang Member have the rig.');
   await expect(encounter.getByRole('button', { name: 'Run' })).toHaveCount(0);

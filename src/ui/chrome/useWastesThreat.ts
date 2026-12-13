@@ -15,7 +15,7 @@ export function useWastesThreat(ctx: WastesContext, w: WastesWorld): string[] | 
   useEffect(() => {
     if (!key) return;
     // After the panel paints, so "Weighing the odds…" shows while the trials run.
-    const timer = setTimeout(() => setShown({ key, lines: threatLines(weighEncounter(ctx, w)) }));
+    const timer = setTimeout(() => setShown({ key, lines: threatLines(ctx.content.threat.dangers, weighEncounter(ctx, w)) }));
     return () => clearTimeout(timer);
   }, [key]);
   return shown && shown.key === key ? shown.lines : null;
