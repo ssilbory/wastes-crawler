@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { workLock } from '../../../../src/game/cwn/crawl/act.ts';
+import { beginCrawlFight, endCrawlFight } from '../../../../src/game/cwn/crawl/fight.ts';
 import { stepCrew, takeStairs } from '../../../../src/game/cwn/crawl/walk.ts';
 import { endRound } from '../../../../src/game/cwn/net/defenders.ts';
 import { jackIn, jackOut, pickUpLink } from '../../../../src/game/cwn/net/session.ts';
@@ -98,6 +99,43 @@ describe('an operator lost (Sam’s calls: Networks, Left behind; CWN 6.2.3)', (
       'h',
     ]);
     expect(w.log.at(-1)).toBe('h is all that’s left of the crew.');
+  });
+
+  it('leaves a hacker left behind as the crew when the walkers die in a fight, won or lost', () => {
+    for (const winner of ['party', 'enemy'] as const) {
+      const w = leftBehind();
+      crawl(w).fight = { key: null, foes: null, sentry: 'sentry-rifle', rung: null, count: 1 };
+      const b = beginCrawlFight(ctx, w, s());
+      // A held sentry gun can win the fight for a crew whose last walker lies dying.
+      (b.combatants.find((c) => c.id === 'a') as (typeof b.combatants)[number]).status = 'mortal';
+      b.winner = winner;
+      endCrawlFight(ctx, w, b, s());
+      expect([w.crew.map((o) => o.id), w.over, crawl(w).at, crawl(w).hacker]).toEqual([
+        ['h'],
+        false,
+        { x: 2, y: 0 },
+        null,
+      ]);
+      expect(w.log).toEqual(
+        expect.arrayContaining(['a is dead.', 'h is all that’s left of the crew.']),
+      );
+      expect(stepCrew(ctx, w, s(), 'back')).toBe('h is jacked in: jack out first');
+    }
+  });
+
+  it('loses the game with the last walker when no hacker sits a crawl fight out', () => {
+    const w = inside(ctx, [lead()]);
+    crawl(w).fight = { key: null, foes: null, sentry: 'sentry-rifle', rung: null, count: 1 };
+    const b = beginCrawlFight(ctx, w, s());
+    (b.combatants.find((c) => c.id === 'a') as (typeof b.combatants)[number]).status = 'mortal';
+    b.winner = 'party';
+    endCrawlFight(ctx, w, b, s());
+    expect([w.crew, w.over, w.crawl, w.log.at(-1)]).toEqual([
+      [],
+      true,
+      null,
+      'The crew is lost in the wastes.',
+    ]);
   });
 
   it('cuts the net when a trap kills the hacker walking with a remote link', () => {

@@ -139,6 +139,7 @@ export function endCrawlFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng
   const crawl = w.crawl as Crawl;
   const fight = crawl.fight as NonNullable<Crawl['fight']>;
   bringBackCrew(w, b, rng);
+  if (w.over) return;
   crawl.fight = null;
   if (b.winner === 'party') {
     if (fight.key) (w.sites[crawl.site] as SiteState).done.push(fight.key);
@@ -149,8 +150,11 @@ export function endCrawlFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng
       beatBoss(ctx, w, fight.rung, rng);
     }
     checkCleared(ctx, w, rng);
+    return;
   }
-  if (w.crew.length === 0 || b.winner === 'enemy') {
+  // Walkers who all died leave a hacker who sat the fight out, and play goes on (afterLoss).
+  const fought = w.crew.some((o) => b.combatants.some((c) => c.id === o.id));
+  if (b.winner === 'enemy' && fought) {
     w.over = true;
     w.crawl = null;
     addLog(w, 'The crew is lost in the wastes.');

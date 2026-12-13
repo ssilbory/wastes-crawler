@@ -13,7 +13,7 @@ import { wandsAfterFight } from './magic-gear.ts';
 import { spiritsAfterFight } from './spirits.ts';
 import { addLog } from './world.ts';
 import { catchInfections } from './infection.ts';
-import { loseOperator } from './losses.ts';
+import { afterLoss, loseOperator } from './losses.ts';
 
 const emptied = (c: Combatant) =>
   c.weapons.reduce((t, wp) => t + ((wp.magazine ?? 0) - (wp.loaded ?? 0)), 0);
@@ -21,7 +21,8 @@ const emptied = (c: Combatant) =>
 /**
  * The dying are stabilized by the best medic or die; the stabilized and the knocked out come to
  * on 1 HP, the stabilized Frail (2.5.1). Guns, the rig's mounts too, are topped up from the
- * bullets left. The rig keeps its damage; the dead leave the crew.
+ * bullets left. The rig keeps its damage; the dead leave the crew, and with no one left the game
+ * is over (losses.ts).
  */
 export function bringBackCrew(w: WastesWorld, b: Battle, rng: Rng): void {
   const ops = b.combatants.filter((c) => c.kind === 'operator');
@@ -72,6 +73,7 @@ export function bringBackCrew(w: WastesWorld, b: Battle, rng: Rng): void {
   });
   spiritsAfterFight(w, b);
   for (const id of dead) loseOperator(w, id);
+  if (dead.length > 0 && afterLoss(w)) return;
   // Heal Injury lifts Frailty (6.1.3.5).
   const cured = (id: string) => ops.find((c) => c.id === id)?.frail === false;
   const kept = w.frail.filter((f) => w.crew.some((o) => o.id === f.id) && !cured(f.id));
