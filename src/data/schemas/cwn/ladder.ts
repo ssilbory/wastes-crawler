@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { IdSchema } from '../common.ts';
 import { CrawlLootSchema } from './crawl.ts';
-import { WastesEncounterSchema } from './wastes.ts';
+import { WastesEncounterSchema } from './wastes-content.ts';
 
 /** One rung of the boss ladder (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Bosses). */
 export const LadderRungSchema = z.strictObject({
