@@ -1,0 +1,155 @@
+.net-result > span {
+  display: block;
+  margin-top: 9px;
+  padding: 5px 8px;
+  border-left: 3px solid currentColor;
+  background: #04121c;
+  font-size: 0.92rem;
+}
+.net-map .net-result > span {
+  margin: 0 8px 8px;
+}
+.net-result > span,
+.net-pulse {
+  color: var(--signal);
+}
+.net-result .breach,
+.net-pulse.breach {
+  color: var(--avatar);
+}
+.net-result .miss,
+.net-pulse.miss {
+  color: var(--amber);
+}
+.net-result .hit,
+.net-pulse.hit,
+.net-loss {
+  color: #ff897f;
+}
+.net-loss.shield {
+  color: var(--signal);
+}
+.net-defenders button,
+.net-vital {
+  position: relative;
+}
+.net-pulse,
+.net-loss,
+.net-shards,
+.net-traces .net-packet {
+  display: none;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .net-pulse {
+    display: block;
+    position: absolute;
+    inset: 0;
+    box-shadow:
+      inset 0 0 0 3px,
+      inset 0 0 18px currentColor;
+    animation: net-fade 850ms steps(10) both;
+  }
+  .net-pulse.run::after,
+  .net-pulse.breach::after {
+    content: '';
+    position: absolute;
+    inset: 0 3px auto;
+    height: 3px;
+    background: currentColor;
+    box-shadow: 0 4px 0 color-mix(in srgb, currentColor 40%, transparent);
+    animation: net-scan 550ms steps(14) both;
+  }
+  .net-pulse.breach,
+  .net-pulse.breach::after {
+    animation-delay: 350ms;
+  }
+  .net-loss {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 4px;
+    padding: 0 4px;
+    background: #040b13;
+    font: 1.35rem/1 var(--font-term);
+    animation: net-rise 1s steps(12) both;
+  }
+  .net-defenders .net-loss {
+    right: 25%;
+  }
+  .net-vital .net-loss {
+    right: 0;
+  }
+  .net-lock:has(.net-shards) {
+    overflow: visible;
+  }
+  .net-shards {
+    display: block;
+    transform-origin: center;
+    animation: net-burst 540ms 230ms steps(8) both;
+  }
+  .net-traces .net-packet {
+    display: block;
+    stroke: #edffbe;
+    stroke-width: 1.3;
+    stroke-dasharray: 12 3 4 101;
+    animation: net-send 500ms linear both;
+  }
+}
+@keyframes net-send {
+  from {
+    stroke-dashoffset: -100;
+  }
+  95% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    stroke-dashoffset: 19;
+  }
+}
+@keyframes net-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@keyframes net-fade {
+  0% {
+    opacity: 0;
+  }
+  1%,
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes net-scan {
+  from {
+    top: 0;
+  }
+  to {
+    top: calc(100% - 8px);
+  }
+}
+@keyframes net-rise {
+  0% {
+    transform: translateY(0);
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}

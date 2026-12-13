@@ -1,9 +1,12 @@
+import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import './net-map.css';
 import { NET_ICONS } from '../../render/net-icons.ts';
 import type { MapNode } from '../../render/net-map.ts';
+import type { NetEffect } from '../../render/net-fx.ts';
+import { NetPulse } from './NetPulse.tsx';
 
-function Barrier({ node }: { node: MapNode }) {
+function Barrier({ node, breach }: { node: MapNode; breach: boolean }) {
   const closed = node.barrierState === 'closed';
   return (
     <svg
@@ -20,16 +23,27 @@ function Barrier({ node }: { node: MapNode }) {
         fill-rule="evenodd"
       />
       <path fill="#081923" d="M7 9h2v4H7z" />
+      {breach && (
+        <path
+          class="net-shards"
+          fill="currentColor"
+          d="M7 -5h2v4H7zM7 17h2v4H7zM-5 7h4v2h-4zM17 7h4v2h-4zM-2 -2h3v3h-3zM15 -2h3v3h-3zM-2 15h3v3h-3zM15 15h3v3h-3z"
+        />
+      )}
     </svg>
   );
 }
 
 function Terminal({
   node,
+  effect,
+  sequence,
   selected,
   pick,
 }: {
   node: MapNode;
+  effect: NetEffect | null;
+  sequence: number;
   selected: boolean;
   pick: () => void;
 }) {
@@ -61,12 +75,16 @@ function Terminal({
       <span>{node.kind}</span>
       {node.location && <small>{node.location}</small>}
       {node.status && <span class="net-state" />}
+      {effect && <NetPulse key={sequence} effect={effect} />}
     </button>
   );
 }
 
 interface Props {
   nodes: MapNode[];
+  moveResult: ComponentChildren;
+  effect: NetEffect | null;
+  sequence: number;
   target: string;
   defender: string | undefined;
   select: (key: string) => void;
@@ -79,6 +97,9 @@ interface Props {
 
 export function NetMap({
   nodes,
+  moveResult,
+  effect,
+  sequence,
   target,
   defender,
   select,
@@ -89,6 +110,7 @@ export function NetMap({
   error,
 }: Props) {
   const current = nodes.find((n) => n.here);
+  const breach = effect?.kind === 'breach' && nodes.find((n) => n.key === effect.node);
   const selected = nodes.find((n) => n.key === target);
   const board = useRef<HTMLDivElement>(null);
   const previous = useRef(current?.key);
@@ -125,10 +147,20 @@ export function NetMap({
                 }
               />
             ))}
+          {breach && <path key={sequence} class="net-packet" d={breach.trace} pathLength={100} />}
         </svg>
-        {nodes.map((n) => n.barrierState && <Barrier key={`lock-${n.key}`} node={n} />)}
+        {nodes.map(
+          (n) => n.barrierState && <Barrier key={`lock-${n.key}`} node={n} breach={breach === n} />,
+        )}
         {nodes.map((n) => (
-          <Terminal key={n.key} node={n} selected={target === n.key} pick={() => select(n.key)} />
+          <Terminal
+            key={n.key}
+            node={n}
+            effect={effect?.node === n.key ? effect : null}
+            sequence={sequence}
+            selected={target === n.key}
+            pick={() => select(n.key)}
+          />
         ))}
       </div>
       <div class="net-pick">
@@ -162,6 +194,9 @@ export function NetMap({
               Move here
             </button>
           ))}
+      </div>
+      <div role="status" aria-label="Move result" class="net-result">
+        {moveResult}
       </div>
       <details>
         <summary>Node list ({nodes.length})</summary>
