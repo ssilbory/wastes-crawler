@@ -29,6 +29,10 @@ export const emptyNet = (): SiteState['net'] => ({
   sealed: [],
 });
 
+/** Those walking the site: everyone but a hacker left behind, jacked in. */
+export const walkers = (w: WastesWorld): WastesWorld['crew'] =>
+  w.crew.filter((o) => o.id !== w.crawl?.hacker?.id);
+
 export const crawlSite = (ctx: WastesContext, id: string): CrawlSite =>
   ctx.crawl.sites.find((s) => s.id === id) as CrawlSite;
 

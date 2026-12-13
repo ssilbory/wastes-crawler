@@ -13,7 +13,8 @@ import { MEDKITS } from '../combat/setup.ts';
 import { operatorSheet } from '../sheet.ts';
 import { artSkillBonus, hasArt } from '../graced.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
-import { crawlSite, type Crawl } from './levels.ts';
+import { afterLoss, loseOperator } from '../wastes/losses.ts';
+import { crawlSite, walkers, type Crawl } from './levels.ts';
 import { sealedLevel } from '../net/effects.ts';
 
 /** How many of a group: a fixed number or dice, at least one. */
@@ -64,7 +65,7 @@ export function harm(
     return;
   }
   const frail = w.frail.some((f) => f.id === id);
-  const medics = w.crew.filter((x) => x.id !== id && x.skills.heal !== undefined);
+  const medics = walkers(w).filter((x) => x.id !== id && x.skills.heal !== undefined);
   const top = Math.max(...medics.map((x) => x.skills.heal as number));
   const medic = medics.find((x) => x.skills.heal === top);
   // Arcane Skill in Heal stands in for the medkit (6.3.1.1).
@@ -98,14 +99,9 @@ export function harm(
     addLog(w, `${o.name} goes down, and ${medic.name} stabilizes them. ${o.name} is Frail.`);
     return;
   }
-  w.crew = w.crew.filter((x) => x.id !== id);
-  w.frail = w.frail.filter((f) => f.id !== id);
+  loseOperator(w, id);
   addLog(w, `${o.name} is dead.`);
-  if (w.crew.length === 0) {
-    w.over = true;
-    w.crawl = null;
-    addLog(w, 'The crew is lost in the wastes.');
-  }
+  afterLoss(w);
 }
 
 /** A trap goes off on an operator: its damage, an Evasion save for half (2.3.0). */

@@ -14,6 +14,7 @@ import { weightedPick } from '../../../rules/cwn/wastes.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { operatorSheet } from '../sheet.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
+import { afterLoss, loseOperator } from '../wastes/losses.ts';
 import { groupSize, spend } from '../crawl/hazards.ts';
 import { crawlSite, type Crawl, type SiteState } from '../crawl/levels.ts';
 import { defendersOf, netAlerted, networkOf, SERVER, type Defender } from './graph.ts';
@@ -85,17 +86,12 @@ export function attackHacker(
   const s = session(w);
   const o = hackerOf(w);
   if (kill) {
-    w.crew = w.crew.filter((x) => x.id !== o.id);
-    w.net = null;
+    loseOperator(w, o.id);
     addLog(
       w,
       `The ${d.name} runs Kill Avatar on ${o.name}, helpless in the net. ${o.name} is dead.`,
     );
-    if (w.crew.length === 0) {
-      w.over = true;
-      w.crawl = null;
-      addLog(w, 'The crew is lost in the wastes.');
-    }
+    afterLoss(w);
     return;
   }
   if (opposedRoll(rng, d.skill + d.int) <= hackerRoll(ctx, w, rng)) {

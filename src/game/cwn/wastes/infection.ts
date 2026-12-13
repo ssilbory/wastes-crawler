@@ -9,6 +9,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import type { Battle } from '../combat/types.ts';
 import { strainSlack } from './strain.ts';
 import { addLog, type WastesContext } from './world.ts';
+import { afterLoss, loseOperator } from './losses.ts';
 
 /** After a fight: each bitten operator still alive saves or is Infected. */
 export function catchInfections(w: WastesWorld, b: Battle, rng: Rng): void {
@@ -28,16 +29,10 @@ export function catchInfections(w: WastesWorld, b: Battle, rng: Rng): void {
 function turn(ctx: WastesContext, w: WastesWorld): void {
   for (const o of w.crew.filter((x) => w.infected.includes(x.id))) {
     if (strainSlack(ctx, w, o) >= 0) continue;
-    w.crew = w.crew.filter((x) => x.id !== o.id);
-    w.frail = w.frail.filter((f) => f.id !== o.id);
-    w.infected = w.infected.filter((id) => id !== o.id);
+    loseOperator(w, o.id);
     addLog(w, `${o.name} succumbs to the infection and turns.`);
   }
-  if (w.crew.length === 0) {
-    w.over = true;
-    w.crawl = null;
-    addLog(w, 'The crew is lost in the wastes.');
-  }
+  afterLoss(w);
 }
 
 /** The infection worsens for each shift that ends as the day goes from one step count to another. */

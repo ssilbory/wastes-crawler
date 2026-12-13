@@ -19,7 +19,7 @@ import { crewSide, footFoes } from '../wastes/road-fight.ts';
 import { takeLoot } from './act.ts';
 import { beatBoss, checkCleared, rungOf } from './ladder.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
-import { featureKey, here, type Crawl, type SiteState } from './levels.ts';
+import { featureKey, here, walkers, type Crawl, type SiteState } from './levels.ts';
 import { jackOut } from '../net/session.ts';
 import { networkOf } from '../net/graph.ts';
 
@@ -108,8 +108,7 @@ export function beginCrawlFight(ctx: WastesContext, w: WastesWorld, rng: Rng): B
   }
   // A hacker with the crew jacks out to fight; one left behind isn't in it (Sam's calls, Networks).
   if (w.net && !(w.crawl as Crawl).hacker) jackOut(w);
-  const away = (w.crawl as Crawl).hacker?.id;
-  const crew = crewSide(ctx, { ...w, crew: w.crew.filter((o) => o.id !== away) }, 'close', false);
+  const crew = crewSide(ctx, { ...w, crew: walkers(w) }, 'close', false);
   // Sentry guns held with Hijack fight for the crew (4.3.4).
   const held = (w.net?.running ?? [])
     .filter(
