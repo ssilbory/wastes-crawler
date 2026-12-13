@@ -148,9 +148,10 @@ export function setHp(m: Member, hp: number): void {
   m.character = { ...m.character, hp: { ...m.character.hp, current: hp } };
 }
 
-/** Travel and camp mishaps hurt but don't knock anyone out: they leave at least 1 HP. */
+/** Travel and camp mishaps hurt but don't knock anyone out: they leave at least 1 HP, or 0 at 0. */
 export function hurt(w: World, m: Member, amount: number): void {
-  setHp(m, Math.max(1, m.character.hp.current - amount));
+  const hp = m.character.hp.current;
+  setHp(m, Math.min(hp, Math.max(1, hp - amount)));
   note(w, `${m.character.name} takes ${amount} damage.`);
 }
 

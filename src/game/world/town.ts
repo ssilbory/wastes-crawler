@@ -10,6 +10,7 @@ import { emit } from './bus.ts';
 import { chartDungeon } from '../dungeon/chart.ts';
 import { restockKits } from '../dungeon/light.ts';
 import { arriveNpcs } from './rescue.ts';
+import { removeNpc } from './npcs.ts';
 import { payShares } from './shares.ts';
 import { ledger, month } from './town-prices.ts';
 import type { World } from './types.ts';
@@ -60,8 +61,15 @@ export function wipe(w: World, data: GameData, nightPassed = false): void {
   note(w, 'The party falls.');
   note(w, `${w.members.map((m) => m.character.name).join(', ')}: lost, never to be seen again.`);
   w.lost.push(...w.members.map((m) => ({ id: m.character.id, name: m.character.name })));
+  const gone = new Set(w.members.map((m) => m.id));
   w.members = [];
   // Nothing the lost party had going goes on without it.
+  w.projects = w.projects.filter((p) => !gone.has(p.crafter));
+  w.workings = w.workings.filter((s) => s.done !== null || !gone.has(s.lead));
+  for (const n of w.npcs.filter((x) => x.master !== undefined && gone.has(x.master)))
+    removeNpc(w, n.id);
+  for (const mount of w.mounts)
+    if (mount.rider !== null && gone.has(mount.rider)) mount.rider = null;
   w.fallen = null;
   w.freedCaptive = null;
   w.disguise = null;

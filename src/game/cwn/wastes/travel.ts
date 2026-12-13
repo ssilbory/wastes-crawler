@@ -22,7 +22,7 @@ import { fuelPrice, fuelSpace, storeFuel } from './fuel.ts';
 
 export type { Payment } from './money.ts';
 
-/** Why the rig can't move now, if it can't. */
+export const NO_FUEL = 'not enough fuel';
 /** What a drive says when there isn't time left today for the next hex. */
 export const DAY_SPENT = 'the day is spent: make camp';
 
@@ -47,7 +47,7 @@ export function step(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): str
   const steps = hexSteps(view.danger(to) === 'road', ctx.content.travel);
   if (w.steps + steps > ctx.content.travel.stepsPerDay) return DAY_SPENT;
   const fuel = fuelForSteps(rigDaily(ctx, w), steps, ctx.content.travel.stepsPerDay);
-  if (w.rig.fuel + w.rig.spare + 1e-9 < fuel) return 'not enough fuel';
+  if (w.rig.fuel + w.rig.spare + 1e-9 < fuel) return NO_FUEL;
   w.position = { col: to.col, row: to.row };
   passSteps(ctx, w, steps);
   // The tank empties first; then the crew pours in the jerrycans.
@@ -64,6 +64,25 @@ export function step(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): str
   if (site) addLog(w, `The rig reaches ${site.name}.`);
   if (entry >= 0) meet(ctx, w, entry, scouted, rng);
   return null;
+}
+
+// Driving can still be possible when another neighbor is too expensive.
+// Scavenging eligibility stays with fuelShortfall.
+export function fuelExit(ctx: WastesContext, w: WastesWorld, next?: Hex) {
+  if (w.rig.hp === 0 || brokenDown(w)) return null;
+  const view = viewOf(ctx.content, w.map);
+  const adjacent = neighbors(w.position).filter(view.passable);
+  if (adjacent.length === 0) return null;
+  const travel = ctx.content.travel;
+  const daily = rigDaily(ctx, w);
+  const canDrive = (h: Hex) => {
+    const steps = hexSteps(view.danger(h) === 'road', travel);
+    return fuelForSteps(daily, steps, travel.stepsPerDay) <= w.rig.fuel + w.rig.spare + 1e-9;
+  };
+  return {
+    reachable: adjacent.find(canDrive),
+    routeBlocked: next !== undefined && !canDrive(next),
+  };
 }
 
 /** Drives toward a hex until it's reached, something happens, or the rig must stop. */

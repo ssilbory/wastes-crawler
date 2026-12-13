@@ -5,6 +5,7 @@ import { SheetDialog } from '../world/SheetDialog.tsx';
 import { wastesCtx } from './data.ts';
 import { ContractEntry } from './ContractEntry.tsx';
 import { LeadsPanel } from './LadderPanels.tsx';
+import { crewLabel } from './level-progress.ts';
 import { RoadLog } from './RoadLog.tsx';
 import type { WastesScreen } from './WastesReadouts.tsx';
 
@@ -21,7 +22,7 @@ export function CampaignMenu(props: {
       ...(props.onScreen
         ? [
             { id: 'map', label: 'Map' },
-            { id: 'crew', label: 'Crew and rig' },
+            { id: 'crew', label: crewLabel(props.world.crew) },
             ...(props.town ? [{ id: 'town', label: props.town }] : []),
           ]
         : []),

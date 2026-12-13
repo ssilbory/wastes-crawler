@@ -175,6 +175,31 @@ describe('wrecks (CWN 2.4.8.1, 2.4.8.2)', () => {
     expect(crash([20, 1, 1], 30).p.status).toBe('dead');
   });
 
+  it('gives a Major Injury, no save, for two failed crash saves', () => {
+    const v = car('v');
+    const p = fighter('p', { hp: 30, maxHp: 30 });
+    board(v, [p]);
+    const b = battle([v, p]);
+    // The wreck's Luck save, both crash saves failed, then the Major Injury table's 5.
+    hurt(b, scriptedRng([20, 1, 1, 5]), v, 30, false);
+    expect(p.status).toBe('mortal');
+    expect(b.log).toContain('p is mortally wounded, with a major injury (gut-wound).');
+  });
+
+  it('spares those aboard a stalled or driverless vehicle the crash (2.4.8.2)', () => {
+    for (const still of ['stalled', 'driverless'] as const) {
+      const v = car('v');
+      const p = fighter('p', { hp: 30, maxHp: 30 });
+      board(v, [p]);
+      if (still === 'driverless') p.driving = false;
+      const b = battle([v, p]);
+      if (still === 'stalled') v.spell.stalledUntil = b.round;
+      // Only the wreck's Luck save is rolled.
+      hurt(b, scriptedRng([20]), v, 30, false);
+      expect([p.status, p.hp]).toEqual(['up', 15]);
+    }
+  });
+
   it('stops at the blow if it kills', () => {
     const { p } = crash([1], 10);
     expect(p.status).toBe('dead');
@@ -339,6 +364,9 @@ describe('hitting a vehicle (CWN 2.4.8, 2.4.8.3)', () => {
     v.armor = 0;
     attack(b, scriptedRng([20, 3]), a, nth(a.weapons, 0), v);
     expect(b.log.at(-1)).toBe('a hits v with Heavy Pistol for 3.');
+    // 3.4.1.1: a burst's +2 damage counts against vehicles too.
+    attack(b, scriptedRng([20, 3]), a, weapon({ burst: true }), v, { burst: true });
+    expect(b.log.at(-1)).toBe('a hits v with Heavy Pistol for 5.');
   });
 
   it('suffers Traumatic Hits only from machine-breaking guns, which may be heavy', () => {

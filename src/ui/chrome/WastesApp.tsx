@@ -15,11 +15,14 @@ import { beginCrawlFight, endCrawlFight } from '../../game/cwn/crawl/fight.ts';
 import { CrawlScreen } from './CrawlScreen.tsx';
 import { NetScreen } from './NetScreen.tsx';
 import { EndingScreen } from './LadderPanels.tsx';
+import { hasLevelChoices, levelProgress } from './level-progress.ts';
 import { won } from '../../game/cwn/crawl/ladder.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
+import { withDice } from '../../game/cwn/wastes/world.ts';
 import { NewGame } from './NewWastesGame.tsx';
 import { CampaignMenu } from './CampaignMenu.tsx';
 import { CrewScreen } from './CrewScreen.tsx';
+import { CrewInventory } from './CrewInventory.tsx';
 import { TownScreen } from './TownScreen.tsx';
 import { WastesHud } from './WastesHud.tsx';
 import { WastesTabs, type WastesScreen } from './WastesReadouts.tsx';
@@ -84,9 +87,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   /** Runs a world action with the world's own dice, then saves. */
   const play = (fn: (w: WastesWorld, rng: Rng) => string | null, dice?: Rng) => {
     if (!world) return;
-    const rng = dice ?? rngFromState(world.rng);
-    const why = fn(world, rng);
-    world.rng = rng.state() as WastesWorld['rng'];
+    const why = withDice(world, fn, dice);
     setMessage(typeof why === 'string' ? why : null);
     props.onSaved(saveWastesWorld(props.slot, world));
     redraw((n) => n + 1);
@@ -149,6 +150,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   };
   const onCreate = world.over || world.encounter ? null : () => setCreatingOperator(true);
   const character = world.crew.find((o) => o.id === characterId);
+  const inventory = character && <CrewInventory operator={character} world={world} play={play} />;
   const canNavigate = !battle && !ending && !world.crawl && !creatingOperator;
   const menu = (
     <CampaignMenu
@@ -165,7 +167,29 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
         {view}
         {character && (
           <SheetDialog title="Characters" onClose={closeCharacter}>
-            <OperatorSheet view={sheetOf(character)} />
+            <OperatorSheet view={sheetOf(character)} inventory={inventory}>
+              <p>{levelProgress(character)}</p>
+              {canNavigate ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeCharacter();
+                    onScreen('crew');
+                    // The sheet's opener may disappear when we switch screens.
+                    requestAnimationFrame(() => {
+                      const picks = document.getElementById(`crew-level-${character.id}`);
+                      (picks ?? document.getElementById('crew-levels'))?.focus();
+                    });
+                  }}
+                >
+                  {hasLevelChoices(character)
+                    ? 'Spend level-up points and picks'
+                    : 'View level ups'}
+                </button>
+              ) : (
+                <p class="hint">Return to the rig to manage level ups under Crew and rig.</p>
+              )}
+            </OperatorSheet>
           </SheetDialog>
         )}
       </>
@@ -247,6 +271,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
             message={message}
             tabs={
               <WastesTabs
+                crew={world.crew}
                 screen={shown}
                 town={town}
                 onCreateOperator={onCreate}
@@ -268,7 +293,15 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
             onCharacter={setCharacterId}
           />
         )}
-        {shown === 'crew' && <CrewScreen ctx={ctx} world={world} play={play} message={message} />}
+        {shown === 'crew' && (
+          <CrewScreen
+            ctx={ctx}
+            world={world}
+            play={play}
+            message={message}
+            onCharacter={setCharacterId}
+          />
+        )}
       </div>
     </>,
   );

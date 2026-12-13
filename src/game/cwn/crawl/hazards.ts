@@ -12,8 +12,9 @@ import type { Rng } from '../../../rules/rng.ts';
 import { MEDKITS } from '../combat/setup.ts';
 import { operatorSheet } from '../sheet.ts';
 import { artSkillBonus, hasArt } from '../graced.ts';
-import { addLog, type WastesContext } from '../wastes/world.ts';
-import { crawlSite, type Crawl } from './levels.ts';
+import { addLog, replaceOperator, type WastesContext } from '../wastes/world.ts';
+import { afterLoss, loseOperator } from '../wastes/losses.ts';
+import { crawlSite, walkers, type Crawl } from './levels.ts';
 import { sealedLevel } from '../net/effects.ts';
 
 /** How many of a group: a fixed number or dice, at least one. */
@@ -60,11 +61,11 @@ export function harm(
   const o = w.crew.find((x) => x.id === id);
   if (!o || damage <= 0) return;
   if (o.hp > damage) {
-    w.crew = w.crew.map((x) => (x.id === id ? { ...x, hp: x.hp - damage } : x));
+    replaceOperator(w, id, (x) => ({ ...x, hp: x.hp - damage }));
     return;
   }
   const frail = w.frail.some((f) => f.id === id);
-  const medics = w.crew.filter((x) => x.id !== id && x.skills.heal !== undefined);
+  const medics = walkers(w).filter((x) => x.id !== id && x.skills.heal !== undefined);
   const top = Math.max(...medics.map((x) => x.skills.heal as number));
   const medic = medics.find((x) => x.skills.heal === top);
   // Arcane Skill in Heal stands in for the medkit (6.3.1.1).
@@ -74,7 +75,7 @@ export function harm(
       artSkillBonus(ctx.data, medic, 'heal') > 0);
   // 6.3.1.1 Refulgent Vitality: stable at once.
   if (!frail && hasArt(ctx.data, o, 'refulgent-vitality')) {
-    w.crew = w.crew.map((x) => (x.id === id ? { ...x, hp: 1 } : x));
+    replaceOperator(w, id, (x) => ({ ...x, hp: 1 }));
     w.frail = [...w.frail, { id, tried: false }];
     addLog(w, `${o.name} goes down, and their flesh knits. ${o.name} is Frail.`);
     return;
@@ -93,19 +94,14 @@ export function harm(
       cwnStabilizeDifficulty(0, kit),
     ).success;
   if (saved) {
-    w.crew = w.crew.map((x) => (x.id === id ? { ...x, hp: 1 } : x));
+    replaceOperator(w, id, (x) => ({ ...x, hp: 1 }));
     w.frail = [...w.frail, { id, tried: false }];
     addLog(w, `${o.name} goes down, and ${medic.name} stabilizes them. ${o.name} is Frail.`);
     return;
   }
-  w.crew = w.crew.filter((x) => x.id !== id);
-  w.frail = w.frail.filter((f) => f.id !== id);
+  loseOperator(w, id);
   addLog(w, `${o.name} is dead.`);
-  if (w.crew.length === 0) {
-    w.over = true;
-    w.crawl = null;
-    addLog(w, 'The crew is lost in the wastes.');
-  }
+  afterLoss(w);
 }
 
 /** A trap goes off on an operator: its damage, an Evasion save for half (2.3.0). */

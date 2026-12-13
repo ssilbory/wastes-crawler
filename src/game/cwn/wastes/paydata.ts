@@ -7,7 +7,7 @@ import { sellPrice } from '../../../rules/cwn/settlements.ts';
 import { revealContractSource } from './contract.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
-import { addLog, type WastesContext } from './world.ts';
+import { addLog, replaceOperator, type WastesContext } from './world.ts';
 
 /** A local recovery job using the existing Copy File action (vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt, 4.2.6). */
 export function acceptContract(ctx: WastesContext, w: WastesWorld): string | null {
@@ -37,7 +37,7 @@ export function sellPaydata(
   if (take === 'credits') {
     if (!site?.services.credits) return 'credits are only paid at a city gate';
     const holder = (w.crew.find((o) => o.id === data.holder) ?? w.crew[0]) as Operator;
-    w.crew = w.crew.map((o) => (o === holder ? { ...o, cash: o.cash + data.value } : o));
+    replaceOperator(w, holder.id, (o) => ({ ...o, cash: o.cash + data.value }));
     addLog(w, `The crew sells paydata at ${site.name} for $${data.value} in credits.`);
   } else {
     if (!site?.services.trade) return 'paydata is sold at trade posts';

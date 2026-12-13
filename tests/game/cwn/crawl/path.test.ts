@@ -146,7 +146,7 @@ describe('walkCrew', () => {
   });
 
   it('stops on its first step when the hacker stays behind, jacked in by cable', () => {
-    const { w, crawl } = inside();
+    const { w, crawl } = inside([lead(), lead({ id: 'b', name: 'b' })]);
     const hacker = w.crew[0] as (typeof w.crew)[number];
     w.net = {
       site: crawl.site,

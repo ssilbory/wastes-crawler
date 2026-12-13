@@ -111,6 +111,14 @@ export function hackerPenalty(w: WastesWorld, s: NetSession, o: Operator): numbe
   );
 }
 
+/** Why the crew can't step away: a hacker jacked in by cable or wireless with no one else to go. */
+export function tiedToJack(w: WastesWorld): string | null {
+  const s = w.net;
+  if (!s || s.via === 'remote' || w.crawl?.hacker || w.crew.some((o) => o.id !== s.hacker))
+    return null;
+  return `${(w.crew[0] as Operator).name} is jacked in: jack out first`;
+}
+
 /** Before the crew steps away: a hacker jacked in by cable or wireless stays behind. */
 export function leaveHackerBehind(w: WastesWorld): void {
   const crawl = w.crawl;

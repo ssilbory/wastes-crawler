@@ -13,6 +13,7 @@ import { wandsAfterFight } from './magic-gear.ts';
 import { spiritsAfterFight } from './spirits.ts';
 import { addLog } from './world.ts';
 import { catchInfections } from './infection.ts';
+import { afterLoss, loseOperator } from './losses.ts';
 
 const emptied = (c: Combatant) =>
   c.weapons.reduce((t, wp) => t + ((wp.magazine ?? 0) - (wp.loaded ?? 0)), 0);
@@ -51,6 +52,7 @@ export function bringBackCrew(w: WastesWorld, b: Battle, rng: Rng): void {
   catchInfections(w, b, rng);
   magicAfterFight(w, ops);
   wandsAfterFight(w, ops);
+  const dead = ops.filter((c) => c.status === 'dead').map((c) => c.id);
   w.crew = w.crew.flatMap((o) => {
     const c = ops.find((x) => x.id === o.id);
     // An operator left out of the fight (a hacker jacked in elsewhere) comes back as they were.
@@ -69,6 +71,8 @@ export function bringBackCrew(w: WastesWorld, b: Battle, rng: Rng): void {
     return [{ ...o, hp, drones }];
   });
   spiritsAfterFight(w, b);
+  for (const id of dead) loseOperator(w, id);
+  if (dead.length > 0 && afterLoss(w)) return;
   // Heal Injury lifts Frailty (6.1.3.5).
   const cured = (id: string) => ops.find((c) => c.id === id)?.frail === false;
   const kept = w.frail.filter((f) => w.crew.some((o) => o.id === f.id) && !cured(f.id));

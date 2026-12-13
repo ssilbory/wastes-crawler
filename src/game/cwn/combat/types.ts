@@ -216,8 +216,9 @@ export interface Combatant {
   status: Status;
   /** Took a Traumatic Hit this fight (2.5.6). */
   traumatized: boolean;
-  /** Rounds since falling Mortally Wounded (2.5.1). */
+  /** Full rounds since falling Mortally Wounded (2.5.1), and the round of the fall. */
   mortalRounds: number;
+  fellRound?: number;
   cover: boolean;
   /** Immune to melee Shock (Close Combatant). */
   ignoresMeleeShock: boolean;

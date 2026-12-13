@@ -1,4 +1,5 @@
 import { ContractEntry } from './ContractEntry.tsx';
+import { hasLevelChoices, levelProgress } from './level-progress.ts';
 import { attributeHelp } from './data.ts';
 import { usePressHint } from '../hint.tsx';
 import { useState } from 'preact/hooks';
@@ -13,7 +14,7 @@ import {
   type Result,
 } from '../../game/cwn/advance.ts';
 import { nextRung, rungOf, seeEnding } from '../../game/cwn/crawl/ladder.ts';
-import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { replaceOperator, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { Select } from '../builder/Field.tsx';
 import { play as playSound } from '../sound.ts';
@@ -67,7 +68,7 @@ function LevelUp(props: { ctx: WastesContext; o: Operator; play: Play }) {
       if (!r.ok) return r.reason;
       const { skillPoints, pendingFoci, pendingEdges } = r.operator;
       if (skillPoints + pendingFoci + pendingEdges === 0) playSound('level');
-      w.crew = w.crew.map((x) => (x.id === o.id ? r.operator : x));
+      replaceOperator(w, o.id, r.operator);
       return null;
     });
   const picked = ctx.data.foci.find((f) => f.id === focus);
@@ -76,7 +77,13 @@ function LevelUp(props: { ctx: WastesContext; o: Operator; play: Play }) {
     .map((g) => grantChoices(ctx.data, g, o.magic))
     .find((c) => c.length > 1);
   return (
-    <div role="group" aria-label={`${o.name} levels up`} {...pressHint}>
+    <div
+      id={`crew-level-${o.id}`}
+      tabIndex={-1}
+      role="group"
+      aria-label={`${o.name} levels up`}
+      {...pressHint}
+    >
       <h3>
         {o.name}, level {o.level}: {o.skillPoints} skill points
         {o.pendingFoci > 0 ? `, ${o.pendingFoci} Focus pick` : ''}
@@ -171,14 +178,33 @@ function LevelUp(props: { ctx: WastesContext; o: Operator; play: Play }) {
 }
 
 /** Level-ups waiting at the rig (CWN 2.7.1). */
-export function LevelUpPanel(props: { ctx: WastesContext; world: WastesWorld; play: Play }) {
-  const ready = props.world.crew.filter(
-    (o) => o.skillPoints > 0 || o.pendingFoci > 0 || o.pendingEdges > 0,
-  );
-  if (ready.length === 0) return null;
+export function LevelUpPanel(props: {
+  ctx: WastesContext;
+  world: WastesWorld;
+  play: Play;
+  onCharacter: (id: string) => void;
+}) {
+  const { crew } = props.world;
+  const ready = crew.filter(hasLevelChoices);
+  const { xp } = props.ctx.ladder;
   return (
-    <section class="sheet" aria-label="Level ups">
-      <h2>Level ups</h2>
+    <section class="sheet crew-levels" id="crew-levels" tabIndex={-1} aria-label="Level ups">
+      <h2>Crew and level ups</h2>
+      <ul class="crew-sheets">
+        {crew.map((o) => (
+          <li key={o.id}>
+            <button type="button" onClick={() => props.onCharacter(o.id)}>
+              {o.name} · Sheet and inventory
+            </button>
+            <span>{levelProgress(o)}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="hint">
+        Levels apply automatically. Each operator earns {xp.clearedSite} XP for clearing a crawl
+        site and {xp.boss} XP for beating a boss. Road fights give no XP.
+      </p>
+      {ready.length === 0 && <p>No points or picks to spend.</p>}
       {ready.map((o) => (
         <LevelUp key={o.id} ctx={props.ctx} o={o} play={props.play} />
       ))}

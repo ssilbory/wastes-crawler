@@ -108,17 +108,16 @@ export function driveOff(ctx: WastesContext, w: WastesWorld, rng: Rng): string |
   }
   for (const line of b.log) addLog(w, line);
   bringBackCrew(w, b, rng);
+  if (w.over) {
+    w.encounter = null;
+    return null;
+  }
   if (isUp(b.combatants[0] as Combatant)) {
     w.encounter = null;
     addLog(w, 'The rig drives off.');
   } else {
     enc.caught = true;
     addLog(w, 'The rig is stopped, and the crew must fight on foot.');
-  }
-  if (w.crew.length === 0) {
-    w.encounter = null;
-    w.over = true;
-    addLog(w, 'The crew is lost in the wastes.');
   }
   return null;
 }

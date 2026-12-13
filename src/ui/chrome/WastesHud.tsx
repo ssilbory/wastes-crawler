@@ -51,6 +51,7 @@ export function WastesHud(props: {
         })}
       </span>
       <WastesTabs
+        crew={w.crew}
         screen={props.screen}
         town={props.town}
         onCreateOperator={props.onCreateOperator}

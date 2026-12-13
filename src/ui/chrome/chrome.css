@@ -176,6 +176,47 @@
   min-width: 0;
 }
 
+.crew-levels {
+  grid-column: 1 / -1;
+}
+
+.crew-sheets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+}
+
+.crew-sheets li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.crew-sheets button {
+  white-space: normal;
+}
+
+.crew-inventory ul {
+  padding: 0;
+}
+
+.crew-inventory li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.crew-inventory button {
+  white-space: normal;
+}
+
 /* Chrome Wastes crawl views. */
 .crawl-view:not(.transit-view, .shop-view, .relay-view) .dungeon-view {
   filter: saturate(0.4) sepia(0.25);

@@ -7,6 +7,8 @@ import { copyFile, moveNode, terminate } from '../../../../src/game/cwn/net/acti
 import { deviceQuiet, sealedLevel } from '../../../../src/game/cwn/net/effects.ts';
 import { runProgram } from '../../../../src/game/cwn/net/programs.ts';
 import { jackIn } from '../../../../src/game/cwn/net/session.ts';
+import { operatorSheet } from '../../../../src/game/cwn/sheet.ts';
+import { nth } from '../combat/helpers.ts';
 import { lead } from '../crawl/helpers.ts';
 import { hacker, inside, LOADED, netCtx, s } from './helpers.ts';
 
@@ -184,10 +186,37 @@ describe('running programs (CWN 4.2.1, 4.3)', () => {
     );
     expect(runProgram(dogCtx, d, s([1, 1, 6, 6]), 'stun', 'avatar', 'watchdog', 'free')).toBeNull();
     expect(net(d).log.at(-1)).toBe('Stun Avatar misses the Talented Pro (watchdog).');
+    // 2.3.4: a tie goes to the hacker.
+    const sheet = operatorSheet(dogCtx.data, dogCtx.rules, nth(d.crew, 0));
+    const tie = 3 + 3 + 3 - (sheet.modifiers.int + 2 + 1);
+    const first = Math.min(6, tie - 1);
+    fresh(d);
     expect(
-      runProgram(dogCtx, d, s([6, 6, 1, 1, 1, 1]), 'kill', 'avatar', 'watchdog', 'main'),
+      runProgram(
+        dogCtx,
+        d,
+        s([first, tie - first, 3, 3, 1, 1]),
+        'stun',
+        'avatar',
+        'watchdog',
+        'main',
+      ),
+    ).toBeNull();
+    expect(net(d).log.at(-1)).toBe('Stun Avatar hits the Talented Pro (watchdog) for 2.');
+    fresh(d);
+    here(dogCtx, d).state.net.damage = {};
+    // Kill's Trauma Die: 5 misses the Trauma Target of 6; 6 makes it x3.
+    expect(
+      runProgram(dogCtx, d, s([6, 6, 1, 1, 1, 1, 5]), 'kill', 'avatar', 'watchdog', 'main'),
     ).toBeNull();
     expect(net(d).log.at(-1)).toBe('Kill Avatar hits the Talented Pro (watchdog) for 2.');
+    fresh(d);
+    expect(
+      runProgram(dogCtx, d, s([6, 6, 1, 1, 1, 1, 6]), 'kill', 'avatar', 'watchdog', 'main'),
+    ).toBeNull();
+    expect(net(d).log.at(-1)).toBe(
+      'Kill Avatar hits the Talented Pro (watchdog), a Traumatic Hit, for 6.',
+    );
   });
 });
 

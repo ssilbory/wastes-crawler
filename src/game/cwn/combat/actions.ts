@@ -42,6 +42,10 @@ function moveSlot(c: Combatant): 'move' | 'main' | null {
   return c.mainUsed ? null : 'main';
 }
 
+/** A charge reaches close or melee, pulling a foe on foot into melee (Sam's call, Range bands). */
+export const chargeable = (t: Combatant) =>
+  !t.aboard && t.kind !== 'vehicle' && (t.band === 'close' || t.band === 'melee');
+
 const NEEDS_MAIN = ['attack', 'charge', 'withdraw', 'total-defense', 'first-aid', 'drone-attack'];
 
 function attackProblem(
@@ -54,9 +58,11 @@ function attackProblem(
   if (!weapon || !target || target.side === actor.side || !isUp(target)) return 'no such target';
   if (a.kind === 'charge') {
     if (actor.moveUsed) return 'a charge needs the Move action too';
-    return actor.band === 'close' && weapon.melee
-      ? null
-      : 'charge from close range with a melee weapon';
+    if (actor.band !== 'close' || !weapon.melee)
+      return 'charge from close range with a melee weapon';
+    if (!chargeable(target)) return 'out of a charge’s reach';
+    const reach = aim(b, { ...actor, band: 'melee' }, weapon, { ...target, band: 'melee' });
+    return reach.ok ? null : reach.reason;
   }
   const sighted = aim(b, actor, weapon, target);
   if (!sighted.ok) return sighted.reason;
@@ -216,6 +222,8 @@ export function act(b: Battle, rng: Rng, a: Action): string | null {
       actor.band = 'melee';
       actor.cover = false;
       actor.charging = true;
+      target.band = 'melee';
+      target.cover = false;
       b.log.push(`${actor.name} charges.`);
       attack(b, rng, actor, actor.weapons[a.weapon] as CombatWeapon, target, { charge: true });
       break;

@@ -18,11 +18,11 @@ import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
 import { DAY_SPENT, passDay } from './travel.ts';
 import { operatorSheet } from '../sheet.ts';
 import { cureInfection, passSteps } from './infection.ts';
-import { addLog, type WastesContext } from './world.ts';
+import { addLog, replaceOperator, type WastesContext } from './world.ts';
 
 const opIn = (w: WastesWorld, id: string) => w.crew.find((o) => o.id === id);
 const update = (w: WastesWorld, o: Operator) => {
-  w.crew = w.crew.map((x) => (x.id === o.id ? o : x));
+  replaceOperator(w, o.id, o);
 };
 
 /**
