@@ -9,10 +9,7 @@ import { endPrograms } from './hacking.ts';
 import { endSpellRound, startSpellTurn } from './conditions.ts';
 import type { Battle, Combatant, Side } from './types.ts';
 
-/**
- * 2.4.2: a side rolls 1d8 plus its operators' best Dex modifier, even below 0, twice with Alert
- * (1.6.1); NPCs add nothing.
- */
+/** 2.4.2: 1d8 plus the operators' best Dex modifier, even below 0; twice with Alert (1.6.1). */
 function sideInitiative(rng: Rng, members: readonly Combatant[], side: Side): number {
   const ops = members.filter((m) => m.kind === 'operator');
   const best = side === 'party' && ops.length > 0 ? Math.max(...ops.map((m) => m.dexModifier)) : 0;

@@ -42,10 +42,7 @@ function moveSlot(c: Combatant): 'move' | 'main' | null {
   return c.mainUsed ? null : 'main';
 }
 
-/**
- * A charge goes from close to melee (Sam's call, docs/rules-adaptation.md, Chrome Wastes: Range
- * bands), pulling a foe on foot in the close band into melee as an engaging foe does (engage.ts).
- */
+/** A charge reaches close or melee, pulling a foe on foot into melee (Sam's call, Range bands). */
 export const chargeable = (t: Combatant) =>
   !t.aboard && t.kind !== 'vehicle' && (t.band === 'close' || t.band === 'melee');
 

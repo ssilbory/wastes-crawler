@@ -31,10 +31,7 @@ export function loseOperator(w: WastesWorld, id: string): void {
   if (w.crawl?.hacker?.id === id) w.crawl.hacker = null;
 }
 
-/**
- * After a loss: with no one left the crew is lost and the game is over (true). A hacker left
- * behind, jacked in, who is all that's left becomes the crew where they sit.
- */
+/** After a loss: true when no one is left; a lone hacker left behind becomes the crew there. */
 export function afterLoss(w: WastesWorld): boolean {
   if (w.crew.length === 0) {
     w.over = true;

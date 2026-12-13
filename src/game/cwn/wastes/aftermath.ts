@@ -21,8 +21,7 @@ const emptied = (c: Combatant) =>
 /**
  * The dying are stabilized by the best medic or die; the stabilized and the knocked out come to
  * on 1 HP, the stabilized Frail (2.5.1). Guns, the rig's mounts too, are topped up from the
- * bullets left. The rig keeps its damage; the dead leave the crew, and with no one left the game
- * is over (losses.ts).
+ * bullets left. The rig keeps its damage; the dead leave the crew.
  */
 export function bringBackCrew(w: WastesWorld, b: Battle, rng: Rng): void {
   const ops = b.combatants.filter((c) => c.kind === 'operator');

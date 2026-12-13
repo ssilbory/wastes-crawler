@@ -60,10 +60,7 @@ function wreck(b: Battle, rng: Rng, vehicle: Combatant, damage: number): void {
   }
 }
 
-/**
- * 2.5.1, 2.5.6: what reaching 0 HP means for each kind of combatant; `injured` is a Major Injury
- * with no save against it (2.4.8.2).
- */
+/** 2.5.1, 2.5.6: what 0 HP means for each kind; `injured` is a Major Injury, no save (2.4.8.2). */
 function fall(
   b: Battle,
   rng: Rng,
