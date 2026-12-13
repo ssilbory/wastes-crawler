@@ -20,6 +20,7 @@ import { passQuarter } from '../../../src/game/world/quarter.ts';
 import { parseWorld, serializeWorld } from '../../../src/game/world/save.ts';
 import { WORLD_MIGRATIONS } from '../../../src/game/world/save-migrations.ts';
 import { addLoot } from '../../../src/game/world/shop.ts';
+import { wipe } from '../../../src/game/world/town.ts';
 import { stopAfter, snapshot, travelOn } from '../../../src/game/world/travel-on.ts';
 import type { Member, World } from '../../../src/game/world/types.ts';
 import { openHighRoad, sigilEscape } from '../../../src/game/world/waygates.ts';
@@ -220,6 +221,14 @@ describe('moving on while too laden', () => {
     nearlyFull(-1, w);
     w.laden = { dice: [4], components: [], before: 0 };
     expect(bindable(w, data, m)).toEqual([]);
+  });
+});
+
+describe('a party wiped while too laden', () => {
+  it('leaves no pickup waiting on the next party', () => {
+    const w = laden();
+    wipe(w, data);
+    expect(w.laden).toBeNull();
   });
 });
 
