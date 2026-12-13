@@ -66,6 +66,45 @@ describe('floating numbers', () => {
     expect(floats(b, 0, new Map()).size).toBe(0);
   });
 
+  it('floats what the blows leave unexplained: healed or burned after a hit, harmed after a miss', () => {
+    const b = standardBattle([['thug-or-militia']]);
+    const [snag, thug] = [who(b, 'Snag'), who(b, 'foe-0-0')];
+    thug.hp = 20;
+    snag.hp = 10;
+    const hp = hpOf(b);
+    b.rng = scriptedRng([15, 4]);
+    resolveAttack(b, snag, snag.attacks[0] as Attack, thug);
+    thug.hp += 3;
+    expect(floats(b, 0, hp).get(thug.id)).toEqual([
+      { text: '-7', kind: 'hit' },
+      { text: '+3', kind: 'heal' },
+    ]);
+    thug.hp -= 5;
+    expect(floats(b, 0, hp).get(thug.id)).toEqual([
+      { text: '-7', kind: 'hit' },
+      { text: '-2', kind: 'harm' },
+    ]);
+    b.rng = scriptedRng([1]);
+    const [from, was] = [b.events?.length ?? 0, thug.hp];
+    resolveAttack(b, snag, snag.attacks[1] as Attack, thug);
+    thug.hp -= 4;
+    expect(floats(b, from, new Map([[thug.id, was]])).get(thug.id)).toEqual([
+      { text: 'miss', kind: 'miss' },
+      { text: '-4', kind: 'harm' },
+    ]);
+  });
+
+  it('floats no healing for a killing blow that rolled more than the HP left', () => {
+    const b = standardBattle([['thug-or-militia']]);
+    const [snag, thug] = [who(b, 'Snag'), who(b, 'foe-0-0')];
+    thug.hp = 3;
+    const hp = hpOf(b);
+    b.rng = scriptedRng([15, 4]);
+    resolveAttack(b, snag, snag.attacks[0] as Attack, thug);
+    expect(thug.hp).toBe(0);
+    expect(floats(b, 0, hp).get(thug.id)).toEqual([{ text: '-7', kind: 'hit' }]);
+  });
+
   it('keeps only the latest few per slot, and none without events', () => {
     const b = standardBattle([['thug-or-militia']]);
     b.events = Array.from({ length: 6 }, (_, i) => ({
@@ -74,7 +113,9 @@ describe('floating numbers', () => {
       target: 'foe-0-0',
       amount: i + 1,
     }));
-    const list = floats(b, 0, hpOf(b)).get('foe-0-0');
+    // HP before that the six blows, 21 in all, account for.
+    const hp = new Map([...hpOf(b), ['foe-0-0', who(b, 'foe-0-0').hp + 21]]);
+    const list = floats(b, 0, hp).get('foe-0-0');
     expect(list).toHaveLength(MAX_FLOATS);
     expect(list?.at(-1)?.text).toBe('-6');
     b.events = null;
@@ -120,6 +161,24 @@ describe('floating numbers in a Chrome Wastes fight', () => {
     ]);
     expect(out.get('a')).toEqual([{ text: '-3', kind: 'harm' }]);
     expect(flash(out.get('t'))).toBe('struck');
+  });
+
+  it('floats HP the blows leave unexplained, but no healing from overkill', () => {
+    const a = cwnFighter('a', { band: 'melee', hp: 20, maxHp: 20 });
+    const t = cwnFoe('t', { band: 'melee', meleeAc: 15, hp: 30, maxHp: 30, soak: 0 });
+    const b = cwnBattle([a, t], { events: [] });
+    const hp = new Map(b.combatants.map((c) => [c.id, c.hp]));
+    cwnAttack(b, scriptedRng([19, 4]), a, knife({ shock: null, trauma: null }), t);
+    t.hp += 1;
+    expect(floats(b, 0, hp).get('t')).toEqual([
+      { text: '-4', kind: 'hit' },
+      { text: '+1', kind: 'heal' },
+    ]);
+    t.hp = 2;
+    const from = b.events?.length ?? 0;
+    cwnAttack(b, scriptedRng([19, 4]), a, knife({ shock: null, trauma: null }), t);
+    expect(t.hp).toBe(0);
+    expect(floats(b, from, new Map([['t', 2]])).get('t')).toEqual([{ text: '-4', kind: 'hit' }]);
   });
 
   it('reads a battle that kept no blows from its HP alone', () => {

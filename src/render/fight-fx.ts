@@ -1,6 +1,6 @@
 // What the fight screen shows moving (docs/presentation-plan.md, V3): who acts next this round, and
 // the numbers that float up off a slot after a batch of turns. Read-only; the blows come from the
-// battle's events (src/game/combat/attack.ts, src/game/cwn/combat/events.ts), else HP change.
+// battle's events (src/game/combat/attack.ts, src/game/cwn/combat/events.ts) and HP change.
 import { describe } from '../game/combat/commands.ts';
 import { canAct } from '../game/combat/targeting.ts';
 import type { Battle, BattleEvent, SideId } from '../game/combat/types.ts';
@@ -45,7 +45,7 @@ export interface FxSource {
 
 /**
  * The numbers to float over each slot after a batch of turns: every blow since `eventsFrom`, and,
- * for anyone whose HP changed without a blow (a spell, a fire, a healing), the change itself.
+ * for any change in HP the blows don't explain (a spell, a fire, a healing), that change itself.
  */
 export function floats(
   b: FxSource,
@@ -53,13 +53,20 @@ export function floats(
   hpBefore: ReadonlyMap<string, number>,
 ): Map<string, Float[]> {
   const out = new Map<string, Float[]>();
+  const lost = new Map<string, number>();
   const add = (id: string, f: Float) => out.set(id, [...(out.get(id) ?? []), f]);
-  for (const e of (b.events ?? []).slice(eventsFrom))
+  for (const e of (b.events ?? []).slice(eventsFrom)) {
     add(e.target, { text: TEXT[e.kind](e.amount), kind: e.kind });
+    if (e.kind === 'hit' || e.kind === 'shock')
+      lost.set(e.target, (lost.get(e.target) ?? 0) + e.amount);
+  }
   for (const c of b.combatants) {
     const before = hpBefore.get(c.id);
-    if (before === undefined || before === c.hp || out.has(c.id)) continue;
-    const delta = c.hp - before;
+    if (before === undefined) continue;
+    // Blows record the damage rolled, so they explain no more loss than there was HP to lose.
+    const explained = Math.min(lost.get(c.id) ?? 0, Math.max(0, before));
+    const delta = c.hp - (before - explained);
+    if (delta === 0) continue;
     add(c.id, delta < 0 ? { text: `${delta}`, kind: 'harm' } : { text: `+${delta}`, kind: 'heal' });
   }
   for (const [id, list] of out) out.set(id, list.slice(-MAX_FLOATS));
