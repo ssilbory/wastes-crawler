@@ -145,7 +145,7 @@ export function endCrawlFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng
   if (w.over) return;
   crawl.fight = null;
   if (b.winner === 'party') {
-    noteBeaten(w, crawlFightKeys(ctx, fight));
+    if (!b.escaped) noteBeaten(w, crawlFightKeys(ctx, fight));
     if (fight.key) (w.sites[crawl.site] as SiteState).done.push(fight.key);
     if (fight.foes) spoils(ctx, w, b, fight.foes, rng);
     else addLog(w, 'The sentry gun is scrap.');

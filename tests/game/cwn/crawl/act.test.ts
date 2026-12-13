@@ -209,6 +209,20 @@ describe('fights inside', () => {
     expect(() => beginCrawlFight(crawlCtx, inside(), createRng('f'))).toThrow('no fight');
   });
 
+  it('counts a won fight against its foes, but not one the crew got away from', () => {
+    const fight = (escaped: boolean) => {
+      const w = inside();
+      crawl(w).fight = { key: null, foes: null, sentry: 'sentry-rifle', rung: null, count: 1 };
+      const b = beginCrawlFight(crawlCtx, w, createRng('f'));
+      b.winner = 'party';
+      b.escaped = escaped;
+      endCrawlFight(crawlCtx, w, b, createRng('l'));
+      return w.foes;
+    };
+    expect(fight(false)).toEqual({ 'sentry:sentry-rifle': { met: 1, beaten: 1 } });
+    expect(fight(true)).toEqual({ 'sentry:sentry-rifle': { met: 1, beaten: 0 } });
+  });
+
   it('plays a whole sentry fight out', () => {
     const w = inside();
     crawl(w).fight = {
