@@ -17,6 +17,7 @@ import type { Rng } from '../../rules/rng.ts';
 import { isShortcut } from '../keys.ts';
 import { PHONE, useMedia } from '../media.ts';
 import { getSettings } from '../settings-store.ts';
+import { play as playSound } from '../sound.ts';
 import { DungeonControls } from '../world/DungeonControls.tsx';
 import { DungeonView } from '../world/DungeonView.tsx';
 import { PopOut } from '../world/PopOut.tsx';
@@ -29,6 +30,13 @@ import { Readouts } from './WastesReadouts.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 type Popup = 'map' | 'network' | 'log';
+
+/** A step that sounds like the fantasy crawl's: a step when taken, a bump when blocked. */
+function stepSounded(...args: Parameters<typeof stepCrew>): string | null {
+  const why = stepCrew(...args);
+  playSound(why === null ? 'step' : 'bump');
+  return why;
+}
 
 /** Inside a crawl site on one screen: readouts, the view and minimap, the pad, and crew. */
 export function CrawlScreen(props: {
@@ -73,24 +81,29 @@ export function CrawlScreen(props: {
       else if (action === 'stairs') go((w, rng) => takeStairs(ctx, w, rng));
       else {
         const way = action === 'step-left' ? 'left' : action === 'step-right' ? 'right' : action;
-        go((w, rng) => stepCrew(ctx, w, rng, way));
+        go((w, rng) => stepSounded(ctx, w, rng, way));
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [ctx]);
   // Walking to a square picked on the map, a step at a time; a stop says why on the line above the pad.
-  const walk = useWalk((to: Cell) => {
-    let r: WalkResult = { kind: 'stopped', reason: null };
-    play((w, rng) => {
-      r = walkCrew(ctx, w, rng, to);
-      return r.kind === 'stopped' ? r.reason : null;
-    });
-    return r;
-  });
+  const walk = useWalk(
+    (to: Cell) => {
+      let r: WalkResult = { kind: 'stopped', reason: null };
+      play((w, rng) => {
+        r = walkCrew(ctx, w, rng, to);
+        return r.kind === 'stopped' ? r.reason : null;
+      });
+      return r;
+    },
+    (r) => {
+      if (r.kind !== 'stopped') playSound('step');
+    },
+  );
   const phone = useMedia(PHONE);
   const move = (m: PartyMove) =>
-    play((w, rng) => ('turn' in m ? turnCrew(w, m.turn) : stepCrew(ctx, w, rng, m.step)));
+    play((w, rng) => ('turn' in m ? turnCrew(w, m.turn) : stepSounded(ctx, w, rng, m.step)));
   const atExit = stairsAt(h, h.crawl.at) === 'out';
   const button = (label: string, fn: Parameters<Play>[0], lit = false) => (
     <button type="button" class={lit ? 'create' : undefined} onClick={() => play(fn)}>
