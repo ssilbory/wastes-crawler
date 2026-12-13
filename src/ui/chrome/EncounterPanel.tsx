@@ -5,6 +5,7 @@ import { driveOff, run } from '../../game/cwn/wastes/road.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { play as playSound } from '../sound.ts';
+import { useWastesThreat } from './useWastesThreat.ts';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -14,7 +15,10 @@ export function roadGetaway(w: WastesWorld): void {
   else if (!w.encounter) playSound('win');
 }
 
-/** What waits on the road: who, whether they mean harm, and fighting, running, or passing by. */
+/**
+ * What waits on the road: who, whether they mean harm, how a fight looks, and fighting, running,
+ * or passing by.
+ */
 export function EncounterPanel(props: {
   ctx: WastesContext;
   world: WastesWorld;
@@ -25,6 +29,7 @@ export function EncounterPanel(props: {
 }) {
   const { ctx, world, play, onFight } = props;
   const enc = world.encounter;
+  const threat = useWastesThreat(ctx, world);
   if (!enc) return null;
   const line = viewOf(ctx.content, world.map).map.encounters[
     enc.entry
@@ -43,6 +48,13 @@ export function EncounterPanel(props: {
             ? `come at the rig${line.ride ? ' in their vehicles' : ' on foot'}.`
             : 'watch the rig pass.'}
       </p>
+      <div class="threat" aria-live="polite">
+        {(threat ?? ['Weighing the odds…']).map((line) => (
+          <p key={line} class="hint">
+            {line}
+          </p>
+        ))}
+      </div>
       <div class="actions">
         <button type="button" class="create" onClick={() => onFight(false)}>
           {rigChoice ? `${attack} on foot` : enc.hostile ? attack : 'Attack them'}
