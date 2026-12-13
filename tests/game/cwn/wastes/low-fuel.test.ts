@@ -67,6 +67,10 @@ it('warns when the tank and the jerrycans won’t reach the nearest pump', () =>
   w.rig.spare = 0.9;
   expect(lowFuel(ctx, w)).toMatchObject({ need: 2.5, carried: 2.4 });
   expect(lowFuelWarning(ctx, w)).toBe('Low fuel: 2.4 aboard, 2.5 to reach Rustwater.');
+  w.rig.spare = 0.97;
+  expect(lowFuelWarning(ctx, w)).toBe('Low fuel: 2.4 aboard, 2.5 to reach Rustwater.');
+  w.rig.spare = 0.9999999;
+  expect(lowFuelWarning(ctx, w)).toBe('Low fuel: 2.4 aboard, 2.5 to reach Rustwater.');
   w.position = { col: 14, row: 12 };
   w.rig.fuel = w.rig.spare = 0;
   expect(lowFuel(ctx, w)).toBeNull();
