@@ -5,7 +5,7 @@ import { roll, rollDie } from '../../../rules/dice.ts';
 import { hexKey, type Hex } from '../../../rules/hex.ts';
 import { createRng, type Rng } from '../../../rules/rng.ts';
 import { meet, pickEncounter } from './encounters.ts';
-import { storeFuel } from './fuel.ts';
+import { fuelSpace, storeFuel } from './fuel.ts';
 import { viewOf } from './map.ts';
 import { busy } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
@@ -36,6 +36,12 @@ export function unspentWrecks(content: WastesContent, w: WastesWorld, mapId = w.
   return new Set([...wrecksOn(content, w, mapId)].filter((k) => !spent.has(k)));
 }
 
+/** Whether the tank or the jerrycans have room for any fuel. */
+export function roomForFuel(ctx: WastesContext, w: WastesWorld): boolean {
+  const room = fuelSpace(ctx, w);
+  return room.fuel + room.spare > 1e-9;
+}
+
 /** Whether a wreck waits to be siphoned at a hex of the rig's map. */
 export function wreckAt(ctx: WastesContext, w: WastesWorld, h: Hex = w.position): boolean {
   return unspentWrecks(ctx.content, w).has(hexKey(h));
@@ -49,6 +55,7 @@ export function siphonWreck(ctx: WastesContext, w: WastesWorld, rng: Rng): strin
   const stop = busy(w);
   if (stop) return stop;
   if (!wreckAt(ctx, w)) return 'there’s no wreck to siphon here';
+  if (!roomForFuel(ctx, w)) return 'no room for more fuel';
   w.siphoned[w.map] = [...(w.siphoned[w.map] ?? []), hexKey(w.position)];
   const rules = ctx.content.wrecks;
   const found = storeFuel(ctx, w, Math.max(0, roll(rng, rules.fuel).total), 'spare');

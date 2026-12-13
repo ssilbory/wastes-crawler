@@ -3,6 +3,7 @@ import type { WastesContent } from '../../../../src/data/schemas/cwn/index.ts';
 import { parseWastesWorld, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
 import { newWastesWorld, type WastesContext } from '../../../../src/game/cwn/wastes/world.ts';
 import {
+  roomForFuel,
   siphonWreck,
   unspentWrecks,
   wreckAt,
@@ -96,17 +97,24 @@ describe('siphoning a wreck', () => {
   it('brings the map’s encounter on a 1 in N', () => {
     const c = everywhere(1);
     const w = fresh(c);
+    w.rig.spare = 0;
     expect(siphonWreck(c, w, createRng('noise'))).toBeNull();
     expect(w.encounter).not.toBeNull();
     w.position = { col: 3, row: 1 };
     expect(siphonWreck(c, w, scriptedRng([]))).toBe('deal with the encounter first');
   });
 
-  it('keeps what won’t fit, and only siphons where a wreck is', () => {
+  it('leaves the wreck when nothing fits, and spends it when some does', () => {
     const c = everywhere();
     const w = fresh(c);
+    expect(roomForFuel(c, w)).toBe(false);
+    expect(siphonWreck(c, w, scriptedRng([]))).toBe('no room for more fuel');
+    expect(w.siphoned).toEqual({});
+    w.rig.spare = 29;
+    expect(roomForFuel(c, w)).toBe(true);
     expect(siphonWreck(c, w, scriptedRng([6, 2]))).toBeNull();
-    expect(w.log.at(-1)).toBe('The crew siphons 0 fuel from the wreck.');
+    expect(w.log.at(-1)).toBe('The crew siphons 1 fuel from the wreck.');
+    expect(wreckAt(c, w)).toBe(false);
     w.position = { col: 1, row: 1 };
     expect(siphonWreck(c, w, scriptedRng([]))).toBe('there’s no wreck to siphon here');
     w.over = true;

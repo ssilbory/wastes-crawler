@@ -2,7 +2,7 @@ import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { travelTo } from '../../game/cwn/wastes/journey.ts';
 import { camp, driveTo, fuelShortfall, scavengeFuel } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
-import { siphonWreck, wreckAt } from '../../game/cwn/wastes/wrecks.ts';
+import { roomForFuel, siphonWreck, wreckAt } from '../../game/cwn/wastes/wrecks.ts';
 import { lowFuelWarning } from '../../render/wastes-info.ts';
 import type { Hex } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
@@ -54,7 +54,12 @@ export function WastesMapActions(props: {
         </button>
       )}
       {!busy && wreckAt(ctx, world) && (
-        <button type="button" onClick={() => play((w, rng) => siphonWreck(ctx, w, rng))}>
+        <button
+          type="button"
+          disabled={!roomForFuel(ctx, world)}
+          title={roomForFuel(ctx, world) ? undefined : 'No room for more fuel'}
+          onClick={() => play((w, rng) => siphonWreck(ctx, w, rng))}
+        >
           Siphon the wreck
         </button>
       )}
