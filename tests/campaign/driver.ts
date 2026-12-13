@@ -45,6 +45,11 @@ function townCare(w: World, data: GameData): void {
   }
 }
 
+/** Leaves the smallest new loot of a pickup too heavy to carry, so the next move isn't refused. */
+export function unload(w: World, data: GameData): void {
+  if (w.laden) leaveNewSmallest(w, data);
+}
+
 /** Settles the pending encounter (a garrison stood down, else a fight), then any laden pickup. */
 export function settle(w: World, data: GameData): void {
   for (let guard = 0; w.encounter && guard < 10; guard++) {
@@ -61,7 +66,7 @@ export function settle(w: World, data: GameData): void {
     if (result.outcome === 'enemy')
       throw new Wiped(`the party fell to ${fight.enemies.flat().join(', ')}`);
   }
-  if (w.laden) leaveNewSmallest(w, data);
+  unload(w, data);
 }
 
 /** The shortest route on the current level through open edges and doors. */
@@ -136,6 +141,7 @@ export function delve(
   hex: { col: number; row: number },
 ): void {
   enterRegion(w, region, hex);
+  unload(w, data);
   const r = enterDungeon(w, data);
   if (!r.ok) throw new Error(`can't go down at ${hex.col},${hex.row}: ${r.reason}`);
   settle(w, data);
