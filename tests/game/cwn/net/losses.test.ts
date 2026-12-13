@@ -29,6 +29,9 @@ describe('an operator lost (Sam’s calls: Networks, Left behind; CWN 6.2.3)', (
     w.access = { h: 3 };
     w.effort = { h: 1 };
     w.summonEffort = { h: 1 };
+    const care = { due: 30, malfunction: null };
+    w.cyberCare = { 'h:dermal-armor': care, 'hx:dermal-armor': care, 'a:dermal-armor': care };
+    w.spellUses = { 'h:pierce': 2, 'a:pierce': 1 };
     const spirit = { summoner: 'h', design: {}, cost: 1, hp: 1, called: true };
     w.spirits = [{ ...spirit, id: 's1' } as (typeof w.spirits)[number]];
     loseOperator(w, 'h');
@@ -45,6 +48,10 @@ describe('an operator lost (Sam’s calls: Networks, Left behind; CWN 6.2.3)', (
       [],
       null,
       null,
+    ]);
+    expect([Object.keys(w.cyberCare), w.spellUses]).toEqual([
+      ['hx:dermal-armor', 'a:dermal-armor'],
+      { 'a:pierce': 1 },
     ]);
     loseOperator(w, 'nobody');
     expect(afterLoss(w)).toBe(false);

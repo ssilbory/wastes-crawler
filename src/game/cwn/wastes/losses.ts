@@ -6,6 +6,9 @@ import { addLog } from './world.ts';
 
 const without = <T>(r: Record<string, T>, id: string): Record<string, T> =>
   Object.fromEntries(Object.entries(r).filter(([k]) => k !== id));
+/** Drops the "operator:thing" keys kept for this operator. */
+const withoutTheirs = <T>(r: Record<string, T>, id: string): Record<string, T> =>
+  Object.fromEntries(Object.entries(r).filter(([k]) => !k.startsWith(`${id}:`)));
 
 /** Takes an operator out of the crew and out of every record kept for them. */
 export function loseOperator(w: WastesWorld, id: string): void {
@@ -16,6 +19,8 @@ export function loseOperator(w: WastesWorld, id: string): void {
   w.access = without(w.access, id);
   w.effort = without(w.effort, id);
   w.summonEffort = without(w.summonEffort, id);
+  w.cyberCare = withoutTheirs(w.cyberCare, id);
+  w.spellUses = withoutTheirs(w.spellUses, id);
   w.spirits = w.spirits.filter((s) => s.summoner !== id);
   if (w.net?.hacker === id) w.net = null;
   if (w.crawl?.hacker?.id === id) w.crawl.hacker = null;
