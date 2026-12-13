@@ -4,8 +4,15 @@ import { viewOf } from '../../game/cwn/wastes/map.ts';
 import { driveOff, run } from '../../game/cwn/wastes/road.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
+import { play as playSound } from '../sound.ts';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
+
+/** After running or driving off: `win` once the crew is clear, `lose` if it is lost. */
+export function roadGetaway(w: WastesWorld): void {
+  if (w.over) playSound('lose');
+  else if (!w.encounter) playSound('win');
+}
 
 /** What waits on the road: who, whether they mean harm, and fighting, running, or passing by. */
 export function EncounterPanel(props: {
@@ -51,7 +58,11 @@ export function EncounterPanel(props: {
             onClick={() =>
               line.ride && props.onRun
                 ? props.onRun()
-                : play((w, rng) => (line.ride ? run(ctx, w, rng) : driveOff(ctx, w, rng)))
+                : play((w, rng) => {
+                    const why = line.ride ? run(ctx, w, rng) : driveOff(ctx, w, rng);
+                    if (why === null) roadGetaway(w);
+                    return why;
+                  })
             }
           >
             {line.ride ? 'Run' : 'Drive off'}

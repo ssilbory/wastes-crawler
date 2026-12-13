@@ -20,7 +20,7 @@ import { ZoomFrame } from '../world/ZoomFrame.tsx';
 import { ChaseScreen } from './ChaseScreen.tsx';
 import { CrewStrip } from './CrewStrip.tsx';
 import { dollars } from './data.ts';
-import { EncounterPanel } from './EncounterPanel.tsx';
+import { EncounterPanel, roadGetaway } from './EncounterPanel.tsx';
 import { WastesMapActions } from './WastesMapActions.tsx';
 import type { Payment } from '../../game/cwn/wastes/travel.ts';
 import { WastesMapPopups, type MapPopup } from './WastesMapPopups.tsx';
@@ -59,6 +59,7 @@ export function WastesMapScreen(props: {
       const r = chase(ctx, w, rng);
       if (typeof r === 'string') return r;
       if (scene) setLast({ scene, result: r });
+      roadGetaway(w);
       return null;
     });
   const view = viewOf(ctx.content, world.map);
