@@ -1,13 +1,14 @@
 // The party stash's weight (docs/rules-adaptation.md, Inventory in Phase 17: Party stash): loot
-// dice and components carried in common fill spare Stowed room, porters, pack beasts, and mounts
-// first, then the PCs with the most room, then their Overloaded margins (the Encumbrance and
-// Overloaded house rules, after vendor/wwn-srd/2.0 The Rules of the Game/2.9.0 Encumbrance.md).
+// dice and components carried in common fill spare Stowed room, porters, other hirelings, pack
+// beasts, and mounts first, then the PCs with the most room, then their Overloaded margins (the
+// Encumbrance and Overloaded house rules, after vendor/wwn-srd/2.0 The Rules of the Game/2.9.0
+// Encumbrance.md).
 import type { LootDice } from '../../data/schemas/index.ts';
 import { carryLoad, type Load } from '../../rules/encumbrance.ts';
 import type { GameData } from '../character/context.ts';
 import { componentName } from './components.ts';
 import { load } from './mounts.ts';
-import { carriers } from './loads.ts';
+import { stashCarriers } from './loads.ts';
 import { alive, memberSheet, note } from './members.ts';
 import { accrueShares } from './npcs.ts';
 import type { TownResult } from './services.ts';
@@ -46,7 +47,7 @@ export function partyLoad(w: World, data: GameData): PartyLoad {
     shares[id] = (shares[id] ?? 0) + share;
     left -= share;
   };
-  for (const c of carriers(w, data)) give(c.holder.id, c.capacity - load(data, c.holder));
+  for (const c of stashCarriers(w, data)) give(c.holder.id, c.capacity - load(data, c.holder));
   const pcs = alive(w).map((m) => ({ m, l: ownLoad(data, m) }));
   const byRoom = [...pcs].sort(
     (a, b) => b.l.stowedLimit - b.l.stowed - (a.l.stowedLimit - a.l.stowed),

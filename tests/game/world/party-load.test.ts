@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hike } from '../../../src/game/world/activities.ts';
 import { hire } from '../../../src/game/world/hire.ts';
+import { carriers, stowWith } from '../../../src/game/world/loads.ts';
 import { memberSheet } from '../../../src/game/world/members.ts';
 import { buyMount } from '../../../src/game/world/mounts.ts';
 import {
@@ -72,6 +73,29 @@ describe('the party stash’s weight (docs/rules-adaptation.md, Party stash)', (
     // Underground the mounts wait outside, so the PCs carry their part.
     w.dungeon = {} as World['dungeon'];
     expect(partyLoad(w, data).shares['mount-0']).toBeUndefined();
+  });
+
+  it('gives other hirelings 3 of the stash after porters, but none of the party’s gear', () => {
+    const w = world();
+    w.purse = 1000;
+    hire(w, data, 'guard');
+    hire(w, data, 'porter');
+    buyMount(w, data, 'riding-goat');
+    const [guard, porter] = w.npcs.map((n) => n.id) as [string, string];
+    w.loot = [{ count: 12 + 3 + 1, sides: 6 }];
+    expect(partyLoad(w, data).shares).toEqual({ [porter]: 12, [guard]: 3, 'mount-0': 1 });
+    expect(carriers(w, data).map((c) => c.holder.id)).toEqual([porter, 'mount-0']);
+    const snag = member(w, 'Snag');
+    expect(() => stowWith(w, data, snag.id, 0, guard)).toThrow(`no carrier ${guard}`);
+    w.dungeon = {} as World['dungeon'];
+    expect(partyLoad(w, data).shares[guard]).toBe(3);
+    // Before pack beasts, whoever joined first.
+    const v = world();
+    v.purse = 1000;
+    buyMount(v, data, 'pack-bison');
+    hire(v, data, 'guard');
+    v.loot = [{ count: 4, sides: 6 }];
+    expect(partyLoad(v, data).shares).toEqual({ 'npc-0': 1, 'npc-1': 3 });
   });
 
   it('spills into Overloaded margins, then shows the rest on the strongest PC', () => {
