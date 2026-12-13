@@ -40,7 +40,14 @@ describe('an operator lost (Sam’s calls: Networks, Left behind; CWN 6.2.3)', (
       { site: 'x', value: 1, holder: 'h' },
       { site: 'x', value: 2, holder: 'a' },
     ];
+    const item = { item: 'x', identified: true, charges: null };
+    w.stash.magic = [
+      { ...item, uid: 'm1', linked: 'h' },
+      { ...item, uid: 'm2', linked: 'a' },
+      { ...item, uid: 'm3', linked: null },
+    ];
     loseOperator(w, 'h');
+    expect(w.stash.magic.map((m) => m.linked)).toEqual([null, 'a', null]);
     expect([w.dronesFlown, w.stash.grimoires[0]?.studied, w.stash.paydata]).toEqual([
       ['hx:0', 'a:1'],
       { a: 1 },

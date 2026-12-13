@@ -24,6 +24,7 @@ export function loseOperator(w: WastesWorld, id: string): void {
   w.stash.paydata = w.stash.paydata.map((p) =>
     p.holder === id ? { site: p.site, value: p.value } : p,
   );
+  w.stash.magic = w.stash.magic.map((m) => (m.linked === id ? { ...m, linked: null } : m));
   w.spirits = w.spirits.filter((s) => s.summoner !== id);
   if (w.net?.hacker === id) w.net = null;
   if (w.crawl?.hacker?.id === id) w.crawl.hacker = null;
