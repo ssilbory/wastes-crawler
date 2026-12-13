@@ -138,7 +138,8 @@ export function attack(
     frenzyPenalty(attacker) +
     // A machine spirit in the vehicle steadies its mounted guns (8g).
     (weapon.mounted && attacker.aboard && possessed(b, attacker.aboard) ? GHOST_HIT : 0);
-  if (target.kind === 'vehicle') return hitVehicle(b, rng, attacker, weapon, target, modifier);
+  if (target.kind === 'vehicle')
+    return hitVehicle(b, rng, attacker, weapon, target, modifier, burst ? BURST_BONUS : 0);
   if (!braveAura(b, rng, attacker, weapon, target)) return;
   const ac =
     (weapon.melee ? target.meleeAc : target.rangedAc) +
@@ -242,6 +243,7 @@ function hitVehicle(
   weapon: CombatWeapon,
   v: Combatant,
   modifier: number,
+  burstDamage: number,
 ): void {
   const driver = driverOf(b, v.id);
   // A machine spirit aboard adds to it (8g).
@@ -264,7 +266,8 @@ function hitVehicle(
     {
       dice: weapon.damage,
       attributeModifier: 0,
-      bonus: weapon.damageBonus,
+      // 3.4.1.1: a burst adds +2 to damage, against vehicles too.
+      bonus: weapon.damageBonus + burstDamage,
       trauma: weapon.vsMachines ? weapon.trauma : null,
       traumaBonus: weapon.traumaBonus,
       traumaTarget: v.traumaTarget,

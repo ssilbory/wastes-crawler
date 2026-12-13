@@ -339,6 +339,9 @@ describe('hitting a vehicle (CWN 2.4.8, 2.4.8.3)', () => {
     v.armor = 0;
     attack(b, scriptedRng([20, 3]), a, nth(a.weapons, 0), v);
     expect(b.log.at(-1)).toBe('a hits v with Heavy Pistol for 3.');
+    // 3.4.1.1: a burst's +2 damage counts against vehicles too.
+    attack(b, scriptedRng([20, 3]), a, weapon({ burst: true }), v, { burst: true });
+    expect(b.log.at(-1)).toBe('a hits v with Heavy Pistol for 5.');
   });
 
   it('suffers Traumatic Hits only from machine-breaking guns, which may be heavy', () => {
