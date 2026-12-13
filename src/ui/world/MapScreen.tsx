@@ -14,6 +14,7 @@ import { ScreenWindows } from './ScreenWindows.tsx';
 import { DeadPopOut, useDeadAsk } from './DeadAsk.tsx';
 import { SurrenderPopOut, surrenderOpen } from './SurrenderPanel.tsx';
 import { FreedPopOut, freedOpen } from './FreedPanel.tsx';
+import { LadenPopOut, ladenOpen } from './LadenPopOut.tsx';
 import { LockPopOut } from './LockPopOut.tsx';
 import { PopOut } from './PopOut.tsx';
 import { useKeys } from '../keys.ts';
@@ -99,7 +100,7 @@ export function MapScreen(props: {
   // over an encounter or on a coach.
   const planning = !w.encounter && !w.coach;
   const pass = () => props.onPass(current);
-  const canPlan = !w.encounter && !revive.open && !surrenderOpen(w) && !deadOpen;
+  const canPlan = !w.encounter && !revive.open && !surrenderOpen(w) && !deadOpen && !ladenOpen(w);
   const target = destination
     ? (destination.dungeon ?? destination.lair ?? destination.label)
     : 'None';
@@ -227,9 +228,14 @@ export function MapScreen(props: {
           {freedOpen(w) && !revive.open && !surrenderOpen(w) && !deadOpen && (
             <FreedPopOut world={w} onChange={props.onChange} />
           )}
+          <LadenPopOut
+            world={w}
+            hidden={revive.open || surrenderOpen(w) || deadOpen || freedOpen(w)}
+            onChange={props.onChange}
+          />
           <LockPopOut
             world={w}
-            hidden={revive.open || surrenderOpen(w) || deadOpen}
+            hidden={revive.open || surrenderOpen(w) || deadOpen || ladenOpen(w)}
             onChange={props.onChange}
           />
           {/* Everything but the quarter's plan is a window from the ☰ menu (Sam's call). */}

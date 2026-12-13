@@ -19,6 +19,7 @@ import { SurrenderPopOut, surrenderOpen } from './SurrenderPanel.tsx';
 import { LockPopOut } from './LockPopOut.tsx';
 import { DeadPopOut, useDeadAsk } from './DeadAsk.tsx';
 import { FreedPopOut, freedOpen } from './FreedPanel.tsx';
+import { LadenPopOut, ladenOpen } from './LadenPopOut.tsx';
 import type { PartyScreen } from './PartyButtons.tsx';
 import { JournalPanel } from './JournalPanel.tsx';
 import { PopOut } from './PopOut.tsx';
@@ -120,7 +121,8 @@ export function DungeonScreen(props: {
   const stairs = stairsHere(w, data);
   const map = automap(w, data);
   const dark = automapDark(w, data);
-  const canCamp = !w.encounter && !revive.open && !surrenderOpen(w) && onSafeSquare(w, data);
+  const canCamp =
+    !w.encounter && !revive.open && !surrenderOpen(w) && !ladenOpen(w) && onSafeSquare(w, data);
   // Lit on the way out, as Chrome's Back to the rig is (Sam's call, 2026-12-09).
   const onExit = stairs !== undefined && 'surface' in stairs.to;
   const stairsLabel = !stairs
@@ -269,9 +271,14 @@ export function DungeonScreen(props: {
           {freedOpen(w) && !revive.open && !surrenderOpen(w) && !deadOpen && (
             <FreedPopOut world={w} onChange={props.onChange} />
           )}
+          <LadenPopOut
+            world={w}
+            hidden={revive.open || surrenderOpen(w) || deadOpen || freedOpen(w)}
+            onChange={props.onChange}
+          />
           <LockPopOut
             world={w}
-            hidden={revive.open || surrenderOpen(w) || deadOpen}
+            hidden={revive.open || surrenderOpen(w) || deadOpen || ladenOpen(w)}
             onChange={props.onChange}
           />
           {/* Everything but the camp is a window from the ☰ menu (Sam's call). */}
