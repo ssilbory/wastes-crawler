@@ -155,7 +155,7 @@ export function CrawlScreen(props: {
               aria-expanded={popup === 'map'}
               onClick={() => setPopup('map')}
             >
-              <CrawlMap h={h} label="Minimap" linesOnly />
+              <CrawlMap h={h} label="Minimap" variant="mini" />
             </button>
             {notes.length > 0 && (
               <section class="crawl-notes" aria-label="Here">

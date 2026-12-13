@@ -7,7 +7,10 @@ import { Automap } from './Automap.tsx';
 import { MapKey } from './MapKey.tsx';
 import { PopOut } from './PopOut.tsx';
 
-/** The minimap beside the view: the walls and doors round the party, a button to expand it. */
+/**
+ * The minimap beside the view: the walls and doors round the party and the fixed features found
+ * there, a button to expand it.
+ */
 export function DungeonMinimap(props: {
   map: AutomapData;
   at: Cell;
@@ -27,7 +30,7 @@ export function DungeonMinimap(props: {
       {props.dark ? (
         'Map dark'
       ) : (
-        <Automap map={map} at={at} label="Minimap" window={automapWindow(map, at)} linesOnly />
+        <Automap map={map} at={at} label="Minimap" window={automapWindow(map, at)} variant="mini" />
       )}
     </button>
   );

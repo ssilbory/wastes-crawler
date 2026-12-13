@@ -6,6 +6,7 @@ import {
   type Automap as AutomapData,
 } from '../../render/automap-view.ts';
 import { AUTOMAP_KEY } from '../../render/automap-marks.ts';
+import { minimapFeatures } from '../../render/automap-mini.ts';
 import { furnitureParts } from '../../render/furniture-art.ts';
 import type { MapWindow } from '../../render/automap-window.ts';
 import { floorPath, wallPath } from '../../render/map-lines.ts';
@@ -19,12 +20,13 @@ import { pickSquare } from './map-pick.ts';
  * The dungeon automap: the cells seen on this level, their walls and doors, the stairs, traps,
  * locks, and chests marked, magic sensed, what the dead have located, groups seen standing in
  * their cells, and the party's arrow, with a scale and a compass under it (docs/presentation-plan.md,
- * V4).
+ * V4). The `mini` variant, beside the view, draws the walls and doors in outline, the found fixed
+ * features (automap-mini.ts), and the party's arrow.
  */
 export function Automap(props: {
   map: AutomapData;
   label: string;
-  linesOnly?: boolean;
+  variant?: 'full' | 'mini';
   /** A square clicked, to walk to (useWalk.ts). */
   onPick?: ((cell: Cell) => void) | undefined;
   /** Only this part of the map, with no legend, as a phone shows it (automap-window.ts). */
@@ -32,7 +34,9 @@ export function Automap(props: {
   /** The party's square, so a mark there gives way to its arrow. */
   at: Cell;
 }) {
-  const { map, onPick, linesOnly, window: part } = props;
+  const { map, onPick, window: part } = props;
+  const mini = props.variant === 'mini';
+  const shown = mini ? minimapFeatures(map) : map;
   const ordinary = (cell: AutomapData['cells'][number]) =>
     cell.kind === 'floor' || cell.kind === 'npc';
   const box = part
@@ -43,36 +47,34 @@ export function Automap(props: {
       viewBox={box}
       role="img"
       aria-label={props.label}
-      class={['automap', onPick && 'pickable', part && 'windowed'].filter(Boolean).join(' ')}
+      class={['automap', mini && 'mini', onPick && 'pickable', part && 'windowed']
+        .filter(Boolean)
+        .join(' ')}
       onClick={
         onPick &&
         ((e) => pickSquare(e, MAP_CELL, map.width / MAP_CELL, map.height / MAP_CELL, onPick))
       }
     >
-      {!linesOnly && (
-        <>
-          <path class="mapped-floor" d={floorPath(map.cells.filter(ordinary), MAP_CELL)} />
-          {map.cells
-            .filter((cell) => !ordinary(cell))
-            .map((c) => (
-              <rect
-                key={c.key}
-                class={`seen ${c.kind}`}
-                x={c.x * MAP_CELL}
-                y={c.y * MAP_CELL}
-                width={MAP_CELL}
-                height={MAP_CELL}
-              />
-            ))}
-        </>
-      )}
-      {linesOnly && <path class="wall-outline" d={wallPath(map.lines)} />}
+      {!mini && <path class="mapped-floor" d={floorPath(map.cells.filter(ordinary), MAP_CELL)} />}
+      {shown.cells
+        .filter((cell) => !ordinary(cell))
+        .map((c) => (
+          <rect
+            key={c.key}
+            class={`seen ${c.kind}`}
+            x={c.x * MAP_CELL}
+            y={c.y * MAP_CELL}
+            width={MAP_CELL}
+            height={MAP_CELL}
+          />
+        ))}
+      {mini && <path class="wall-outline" d={wallPath(map.lines)} />}
       {map.lines
-        .filter((edge) => !linesOnly || edge.kind === 'door')
+        .filter((edge) => !mini || edge.kind === 'door')
         .map((l) => (
           <line key={l.key} class={l.kind} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />
         ))}
-      {!linesOnly &&
+      {!mini &&
         map.sensed.map((c) => (
           <circle
             key={c.key}
@@ -84,22 +86,21 @@ export function Automap(props: {
             <title>A working of magic</title>
           </circle>
         ))}
-      {!linesOnly &&
-        map.located.map((m) => (
-          <svg
-            key={m.key}
-            class={`located ${m.what}`}
-            x={m.x * MAP_CELL + 2}
-            y={m.y * MAP_CELL + 2}
-            width={MAP_CELL - 4}
-            height={MAP_CELL - 4}
-            viewBox="0 0 12 12"
-          >
-            <title>{LOCATED_ART[m.what].title}</title>
-            <path d={LOCATED_ART[m.what].d} fill-rule="evenodd" />
-          </svg>
-        ))}
-      {!linesOnly &&
+      {shown.located.map((m) => (
+        <svg
+          key={m.key}
+          class={`located ${m.what}`}
+          x={m.x * MAP_CELL + 2}
+          y={m.y * MAP_CELL + 2}
+          width={MAP_CELL - 4}
+          height={MAP_CELL - 4}
+          viewBox="0 0 12 12"
+        >
+          <title>{LOCATED_ART[m.what].title}</title>
+          <path d={LOCATED_ART[m.what].d} fill-rule="evenodd" />
+        </svg>
+      ))}
+      {!mini &&
         map.furniture.map((f) => (
           <svg
             key={f.key}
@@ -121,7 +122,7 @@ export function Automap(props: {
             ))}
           </svg>
         ))}
-      {!linesOnly &&
+      {!mini &&
         map.groups.map((g) => (
           <svg
             key={g.key}
@@ -136,14 +137,10 @@ export function Automap(props: {
             <path d={GROUP_ART} />
           </svg>
         ))}
-      {!linesOnly && (
-        <>
-          <LockBars locks={map.locks} size={MAP_CELL} title={AUTOMAP_KEY.lock.title} />
-          <MapMarks marks={map.marks} table={AUTOMAP_KEY} size={MAP_CELL} at={props.at} />
-        </>
-      )}
+      <LockBars locks={shown.locks} size={MAP_CELL} title={AUTOMAP_KEY.lock.title} />
+      <MapMarks marks={shown.marks} table={AUTOMAP_KEY} size={MAP_CELL} at={props.at} />
       <polygon class="party" points={map.party} />
-      {!part && !linesOnly && <MapLegend legend={automapLegend(map)} />}
+      {!part && !mini && <MapLegend legend={automapLegend(map)} />}
     </svg>
   );
 }
