@@ -79,7 +79,7 @@ export function recruit(
     return no(`${character.name} was lost when the party fell, and can't come back.`);
   if (inWorld(w, character.id)) return no(`${character.name} is already in this world.`);
   const xp = Math.max(character.xp, catchUpXp(w));
-  // A Working under way keeps its fallen lead's id, so a newcomer mustn't take it.
+  // A standing Working keeps its fallen lead's id, so a newcomer mustn't take it.
   const ids = new Set([...everyone(w).map((m) => m.id), ...w.workings.map((x) => x.lead)]);
   let n = everyone(w).length;
   while (ids.has(`m-${n}`)) n++;

@@ -65,6 +65,7 @@ export function wipe(w: World, data: GameData, nightPassed = false): void {
   w.members = [];
   // Nothing the lost party had going goes on without it.
   w.projects = w.projects.filter((p) => !gone.has(p.crafter));
+  w.workings = w.workings.filter((s) => s.done !== null || !gone.has(s.lead));
   for (const n of w.npcs.filter((x) => x.master !== undefined && gone.has(x.master)))
     removeNpc(w, n.id);
   for (const mount of w.mounts)

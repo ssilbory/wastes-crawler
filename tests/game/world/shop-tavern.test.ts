@@ -332,17 +332,15 @@ describe('the tavern', () => {
     const horse = { type: 'horse', hp: 5, maxHp: 5, inventory: [] };
     w.mounts.push({ ...horse, id: 'mount-0', name: 'Dun', rider: 'm-1' });
     w.mounts.push({ ...horse, id: 'mount-1', name: 'Bay', rider: null });
-    w.workings.push({
-      working: 'w',
-      town: w.lastTown,
-      lead: 'm-1',
-      daysLeft: 9,
-      away: 0,
-      done: null,
-    });
+    const working = { working: 'w', town: w.lastTown, daysLeft: 9, away: 0 };
+    w.workings.push({ ...working, lead: 'm-0', done: null });
+    w.workings.push({ ...working, lead: 'm-1', done: 0 });
+    w.workings.push({ ...working, lead: 'm-3', done: null });
     const lost = w.projects[0] as World['projects'][number];
     wipe(w, data);
     expect(w.projects.map((p) => p.crafter)).toEqual(['m-3']);
+    // A fallen lead's Working under way goes; one standing stays.
+    expect(w.workings.map((s) => s.lead)).toEqual(['m-1', 'm-3']);
     expect(w.npcs.map((n) => n.name)).toEqual(['Pell']);
     expect(w.mounts.map((m) => m.rider)).toEqual([null, null]);
     expect(projectText(w, data, lost)).toBe('A lost crafter: Axe, War, 3 days left');
