@@ -28,8 +28,8 @@ export function barterLeft(ctx: WastesContext, w: WastesWorld): number | null {
   return Math.round(left * 1e9) / 1e9;
 }
 
-/** Units as traded, in quarters at most, without float noise. */
-const shownUnits = (units: number): string => `${+units.toFixed(2)}`;
+/** Units to the hundredth, rounded down so the shown limit is always tradeable. */
+const shownUnits = (units: number): string => `${Math.floor(units * 100 + 1e-6) / 100}`;
 
 /** Scrap that many units cost here: the local fuel price, times the barter markup, in scrap. */
 export function barterScrap(ctx: WastesContext, w: WastesWorld, units: number): number {

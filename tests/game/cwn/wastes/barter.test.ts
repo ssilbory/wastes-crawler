@@ -141,4 +141,7 @@ it('shows what is left to trade without float noise after fractional trades', ()
   expect(barterFuel(c, w, 6.8)).toBe('they’ll trade 6.7 units at most');
   w.rig.fuel = 26.25;
   expect(barterFuel(c, w, 4)).toBe('they’ll trade 3.75 units at most');
+  w.rig.fuel = 26.004;
+  expect(barterFuel(c, w, 4)).toBe('they’ll trade 3.99 units at most');
+  expect(barterFuel(c, w, 3.99)).toBeNull();
 });

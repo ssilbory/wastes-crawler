@@ -1,4 +1,5 @@
 // Spell levels: src/data/spells.ts (vendor/wwn-srd/4.0 Magic and Spellcasting/, 4.4.0-4.6.0).
+// Plus the spells docs/rules-adaptation.md adds; Strain: its Spell points and Strain casting row.
 import { gameSpells } from '../../data/spells.ts';
 import type { Battle } from './types.ts';
 

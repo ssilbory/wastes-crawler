@@ -1,4 +1,5 @@
-// An operator lost, spirits too (docs/rules-adaptation.md, Chrome Wastes; vendor/cwn-srd/ 6.2.3).
+// An operator lost, spirits too (docs/rules-adaptation.md, Chrome Wastes).
+// Spirits: vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt 6.2.3, gone when the summoner dies.
 import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { addLog } from './world.ts';
 
