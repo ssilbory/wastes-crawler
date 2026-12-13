@@ -378,3 +378,13 @@ equipment dim in sequence. The effects stay behind creatures and clear of trap m
 The renderer builds a four-second loop from the visible surfaces and the current cell.
 CSS steps through eight frames per second. Reduced motion keeps the still view.
 Smooth mode, game time and the game's random sequence stay unchanged.
+
+### V11a: Cyberspace network map
+
+The Chrome Wastes network screen draws the hacker's level with the server in the centre.
+Each device has a pixel icon and a link to the server. An amber lock marks a closed
+barrier. The green marker follows the hacker and cyan brackets mark the program target.
+
+Selecting a node on the map, in the expandable list or in the Target field changes the
+same target. Only Move here attempts a move. Wireless sessions can select targets but
+cannot move. Phones put the program controls below the map.
