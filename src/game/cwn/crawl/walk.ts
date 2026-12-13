@@ -202,9 +202,11 @@ export function stepCrew(
   rejoinHacker(w);
   look(h);
   if (trap) {
+    const behind = h.crawl.hacker;
     h.state.done.push(key);
     springTrap(ctx, w, rng, kind as CrawlTrap, (walkers(w)[0] as WastesWorld['crew'][number]).id);
-    if (!w.crawl) return null;
+    // The trap killed the walkers: the game is over, or the hacker is the crew where they sit.
+    if (w.over || !w.crawl || (behind && !w.crawl.hacker)) return null;
   }
   arrive(ctx, w, rng, h);
   spend(ctx, w, rng, ctx.crawl.rules.minutesPerStep);

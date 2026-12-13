@@ -111,7 +111,10 @@ describe('an operator lost (Sam’s calls: Networks, Left behind; CWN 6.2.3)', (
 
   it('leaves a hacker left behind as the crew when the walkers die', () => {
     const w = leftBehind(ctx, [hacker(), lead({ hp: 1, skills: {} })]);
-    expect(stepCrew(ctx, w, s([1, 1, 1, 1, 1, 1]), 'right')).toBeNull();
+    Object.assign(crawl(w), { alerted: false, minutes: 9 });
+    // The last 1 would bring wanderers if the step's minute were spent where the hacker sits.
+    expect(stepCrew(ctx, w, s([1, 1, 1, 1, 1, 1, 1]), 'right')).toBeNull();
+    expect([crawl(w).fight, crawl(w).alerted, crawl(w).minutes]).toEqual([null, false, 9]);
     expect(w.crew.map((o) => o.id)).toEqual(['h']);
     expect([w.over, crawl(w).at, crawl(w).hacker, w.net?.hacker]).toEqual([
       false,
