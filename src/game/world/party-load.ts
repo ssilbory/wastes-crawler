@@ -115,10 +115,7 @@ function asDice(sides: readonly number[]): LootDice[] {
   return [...n].map(([s, count]) => ({ count, sides: s }));
 }
 
-/**
- * Runs `gain` and keeps it all; the weight it puts the party over by waits on a choice. With
- * `shared`, hirelings take their shares of its dice now, or of those kept once the party has chosen.
- */
+/** Runs `gain`, keeping it all; `shared` pays hirelings now, or on dice kept once chosen. */
 export function pickUp(w: World, data: GameData, gain: () => void, shared = false): void {
   const before = snapshot(w);
   stillLaden(w, data);

@@ -106,10 +106,7 @@ export const WorldSaveSchema = z.strictObject({
   workshops: z.array(IdSchema),
   /** Crafting components carried, by id; like loot dice they weigh nothing. */
   components: z.record(IdSchema, z.int().min(1)),
-  /**
-   * Pickups waiting on the party to choose what to leave: what they gained, the weight owed, and
-   * the dice whose hireling shares wait on the choice.
-   */
+  /** Pickups waiting on a choice: what they gained, the weight owed, and dice shares wait on. */
   laden: z
     .strictObject({
       dice: z.array(z.int().min(1)),

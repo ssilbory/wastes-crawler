@@ -37,10 +37,7 @@ export function carriers(w: World, data: GameData): Carrier[] {
   return [...npcs, ...mounts];
 }
 
-/**
- * Who carries the party stash: porters, other hirelings (Sam's call, for the stash only), then pack
- * beasts and mounts.
- */
+/** Who carries the stash: porters, other hirelings (Sam's call), then pack beasts and mounts. */
 export function stashCarriers(w: World, data: GameData): Omit<Carrier, 'kind'>[] {
   const gear = carriers(w, data);
   const hired = w.npcs.flatMap((n) =>
