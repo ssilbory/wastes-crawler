@@ -13,12 +13,30 @@ export const isUp = (c: Combatant) => c.status === 'up';
 export const hasWorkingVehicle = (b: Battle, side: Side): boolean =>
   b.combatants.some((c) => c.side === side && c.kind === 'vehicle' && isUp(c));
 
+/** A hexed engine: stalled through this round (8g). */
+export const stalled = (b: Battle, v: Combatant): boolean =>
+  v.spell.stalledUntil !== null && v.spell.stalledUntil >= b.round;
+
+/** The driver at a vehicle's wheel, if anyone is (2.4.8). */
+export function driverOf(b: Battle, vehicleId: string): Combatant | undefined {
+  return b.combatants.find((c) => c.aboard === vehicleId && c.driving && isUp(c));
+}
+
+/** A vehicle with someone at the wheel is moving. */
+export function moving(b: Battle, vehicleId: string): boolean {
+  const v = b.combatants.find((c) => c.id === vehicleId);
+  // A hexed engine stalls it (8g).
+  return driverOf(b, vehicleId) !== undefined && !(v && stalled(b, v));
+}
+
 /**
  * 2.4.8.1 and 2.4.8.2: everyone aboard takes the hit that wrecked the vehicle (halved on a Luck
- * save), then the crash: both Physical and Luck saves made, unhurt; one failed, half their
- * maximum HP; both failed, Mortally Wounded. See Wreck survivors for who can fight on.
+ * save), then, if it was moving, the crash: both Physical and Luck saves made, unhurt; one
+ * failed, half their maximum HP; both failed, Mortally Wounded with a Major Injury. See Wreck
+ * survivors for who can fight on.
  */
 function wreck(b: Battle, rng: Rng, vehicle: Combatant, damage: number): void {
+  const crashing = moving(b, vehicle.id);
   for (const c of b.combatants.filter((x) => x.aboard === vehicle.id)) {
     c.aboard = null;
     c.driving = false;
@@ -26,12 +44,14 @@ function wreck(b: Battle, rng: Rng, vehicle: Combatant, damage: number): void {
     if (!isUp(c)) continue;
     hurt(b, rng, c, wreckDamage(damage, cwnSave(rng, c.luckSave).success), false);
     if (!isUp(c)) continue;
-    const outcome = crashOutcome(
-      cwnSave(rng, c.physicalSave).success,
-      cwnSave(rng, c.luckSave).success,
-    );
+    const outcome = crashing
+      ? crashOutcome(cwnSave(rng, c.physicalSave).success, cwnSave(rng, c.luckSave).success)
+      : 'unhurt';
     if (outcome === 'half-hp') hurt(b, rng, c, Math.floor(c.maxHp / 2), false);
-    if (outcome === 'mortally-wounded') hurt(b, rng, c, c.hp, false);
+    if (outcome === 'mortally-wounded') {
+      c.hurtRound = b.round;
+      fall(b, rng, c, false, c.hp, true);
+    }
     if (!isUp(c)) continue;
     if (hasWorkingVehicle(b, vehicle.side)) {
       c.status = 'fled';
@@ -40,8 +60,18 @@ function wreck(b: Battle, rng: Rng, vehicle: Combatant, damage: number): void {
   }
 }
 
-/** 2.5.1, 2.5.6: what reaching 0 HP means for each kind of combatant. */
-function fall(b: Battle, rng: Rng, c: Combatant, nonLethal: boolean, damage: number): void {
+/**
+ * 2.5.1, 2.5.6: what reaching 0 HP means for each kind of combatant; `injured` is a Major Injury
+ * with no save against it (2.4.8.2).
+ */
+function fall(
+  b: Battle,
+  rng: Rng,
+  c: Combatant,
+  nonLethal: boolean,
+  damage: number,
+  injured = false,
+): void {
   c.hp = 0;
   c.cover = false;
   if (nonLethal) {
@@ -66,7 +96,9 @@ function fall(b: Battle, rng: Rng, c: Combatant, nonLethal: boolean, damage: num
     b.log.push(`${c.name}, still Frail, is killed.`);
   } else {
     const injury =
-      c.traumatized && !cwnSave(rng, c.physicalSave).success ? rollMajorInjury(rng).injury : null;
+      injured || (c.traumatized && !cwnSave(rng, c.physicalSave).success)
+        ? rollMajorInjury(rng).injury
+        : null;
     const with_ = injury ? `, with a major injury (${injury})` : '';
     if (injury === 'instant-death') {
       c.status = 'dead';

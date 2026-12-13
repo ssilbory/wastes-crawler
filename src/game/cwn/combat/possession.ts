@@ -1,6 +1,8 @@
 // The machine spirit (Sam's house power, Ghost in the Machine, 8g): a spirit riding inside its
 // summoner's vehicle, lending it AC, Speed, and its guns' aim while it lasts.
 import { isUp } from './harm.ts';
+
+export { stalled } from './harm.ts';
 import type { Battle, Combatant } from './types.ts';
 
 export const GHOST = 'ghost-in-the-machine';
@@ -20,7 +22,3 @@ export function possessed(b: Battle, vehicleId: string): boolean {
 export function possess(spirit: Combatant, summoner: Combatant): void {
   if (spirit.spirit?.powers.includes(GHOST) && summoner.aboard) spirit.aboard = summoner.aboard;
 }
-
-/** A hexed engine: stalled through this round (8g). */
-export const stalled = (b: Battle, v: Combatant): boolean =>
-  v.spell.stalledUntil !== null && v.spell.stalledUntil >= b.round;

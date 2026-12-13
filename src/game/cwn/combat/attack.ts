@@ -19,12 +19,12 @@ import {
   WINDOW_FIRE_PENALTY,
   canHarmVehicle,
 } from '../../../rules/cwn/vehicles.ts';
-import { hurt, isUp } from './harm.ts';
+import { driverOf, hurt, isUp, moving } from './harm.ts';
 import { foresee, spellBonus } from './spell-state.ts';
 import { braveAura, shieldHit } from './spirit-guard.ts';
 import { magicSave, spiritbaneBonus, spiritbaneReroll, withInstinct } from './arts.ts';
 import { isMagicWeapon } from './weapon-lines.ts';
-import { GHOST_AC, GHOST_HIT, possessed, stalled } from './possession.ts';
+import { GHOST_AC, GHOST_HIT, possessed } from './possession.ts';
 import { bite, frenzyPenalty, headShot, zombieDamage } from './zombies.ts';
 import { rollDice } from '../../../rules/dice.ts';
 import type { Rng } from '../../../rules/rng.ts';
@@ -32,24 +32,12 @@ import type { Battle, Combatant, CombatWeapon, MageKit } from './types.ts';
 
 const UNARMED = 'unarmed-attack';
 
-export { hurt, isUp } from './harm.ts';
+export { driverOf, hurt, isUp, moving } from './harm.ts';
 export const foesOf = (b: Battle, c: Combatant) => b.combatants.filter((x) => x.side !== c.side);
 
 /** Whether an enemy stands with this combatant in the melee band. */
 export function engaged(b: Battle, c: Combatant): boolean {
   return c.band === 'melee' && foesOf(b, c).some((f) => isUp(f) && f.band === 'melee');
-}
-
-/** The driver at a vehicle's wheel, if anyone is (2.4.8). */
-export function driverOf(b: Battle, vehicleId: string): Combatant | undefined {
-  return b.combatants.find((c) => c.aboard === vehicleId && c.driving && isUp(c));
-}
-
-/** A vehicle with someone at the wheel is moving. */
-export function moving(b: Battle, vehicleId: string): boolean {
-  const v = b.combatants.find((c) => c.id === vehicleId);
-  // A hexed engine stalls it (8g).
-  return driverOf(b, vehicleId) !== undefined && !(v && stalled(b, v));
 }
 
 /** 4.3.4 Blind: -4 to AC and melee hit rolls. */

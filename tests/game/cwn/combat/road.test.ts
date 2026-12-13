@@ -175,6 +175,31 @@ describe('wrecks (CWN 2.4.8.1, 2.4.8.2)', () => {
     expect(crash([20, 1, 1], 30).p.status).toBe('dead');
   });
 
+  it('gives a Major Injury, no save, for two failed crash saves', () => {
+    const v = car('v');
+    const p = fighter('p', { hp: 30, maxHp: 30 });
+    board(v, [p]);
+    const b = battle([v, p]);
+    // The wreck's Luck save, both crash saves failed, then the Major Injury table's 5.
+    hurt(b, scriptedRng([20, 1, 1, 5]), v, 30, false);
+    expect(p.status).toBe('mortal');
+    expect(b.log).toContain('p is mortally wounded, with a major injury (gut-wound).');
+  });
+
+  it('spares those aboard a stalled or driverless vehicle the crash (2.4.8.2)', () => {
+    for (const still of ['stalled', 'driverless'] as const) {
+      const v = car('v');
+      const p = fighter('p', { hp: 30, maxHp: 30 });
+      board(v, [p]);
+      if (still === 'driverless') p.driving = false;
+      const b = battle([v, p]);
+      if (still === 'stalled') v.spell.stalledUntil = b.round;
+      // Only the wreck's Luck save is rolled.
+      hurt(b, scriptedRng([20]), v, 30, false);
+      expect([p.status, p.hp]).toEqual(['up', 15]);
+    }
+  });
+
   it('stops at the blow if it kills', () => {
     const { p } = crash([1], 10);
     expect(p.status).toBe('dead');
