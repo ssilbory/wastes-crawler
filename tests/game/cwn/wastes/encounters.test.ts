@@ -74,6 +74,15 @@ describe('meeting foes (CWN 5.1.0)', () => {
     expect(w.foes).toEqual({ 'machine:feral-roach': { met: 3, beaten: 1 } });
   });
 
+  it('counts the meeting with a won fight a first-version save left waiting', () => {
+    const w = fresh([operator('a'), operator('b')]);
+    w.encounter = { entry: 1, count: 2, hostile: true, scouted: false, caught: false };
+    const b = beginFight(tinyCtx, w, createRng('f'));
+    b.winner = 'party';
+    endFight(tinyCtx, w, b, scriptedRng([]));
+    expect(w.foes).toEqual({ 'machine:feral-roach': { met: 1, beaten: 1 } });
+  });
+
   it('lets the rig drive past the peaceable only', () => {
     const w = fresh();
     expect(passBy(w)).toBe('there is no one here');

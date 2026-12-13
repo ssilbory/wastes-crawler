@@ -25,7 +25,11 @@ export function noteMet(w: WastesWorld, keys: readonly string[]): void {
   for (const key of keys) entry(w, key).met += 1;
 }
 
-/** Counts one fight won against each kind of foe. */
+/** Counts one fight won against each kind of foe, and a meeting a first-version save missed. */
 export function noteBeaten(w: WastesWorld, keys: readonly string[]): void {
-  for (const key of keys) entry(w, key).beaten += 1;
+  for (const key of keys) {
+    const e = entry(w, key);
+    e.beaten += 1;
+    e.met = Math.max(e.met, e.beaten);
+  }
 }
