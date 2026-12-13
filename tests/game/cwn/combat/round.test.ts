@@ -22,6 +22,12 @@ describe('startBattle (CWN 2.4.2)', () => {
     const b = startBattle(scriptedRng([3, 4]), [fighter('a', { dexModifier: 1 }), foe('t')]);
     expect(b).toMatchObject({ turn: 'party', first: 'party', round: 1 });
     expect(startBattle(scriptedRng([2, 4]), [fighter('a'), foe('t')]).first).toBe('enemy');
+    // A clumsy crew's -2 counts; its drone's 0 doesn't lift it.
+    const slow = [fighter('a', { dexModifier: -2 }), fighter('d', { kind: 'drone' }), foe('t')];
+    expect(startBattle(scriptedRng([4, 3]), slow).log[0]).toBe(
+      'Initiative: party 2, foes 3. The foes act first.',
+    );
+    expect(startBattle(scriptedRng([4, 3]), [foe('t')]).first).toBe('party');
   });
 
   it('rolls twice for an Alert party', () => {
