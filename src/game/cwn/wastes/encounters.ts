@@ -7,15 +7,17 @@ import type {
   WastesEncounter,
   WastesWorld,
   Creature,
+  VehicleSize,
 } from '../../../data/schemas/cwn/index.ts';
 import { cwnReaction } from '../../../rules/cwn/core.ts';
-import { encounterCheck, weightedPick } from '../../../rules/cwn/wastes.ts';
+import { encounterCheck, siphonUnits, weightedPick } from '../../../rules/cwn/wastes.ts';
 import { roll, rollDie } from '../../../rules/dice.ts';
 import type { Hex } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { startBattle } from '../combat/round.ts';
 import type { Battle } from '../combat/types.ts';
 import { operatorSheet } from '../sheet.ts';
+import { vehicleStats } from '../vehicles.ts';
 import { bringBackCrew } from './aftermath.ts';
 import { viewOf } from './map.ts';
 import { storeFuel } from './fuel.ts';
@@ -124,11 +126,24 @@ export function spoils(
   // Sam's call (docs/rules-adaptation.md, Road fights): even if all riders flee,
   // a road victory recovers one share of supplies.
   const shares = e.ride ? Math.max(1, beaten) : beaten;
-  const { bullets, scrap, fuel } = haul(ctx, w, e, shares, rng);
+  const loot = haul(ctx, w, e, shares, rng);
+  const { bullets, scrap } = loot;
+  const fuel = loot.fuel + siphonRides(ctx, w, b, e);
   addLog(
     w,
     `The crew wins${bullets + scrap + fuel > 0 ? `, and picks up ${bullets} bullets, ${scrap} scrap, and ${fuel} fuel` : ''}.`,
   );
+}
+
+/** Sam's call (Fuel): each foe vehicle left behind gives up part of its tank to the jerrycans. */
+function siphonRides(ctx: WastesContext, w: WastesWorld, b: Battle, e: WastesEncounter): number {
+  if (!e.ride) return 0;
+  const left = b.combatants.filter(
+    (x) => x.side === 'enemy' && x.kind === 'vehicle' && x.status !== 'fled',
+  ).length;
+  const size = vehicleStats(ctx.data, ctx.rules.vehicles, e.ride).size as VehicleSize;
+  const each = siphonUnits(ctx.content.fuel.tankUnits[size], ctx.content.fuel.rideSiphonPercent);
+  return storeFuel(ctx, w, left * each, 'spare');
 }
 
 /** What beaten foes leave, into the stash and the rig's spare fuel. */

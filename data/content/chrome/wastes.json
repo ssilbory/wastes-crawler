@@ -1607,7 +1607,8 @@
       "medium": 5,
       "large": 10
     },
-    "spareUnits": 30
+    "spareUnits": 30,
+    "rideSiphonPercent": 50
   },
   "salvage": {
     "componentOdds": 6

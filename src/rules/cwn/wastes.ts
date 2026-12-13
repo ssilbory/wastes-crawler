@@ -16,6 +16,11 @@ export function fuelForSteps(tankUnits: number, steps: number, stepsPerDay: numb
   return (tankUnits * steps) / stepsPerDay;
 }
 
+/** Whole fuel units siphoned from a tank: a percent of it, rounded down. */
+export function siphonUnits(tankUnits: number, percent: number): number {
+  return Math.floor((tankUnits * percent) / 100);
+}
+
 /** 1 in N on entering a hex. */
 export function encounterCheck(rng: Rng, odds: number): boolean {
   return rollDie(rng, odds) === 1;
