@@ -85,3 +85,8 @@
 .crawl-map .mark.lock rect {
   fill: #e06a55;
 }
+
+/* The preview's glyphs go up a size so the small ones, like the camera's, still read. */
+.crawl-map.mini .mark text {
+  font-size: 15px;
+}
