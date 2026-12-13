@@ -33,3 +33,9 @@ export function cue<R extends { ok: boolean }>(result: R, id: string): R {
   if (result.ok) play(id);
   return result;
 }
+
+/** Plays a cue when a Chrome world action succeeds (no refusal), passing its refusal on. */
+export function cueDone(why: string | null, id: string): string | null {
+  if (why === null) play(id);
+  return why;
+}

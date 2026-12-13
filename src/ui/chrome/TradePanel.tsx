@@ -6,6 +6,7 @@ import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { dollars } from './data.ts';
 import { MagicTrade } from './MagicTrade.tsx';
+import { cueDone } from '../sound.ts';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -69,7 +70,9 @@ export function TradePanel(props: {
             <button
               type="button"
               aria-label={`Buy ${g.name}`}
-              onClick={() => play((w) => buy(ctx, w, g.kind, g.id, buyer, pay as Payment))}
+              onClick={() =>
+                play((w) => cueDone(buy(ctx, w, g.kind, g.id, buyer, pay as Payment), 'coin'))
+              }
             >
               Buy
             </button>
@@ -104,7 +107,11 @@ export function TradePanel(props: {
       <p class="hint">{dollars(world.stash.supplies)} in the rig.</p>
       <div class="actions">
         {SUPPLY_LOTS.map((n) => (
-          <button key={n} type="button" onClick={() => play((w) => buySupplies(ctx, w, n, pay))}>
+          <button
+            key={n}
+            type="button"
+            onClick={() => play((w) => cueDone(buySupplies(ctx, w, n, pay), 'coin'))}
+          >
             Buy {dollars(n)} of supplies
           </button>
         ))}
