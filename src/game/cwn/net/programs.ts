@@ -6,10 +6,12 @@ import type {
   ProgramVerb,
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
+import { BASE_TRAUMA_TARGET, rollTrauma } from '../../../rules/cwn/combat.ts';
 import {
   avatarDamage,
   cyberCheck,
   demonStunTarget,
+  KILL_TRAUMA,
   opposedRoll,
   securityDifficulty,
 } from '../../../rules/cwn/cyberspace.ts';
@@ -138,14 +140,19 @@ export function runProgram(
     const d = activeDefenders(ctx, w).find((x) => x.key === target) as ReturnType<
       typeof activeDefenders
     >[number];
+    // 2.3.4: the PC wins ties.
     const hit = d.human
-      ? hackerRoll(ctx, w, rng) + (verb.checkMod as number) > opposedRoll(rng, d.skill + d.int)
+      ? hackerRoll(ctx, w, rng) + (verb.checkMod as number) >= opposedRoll(rng, d.skill + d.int)
       : cyberCheck(rng, int, program, mod, demonStunTarget(d.skill)).success;
     if (!hit) {
       s.log.push(`${verb.name} Avatar misses the ${d.name}.`);
       return null;
     }
-    const damage = avatarDamage(rng, program ?? 0);
+    const rolled = avatarDamage(rng, program ?? 0);
+    // 4.3.4 Kill: a Trauma Die against the watchdog's Trauma Target, which armor doesn't raise.
+    const traumatic =
+      verb.id === 'kill' && rollTrauma(rng, KILL_TRAUMA, BASE_TRAUMA_TARGET).traumatic;
+    const damage = traumatic ? rolled * KILL_TRAUMA.rating : rolled;
     const state = stateOf(w);
     state.damage = { ...state.damage, [d.key]: (state.damage[d.key] ?? 0) + damage };
     if (damage >= d.left) {
@@ -158,7 +165,7 @@ export function runProgram(
       state.fragged = { ...state.fragged, [d.key]: (w.crawl as Crawl).minutes + minutes };
     }
     s.log.push(
-      `${verb.name} Avatar hits the ${d.name} for ${damage}${damage >= d.left ? `: it's ${d.human ? (verb.id === 'kill' ? 'dead' : 'out') : 'fragged'}` : ''}.`,
+      `${verb.name} Avatar hits the ${d.name}${traumatic ? ', a Traumatic Hit,' : ''} for ${damage}${damage >= d.left ? `: it's ${d.human ? (verb.id === 'kill' ? 'dead' : 'out') : 'fragged'}` : ''}.`,
     );
     return null;
   }

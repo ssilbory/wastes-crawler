@@ -108,7 +108,7 @@ describe('the network, at the edges', () => {
     );
     here(dogCtx, w).state.net.fragged = {};
     here(dogCtx, w).state.net.damage = {};
-    expect(run(dogCtx, w, 'kill', 'avatar', 'watchdog', [6, 6, 1, 1])).toBeNull();
+    expect(run(dogCtx, w, 'kill', 'avatar', 'watchdog', [6, 6, 1, 1, 10, 10, 1])).toBeNull();
     expect(net(w).log.at(-1)).toBe(
       "Kill Avatar hits the Veteran Tech (watchdog) for 20: it's dead.",
     );
