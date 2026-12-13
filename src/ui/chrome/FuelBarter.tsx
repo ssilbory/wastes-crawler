@@ -3,7 +3,7 @@ import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { barterFuel, barterLeft, barterScrap } from '../../game/cwn/wastes/barter.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 
-/** A trade post with no pump, bartering a little fuel a day for scrap (Sam's call, Fuel). */
+/** A trade post bartering a little fuel a day for scrap (Sam's call, Fuel). */
 export function FuelBarter(props: {
   ctx: WastesContext;
   world: WastesWorld;
@@ -18,13 +18,11 @@ export function FuelBarter(props: {
   const perDay = ctx.content.fuel.barter.unitsPerDay;
   return (
     <div role="group" aria-label="Fuel barter">
-      <p class="hint">
-        No pump here, but the trade post barters up to {perDay} units of fuel a day for scrap.
-      </p>
+      <p class="hint">The trade post barters up to {perDay} units of fuel a day for scrap.</p>
       {left > 1e-9 ? (
         <div class="actions">
           <label class="field">
-            Fuel units
+            Units to barter
             <input
               type="number"
               inputMode="decimal"

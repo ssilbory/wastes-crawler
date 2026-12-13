@@ -10,8 +10,8 @@ import { operator, tiny, tinyCtx } from './helpers.ts';
 
 const trade = { weapons: 1, armor: 1, gear: 1, decks: 0, deckMaxCost: 0, restrictedOdds: 0 };
 
-/** The tiny map's gate as a trade post with no pump, at a markup. */
-function post(markup = 0): WastesContext {
+/** The tiny map's gate as a trade post, with or without a pump, at a markup. */
+function post(markup = 0, fuel = false): WastesContext {
   const map = nth(tiny.maps, 0);
   const gate = nth(map.sites, 0);
   const content: WastesContent = {
@@ -20,7 +20,7 @@ function post(markup = 0): WastesContext {
       {
         ...map,
         markup,
-        sites: [{ ...gate, services: { ...gate.services, fuel: false, credits: false, trade } }],
+        sites: [{ ...gate, services: { ...gate.services, fuel, credits: false, trade } }],
       },
       nth(tiny.maps, 1),
     ],
@@ -84,8 +84,10 @@ it('stops when the rig is full, for bad amounts, and when busy', () => {
   expect(barterFuel(c, w, 1)).toBe('deal with the encounter first');
 });
 
-it('barters only at a trade post with no pump', () => {
+it('barters at every trade post, pump or not, and nowhere else', () => {
   const w = atPost();
+  expect(barterLeft(post(0, true), w)).toBe(10);
+  expect(barterFuel(post(0, true), w, 1)).toBeNull();
   expect(barterLeft(tinyCtx, w)).toBeNull();
   expect(barterFuel(tinyCtx, w, 1)).toBe('no one here trades fuel');
   w.position = { col: 2, row: 1 };

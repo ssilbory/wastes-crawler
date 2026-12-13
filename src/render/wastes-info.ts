@@ -25,7 +25,7 @@ export function servicesOf(site: WastesSite): string[] {
   return [
     ...(s.fuel ? [`Fuel${s.credits ? ', and credits taken' : ''}`] : []),
     ...(s.trade ? ['Trade post'] : []),
-    ...(s.trade && !s.fuel ? ['Fuel bartered for scrap'] : []),
+    ...(s.trade ? ['Fuel bartered for scrap'] : []),
     ...(s.doc ? [`Street doc: ${s.doc.name}`] : []),
     ...(s.workshop ? ['Garage'] : []),
     ...(s.codesmith ? ['Codesmith'] : []),

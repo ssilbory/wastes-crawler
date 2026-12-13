@@ -1,5 +1,5 @@
-// Bartering for fuel (Sam's call, docs/rules-adaptation.md, Chrome Wastes: Fuel): a settlement's
-// trade post that sells no fuel trades a little for scrap each day, dearer than a pump's price.
+// Bartering for fuel (Sam's call, docs/rules-adaptation.md, Chrome Wastes: Fuel): every trade post
+// trades a little fuel for scrap each day, pump or not, dearer than a pump's price.
 import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { fuelPrice, fuelSpace, storeFuel } from './fuel.ts';
 import { payFor } from './money.ts';
@@ -9,7 +9,7 @@ import { addLog, type WastesContext } from './world.ts';
 /** The trade post here that barters fuel, if there is one. */
 function barterPost(ctx: WastesContext, w: WastesWorld) {
   const site = siteHere(ctx, w);
-  return site && site.kind !== 'crawl' && site.services.trade && !site.services.fuel ? site : null;
+  return site && site.kind !== 'crawl' && site.services.trade ? site : null;
 }
 
 /** Units already bartered at this site today. */
