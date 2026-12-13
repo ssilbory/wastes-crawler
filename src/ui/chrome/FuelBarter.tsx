@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { barterFuel, barterLeft, barterScrap } from '../../game/cwn/wastes/barter.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { cueDone } from '../sound.ts';
 
 /** A trade post bartering a little fuel a day for scrap (Sam's call, Fuel). */
 export function FuelBarter(props: {
@@ -36,7 +37,7 @@ export function FuelBarter(props: {
           <button
             type="button"
             disabled={!fits}
-            onClick={() => play((w) => barterFuel(ctx, w, units))}
+            onClick={() => play((w) => cueDone(barterFuel(ctx, w, units), 'coin'))}
           >
             {fits ? `Trade ${barterScrap(ctx, world, units)} scrap for fuel` : 'Trade for fuel'}
           </button>

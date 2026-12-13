@@ -129,3 +129,19 @@ it('keeps each post’s daily limit as the rig drives between posts', () => {
   expect(barterFuel(c, w, 1)).toBeNull();
   expect(w.bartered).toEqual({ day: 2, units: { gate: 1 } });
 });
+
+it('shows what is left to trade without float noise after fractional trades', () => {
+  const c = post();
+  const w = atPost(c);
+  w.rig.fuel = 10;
+  w.rig.spare = 30;
+  expect(barterFuel(c, w, 1.1)).toBeNull();
+  expect(barterFuel(c, w, 2.2)).toBeNull();
+  expect(barterLeft(c, w)).toBe(6.7);
+  expect(barterFuel(c, w, 6.8)).toBe('they’ll trade 6.7 units at most');
+  w.rig.fuel = 26.25;
+  expect(barterFuel(c, w, 4)).toBe('they’ll trade 3.75 units at most');
+  w.rig.fuel = 26.004;
+  expect(barterFuel(c, w, 4)).toBe('they’ll trade 3.99 units at most');
+  expect(barterFuel(c, w, 3.99)).toBeNull();
+});
