@@ -1,6 +1,6 @@
 // What the fight screen shows moving (docs/presentation-plan.md, V3): who acts next this round, and
 // the numbers that float up off a slot after a batch of turns. Read-only; the blows come from the
-// battle's events (src/game/combat/attack.ts) and everything else from the change in HP.
+// battle's events (src/game/combat/attack.ts, src/game/cwn/combat/events.ts), else HP change.
 import { describe } from '../game/combat/commands.ts';
 import { canAct } from '../game/combat/targeting.ts';
 import type { Battle, BattleEvent, SideId } from '../game/combat/types.ts';

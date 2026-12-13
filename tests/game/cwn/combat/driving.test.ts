@@ -3,6 +3,7 @@ import { act, whyNot } from '../../../../src/game/cwn/combat/actions.ts';
 import {
   advance,
   autoResolve,
+  autoRound,
   autoTurn,
   playSide,
   settle,
@@ -197,6 +198,7 @@ describe('after the enemy vehicles are gone', () => {
     playSide(b, rng);
     advance(b, rng);
     autoResolve(b, rng);
+    expect(autoRound(b, rng)).toBe(false);
     expect([b.round, b.turn, b.winner]).toEqual([1, 'party', null]);
     answerRoadExit(b, false);
     answerRoadExit(b, true);
