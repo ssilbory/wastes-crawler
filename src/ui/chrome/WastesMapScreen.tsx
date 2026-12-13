@@ -22,7 +22,8 @@ import { CrewStrip } from './CrewStrip.tsx';
 import { dollars } from './data.ts';
 import { EncounterPanel } from './EncounterPanel.tsx';
 import { WastesMapActions } from './WastesMapActions.tsx';
-import type { Payment } from '../../game/cwn/wastes/travel.ts';
+import { LOW_FUEL } from '../../game/cwn/wastes/journey.ts';
+import { fuelExit, NO_FUEL, type Payment } from '../../game/cwn/wastes/travel.ts';
 import { WastesMapPopups, type MapPopup } from './WastesMapPopups.tsx';
 import { Readouts } from './WastesReadouts.tsx';
 
@@ -83,6 +84,12 @@ export function WastesMapScreen(props: {
       : bounds;
   const info = wastesHexInfo(ctx, world, dest ?? world.position, path);
   const busy = world.over || enc !== null;
+  const exit = busy ? null : fuelExit(ctx, world, path?.[0]);
+  const stranded = exit && !exit.reachable;
+  const alternative = exit?.routeBlocked && exit.reachable;
+  // Fuel advice follows the current route, even when auto-travel just stopped overnight.
+  const low = props.message === LOW_FUEL;
+  const error = !low && props.message !== NO_FUEL && props.message;
   // Nothing can be done here once the road or the game's end takes over.
   useEffect(() => {
     if (busy) setPopup((p) => (p === 'here' ? null : p));
@@ -178,18 +185,36 @@ export function WastesMapScreen(props: {
             </ul>
           </section>
           <WastesMapActions
+            alternative={
+              alternative
+                ? { label: hexKey(alternative), select: () => setDest(alternative) }
+                : null
+            }
             ctx={ctx}
             world={world}
             play={play}
-            to={away && path !== null ? dest : null}
+            to={away && path !== null && !exit?.routeBlocked ? dest : null}
             busy={busy}
             somethingHere={somethingHere}
             onOpen={setPopup}
           />
-          {props.message && (
+          {error ? (
             <p class="exploration-feedback" role="alert">
-              {props.message}
+              {error}
             </p>
+          ) : (
+            (stranded || exit?.routeBlocked || low) && (
+              <p class="exploration-feedback" role="status">
+                {stranded
+                  ? 'Stranded. Scavenge fuel for one day to reach a nearby hex.'
+                  : exit?.routeBlocked
+                    ? 'Too little fuel for this route. Select a reachable hex instead.'
+                    : path?.length
+                      ? 'Fuel is low. Use Drive today only for a shorter trip.'
+                      : 'Fuel is low. Pick a nearby destination.'}
+                {siteHere(ctx, world)?.services.fuel && ' You can buy fuel under Here.'}
+              </p>
+            )
           )}
           {enc && !shown && !world.over && (
             <PopOut label="Encounter">

@@ -32,6 +32,18 @@ describe('orders on foot', () => {
       'Total defense',
     ]);
     expect(cmds.find((c) => c.label === 'Knife')?.why).toBe('not in melee');
+    // A charge reaches a foe on foot in the close or melee band only (Range bands).
+    expect(cmds.find((c) => c.label === 'Charge: Knife')?.why).toBeNull();
+    const charges = (x: typeof t) =>
+      labels(commandsFor(battle([a, x]), a, x)).includes('Charge: Knife');
+    expect(
+      [
+        foe('far', { band: 'far' }),
+        foe('car', { kind: 'vehicle' }),
+        foe('rider', { aboard: 'car' }),
+        foe('near', { band: 'melee' }),
+      ].map(charges),
+    ).toEqual([false, false, false, true]);
     expect(cmds.find((c) => c.label === 'Reload Heavy Pistol')?.why).toBe('nothing to reload');
     expect(labels(commandsFor(b, a, undefined))).toEqual([
       'Reload Heavy Pistol',

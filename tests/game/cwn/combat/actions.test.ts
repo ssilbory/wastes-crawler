@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { act, whyNot, type Action } from '../../../../src/game/cwn/combat/actions.ts';
+import { attack } from '../../../../src/game/cwn/combat/attack.ts';
 import { scriptedRng } from '../../../helpers/scripted-rng.ts';
 import { battle, fighter, foe, knife, weapon, nth } from './helpers.ts';
 
@@ -46,7 +47,15 @@ describe('whyNot (CWN 2.4.3, 2.4.4)', () => {
     expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 0, target: 't' })).toBe(
       'charge from close range with a melee weapon',
     );
+    // A charge goes from close to melee, reaching a foe in either band (Range bands).
     expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 1, target: 't' })).toBeNull();
+    t.band = 'melee';
+    expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 1, target: 't' })).toBeNull();
+    t.band = 'far';
+    expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 1, target: 't' })).toBe(
+      'out of a charge’s reach',
+    );
+    t.band = 'close';
     a.moveUsed = true;
     expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 1, target: 't' })).toBe(
       'a charge needs the Move action too',
@@ -152,8 +161,9 @@ describe('act (CWN 2.4.4)', () => {
   });
 
   it('charges into melee', () => {
-    const { a, b } = setup();
+    const { a, t, b } = setup();
     a.cover = true;
+    t.cover = true;
     act(b, scriptedRng([1]), { kind: 'charge', actor: 'a', weapon: 1, target: 't' });
     expect(a).toMatchObject({
       band: 'melee',
@@ -162,6 +172,20 @@ describe('act (CWN 2.4.4)', () => {
       mainUsed: true,
       moveUsed: true,
     });
+    // The foe charged from the close band is pulled into melee, as an engaging foe pulls prey.
+    expect(t).toMatchObject({ band: 'melee', cover: false });
+    expect(b.log.at(-1)).toBe('a misses t but deals 1 Shock.');
+  });
+
+  it('won’t charge what the weapon can’t touch (CWN 6.2.7), and never swings a blocked attack', () => {
+    const { a, t, b } = setup();
+    t.spirit = { form: 'spirit', powers: [] } as unknown as NonNullable<typeof t.spirit>;
+    expect(whyNot(b, { kind: 'charge', actor: 'a', weapon: 1, target: 't' })).toBe(
+      'only bare hands touch a spirit form',
+    );
+    const before = { hp: t.hp, log: b.log.length };
+    attack(b, scriptedRng([]), a, nth(a.weapons, 1), t, { charge: true });
+    expect({ hp: t.hp, log: b.log.length }).toEqual(before);
   });
 
   it('moves, twice using the Main action, and draws free attacks leaving melee', () => {

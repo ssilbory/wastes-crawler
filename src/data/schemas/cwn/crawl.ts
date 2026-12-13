@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { DiceSchema, IdSchema } from '../common.ts';
-import { WastesEncounterSchema } from './wastes.ts';
+import { WastesEncounterSchema } from './wastes-content.ts';
 
 const CellSchema = z.strictObject({ x: z.int().min(0), y: z.int().min(0) });
 const FacingSchema = z.enum(['n', 'e', 's', 'w']);

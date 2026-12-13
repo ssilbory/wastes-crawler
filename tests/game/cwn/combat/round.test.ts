@@ -13,6 +13,7 @@ import {
   endTurn,
   startBattle,
 } from '../../../../src/game/cwn/combat/round.ts';
+import { hurt } from '../../../../src/game/cwn/combat/harm.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { scriptedRng } from '../../../helpers/scripted-rng.ts';
 import { battle, fighter, foe, knife, weapon, nth } from './helpers.ts';
@@ -22,6 +23,12 @@ describe('startBattle (CWN 2.4.2)', () => {
     const b = startBattle(scriptedRng([3, 4]), [fighter('a', { dexModifier: 1 }), foe('t')]);
     expect(b).toMatchObject({ turn: 'party', first: 'party', round: 1 });
     expect(startBattle(scriptedRng([2, 4]), [fighter('a'), foe('t')]).first).toBe('enemy');
+    // A clumsy crew's -2 counts; its drone's 0 doesn't lift it.
+    const slow = [fighter('a', { dexModifier: -2 }), fighter('d', { kind: 'drone' }), foe('t')];
+    expect(startBattle(scriptedRng([4, 3]), slow).log[0]).toBe(
+      'Initiative: party 2, foes 3. The foes act first.',
+    );
+    expect(startBattle(scriptedRng([4, 3]), [foe('t')]).first).toBe('party');
   });
 
   it('rolls twice for an Alert party', () => {
@@ -79,6 +86,22 @@ describe('endTurn (CWN 2.4.1, 2.5.1)', () => {
     expect(a).toMatchObject({ mainUsed: false, charging: false });
     expect(dying.status).toBe('dead');
     expect(fresh).toMatchObject({ status: 'mortal', mortalRounds: 1 });
+  });
+
+  it('counts the rounds after a fall, not the round of it, and dies at the end of the sixth', () => {
+    const a = fighter('a', { hp: 1 });
+    const b = battle([a, fighter('b'), foe('t')]);
+    hurt(b, scriptedRng([]), a, 5, false);
+    expect(a).toMatchObject({ status: 'mortal', fellRound: 1 });
+    for (let r = 0; r < 6; r++) {
+      endTurn(b);
+      endTurn(b);
+      expect([b.round, a.mortalRounds]).toEqual([r + 2, r]);
+    }
+    endTurn(b);
+    expect(a.status).toBe('mortal');
+    endTurn(b);
+    expect(a.status).toBe('dead');
   });
 
   it('does nothing once the fight is over, and stops at a win', () => {

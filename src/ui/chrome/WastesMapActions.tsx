@@ -20,6 +20,7 @@ export function WastesMapActions(props: {
   play: Play;
   /** The picked hex, when it is somewhere else and the rig can reach it. */
   to: Hex | null;
+  alternative: { label: string; select: () => void } | null;
   busy: boolean;
   somethingHere: boolean;
   onOpen: (popup: MapPopup) => void;
@@ -43,6 +44,11 @@ export function WastesMapActions(props: {
           Drive today only
         </button>
       )}
+      {props.alternative && (
+        <button class="create" type="button" onClick={props.alternative.select}>
+          Select reachable hex {props.alternative.label}
+        </button>
+      )}
       {!busy && (
         <button type="button" onClick={() => play((w, rng) => camp(ctx, w, rng))}>
           Make camp
@@ -50,7 +56,7 @@ export function WastesMapActions(props: {
       )}
       {!busy && fuelShortfall(ctx, world) > 0 && (
         <button type="button" onClick={() => play((w, rng) => scavengeFuel(ctx, w, rng))}>
-          Scavenge fuel
+          Scavenge fuel · 1 day
         </button>
       )}
       {!busy && wreckAt(ctx, world) && (

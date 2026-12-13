@@ -13,7 +13,8 @@ import {
 import { weightedPick } from '../../../rules/cwn/wastes.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { operatorSheet } from '../sheet.ts';
-import { addLog, type WastesContext } from '../wastes/world.ts';
+import { addLog, replaceOperator, type WastesContext } from '../wastes/world.ts';
+import { afterLoss, loseOperator } from '../wastes/losses.ts';
 import { groupSize, spend } from '../crawl/hazards.ts';
 import { crawlSite, type Crawl, type SiteState } from '../crawl/levels.ts';
 import { defendersOf, netAlerted, networkOf, SERVER, type Defender } from './graph.ts';
@@ -85,17 +86,12 @@ export function attackHacker(
   const s = session(w);
   const o = hackerOf(w);
   if (kill) {
-    w.crew = w.crew.filter((x) => x.id !== o.id);
-    w.net = null;
+    loseOperator(w, o.id);
     addLog(
       w,
       `The ${d.name} runs Kill Avatar on ${o.name}, helpless in the net. ${o.name} is dead.`,
     );
-    if (w.crew.length === 0) {
-      w.over = true;
-      w.crawl = null;
-      addLog(w, 'The crew is lost in the wastes.');
-    }
+    afterLoss(w);
     return;
   }
   if (opposedRoll(rng, d.skill + d.int) <= hackerRoll(ctx, w, rng)) {
@@ -105,7 +101,7 @@ export function attackHacker(
   const hit = absorb(s.shield, avatarDamage(rng, d.skill));
   s.shield = hit.shield;
   const hp = Math.max(0, o.hp - hit.hp);
-  w.crew = w.crew.map((x) => (x.id === o.id ? { ...x, hp } : x));
+  replaceOperator(w, o.id, (x) => ({ ...x, hp }));
   s.log.push(`The ${d.name} stuns ${o.name}: ${hit.hp} to hit points.`);
   if (hp === 0) {
     s.outUntil = (w.crawl as Crawl).minutes + ctx.networks.rules.unconsciousMinutes;
@@ -158,7 +154,7 @@ export function endRound(ctx: WastesContext, w: WastesWorld, rng: Rng): string |
   }
   if (s.outUntil !== null && crawl.minutes >= s.outUntil) {
     const o = hackerOf(w);
-    w.crew = w.crew.map((x) => (x.id === o.id ? { ...x, hp: 1 } : x));
+    replaceOperator(w, o.id, (x) => ({ ...x, hp: 1 }));
     addLog(w, `${o.name} comes to on 1 HP.`);
     jackOut(w);
   }

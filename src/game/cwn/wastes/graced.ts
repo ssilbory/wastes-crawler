@@ -4,11 +4,11 @@
 import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import type { Result } from '../advance.ts';
 import { buyArt, setDarkArts } from '../graced.ts';
-import { addLog, type WastesContext } from './world.ts';
+import { addLog, replaceOperator, type WastesContext } from './world.ts';
 
 function apply(w: WastesWorld, id: string, r: Result, line: string): string | null {
   if (!r.ok) return r.reason;
-  w.crew = w.crew.map((o) => (o.id === id ? r.operator : o));
+  replaceOperator(w, id, r.operator);
   addLog(w, line);
   return null;
 }

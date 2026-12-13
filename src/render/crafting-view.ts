@@ -5,12 +5,13 @@ import type { GameData } from '../game/character/context.ts';
 import { findItem, type CatalogItem } from '../game/character/items.ts';
 import { daysText, tierName } from '../game/world/crafting.ts';
 import { forgedName, makeName } from '../game/world/forging.ts';
-import type { Member, World } from '../game/world/types.ts';
+import type { World } from '../game/world/types.ts';
 
 /** "Snag: mastercrafted Spear, 3 days left, at the workshop in Rubblegate". */
 export function projectText(w: World, data: GameData, p: Project): string {
-  // Projects only ever name members, items, and towns that exist.
-  const crafter = [...w.members, ...w.benched].find((m) => m.id === p.crafter) as Member;
+  // Projects only ever name items and towns that exist; an older save may name a fallen crafter.
+  const crafter = [...w.members, ...w.benched].find((m) => m.id === p.crafter);
+  const name = crafter?.character.name ?? 'A lost crafter';
   const item = (findItem(data, p.item) as CatalogItem).name;
   const town = data.content.regions.flatMap((r) => r.sites).find((s) => s.id === p.town) as Site;
   const days = `${daysText(p.daysLeft)} left`;
@@ -30,9 +31,8 @@ export function projectText(w: World, data: GameData, p: Project): string {
               : p.kind === 'forge'
                 ? forgeText(data, p)
                 : `${tierName(p.quality)}${item}${p.small ? ' (small)' : ''}`;
-  if (p.failed)
-    return `${crafter.character.name}: ${work}, failed; start over or go on with a flaw`;
-  return `${crafter.character.name}: ${work}, ${days}${where}`;
+  if (p.failed) return `${name}: ${work}, failed; start over or go on with a flaw`;
+  return `${name}: ${work}, ${days}${where}`;
 }
 
 /** "forging a +2 Long Sword (Flaming), unbalanced", or "forging a mastercrafted +1 Spear". */

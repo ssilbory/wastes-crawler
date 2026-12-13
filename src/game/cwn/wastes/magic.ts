@@ -10,7 +10,7 @@ import { operatorSheet } from '../sheet.ts';
 import { strainRoom } from './strain.ts';
 import { cureInfection } from './infection.ts';
 import { morningSpirits } from './spirits.ts';
-import { addLog, type WastesContext } from './world.ts';
+import { addLog, replaceOperator, type WastesContext } from './world.ts';
 import { linksOf } from './links.ts';
 
 /** The mage's full Effort. */
@@ -94,7 +94,7 @@ export function prepare(
     return `${o.name} has Effort committed: wait for morning`;
   const r = prepareSpells(o, spells);
   if (!r.ok) return r.reason;
-  w.crew = w.crew.map((x) => (x.id === id ? r.operator : x));
+  replaceOperator(w, id, r.operator);
   addLog(w, `${o.name} prepares ${spells.length ? spells.join(', ') : 'no spells'}.`);
   return null;
 }
@@ -154,9 +154,7 @@ export function castHealInjury(
   w.frail = w.frail.filter((f) => f.id !== targetId);
   // Heal Injury burns out a zombie infection (Sam's call, 8f2).
   cureInfection(w, targetId, 'Heal Injury');
-  w.crew = w.crew.map((o) =>
-    o.id === targetId ? { ...o, hp: Math.min(o.maxHp, o.hp + healed) } : o,
-  );
+  replaceOperator(w, targetId, (o) => ({ ...o, hp: Math.min(o.maxHp, o.hp + healed) }));
   addLog(
     w,
     `${caster.name} heals ${target.name} for ${healed}${frail ? ', and their Frailty with it' : ''}.`,

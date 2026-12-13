@@ -34,6 +34,13 @@ test('opens the live operator sheet from the crawl and the map', async ({ page }
   await expect(rook).toBeInViewport();
   await rook.tap();
   await expect(characters.getByRole('heading', { name: 'Rook', exact: true })).toBeVisible();
+  await expect(characters).toContainText('Level 1 · 0 XP · Level 2 at 3 XP');
+  await expect(characters).toContainText('Return to the rig');
+  await expect(characters.getByRole('region', { name: 'Inventory' })).toContainText(
+    'Street Leathers · Worn',
+  );
+  await expect(characters.getByRole('button', { name: /Take off/ })).toHaveCount(0);
+  await expect(characters.getByRole('button', { name: 'View level ups' })).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(characters).toHaveCount(0);
   await expect(rook).toBeFocused();
@@ -43,6 +50,22 @@ test('opens the live operator sheet from the crawl and the map', async ({ page }
   await expect(characters.getByRole('region', { name: 'Operator sheet' })).toContainText('Rook');
   await characters.getByRole('button', { name: 'Close', exact: true }).tap();
   await expect(characters).toHaveCount(0);
+  await rook.tap();
+  await characters.getByRole('button', { name: 'View level ups' }).tap();
+  await expect(characters).toHaveCount(0);
+  const levels = page.getByRole('region', { name: 'Level ups' });
+  await expect(levels).toBeFocused();
+  await expect(levels).toBeInViewport();
+  await expect(levels).toContainText('Level 1 · 0 XP · Level 2 at 3 XP');
+  await expect(levels).toContainText('No points or picks to spend');
+  await expect(levels).toContainText('1 XP for clearing a crawl site and 3 XP for beating a boss');
+  await levels.getByRole('button', { name: 'Rook · Sheet and inventory' }).tap();
+  await characters.getByRole('button', { name: 'Take off Street Leathers' }).tap();
+  await expect(characters).toContainText('Ordinary clothes');
+  await page.reload();
+  await rook.tap();
+  await characters.getByRole('button', { name: 'Wear Street Leathers' }).tap();
+  await expect(characters).toContainText('Street Leathers · Worn');
 });
 
 test('drives, fights in a crawl, returns to town and carries the campaign to another phone', async ({

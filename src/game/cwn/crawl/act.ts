@@ -16,10 +16,10 @@ import { operatorSheet } from '../sheet.ts';
 import { artSkillBonus } from '../graced.ts';
 import { findMagic } from '../wastes/magic-items.ts';
 import { storeFuel } from '../wastes/fuel.ts';
-import { addLog, type WastesContext } from '../wastes/world.ts';
+import { addLog, replaceOperator, type WastesContext } from '../wastes/world.ts';
 import { spend, springTrap, wanderCheck } from './hazards.ts';
 import { unlockedDevice } from '../net/effects.ts';
-import { featureKey, here, liveAt, lockKey, type Here } from './levels.ts';
+import { featureKey, here, liveAt, lockKey, walkers, type Here } from './levels.ts';
 
 const dice = (rng: Rng, d: CrawlLoot['bullets']) => (d ? Math.max(0, roll(rng, d).total) : 0);
 
@@ -35,7 +35,7 @@ export function takeLoot(ctx: WastesContext, w: WastesWorld, rng: Rng, loot: Cra
   w.stash.scrap += got.scrap;
   w.stash.components += got.components;
   got.fuel = storeFuel(ctx, w, got.fuel, 'spare');
-  const lead = w.crew[0] as Operator;
+  const lead = walkers(w)[0] as Operator;
   const items = loot.items.filter((i) => rng.int(1, i.odds) === 1);
   let inventory = lead.inventory;
   for (const i of items) {
@@ -44,7 +44,7 @@ export function takeLoot(ctx: WastesContext, w: WastesWorld, rng: Rng, loot: Cra
       ? inventory.map((x) => (x === has ? { ...x, quantity: x.quantity + 1 } : x))
       : [...inventory, { kind: i.kind, id: i.id, quantity: 1 }];
   }
-  w.crew = w.crew.map((o) => (o === lead ? { ...o, inventory } : o));
+  replaceOperator(w, lead.id, (o) => ({ ...o, inventory }));
   const implants = loot.implants.filter((i) => rng.int(1, i.odds) === 1).map((i) => ({ id: i.id }));
   w.stash.implants = [...w.stash.implants, ...implants];
   // Sam's call: magic turns up in loot, in games with magic on.
@@ -124,7 +124,7 @@ function bestCheck(
 ): Check | null {
   // Arcane Skill: +1, and no tools needed (6.3.1.1).
   return bestOf(
-    w.crew
+    walkers(w)
       .filter((o) => tool === null || has(o, tool) || artSkillBonus(ctx.data, o, skill) > 0)
       .map((o) => ({
         o,

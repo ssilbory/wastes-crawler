@@ -181,12 +181,12 @@ export function endFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng
     (w.encounter as NonNullable<WastesWorld['encounter']>).entry
   ] as WastesEncounter;
   bringBackCrew(w, b, rng);
-  if (b.winner === 'party' && !b.escaped) {
+  if (b.winner === 'party' && !b.escaped && !w.over) {
     spoils(ctx, w, b, e, rng);
     salvage(ctx, w, b, rng);
   }
   w.encounter = null;
-  if (w.crew.length === 0 || (b.winner === 'enemy' && !b.escaped)) {
+  if (!w.over && b.winner === 'enemy' && !b.escaped) {
     w.over = true;
     addLog(w, 'The crew is lost in the wastes.');
   }
