@@ -4,6 +4,7 @@ import { buyMagic, magicStock, magicWorth, sellMagic } from '../../game/cwn/wast
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { dollars } from './data.ts';
+import { cueDone } from '../sound.ts';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -29,7 +30,7 @@ export function MagicTrade(props: {
             <button
               type="button"
               aria-label={`Buy ${g.name}`}
-              onClick={() => play((w) => buyMagic(ctx, w, g.id, pay))}
+              onClick={() => play((w) => cueDone(buyMagic(ctx, w, g.id, pay), 'coin'))}
             >
               Buy
             </button>

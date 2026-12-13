@@ -15,6 +15,7 @@ import { RecruitPanel } from './RecruitPanel.tsx';
 import { TradePanel } from './TradePanel.tsx';
 import { RoadLog } from './RoadLog.tsx';
 import { FuelPurchase } from './FuelPurchase.tsx';
+import { cueDone } from '../sound.ts';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -92,7 +93,11 @@ export function TownScreen(props: {
                 <button
                   type="button"
                   key={payment}
-                  onClick={() => play((w) => buyRoadMap(ctx, w, roadMap.destination.id, payment))}
+                  onClick={() =>
+                    play((w) =>
+                      cueDone(buyRoadMap(ctx, w, roadMap.destination.id, payment), 'coin'),
+                    )
+                  }
                 >
                   Buy for{' '}
                   {payment === 'credits'
@@ -115,7 +120,10 @@ export function TownScreen(props: {
           {world.contract === 'completed' ? (
             <>
               <p>{job.completion}</p>
-              <button type="button" onClick={() => play((w) => buyRemoteLink(ctx, w, 'credits'))}>
+              <button
+                type="button"
+                onClick={() => play((w) => cueDone(buyRemoteLink(ctx, w, 'credits'), 'coin'))}
+              >
                 Buy a remote link kit (
                 {dollars(priceHere(ctx, world, ctx.networks.rules.remoteLinkCost))} credits)
               </button>

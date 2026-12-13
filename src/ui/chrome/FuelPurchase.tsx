@@ -3,6 +3,7 @@ import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { fuelPrice, fuelSpace } from '../../game/cwn/wastes/fuel.ts';
 import { refuel, type Payment } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { cueDone } from '../sound.ts';
 
 export function FuelPurchase(props: {
   ctx: WastesContext;
@@ -26,7 +27,7 @@ export function FuelPurchase(props: {
       : `${Math.ceil(price / ctx.content.currency[pay === 'bullets' ? 'bullet' : 'scrap'])} ${pay}`;
   return (
     <div class="actions" role="group" aria-label="Fuel">
-      <button type="button" onClick={() => play((w) => refuel(ctx, w, pay))}>
+      <button type="button" onClick={() => play((w) => cueDone(refuel(ctx, w, pay), 'coin'))}>
         Fill up
       </button>
       <select
@@ -55,7 +56,7 @@ export function FuelPurchase(props: {
           <button
             type="button"
             disabled={!fits}
-            onClick={() => play((w) => refuel(ctx, w, pay, units))}
+            onClick={() => play((w) => cueDone(refuel(ctx, w, pay, units), 'coin'))}
           >
             {fits ? `Buy fuel for ${cost}` : 'Buy fuel'}
           </button>

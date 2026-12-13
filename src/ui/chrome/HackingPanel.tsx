@@ -15,6 +15,7 @@ import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { Select } from '../builder/Field.tsx';
 import { dollars } from './data.ts';
+import { cueDone } from '../sound.ts';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -113,7 +114,10 @@ function Hacker(props: { ctx: WastesContext; world: WastesWorld; o: Operator; pl
               <option value="scrap">scrap</option>
               <option value="bullets">bullets</option>
             </select>
-            <button type="button" onClick={() => play((w) => buyProgram(ctx, w, o.id, pick, pay))}>
+            <button
+              type="button"
+              onClick={() => play((w) => cueDone(buyProgram(ctx, w, o.id, pick, pay), 'coin'))}
+            >
               Buy
             </button>
           </>
@@ -145,7 +149,10 @@ export function HackingPanel(props: { ctx: WastesContext; world: WastesWorld; pl
       <h2>Hacking{codesmith ? ': codesmith here' : ''}</h2>
       <p class="hint">{world.stash.remoteLinks} remote link kits in the rig.</p>
       {codesmith && (
-        <button type="button" onClick={() => play((w) => buyRemoteLink(ctx, w, 'scrap'))}>
+        <button
+          type="button"
+          onClick={() => play((w) => cueDone(buyRemoteLink(ctx, w, 'scrap'), 'coin'))}
+        >
           Buy a remote link kit ({dollars(priceHere(ctx, world, ctx.networks.rules.remoteLinkCost))}
           , scrap)
         </button>

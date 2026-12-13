@@ -7,6 +7,7 @@ import { keptUp, modSlots } from '../../game/cwn/wastes/upkeep.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { dollars } from './data.ts';
+import { cueDone } from '../sound.ts';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -69,7 +70,9 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
                 <button
                   type="button"
                   disabled={o.problem !== null}
-                  onClick={() => play((w, rng) => buildMod(ctx, w, o.mod.id, pay, rng))}
+                  onClick={() =>
+                    play((w, rng) => cueDone(buildMod(ctx, w, o.mod.id, pay, rng), 'coin'))
+                  }
                 >
                   Build
                 </button>
