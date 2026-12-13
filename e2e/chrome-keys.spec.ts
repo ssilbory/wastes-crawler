@@ -26,6 +26,19 @@ test('lists the wastes map keys behind ? and the Keys button', async ({ page }) 
   await expect(keys).toHaveCount(0);
 });
 
+test('leaves ? to the operator builder shown over the map', async ({ page }) => {
+  await rollOut(page, 'road-1');
+  await page.getByRole('button', { name: 'Character creation' }).click();
+  await expect(page.getByRole('navigation', { name: 'Operator steps' })).toBeVisible();
+  await page.keyboard.press('?');
+  // A list opened under the hidden map wouldn't show, so look for it hidden too.
+  await expect(page.getByRole('dialog', { name: 'Keys', includeHidden: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  const keys = page.getByRole('dialog', { name: 'Keys' });
+  await page.keyboard.press('?');
+  await expect(keys).toContainText('Target the hex in focus');
+});
+
 test('lists the crawl keys as the settings bind them, without Search', async ({ page }) => {
   await rollOut(page, 'crawl-1');
   await page.locator('[data-hex="12,7"]').click();

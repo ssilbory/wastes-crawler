@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { KeyRow } from '../../render/key-help.ts';
 import { useKeys } from '../keys.ts';
 import { SheetDialog } from './SheetDialog.tsx';
@@ -6,7 +6,9 @@ import { SheetDialog } from './SheetDialog.tsx';
 /** A Keys button, and `?` (again to close), for the list of keys this screen answers to (render/key-help.ts). */
 export function KeyHelp(props: { rows: readonly KeyRow[] }) {
   const [open, setOpen] = useState(false);
-  useKeys({ '?': () => setOpen(true) });
+  const toggle = useRef<HTMLButtonElement>(null);
+  // A screen kept mounted under a hidden wrapper doesn't answer `?`.
+  useKeys({ '?': () => setOpen(true) }, () => !toggle.current?.closest('[hidden]'));
   // The open sheet owns the keyboard, so `?` closing it is heard here rather than in useKeys.
   useEffect(() => {
     if (!open) return;
@@ -22,6 +24,7 @@ export function KeyHelp(props: { rows: readonly KeyRow[] }) {
     <>
       <button
         type="button"
+        ref={toggle}
         class="secondary key-help-toggle"
         aria-keyshortcuts="Shift+?"
         onClick={() => setOpen(true)}
