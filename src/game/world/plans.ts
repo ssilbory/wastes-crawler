@@ -91,7 +91,9 @@ export function suggestPlan(w: World, data: GameData, prefer?: QuarterPlan['kind
   for (const m of party) set(m, m.slept ? 'rest' : 'sleep');
   if (w.quarter === 2) {
     if (w.camp !== 'made') set(leader, 'make-camp');
-    const watcher = watch(others(party, leader)) ?? leader;
+    // Once camp is made, the leader can cover for an otherwise busy party.
+    const leaderOnWatch = w.camp === 'made' && free.length === 1 && free[0] === leader;
+    const watcher = leaderOnWatch ? leader : (watch(others(party, leader)) ?? leader);
     set(watcher, 'watch');
     // Outdoors with no wood packed, someone looks for some in case the camp fails (Sam's call),
     // unless the land is treeless (Water and fuel).
@@ -99,9 +101,9 @@ export function suggestPlan(w: World, data: GameData, prefer?: QuarterPlan['kind
     if (!w.dungeon && wood && w.camp !== 'made' && !carriesFirewood(w, data))
       set(bestAt(data, others(free, leader, watcher), 'survive', ['wis']), 'firewood');
   } else {
-    // Food comes first for those with Survival, so the watch goes to someone without it if it can.
+    // Spare working crafters first, then those who could gather food.
     const rested = party.filter((m) => m.slept);
-    const plain = rested.filter((m) => !survivor(m));
+    const plain = rested.filter((m) => !crafters.includes(m) && !survivor(m));
     set(watch(plain.length > 0 ? plain : rested), 'watch');
   }
   const hunters = free.filter((m) => m.slept && activities[m.id] === 'rest' && survivor(m));

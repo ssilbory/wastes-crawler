@@ -8,8 +8,10 @@ import {
   recipeOf,
   startBrew,
 } from '../../../src/game/world/brewing.ts';
-import { abandonProject, craftShift, workOn } from '../../../src/game/world/crafting.ts';
+import { abandonProject, campBrew, craftShift, workOn } from '../../../src/game/world/crafting.ts';
 import { checkBonus } from '../../../src/game/world/members.ts';
+import { suggestPlan } from '../../../src/game/world/plans.ts';
+import { camp } from '../../../src/game/world/activities.ts';
 import type { Member, World } from '../../../src/game/world/types.ts';
 import { projectText } from '../../../src/render/crafting-view.ts';
 import { data, encounter, member, world } from './helpers.ts';
@@ -168,16 +170,55 @@ describe('brewing (docs/rules-adaptation.md, Potions: Brewing)', () => {
     expect(brews(true)).toBe(1);
   });
 
+  it('lets the leader watch while a rested brewer works at an established camp', () => {
+    const { w, lirael } = brewer();
+    startBrew(w, data, lirael.id, 'waking-tonic', 1);
+    const snag = member(w, 'Snag');
+    w.members = [snag, lirael];
+    w.position = { col: 4, row: 8 };
+    w.quarter = 2;
+    w.camp = 'made';
+    lirael.slept = true;
+    expect(suggestPlan(w, data)).toMatchObject({
+      activities: { [snag.id]: 'watch', [lirael.id]: 'craft' },
+    });
+  });
+
+  it('gives the night watch to a rested survivor so a brewer with just a kit can work', () => {
+    const { w, lirael } = brewer();
+    expect(startBrew(w, data, lirael.id, 'waking-tonic', 1)).toEqual({ ok: true });
+    w.position = { col: 4, row: 8 };
+    w.quarter = 3;
+    member(w, 'Snag').slept = true;
+    lirael.slept = true;
+    const plan = suggestPlan(w, data);
+    expect(plan).toMatchObject({ activities: { [lirael.id]: 'craft', 'm-0': 'watch' } });
+    if (plan.kind === 'camp') camp(w, data, plan.activities);
+    expect(w.projects[0]?.daysLeft).toBe(6.5);
+  });
+
+  it('explains why carrying a kit alone cannot start a batch on the road', () => {
+    const { w, lirael } = brewer();
+    w.position = { col: 4, row: 8 };
+    craftShift(w, data, lirael);
+    expect(w.log.at(-1)).toContain('Lirael has no batch underway. Start one in a settlement');
+    const snag = member(w, 'Snag');
+    give(snag, KIT);
+    expect(campBrew(w, data, snag)?.reason).toContain('needs the Alchemy skill');
+  });
+
   it('goes on in camp shifts with the alchemist’s kit, not crafting tools', () => {
     const { w, lirael } = brewer([6, 6]);
     startBrew(w, data, lirael.id, 'waking-tonic', 1);
+    expect(campBrew(w, data, lirael)?.reason).toContain('Camp outside a settlement');
     drop(lirael, KIT);
     give(lirael, data.content.craftingRules.tools.id);
     w.position = { col: 3, row: 3 };
     craftShift(w, data, lirael);
     expect(w.projects[0]?.daysLeft).toBe(7);
-    expect(w.log.at(-1)).toContain('Lirael has nothing to work on here.');
+    expect(w.log.at(-1)).toContain("Lirael needs an Alchemist's Kit.");
     give(lirael, KIT);
+    expect(campBrew(w, data, lirael)?.reason).toBeNull();
     craftShift(w, data, lirael);
     expect(w.projects[0]?.daysLeft).toBe(6.5);
     expect(w.log.at(-1)).toContain('Lirael works on a brew of Waking Tonic.');

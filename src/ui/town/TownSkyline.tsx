@@ -1,9 +1,10 @@
 import type { Site } from '../../data/schemas/overland-content.ts';
+import { RubblegateScene } from './RubblegateScene.tsx';
 
 /** The skyline stays in the title row while the party uses the town's services. */
 export function TownSkyline({ town, region }: { town: Site; region: string }) {
+  if (town.id === 'westhold') return <RubblegateScene />;
   const village = town.size === 'village';
-  const rubblegate = town.id === 'westhold';
   const desert = region.startsWith('wastes-');
   const dusk = region === 'dark-lands';
   return (
@@ -43,11 +44,7 @@ export function TownSkyline({ town, region }: { town: Site; region: string }) {
             fill="#c7ae8b"
             d="M47 8h3v3h-3z M53 8h3v3h-3z M58 8h2v3h-2z M79 8h3v3h-3z M85 8h3v3h-3z M91 8h2v3h-2z"
           />
-          {rubblegate ? (
-            <path fill="#736e63" d="M29 19V9h3v3h3v-2h3v5h3v4z M97 20l5-5 6 5z M111 20l3-4 8 4z" />
-          ) : (
-            <path fill="#725347" d="m21 19 8-8 10 8z m77 0 9-11 12 11z m17 0 7-7 8 7z" />
-          )}
+          <path fill="#725347" d="m21 19 8-8 10 8z m77 0 9-11 12 11z m17 0 7-7 8 7z" />
           <path fill="#e9bc77" d="M61 20h2v3h-2z M76 20h2v3h-2z" />
         </g>
       )}

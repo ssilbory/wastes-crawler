@@ -316,6 +316,7 @@ export function MapScreen(props: {
                   />
                 ) : (
                   <QuarterPanel
+                    world={w}
                     members={able}
                     guides={w.npcs
                       .filter((n) => n.hp > 0 && typeOf(data, n)?.role === 'guide')

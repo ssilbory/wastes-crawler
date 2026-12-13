@@ -4,6 +4,18 @@
   gap: 4px;
 }
 
+/* A short landscape window can fit the desktop columns but run out of
+   height above the journal. Let the header scroll away in that case. */
+@media (min-width: 761px) {
+  .town:has(.town-panorama) {
+    overflow-y: auto;
+  }
+
+  .town:has(.town-panorama) .world-main {
+    min-height: 19rem;
+  }
+}
+
 .town-message {
   min-height: 1.4em;
   margin: 0;

@@ -17,7 +17,7 @@ import type { WorldEvent } from './bus.ts';
 import { note } from './members.ts';
 import { craftingXpPerDay } from './hardcore.ts';
 import { daysText } from './wording.ts';
-import { completeBrew } from './brewing.ts';
+import { canBrew, completeBrew, hasKit } from './brewing.ts';
 import { completeScroll } from './scribing.ts';
 import { completeDevice } from './enchanting.ts';
 import { completeForge, forgedName } from './forging.ts';
@@ -271,12 +271,33 @@ export function campProject(w: World, data: GameData, m: Member): Project | null
   return p && carriesFor(data, m, p) ? p : null;
 }
 
+/** Camp uses the same Craft shift for a batch started in town (docs/rules-adaptation.md, Brewing). */
+export function campBrew(w: World, data: GameData, m: Member) {
+  const batch = w.projects.find((p) => p.crafter === m.id);
+  const name = m.character.name;
+  if (!batch && hasKit(data, m)) {
+    const reason = canBrew(data, m)
+      ? `${name} has no batch underway. Start one in a settlement under Workshop → Brew.`
+      : `${name} needs the Alchemy skill to brew.`;
+    return { batch, reason };
+  }
+  if (batch?.kind !== 'brew' || batch.staying) return null;
+  if (!hasKit(data, m))
+    return { batch, reason: `${name} needs an ${data.content.alchemy.kit.name}.` };
+  const reason = campProject(w, data, m) ? null : 'Camp outside a settlement to continue brewing.';
+  return { batch, reason };
+}
+
 /** A camp quarter spent crafting: half a day off the build (Sam's call). */
 export function craftShift(w: World, data: GameData, m: Member): void {
   const p = campProject(w, data, m);
   const name = m.character.name;
   if (!p) {
-    note(w, `${name} has nothing to work on here${hasTools(data, m) ? '' : ' without tools'}.`);
+    note(
+      w,
+      campBrew(w, data, m)?.reason ??
+        `${name} has nothing to work on here${hasTools(data, m) ? '' : ' without tools'}.`,
+    );
     return;
   }
   workOn(w, data, p, data.content.craftingRules.shiftDays);

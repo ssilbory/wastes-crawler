@@ -1,4 +1,8 @@
-import type { Activity, Member, QuarterPlan } from '../../game/world/types.ts';
+import { Fragment } from 'preact';
+import { campBrew } from '../../game/world/crafting.ts';
+import type { Activity, Member, QuarterPlan, World } from '../../game/world/types.ts';
+import { projectText } from '../../render/crafting-view.ts';
+import { data } from '../builder/data.ts';
 import { SAVES_LINK, usePersisted } from '../pwa.ts';
 
 const ACTIVITIES: Record<Activity, string> = {
@@ -45,6 +49,7 @@ function MemberSelect(props: {
 
 /** The plan for the coming quarter, prefilled with the suggestion. */
 export function QuarterPanel(props: {
+  world: World;
   members: Member[];
   /** Wilderness Guides who can lead the way. */
   guides: Choice[];
@@ -167,29 +172,41 @@ export function QuarterPanel(props: {
         </div>
       ) : (
         <div class="roles">
-          {props.members.map((m) => (
-            <label key={m.id}>
-              {m.character.name}{' '}
-              <select
-                value={plan.activities[m.id] ?? 'rest'}
-                onChange={(e) =>
-                  props.onPlan({
-                    kind: 'camp',
-                    activities: {
-                      ...plan.activities,
-                      [m.id]: (e.target as HTMLSelectElement).value as Activity,
-                    },
-                  })
-                }
-              >
-                {Object.entries(ACTIVITIES).map(([id, name]) => (
-                  <option key={id} value={id}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
+          {props.members.map((m) => {
+            const brew = campBrew(props.world, data, m);
+            const hint = `camp-brew-${m.id}`;
+            return (
+              <Fragment key={m.id}>
+                <label>
+                  {m.character.name}{' '}
+                  <select
+                    aria-describedby={brew ? hint : undefined}
+                    value={plan.activities[m.id] ?? 'rest'}
+                    onChange={(e) =>
+                      props.onPlan({
+                        kind: 'camp',
+                        activities: {
+                          ...plan.activities,
+                          [m.id]: (e.target as HTMLSelectElement).value as Activity,
+                        },
+                      })
+                    }
+                  >
+                    {Object.entries(ACTIVITIES).map(([id, name]) => (
+                      <option key={id} value={id} disabled={id === 'craft' && !!brew?.reason}>
+                        {id === 'craft' && brew ? 'Brew' : name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {brew && (
+                  <small class="hint" id={hint}>
+                    {brew.batch && projectText(props.world, data, brew.batch)} {brew.reason}
+                  </small>
+                )}
+              </Fragment>
+            );
+          })}
         </div>
       )}
     </section>

@@ -408,3 +408,15 @@ the hacker takes damage, Shielding and HP show their losses separately.
 Results stay by the program controls or Move here until the next action or target selection.
 Reduced motion keeps the text and skips the animated overlays. Effects draw
 from resolved actions and never delay input or change saved game state.
+
+### V12a: Settlement panoramas
+
+Rubblegate's street runs through the broken arch of the old gatehouse.
+At Gate Nine the crew's rig sits between the workshop and the checkpoint,
+with the pumps across the road. The rig uses the same chassis art as a chase
+and shows a fitted ram plate.
+
+The two headings keep the town name as text over a 320 × 72 pixel scene.
+Short screens use a smaller Rubblegate view to leave room for the tabs.
+Other settlements keep their smaller skylines. The service controls and
+keyboard navigation stay in place.
