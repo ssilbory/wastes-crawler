@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { CrawlFeature, CrawlSite } from '../../../../src/data/schemas/cwn/index.ts';
 import { workLock } from '../../../../src/game/cwn/crawl/act.ts';
 import { beginCrawlFight, endCrawlFight } from '../../../../src/game/cwn/crawl/fight.ts';
 import { stepCrew, takeStairs } from '../../../../src/game/cwn/crawl/walk.ts';
@@ -130,6 +131,24 @@ describe('an operator lost (Sam’s calls: Networks, Left behind; CWN 6.2.3)', (
       'h',
     ]);
     expect(w.log.at(-1)).toBe('h is all that’s left of the crew.');
+  });
+
+  it('starts no fight where the hacker sits when a trap hands them the crawl', () => {
+    const w = leftBehind(ctx, [hacker(), lead({ hp: 1, skills: {} })]);
+    const site = ctx.crawl.sites.find((x) => x.id === 'test-site') as CrawlSite;
+    const top = site.levels[0] as CrawlSite['levels'][number];
+    const foes = top.features.find((f) => f.kind === 'foes') as CrawlFeature;
+    const waiting: CrawlSite = {
+      ...site,
+      levels: [{ ...top, features: [...top.features, { ...foes, at: { x: 2, y: 0 } }] }],
+    };
+    const c = { ...ctx, crawl: { ...ctx.crawl, sites: [waiting] } };
+    expect(stepCrew(c, w, s([1, 1, 1, 1, 1, 1, 1]), 'right')).toBeNull();
+    expect([w.crew.map((o) => o.id), crawl(w).at, crawl(w).fight]).toEqual([
+      ['h'],
+      { x: 2, y: 0 },
+      null,
+    ]);
   });
 
   it('leaves a hacker left behind as the crew when the walkers die in a fight, won or lost', () => {
