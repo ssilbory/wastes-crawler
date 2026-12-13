@@ -16,7 +16,7 @@ import { nextRung, rungOf, seeEnding } from '../../game/cwn/crawl/ladder.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { Select } from '../builder/Field.tsx';
-import { cue } from '../sound.ts';
+import { play as playSound } from '../sound.ts';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -63,8 +63,10 @@ function LevelUp(props: { ctx: WastesContext; o: Operator; play: Play }) {
   const [bonus, setBonus] = useState('');
   const apply = (fn: (o: Operator) => Result) =>
     play((w) => {
-      const r = cue(fn(w.crew.find((x) => x.id === o.id) as Operator), 'level');
+      const r = fn(w.crew.find((x) => x.id === o.id) as Operator);
       if (!r.ok) return r.reason;
+      const { skillPoints, pendingFoci, pendingEdges } = r.operator;
+      if (skillPoints + pendingFoci + pendingEdges === 0) playSound('level');
       w.crew = w.crew.map((x) => (x.id === o.id ? r.operator : x));
       return null;
     });

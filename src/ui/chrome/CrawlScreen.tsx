@@ -33,8 +33,10 @@ type Popup = 'map' | 'network' | 'log';
 
 /** A step that sounds like the fantasy crawl's: a step when taken, a bump when blocked. */
 function stepSounded(...args: Parameters<typeof stepCrew>): string | null {
+  const at = args[1].crawl?.at;
   const why = stepCrew(...args);
-  playSound(why === null ? 'step' : 'bump');
+  if (why !== null) playSound('bump');
+  else if (args[1].crawl?.at !== at) playSound('step');
   return why;
 }
 
