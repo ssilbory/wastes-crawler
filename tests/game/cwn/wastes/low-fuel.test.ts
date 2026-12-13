@@ -8,7 +8,15 @@ import { hexKey } from '../../../../src/rules/hex.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { ctx, operator, tiny, tinyCtx } from './helpers.ts';
 
-const fresh = () => newWastesWorld(ctx, [operator('a')], createRng('low'));
+/** A new game with every hex of the City Edge seen. */
+const fresh = () => {
+  const w = newWastesWorld(ctx, [operator('a')], createRng('low'));
+  const view = viewOf(ctx.content, 'city-edge');
+  w.explored['city-edge'] = Array.from({ length: view.width * view.height }, (_, i) =>
+    hexKey({ col: i % view.width, row: Math.floor(i / view.width) }),
+  );
+  return w;
+};
 
 it('finds the quickest drive to every hex, as the route planner does', () => {
   const view = viewOf(ctx.content, 'city-edge');
@@ -71,4 +79,15 @@ it('says nothing on a map with no pump the rig can reach', () => {
   w.rig.fuel = w.rig.spare = 0;
   expect(nearestPump(tinyCtx, w)).toBeNull();
   expect(lowFuelWarning(tinyCtx, w)).toBeNull();
+});
+
+it('counts only pumps the crew has seen', () => {
+  const w = fresh();
+  w.position = { col: 16, row: 12 };
+  w.rig.fuel = w.rig.spare = 0;
+  w.explored['city-edge'] = (w.explored['city-edge'] ?? []).filter((k) => k !== '14,12');
+  expect(nearestPump(ctx, w)?.site.name).not.toBe('Rustwater');
+  w.explored['city-edge'] = ['16,12'];
+  expect(nearestPump(ctx, w)).toBeNull();
+  expect(lowFuelWarning(ctx, w)).toBeNull();
 });
