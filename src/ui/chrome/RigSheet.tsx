@@ -16,6 +16,8 @@ export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
   const { ctx, world: w } = props;
   const d = rigDesign(ctx, w);
   const s = rigStats(ctx, w);
+  // The tank as fitted: a mod out of upkeep still holds its fuel.
+  const tankDays = rigStats(ctx, w, w.rig.mods).tankDays;
   const disabled = w.rig.hp === 0;
   const warning = w.over ? null : lowFuelWarning(ctx, w);
   const recovery = canFieldFix(ctx, w) ? 'make camp to fix it' : 'needs a Tool Rack or workshop';
@@ -54,7 +56,7 @@ export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
         {row('Mass', `${s.massUsed}/${s.mass}`)}
         {row(
           'Fuel',
-          `${w.rig.fuel.toFixed(1)}/${fittedTank(ctx, w)} in the tank (${s.tankDays} day${s.tankDays === 1 ? '' : 's'} of driving), ${w.rig.spare.toFixed(1)} in jerrycans`,
+          `${w.rig.fuel.toFixed(1)}/${fittedTank(ctx, w)} in the tank (${tankDays} day${tankDays === 1 ? '' : 's'} of driving), ${w.rig.spare.toFixed(1)} in jerrycans`,
         )}
       </dl>
       {warning && <p class="hud-warn">{warning}</p>}
