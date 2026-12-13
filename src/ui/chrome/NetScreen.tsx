@@ -10,7 +10,10 @@ import { jackOut } from '../../game/cwn/net/session.ts';
 import { deckOf } from '../../game/cwn/hacking.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
+import { networkMap, type MapNode } from '../../render/net-map.ts';
+import { NetMap } from './NetMap.tsx';
 import { Select } from '../builder/Field.tsx';
+import './net-screen.css';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -29,14 +32,21 @@ export function NetScreen(props: {
   const s = world.net as NonNullable<WastesWorld['net']>;
   const o = hackerOf(world);
   const h = here(ctx, world);
-  const nodes = nodesOf(ctx, h, s.level);
   const state = h.state.net;
+  const nodes = networkMap(nodesOf(ctx, h, s.level), state, s);
   const defenders = activeDefenders(ctx, world);
   const verbs = o.loaded.filter((id) => ctx.data['program-verbs'].some((v) => v.id === id));
   const subjects = o.loaded.filter((id) => ctx.data['program-subjects'].some((x) => x.id === id));
   const [verb, setVerb] = useState(verbs[0] ?? '');
   const [subject, setSubject] = useState(subjects[0] ?? '');
-  const [target, setTarget] = useState(s.node);
+  const [choice, setChoice] = useState(s.node);
+  const [feedback, setFeedback] = useState<'move' | 'action' | null>(null);
+  const setTarget = (key: string) => {
+    setChoice(key);
+    setFeedback(null);
+  };
+  const defender = defenders.find((d) => d.key === choice);
+  const target = defender || nodes.some((n) => n.key === choice) ? choice : '';
   const net = networkOf(ctx, s.site) as NonNullable<ReturnType<typeof networkOf>>;
   const files = state.files[s.level] ?? { taken: 0, decrypted: 0 };
   const name = (id: string) =>
@@ -45,57 +55,122 @@ export function NetScreen(props: {
   const deck = deckOf(ctx.data, o);
   const hacker = o.edges.includes('hacker');
   const btn = (label: string, fn: Parameters<Play>[0], disabled = false) => (
-    <button type="button" disabled={disabled} onClick={() => play(fn)}>
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={() => {
+        setFeedback('action');
+        play(fn);
+      }}
+    >
       {label}
     </button>
   );
+  const detail = (n: MapNode) => {
+    const info = [];
+    if (n.barrierState) info.push('barrier ' + n.barrierState);
+    if (n.status) info.push(n.status);
+    if (n.kind === 'core' && !state.devices[n.key]?.state)
+      info.push(
+        `Sabotage Machine shuts it down (difficulty ${coreDifficulty(ctx, world, net)}). A miss wakes it.`,
+      );
+    if (n.key === SERVER) {
+      const left = net.paydata.files - files.taken;
+      info.push(`${left} datafile${left === 1 ? '' : 's'}`);
+      if (net.paydata.encrypted)
+        info.push(`${Math.max(0, files.decrypted - files.taken)} decrypted`);
+    }
+    return info.map((text) => ' · ' + text).join('');
+  };
   return (
-    <div class="builder chrome-list">
-      <main>
-        <h1>
-          {h.site.name}: the network, round {s.round}
-        </h1>
-        <p>
-          {o.name} · HP {o.hp}/{o.maxHp} · Shielding {s.shield} · Access {world.access[o.id] ?? 0} ·{' '}
-          {s.via} · Main {s.main ? 'spent' : 'ready'}, Move {s.move ? 'spent' : 'ready'}
-          {hacker ? `, free Main ${s.free ? 'spent' : 'ready'}` : ''}
-          {state.alertSteps >= 2
-            ? ' · NETWORK ALERTED'
-            : state.alertSteps === 1
-              ? ' · one alert'
-              : ''}
-          {s.outUntil !== null ? ' · OUT COLD' : ''}
-        </p>
-        <div class="skirmish-sides">
-          <section class="sheet" aria-label="Network nodes">
-            <h2>Nodes</h2>
-            <ul>
-              {nodes.map((n) => {
-                const dev = state.devices[n.key]?.state;
-                const held = s.running.filter((r) => r.node === n.key).map((r) => r.verb);
-                return (
-                  <li key={n.key}>
-                    {n.key === s.node ? '▶ ' : ''}
-                    <strong>{n.name}</strong>
-                    {n.barrier && state.devices[`barrier:${n.key}`]?.state !== 'unlocked'
-                      ? ' · barrier'
-                      : ''}
-                    {dev ? ` · ${dev}` : ''}
-                    {held.length ? ` · ${held.join(', ')}` : ''}
-                    {n.kind === 'core' && !dev
-                      ? ` · Sabotage Machine shuts it down (difficulty ${coreDifficulty(ctx, world, net)}; a miss wakes it)`
-                      : ''}
-                    {n.key === SERVER
-                      ? ` · ${net.paydata.files - files.taken} datafiles${net.paydata.encrypted ? ` (${Math.max(0, files.decrypted - files.taken)} decrypted)` : ''}`
-                      : ''}{' '}
-                    {n.key !== s.node && btn('Move here', (w, rng) => moveNode(ctx, w, rng, n.key))}
-                  </li>
-                );
-              })}
-            </ul>
+    <main class="net-screen">
+      <div class="net-console">
+        <div class="net-header">
+          <h1 aria-label={`${h.site.name}: the network, round ${s.round}`}>
+            {h.site.name} <span>Network · Round {s.round}</span>
+          </h1>
+          <div class="net-stats">
+            <strong>{o.name}</strong>
+            <span>
+              HP {o.hp}/{o.maxHp}
+            </span>
+            <span>Shielding {s.shield}</span>
+            <span>Access {world.access[o.id] ?? 0}</span>
+            <span>{s.via}</span>
+            <span>Main {s.main ? 'spent' : 'ready'}</span>
+            <span>Move {s.move ? 'spent' : 'ready'}</span>
+            {hacker && <span>Free Main {s.free ? 'spent' : 'ready'}</span>}
+            {state.alertSteps > 0 && (
+              <b>{state.alertSteps >= 2 ? 'NETWORK ALERTED' : 'One alert'}</b>
+            )}
+            {s.outUntil !== null && <b>OUT COLD</b>}
+          </div>
+        </div>
+        <NetMap
+          nodes={nodes}
+          level={s.level}
+          defender={defender?.name}
+          target={target}
+          select={setTarget}
+          detail={detail}
+          wireless={s.via === 'wireless'}
+          error={feedback === 'move' ? props.message : null}
+          move={(key) => {
+            setFeedback('move');
+            play((w, rng) => moveNode(ctx, w, rng, key));
+          }}
+        />
+        <div class="net-tools">
+          <section aria-label="Run a program">
+            {feedback === 'action' && props.message && (
+              <p class="error" role="alert">
+                {props.message}
+              </p>
+            )}
+            <h2>Run a program</h2>
+            <div class="net-fields">
+              <Select
+                label="Verb"
+                value={verb}
+                options={verbs.map((v) => ({ value: v, label: name(v) }))}
+                onChange={setVerb}
+              />
+              <Select
+                label="Subject"
+                value={subject}
+                options={subjects.map((v) => ({ value: v, label: name(v) }))}
+                onChange={setSubject}
+              />
+              <Select
+                label="Target"
+                value={target}
+                options={[
+                  ...nodes.map((n) => ({ value: n.key, label: n.name })),
+                  ...defenders.map((d) => ({ value: d.key, label: d.name })),
+                ]}
+                onChange={setTarget}
+              />
+            </div>
+            <div class="net-actions">
+              {btn('Run (Main)', (w, rng) =>
+                runProgram(ctx, w, rng, verb, subject, target, 'main'),
+              )}
+              {hacker &&
+                btn('Run (free Main)', (w, rng) =>
+                  runProgram(ctx, w, rng, verb, subject, target, 'free'),
+                )}
+              {btn('Copy a datafile', (w) => copyFile(ctx, w))}
+              {s.outUntil === null
+                ? btn('End round', (w, rng) => endRound(ctx, w, rng))
+                : btn('Wait it out', (w, rng) => waitOut(ctx, w, rng))}
+              {btn('Jack out', (w) => jackOut(w))}
+              <button type="button" onClick={props.onCrew}>
+                Back to the crew
+              </button>
+            </div>
           </section>
-          <section class="sheet" aria-label="Defenders">
-            <h2>Defenders (server node)</h2>
+          <section aria-label="Defenders">
+            <h2>Server defenders</h2>
             <ul>
               {defenders.map((d) => (
                 <li key={d.key}>
@@ -118,60 +193,16 @@ export function NetScreen(props: {
             </ul>
           </section>
         </div>
-        <section class="sheet" aria-label="Run a program">
-          <div class="actions">
-            <Select
-              label="Verb"
-              value={verb}
-              options={verbs.map((v) => ({ value: v, label: name(v) }))}
-              onChange={setVerb}
-            />
-            <Select
-              label="Subject"
-              value={subject}
-              options={subjects.map((v) => ({ value: v, label: name(v) }))}
-              onChange={setSubject}
-            />
-            <Select
-              label="Target"
-              value={target}
-              options={[
-                ...nodes.map((n) => ({ value: n.key, label: n.name })),
-                ...defenders.map((d) => ({ value: d.key, label: d.name })),
-              ]}
-              onChange={setTarget}
-            />
-            {btn('Run (Main)', (w, rng) => runProgram(ctx, w, rng, verb, subject, target, 'main'))}
-            {hacker &&
-              btn('Run (free Main)', (w, rng) =>
-                runProgram(ctx, w, rng, verb, subject, target, 'free'),
-              )}
-          </div>
-          <div class="actions">
-            {btn('Copy a datafile', (w) => copyFile(ctx, w))}
-            {s.outUntil === null
-              ? btn('End round', (w, rng) => endRound(ctx, w, rng))
-              : btn('Wait it out', (w, rng) => waitOut(ctx, w, rng))}
-            {btn('Jack out', (w) => jackOut(w))}
-            <button type="button" onClick={props.onCrew}>
-              Back to the crew
-            </button>
-          </div>
-          {props.message && (
-            <p class="error" role="alert">
-              {props.message}
-            </p>
-          )}
-        </section>
-        <section class="sheet" aria-label="Net log">
-          <h2>Log</h2>
+        <section aria-label="Net log" class="net-log">
+          <h2>Net log</h2>
+          {s.log.length === 0 && <p>Connected to {h.site.name}.</p>}
           <ol>
             {s.log.slice(-15).map((l, i) => (
               <li key={i}>{l}</li>
             ))}
           </ol>
         </section>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
