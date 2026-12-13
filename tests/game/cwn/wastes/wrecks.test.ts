@@ -131,9 +131,7 @@ describe('showing wrecks', () => {
     const cells = wastesCells(w, c.content, [], null, 10);
     const at = (k: string) => cells.find((x) => x.key === k)?.wreck;
     expect([at('2,1'), at('3,1'), at('2,2')]).toEqual([WRECK, null, null]);
-    expect(wastesHexInfo(c, w, { col: 2, row: 1 }).lines).toContain(
-      'A wreck by the road, with fuel to siphon',
-    );
+    expect(wastesHexInfo(c, w, { col: 2, row: 1 }).lines).toContain('A wreck with fuel to siphon');
     expect(wastesHexInfo(c, w, { col: 3, row: 1 }).lines.join()).not.toMatch(/wreck/);
   });
 });

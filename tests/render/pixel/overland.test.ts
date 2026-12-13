@@ -264,6 +264,12 @@ describe('pixel overland: icons and light', () => {
     expect([...rgba].some((v, i) => i % 4 === 3 && v === 255)).toBe(true);
   });
 
+  it('draws a wreck mark on a wreck hex', () => {
+    const bare = marksFrame([cell(1, 1)], SIZE, W, H);
+    const wreck = marksFrame([cell(1, 1, { wreck: 'A wreck' })], SIZE, W, H);
+    expect([...wreck.mat]).not.toEqual([...bare.mat]);
+  });
+
   it('lights the land by the hour: plain by day, tinted and dimmer at night', () => {
     expect(overlandLight()).toEqual({ tint: '#ffffff', bright: 1 });
     expect(overlandLight({ color: '#ffffff', opacity: 0 })).toEqual({ tint: '#ffffff', bright: 1 });

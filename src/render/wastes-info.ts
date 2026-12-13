@@ -77,7 +77,7 @@ export function wastesHexInfo(
         : `${terrain.name}: impassable`,
       ...(site ? servicesOf(site) : []),
       ...(exit ? [`Off the map: ${exit.name}`] : []),
-      ...(wreckAt(ctx, w, h) ? ['A wreck by the road, with fuel to siphon'] : []),
+      ...(wreckAt(ctx, w, h) ? ['A wreck with fuel to siphon'] : []),
       ...(scouted === undefined
         ? []
         : [entry ? `Scouted: ${foeName(ctx, entry)} waiting` : 'Scouted: nothing moving']),
