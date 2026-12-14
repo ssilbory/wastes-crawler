@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectRoadLog, hereAction, ROSTER } from './chrome-wastes-world.ts';
+import { expectRoadLog, hereAction, makeCamp, ROSTER } from './chrome-wastes-world.ts';
 
 // Chrome Wastes on the road: driving, road maps, encounters, and chases.
 // Chrome Wastes phase 6b: rolling out of the city into the wastes in the rig.
@@ -24,7 +24,7 @@ test('rolls out of Gate Nine, drives the highway, and camps', async ({ page }, t
   await page.getByRole('button', { name: 'Drive today only' }).click();
   await expect(rig).toContainText('4/8 of the day left');
   await expect(rig).toContainText('Fuel 25.0/30');
-  await page.getByRole('button', { name: 'Make camp' }).click();
+  await makeCamp(page);
   await expect(page.getByRole('heading', { name: 'The City Edge: day 2' })).toBeVisible();
   await expectRoadLog(page, 'Day 2. The crew wakes in the rig.');
   // The game is saved: a reload picks it up.

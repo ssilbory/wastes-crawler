@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { hereAction, ROSTER } from './chrome-wastes-world.ts';
+import { hereAction, makeCamp, ROSTER } from './chrome-wastes-world.ts';
 
 // The `?` list of keys on Chrome Wastes screens, as the fantasy screens have it.
 async function rollOut(page: Page, seed: string) {
@@ -44,7 +44,7 @@ test('lists the crawl keys as the settings bind them, without Search', async ({ 
   await page.locator('[data-hex="12,7"]').click();
   for (let day = 0; day < 2; day++) {
     await page.getByRole('button', { name: 'Drive today only' }).click();
-    await page.getByRole('button', { name: 'Make camp' }).click();
+    await makeCamp(page);
   }
   await page.getByRole('button', { name: 'Drive today only' }).click();
   await hereAction(page, 'Go into Old Transit Hub');

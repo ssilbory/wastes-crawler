@@ -1,7 +1,7 @@
 import { devices, expect, test, type Page } from '@playwright/test';
 import { createRng } from '../src/rules/rng.ts';
 import { swipeUp } from './touch.ts';
-import { hereAction, ROSTER } from './chrome-wastes-world.ts';
+import { hereAction, makeCamp, ROSTER } from './chrome-wastes-world.ts';
 
 async function start(page: Page) {
   await page.addInitScript((roster) => {
@@ -90,7 +90,7 @@ test.describe('Cyberspace on a phone', () => {
     await page.locator('[data-hex="12,7"]').click();
     for (let day = 0; day < 2; day++) {
       await page.getByRole('button', { name: 'Drive today only' }).click();
-      await page.getByRole('button', { name: 'Make camp' }).click();
+      await makeCamp(page);
     }
     await page.getByRole('button', { name: 'Drive today only' }).click();
     await hereAction(page, 'Go into Old Transit Hub');
