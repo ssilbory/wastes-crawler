@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
-import { deckOf } from '../../game/cwn/hacking.ts';
+import { deckOf, fileSlots } from '../../game/cwn/hacking.ts';
+import { stickSlots } from '../../game/cwn/wastes/storage.ts';
 import { networkOf } from '../../game/cwn/net/graph.ts';
 import { jackIn, pickUpLink, wirelessNodes } from '../../game/cwn/net/session.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
@@ -40,9 +41,22 @@ export function JackInPanel(props: {
   const link = crawl.link;
   if (!networkHere(ctx, world)) return null;
   const left = crawl.hacker;
+  const selected = hackers.find((o) => o.id === who);
+  const deck = selected && deckOf(ctx.data, selected);
   return (
     <section class="sheet" aria-label="Network">
       <h2>Network</h2>
+      {!world.net &&
+        selected &&
+        deck &&
+        selected.loaded.length + fileSlots(world, selected) >= deck.memory && (
+          <p class="hint">
+            Deck full. Copying a file needs one free slot.{' '}
+            {stickSlots(selected) > selected.onStick.length
+              ? `Open ${selected.name}’s character sheet to offload a program before jacking in.`
+              : 'Free up memory at the rig or bring a memory stick with space.'}
+          </p>
+        )}
       {world.net ? (
         <p>
           {world.crew.find((o) => o.id === world.net?.hacker)?.name} is jacked in ({world.net.via})

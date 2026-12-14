@@ -1,3 +1,5 @@
+import { Chimney, InnSign, Lamplight, Traveler } from './StreetLife.tsx';
+
 // Rubblegate grew inside a fallen city's gatehouse (data/content/mission-givers.json).
 function Valley() {
   return (
@@ -100,6 +102,8 @@ function Gatehouse() {
       <path fill="#ffc067" d="M170 34l3 5-3 5-3-5z M228 33l3 5-3 5-2-5z" />
       <use href="#rubble-lamp" x="183" y="39" />
       <use href="#rubble-lamp" x="223" y="39" />
+      <Lamplight x={183} y={42} />
+      <Lamplight x={223} y={42} />
     </>
   );
 }
@@ -143,6 +147,9 @@ function HighStreet() {
       <use href="#rubble-house" transform="translate(79 28) scale(1.1)" />
       <use href="#rubble-house" transform="translate(5 18) scale(1.54)" />
       <use href="#rubble-house" transform="translate(321 21) scale(-1.55 1.55)" />
+      <Chimney x={55} y={10} />
+      <Chimney x={115} y={23} />
+      <Chimney x={271} y={13} />
       <path
         fill="#261e31"
         d="M0 58h123v-4h14v3h16v4h14l-27 11H0z M220 59h8v-3h11v3h21v-4h60v17h-67z"
@@ -158,6 +165,10 @@ function HighStreet() {
       />
       <use href="#rubble-lamp" x="132" y="36" />
       <use href="#rubble-lamp" x="248" y="39" />
+      <Lamplight x={132} y={39} />
+      <Lamplight x={248} y={42} />
+      <InnSign />
+      <Traveler />
       {/* A striped awning, with a handcart pulled up at the right curb. */}
       <path fill="#2a1c2b" d="M267 46h45v4h-45z M269 49h2v15h-2z M307 49h2v15h-2z" />
       <path fill="#ac3f42" d="M266 47l7-9h32l7 9v3h-46z" />

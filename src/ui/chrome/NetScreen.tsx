@@ -168,6 +168,12 @@ export function NetScreen(props: {
             {feedback === 'action' && props.message && (
               <p class="error" role="alert">
                 {props.message}
+                {props.message === 'the deck’s Memory is full' && (
+                  <>
+                    . Jack out, open {o.name}’s character sheet and offload a program to a memory
+                    stick.
+                  </>
+                )}
               </p>
             )}
             <h2>Run a program</h2>

@@ -2,7 +2,7 @@
 // and terminating programs.
 import type { Cyberdeck, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { deckOf } from '../hacking.ts';
+import { deckOf, fileSlots } from '../hacking.ts';
 import type { SiteState } from '../crawl/levels.ts';
 import type { WastesContext } from '../wastes/world.ts';
 import { sessionNodes } from './apply.ts';
@@ -51,7 +51,7 @@ export function copyFile(ctx: WastesContext, w: WastesWorld): string | null {
   if (files.taken >= net.paydata.files) return 'no datafiles left';
   if (net.paydata.encrypted && files.decrypted <= files.taken) return 'decrypt a datafile first';
   const o = hackerOf(w);
-  const held = w.stash.paydata.filter((p) => p.holder === o.id).length;
+  const held = fileSlots(w, o);
   if (o.loaded.length + held >= (deckOf(ctx.data, o) as Cyberdeck).memory)
     return 'the deck’s Memory is full';
   s.move = true;

@@ -1,3 +1,4 @@
+import { memoryStick } from '../../data/memory-stick.ts';
 import type { OperatorItem } from '../../data/schemas/cwn/index.ts';
 import { MAX_GOAL, MAX_NAME } from '../../game/cwn/choices.ts';
 import { FREE_ITEM_LIMIT, shopItems, STARTING_FUNDS } from '../../game/cwn/gear.ts';
@@ -137,7 +138,10 @@ export function IdentityStep(props: StepProps) {
 export function inventoryText(items: readonly OperatorItem[]): string {
   return items
     .map((i) => {
-      const name = shop.find((s) => s.kind === i.kind && s.id === i.id)?.name ?? i.id;
+      const name =
+        i.kind === 'gear' && i.id === memoryStick.id
+          ? memoryStick.name
+          : (shop.find((s) => s.kind === i.kind && s.id === i.id)?.name ?? i.id);
       return i.quantity > 1 ? `${i.quantity}× ${name}` : name;
     })
     .join(', ');

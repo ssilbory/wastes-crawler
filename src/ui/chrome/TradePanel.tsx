@@ -1,3 +1,4 @@
+import { memoryStick } from '../../data/memory-stick.ts';
 import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { buy, buySupplies, sell, stockHere, worth } from '../../game/cwn/wastes/market.ts';
@@ -25,7 +26,7 @@ export function TradePanel(props: {
   const lists = {
     weapon: ctx.data.weapons,
     armor: ctx.data.armor,
-    gear: ctx.data.gear,
+    gear: [...ctx.data.gear, memoryStick],
     deck: ctx.data.cyberdecks,
   };
   const name = (kind: keyof typeof lists, id: string) =>
