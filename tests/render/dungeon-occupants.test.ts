@@ -31,6 +31,7 @@ function at(
     sight: null,
     sensed: {},
     located: {},
+    stairs: {},
   };
   w.light.lit = 'torch';
   w.light.torch = 6;

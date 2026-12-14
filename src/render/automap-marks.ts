@@ -1,7 +1,7 @@
 // What the dungeon automap marks on the squares the party has seen (Sam's calls, 2026-12-09): the
 // way out to the surface and the stairs up and down, known armed traps, locked doors not yet
 // opened (docs/rules-adaptation.md, Locks and chests), and chests not yet opened, with a key that
-// names only the kinds drawn. Read-only.
+// names only the kinds drawn; and the stairs Query the Skull has named, seen or not. Read-only.
 import type { GameData } from '../game/character/context.ts';
 import { lockedAt } from '../game/dungeon/doors.ts';
 import type { World } from '../game/world/types.ts';
@@ -42,15 +42,20 @@ const MARKED = new Set<string>(['out', 'up', 'down', 'trap']);
 
 /**
  * The glyphs on the seen squares: stairs and known traps from the cells, and the chests standing
- * with no one over them (dungeon-occupants.ts) where Query the Skull hasn't marked the square.
+ * with no one over them (dungeon-occupants.ts) where Query the Skull hasn't marked the square; and
+ * the stairs it has named on squares not yet seen.
  */
 export function automapMarks(
   cells: readonly SeenCell[],
   occupants: ReadonlyMap<string, Occupant>,
   located: ReadonlySet<string>,
+  stairs: readonly SeenCell[] = [],
 ): SquareMark<AutomapMarkKind>[] {
   const seen = new Set(cells.map((c) => c.key));
-  const found: (Cell & { kind: AutomapMarkKind })[] = cells
+  const found: (Cell & { kind: AutomapMarkKind })[] = [
+    ...cells,
+    ...stairs.filter((c) => !seen.has(c.key)),
+  ]
     .filter((c) => MARKED.has(c.kind))
     .map((c) => ({ x: c.x, y: c.y, kind: c.kind as AutomapMarkKind }));
   for (const [key, o] of occupants) {

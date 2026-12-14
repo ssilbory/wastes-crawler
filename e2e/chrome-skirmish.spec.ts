@@ -126,6 +126,15 @@ test('goes straight to a road fight', async ({ page }) => {
   );
 });
 
+// The road floats each blow and flashes what it lands on, as the field does (fight-fx.css).
+test('floats the blows of a road fight off the road', async ({ page }, testInfo) => {
+  await startRoadFight(page);
+  await page.getByRole('button', { name: 'Auto-resolve' }).click();
+  const road = page.getByRole('group', { name: 'The road' });
+  await expect(road.locator('.rs-unit .fx .float').first()).toBeAttached();
+  await page.screenshot({ path: testInfo.outputPath('road-floats.png'), fullPage: true });
+});
+
 test('closes on the target with the driver’s default order', async ({ page }) => {
   await startRoadFight(page);
   await page.getByRole('group', { name: 'Acting' }).getByRole('button', { name: /^Rook/ }).click();

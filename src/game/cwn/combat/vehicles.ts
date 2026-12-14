@@ -9,6 +9,7 @@ import { hurt } from './harm.ts';
 import { ramDamage } from '../../../rules/cwn/vehicles.ts';
 import { driverOf } from './attack.ts';
 import { artCheck } from './arts.ts';
+import { recordBlow } from './events.ts';
 import { GHOST_SPEED, possessed } from './possession.ts';
 import { base } from './setup.ts';
 import type { Battle, Combatant, CombatWeapon } from './types.ts';
@@ -120,12 +121,15 @@ export function ram(b: Battle, rng: Rng, driver: Combatant, target: Combatant): 
   const theirs = driveCheck(b, rng, driverOf(b, target.id), target);
   const ours = driveCheck(b, rng, driver, mine);
   if (ours <= theirs) {
+    recordBlow(b, 'miss', driver, target);
     b.log.push(`${driver.name} tries to ram ${target.name} and misses.`);
     return;
   }
   b.log.push(`${driver.name} rams ${target.name}!`);
   const toThem = ramDamage(mine.maxHp, target.armor, false);
   const toUs = ramDamage(target.maxHp, mine.armor, mine.ramPlate);
+  recordBlow(b, toThem > 0 ? 'hit' : 'turned', driver, target, toThem);
+  recordBlow(b, toUs > 0 ? 'hit' : 'turned', target, mine, toUs);
   hurt(b, rng, target, toThem, false);
   hurt(b, rng, mine, toUs, false);
 }
@@ -153,6 +157,7 @@ function runOver(
     0,
   );
   if (ours.score <= theirs.score || cwnSave(rng, target.evasionSave).success) {
+    recordBlow(b, 'miss', driver, target);
     b.log.push(`${target.name} gets clear of ${vehicle.name}.`);
     return;
   }
@@ -162,6 +167,7 @@ function runOver(
   const soaked = applySoak({ damage, shock: 0 }, target.soak);
   target.soak = soaked.soakLeft;
   if (traumatic) target.traumatized = true;
+  recordBlow(b, soaked.toHp > 0 ? 'hit' : 'turned', driver, target, soaked.toHp);
   b.log.push(
     `${driver.name} runs over ${target.name} for ${soaked.toHp}${traumatic ? ' (Traumatic Hit)' : ''}.`,
   );

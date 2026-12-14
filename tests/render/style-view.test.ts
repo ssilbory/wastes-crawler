@@ -55,6 +55,7 @@ function at(dungeon: string, facing: Facing, cell?: { x: number; y: number }, le
     sight: null,
     sensed: {},
     located: {},
+    stairs: {},
   } satisfies DungeonState;
   w.light.lit = 'torch';
   w.light.torch = 6;

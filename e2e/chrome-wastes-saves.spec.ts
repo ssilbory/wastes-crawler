@@ -1,3 +1,4 @@
+import { checkStreetMotion } from './street-life.ts';
 import { expect, test } from '@playwright/test';
 import { hereAction, ROSTER } from './chrome-wastes-world.ts';
 
@@ -231,6 +232,7 @@ test('parks the chosen car at the Gate Nine checkpoint', async ({ page }, testIn
   await page.getByRole('button', { name: 'Roll out' }).click();
   await hereAction(page, 'Visit Gate Nine');
   const heading = page.getByRole('heading', { name: 'Gate Nine', exact: true });
+  await checkStreetMotion(heading, '.cargo-trolley');
   await expect(heading).toHaveScreenshot('gate-nine-desktop.png', { scale: 'css' });
   for (const [width, height] of [
     [320, 568],
@@ -254,6 +256,7 @@ test('a roster operator joins the crew under way at Gate Nine, once', async ({ p
   await page.getByRole('button', { name: 'Roll out' }).click();
   await hereAction(page, 'Visit Gate Nine');
   const heading = page.getByRole('heading', { name: 'Gate Nine', exact: true });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(heading).toHaveScreenshot('gate-nine-phone.png', { scale: 'css' });
   await expect(page.getByRole('button', { name: 'Fill up' })).toBeInViewport();
   const panel = page.getByRole('region', { name: 'Join the crew' });

@@ -40,9 +40,9 @@ export function ProgramsStep(props: StepProps) {
   return (
     <Step title="5b. Programs" status={ev.steps.programs}>
       <p>
-        The Hacker Edge starts with a Cranial Jack, a scrap deck, and {HACKER_PICKS} Verbs or
-        Subjects ({choices.programs.length} picked). A program pairs a Verb with a Subject it can
-        act on (4.3).
+        The Hacker Edge starts with a Cranial Jack, a scrap deck, a three-slot memory stick, and{' '}
+        {HACKER_PICKS} Verbs or Subjects ({choices.programs.length} picked). A program pairs a Verb
+        with a Subject it can act on (4.3).
       </p>
       <details open>
         <summary>Verbs</summary>

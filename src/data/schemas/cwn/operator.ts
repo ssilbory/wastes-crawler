@@ -106,6 +106,8 @@ export const OperatorSchema = z.strictObject({
   ),
   /** The programs loaded into the deck's Memory, by id. */
   loaded: z.array(IdSchema),
+  /** Owned programs carried on memory sticks, separate from deck Memory and the rig library. */
+  onStick: z.array(IdSchema).default([]),
   /** 2.7.1.4: skill points saved to spend later. */
   skillPoints: z.int().min(0),
   /** 2.7.1.6: points a Focus's bonus skill put toward a skill that didn't buy a level yet. */

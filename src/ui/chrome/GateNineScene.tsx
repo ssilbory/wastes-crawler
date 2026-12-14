@@ -1,4 +1,5 @@
 import { ParkedRig, type ParkedRigProps } from './ParkedRig.tsx';
+import { CargoTrolley, PumpSign } from './GateTraffic.tsx';
 
 function CityEdge() {
   return (
@@ -109,7 +110,7 @@ function Checkpoint() {
         fill-rule="evenodd"
         d="M198 11h8v12h-8z M200 13v8h4v-8z M209 11h8v12h-7v-2h5v-3h-6z M211 13v3h4v-3z"
       />
-      <path fill="#ff6458" d="M182 2h3v2h-3z M229 0h3v2h-3z" />
+      <path class="gate-beacon" fill="#ff6458" d="M182 2h3v2h-3z M229 0h3v2h-3z" />
       <path fill="#201f33" d="M166 3h14v6h-14z M235 3h14v6h-14z" />
       <path fill="#e4ffff" d="M167 4h5v3h-5z M173 4h6v3h-6z M236 4h5v3h-5z M242 4h6v3h-6z" />
       <path fill="#a3feff" opacity=".19" d="M167 7h12l-22 47h-35z M236 7h12l40 47h-35z" />
@@ -145,6 +146,7 @@ function Forecourt() {
       <path fill="#6ee5df" opacity=".17" d="M263 30h42l9 22h-59z" />
       <use href="#nine-pump" x="265" y="38" />
       <use href="#nine-pump" x="288" y="38" />
+      <PumpSign />
       <path fill="#131829" d="M264 64h56v8h-56z M260 60h53v5h-53z M0 62h103v10H0z" />
       <path fill="url(#nine-stripes)" d="M261 59h52v5h-52z" />
     </>
@@ -157,6 +159,7 @@ export function GateNineScene(props: ParkedRigProps) {
       <CityEdge />
       <Checkpoint />
       <Forecourt />
+      <CargoTrolley />
       <path fill="#151528" d="M100 56h67v3h-67z" />
       <ParkedRig {...props} panorama />
     </svg>

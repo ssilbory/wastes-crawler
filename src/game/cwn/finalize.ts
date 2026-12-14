@@ -6,6 +6,7 @@ import {
   type Cyberdeck,
   type Operator,
 } from '../../data/schemas/cwn/index.ts';
+import { memoryStick } from '../../data/memory-stick.ts';
 import { SCRAP_DECK } from '../../rules/cwn/hacking.ts';
 import { cwnFirstLevelHp } from '../../rules/cwn/operator.ts';
 import { preparedLimit } from '../../rules/cwn/magic.ts';
@@ -26,7 +27,11 @@ function hackerKit(data: CwnData, choices: OperatorChoices, inventory: Operator[
   const verbs = new Set(data['program-verbs'].map((v) => v.id));
   const memory = (data.cyberdecks.find((d) => d.id === SCRAP_DECK) as Cyberdeck).memory;
   return {
-    inventory: [...inventory, { kind: 'deck' as const, id: SCRAP_DECK, quantity: 1 }],
+    inventory: [
+      ...inventory,
+      { kind: 'deck' as const, id: SCRAP_DECK, quantity: 1 },
+      { kind: 'gear' as const, id: memoryStick.id, quantity: 1 },
+    ],
     deck: SCRAP_DECK,
     programs: choices.programs.map((id) => ({
       id,
@@ -85,6 +90,7 @@ export function createOperator(
     hp: maxHp,
     worn: e.worn,
     cash: e.cash,
+    onStick: [],
     ...hackerKit(data, choices, e.inventory),
     skillPoints: 0,
     skillCredit: {},

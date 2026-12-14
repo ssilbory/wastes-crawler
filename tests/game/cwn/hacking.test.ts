@@ -44,6 +44,7 @@ describe('the Hacker Edge at creation (CWN 1.5.2)', () => {
     const o = made.operator;
     expect(o.cyber).toEqual([{ id: 'cranial-jack', complication: null }]);
     expect(o.inventory).toContainEqual({ kind: 'deck', id: 'scrap-deck', quantity: 1 });
+    expect(o.inventory).toContainEqual({ kind: 'gear', id: 'memory-stick', quantity: 1 });
     expect(o.deck).toBe('scrap-deck');
     expect(o.programs).toContainEqual({ id: 'stun', kind: 'verb', from: 'hacker' });
     expect(o.programs).toContainEqual({ id: 'camera', kind: 'subject', from: 'hacker' });

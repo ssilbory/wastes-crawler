@@ -22,6 +22,7 @@ function at(x: number, y: number, facing: DungeonState['facing'], seen: string[]
     sight: null,
     sensed: {},
     located: {},
+    stairs: {},
     glimpsed: {},
     traps: {},
     read: {},
