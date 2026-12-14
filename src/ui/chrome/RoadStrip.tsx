@@ -131,7 +131,7 @@ export function RoadStrip(props: {
           </text>
         )),
       )}
-      {strip.units.map(({ chip, riders, x, y, floatSide }) => {
+      {strip.units.map(({ chip, riders, x, y }) => {
         const art = chip.vehicle ? (chip.art as ChaseArt) : null;
         const base = unitBase(chip);
         const box = chipBox(chip);
@@ -208,13 +208,22 @@ export function RoadStrip(props: {
                 </g>
               );
             })}
-            {unitFx({ chip, riders, floatSide }, props.floats).map((fx) => (
-              // Keyed by the step, so each step plays its flash and numbers afresh.
-              <Fx key={`${fx.id}-${props.stamp}`} fx={fx} />
-            ))}
           </g>
         );
       })}
+      {/* Drawn after every unit, so no neighbour's art covers a number. */}
+      {strip.units.map(({ chip, riders, x, y, floatSide }) => (
+        <g
+          key={chip.id}
+          class={`rs-unit rs-${chip.side}`}
+          style={{ transform: `translate(${x}px, ${y}px)` }}
+        >
+          {unitFx({ chip, riders, floatSide }, props.floats).map((fx) => (
+            // Keyed by the step, so each step plays its flash and numbers afresh.
+            <Fx key={`${fx.id}-${props.stamp}`} fx={fx} />
+          ))}
+        </g>
+      ))}
     </svg>
   );
 }
