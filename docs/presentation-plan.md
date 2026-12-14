@@ -447,3 +447,14 @@ Cyan brackets frame the crew's chassis. Gates, settlements and crawl sites
 have separate silhouettes. A gold drop marks a wreck until the crew siphons
 it. Unexplored hexes show a dark grid. The opening view fits the known land
 with a narrow margin, and Fit shows the entire map.
+
+### V13b. Driving across the wastes
+
+After a drive, the rig follows the hexes it entered, including those after
+an overnight camp. A cyan line traces the trip, dust rises behind the rig
+and the stopping hex pulses once. The whole animation takes at most
+1.5 seconds. A partial drive leaves the remaining route marked.
+
+Travel and autosave resolve immediately. Picking another hex or taking
+another map action ends playback. Encounters, game over and reduced
+motion skip it. The trail stays out of the save.

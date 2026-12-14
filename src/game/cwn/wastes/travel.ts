@@ -86,12 +86,20 @@ export function fuelExit(ctx: WastesContext, w: WastesWorld, next?: Hex) {
 }
 
 /** Drives toward a hex until it's reached, something happens, or the rig must stop. */
-export function driveTo(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): string | null {
+export function driveTo(
+  ctx: WastesContext,
+  w: WastesWorld,
+  to: Hex,
+  rng: Rng,
+  /** Append only the hexes entered, including any that triggered encounters. */
+  trail?: Hex[],
+): string | null {
   const path = route(viewOf(ctx.content, w.map), w.position, to, ctx.content.travel);
   if (!path) return 'there’s no way there';
   for (const h of path) {
     const why = step(ctx, w, h, rng);
     if (why) return why;
+    trail?.push(h);
     if (w.over || w.encounter) return null;
   }
   return null;

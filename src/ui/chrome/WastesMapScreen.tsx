@@ -50,13 +50,24 @@ export function WastesMapScreen(props: {
   const { ctx, world } = props;
   const { wideOverlandMaps, finerMapZoom } = useSettings();
   const landscape = useMedia(PHONE_LANDSCAPE);
+  const reduced = useMedia('(prefers-reduced-motion: reduce)');
+  const [trail, setTrail] = useState<Hex[] | null>(null);
+  const endDrive = useCallback(() => setTrail(null), []);
+  useEffect(() => {
+    if (reduced) endDrive();
+  }, [reduced]);
   const [dest, setDest] = useState<Hex | null>(null);
+  const pick = (hex: Hex) => {
+    endDrive();
+    setDest(hex);
+  };
   const [popup, setPopup] = useState<MapPopup | null>(null);
   const [pay, setPay] = useState<Payment>('bullets');
   const closePopup = useCallback(() => setPopup(null), []);
   // The last chase's dice, kept on screen until the crew drives on or fights (phase 9d).
   const [last, setLast] = useState<{ scene: ChaseScene; result: ChaseResult } | null>(null);
   const play: Play = (fn) => {
+    endDrive();
     setLast(null);
     props.play(fn);
   };
@@ -184,12 +195,14 @@ export function WastesMapScreen(props: {
                 height={height}
                 display={display}
                 label={view.map.name}
-                onPick={(col, row) => setDest({ col, row })}
+                onPick={(col, row) => pick({ col, row })}
                 chart={{
                   land: <WastesChart cells={cells} width={width} height={height} westUp={westUp} />,
                   markers: (
                     <WastesMarkers
                       cells={cells}
+                      trail={reduced ? null : trail}
+                      onStop={endDrive}
                       westUp={westUp}
                       art={rigCar(ctx, rigDesign(ctx, world)).art}
                     />
@@ -207,10 +220,11 @@ export function WastesMapScreen(props: {
             </ul>
           </section>
           <WastesMapActions
+            onDrive={(path) => {
+              if (!reduced) setTrail(path);
+            }}
             alternative={
-              alternative
-                ? { label: hexKey(alternative), select: () => setDest(alternative) }
-                : null
+              alternative ? { label: hexKey(alternative), select: () => pick(alternative) } : null
             }
             ctx={ctx}
             world={world}

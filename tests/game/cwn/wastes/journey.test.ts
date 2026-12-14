@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_NIGHTS, travelTo } from '../../../../src/game/cwn/wastes/journey.ts';
+import { DAY_SPENT, driveTo } from '../../../../src/game/cwn/wastes/travel.ts';
+import type { Hex } from '../../../../src/rules/hex.ts';
 import {
   newWastesWorld,
   rigDaily,
@@ -25,6 +27,37 @@ const quiet: WastesContext = {
 const fresh = () => newWastesWorld(quiet, [operator('a')], createRng('j'));
 
 describe('one-button travel', () => {
+  it('records only driven hexes, including a stop for an encounter', () => {
+    const w = fresh();
+    const trail: Hex[] = [];
+    const to = { col: 4, row: 1 };
+    w.steps = 7;
+    expect(driveTo(quiet, w, to, high, trail)).toBe(DAY_SPENT);
+    expect(trail).toEqual([{ col: 2, row: 1 }]);
+    expect(driveTo(quiet, w, to, high, trail)).toBe(DAY_SPENT);
+    expect(trail).toHaveLength(1);
+    w.steps = 0;
+    const meet: Rng = { ...high, int: (min) => min };
+    expect(driveTo(tinyCtx, w, to, meet, trail)).toBeNull();
+    expect(w.encounter).not.toBeNull();
+    expect(trail).toEqual([
+      { col: 2, row: 1 },
+      { col: 3, row: 1 },
+    ]);
+  });
+
+  it('keeps a continuous trail across nights without changing the saved world', () => {
+    const w = fresh();
+    w.steps = 7;
+    const control = structuredClone(w);
+    const trail: Hex[] = [];
+    const to = { col: 4, row: 1 };
+    expect(travelTo(quiet, w, to, high, MAX_NIGHTS, trail)).toBeNull();
+    expect(trail).toEqual([2, 3, 4].map((col) => ({ col, row: 1 })));
+    travelTo(quiet, control, to, high);
+    expect(w).toEqual(control);
+  });
+
   it('drives to the hex in a day', () => {
     const w = fresh();
     expect(travelTo(quiet, w, { col: 4, row: 1 }, high)).toBeNull();
@@ -46,9 +79,11 @@ describe('one-button travel', () => {
     w.steps = 7;
     w.rig.spare = 0;
     w.rig.fuel = rigDaily(quiet) - 0.5;
-    expect(travelTo(quiet, w, { col: 3, row: 1 }, high)).toBe(
+    const trail: Hex[] = [];
+    expect(travelTo(quiet, w, { col: 3, row: 1 }, high, MAX_NIGHTS, trail)).toBe(
       'fuel is running low: refuel before travelling on',
     );
+    expect(trail).toEqual([{ col: 2, row: 1 }]);
     expect(w.day).toBe(2);
     expect(w.log.at(-1)).toBe('The rig stops: the fuel won’t last another day’s driving.');
   });
