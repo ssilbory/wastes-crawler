@@ -2,7 +2,7 @@
 // crafting components (docs/rules-adaptation.md, Loot dice and Plants' components).
 import type { GameData } from '../game/character/context.ts';
 import { componentName } from '../game/world/components.ts';
-import { partyLoad, type PartyLoad } from '../game/world/party-load.ts';
+import { ladenBy, partyLoad, type PartyLoad } from '../game/world/party-load.ts';
 import type { World } from '../game/world/types.ts';
 import { crowns, lootText } from './town-view.ts';
 
@@ -44,4 +44,26 @@ export function stashView(w: World, data: GameData): StashView {
 export function weightText(p: PartyLoad): string {
   const base = `Weighs ${p.weight} Stowed item${p.weight === 1 ? '' : 's'}`;
   return p.overflow > 0 ? `${base}; the party is too heavy by ${p.overflow}` : base;
+}
+
+export interface LadenView {
+  /** "The party is too heavy by 1.5", and "more than before the pickup" if it already was. */
+  over: string;
+  /** What the pickup brought, largest dice first: "1d12 + 2d6, beast hide". */
+  fresh: string;
+}
+
+/** A pickup the party must choose about, while it still leaves the party too heavy. */
+export function ladenView(w: World, data: GameData): LadenView | null {
+  const laden = w.laden;
+  const by = ladenBy(w, data);
+  if (!laden || by <= 0) return null;
+  const { overflow } = partyLoad(w, data);
+  const sizes = [...new Set(laden.dice)].sort((a, b) => b - a);
+  const dice = sizes.map((s) => `${laden.dice.filter((d) => d === s).length}d${s}`).join(' + ');
+  const parts = laden.components.map((id) => componentName(data, id).toLowerCase());
+  return {
+    over: `The party is too heavy by ${by}${overflow > by ? ' more than before the pickup' : ''}.`,
+    fresh: [dice, ...parts].filter(Boolean).join(', ') || 'nothing',
+  };
 }

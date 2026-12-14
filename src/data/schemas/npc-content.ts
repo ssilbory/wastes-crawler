@@ -31,6 +31,8 @@ export const NpcRulesSchema = z.strictObject({
   moraleTiers: z.array(z.string().min(1)).min(1),
   /** A porter's stowed items. */
   porterCapacity: z.int().min(1),
+  /** Sam's call: the stash items a hireling who isn't a porter carries. */
+  hirelingCapacity: z.int().min(0),
   parley: z.strictObject({
     difficulty: z.int().min(2),
     /** Added to the difficulty when the group means to fight. */
