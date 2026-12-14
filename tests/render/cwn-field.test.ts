@@ -4,7 +4,6 @@ import {
   chipOf,
   detailOf,
   fieldSide,
-  hpChanges,
   hpOf,
   nextActor,
   whoActs,
@@ -146,17 +145,9 @@ describe('the figures', () => {
   });
 });
 
-describe('hit point changes', () => {
-  it('shows what each lost or regained, counting below zero as zero', () => {
-    const a = fighter('a');
-    const z = foe('z', { hp: 3 });
-    const b = battle([a, z, foe('same')]);
-    const before = hpOf(b);
-    a.hp = 4;
-    z.hp = -5;
-    b.combatants.push(foe('new'));
-    expect(hpChanges(before, b)).toEqual({ a: -6, z: -3 });
-    a.hp = 6;
-    expect(hpChanges({ ...before, a: -3 }, b)).toEqual({ a: 6, z: -3 });
+describe('hit points by combatant', () => {
+  it('keeps each one’s HP to compare after an action', () => {
+    const b = battle([fighter('a', { hp: 4 }), foe('z', { hp: 3 })]);
+    expect(hpOf(b)).toEqual({ a: 4, z: 3 });
   });
 });
