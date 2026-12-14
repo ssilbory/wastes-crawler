@@ -1,6 +1,6 @@
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { travelTo } from '../../game/cwn/wastes/journey.ts';
-import { camp, driveTo, fuelShortfall, scavengeFuel } from '../../game/cwn/wastes/travel.ts';
+import { driveTo, fuelShortfall, scavengeFuel } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { roomForFuel, siphonWreck, wreckAt } from '../../game/cwn/wastes/wrecks.ts';
 import { lowFuelWarning } from '../../render/wastes-info.ts';
@@ -13,8 +13,8 @@ import { CHROME_MAP_KEYS } from '../../render/key-help.ts';
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
 /**
- * The row under the wastes map: travel to the picked hex, drive today only, make camp, what can be
- * done here (a popup), and the leads, the legend, and the road log.
+ * The row under the wastes map: travel to the picked hex, drive today only, make camp and what can
+ * be done here (popups), and the leads, the legend, and the road log.
  */
 export function WastesMapActions(props: {
   ctx: WastesContext;
@@ -52,7 +52,7 @@ export function WastesMapActions(props: {
         </button>
       )}
       {!busy && (
-        <button type="button" onClick={() => play((w, rng) => camp(ctx, w, rng))}>
+        <button type="button" aria-haspopup="dialog" onClick={() => props.onOpen('camp')}>
           Make camp
         </button>
       )}

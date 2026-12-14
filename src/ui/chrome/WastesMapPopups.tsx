@@ -11,13 +11,15 @@ import { LeadsPanel } from './LadderPanels.tsx';
 import { RoadLog } from './RoadLog.tsx';
 import { FuelBarter } from './FuelBarter.tsx';
 import { FuelPurchase } from './FuelPurchase.tsx';
+import { CampPlanPanel } from './CampPlanPanel.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
-export type MapPopup = 'here' | 'leads' | 'legend' | 'log';
+export type MapPopup = 'here' | 'camp' | 'leads' | 'legend' | 'log';
 
 const TITLES: Record<MapPopup, string> = {
   here: 'Here',
+  camp: 'Camp',
   leads: 'Leads',
   legend: 'Legend',
   log: 'Road log',
@@ -113,8 +115,8 @@ function HereActions(props: {
 }
 
 /**
- * The map's popups, one at a time: what can be done here, the leads, the legend, and the road
- * log. An action here closes the popup before it plays.
+ * The map's popups, one at a time: what can be done here, the camp plan, the leads, the legend,
+ * and the road log. An action here closes the popup before it plays.
  */
 export function WastesMapPopups(props: {
   ctx: WastesContext;
@@ -152,6 +154,7 @@ export function WastesMapPopups(props: {
             }
           />
         )}
+        {open === 'camp' && <CampPlanPanel ctx={ctx} world={world} act={act} />}
         {open === 'leads' && <LeadsPanel ctx={ctx} world={world} />}
         {open === 'legend' && <Legend ctx={ctx} world={world} />}
         {open === 'log' && <RoadLog world={world} lines={20} />}
