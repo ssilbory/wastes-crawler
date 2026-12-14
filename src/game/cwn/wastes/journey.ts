@@ -1,9 +1,11 @@
 // One-button travel (Sam's call, docs/rules-adaptation.md, Chrome Wastes: Travel): the rig drives
 // toward its destination hex by hex, camps when the day runs out, and stops for an encounter, low
-// fuel, anything that blocks the road, or arrival. Each hex and night plays as it would by hand.
+// fuel, anything that blocks the road, or arrival. Each hex and night plays as it would by hand,
+// a night with the last camp plan confirmed, else the suggested one (Camp).
 import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { hexKey, type Hex } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
+import { planFor } from './camp-plan.ts';
 import { camp, DAY_SPENT, driveTo } from './travel.ts';
 import { addLog, rigDaily, type WastesContext } from './world.ts';
 
@@ -33,8 +35,8 @@ export function travelTo(
     if (why !== DAY_SPENT) return why;
     if (nights >= maxNights) return `still on the road after ${maxNights} nights: travel on`;
     // The day ran out on the open road, so nothing stands in the way of camping.
-    camp(ctx, w, rng);
-    if (w.over) return null;
+    camp(ctx, w, rng, planFor(ctx, w));
+    if (w.over || w.encounter) return null;
     if (fuelLeft(w) < rigDaily(ctx, w)) {
       addLog(w, 'The rig stops: the fuel won’t last another day’s driving.');
       return LOW_FUEL;

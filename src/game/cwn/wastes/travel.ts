@@ -1,36 +1,27 @@
 // Driving the rig across the wastes (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Speed,
 // Fuel), camping (CWN 2.5.3 natural healing), highways between maps, and refueling at a gate.
-import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
-import { fuelForSteps, hexSteps, naturalHealing } from '../../../rules/cwn/wastes.ts';
+import type { CampPlan, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import { fuelForSteps, hexSteps } from '../../../rules/cwn/wastes.ts';
 import { distance, hexKey, neighbors, type Hex } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { meet, rollEncounter } from './encounters.ts';
 import { route, viewOf } from './map.ts';
-import { canFieldFix, repairRig } from './road.ts';
-import { dailyCare } from './care.ts';
-import { refreshAccess } from './access.ts';
-import { morningMagic } from './magic.ts';
-import { passSteps, worsen } from './infection.ts';
-import { hasArt } from '../graced.ts';
-import { hasTrait } from '../race.ts';
-import { VITALITY_HEALING } from '../../../rules/cwn/graced.ts';
+import { canFieldFix } from './road.ts';
+import { passSteps } from './infection.ts';
 import { payFor, type Payment } from './money.ts';
 import { paymentProblem, siteHere } from './sites.ts';
-import { brokenDown, upkeep } from './upkeep.ts';
+import { brokenDown } from './upkeep.ts';
 import { addLog, explore, rigDaily, type WastesContext } from './world.ts';
 import { fuelPrice, fuelSpace, storeFuel } from './fuel.ts';
+import { blocked, passDay } from './day.ts';
+import { spendNight } from './night.ts';
 
 export type { Payment } from './money.ts';
+export { passDay } from './day.ts';
 
 export const NO_FUEL = 'not enough fuel';
 /** What a drive says when there isn't time left today for the next hex. */
 export const DAY_SPENT = 'the day is spent: make camp';
-
-function blocked(w: WastesWorld): string | null {
-  if (w.over) return 'the game is over';
-  if (w.encounter) return 'deal with the encounter first';
-  return w.crawl ? 'the crew is inside a site' : null;
-}
 
 /** One hex's drive: time, fuel, the land seen, and the encounter check (or a scout's word on it). */
 export function step(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): string | null {
@@ -97,42 +88,14 @@ export function driveTo(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): 
   return null;
 }
 
-/**
- * A day ends at the rig: the living heal (2.5.3), living costs and cyber upkeep come due
- * (care.ts), drones recharge, the techs keep up the rig's mods (2.8.3), and the crew works on the
- * rig (road.ts).
- */
-export function passDay(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
-  // The night's shifts worsen an infection too (Sam's call, 8f2).
-  worsen(ctx, w, w.steps, ctx.content.travel.stepsPerDay);
-  if (w.over) return;
-  w.day += 1;
-  w.steps = 0;
-  // 2.5.3: the Frail don't heal naturally; Refulgent Vitality heals twice as much (6.3.1.1).
-  w.crew = w.crew.map((o) => {
-    if (w.frail.some((f) => f.id === o.id)) return o;
-    // A troll's Fast healing (8f1) does the same, and the two don't add up.
-    const fast =
-      hasArt(ctx.data, o, 'refulgent-vitality') || hasTrait(ctx.rules, o, 'fast-healing');
-    const healed = naturalHealing(o.level) * (fast ? VITALITY_HEALING : 1);
-    return { ...o, hp: Math.min(o.maxHp, o.hp + healed) };
-  });
-  dailyCare(ctx, w, rng);
-  refreshAccess(ctx, w);
-  morningMagic(ctx, w);
-  w.dronesFlown = [];
-  w.scouted = {};
-  upkeep(ctx, w);
-  repairRig(ctx, w);
-}
-
-/** Makes camp at the rig and sleeps through to the next day. */
-export function camp(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
-  const stop = blocked(w);
-  if (stop) return stop;
-  passDay(ctx, w, rng);
-  if (!w.over) addLog(w, `Day ${w.day}. The crew wakes in the rig.`);
-  return null;
+/** Makes camp at the rig and sleeps through to the next day, with a plan's jobs if given (night.ts). */
+export function camp(
+  ctx: WastesContext,
+  w: WastesWorld,
+  rng: Rng,
+  plan: CampPlan | null = null,
+): string | null {
+  return spendNight(ctx, w, rng, plan);
 }
 
 /** Takes the highway off the map's edge onto the next map. */

@@ -57,25 +57,35 @@ function mindless(ctx: WastesContext, e: WastesEncounter): boolean {
   return e.kind === 'creature' && ctx.content.creatures.some((c) => c.id === e.id && c.mindless);
 }
 
-/** Meets a table line: how many, and whether they mean harm (machines always do). */
+/** Meets a table line: how many, and whether they mean harm (machines and ambushers do). */
 export function meet(
   ctx: WastesContext,
   w: WastesWorld,
   entry: number,
   scouted: boolean,
   rng: Rng,
+  ambush?: 'spotted' | 'surprised',
 ): void {
   const e = tableOf(ctx, w)[entry] as WastesEncounter;
   const count = typeof e.count === 'number' ? e.count : Math.max(1, roll(rng, e.count).total);
   const cha = Math.max(...w.crew.map((o) => operatorSheet(ctx.data, ctx.rules, o).modifiers.cha));
-  const reaction = mindless(ctx, e) ? null : cwnReaction(rng, cha).reaction;
+  const reaction = ambush || mindless(ctx, e) ? null : cwnReaction(rng, cha).reaction;
   const hostile = reaction === null || reaction === 'violent' || reaction === 'hostile';
-  w.encounter = { entry, count, hostile, scouted, caught: false };
+  w.encounter = { entry, count, hostile, scouted, caught: false, ...(ambush && { ambush }) };
   noteMet(w, [encounterKey(e)]);
-  addLog(
-    w,
-    `${count} × ${foeName(ctx, e)}${scouted ? ', seen coming,' : ''} ${hostile ? 'move to attack' : `watch the rig pass (${reaction})`}.`,
-  );
+  const name = `${count} × ${foeName(ctx, e)}`;
+  if (ambush)
+    addLog(
+      w,
+      ambush === 'spotted'
+        ? `The watch spots ${name} creeping up on the camp.`
+        : `${name} hit the camp in the night.`,
+    );
+  else
+    addLog(
+      w,
+      `${name}${scouted ? ', seen coming,' : ''} ${hostile ? 'move to attack' : `watch the rig pass (${reaction})`}.`,
+    );
 }
 
 /** Drives on past foes who don't mean harm. */
@@ -98,11 +108,14 @@ export function beginFight(ctx: WastesContext, w: WastesWorld, rng: Rng, fromRig
   const band = enc.scouted ? 'far' : 'close';
   const e = tableOf(ctx, w)[enc.entry] as WastesEncounter;
   const foes = e.ride ? riders(ctx, e, e.ride, enc.count, band) : footFoes(ctx, e, enc.count, band);
-  const mounted = w.rig.hp > 0 && (Boolean(e.ride) || fromRig);
+  // 2.4.2.2 (Sam's call, Camp): foes who hit the camp unseen find the crew in the rig, if it runs.
+  const surprised = enc.ambush === 'surprised';
+  const mounted = w.rig.hp > 0 && (Boolean(e.ride) || fromRig || surprised);
   const b = startBattle(
     rng,
     [...crewSide(ctx, w, band, mounted), ...foes],
-    mounted && !e.ride ? 'enemy' : undefined,
+    mounted && !e.ride && !surprised ? 'enemy' : undefined,
+    surprised ? 'party' : undefined,
   );
   b.access = { ...w.access };
   return b;

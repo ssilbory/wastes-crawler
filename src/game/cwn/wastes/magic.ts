@@ -35,13 +35,13 @@ export function fullEffort(ctx: WastesContext, w: WastesWorld): Record<string, n
   return Object.fromEntries(w.crew.filter(isMage).map((o) => [o.id, effortCap(ctx, w, o)]));
 }
 
-/** Each morning: Effort back in full (6.1.1), a point of Strain eased (2.5.2), the day's uses gone. */
-export function morningMagic(ctx: WastesContext, w: WastesWorld): void {
+/** Each morning: Effort back (6.1.1), a point of Strain eased after rest (2.5.2), uses gone. */
+export function morningMagic(ctx: WastesContext, w: WastesWorld, rest = true): void {
   w.effort = fullEffort(ctx, w);
   // An infection stops Strain easing (Sam's call, 8f2).
   w.strain = Object.fromEntries(
     Object.entries(w.strain)
-      .map(([id, s]) => [id, w.infected.includes(id) ? s : s - 1] as const)
+      .map(([id, s]) => [id, w.infected.includes(id) || !rest ? s : s - 1] as const)
       .filter(([, s]) => s > 0),
   );
   w.spellUses = {};
