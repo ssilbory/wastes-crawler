@@ -1,3 +1,4 @@
+import { checkStreetMotion } from './street-life.ts';
 import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -80,6 +81,7 @@ test('rests at the inn, shops, and changes the party at the tavern', async ({ pa
 test('shows the Rubblegate gatehouse above the services', async ({ page }, testInfo) => {
   await startInRubblegate(page);
   const heading = page.getByRole('heading', { name: 'Rubblegate' });
+  await checkStreetMotion(heading, '.gate-walker');
   await expect(heading).toHaveScreenshot('rubblegate-desktop.png');
   await page.setViewportSize({ width: 390, height: 680 });
   await expect(heading).toHaveScreenshot('rubblegate-phone.png');

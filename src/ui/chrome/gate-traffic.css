@@ -1,0 +1,53 @@
+@media (prefers-reduced-motion: no-preference) {
+  .town-panorama .gate-beacon {
+    animation: tower-signal 3.2s steps(4) infinite;
+  }
+  .pump-arrow {
+    animation: pump-direction 2.1s steps(3) infinite;
+  }
+  .cargo-trolley {
+    animation: checkpoint-run 16s linear -8s infinite;
+  }
+}
+
+@keyframes tower-signal {
+  0%,
+  100% {
+    fill: #ffd997;
+  }
+  15%,
+  85% {
+    fill: #942d51;
+  }
+}
+@keyframes pump-direction {
+  0%,
+  65%,
+  100% {
+    opacity: 0.25;
+  }
+  12%,
+  44% {
+    opacity: 1;
+  }
+}
+@keyframes checkpoint-run {
+  0%,
+  10% {
+    transform: translateX(-238px);
+    animation-timing-function: steps(238);
+  }
+  50% {
+    transform: translateX(0);
+    animation-timing-function: steps(48);
+  }
+  62%,
+  74% {
+    transform: translateX(48px);
+    animation-timing-function: steps(84);
+  }
+  92%,
+  100% {
+    transform: translateX(132px);
+  }
+}

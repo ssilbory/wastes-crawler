@@ -1,6 +1,9 @@
 // A settlement's trade post (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Trade): a
 // seeded stock that changes each week, SRD prices with the map's markup, and selling at a share of
 // list. Bought goods go to an operator's pack; cyber supplies go in the rig.
+import { takeOne } from './inventory.ts';
+import { memoryStick } from '../../../data/memory-stick.ts';
+import { stickInUse } from './storage.ts';
 import type {
   CwnArmor,
   CwnGear,
@@ -90,6 +93,7 @@ export function stockHere(ctx: WastesContext, w: WastesWorld): Goods[] {
         0,
       ),
     ),
+    ...goods('gear', [memoryStick]),
   ];
 }
 
@@ -128,7 +132,7 @@ export function worth(ctx: WastesContext, kind: Goods['kind'], id: string): numb
   const list = {
     weapon: ctx.data.weapons,
     armor: ctx.data.armor,
-    gear: ctx.data.gear,
+    gear: [...ctx.data.gear, memoryStick],
     deck: ctx.data.cyberdecks,
   }[kind] as readonly Priced[];
   return sellPrice(list.find((x) => x.id === id)?.cost ?? 0, ctx.content.market.sellPercent);
@@ -150,14 +154,11 @@ export function sell(
   const op = opIn(w, operatorId);
   const item = op?.inventory.find((i) => i.kind === kind && i.id === id);
   if (!op || !item) return 'they don’t have that';
+  if (stickInUse(op, item)) return 'Empty a memory stick before selling it.';
   const dollars = worth(ctx, kind, id);
   const got = Math.floor(dollars / ctx.content.currency[take === 'bullets' ? 'bullet' : 'scrap']);
   if (got === 0) return 'that’s worth nothing here';
-  const inventory = op.inventory.flatMap((i) =>
-    i !== item ? [i] : i.quantity > 1 ? [{ ...i, quantity: i.quantity - 1 }] : [],
-  );
-  const stillWorn = inventory.some((i) => i.kind === 'armor' && i.id === op.worn);
-  replaceOperator(w, operatorId, (o) => ({ ...o, inventory, worn: stillWorn ? o.worn : null }));
+  replaceOperator(w, operatorId, takeOne(op, item));
   w.stash[take] += got;
   addLog(w, `${op.name} sells ${id} at ${site.name} for ${got} ${take}.`);
   return null;

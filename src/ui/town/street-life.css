@@ -1,0 +1,117 @@
+@media (prefers-reduced-motion: no-preference) {
+  .hearth-smoke {
+    animation: chimney-drift 3s steps(12) infinite;
+  }
+  .hearth-smoke.plume {
+    animation-delay: -1s;
+  }
+  .hearth-smoke.wisp {
+    animation-delay: -2s;
+  }
+  .town-panorama .street-light {
+    animation: lamp-glow 2.4s steps(3) infinite;
+  }
+  .town-panorama .street-light:nth-of-type(even) {
+    animation-delay: -1.3s;
+  }
+  .inn-sign {
+    animation: sign-swing 4.2s steps(6) infinite;
+  }
+  .gate-walker {
+    animation:
+      crossing 9.6s linear -5.85s infinite,
+      crossing-shadow 9.6s linear -5.85s infinite;
+  }
+  .gate-walker .stride {
+    animation: footfall 0.4s step-end infinite;
+  }
+  .gate-walker .rest {
+    animation-delay: -0.2s;
+  }
+  .walker-coat {
+    animation: walking-bob 0.4s step-end infinite;
+  }
+}
+
+@keyframes chimney-drift {
+  from {
+    transform: translate(-1px, 2px);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.65;
+  }
+  to {
+    transform: translate(11px, -10px);
+    opacity: 0;
+  }
+}
+@keyframes lamp-glow {
+  0%,
+  34%,
+  62%,
+  100% {
+    opacity: 0.95;
+  }
+  23%,
+  48% {
+    opacity: 0.44;
+  }
+  80% {
+    opacity: 0.7;
+  }
+}
+@keyframes sign-swing {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  25% {
+    transform: rotate(8deg);
+  }
+  50% {
+    transform: rotate(-3deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes crossing {
+  0%,
+  20% {
+    transform: translateX(-56px);
+    animation-timing-function: steps(96);
+  }
+  90%,
+  100% {
+    transform: translateX(40px);
+  }
+}
+@keyframes footfall {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes walking-bob {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes crossing-shadow {
+  0%,
+  20%,
+  90%,
+  100% {
+    opacity: 0;
+  }
+  25%,
+  84% {
+    opacity: 1;
+  }
+}

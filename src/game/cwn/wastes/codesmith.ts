@@ -105,6 +105,7 @@ export function dropProgram(w: WastesWorld, operatorId: string, id: string): str
   update(w, {
     ...o,
     programs: o.programs.filter((p) => p.id !== id),
+    onStick: o.onStick.filter((p) => p !== id),
     loaded: o.loaded.filter((l) => l !== id),
   });
   return null;

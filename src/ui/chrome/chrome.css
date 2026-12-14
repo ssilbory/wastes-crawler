@@ -217,6 +217,23 @@
   white-space: normal;
 }
 
+.crew-transfer,
+.crew-transfer label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.crew-transfer select {
+  min-width: 0;
+  width: 100%;
+}
+
+.crew-transfer [role='status']:empty {
+  display: none;
+}
+
 /* Chrome Wastes crawl views. */
 .crawl-view:not(.transit-view, .shop-view, .relay-view) .dungeon-view {
   filter: saturate(0.4) sepia(0.25);

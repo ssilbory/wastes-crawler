@@ -1,0 +1,128 @@
+import { expect, test, type Page } from '@playwright/test';
+import { hereAction } from './chrome-wastes-world.ts';
+
+test.use({ viewport: { width: 320, height: 568 } });
+
+async function start(page: Page) {
+  await page.goto('/#/chrome/wastes');
+  await page
+    .getByRole('region', { name: 'Slot 1' })
+    .getByRole('button', { name: 'New game' })
+    .click();
+  await page.getByRole('button', { name: 'Use the starter crew' }).click();
+  await page.goto('/#/chrome/wastes/seed/crawl-1');
+  for (const name of ['Mara Vale', 'Jin Park']) await page.getByRole('checkbox', { name }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+}
+
+test('gives a worn item and moves a program onto another active deck', async ({ page }) => {
+  await start(page);
+  await page.evaluate(() => {
+    const key = 'wastes-crawler.chrome.world';
+    const world = JSON.parse(localStorage.getItem(key) as string);
+    const mara = world.crew[0];
+    mara.inventory.push({ kind: 'deck', id: 'tanto', quantity: 1 });
+    mara.deck = 'tanto';
+    localStorage.setItem(key, JSON.stringify(world));
+  });
+  await page.reload();
+  await page.getByRole('button', { name: "Open Jin Park's character sheet" }).click();
+  const sheet = page.getByRole('dialog', { name: 'Characters' });
+  const box = sheet.getByRole('group', { name: 'Crew transfers' });
+  const select = box.getByRole('combobox').first();
+  await select.selectOption('program:stun');
+  await box.getByLabel('Move to active deck').selectOption({ index: 1 });
+  await box.getByRole('button', { name: 'Move program' }).click();
+  await expect(box.getByRole('status')).toContainText('Mara Vale');
+  await expect(sheet).toContainText('Deck memory 7/8');
+  await select.selectOption({ value: 'armor:street-leathers' });
+  await box.getByRole('button', { name: 'Give item' }).click();
+  await expect(sheet).toContainText('Ordinary clothes');
+  await page.reload();
+  await page.getByRole('button', { name: "Open Mara Vale's character sheet" }).click();
+  await expect(sheet).toContainText('Deck memory 1/10');
+  await expect(sheet).toContainText('Stun');
+});
+
+test('frees space for the transit records in the crawl with a full starter deck', async ({
+  page,
+}) => {
+  await start(page);
+  await hereAction(page, 'Visit Gate Nine');
+  await page.getByRole('button', { name: 'Accept contract' }).click();
+  await page.getByRole('button', { name: 'Map', exact: true }).click();
+  await page.locator('[data-hex="12,7"]').click();
+  await page.getByRole('button', { name: 'Travel there' }).click();
+  await hereAction(page, 'Go into Old Transit Hub');
+  // The cable access point for this seed is the safe at 2,6.
+  const entrance = await page.evaluate(() => {
+    const key = 'wastes-crawler.chrome.world';
+    const world = JSON.parse(localStorage.getItem(key) as string);
+    const entry = world.crawl.at;
+    world.crawl.at = { x: 2, y: 6 };
+    localStorage.setItem(key, JSON.stringify(world));
+    return entry;
+  });
+  await page.reload();
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const connect = async (full: boolean) => {
+    await button('Jack in').click();
+    await expect(page.getByText(/Deck full. Copying a file/)).toHaveCount(full ? 1 : 0);
+    await button('Jack in here').click();
+    await button('To cyberspace').click();
+    await button('Server').click();
+    await button('Move here').click();
+    await button('End round').click();
+  };
+  await connect(true);
+  await button('Copy a datafile').click();
+  await expect(page.getByRole('alert')).toContainText('Jack out');
+  await button('Jack out').click();
+  await button("Open Jin Park's character sheet").click();
+  const storage = page.getByRole('region', { name: 'Program storage' });
+  await expect(storage).toContainText('Deck memory 8/8');
+  await button('Offload Drone').click();
+  await expect(storage).toContainText('Memory stick storage 1/3');
+  await expect(storage).toContainText('Deck memory 7/8');
+  await expect(button('Reload Drone in 15 minutes')).toBeEnabled();
+  expect(await storage.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.reload();
+  await connect(false);
+  await button('Copy a datafile').click();
+  await expect(page.getByRole('region', { name: 'Net log' })).toContainText('copies a datafile');
+  await button('Jack out').click();
+  await button("Open Jin Park's character sheet").click();
+  await expect(storage).toContainText('Finish the encounter first');
+  await expect(button('Reload Drone in 15 minutes')).toHaveCount(0);
+  await expect(storage).toContainText('Deck memory 8/8');
+  await button('Close').click();
+  await button('Fight').click();
+  await button('Auto-resolve').click();
+  await button('Back to the crawl').click();
+  await button("Open Jin Park's character sheet").click();
+  await expect(button('Reload Drone in 15 minutes')).toBeDisabled();
+  await expect(storage).toContainText('Paydata takes up 1 slot');
+  // Skip the return walk and drive, keeping the actual file, loadout and contract.
+  await page.evaluate((at) => {
+    const key = 'wastes-crawler.chrome.world';
+    const world = JSON.parse(localStorage.getItem(key) as string);
+    world.crawl.at = at;
+    localStorage.setItem(key, JSON.stringify(world));
+  }, entrance);
+  await page.reload();
+  await button('Back to the rig').click();
+  await page.evaluate(() => {
+    const key = 'wastes-crawler.chrome.world';
+    const world = JSON.parse(localStorage.getItem(key) as string);
+    world.position = { col: 2, row: 12 };
+    localStorage.setItem(key, JSON.stringify(world));
+  });
+  await page.reload();
+  await hereAction(page, 'Visit Gate Nine');
+  await page.getByRole('button', { name: /Deliver datafile/ }).click();
+  await button('Map').click();
+  await button("Open Jin Park's character sheet").click();
+  await button('Reload Drone').click();
+  await expect(storage).toContainText('Memory stick storage 0/3');
+  await expect(storage).toContainText('Deck memory 8/8');
+});

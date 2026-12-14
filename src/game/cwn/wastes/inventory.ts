@@ -1,7 +1,7 @@
 // At the rig, as for trade and deck selection. Worn armor and accessories are separate
 // (vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt, 3.3.1–2). Decks use 3.7.0.
-import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
-import { useDeck } from '../hacking.ts';
+import type { Operator, OperatorItem, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import { useDeck, fileSlots } from '../hacking.ts';
 import { busy } from './sites.ts';
 import type { WastesContext } from './world.ts';
 
@@ -18,7 +18,7 @@ export function equip(
   const o = w.crew.find((member) => member.id === operatorId);
   if (!o) return 'no such operator';
   if (kind === 'deck') {
-    const result = useDeck(ctx.data, o, id);
+    const result = useDeck(ctx.data, o, id, fileSlots(w, o));
     if (!result.ok) return result.reason;
     w.crew = w.crew.map((member) => (member === o ? result.operator : member));
   } else {
@@ -31,4 +31,19 @@ export function equip(
     w.crew = w.crew.map((member) => (member === o ? { ...o, worn: id } : member));
   }
   return null;
+}
+
+/** Older saves could retain a loadout after selling or putting away the active deck. */
+export function clearMissingDeck(o: Operator): Operator {
+  if (o.inventory.some((i) => i.kind === 'deck' && i.id === o.deck)) return o;
+  return { ...o, deck: null, loaded: [] };
+}
+
+/** Selling or handing over the last equipped copy takes it out of use. */
+export function takeOne(o: Operator, item: OperatorItem): Operator {
+  const inventory = o.inventory.flatMap((i) =>
+    i !== item ? [i] : i.quantity > 1 ? [{ ...i, quantity: i.quantity - 1 }] : [],
+  );
+  const stillWorn = inventory.some((i) => i.kind === 'armor' && i.id === o.worn);
+  return clearMissingDeck({ ...o, inventory, worn: stillWorn ? o.worn : null });
 }

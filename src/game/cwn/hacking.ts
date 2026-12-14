@@ -1,7 +1,7 @@
 // An operator's hacking kit (vendor/cwn-srd/ 3.7.0 Cyberdecks, 4.1.2 Connecting, 4.1.3 Access,
 // 4.3 Programs): the deck in use, how they link to it, their Access, and the programs loaded into
 // the deck's Memory.
-import type { CwnData, Cyberdeck, Operator } from '../../data/schemas/cwn/index.ts';
+import type { CwnData, Cyberdeck, Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { baseAccess, CRANIAL_JACK, linkPenalty, type Link } from '../../rules/cwn/hacking.ts';
 import type { HackKit } from './combat/types.ts';
 import type { Result } from './advance.ts';
@@ -37,23 +37,43 @@ export function accessOf(data: CwnData, rules: ChromeRules, o: Operator): number
   );
 }
 
+/** 3.7.0: a copied file also occupies one unit of Memory. */
+export function fileSlots(w: WastesWorld, o: Operator): number {
+  return w.stash.paydata.filter((p) => p.holder === o.id).length;
+}
+
 /** Puts a carried deck in use; what's loaded is trimmed to its Memory. */
-export function useDeck(data: CwnData, o: Operator, id: string | null): Result {
-  if (id === null) return { ok: true, operator: { ...o, deck: null } };
+export function useDeck(data: CwnData, o: Operator, id: string | null, files = 0): Result {
+  if (id === null) return { ok: true, operator: { ...o, deck: null, loaded: [] } };
   const deck = data.cyberdecks.find((d) => d.id === id);
   if (!deck || !carries(o, 'deck', id)) return no('they don’t carry that deck');
-  return { ok: true, operator: { ...o, deck: id, loaded: o.loaded.slice(0, deck.memory) } };
+  if (files > deck.memory) return no('the deck has too little Memory for the paydata');
+  return {
+    ok: true,
+    operator: { ...o, deck: id, loaded: o.loaded.slice(0, deck.memory - files) },
+  };
 }
 
 /** Loads owned programs into the deck, up to its Memory (Sam's call: free at the rig). */
-export function loadPrograms(data: CwnData, o: Operator, ids: readonly string[]): Result {
+export function loadPrograms(
+  data: CwnData,
+  o: Operator,
+  ids: readonly string[],
+  files = 0,
+): Result {
   const deck = deckOf(data, o);
   if (!deck) return no('they have no deck in use');
   if (new Set(ids).size !== ids.length) return no('each program once');
   if (ids.some((id) => !o.programs.some((p) => p.id === id)))
     return no('they don’t own that program');
+  const unloading = ids.length < o.loaded.length && ids.every((id) => o.loaded.includes(id));
+  if (files && ids.length + files > deck.memory && !unloading)
+    return no('the deck’s Memory is full including paydata');
   if (ids.length > deck.memory) return no(`the deck holds ${deck.memory} programs`);
-  return { ok: true, operator: { ...o, loaded: [...ids] } };
+  return {
+    ok: true,
+    operator: { ...o, loaded: [...ids], onStick: o.onStick.filter((p) => !ids.includes(p)) },
+  };
 }
 
 /**

@@ -420,3 +420,10 @@ The two headings keep the town name as text over a 320 × 72 pixel scene.
 Short screens use a smaller Rubblegate view to leave room for the tabs.
 Other settlements keep their smaller skylines. The service controls and
 keyboard navigation stay in place.
+
+### V12b: Life on the street
+
+At Rubblegate, smoke curls from chimneys, the inn sign swings and a traveler
+crosses the lantern-lit street. At Gate Nine, a cargo trolley passes behind
+the parked rig. The checkpoint beacons and pump lights cycle independently.
+Both scenes use stepped animation. Reduced motion keeps a still view of each street.
