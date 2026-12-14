@@ -11,12 +11,13 @@ export interface KnownFoe {
   stats: string;
 }
 
-const dice = (d: Dice) =>
+/** "2d6+1". */
+export const diceText = (d: Dice) =>
   `${d.count}d${d.sides}${d.modifier > 0 ? `+${d.modifier}` : d.modifier < 0 ? d.modifier : ''}`;
 
 /** "HD 2, AC 13, attack +2 for 1d6, Shock 1/13, move 30 ft, Morale 7, skill +1, save 14+". */
 export function monsterStats(m: Monster): string {
-  const damage = m.damage.kind === 'dice' ? dice(m.damage.dice) : `weapon +${m.damage.bonus}`;
+  const damage = m.damage.kind === 'dice' ? diceText(m.damage.dice) : `weapon +${m.damage.bonus}`;
   const shock =
     m.shock === null
       ? 'no Shock'

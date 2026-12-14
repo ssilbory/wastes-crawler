@@ -31,7 +31,8 @@
 .hint-sheet-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  /* Over the sheet dialogs (z 50) a hint can be opened from. */
+  z-index: 60;
   background: rgb(0 0 0 / 45%);
 }
 

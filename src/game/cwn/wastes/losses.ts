@@ -13,6 +13,7 @@ const withoutTheirs = <T>(r: Record<string, T>, id: string): Record<string, T> =
 export function loseOperator(w: WastesWorld, id: string): void {
   w.crew = w.crew.filter((o) => o.id !== id);
   w.frail = w.frail.filter((f) => f.id !== id);
+  w.levelUps = without(w.levelUps, id);
   w.infected = w.infected.filter((x) => x !== id);
   w.strain = without(w.strain, id);
   w.access = without(w.access, id);

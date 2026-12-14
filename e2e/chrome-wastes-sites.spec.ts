@@ -191,30 +191,59 @@ test('follows the leads up the ladder to the ending, and levels up', async ({ pa
     await leads.getByRole('button', { name: 'Close', exact: true }).click();
   };
   await readLeads('Razor Kane, at The Chop Shop (The City Edge)');
-  // Skip the climb: every rung beaten, and a level's skill points to spend.
+  // Skip the climb: every rung beaten, and a level not yet seen, with skill points to spend.
   await page.evaluate(() => {
     const key = 'wastes-crawler.chrome.world';
     const w = JSON.parse(localStorage.getItem(key) as string);
     w.ladder.beaten = ['razor', 'dogfather', 'halvorsen', 'rattlesnake', 'warden'];
-    Object.assign(w.crew[0], { xp: 3, level: 2, skillPoints: 3, pendingFoci: 1 });
+    Object.assign(w.crew[0], { xp: 3, level: 2, maxHp: 12, skillPoints: 3, pendingFoci: 1 });
+    w.levelUps = { [w.crew[0].id]: { level: 1, maxHp: 8 } };
     localStorage.setItem(key, JSON.stringify(w));
   });
   await page.reload();
   await expect(page.getByRole('heading', { name: 'The Warden falls' })).toBeVisible();
   await page.getByRole('button', { name: 'Keep roaming' }).click();
+  // Back at the rig, the level-up dialog opens on its own with what the level brought.
+  const dialog = page.getByRole('dialog', { name: 'Level up: Rook' });
+  const brings = dialog.getByRole('region', { name: 'What the level brings' });
+  await expect(brings.getByRole('listitem')).toHaveText([
+    'Rook reaches level 2.',
+    'Hit points 8 → 12 (+4).',
+    'Attack bonus +1 → +2.',
+    /^Saves: Physical \d+\+ → \d+\+/,
+    '3 skill points to spend.',
+    '1 Focus pick to take.',
+  ]);
+  await dialog.getByRole('combobox', { name: 'Skill' }).selectOption('fix');
+  await dialog.getByRole('button', { name: 'Raise skill' }).click();
+  await expect(brings).toContainText('2 skill points to spend.');
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
   await readLeads('The Warden is dead.');
   await page.getByRole('button', { name: 'Crew and rig · Level ups' }).click();
   const levels = page.getByRole('group', { name: 'Rook levels up' });
-  await expect(levels).toContainText('Rook, level 2: 3 skill points, 1 Focus pick');
+  await expect(levels).toContainText('Rook, level 2: 2 skill points, 1 Focus pick');
   await expect(page.getByRole('region', { name: 'Level ups' })).toContainText(
     'Level 2 · 3 XP · Level 3 at 6 XP',
   );
-  await levels.getByRole('combobox', { name: 'Skill' }).selectOption('fix');
-  await levels.getByRole('button', { name: 'Raise skill' }).click();
-  await expect(levels).toContainText('Rook, level 2: 2 skill points');
   await page.getByRole('button', { name: 'Rook · Sheet and inventory' }).click();
   await page.getByRole('button', { name: 'Spend level-up points and picks' }).click();
   await expect(levels).toBeFocused();
+  // The ladder entry opens the dialog again, now with the numbers as they stand.
+  await levels.getByRole('button', { name: 'Spend points and picks' }).click();
+  await expect(brings.getByRole('listitem').first()).toHaveText(
+    'Rook, level 2: 12 hit points, attack bonus +2.',
+  );
+  await dialog.getByRole('combobox', { name: 'Skill' }).selectOption('fix');
+  await dialog.getByRole('button', { name: 'Raise skill' }).click();
+  await dialog.getByRole('combobox', { name: 'Focus' }).selectOption('alert');
+  await dialog.getByRole('button', { name: 'Take Focus' }).click();
+  await expect(brings.getByRole('listitem').last()).toHaveText('Nothing left to spend.');
+  await expect(dialog.getByRole('group', { name: 'Points and picks' })).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Level ups' })).toContainText(
+    'No points or picks to spend.',
+  );
 });
 
 // Chrome Wastes phase 7a: a deck, programs, and writing them at the rig.

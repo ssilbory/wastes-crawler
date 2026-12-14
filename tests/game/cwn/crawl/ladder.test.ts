@@ -109,11 +109,27 @@ describe('the boss ladder', () => {
       'Gang Member 2',
       'Gang Member 3',
     ]);
+    expect(w.foes).toEqual({
+      'boss:razor': { met: 1, beaten: 0 },
+      'npc:gang-member': { met: 1, beaten: 0 },
+    });
+    // Saved mid-fight and begun again after a reload, the fight isn't met twice.
+    const reloaded = parseWastesWorld(wastesWorldText(w)) as typeof w;
+    beginCrawlFight(bossCtx, reloaded, createRng('b'));
+    expect(reloaded.foes).toEqual(w.foes);
     for (const c of b.combatants.filter((x) => x.side === 'enemy')) c.status = 'dead';
     b.winner = 'party';
+    const before = w.crew.map((o) => ({ level: o.level, maxHp: o.maxHp }));
     endCrawlFight(bossCtx, w, b, s([]));
     expect(w.ladder.beaten).toEqual(['razor']);
     expect(w.crew.every((o) => o.xp === 3)).toBe(true);
+    expect(w.foes).toEqual({
+      'boss:razor': { met: 1, beaten: 1 },
+      'npc:gang-member': { met: 1, beaten: 1 },
+    });
+    // The levels wait to be shown, against the crew as it was before them.
+    expect(w.levelUps).toEqual({ a: before[0], b: before[1] });
+    expect(w.log).toContain('a reaches level 2!');
     // The test site's top level still has foes and a sentry gun: not cleared yet.
     expect(here(bossCtx, w).state.cleared).toBe(false);
     here(bossCtx, w).state.done.push('0:3,0:foes');
@@ -171,6 +187,8 @@ describe('the boss ladder', () => {
       'kerberos-sentinel-1',
       'ai-core',
     ]);
+    // The core has no boss of its own to know.
+    expect(Object.keys(w.foes)).toEqual(['machine:kerberos-sentinel', 'sentry:ai-core']);
   });
 
   it('brings older saves’ crews up to date', () => {

@@ -3,10 +3,18 @@ import { WastesWorldSchema, type WastesWorld } from '../../../data/schemas/cwn/i
 import { migrateOperator } from '../roster.ts';
 import { clearMissingDeck } from './inventory.ts';
 
+/** Brings a world saved by an older version up to date: 1 kept no known foes or level-ups. */
+export function migrateWastesWorld(raw: unknown): unknown {
+  if (typeof raw !== 'object' || raw === null) return raw;
+  let w = raw as Record<string, unknown>;
+  if (w.version === 1) w = { ...w, version: 2, foes: {}, levelUps: {} };
+  return w;
+}
+
 export function parseWastesWorld(text: string | null): WastesWorld | null {
   if (text === null) return null;
   try {
-    const raw = JSON.parse(text) as { crew?: unknown };
+    const raw = migrateWastesWorld(JSON.parse(text)) as { crew?: unknown };
     // The world keeps its own copies of the operators, saved at their version then.
     const crew = Array.isArray(raw.crew) ? raw.crew.map(migrateOperator) : raw.crew;
     const parsed = WastesWorldSchema.safeParse({ ...raw, crew });
