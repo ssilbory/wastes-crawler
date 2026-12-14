@@ -1,16 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { fieldSide } from '../../src/render/cwn-field.ts';
+import type { Float } from '../../src/render/fight-fx.ts';
 import {
   chipBox,
   FLOAT_LINE,
+  FLOAT_ROOM,
+  FLOAT_TOP,
+  FLOAT_X,
   riderBox,
   roadStrip,
   STRIP_WIDTH,
   STRIP_X,
   unitBase,
   unitFx,
+  type StripFloat,
+  type StripUnit,
 } from '../../src/render/road-strip.ts';
 import { board } from '../../src/game/cwn/combat/vehicles.ts';
+import type { Combatant } from '../../src/game/cwn/combat/types.ts';
 import { battle, fighter, foe } from '../game/cwn/combat/helpers.ts';
 
 // The road fight's strip (Sam's ask, 2026-11-29): units by range band, the crew in front.
@@ -74,7 +81,7 @@ describe('the road strip’s flashes and floating numbers', () => {
     expect(riderBox(car.chip, 1)).toEqual({ x: -48, y: 54 + 25 + 15, width: 96, height: 14 });
   });
 
-  it('flashes and floats each combatant’s numbers just right of its box, stacked', () => {
+  it('floats each combatant’s numbers beside its box, in one column within the unit', () => {
     if (!car || !walker) throw new Error('no units');
     const floats = new Map([
       ['rig', [{ text: '-24', kind: 'hit' as const }]],
@@ -87,23 +94,117 @@ describe('the road strip’s flashes and floating numbers', () => {
       ],
       ['a', []],
     ]);
-    expect(unitFx(car, floats)).toEqual([
+    // The rig with two riders is 82 + 2 × 15 tall: c's second number rises to stay inside.
+    expect(unitFx({ ...car, floatSide: 'right' }, floats)).toEqual([
       {
         id: 'rig',
         flash: 'struck',
         box: chipBox(car.chip),
-        floats: [{ text: '-24', kind: 'hit', x: 50, y: 26, delay: 0 }],
+        floats: [{ text: '-24', kind: 'hit', x: FLOAT_X, y: 26, anchor: 'start', delay: 0 }],
       },
       {
         id: 'c',
         flash: 'healed',
         box: riderBox(car.chip, 1),
         floats: [
-          { text: 'miss', kind: 'miss', x: 56, y: 54 + 25 + 15 + 11, delay: 0 },
-          { text: '+2', kind: 'heal', x: 56, y: 54 + 25 + 15 + 11 + FLOAT_LINE, delay: 0.25 },
+          {
+            text: 'miss',
+            kind: 'miss',
+            x: FLOAT_X,
+            y: 112 - FLOAT_LINE,
+            anchor: 'start',
+            delay: 0,
+          },
+          { text: '+2', kind: 'heal', x: FLOAT_X, y: 112, anchor: 'start', delay: 0.25 },
         ],
       },
     ]);
-    expect(unitFx(walker, floats)).toEqual([]);
+    expect(unitFx({ ...walker, floatSide: 'left' }, floats)).toEqual([]);
+  });
+});
+
+describe('where the road strip’s numbers float', () => {
+  const hit = (n: number): Float[] =>
+    Array.from({ length: n }, (_, i) => ({ text: `-1${i} Shock`, kind: 'shock' as const }));
+  /** Each unit's floats, from every combatant on the strip struck `n` times. */
+  const fx = (all: Combatant[], n = 1) => {
+    const b = battle(all);
+    const s = roadStrip(fieldSide(b, 'party', sizes), fieldSide(b, 'enemy', sizes));
+    const floats = new Map(all.map((c) => [c.id, hit(n)]));
+    return { s, fx: s.units.map((u) => [u, unitFx(u, floats).flatMap((f) => f.floats)] as const) };
+  };
+  /** How far along the road a float reaches, left and right. */
+  const reach = (u: StripUnit, f: StripFloat) => {
+    const at = u.x + f.x;
+    return f.anchor === 'start' ? [at, at + FLOAT_ROOM] : [at - FLOAT_ROOM, at];
+  };
+
+  it('points the crew’s numbers right and the foes’ left, clear of each other in melee', () => {
+    const { fx: units } = fx([fighter('p', { band: 'melee' }), foe('e', { band: 'melee' })]);
+    const [[p, pf], [e, ef]] = units as [
+      readonly [StripUnit, StripFloat[]],
+      readonly [StripUnit, StripFloat[]],
+    ];
+    expect([p.floatSide, e.floatSide]).toEqual(['right', 'left']);
+    const [pLeft] = reach(p, pf[0] as StripFloat);
+    const [, eRight] = reach(e, ef[0] as StripFloat);
+    // Each side's numbers stay off the other's box.
+    expect(pLeft).toBeGreaterThanOrEqual(e.x + chipBox(e.chip).width / 2);
+    expect(eRight).toBeLessThanOrEqual(p.x - chipBox(p.chip).width / 2);
+  });
+
+  it('keeps the extreme band’s numbers on the road, alone or in two columns', () => {
+    const ends = (n: number) => [
+      ...Array.from({ length: n }, (_, i) => fighter(`p${i}`, { band: 'extreme' })),
+      ...Array.from({ length: n }, (_, i) => foe(`e${i}`, { band: 'extreme' })),
+    ];
+    for (const n of [1, 3]) {
+      const { fx: units } = fx(ends(n));
+      expect(units).toHaveLength(2 * n);
+      for (const [u, floats] of units) {
+        expect(floats).toHaveLength(1);
+        const [left, right] = reach(u, floats[0] as StripFloat);
+        expect(left).toBeGreaterThanOrEqual(0);
+        expect(right).toBeLessThanOrEqual(STRIP_WIDTH);
+      }
+    }
+    // Alone, each turns back from the road's end; in two columns, each column faces outward
+    // unless that runs off the end.
+    expect(fx(ends(1)).fx.map(([u]) => u.floatSide)).toEqual(['left', 'right']);
+    expect(fx(ends(3)).fx.map(([u]) => u.floatSide)).toEqual([
+      'left',
+      'left',
+      'left',
+      'right',
+      'right',
+      'right',
+    ]);
+  });
+
+  it('turns two columns’ numbers outward', () => {
+    const three = ['x', 'y', 'z'].map((id) => fighter(id, { band: 'close' }));
+    expect(fx(three).fx.map(([u]) => u.floatSide)).toEqual(['left', 'right', 'left']);
+  });
+
+  it('stacks a vehicle’s and its riders’ numbers without overlap, inside the strip', () => {
+    const rig = fighter('rig', { kind: 'vehicle', model: 'car', band: 'far' });
+    const crew = ['a', 'c', 'd'].map((id) => fighter(id));
+    board(rig, crew);
+    const { s, fx: units } = fx([rig, ...crew], 4);
+    const [[u, floats]] = units as [readonly [StripUnit, StripFloat[]]];
+    const ys = floats.map((f) => f.y);
+    // 82 + 3 × 15 tall: room for seven numbers, so each of the four keeps its latest.
+    expect(ys).toHaveLength(7);
+    expect(ys[0]).toBeGreaterThanOrEqual(FLOAT_TOP);
+    ys.slice(1).forEach((y, i) => expect(y - (ys[i] as number)).toBeGreaterThanOrEqual(FLOAT_LINE));
+    expect(Math.max(...ys)).toBeLessThanOrEqual(82 + 3 * 15);
+    expect(u.y + Math.max(...ys)).toBeLessThanOrEqual(s.height - 14);
+    const fxs = unitFx(u, new Map([rig, ...crew].map((c) => [c.id, hit(4)])));
+    expect(fxs.map((f) => [f.id, f.floats.map((x) => x.text)])).toEqual([
+      ['rig', ['-13 Shock']],
+      ['a', ['-12 Shock', '-13 Shock']],
+      ['c', ['-12 Shock', '-13 Shock']],
+      ['d', ['-12 Shock', '-13 Shock']],
+    ]);
   });
 });

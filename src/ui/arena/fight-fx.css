@@ -105,7 +105,6 @@
 .fx-svg .float {
   fill: currentColor;
   font-weight: 700;
-  text-anchor: start;
 }
 
 /* Without motion the numbers stay put, stacked, until the next batch. */

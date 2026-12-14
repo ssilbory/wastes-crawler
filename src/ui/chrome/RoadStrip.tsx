@@ -54,7 +54,7 @@ function Fx(props: { fx: StripFx }) {
           class={`float ${f.kind}`}
           x={f.x}
           y={f.y}
-          style={{ animationDelay: `${f.delay}s` }}
+          style={{ animationDelay: `${f.delay}s`, textAnchor: f.anchor }}
         >
           {f.text}
         </text>
@@ -131,7 +131,7 @@ export function RoadStrip(props: {
           </text>
         )),
       )}
-      {strip.units.map(({ chip, riders, x, y }) => {
+      {strip.units.map(({ chip, riders, x, y, floatSide }) => {
         const art = chip.vehicle ? (chip.art as ChaseArt) : null;
         const base = unitBase(chip);
         const box = chipBox(chip);
@@ -208,7 +208,7 @@ export function RoadStrip(props: {
                 </g>
               );
             })}
-            {unitFx({ chip, riders }, props.floats).map((fx) => (
+            {unitFx({ chip, riders, floatSide }, props.floats).map((fx) => (
               // Keyed by the step, so each step plays its flash and numbers afresh.
               <Fx key={`${fx.id}-${props.stamp}`} fx={fx} />
             ))}
