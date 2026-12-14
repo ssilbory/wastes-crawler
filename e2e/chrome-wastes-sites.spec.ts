@@ -1,4 +1,5 @@
 import { checkAtmosphere } from './atmosphere.ts';
+import { checkStreetMotion } from './street-life.ts';
 import { expect, test } from '@playwright/test';
 import { inWindow } from './windows.ts';
 import { expectRoadLog, hereAction, ROSTER } from './chrome-wastes-world.ts';
@@ -23,10 +24,12 @@ test('trades and sees the doc at Rustwater', async ({ page }, testInfo) => {
     .getByRole('navigation', { name: 'Screens' })
     .getByRole('button', { name: 'Rustwater' })
     .click();
+  const heading = page.getByRole('heading', { name: 'Rustwater', exact: true });
+  await checkStreetMotion(heading, '.rustwater-rotor');
+  await expect(heading).toHaveScreenshot('rustwater-desktop.png');
   await page.setViewportSize({ width: 390, height: 680 });
-  await expect(page.getByRole('heading', { name: 'Rustwater', exact: true })).toHaveScreenshot(
-    'rustwater-phone.png',
-  );
+  await expect(heading).toHaveScreenshot('rustwater-phone.png');
+  await expect(page.getByRole('button', { name: 'Fill up' })).toBeInViewport();
   const trade = page.getByRole('region', { name: 'Trade post' });
   await expect(trade.getByRole('button', { name: /^Buy / }).first()).toBeVisible();
   await trade.getByRole('button', { name: "Sell Rook's Rifle" }).click();
