@@ -37,6 +37,7 @@ describe('a trade post (Sam’s calls: Trade, Prices)', () => {
       'gear',
       'gear',
       'deck',
+      'gear',
     ]);
     expect(stock.some((g) => g.id === 'ammunition-per-round' || g.id === 'main-tank-gun')).toBe(
       false,

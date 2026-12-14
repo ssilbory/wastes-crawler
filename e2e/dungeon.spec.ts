@@ -438,6 +438,36 @@ test('marks on the automap what the dead have located, until it is taken', async
   await expect(map.locator('.located')).toHaveCount(1);
 });
 
+test('marks on the automap and minimap the stairs the dead name, seen or not', async ({ page }) => {
+  await startAtBarrow(page);
+  await page.getByRole('button', { name: 'Enter The Old Barrow' }).click();
+  const minimap = page.getByRole('button', { name: 'Expand dungeon map' }).locator('svg.automap');
+  await expect(minimap.locator('.mark.down')).toHaveCount(0);
+  await edit(
+    page,
+    `save.encounter = null;
+     const grukk = save.members.find((m) => m.character.name === 'Grukk').character;
+     grukk.classes = { current: 'full-necromancer', levels: { 'full-necromancer': 3 } };
+     grukk.spells = { known: ['query-the-skull'], prepared: ['query-the-skull'] };
+     grukk.arts = ['bonetalker'];
+     grukk.inventory = grukk.inventory.filter((i) => !/armor|shield/.test(i.id));
+     const d = save.dungeon;
+     save.corpses = { at: d.dungeon + '/' + d.level + '/' + d.at.x + ',' + d.at.y, hitDice: [1],
+       day: save.day, queried: false };`,
+  );
+  const ask = page.getByRole('dialog', { name: 'The dead' });
+  await ask.getByRole('checkbox', { name: 'Where the stairs lie' }).check();
+  await ask.getByRole('button', { name: 'Question the dead' }).click();
+  await expect(ask).toHaveCount(0);
+  expect(await readJournal(page)).toContain('The dead tell of 2 stairs on this level');
+  // The stair down at 9,0 is marked though no one has seen it.
+  await expect(minimap.locator('.mark.down')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Expand dungeon map' }).click();
+  const map = page.getByRole('region', { name: 'Automap' }).locator('svg.automap');
+  await expect(map.locator('.mark.down')).toHaveCount(1);
+  await expect(map.locator('.mark.out')).toHaveCount(1);
+});
+
 test('walks to a square clicked on the automap, and to the stairs', async ({ page }) => {
   await startAtBarrow(page);
   await page.getByRole('button', { name: 'Enter The Old Barrow' }).click();

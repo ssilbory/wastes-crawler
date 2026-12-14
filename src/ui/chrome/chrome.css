@@ -217,6 +217,23 @@
   white-space: normal;
 }
 
+.crew-transfer,
+.crew-transfer label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.crew-transfer select {
+  min-width: 0;
+  width: 100%;
+}
+
+.crew-transfer [role='status']:empty {
+  display: none;
+}
+
 /* Chrome Wastes crawl views. */
 .crawl-view:not(.transit-view, .shop-view, .relay-view) .dungeon-view {
   filter: saturate(0.4) sepia(0.25);
@@ -567,17 +584,6 @@
 .bf .float.turned {
   font-size: 0.95rem;
 }
-@keyframes bf-pop {
-  0% {
-    transform: translateY(4px) scale(1.4);
-  }
-  20% {
-    transform: none;
-  }
-  100% {
-    opacity: 0.85;
-  }
-}
 .acting-pips {
   margin-left: 6px;
   font-size: 0.68rem;
@@ -767,22 +773,15 @@ button.cmd kbd {
 .rs-hp-low {
   fill: #d0503c;
 }
-.rs-unit .rs-change {
-  text-anchor: start;
-  font-weight: 800;
-  font-size: 15px;
-  animation: bf-pop 1.6s ease-out forwards;
+/* The fight's flash and floating numbers (fight-fx.css) on the road, sized to its text. */
+.road-strip .float {
+  font-size: 17px;
 }
-.rs-unit .rs-loss {
-  fill: #ff7a63;
-}
-.rs-unit .rs-gain {
-  fill: #9fdc7a;
+.road-strip .float.miss,
+.road-strip .float.turned {
+  font-size: 14px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .rs-unit .rs-change {
-    animation: none;
-  }
   .rs-unit {
     transition: none;
   }

@@ -1,6 +1,7 @@
 import type { Automap as AutomapData } from '../../render/automap-view.ts';
 import { AUTOMAP_KEY } from '../../render/automap-marks.ts';
 import { automapWindow } from '../../render/automap-window.ts';
+import { minimapWindow } from '../../render/automap-mini.ts';
 import type { Cell } from '../../rules/grid.ts';
 import { PHONE, useMedia } from '../media.ts';
 import { Automap } from './Automap.tsx';
@@ -27,7 +28,7 @@ export function DungeonMinimap(props: {
       {props.dark ? (
         'Map dark'
       ) : (
-        <Automap map={map} at={at} label="Minimap" window={automapWindow(map, at)} variant="mini" />
+        <Automap map={map} at={at} label="Minimap" window={minimapWindow(map, at)} variant="mini" />
       )}
     </button>
   );

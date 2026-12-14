@@ -48,6 +48,7 @@ describe('dungeon entrances (docs/rules-adaptation.md, Dungeons in Phase 7)', ()
       sight: null,
       sensed: {},
       located: {},
+      stairs: {},
       glimpsed: {},
       traps: {},
       read: {},

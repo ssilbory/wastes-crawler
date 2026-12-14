@@ -3,7 +3,16 @@ import type { ChaseArt } from '../../render/chase-art.ts';
 import { RoadWake, VehicleArt } from './VehicleArt.tsx';
 import type { FieldChip, FieldSide } from '../../render/cwn-field.ts';
 import { FIELD_ART, FIELD_TRIM } from '../../render/field-art.ts';
-import { roadStrip, STRIP_X } from '../../render/road-strip.ts';
+import type { Float } from '../../render/fight-fx.ts';
+import {
+  chipBox,
+  riderBox,
+  roadStrip,
+  STRIP_X,
+  unitBase,
+  unitFx,
+  type StripFx,
+} from '../../render/road-strip.ts';
 import type { Band } from '../../rules/cwn/bands.ts';
 
 const BAND_NAME: Record<Band, string> = {
@@ -33,6 +42,27 @@ function pickable(chip: FieldChip, onPick: ((c: FieldChip) => void) | null, sele
 
 const hpLevel = (health: number) => (health > 0.5 ? 'ok' : health > 0.25 ? 'hurt' : 'low');
 
+/** One combatant's flash and numbers, as BattleField shows them (fight-fx.css). */
+function Fx(props: { fx: StripFx }) {
+  const { box, floats } = props.fx;
+  return (
+    <g class={`fx fx-svg ${props.fx.flash}`} aria-hidden="true">
+      <rect class="fx-box" x={box.x} y={box.y} width={box.width} height={box.height} />
+      {floats.map((f, i) => (
+        <text
+          key={i}
+          class={`float ${f.kind}`}
+          x={f.x}
+          y={f.y}
+          style={{ animationDelay: `${f.delay}s`, textAnchor: f.anchor }}
+        >
+          {f.text}
+        </text>
+      ))}
+    </g>
+  );
+}
+
 /**
  * A road fight drawn as the chase strip (Sam's ask, 2026-11-29): the vehicles by range band on
  * the road, the crew in front, riders listed under their vehicle. Click a vehicle or someone on
@@ -43,7 +73,8 @@ export function RoadStrip(props: {
   enemy: FieldSide;
   actor: string | null;
   target: string | null;
-  changes: Record<string, number>;
+  /** Numbers to float up off each combatant from the last step; `stamp` keys that step. */
+  floats: ReadonlyMap<string, Float[]>;
   stamp: number;
   canPick: (c: FieldChip) => boolean;
   onPick: (c: FieldChip) => void;
@@ -77,19 +108,6 @@ export function RoadStrip(props: {
   const state = (id: string) =>
     id === props.actor ? ' rs-acting' : id === props.target ? ' rs-target' : '';
   const pick = (c: FieldChip) => (props.canPick(c) ? props.onPick : null);
-  const change = (id: string, x: number, y: number) => {
-    const n = props.changes[id];
-    return n === undefined ? null : (
-      <text
-        key={`${id}-${props.stamp}`}
-        class={`rs-change ${n < 0 ? 'rs-loss' : 'rs-gain'}`}
-        x={x}
-        y={y}
-      >
-        {n > 0 ? `+${n}` : `−${-n}`}
-      </text>
-    );
-  };
   return (
     <svg
       ref={svg}
@@ -115,7 +133,8 @@ export function RoadStrip(props: {
       )}
       {strip.units.map(({ chip, riders, x, y }) => {
         const art = chip.vehicle ? (chip.art as ChaseArt) : null;
-        const base = art ? 54 : 42;
+        const base = unitBase(chip);
+        const box = chipBox(chip);
         return (
           <g
             key={chip.id}
@@ -132,7 +151,7 @@ export function RoadStrip(props: {
               {...pickable(chip, pick(chip), Boolean(state(chip.id)))}
             >
               <title>{chip.detail}</title>
-              <rect class="rs-hit" x={-48} y={0} width={96} height={base + 12} />
+              <rect class="rs-hit" x={box.x} y={box.y} width={box.width} height={box.height} />
               <text class="rs-name" y={10}>
                 {chip.name}
               </text>
@@ -165,26 +184,46 @@ export function RoadStrip(props: {
                 {chip.status ? ` ${chip.status}` : ''}
               </text>
             </g>
-            {riders.map((r, i) => (
-              <g
-                key={r.id}
-                class={`rs-pick rs-rider${r.out ? ' rs-out' : ''}${state(r.id)}`}
-                {...pickable(r, pick(r), Boolean(state(r.id)))}
-              >
-                <title>{r.detail}</title>
-                <rect class="rs-hit" x={-48} y={base + 25 + i * 15} width={96} height={14} />
-                <text y={base + 36 + i * 15}>
-                  {r.tags.includes('driving') ? '⊙ ' : ''}
-                  {r.name} {r.hp}/{r.maxHp}
-                  {r.status ? ` ${r.status}` : ''}
-                </text>
-              </g>
-            ))}
-            {change(chip.id, 50, 26)}
-            {riders.map((r, i) => change(r.id, 56, base + 36 + i * 15))}
+            {riders.map((r, i) => {
+              const line = riderBox(chip, i);
+              return (
+                <g
+                  key={r.id}
+                  class={`rs-pick rs-rider${r.out ? ' rs-out' : ''}${state(r.id)}`}
+                  {...pickable(r, pick(r), Boolean(state(r.id)))}
+                >
+                  <title>{r.detail}</title>
+                  <rect
+                    class="rs-hit"
+                    x={line.x}
+                    y={line.y}
+                    width={line.width}
+                    height={line.height}
+                  />
+                  <text y={line.y + 11}>
+                    {r.tags.includes('driving') ? '⊙ ' : ''}
+                    {r.name} {r.hp}/{r.maxHp}
+                    {r.status ? ` ${r.status}` : ''}
+                  </text>
+                </g>
+              );
+            })}
           </g>
         );
       })}
+      {/* Drawn after every unit, so no neighbour's art covers a number. */}
+      {strip.units.map(({ chip, riders, x, y, floatSide }) => (
+        <g
+          key={chip.id}
+          class={`rs-unit rs-${chip.side}`}
+          style={{ transform: `translate(${x}px, ${y}px)` }}
+        >
+          {unitFx({ chip, riders, floatSide }, props.floats).map((fx) => (
+            // Keyed by the step, so each step plays its flash and numbers afresh.
+            <Fx key={`${fx.id}-${props.stamp}`} fx={fx} />
+          ))}
+        </g>
+      ))}
     </svg>
   );
 }

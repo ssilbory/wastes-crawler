@@ -1,8 +1,9 @@
 // The part of a level map a phone shows, for the dungeon automap and the Chrome crawl map alike
 // (docs/presentation-plan.md, V4; Sam's call: on a phone the map is the main way about). The whole
 // level drawn across a phone's width leaves each square too small to tap, so the phone frames what
-// has been seen, a square of margin round it, and follows the party or crew once that grows past a
-// dozen squares a side. Presentation only.
+// has been seen and what Query the Skull marked on it, a square of margin round them, and follows
+// the party or crew once that grows past a dozen squares a side, keeping the nearest marks in view
+// while they fit. Presentation only.
 import type { Cell } from '../rules/grid.ts';
 import { MAP_CELL } from './automap-view.ts';
 
@@ -18,28 +19,77 @@ export interface MapWindow {
   height: number;
 }
 
+/** The first and last squares framed along one side, with a square of margin, kept on the level. */
+const framed = (lo: number, hi: number, n: number): [number, number] => [
+  Math.max(0, lo - 1),
+  Math.min(n - 1, hi + 1),
+];
+
 /**
- * Along one side: the first square shown and how many, from the squares seen there (`lo` to `hi`,
- * the party's among them) out of `n` on the level.
+ * Along one side: the first square shown and how many, from the squares to frame there (`lo` to
+ * `hi`, the party's among them) and those to keep in view when they don't fit (`keep`, the party's
+ * and the nearest marks') out of `n` on the level.
  */
-function span(lo: number, hi: number, at: number, n: number): [number, number] {
-  const [from, to] = [Math.max(0, lo - 1), Math.min(n - 1, hi + 1)];
+function span(lo: number, hi: number, keep: [number, number], at: number, n: number) {
+  const [from, to] = framed(lo, hi, n);
   const seen = to - from + 1;
   const count = Math.min(n, Math.max(WINDOW_LEAST, Math.min(WINDOW_MOST, seen)));
-  // Centred on what was seen while it fits, and on the party once it doesn't; never off the level.
-  const start = seen <= count ? from - Math.floor((count - seen) / 2) : at - Math.floor(count / 2);
-  return [Math.min(Math.max(0, start), n - count), count];
+  const [first, last] = framed(keep[0], keep[1], n);
+  // Centred on what's framed while it fits; else on the party, slid to keep the nearest marks.
+  const start =
+    seen <= count
+      ? from - Math.floor((count - seen) / 2)
+      : Math.max(last - count + 1, Math.min(first, at - Math.floor(count / 2)));
+  return [Math.min(Math.max(0, start), n - count), count] as const;
 }
 
-/** The window a phone shows of a level map, framing the seen squares and the party or crew. */
+const fits = (cells: readonly Cell[], axis: 'x' | 'y', n: number) => {
+  const [from, to] = framed(
+    Math.min(...cells.map((c) => c[axis])),
+    Math.max(...cells.map((c) => c[axis])),
+    n,
+  );
+  return to - from + 1 <= WINDOW_MOST;
+};
+
+/** The marks to keep in view with the party: nearest first, each that still fits the window. */
+function nearestMarks(marks: readonly Cell[], at: Cell, w: number, h: number): Cell[] {
+  const far = (c: Cell) => Math.abs(c.x - at.x) + Math.abs(c.y - at.y);
+  // Ties go north-west first, row by row, so the pick never depends on the marks' order.
+  const order = [...marks].sort((a, b) => far(a) - far(b) || a.y - b.y || a.x - b.x);
+  return order.reduce<Cell[]>((kept, c) => {
+    const more = [at, ...kept, c];
+    return fits(more, 'x', w) && fits(more, 'y', h) ? [...kept, c] : kept;
+  }, []);
+}
+
+/**
+ * The window a phone shows of a level map, framing the seen squares, what Query the Skull marked
+ * (the stairs it named and the caches it located, seen or not), and the party or crew.
+ */
 export function automapWindow(
-  map: { width: number; height: number; cells: readonly Cell[] },
+  map: {
+    width: number;
+    height: number;
+    cells: readonly Cell[];
+    named?: readonly Cell[];
+    located?: readonly Cell[];
+  },
   at: Cell,
   size = MAP_CELL,
 ): MapWindow {
-  const xs = [at.x, ...map.cells.map((c) => c.x)];
-  const ys = [at.y, ...map.cells.map((c) => c.y)];
-  const [x, width] = span(Math.min(...xs), Math.max(...xs), at.x, map.width / size);
-  const [y, height] = span(Math.min(...ys), Math.max(...ys), at.y, map.height / size);
+  const [w, h] = [map.width / size, map.height / size];
+  const kept = [at, ...nearestMarks([...(map.named ?? []), ...(map.located ?? [])], at, w, h)];
+  const all = [...kept, ...map.cells];
+  const side = (axis: 'x' | 'y', n: number) =>
+    span(
+      Math.min(...all.map((c) => c[axis])),
+      Math.max(...all.map((c) => c[axis])),
+      [Math.min(...kept.map((c) => c[axis])), Math.max(...kept.map((c) => c[axis]))],
+      at[axis],
+      n,
+    );
+  const [x, width] = side('x', w);
+  const [y, height] = side('y', h);
   return { x: x * size, y: y * size, width: width * size, height: height * size };
 }

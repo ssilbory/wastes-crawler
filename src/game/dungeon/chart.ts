@@ -38,6 +38,7 @@ export function chartDungeon(w: World, data: GameData): void {
     traps,
     sensed: structuredClone(s.sensed),
     located: structuredClone(s.located),
+    stairs: structuredClone(s.stairs),
   };
 }
 
@@ -53,5 +54,6 @@ export function recall(w: World, d: Dungeon) {
     traps: known?.traps ?? {},
     sensed: known?.sensed ?? {},
     located: known?.located ?? {},
+    stairs: known?.stairs ?? {},
   });
 }

@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import type { Result } from '../../game/cwn/advance.ts';
-import { deckOf, linkOf, loadPrograms, useDeck } from '../../game/cwn/hacking.ts';
+import { deckOf, fileSlots, linkOf, loadPrograms, useDeck } from '../../game/cwn/hacking.ts';
 import {
   buyProgram,
   dropProgram,
@@ -64,7 +64,9 @@ function Hacker(props: { ctx: WastesContext; world: WastesWorld; o: Operator; pl
             { value: '', label: 'none' },
             ...decks.map((d) => ({ value: d.id, label: d.id })),
           ]}
-          onChange={(v) => apply((x) => useDeck(ctx.data, x, v === '' ? null : v))}
+          onChange={(v) =>
+            apply((x) => useDeck(ctx.data, x, v === '' ? null : v, fileSlots(world, x)))
+          }
         />
       )}
       <ul>
@@ -82,11 +84,12 @@ function Hacker(props: { ctx: WastesContext; world: WastesWorld; o: Operator; pl
                       x.loaded.includes(p.id)
                         ? x.loaded.filter((l) => l !== p.id)
                         : [...x.loaded, p.id],
+                      fileSlots(world, x),
                     ),
                   )
                 }
               />
-              {name(p.id)} ({p.kind}, {p.from})
+              {name(p.id)} ({p.kind}, {p.from}){o.onStick.includes(p.id) && ' · on stick'}
             </label>{' '}
             <button type="button" onClick={() => play((w) => dropProgram(w, o.id, p.id))}>
               Drop
@@ -147,6 +150,11 @@ export function HackingPanel(props: { ctx: WastesContext; world: WastesWorld; pl
   return (
     <section class="sheet" aria-label="Hacking">
       <h2>Hacking{codesmith ? ': codesmith here' : ''}</h2>
+      {world.crew.length > 1 && (
+        <p class="hint">
+          Use Sheet and inventory to move a program to another crew member’s active deck.
+        </p>
+      )}
       <p class="hint">{world.stash.remoteLinks} remote link kits in the rig.</p>
       {codesmith && (
         <button

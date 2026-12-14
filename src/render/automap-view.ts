@@ -1,7 +1,8 @@
 // Read-only drawing data for the dungeon automap: the cells the party has seen on this level, their
 // walls and doors, and an arrow for the party. Secret doors draw as walls until found, and traps
 // as floor until known and once disarmed. Groups of people or monsters standing on seen cells are
-// marked too, and the stairs, traps, locked doors, and chests (automap-marks.ts).
+// marked too, and the stairs, traps, locked doors, and chests (automap-marks.ts), with the stairs
+// Query the Skull has named (skull-stairs.ts).
 import { knownEdges } from '../game/dungeon/secrets.ts';
 import type { GameData } from '../game/character/context.ts';
 import type { World } from '../game/world/types.ts';
@@ -20,6 +21,7 @@ import {
 import type { Furniture } from '../data/schemas/index.ts';
 import { levelOf } from '../game/dungeon/levels.ts';
 import { locatedMarks } from '../game/world/skull-locate.ts';
+import { locatedStairs } from '../game/world/skull-stairs.ts';
 import { occupantsOf } from './dungeon-occupants.ts';
 import { blind } from '../game/dungeon/light.ts';
 import { onSpecial } from '../game/dungeon/specials.ts';
@@ -52,6 +54,8 @@ export interface Automap {
   sensed: { key: string; x: number; y: number }[];
   /** What Query the Skull has located, still there to find. */
   located: ReturnType<typeof locatedMarks>;
+  /** The stairs Query the Skull has named on this level, seen or not. */
+  named: ReturnType<typeof locatedStairs>;
   /** Furniture on cells the party has seen (docs/presentation-plan.md, V4). */
   furniture: { key: string; x: number; y: number; kind: Furniture['kind'] }[];
   /**
@@ -111,7 +115,8 @@ export function automap(w: World, data: GameData, size = MAP_CELL): Automap | nu
   });
   const occupants = occupantsOf(w, data);
   const located = locatedMarks(w, data);
-  const marks = automapMarks(cells, occupants, new Set(located.map((m) => m.key)));
+  const named = locatedStairs(w, data);
+  const marks = automapMarks(cells, occupants, new Set(located.map((m) => m.key)), named);
   const locks = automapLocks(w, data, cells);
   return {
     width: map.width * size,
@@ -123,6 +128,7 @@ export function automap(w: World, data: GameData, size = MAP_CELL): Automap | nu
       return { key, x, y };
     }),
     located,
+    named,
     marks,
     locks,
     key: automapKey(marks, locks),

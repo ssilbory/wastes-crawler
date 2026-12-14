@@ -1,13 +1,16 @@
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
+import type { Rng } from '../../rules/rng.ts';
+import { DeckStorage } from './DeckStorage.tsx';
 import { equip } from '../../game/cwn/wastes/inventory.ts';
 import { busy } from '../../game/cwn/wastes/sites.ts';
 import { inventoryText } from './EndSteps.tsx';
+import { CrewTransfers } from './CrewTransfers.tsx';
 import { dollars, wastesCtx } from './data.ts';
 
 export function CrewInventory(props: {
   operator: Operator;
   world: WastesWorld;
-  play: (fn: (w: WastesWorld) => string | null) => void;
+  play: (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 }) {
   const { operator: o, world } = props;
   const locked = busy(world);
@@ -45,6 +48,8 @@ export function CrewInventory(props: {
           );
         })}
       </ul>
+      <DeckStorage {...props} />
+      <CrewTransfers key={o.id} {...props} />
       <p class="hint">
         {locked
           ? 'Change equipment at the rig between encounters.'

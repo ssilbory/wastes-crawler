@@ -1,0 +1,6 @@
+{
+  "id": "memory-stick",
+  "name": "Memory Stick",
+  "cost": 50,
+  "slots": 3
+}

@@ -12,7 +12,6 @@ import { floats, type Float } from '../../render/fight-fx.ts';
 import {
   actorsOf,
   fieldSide,
-  hpChanges,
   hpOf,
   nextActor,
   whoActs,
@@ -68,7 +67,6 @@ export function BattleView(props: {
   const [picked, setPicked] = useState<string | null>(null);
   const [target, setTarget] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [changes, setChanges] = useState<Record<string, number>>({});
   const [fx, setFx] = useState<ReadonlyMap<string, Float[]>>(new Map());
   const [stamp, setStamp] = useState(0);
   const [autoPlaying, setAutoPlaying] = useState(false);
@@ -96,7 +94,6 @@ export function BattleView(props: {
     const eventsFrom = battle.events?.length ?? 0;
     setFresh(battle.log.length);
     run();
-    setChanges(hpChanges(before, battle));
     setFx(floats(battle, eventsFrom, new Map(Object.entries(before))));
     setStamp((n) => n + 1);
   };
@@ -258,7 +255,7 @@ export function BattleView(props: {
         )}
         <div class="battle-field">
           {road ? (
-            <RoadStrip {...field} changes={changes} stamp={stamp} />
+            <RoadStrip {...field} floats={fx} stamp={stamp} />
           ) : (
             <BattleField {...field} floats={fx} batchKey={stamp} />
           )}

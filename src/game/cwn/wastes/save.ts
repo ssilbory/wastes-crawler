@@ -1,6 +1,7 @@
 // The Chrome Wastes game's save, in browser storage under a key of its own.
 import { WastesWorldSchema, type WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { migrateOperator } from '../roster.ts';
+import { clearMissingDeck } from './inventory.ts';
 
 export function parseWastesWorld(text: string | null): WastesWorld | null {
   if (text === null) return null;
@@ -11,6 +12,7 @@ export function parseWastesWorld(text: string | null): WastesWorld | null {
     const parsed = WastesWorldSchema.safeParse({ ...raw, crew });
     if (!parsed.success) return null;
     const w = parsed.data;
+    w.crew = w.crew.map(clearMissingDeck);
     // A save from before enlisting was kept counts the crew aboard.
     w.enlisted = [...new Set([...w.enlisted, ...w.crew.map((o) => o.id)])];
     return w;

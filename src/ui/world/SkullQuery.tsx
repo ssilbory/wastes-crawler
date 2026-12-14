@@ -13,6 +13,7 @@ const LABELS: Record<SkullQuestion, string> = {
   boss: "Where the level's boss waits",
   vault: 'Where the vault lies',
   hoard: 'Where the hoards lie',
+  stairs: 'Where the stairs lie',
   land: 'The lay of the land',
 };
 

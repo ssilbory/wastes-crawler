@@ -162,14 +162,3 @@ export function nextActor(b: Battle, current: string): string | null {
 /** Hit points by combatant, to compare after an action. */
 export const hpOf = (b: Battle): Record<string, number> =>
   Object.fromEntries(b.combatants.map((c) => [c.id, c.hp]));
-
-/** What each combatant lost (negative) or regained since `before`; the unchanged are left out. */
-export function hpChanges(before: Record<string, number>, b: Battle): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (const c of b.combatants) {
-    const was = before[c.id];
-    const now = Math.max(0, c.hp);
-    if (was !== undefined && now !== Math.max(0, was)) out[c.id] = now - Math.max(0, was);
-  }
-  return out;
-}
