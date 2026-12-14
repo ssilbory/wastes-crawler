@@ -1,5 +1,7 @@
 import type { WastesSite } from '../../data/schemas/cwn/index.ts';
 import { GateNineScene } from './GateNineScene.tsx';
+import { LastHavenScene } from './LastHavenScene.tsx';
+import { RustwaterScene } from './RustwaterScene.tsx';
 import { ParkedRig, type ParkedRigProps } from './ParkedRig.tsx';
 
 export function WastesTownScene({
@@ -8,6 +10,8 @@ export function WastesTownScene({
   ...rig
 }: ParkedRigProps & { site: WastesSite; map: string }) {
   if (site.id === 'gate-nine') return <GateNineScene {...rig} />;
+  if (site.id === 'rustwater') return <RustwaterScene {...rig} />;
+  if (site.id === 'last-haven') return <LastHavenScene {...rig} />;
   const suburbs = map === 'dead-suburbs';
   const deep = map === 'deep-wastes';
   return (
