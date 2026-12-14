@@ -4,6 +4,16 @@ import { DiceSchema, IdSchema } from '../common.ts';
 import { VehicleSizeSchema } from './vehicles.ts';
 import { CreatureSchema } from './creatures.ts';
 
+/** A danger the threat readout names: the first whose odds a way of fighting meets. */
+export const ThreatDangerSchema = z.strictObject({
+  word: z.string().min(1),
+  /** The crew wins at least this share of trial fights. */
+  minWinRate: z.number().min(0).max(1),
+  /** And someone goes down in less than this share. */
+  downBelow: z.number().min(0).max(1).optional(),
+});
+export type ThreatDanger = z.infer<typeof ThreatDangerSchema>;
+
 /** A Chrome Wastes terrain: a map glyph, drawn with a shared terrain's art, under its own name. */
 export const WastesTerrainSchema = z.strictObject({
   glyph: z.string().length(1),
@@ -210,5 +220,20 @@ export const WastesContentSchema = z.strictObject({
   roadMapPrice: z.int().positive().optional(),
   /** Whether a new game here starts with magic on; the player may change it before starting. */
   magicByDefault: z.boolean(),
+  /** The encounter panel's threat readout (Sam's call, Threat readout). */
+  threat: z.strictObject({
+    /** Trial fights per way of fighting: enough that the odds hold steady. */
+    trialFights: z.int().min(1),
+    /** Trial fights run between paints, so the page stays responsive while they run. */
+    sliceFights: z.int().min(1),
+    /** Easiest first; the last must name any odds. */
+    dangers: z
+      .array(ThreatDangerSchema)
+      .min(1)
+      .refine(
+        (ds) => ds.at(-1)?.minWinRate === 0 && ds.at(-1)?.downBelow === undefined,
+        'the last danger must name any odds',
+      ),
+  }),
 });
 export type WastesContent = z.infer<typeof WastesContentSchema>;

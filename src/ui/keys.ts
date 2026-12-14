@@ -22,16 +22,19 @@ export function isShortcut(e: KeyboardEvent): boolean {
  * Single-key shortcuts for a screen while it is mounted, keyed by `KeyboardEvent.key` (letters in
  * lower case). A key with no action, or undefined, does nothing. Keys typed into a text field or a
  * select, chords with Ctrl, Cmd, or Alt, and any key while a modal dialog is open (it owns the
- * keyboard) are left alone.
+ * keyboard) are left alone, as is every key while `active` says no.
  */
-export function useKeys(keys: Record<string, (() => void) | undefined>): void {
-  const current = useRef(keys);
-  current.current = keys;
+export function useKeys(
+  keys: Record<string, (() => void) | undefined>,
+  active: () => boolean = () => true,
+): void {
+  const current = useRef({ keys, active });
+  current.current = { keys, active };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // A held key acts once: holding Q plays one quarter, not a day.
-      if (e.repeat || !isShortcut(e)) return;
-      const run = current.current[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+      if (e.repeat || !isShortcut(e) || !current.current.active()) return;
+      const run = current.current.keys[e.key.length === 1 ? e.key.toLowerCase() : e.key];
       if (!run) return;
       e.preventDefault();
       run();

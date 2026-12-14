@@ -23,7 +23,9 @@ import { getSettings } from '../settings-store.ts';
 import { BattleField } from './BattleField.tsx';
 import { cwn } from './data.ts';
 import { RoadStrip } from './RoadStrip.tsx';
-import { BattleOrders, KEYS, targets, type OrdersTab } from './BattleOrders.tsx';
+import { BattleOrders, targets, type OrdersTab } from './BattleOrders.tsx';
+import { KeyHelp } from '../world/KeyHelp.tsx';
+import { CHROME_FIGHT_KEYS, chromeFightKey } from '../../render/key-help.ts';
 
 /** The fight's log, newest at the bottom and kept in view; the last action's lines stand out. */
 function FightLog(props: { log: readonly string[]; fresh: number }) {
@@ -142,13 +144,14 @@ export function BattleView(props: {
     if (!live || !isShortcut(e)) return;
     // The tabs use the arrow keys themselves.
     if (el?.getAttribute('role') === 'tab') return;
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    const does = chromeFightKey(e.key);
+    if (does && 'flip' in does) {
       e.preventDefault();
-      flip(e.key === 'ArrowLeft' ? -1 : 1);
+      flip(does.flip);
       return;
     }
     // The number keys give the Combat tab's orders.
-    const cmd = shownTab === 'combat' ? commands[KEYS.indexOf(e.key)] : undefined;
+    const cmd = does && shownTab === 'combat' ? commands[does.order] : undefined;
     if (cmd && cmd.why === null) onAct(cmd.action);
   };
   useEffect(() => {
@@ -192,6 +195,7 @@ export function BattleView(props: {
               <button type="button" onClick={auto}>
                 Auto-resolve
               </button>
+              <KeyHelp rows={CHROME_FIGHT_KEYS} />
             </div>
           )}
           {battle.winner && <div class="actions">{props.children}</div>}

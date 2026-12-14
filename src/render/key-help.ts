@@ -1,5 +1,6 @@
 // The keys each screen answers to, for the list `?` shows (Sam's ask). Pure.
 import type { KeyAction, Settings } from '../data/schemas/index.ts';
+import { ORDER_KEYS } from './cwn-commands.ts';
 import { ACTION_NAMES, keyLabel } from './settings-view.ts';
 
 export interface KeyRow {
@@ -25,14 +26,19 @@ export const MAP_KEYS: readonly KeyRow[] = [
   HELP,
 ];
 
-/** The dungeon's keys, as the settings bind them (DungeonScreen.tsx). */
-export function dungeonKeys(settings: Pick<Settings, 'keys'>): KeyRow[] {
-  const bound = (Object.keys(ACTION_NAMES) as KeyAction[]).map((a) => ({
+const ALL_ACTIONS = Object.keys(ACTION_NAMES) as KeyAction[];
+
+/** Rows for the move keys, as the settings bind them. */
+const boundRows = (settings: Pick<Settings, 'keys'>, actions: readonly KeyAction[]): KeyRow[] =>
+  actions.map((a) => ({
     keys: settings.keys[a].map(keyLabel).join(' or ') || 'Not set',
     does: ACTION_NAMES[a],
   }));
+
+/** The dungeon's keys, as the settings bind them (DungeonScreen.tsx). */
+export function dungeonKeys(settings: Pick<Settings, 'keys'>): KeyRow[] {
   return [
-    ...bound,
+    ...boundRows(settings, ALL_ACTIONS),
     { keys: 'Click the map', does: 'Walk to a square already seen; any key stops the walk' },
     HELP,
   ];
@@ -43,5 +49,41 @@ export const FIGHT_KEYS: readonly KeyRow[] = [
   { keys: '1 to 9', does: 'Pick a command, then its target' },
   { keys: 'Backspace', does: 'Back out of a command' },
   { keys: 'D', does: 'Take the default action' },
+  HELP,
+];
+
+/** The Chrome wastes map's keys (WastesMapScreen.tsx, through HexMap and map-keys.ts). */
+export const CHROME_MAP_KEYS: readonly KeyRow[] = [
+  { keys: 'Arrow keys', does: 'Move between hexes on the map, once it has focus' },
+  { keys: 'Enter or Space', does: 'Target the hex in focus' },
+  HELP,
+];
+
+/** The move keys a Chrome crawl answers to (CrawlScreen.tsx): all but Search. */
+const CRAWL_ACTIONS: readonly KeyAction[] = ALL_ACTIONS.filter((a) => a !== 'search');
+
+/** A Chrome crawl's keys, as the settings bind them (CrawlScreen.tsx). */
+export function crawlKeys(settings: Pick<Settings, 'keys'>): KeyRow[] {
+  return [
+    ...boundRows(settings, CRAWL_ACTIONS),
+    { keys: 'Click the full map', does: 'Walk to a square already seen; any key stops the walk' },
+    HELP,
+  ];
+}
+
+/** What a key does in a Chrome fight (BattleView.tsx): flip through the crew, or give an order. */
+export function chromeFightKey(key: string): { flip: -1 | 1 } | { order: number } | null {
+  if (key === 'ArrowLeft' || key === 'ArrowRight') return { flip: key === 'ArrowLeft' ? -1 : 1 };
+  const order = ORDER_KEYS.indexOf(key);
+  return order >= 0 ? { order } : null;
+}
+
+/** A Chrome fight's keys (BattleView.tsx, through chromeFightKey). */
+export const CHROME_FIGHT_KEYS: readonly KeyRow[] = [
+  {
+    keys: [`${ORDER_KEYS[0]} to ${ORDER_KEYS[8]}`, ...ORDER_KEYS.slice(9)].join(', '),
+    does: 'Give that numbered order on the Combat tab',
+  },
+  { keys: 'Left and Right arrows', does: 'Flip to the previous or next of the crew' },
   HELP,
 ];

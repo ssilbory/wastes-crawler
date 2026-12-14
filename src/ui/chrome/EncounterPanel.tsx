@@ -1,10 +1,13 @@
+import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { foeName, passBy } from '../../game/cwn/wastes/encounters.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
+import { fightWays } from '../../game/cwn/wastes/threat.ts';
 import { driveOff, run } from '../../game/cwn/wastes/road.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { play as playSound } from '../sound.ts';
+import { useWastesThreat } from './useWastesThreat.ts';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -14,7 +17,10 @@ export function roadGetaway(w: WastesWorld): void {
   else if (!w.encounter) playSound('win');
 }
 
-/** What waits on the road: who, whether they mean harm, and fighting, running, or passing by. */
+/**
+ * What waits on the road: who, whether they mean harm, how a fight looks, and fighting, running,
+ * or passing by.
+ */
 export function EncounterPanel(props: {
   ctx: WastesContext;
   world: WastesWorld;
@@ -25,11 +31,14 @@ export function EncounterPanel(props: {
 }) {
   const { ctx, world, play, onFight } = props;
   const enc = world.encounter;
+  // Foes who mean no harm are weighed only when asked, as the crew may never fight them.
+  const [asked, setAsked] = useState<WastesWorld['encounter']>(null);
+  const threat = useWastesThreat(ctx, world, Boolean(enc && (enc.hostile || asked === enc)));
   if (!enc) return null;
   const line = viewOf(ctx.content, world.map).map.encounters[
     enc.entry
   ] as WastesContext['content']['maps'][number]['encounters'][number];
-  const rigChoice = !line.ride && world.rig.hp > 0;
+  const rigChoice = fightWays(ctx, world).includes('rig');
   const attack = enc.hostile ? 'Fight' : 'Attack';
   return (
     <div role="group" aria-label="Encounter">
@@ -43,6 +52,19 @@ export function EncounterPanel(props: {
             ? `come at the rig${line.ride ? ' in their vehicles' : ' on foot'}.`
             : 'watch the rig pass.'}
       </p>
+      <div class="threat" aria-live="polite">
+        {!enc.hostile && asked !== enc ? (
+          <button type="button" class="secondary" onClick={() => setAsked(enc)}>
+            Weigh the odds
+          </button>
+        ) : (
+          (threat ?? ['Weighing the odds…']).map((text) => (
+            <p key={text} class="hint">
+              {text}
+            </p>
+          ))
+        )}
+      </div>
       <div class="actions">
         <button type="button" class="create" onClick={() => onFight(false)}>
           {rigChoice ? `${attack} on foot` : enc.hostile ? attack : 'Attack them'}

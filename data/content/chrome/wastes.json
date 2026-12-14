@@ -1652,5 +1652,28 @@
     "bullet": 1,
     "scrap": 10
   },
-  "magicByDefault": false
+  "magicByDefault": false,
+  "threat": {
+    "trialFights": 100,
+    "sliceFights": 10,
+    "dangers": [
+      {
+        "word": "looks easy",
+        "minWinRate": 0.9,
+        "downBelow": 0.25
+      },
+      {
+        "word": "risky",
+        "minWinRate": 0.6
+      },
+      {
+        "word": "looks hard",
+        "minWinRate": 0.3
+      },
+      {
+        "word": "deadly",
+        "minWinRate": 0
+      }
+    ]
+  }
 }

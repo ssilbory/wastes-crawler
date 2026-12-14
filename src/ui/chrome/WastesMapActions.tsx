@@ -7,6 +7,8 @@ import { lowFuelWarning } from '../../render/wastes-info.ts';
 import type { Hex } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
 import type { MapPopup } from './WastesMapPopups.tsx';
+import { KeyHelp } from '../world/KeyHelp.tsx';
+import { CHROME_MAP_KEYS } from '../../render/key-help.ts';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -85,6 +87,7 @@ export function WastesMapActions(props: {
       <button type="button" aria-haspopup="dialog" onClick={() => props.onOpen('log')}>
         Road log
       </button>
+      <KeyHelp rows={CHROME_MAP_KEYS} />
     </div>
   );
 }
