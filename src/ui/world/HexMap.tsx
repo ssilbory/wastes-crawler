@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import { useId } from 'preact/hooks';
 import { scaleBar, type DayTint, type ScaleBar } from '../../render/hex-art.ts';
 import { landSignature, type HexCell } from '../../render/hex-view.ts';
@@ -81,6 +82,8 @@ function ScaleBarMark(props: { bar: ScaleBar }) {
  * (`useMapTip`).
  */
 export function HexMap(props: {
+  /** Campaign art sits on either side of the shared, interactive hex outlines. */
+  chart?: { land: VNode; markers: VNode };
   cells: HexCell[];
   width: number;
   height: number;
@@ -91,14 +94,14 @@ export function HexMap(props: {
   /** The light of the quarter of the day, over the land but under the icons. */
   tint?: DayTint;
 }) {
-  const { onDrag, cells, tint } = props;
+  const { onDrag, cells, tint, chart } = props;
   const display = props.display ?? mapDisplay(props);
   const layer = {
     cells,
     size: SIZE,
     width: props.width,
     height: props.height,
-    signature: landSignature(cells),
+    signature: chart ? '' : landSignature(cells),
   };
   const keys = useMapKeys(cells, props.onPick, display.westUp);
   const tip = useMapTip();
@@ -118,28 +121,39 @@ export function HexMap(props: {
         aria-describedby={hint}
         onKeyDown={keys.onKeyDown}
       >
-        <HexArtDefs />
+        {!chart && <HexArtDefs />}
         <g transform={display.transform}>
-          {pixel ? (
-            <PixelLand {...layer} tint={tint} showMarks={!display.westUp} />
-          ) : (
-            <>
-              <rect class="paper" width={props.width} height={props.height} fill="url(#hm-paper)" />
-              <LandLayer {...layer} />
-              <rect class="grain" width={props.width} height={props.height} fill="url(#hm-grain)" />
-              {tint && tint.opacity > 0 && (
+          {chart?.land ??
+            (pixel ? (
+              <PixelLand {...layer} tint={tint} showMarks={!display.westUp} />
+            ) : (
+              <>
                 <rect
-                  class="day-tint"
+                  class="paper"
                   width={props.width}
                   height={props.height}
-                  fill={tint.color}
-                  fill-opacity={tint.opacity}
+                  fill="url(#hm-paper)"
                 />
-              )}
-              <FogLayer {...layer} />
-            </>
-          )}
-          {!pixel && (
+                <LandLayer {...layer} />
+                <rect
+                  class="grain"
+                  width={props.width}
+                  height={props.height}
+                  fill="url(#hm-grain)"
+                />
+                {tint && tint.opacity > 0 && (
+                  <rect
+                    class="day-tint"
+                    width={props.width}
+                    height={props.height}
+                    fill={tint.color}
+                    fill-opacity={tint.opacity}
+                  />
+                )}
+                <FogLayer {...layer} />
+              </>
+            ))}
+          {!chart && !pixel && (
             <use
               class="compass"
               href="#hi-compass"
@@ -178,7 +192,7 @@ export function HexMap(props: {
               }}
             >
               <polygon class="hit" points={c.points} />
-              {c.site && (
+              {!chart && c.site && (
                 <>
                   <Icon cell={c} symbol="hi-town" class="site" scale={0.95} />
                   <text
@@ -191,7 +205,7 @@ export function HexMap(props: {
                   </text>
                 </>
               )}
-              {c.dungeon && (
+              {!chart && c.dungeon && (
                 <use
                   class="dungeon"
                   href="#hi-dungeon"
@@ -203,7 +217,7 @@ export function HexMap(props: {
                   <title>{c.dungeon}</title>
                 </use>
               )}
-              {c.grove && (
+              {!chart && c.grove && (
                 <use
                   class="grove"
                   href="#hi-grove"
@@ -215,7 +229,7 @@ export function HexMap(props: {
                   <title>{c.grove}</title>
                 </use>
               )}
-              {c.lair && (
+              {!chart && c.lair && (
                 <use
                   class="lair"
                   href="#hi-lair"
@@ -227,7 +241,7 @@ export function HexMap(props: {
                   <title>{c.lair}</title>
                 </use>
               )}
-              {c.camp && (
+              {!chart && c.camp && (
                 <use
                   class="camp"
                   href="#hi-camp"
@@ -239,7 +253,7 @@ export function HexMap(props: {
                   <title>{c.camp}</title>
                 </use>
               )}
-              {c.wreck && (
+              {!chart && c.wreck && (
                 <use
                   class="wreck"
                   href="#hi-wreck"
@@ -251,7 +265,7 @@ export function HexMap(props: {
                   <title>{c.wreck}</title>
                 </use>
               )}
-              {c.exit && (
+              {!chart && c.exit && (
                 <use
                   class="exit"
                   href="#hi-exit"
@@ -263,11 +277,12 @@ export function HexMap(props: {
                   <title>{c.exit}</title>
                 </use>
               )}
-              {c.party && (
+              {!chart && c.party && (
                 <Icon cell={c} symbol="hi-party" class="party" scale={1.05} dx={0.45} dy={-0.1} />
               )}
             </g>
           ))}
+          {chart?.markers}
         </g>
         <ScaleBarMark bar={scaleBar(display.height, SIZE * display.horizontalScale)} />
         {display.westUp && (

@@ -284,6 +284,8 @@ describe('drawing the wastes', () => {
     expect(at('1,1')).toMatchObject({
       party: true,
       site: 'The Gate',
+      siteKind: 'gate',
+      glyph: 'p',
       road: true,
       terrain: 'plains',
       visited: true,
@@ -298,6 +300,8 @@ describe('drawing the wastes', () => {
     expect(at('3,2')).toMatchObject({
       terrain: null,
       label: 'Unexplored (3,2)',
+      glyph: null,
+      siteKind: null,
       exit: null,
       site: null,
     });

@@ -7,6 +7,7 @@ import { takeExit, type Payment } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { PopOut } from '../world/PopOut.tsx';
+import { Terrain } from './WastesTerrain.tsx';
 import { LeadsPanel } from './LadderPanels.tsx';
 import { RoadLog } from './RoadLog.tsx';
 import { FuelBarter } from './FuelBarter.tsx';
@@ -23,9 +24,6 @@ const TITLES: Record<MapPopup, string> = {
   log: 'Road log',
 };
 
-/** A hex's outline, for the legend's swatches. */
-const SWATCH = '10,0 5,8.66 -5,8.66 -10,0 -5,-8.66 5,-8.66';
-
 /** The terrains on this map, with their swatches, and what the map's marks mean. */
 function Legend(props: { ctx: WastesContext; world: WastesWorld }) {
   const view = viewOf(props.ctx.content, props.world.map);
@@ -37,10 +35,8 @@ function Legend(props: { ctx: WastesContext; world: WastesWorld }) {
       <ul>
         {terrains.map((t) => (
           <li key={t.glyph}>
-            <svg class="legend-hex" viewBox="-11 -10 22 20" aria-hidden="true">
-              <g class={`t-${t.art}`}>
-                <polygon points={SWATCH} />
-              </g>
+            <svg class="legend-hex" viewBox="-19 -17 38 34" aria-hidden="true">
+              <Terrain glyph={t.glyph} />
             </svg>
             {t.name}
             {t.passable ? '' : ' (impassable)'}
@@ -48,9 +44,10 @@ function Legend(props: { ctx: WastesContext; world: WastesWorld }) {
         ))}
       </ul>
       <p class="hint">
-        The rig sits on its hex; towns, gates, and sites show their marks; a wrecked car marks fuel
-        to siphon; a highway runs in a dark band; the route is dotted to the destination. Grey hexes
-        are unexplored. Drag to pan, and use − and + (or Ctrl and the wheel) to zoom.
+        Cyan brackets mark your rig. Twin towers mark a gate, a water tower marks a settlement and a
+        down arrow marks a crawl site. Look for a gold drop over a wreck to siphon fuel. Highways
+        have yellow center lines. Follow the dashed outlines to your destination. Dark hexes are
+        unexplored. Drag to pan, and use − and + (or Ctrl and the wheel) to zoom.
       </p>
     </section>
   );
