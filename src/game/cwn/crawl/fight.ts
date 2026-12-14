@@ -16,6 +16,7 @@ import { bringBackCrew } from '../wastes/aftermath.ts';
 import { spoils } from '../wastes/encounters.ts';
 import { npcCombatant } from '../combat/foes.ts';
 import { crewSide, footFoes } from '../wastes/road-fight.ts';
+import { crawlFightKeys, noteBeaten, noteMet } from '../wastes/known-foes.ts';
 import { takeLoot } from './act.ts';
 import { beatBoss, checkCleared, rungOf } from './ladder.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
@@ -106,6 +107,8 @@ export function beginCrawlFight(ctx: WastesContext, w: WastesWorld, rng: Rng): B
     const npc = ctx.data.npcs.find((n) => n.id === boss.npc) as Npc;
     foes.unshift({ ...npcCombatant(ctx.data, npc, 99, 'close'), id: 'boss', name: boss.name });
   }
+  if (!fight.counted) noteMet(w, crawlFightKeys(ctx, fight));
+  fight.counted = true;
   // A hacker with the crew jacks out to fight; one left behind isn't in it (Sam's calls, Networks).
   if (w.net && !(w.crawl as Crawl).hacker) jackOut(w);
   const crew = crewSide(ctx, { ...w, crew: walkers(w) }, 'close', false);
@@ -142,6 +145,7 @@ export function endCrawlFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng
   if (w.over) return;
   crawl.fight = null;
   if (b.winner === 'party') {
+    if (!b.escaped) noteBeaten(w, crawlFightKeys(ctx, fight));
     if (fight.key) (w.sites[crawl.site] as SiteState).done.push(fight.key);
     if (fight.foes) spoils(ctx, w, b, fight.foes, rng);
     else addLog(w, 'The sentry gun is scrap.');

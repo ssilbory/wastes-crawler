@@ -126,7 +126,7 @@ test.describe('on a phone', () => {
         type: 'touchStart',
         touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
       });
-      const dialog = page.getByRole('dialog');
+      const dialog = page.getByRole('dialog').filter({ hasNotText: /^Level up/ });
       await expect(dialog).toBeVisible();
       await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await touch.detach();
@@ -160,12 +160,14 @@ test.describe('on a phone', () => {
     await page.reload();
     await page.getByRole('button', { name: 'Crew and rig' }).tap();
     const levels = page.getByRole('group', { name: 'Rook levels up' });
-    const skill = levels.getByRole('combobox', { name: 'Skill', exact: true });
+    await levels.getByRole('button', { name: 'Spend points and picks' }).tap();
+    const dialog = page.getByRole('dialog', { name: 'Level up: Rook' });
+    const skill = dialog.getByRole('combobox', { name: 'Skill', exact: true });
     await skill.selectOption('fix');
     const skillHelp = await hold(skill);
     await expect(skillHelp).toContainText('Create and repair devices');
     await skillHelp.getByRole('button', { name: 'Close' }).tap();
-    await expect(levels).toContainText('3 skill points');
+    await expect(dialog).toContainText('3 skill points');
   });
 
   test('scrolls Chrome Wastes setup and rolls out with the action in view', async ({ page }) => {

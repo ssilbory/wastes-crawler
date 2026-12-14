@@ -9,6 +9,7 @@ import type {
 } from '../../../data/schemas/cwn/index.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { gainXp } from '../advance.ts';
+import { noteLevelUps } from '../wastes/level-ups.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
 import { groupSize } from './hazards.ts';
 import { featureKey, levelsOf, siteState, type Crawl } from './levels.ts';
@@ -30,11 +31,13 @@ export const won = (ctx: WastesContext, w: WastesWorld): boolean => nextRung(ctx
 
 /** Experience for the whole crew, and any levels it brings. */
 export function award(ctx: WastesContext, w: WastesWorld, xp: number, rng: Rng, why: string): void {
-  const before = new Map(w.crew.map((o) => [o.id, o.level]));
-  w.crew = w.crew.map((o) => gainXp(ctx.data, ctx.rules, o, xp, rng));
+  const crew = w.crew;
+  const before = new Map(crew.map((o) => [o.id, o.level]));
+  w.crew = crew.map((o) => gainXp(ctx.data, ctx.rules, o, xp, rng));
   addLog(w, `The crew earns ${xp} experience for ${why}.`);
   for (const o of w.crew)
     if (o.level > (before.get(o.id) as number)) addLog(w, `${o.name} reaches level ${o.level}!`);
+  noteLevelUps(w, crew);
 }
 
 /** The fight a rung's boss (or core) and its guards give, waking on a level. */

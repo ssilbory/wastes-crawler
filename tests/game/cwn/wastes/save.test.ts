@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { readWastesSlot, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
+import {
+  migrateWastesWorld,
+  readWastesSlot,
+  wastesWorldText,
+} from '../../../../src/game/cwn/wastes/save.ts';
 import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { operator, tinyCtx } from './helpers.ts';
@@ -25,5 +29,15 @@ describe('a Chrome Wastes save slot', () => {
       kind: 'world',
       world: { rig: { mods: ['engine-1'], factory: [] } },
     });
+  });
+
+  it('brings a first-version save up to date with no known foes or level-ups', () => {
+    const w = world();
+    const old: Partial<typeof w> = { ...w, version: 1 as unknown as 2 };
+    delete old.foes;
+    delete old.levelUps;
+    expect(readWastesSlot(JSON.stringify(old))).toEqual({ kind: 'world', world: w });
+    expect(migrateWastesWorld(null)).toBeNull();
+    expect(migrateWastesWorld({ version: 2 })).toEqual({ version: 2 });
   });
 });

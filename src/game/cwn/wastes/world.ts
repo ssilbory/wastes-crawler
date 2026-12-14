@@ -10,6 +10,7 @@ import type {
   WastesContent,
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
+import { WASTES_SCHEMA_VERSION } from '../../../data/schemas/cwn/index.ts';
 import { hexKey } from '../../../rules/hex.ts';
 import { rngFromState, type Rng } from '../../../rules/rng.ts';
 import { BULLETS } from '../combat/setup.ts';
@@ -207,7 +208,7 @@ export function newWastesWorld(
   const world: WastesWorld = {
     kind: 'chrome-wastes-world',
     contract: 'available',
-    version: 1,
+    version: WASTES_SCHEMA_VERSION,
     magic,
     rng: rng.state() as [number, number, number, number],
     map: start.map,
@@ -258,6 +259,8 @@ export function newWastesWorld(
     scouted: {},
     dronesFlown: [],
     encounter: null,
+    foes: {},
+    levelUps: {},
     log: [],
     over: false,
   };

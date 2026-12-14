@@ -6,11 +6,14 @@ import { WastesEncounterSchema } from './wastes-content.ts';
 
 const CellSchema = z.strictObject({ x: z.int().min(0), y: z.int().min(0) });
 
+/** The save's shape; src/game/cwn/wastes/save.ts brings older saves up to it. */
+export const WASTES_SCHEMA_VERSION = 2;
+
 /** A Chrome Wastes game in progress, as saved. Operators are the world's own copies. */
 export const WastesWorldSchema = z.strictObject({
   kind: z.literal('chrome-wastes-world'),
   contract: z.enum(['available', 'active', 'completed']).default('available'),
-  version: z.literal(1),
+  version: z.literal(WASTES_SCHEMA_VERSION),
   /** Magic on for this game, set at its start (Sam's call, Chrome Wastes magic). */
   magic: z.boolean().default(false),
   rng: z.tuple([z.int(), z.int(), z.int(), z.int()]),
@@ -127,6 +130,8 @@ export const WastesWorldSchema = z.strictObject({
           /** A boss fight: the rung. */
           rung: IdSchema.nullable().default(null),
           count: z.int().min(1),
+          /** Met on the Known foes list: begun again after a reload, it isn't met twice. */
+          counted: z.boolean().optional(),
         })
         .nullable(),
     })
@@ -216,6 +221,10 @@ export const WastesWorldSchema = z.strictObject({
       caught: z.boolean().default(false),
     })
     .nullable(),
+  /** Each kind of foe the crew has met ("kind:id"), and how many fights met and won against it. */
+  foes: z.record(z.string(), z.strictObject({ met: z.int().min(0), beaten: z.int().min(0) })),
+  /** Operators with new levels not yet shown: their level and maximum hit points before them. */
+  levelUps: z.record(IdSchema, z.strictObject({ level: z.int().min(1), maxHp: z.int().min(1) })),
   log: z.array(z.string()),
   over: z.boolean(),
 });

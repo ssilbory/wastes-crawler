@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { checkStreetMotion } from './street-life.ts';
 
 // Chrome Wastes magic (phases 8a to 8g): the Graced, spells, summoning, magic items, the magical
 // world, and foe casters, through the screens.
@@ -200,6 +201,26 @@ test('identifies, links, and fires a wand at a foe', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Fight log' })).toContainText(
     'Mox fires Wand of Stunning at Gang Member 1.',
   );
+});
+
+test('visits Last Haven beneath the dead arcology', async ({ page }) => {
+  await withRoster(page);
+  await rollOut(page, 'magic-world', ['Sid'], true);
+  await page
+    .getByRole('navigation', { name: 'Screens' })
+    .getByRole('button', { name: 'Last Haven' })
+    .click();
+  const heading = page.getByRole('heading', { name: 'Last Haven', exact: true });
+  await checkStreetMotion(heading, '.haven-wisp');
+  await expect(heading).toHaveScreenshot('last-haven-desktop.png');
+  await page.setViewportSize({ width: 390, height: 680 });
+  await expect(heading).toHaveScreenshot('last-haven-phone.png');
+  await expect(page.getByRole('button', { name: 'Fill up' })).toBeInViewport();
+  await expect(page.getByRole('region', { name: 'Street doc' })).toContainText('Mother Agathe');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  await page.getByRole('button', { name: 'Map', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'The Blighted Edge: day 1' })).toBeVisible();
 });
 
 test('starts in the magical world and banishes a foe summoner’s spirit', async ({ page }) => {

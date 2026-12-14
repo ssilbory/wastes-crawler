@@ -427,3 +427,12 @@ At Rubblegate, smoke curls from chimneys, the inn sign swings and a traveler
 crosses the lantern-lit street. At Gate Nine, a cargo trolley passes behind
 the parked rig. The checkpoint beacons and pump lights cycle independently.
 Both scenes use stepped animation. Reduced motion keeps a still view of each street.
+
+### V12c: Rustwater and Last Haven
+
+Rustwater's wind pump turns above the clinic. Sparks fly in the repair bay
+across from the water tower. At Last Haven, lanterns light the street beneath
+the broken arcology and small lights drift past the codesmith's stall.
+
+Both towns show the crew's rig in a 320 × 72 panorama. Reduced motion keeps
+the scenes still. Desktop and phone screenshots cover both towns.
