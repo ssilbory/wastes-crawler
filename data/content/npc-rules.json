@@ -65,6 +65,7 @@
   "signingRefund": 10,
   "skillBonus": 1,
   "porterCapacity": 12,
+  "hirelingCapacity": 3,
   "parley": {
     "difficulty": 8,
     "hostileExtra": 2,

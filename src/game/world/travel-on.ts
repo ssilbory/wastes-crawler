@@ -1,9 +1,11 @@
 // Travel on (Sam's call; docs/rules-adaptation.md, Overland travel: Travel on): the suggested plan,
 // played quarter after quarter toward the destination (hiking by day, camping by night, plans.ts),
 // until the party arrives or something needs the player: an encounter, a member hurt, strained,
-// or slain, a quest changing, the rations or water running out, or a week on the road.
+// or slain, a quest changing, the rations or water running out, a pickup too heavy to carry, or a
+// week on the road.
 import { hexKey } from '../../rules/hex.ts';
 import type { GameData } from '../character/context.ts';
+import { stillLaden, TOO_LADEN } from './party-load.ts';
 import { suggestPlan } from './plans.ts';
 import { passQuarter } from './quarter.ts';
 import type { World } from './types.ts';
@@ -36,6 +38,7 @@ export function stopAfter(
   target: string,
 ): string | null {
   if (w.encounter) return 'Something on the road stops the party.';
+  if (w.laden) return 'The party is too laden to go on.';
   for (const { m, dead, hp, strain } of before.members) {
     const name = m.character.name;
     if (m.dead && !dead) return `${name} has died.`;
@@ -62,6 +65,7 @@ export function travelOn(
   limit = TRAVEL_LIMIT,
 ): { quarters: number; stop: string } {
   if (!w.destination) return { quarters: 0, stop: 'Pick a hex to travel to first.' };
+  if (stillLaden(w, data)) return { quarters: 0, stop: TOO_LADEN };
   const target = hexKey(w.destination);
   for (let quarters = 0; quarters < limit;) {
     const before = snapshot(w);

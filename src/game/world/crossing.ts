@@ -4,6 +4,7 @@
 import type { GameData } from '../character/context.ts';
 import { enterRegion } from './enter-region.ts';
 import { note } from './members.ts';
+import { ladenReason } from './party-load.ts';
 import { regionMap } from './region.ts';
 import type { TownResult } from './services.ts';
 import type { World } from './types.ts';
@@ -17,6 +18,8 @@ export function crossOver(w: World, data: GameData): TownResult {
   if (!exit) return no('No road leaves the map here.');
   if (w.encounter) return no('Settle the encounter first.');
   if (w.coach) return no('The party is on a coach.');
+  const laden = ladenReason(w, data);
+  if (laden) return no(laden);
   enterRegion(w, exit.to.region, exit.to);
   note(w, `The party takes the road: ${exit.name}.`);
   endQuarter(w, data);
