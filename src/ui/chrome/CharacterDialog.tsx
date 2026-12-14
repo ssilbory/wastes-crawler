@@ -1,4 +1,5 @@
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
+import type { Rng } from '../../rules/rng.ts';
 import { SheetDialog } from '../world/SheetDialog.tsx';
 import { CrewInventory } from './CrewInventory.tsx';
 import { hasLevelChoices, levelProgress } from './level-progress.ts';
@@ -8,7 +9,7 @@ import { OperatorSheet, sheetOf } from './OperatorSheet.tsx';
 export function CharacterDialog(props: {
   character: Operator;
   world: WastesWorld;
-  play: (fn: (w: WastesWorld) => string | null) => void;
+  play: (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
   onClose: () => void;
   onCrew: (() => void) | null;
 }) {
