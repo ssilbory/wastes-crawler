@@ -41,9 +41,17 @@ const fail = (reason: string) => ({ ok: false, reason });
 
 describe('Query the Skull: locating', () => {
   it('is open below ground only', () => {
-    expect(skullQuestions(below())).toEqual(['map', 'traps', 'secrets', 'boss', 'vault', 'hoard']);
+    expect(skullQuestions(below())).toEqual([
+      'map',
+      'traps',
+      'secrets',
+      'boss',
+      'vault',
+      'hoard',
+      'stairs',
+    ]);
     expect(skullQuestions(world())).toEqual(['land']);
-    expect(['boss', 'vault', 'hoard'].every(isLocate)).toBe(true);
+    expect(['boss', 'vault', 'hoard', 'stairs'].every(isLocate)).toBe(true);
     expect(isLocate('map')).toBe(false);
   });
 
@@ -143,7 +151,7 @@ describe('Query the Skull: locating', () => {
   it('asks only one locating question a casting, beside the others', () => {
     const { w, m } = waterworks();
     expect(queryTheSkull(w, data, m.id, ['boss', 'vault'])).toEqual(
-      fail('The dead can locate only one of the boss, the vault, or a hoard.'),
+      fail('The dead can locate only one of the boss, the vault, a hoard, or the stairs.'),
     );
     expect(m.spellsCast).toBe(0);
     expect(queryTheSkull(w, data, m.id, ['map', 'boss', 'traps'])).toEqual({ ok: true });

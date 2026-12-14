@@ -25,6 +25,7 @@ function seeing(dungeon: string, level: string, seen: string[], at = { x: 0, y: 
     sight: null,
     sensed: {},
     located: {},
+    stairs: {},
     glimpsed: {},
     traps: {},
     read: {},

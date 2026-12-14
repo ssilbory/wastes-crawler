@@ -24,6 +24,7 @@ function at(x: number, y: number, facing: DungeonState['facing']): World {
     sight: null,
     sensed: {},
     located: {},
+    stairs: {},
   };
   w.light.lit = 'torch';
   w.light.torch = 6;

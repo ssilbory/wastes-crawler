@@ -32,6 +32,7 @@ function at(dungeon: string, level: string, x: number, y: number, facing: Dungeo
     sight: null,
     sensed: {},
     located: {},
+    stairs: {},
   };
   w.light.lit = 'torch';
   w.light.torch = 6;
