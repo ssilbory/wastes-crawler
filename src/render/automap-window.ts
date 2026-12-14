@@ -1,9 +1,9 @@
 // The part of a level map a phone shows, for the dungeon automap and the Chrome crawl map alike
 // (docs/presentation-plan.md, V4; Sam's call: on a phone the map is the main way about). The whole
 // level drawn across a phone's width leaves each square too small to tap, so the phone frames what
-// has been seen and the marks on the map, a square of margin round them, and follows the party or
-// crew once that grows past a dozen squares a side, keeping the nearest marks in view while they
-// fit. Presentation only.
+// has been seen and what Query the Skull marked on it, a square of margin round them, and follows
+// the party or crew once that grows past a dozen squares a side, keeping the nearest marks in view
+// while they fit. Presentation only.
 import type { Cell } from '../rules/grid.ts';
 import { MAP_CELL } from './automap-view.ts';
 
@@ -64,22 +64,22 @@ function nearestMarks(marks: readonly Cell[], at: Cell, w: number, h: number): C
 }
 
 /**
- * The window a phone shows of a level map, framing the seen squares, the marks (stairs and what
- * Query the Skull located, seen or not), and the party or crew.
+ * The window a phone shows of a level map, framing the seen squares, what Query the Skull marked
+ * (the stairs it named and the caches it located, seen or not), and the party or crew.
  */
 export function automapWindow(
   map: {
     width: number;
     height: number;
     cells: readonly Cell[];
-    marks?: readonly Cell[];
+    named?: readonly Cell[];
     located?: readonly Cell[];
   },
   at: Cell,
   size = MAP_CELL,
 ): MapWindow {
   const [w, h] = [map.width / size, map.height / size];
-  const kept = [at, ...nearestMarks([...(map.marks ?? []), ...(map.located ?? [])], at, w, h)];
+  const kept = [at, ...nearestMarks([...(map.named ?? []), ...(map.located ?? [])], at, w, h)];
   const all = [...kept, ...map.cells];
   const side = (axis: 'x' | 'y', n: number) =>
     span(

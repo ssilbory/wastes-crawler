@@ -11,8 +11,8 @@ function level(w: number, h: number, seen: [number, number][]) {
 type Cell = { x: number; y: number };
 
 /** A window in squares rather than map units, to read the cases more easily. */
-function squares(map: ReturnType<typeof level>, at: Cell, marks?: Cell[], located?: Cell[]) {
-  const r = automapWindow({ ...map, ...(marks && { marks }), ...(located && { located }) }, at);
+function squares(map: ReturnType<typeof level>, at: Cell, named?: Cell[], located?: Cell[]) {
+  const r = automapWindow({ ...map, ...(named && { named }), ...(located && { located }) }, at);
   return [r.x, r.y, r.width, r.height].map((n) => n / MAP_CELL);
 }
 
@@ -70,6 +70,26 @@ describe('automap window on a phone (docs/presentation-plan.md, V4)', () => {
       WINDOW_LEAST,
       WINDOW_LEAST,
     ]);
+  });
+
+  it('moves for no stair, trap, or chest marked on the map until Query the Skull marks one', () => {
+    const at = { x: 15, y: 15 };
+    const glyphs = [
+      { x: 18, y: 15, kinds: ['trap'] },
+      { x: 15, y: 10, kinds: ['chest'] },
+      { x: 13, y: 16, kinds: ['down'] },
+    ];
+    for (const map of [
+      level(30, 30, [[15, 15]]),
+      level(30, 30, [
+        [0, 0],
+        [29, 29],
+      ]),
+    ]) {
+      const marked = { ...map, marks: glyphs, named: [], located: [] };
+      expect(automapWindow(marked, at)).toEqual(automapWindow(map, at));
+    }
+    expect(squares(level(30, 30, [[15, 15]]), at)).toEqual([12, 12, WINDOW_LEAST, WINDOW_LEAST]);
   });
 
   it('frames a stair named but not yet seen with what has been seen', () => {

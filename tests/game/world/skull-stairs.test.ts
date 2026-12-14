@@ -224,7 +224,15 @@ describe('Query the Skull: where the stairs lie', () => {
       return cx >= r.x && cx < r.x + r.width && cy >= r.y && cy < r.y + r.height;
     };
     expect(shows(9, 0)).toBe(false);
+    const before = automap(w, data);
+    if (!before) throw new Error('no map');
+    const { width, height, cells } = before;
+    expect(before.named).toEqual([]);
+    expect(automapWindow(before, state(w).at)).toEqual(
+      automapWindow({ width, height, cells }, state(w).at),
+    );
     ask(w);
+    expect(automap(w, data)?.named).toEqual(locatedStairs(w, data));
     expect(shows(9, 0)).toBe(true);
     expect(shows(1, 8)).toBe(true);
   });

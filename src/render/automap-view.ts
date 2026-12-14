@@ -54,6 +54,8 @@ export interface Automap {
   sensed: { key: string; x: number; y: number }[];
   /** What Query the Skull has located, still there to find. */
   located: ReturnType<typeof locatedMarks>;
+  /** The stairs Query the Skull has named on this level, seen or not. */
+  named: ReturnType<typeof locatedStairs>;
   /** Furniture on cells the party has seen (docs/presentation-plan.md, V4). */
   furniture: { key: string; x: number; y: number; kind: Furniture['kind'] }[];
   /**
@@ -113,12 +115,8 @@ export function automap(w: World, data: GameData, size = MAP_CELL): Automap | nu
   });
   const occupants = occupantsOf(w, data);
   const located = locatedMarks(w, data);
-  const marks = automapMarks(
-    cells,
-    occupants,
-    new Set(located.map((m) => m.key)),
-    locatedStairs(w, data),
-  );
+  const named = locatedStairs(w, data);
+  const marks = automapMarks(cells, occupants, new Set(located.map((m) => m.key)), named);
   const locks = automapLocks(w, data, cells);
   return {
     width: map.width * size,
@@ -130,6 +128,7 @@ export function automap(w: World, data: GameData, size = MAP_CELL): Automap | nu
       return { key, x, y };
     }),
     located,
+    named,
     marks,
     locks,
     key: automapKey(marks, locks),
