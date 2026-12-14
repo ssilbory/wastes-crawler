@@ -7,7 +7,7 @@ import { advance, autoResolve, autoRound, settle } from '../../game/cwn/combat/a
 import { answerRoadExit, roadExit } from '../../game/cwn/combat/driving.ts';
 import type { Battle } from '../../game/cwn/combat/types.ts';
 import { roundDelay } from '../../game/settings.ts';
-import { commandsFor, ORDER_KEYS } from '../../render/cwn-commands.ts';
+import { commandsFor } from '../../render/cwn-commands.ts';
 import { floats, type Float } from '../../render/fight-fx.ts';
 import {
   actorsOf,
@@ -26,7 +26,7 @@ import { cwn } from './data.ts';
 import { RoadStrip } from './RoadStrip.tsx';
 import { BattleOrders, targets, type OrdersTab } from './BattleOrders.tsx';
 import { KeyHelp } from '../world/KeyHelp.tsx';
-import { CHROME_FIGHT_KEYS } from '../../render/key-help.ts';
+import { CHROME_FIGHT_KEYS, chromeFightKey } from '../../render/key-help.ts';
 
 /** The fight's log, newest at the bottom and kept in view; the last action's lines stand out. */
 function FightLog(props: { log: readonly string[]; fresh: number }) {
@@ -147,13 +147,14 @@ export function BattleView(props: {
     if (!live || !isShortcut(e)) return;
     // The tabs use the arrow keys themselves.
     if (el?.getAttribute('role') === 'tab') return;
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    const does = chromeFightKey(e.key);
+    if (does && 'flip' in does) {
       e.preventDefault();
-      flip(e.key === 'ArrowLeft' ? -1 : 1);
+      flip(does.flip);
       return;
     }
     // The number keys give the Combat tab's orders.
-    const cmd = shownTab === 'combat' ? commands[ORDER_KEYS.indexOf(e.key)] : undefined;
+    const cmd = does && shownTab === 'combat' ? commands[does.order] : undefined;
     if (cmd && cmd.why === null) onAct(cmd.action);
   };
   useEffect(() => {

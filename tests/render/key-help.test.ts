@@ -3,6 +3,7 @@ import { defaultSettings } from '../../src/game/settings.ts';
 import { ORDER_KEYS } from '../../src/render/cwn-commands.ts';
 import {
   CHROME_FIGHT_KEYS,
+  chromeFightKey,
   CHROME_MAP_KEYS,
   crawlKeys,
   dungeonKeys,
@@ -69,5 +70,18 @@ describe('Chrome key help', () => {
       'Left and Right arrows',
       '?',
     ]);
+  });
+
+  it('lists every key the fight answers to, and no other', () => {
+    const printable = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i));
+    const named = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', 'Backspace'];
+    const answered = [...printable, ...named].filter((k) => chromeFightKey(k) !== null);
+    expect(answered.sort()).toEqual([...ORDER_KEYS, 'ArrowLeft', 'ArrowRight'].sort());
+    ORDER_KEYS.forEach((k, order) => expect(chromeFightKey(k)).toEqual({ order }));
+    expect(chromeFightKey('ArrowLeft')).toEqual({ flip: -1 });
+    expect(chromeFightKey('ArrowRight')).toEqual({ flip: 1 });
+    const [orders, flips] = CHROME_FIGHT_KEYS;
+    expect(orders?.does).toMatch(/numbered order/);
+    expect(flips?.does).toBe('Flip to the previous or next of the crew');
   });
 });

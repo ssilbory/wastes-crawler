@@ -71,7 +71,14 @@ export function crawlKeys(settings: Pick<Settings, 'keys'>): KeyRow[] {
   ];
 }
 
-/** A Chrome fight's keys (BattleView.tsx). */
+/** What a key does in a Chrome fight (BattleView.tsx): flip through the crew, or give an order. */
+export function chromeFightKey(key: string): { flip: -1 | 1 } | { order: number } | null {
+  if (key === 'ArrowLeft' || key === 'ArrowRight') return { flip: key === 'ArrowLeft' ? -1 : 1 };
+  const order = ORDER_KEYS.indexOf(key);
+  return order >= 0 ? { order } : null;
+}
+
+/** A Chrome fight's keys (BattleView.tsx, through chromeFightKey). */
 export const CHROME_FIGHT_KEYS: readonly KeyRow[] = [
   {
     keys: [`${ORDER_KEYS[0]} to ${ORDER_KEYS[8]}`, ...ORDER_KEYS.slice(9)].join(', '),

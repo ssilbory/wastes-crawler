@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Trial } from '../../src/game/cwn/wastes/threat.ts';
-import { dangerWord, threatLines } from '../../src/render/wastes-threat.ts';
+import { currentThreat, dangerWord, threatLines } from '../../src/render/wastes-threat.ts';
 import { content } from '../game/cwn/wastes/helpers.ts';
 
 const { dangers } = content.threat;
@@ -33,6 +33,14 @@ describe('wastes threat', () => {
     expect(threatLines(dangers, [{ ...odds(0.7, 0.2), foughtOn: true }])).toEqual([
       'Risky: the crew wins 70% of trial fights, and someone goes down in 20%, fighting on rather than driving away once their vehicles are wrecked.',
     ]);
+  });
+
+  it('shows lines only while they were weighed for the current key', () => {
+    const shown = { key: 'a', lines: ['Risky: …'] };
+    expect(currentThreat(shown, 'a')).toEqual(['Risky: …']);
+    expect(currentThreat(shown, 'b')).toBeNull();
+    expect(currentThreat(shown, null)).toBeNull();
+    expect(currentThreat(null, 'a')).toBeNull();
   });
 
   it('names a danger at each boundary of the odds (Sam’s call, Threat readout)', () => {

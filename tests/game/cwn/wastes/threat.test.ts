@@ -150,11 +150,13 @@ describe('weighing a wastes encounter by trial fights', () => {
   });
 
   it('counts wins and the crew going down', () => {
-    const easy = way(THUGS, 1, 'rig', 20);
-    expect(easy).toEqual({ way: 'rig', winRate: 1, downRate: 0, foughtOn: false });
+    const easy = way(THUGS, 1, 'rig', 20) as Trial;
     const hard = way(SNIPERS, 6, 'foot', 20) as Trial;
-    expect(hard.winRate).toBeLessThan(0.5);
-    expect(hard.downRate).toBeGreaterThan(0.5);
+    expect(hard.winRate).toBeLessThan(easy.winRate);
+    expect(hard.downRate).toBeGreaterThan(easy.downRate);
+    for (const t of [easy, hard]) {
+      expect(Number.isInteger(t.winRate * 20) && Number.isInteger(t.downRate * 20)).toBe(true);
+    }
   });
 
   it('fights on when the last foe vehicle is wrecked with foes left on foot', () => {

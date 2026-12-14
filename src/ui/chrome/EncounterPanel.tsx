@@ -58,9 +58,9 @@ export function EncounterPanel(props: {
             Weigh the odds
           </button>
         ) : (
-          (threat ?? ['Weighing the odds…']).map((line) => (
-            <p key={line} class="hint">
-              {line}
+          (threat ?? ['Weighing the odds…']).map((text) => (
+            <p key={text} class="hint">
+              {text}
             </p>
           ))
         )}

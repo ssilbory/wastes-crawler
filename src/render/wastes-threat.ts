@@ -18,6 +18,14 @@ export function dangerWord(dangers: readonly ThreatDanger[], t: Trial): string {
   return (dangers.find(meets) as ThreatDanger).word;
 }
 
+/** Lines weighed for this key, or null while the trials for it still run. */
+export function currentThreat(
+  shown: { key: string; lines: string[] } | null,
+  key: string | null,
+): string[] | null {
+  return shown && shown.key === key ? shown.lines : null;
+}
+
 /** "On foot, risky: the crew wins 82% of trial fights, and someone goes down in 45%." */
 export function threatLines(dangers: readonly ThreatDanger[], trials: readonly Trial[]): string[] {
   return trials.map((t) => {

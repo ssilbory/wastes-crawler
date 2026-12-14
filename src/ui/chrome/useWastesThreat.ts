@@ -7,7 +7,7 @@ import {
   type Weighing,
 } from '../../game/cwn/wastes/threat.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
-import { threatLines } from '../../render/wastes-threat.ts';
+import { currentThreat, threatLines } from '../../render/wastes-threat.ts';
 
 /**
  * How the pending encounter looks (render/wastes-threat.ts), from trial fights on their own seed,
@@ -36,5 +36,5 @@ export function useWastesThreat(
     timer = setTimeout(slice);
     return () => clearTimeout(timer);
   }, [key]);
-  return shown && shown.key === key ? shown.lines : null;
+  return currentThreat(shown, key);
 }
