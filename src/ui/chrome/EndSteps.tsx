@@ -135,13 +135,13 @@ export function IdentityStep(props: StepProps) {
   );
 }
 
-/** "2× Knife, Street Leathers" for an inventory. */
 /** A modded weapon's or suit's mods, or that it's on the bench, after its name. */
 function fitted({ kind, mods, serial }: OperatorItem): string {
   if (kind !== 'weapon' && kind !== 'armor') return '';
   return modSuffix(cwn, kind, mods) || (serial ? ' (being modded)' : '');
 }
 
+/** "2× Knife, Street Leathers" for an inventory. */
 export function inventoryText(items: readonly OperatorItem[]): string {
   return items
     .map((i) => {
