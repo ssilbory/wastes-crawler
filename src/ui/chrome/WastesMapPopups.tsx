@@ -82,7 +82,7 @@ function HereActions(props: {
           </button>
         )}
         {exit && (
-          <button type="button" onClick={() => act((w) => takeExit(ctx, w))}>
+          <button type="button" onClick={() => act((w, rng) => takeExit(ctx, w, rng))}>
             Take {exit.name}
           </button>
         )}
