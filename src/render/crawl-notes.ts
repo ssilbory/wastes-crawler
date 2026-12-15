@@ -1,6 +1,6 @@
 // What the crew sees inside a Chrome crawl site: notes on its square and the one ahead, and the
 // target readout (foes, a locked door, a spotted trap, or the edge ahead).
-import { liveAt, lockKey, type Here } from '../game/cwn/crawl/levels.ts';
+import { fightGroups, liveAt, lockKey, type Here } from '../game/cwn/crawl/levels.ts';
 import { foeName } from '../game/cwn/wastes/encounters.ts';
 import { findRung } from '../game/cwn/wastes/setting.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
@@ -48,11 +48,13 @@ export function crawlTarget(ctx: WastesContext, h: Here): string {
   const fight = h.crawl.fight;
   if (fight) {
     if (fight.sentry && !fight.foes) return 'A sentry gun';
-    const group = `${fight.count} × ${fight.foes ? foeName(ctx, fight.foes) : 'foes'}`;
+    const groups = fightGroups(fight).map((g) => `${g.count} × ${foeName(ctx, g.foes)}`);
+    if (groups.length === 0) groups.push(`${fight.count} × foes`);
     const leader = fight.sentry
       ? ctx.crawl.sentries.find((s) => s.id === fight.sentry)?.name
       : findRung(ctx, fight.rung)?.boss?.name;
-    return leader ? `${leader} and ${group}` : group;
+    const all = leader ? [leader, ...groups] : groups;
+    return all.length > 2 ? `${all.slice(0, -1).join(', ')}, and ${all.at(-1)}` : all.join(' and ');
   }
   if (lockAhead(h) !== null) return 'Locked door ahead';
   const trap = trapsAhead(ctx, h)[0];

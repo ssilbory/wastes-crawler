@@ -131,8 +131,9 @@ export function spiritsToFight(
 }
 
 /**
- * After the fight: ritual spirits keep their wounds, the destroyed and dispelled are gone, and so
- * are all of a dead summoner's; immediate spirits vanish; Effort committed stays spent.
+ * After the fight: ritual spirits keep their wounds, those that left it with their summoner
+ * included; the destroyed and dispelled are gone, and so are all of a dead summoner's; immediate
+ * spirits vanish; Effort committed stays spent.
  */
 export function spiritsAfterFight(w: WastesWorld, b: Battle): void {
   for (const c of b.combatants.filter((x) => x.summon)) {
@@ -143,6 +144,6 @@ export function spiritsAfterFight(w: WastesWorld, b: Battle): void {
     if (!w.crew.some((o) => o.id === s.summoner)) return [];
     const c = b.combatants.find((x) => x.id === s.id);
     if (!c) return [s];
-    return c.status === 'up' ? [{ ...s, hp: c.hp }] : [];
+    return c.status === 'up' || c.status === 'fled' ? [{ ...s, hp: c.hp }] : [];
   });
 }

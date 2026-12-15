@@ -2776,7 +2776,8 @@
             }
           ],
           "implants": []
-        }
+        },
+        "boss": "vr-drone"
       },
       "wanderers": [
         {
@@ -2932,7 +2933,8 @@
             }
           ],
           "implants": []
-        }
+        },
+        "boss": "spirit-caller"
       },
       "wanderers": [
         {
@@ -3009,19 +3011,6 @@
             "weight": 2,
             "bullets": {
               "count": 2,
-              "sides": 6,
-              "modifier": 0
-            },
-            "scrap": null,
-            "fuel": null
-          },
-          {
-            "kind": "creature",
-            "id": "orc-warboss",
-            "count": 1,
-            "weight": 1,
-            "bullets": {
-              "count": 3,
               "sides": 6,
               "modifier": 0
             },
@@ -3128,7 +3117,8 @@
               "odds": 12
             }
           ]
-        }
+        },
+        "boss": "orc-warboss"
       },
       "wanderers": [
         {
@@ -3344,7 +3334,8 @@
               "odds": 12
             }
           ]
-        }
+        },
+        "boss": "vr-overseer"
       },
       "wanderers": [
         {
@@ -3427,19 +3418,6 @@
             "scrap": {
               "count": 1,
               "sides": 4,
-              "modifier": 0
-            },
-            "fuel": null
-          },
-          {
-            "kind": "creature",
-            "id": "dragon",
-            "count": 1,
-            "weight": 1,
-            "bullets": null,
-            "scrap": {
-              "count": 3,
-              "sides": 6,
               "modifier": 0
             },
             "fuel": null
@@ -3544,7 +3522,8 @@
               "odds": 12
             }
           ]
-        }
+        },
+        "boss": "dragon"
       },
       "wanderers": [
         {
@@ -3704,7 +3683,8 @@
             }
           ],
           "implants": []
-        }
+        },
+        "boss": "troll-brute"
       },
       "wanderers": [
         {

@@ -102,6 +102,8 @@ export const CrawlProfileSchema = z.strictObject({
   sentryKinds: z.array(IdSchema).min(1),
   loot: CrawlLootSchema,
   safeLoot: CrawlLootSchema,
+  /** The ladder rung whose boss holds the last level, in every stocking until beaten. */
+  boss: IdSchema.optional(),
 });
 export type CrawlProfile = z.infer<typeof CrawlProfileSchema>;
 

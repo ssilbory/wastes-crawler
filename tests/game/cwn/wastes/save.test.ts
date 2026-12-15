@@ -6,7 +6,8 @@ import {
 } from '../../../../src/game/cwn/wastes/save.ts';
 import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
-import { operator, tinyCtx } from './helpers.ts';
+import { nth } from '../combat/helpers.ts';
+import { ctx, operator, tinyCtx } from './helpers.ts';
 
 const world = () => newWastesWorld(tinyCtx, [operator('a')], createRng('save'));
 
@@ -42,12 +43,13 @@ describe('a Chrome Wastes save slot', () => {
 
   it('brings a first-version save up to date with no known foes or level-ups', () => {
     const w = world();
-    const old: Partial<typeof w> = { ...w, version: 1 as unknown as 3 };
+    const old: Partial<typeof w> = { ...w, version: 1 as unknown as 4 };
     delete old.foes;
     delete old.levelUps;
     expect(readWastesSlot(JSON.stringify(old))).toEqual({ kind: 'world', world: w });
     expect(migrateWastesWorld(null)).toBeNull();
-    expect(migrateWastesWorld({ version: 3 })).toEqual({ version: 3 });
+    expect(migrateWastesWorld({ version: 4 })).toEqual({ version: 4 });
+    expect(migrateWastesWorld({ version: 3 })).toEqual({ version: 4 });
   });
 
   it('turns a second-version contract flag, or none, into jobs taken', () => {
@@ -69,5 +71,31 @@ describe('a Chrome Wastes save slot', () => {
     const first: Record<string, unknown> = { ...before, version: 1, contract: 'active' };
     delete first.foes;
     expect(readWastesSlot(JSON.stringify(first))).toEqual(taken('active', 0));
+  });
+
+  it('keeps a third-version encounter on its line after the Dragon Wastes lost two', () => {
+    const lines = ctx.content.maps.find((m) => m.id === 'dragon-wastes')?.encounters ?? [];
+    expect(lines.map((e) => e.id)).not.toContain('dragon');
+    const load = (map: string, entry: number | null, scouted = {}) => {
+      const encounter = entry === null ? null : { entry, count: 1, hostile: true, scouted: false };
+      const slot = readWastesSlot(
+        JSON.stringify({ ...world(), map, encounter, scouted, version: 3 }),
+      );
+      if (slot.kind !== 'world') throw new Error(slot.kind);
+      return slot.world;
+    };
+    const met = (entry: number) => load('dragon-wastes', entry).encounter?.entry;
+    expect(nth(lines, met(0) as number).id).toBe('orc-veteran');
+    expect(nth(lines, met(4) as number).id).toBe('drake');
+    expect(nth(lines, met(15) as number).id).toBe('wheel-caller');
+    // The warboss and the dragon are gone from the road.
+    expect([met(1), met(5)]).toEqual([undefined, undefined]);
+    expect(load('dragon-wastes', null).encounter).toBeNull();
+    expect(load('dragon-wastes', null, { '1,1': -1, '1,2': 5, '1,3': 6 }).scouted).toEqual({
+      '1,1': -1,
+      '1,2': -1,
+      '1,3': 4,
+    });
+    expect(load('hollow-reach', 5).encounter?.entry).toBe(5);
   });
 });

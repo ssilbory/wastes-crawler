@@ -37,7 +37,7 @@ export function foeStats(c: Combatant): string {
     ...(c.mage ? [`casts ${c.mage.prepared.map((s) => s.name).join(', ')}`] : []),
     ...(c.summon ? [`summons ${c.summon.designs.map((d) => d.name).join(', ')}`] : []),
     ...(c.zombie?.undead ? ['undead'] : []),
-    c.morale === null ? 'never breaks' : `Morale ${c.morale}`,
+    c.morale === null || c.boss ? 'never breaks' : `Morale ${c.morale}`,
     ...(c.kind === 'machine' ? [] : [`save ${c.physicalSave}+`]),
   ].join(', ');
 }
@@ -49,6 +49,12 @@ function foeOf(ctx: WastesContext, key: string): Foe | null {
   const [kind, id] = key.split(':') as [string, string];
   const asNpc = (n: Npc | undefined, name?: string): Foe | null =>
     n ? { name: name ?? n.name, c: npcCombatant(ctx.data, n, 0, 'close') } : null;
+  const asCreature = (of: string, name?: string): Foe | null => {
+    const c = ctx.content.creatures.find((x) => x.id === of);
+    return c
+      ? { name: name ?? c.name, c: creatureCombatant(ctx.data, ctx.rules, c, 0, 'close') }
+      : null;
+  };
   if (kind === 'npc') return asNpc(ctx.data.npcs.find((n) => n.id === id));
   if (kind === 'machine') {
     const m = ctx.content.machines.find((x) => x.id === id);
@@ -56,21 +62,21 @@ function foeOf(ctx: WastesContext, key: string): Foe | null {
       ? { name: m.name, c: machineCombatant(ctx.data, ctx.rules.drones, m, 0, 'close') }
       : null;
   }
-  if (kind === 'creature') {
-    const c = ctx.content.creatures.find((x) => x.id === id);
-    return c ? { name: c.name, c: creatureCombatant(ctx.data, ctx.rules, c, 0, 'close') } : null;
-  }
+  if (kind === 'creature') return asCreature(id);
   if (kind === 'sentry') {
     const s = ctx.crawl.sentries.find((x) => x.id === id);
     return s ? { name: s.name, c: sentryCombatant(ctx.data, s) } : null;
   }
   const boss = findRung(ctx, id)?.boss;
-  return boss
-    ? asNpc(
-        ctx.data.npcs.find((n) => n.id === boss.npc),
-        boss.name,
-      )
-    : null;
+  if (!boss) return null;
+  const foe =
+    'npc' in boss
+      ? asNpc(
+          ctx.data.npcs.find((n) => n.id === boss.npc),
+          boss.name,
+        )
+      : asCreature(boss.creature, boss.name);
+  return foe && { ...foe, c: { ...foe.c, boss: true } };
 }
 
 /** Every kind of foe the crew has met, in the order first met; numbers only for those beaten. */

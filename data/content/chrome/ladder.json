@@ -304,6 +304,7 @@
       "id": "warden",
       "boss": null,
       "core": "ai-core",
+      "coreName": "The Warden",
       "guards": {
         "kind": "machine",
         "id": "kerberos-sentinel",
@@ -375,6 +376,7 @@
       }
     }
   ],
+  "climbed": "The Warden is dead. The wastes are yours to roam.",
   "ending": {
     "title": "The Warden falls",
     "text": [

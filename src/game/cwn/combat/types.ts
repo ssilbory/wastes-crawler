@@ -257,6 +257,8 @@ export interface Combatant {
   rangeSet?: boolean;
   /** A sentry gun bolted in place: it can't move. */
   fixed: boolean;
+  /** A ladder boss: it never runs from a fight (Sam's call, Boss ladder). */
+  boss?: boolean;
   /** Frail (2.5.1): dropped to 0 HP again by a lethal hit, they die. */
   frail: boolean;
   /** A vehicle with a Ram Plate (Sam's call). */

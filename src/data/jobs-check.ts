@@ -33,7 +33,7 @@ const placesOf = (w: WastesContent): Place[] =>
 function stepProblem(c: JobWorld, o: JobObjective, home: Place): string | null {
   const places = placesOf(c.wastes).filter((p) => p.magic === home.magic);
   if (o.kind === 'kill') {
-    const rungs = (home.magic ? c.ladder.magic : c.ladder)?.rungs ?? [];
+    const rungs = (home.magic ? c.ladder.magic : c.ladder).rungs;
     return rungs.some((r) => r.id === o.rung) ? null : `unknown rung ${o.rung}`;
   }
   if (o.kind === 'deliver') {

@@ -6,6 +6,7 @@ import { beatBoss, rungOf } from '../../../../src/game/cwn/crawl/ladder.ts';
 import { emptyNet, siteState } from '../../../../src/game/cwn/crawl/levels.ts';
 import { enterSite } from '../../../../src/game/cwn/crawl/walk.ts';
 import { dropJob, takeJob } from '../../../../src/game/cwn/jobs/board.ts';
+import type { JobPlace } from '../../../../src/game/cwn/jobs/content.ts';
 import { jobPlace, showTargets, syncJobs } from '../../../../src/game/cwn/jobs/progress.ts';
 import { step, takeExit } from '../../../../src/game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../../../src/game/cwn/wastes/world.ts';
@@ -195,9 +196,12 @@ describe('an item fetch', () => {
 
   it('is in the first cache opened, and no other', () => {
     const w = inside({ x: 1, y: 0 });
+    w.explored = {};
     expect(lootCache(items, w, scriptedThen([], high))).toBeNull();
     expect(w.stash.cargo).toEqual([{ job: 'odd-job', item: 'a fuse' }]);
     expect(w.log.at(-1)).toBe('The crew finds a fuse.');
+    const gate = jobPlace(items, w, 'odd-job');
+    expect(w.explored[gate?.map.id as string]).toContain(`${gate?.site.col},${gate?.site.row}`);
     expect(jobPlace(items, w, 'odd-job')?.site.id).toBe('gate');
     Object.assign(w.crawl as object, { at: { x: 0, y: 1 } });
     expect(workLock(items, w, scriptedThen([6, 6], high), 'pick')).toBeNull();
@@ -206,7 +210,13 @@ describe('an item fetch', () => {
 
   it('is in a safe opened first, and found again if the job is given up and retaken', () => {
     const w = inside({ x: 0, y: 1 });
+    w.explored = {};
     expect(workLock(items, w, scriptedThen([6, 6], high), 'pick')).toBeNull();
+    const { map, site } = jobPlace(items, w, 'odd-job') as JobPlace;
+    expect([site.id, w.explored[map.id]]).toEqual([
+      'gate',
+      expect.arrayContaining([`${site.col},${site.row}`]),
+    ]);
     expect(w.stash.cargo).toEqual([{ job: 'odd-job', item: 'a fuse' }]);
     dropJob(items, w, 'odd-job');
     expect(w.stash.cargo).toEqual([]);

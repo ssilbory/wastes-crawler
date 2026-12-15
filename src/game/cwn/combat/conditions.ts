@@ -4,6 +4,7 @@
 import { roll } from '../../../rules/dice.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { aim, attack, hurt, isUp } from './attack.ts';
+import { flee } from './harm.ts';
 import type { Battle, Combatant } from './types.ts';
 import { magicSave } from './arts.ts';
 
@@ -83,8 +84,11 @@ function compelled(b: Battle, rng: Rng, c: Combatant): boolean {
   c.mainUsed = true;
   c.moveUsed = true;
   if (order === 'flee') {
-    c.status = 'fled';
-    b.log.push(`${c.name} turns and runs.`);
+    b.log.push(
+      flee(c)
+        ? `${c.name} turns and runs.`
+        : `${c.name} won’t run, but loses the turn fighting it.`,
+    );
     return true;
   }
   for (const ally of b.combatants.filter((x) => x !== c && x.side === c.side && isUp(x))) {

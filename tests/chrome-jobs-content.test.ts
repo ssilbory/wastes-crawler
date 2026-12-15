@@ -63,19 +63,26 @@ describe('the shipped jobs', () => {
     const hunts = jobs.jobs.flatMap((j) =>
       j.objectives.flatMap((o) => (o.kind === 'kill' ? [{ j, rung: o.rung }] : [])),
     );
-    expect(hunts.map((h) => h.rung)).toEqual(world.ladder.rungs.map((r) => r.id));
+    const rungs = [...world.ladder.rungs, ...world.ladder.magic.rungs];
+    expect(hunts.map((h) => h.rung)).toEqual(rungs.map((r) => r.id));
     expect(hunts.map((h) => h.j.prerequisites.quests)).toEqual([
       ['transit-records'],
       ['job-razor'],
       ['job-dogfather'],
       ['job-halvorsen'],
       ['job-rattlesnake'],
+      [],
+      ['job-vr-drone'],
+      ['job-spirit-caller'],
+      ['job-orc-warboss'],
+      ['job-vr-overseer'],
+      ['job-troll-brute'],
     ]);
     const mapOf = (match: (s: { id: string; crawl?: string | undefined }) => boolean) =>
       world.wastes.maps.find((m) => m.sites.some(match))?.id;
     for (const { j, rung } of hunts) {
       const giver = jobs.givers.find((g) => g.id === j.giver);
-      const site = world.ladder.rungs.find((r) => r.id === rung)?.site;
+      const site = rungs.find((r) => r.id === rung)?.site;
       expect(mapOf((s) => s.id === giver?.site)).toBe(mapOf((s) => s.crawl === site));
       expect(j.reward.atOnce).toBe(true);
     }
@@ -163,7 +170,7 @@ describe('the jobs check', () => {
     if (!razor) throw new Error('missing content');
     const climbed = {
       ...world,
-      ladder: { ...world.ladder, magic: { rungs: [razor], ending: world.ladder.ending } },
+      ladder: { ...world.ladder, magic: { ...world.ladder.magic, rungs: [razor] } },
     };
     expect(jobProblems(climbed, { givers: [magicGiver], jobs: [magic] })).toEqual([]);
   });

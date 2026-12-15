@@ -16,9 +16,29 @@ function contractQuests(flag: unknown): Record<string, unknown> {
   return state ? { [CONTRACT]: { ...state, acceptedDay: 1 } } : {};
 }
 
+/** The Dragon Wastes' table lines for the orc warboss and the dragon, dropped in version 4. */
+const DROPPED = { map: 'dragon-wastes', lines: [1, 5] };
+
+/** Where a version 3 table line is now, or -1 (none met) for a dropped one. */
+const lineNow = (line: number): number =>
+  DROPPED.lines.includes(line) ? -1 : line - DROPPED.lines.filter((d) => d < line).length;
+
+/** The encounter waiting and those scouted, kept by table line, after the Dragon Wastes lost two. */
+function movedLines(w: Record<string, unknown>): Record<string, unknown> {
+  const { encounter, scouted } = w as {
+    encounter: { entry: number } | null;
+    scouted: Record<string, number>;
+  };
+  const entry = encounter ? lineNow(encounter.entry) : -1;
+  return {
+    encounter: entry < 0 ? null : { ...encounter, entry },
+    scouted: Object.fromEntries(Object.entries(scouted).map(([k, line]) => [k, lineNow(line)])),
+  };
+}
+
 /**
- * Brings a world saved by an older version up to date: 1 kept no known foes or level-ups, and 2
- * kept a contract flag, or none, in place of jobs.
+ * Brings a world saved by an older version up to date: 1 kept no known foes or level-ups, 2 kept a
+ * contract flag, or none, in place of jobs, and 3 numbered the Dragon Wastes' encounters otherwise.
  */
 export function migrateWastesWorld(raw: unknown): unknown {
   if (typeof raw !== 'object' || raw === null) return raw;
@@ -28,6 +48,7 @@ export function migrateWastesWorld(raw: unknown): unknown {
     const { contract, ...rest } = w;
     w = { ...rest, version: 3, quests: contractQuests(contract) };
   }
+  if (w.version === 3) w = { ...w, ...(w.map === DROPPED.map ? movedLines(w) : {}), version: 4 };
   return w;
 }
 

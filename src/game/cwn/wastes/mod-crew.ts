@@ -21,6 +21,15 @@ export function modCrew(w: WastesWorld, needs: ModNeeds, price: ModBill): ModCre
   };
 }
 
+/** Who works on which mod, without picks for projects that are over: a serial can be used again. */
+export const livePicks = (
+  w: WastesWorld,
+  picks: WastesWorld['modWork'] = w.modWork,
+): WastesWorld['modWork'] =>
+  Object.fromEntries(
+    Object.entries(picks).filter(([, serial]) => w.modProjects.some((p) => p.serial === serial)),
+  );
+
 /** "Fix-2 and Drive-1": the skills a mod needs, in words. */
 export const needsText = (n: ModNeeds): string =>
   [

@@ -4,7 +4,7 @@
 import { cwnSave } from '../../../rules/cwn/core.ts';
 import { halfDamage } from '../../../rules/cwn/convert.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { hurt } from './harm.ts';
+import { flee, hurt } from './harm.ts';
 import type { Battle, Combatant, CombatWeapon } from './types.ts';
 
 /** Bullets: ranged weapons short of heavy ones. */
@@ -36,11 +36,11 @@ export const frenzyPenalty = (attacker: Combatant): number => (attacker.zombie?.
 export function fireFright(b: Battle, rng: Rng, t: Combatant): void {
   const z = t.zombie;
   if (!z?.fearsFire || t.status !== 'up') return;
-  if (cwnSave(rng, t.physicalSave).success) {
+  // A boss can't flee it, so it burns either way.
+  if (cwnSave(rng, t.physicalSave).success || !flee(t)) {
     z.frenzy = true;
     b.log.push(`${t.name} burns and comes on in a frenzy.`);
     return;
   }
-  t.status = 'fled';
   b.log.push(`${t.name} shrinks from the fire and flees.`);
 }

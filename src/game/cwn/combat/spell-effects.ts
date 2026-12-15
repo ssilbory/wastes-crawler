@@ -14,7 +14,7 @@ import {
   spellLevel,
 } from '../../../rules/cwn/magic.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { hurt, isUp } from './harm.ts';
+import { flee, hurt, isUp } from './harm.ts';
 import { addStrain } from './spell-state.ts';
 import type { Battle, Combatant, MageKit, PreparedSpell } from './types.ts';
 import { magicSave } from './arts.ts';
@@ -93,10 +93,9 @@ function fear(c: Cast, t: Combatant) {
     c.b.log.push(`${t.name} keeps their nerve.`);
     return;
   }
-  if (cwnMoraleBreaks(c.rng, t.morale)) {
-    t.status = 'fled';
-    c.b.log.push(`${t.name} panics and flees.`);
-  } else c.b.log.push(`${t.name} is shaken but holds.`);
+  if (cwnMoraleBreaks(c.rng, t.morale))
+    c.b.log.push(flee(t) ? `${t.name} panics and flees.` : `${t.name} is afraid, but won’t run.`);
+  else c.b.log.push(`${t.name} is shaken but holds.`);
 }
 
 function arson(c: Cast) {

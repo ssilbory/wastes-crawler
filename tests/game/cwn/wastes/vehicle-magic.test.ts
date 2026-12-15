@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { WastesContent, WastesEncounter } from '../../../../src/data/schemas/cwn/index.ts';
-import { beginFight } from '../../../../src/game/cwn/wastes/encounters.ts';
+import { settle } from '../../../../src/game/cwn/combat/ai.ts';
+import { escape } from '../../../../src/game/cwn/combat/driving.ts';
+import type { Combatant } from '../../../../src/game/cwn/combat/types.ts';
+import { beginFight, endFight } from '../../../../src/game/cwn/wastes/encounters.ts';
 import { castMendMachine } from '../../../../src/game/cwn/wastes/magic.ts';
 import { ritualSummon } from '../../../../src/game/cwn/wastes/spirits.ts';
 import { run } from '../../../../src/game/cwn/wastes/road.ts';
@@ -102,5 +105,11 @@ describe('road casters and machine spirits', () => {
     w.encounter = { entry: 0, count: 1, hostile: true, scouted: false, caught: false };
     const b = beginFight(ctx, w, createRng('f'));
     expect(b.combatants.find((c) => c.id === 'spirit-1')?.aboard).toBe('rig');
+    // It gets away in the rig with its summoner, and is still with the crew.
+    escape(b, b.combatants.find((c) => c.id === 'rig') as Combatant);
+    settle(b, createRng('m'));
+    expect(b.winner).toBe('enemy');
+    endFight(ctx, w, b, createRng('g'));
+    expect(w.spirits.map((s) => s.id)).toEqual(['spirit-1']);
   });
 });

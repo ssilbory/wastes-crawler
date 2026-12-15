@@ -3,8 +3,10 @@
 // all close; and what a won fight leaves.
 import type {
   CrawlSentry,
+  Creature,
   CwnData,
   CwnWeapon,
+  LadderRung,
   Npc,
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
@@ -15,13 +17,14 @@ import type { Battle, Combatant, CombatWeapon } from '../combat/types.ts';
 import { syncJobs } from '../jobs/progress.ts';
 import { bringBackCrew } from '../wastes/aftermath.ts';
 import { spoils } from '../wastes/encounters.ts';
+import { creatureGroup } from '../combat/creatures.ts';
 import { npcCombatant } from '../combat/foes.ts';
 import { crewSide, footFoes } from '../wastes/road-fight.ts';
 import { crawlFightKeys, noteBeaten, noteMet } from '../wastes/known-foes.ts';
 import { takeLoot } from './act.ts';
 import { beatBoss, checkCleared, rungOf } from './ladder.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
-import { featureKey, here, walkers, type Crawl, type SiteState } from './levels.ts';
+import { featureKey, fightGroups, here, walkers, type Crawl, type SiteState } from './levels.ts';
 import { jackOut } from '../net/session.ts';
 import { networkOf } from '../net/graph.ts';
 
@@ -88,12 +91,23 @@ function wardenOf(ctx: WastesContext, site: string): Battle['warden'] {
   return dog ? { skill: dog.program, int: dog.int } : null;
 }
 
+/** A rung's boss, under its own name, with any spirits it brings. */
+function bossSide(ctx: WastesContext, boss: NonNullable<LadderRung['boss']>): Combatant[] {
+  const as = { id: 'boss', name: boss.name, boss: true };
+  if ('npc' in boss) {
+    const npc = ctx.data.npcs.find((n) => n.id === boss.npc) as Npc;
+    return [{ ...npcCombatant(ctx.data, npc, 99, 'close'), ...as }];
+  }
+  const creature = ctx.content.creatures.find((c) => c.id === boss.creature) as Creature;
+  return creatureGroup(ctx.data, ctx.rules, creature, 99, 'close', as);
+}
+
 /** The crew and their drones on foot, close, against what waits. */
 export function beginCrawlFight(ctx: WastesContext, w: WastesWorld, rng: Rng): Battle {
   const fight = (w.crawl as Crawl).fight;
   if (!fight) throw new Error('no fight');
   const foes = [
-    ...(fight.foes ? footFoes(ctx, fight.foes, fight.count, 'close') : []),
+    ...fightGroups(fight).flatMap((g) => footFoes(ctx, g.foes, g.count, 'close')),
     ...(fight.sentry
       ? [
           sentryCombatant(
@@ -104,10 +118,7 @@ export function beginCrawlFight(ctx: WastesContext, w: WastesWorld, rng: Rng): B
       : []),
   ];
   const boss = fight.rung ? rungOf(ctx, fight.rung).boss : null;
-  if (boss) {
-    const npc = ctx.data.npcs.find((n) => n.id === boss.npc) as Npc;
-    foes.unshift({ ...npcCombatant(ctx.data, npc, 99, 'close'), id: 'boss', name: boss.name });
-  }
+  if (boss) foes.unshift(...bossSide(ctx, boss));
   if (!fight.counted) noteMet(w, crawlFightKeys(ctx, fight));
   fight.counted = true;
   // A hacker with the crew jacks out to fight; one left behind isn't in it (Sam's calls, Networks).
@@ -148,7 +159,15 @@ export function endCrawlFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng
   if (b.winner === 'party') {
     if (!b.escaped) noteBeaten(w, crawlFightKeys(ctx, fight));
     if (fight.key) (w.sites[crawl.site] as SiteState).done.push(fight.key);
-    if (fight.foes) spoils(ctx, w, b, fight.foes, rng);
+    if (fight.foes)
+      spoils(
+        ctx,
+        w,
+        b,
+        fight.foes,
+        rng,
+        fight.also?.map((g) => g.foes),
+      );
     else addLog(w, 'The sentry gun is scrap.');
     if (fight.rung) {
       takeLoot(ctx, w, rng, rungOf(ctx, fight.rung).loot);

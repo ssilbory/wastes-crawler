@@ -6,7 +6,7 @@
 import { distance, nearer, rangeModifier, step, type Band } from '../../../rules/cwn/bands.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { driverOf, isUp } from './attack.ts';
-import { hasWorkingVehicle } from './harm.ts';
+import { flee, hasWorkingVehicle } from './harm.ts';
 import { stalled } from './possession.ts';
 import type { Battle, Combatant } from './types.ts';
 import { driveCheck } from './vehicles.ts';
@@ -73,10 +73,18 @@ export function moveForRange(b: Battle, mine: Combatant, target: Combatant, band
   }
 }
 
-/** A vehicle gets away with everyone aboard; when it's the crew's, the fight may end for them. */
+/**
+ * A vehicle gets away with everyone aboard, unless a ladder boss is one of them; when it's the
+ * crew's, the fight may end for them.
+ */
 export function escape(b: Battle, v: Combatant): void {
-  for (const c of [v, ...b.combatants.filter((x) => x.aboard === v.id && isUp(x))])
-    c.status = 'fled';
+  const aboard = b.combatants.filter((x) => x.aboard === v.id && isUp(x));
+  const boss = aboard.find((x) => x.boss);
+  if (boss) {
+    b.log.push(`${boss.name} won’t run: ${v.name} stays in the fight.`);
+    return;
+  }
+  for (const c of [v, ...aboard]) flee(c);
   if (v.side === 'party') b.escaped = true;
   b.log.push(`${v.name} gets away.`);
 }

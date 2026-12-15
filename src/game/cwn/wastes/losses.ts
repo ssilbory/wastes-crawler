@@ -1,6 +1,7 @@
 // An operator lost, spirits too (docs/rules-adaptation.md, Chrome Wastes).
 // Spirits: vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt 6.2.3, gone when the summoner dies.
 import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import { livePicks } from './mod-crew.ts';
 import { addLog } from './world.ts';
 
 const without = <T>(r: Record<string, T>, id: string): Record<string, T> =>
@@ -31,7 +32,7 @@ export function loseOperator(w: WastesWorld, id: string): void {
   // Mod work on their gear goes with it; work on someone else's waits for another tech.
   const serials = w.crew.flatMap((o) => o.inventory.map((i) => i.serial));
   w.modProjects = w.modProjects.filter((p) => serials.includes(p.serial));
-  w.modWork = without(w.modWork, id);
+  w.modWork = livePicks(w, without(w.modWork, id));
   w.cyberdocMods = w.cyberdocMods.filter((x) => x !== id);
   if (w.net?.hacker === id) w.net = null;
   if (w.crawl?.hacker?.id === id) w.crawl.hacker = null;

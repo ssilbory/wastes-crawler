@@ -1,7 +1,7 @@
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { dropJob } from '../../game/cwn/jobs/board.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
-import { jobJournal, type JobNote } from '../../render/job-view.ts';
+import { dropWarning, jobJournal, type JobNote } from '../../render/job-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { ConfirmButton } from '../confirm.tsx';
 
@@ -34,11 +34,7 @@ export function JobJournal(props: { ctx: WastesContext; world: WastesWorld; play
             <ConfirmButton
               class="secondary"
               label={`Abandon ${n.name}`}
-              confirm={
-                world.stash.cargo.some((c) => c.job === n.id)
-                  ? 'Abandon it, and its cargo'
-                  : 'Abandon this job'
-              }
+              confirm={dropWarning(world, n.id)}
               onConfirm={() => play((w) => dropJob(ctx, w, n.id))}
             >
               Abandon

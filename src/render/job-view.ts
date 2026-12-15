@@ -51,6 +51,12 @@ export function jobNote(ctx: WastesContext, w: WastesWorld, id: string): JobNote
     : note('In progress', o.text);
 }
 
+/** What giving a job up costs, on the button that does it. */
+export function dropWarning(w: WastesWorld, id: string): string {
+  if (w.quests[id]?.status === 'ready') return 'Abandon it, and the pay it has earned';
+  return w.stash.cargo.some((c) => c.job === id) ? 'Abandon it, and its cargo' : 'Abandon this job';
+}
+
 /** Every job taken and not given up: those under way first, then those done. */
 export function jobJournal(ctx: WastesContext, w: WastesWorld): JobNote[] {
   const notes = Object.keys(w.quests).flatMap((id) => jobNote(ctx, w, id) ?? []);

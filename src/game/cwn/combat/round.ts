@@ -5,8 +5,10 @@ import { cwnBreaks, cwnMoraleRoll } from '../../../rules/cwn/core.ts';
 import { CWN_MORTAL_ROUNDS } from '../../../rules/cwn/injury.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { isUp } from './attack.ts';
+import { flee } from './harm.ts';
 import { endPrograms } from './hacking.ts';
 import { endSpellRound, startSpellTurn } from './conditions.ts';
+import { releaseSpirits } from './spirits.ts';
 import type { Battle, Combatant, Side } from './types.ts';
 
 /** 2.4.2: 1d8 plus the operators' best Dex modifier, even below 0; twice with Alert (1.6.1). */
@@ -83,15 +85,17 @@ export function checkMorale(b: Battle, rng: Rng): void {
   const roll = cwnMoraleRoll(rng);
   b.log.push(`The foes check their morale (${roll}).`);
   for (const c of foes.filter(isUp)) {
-    if (cwnBreaks(roll, c.morale as number)) {
-      c.status = 'fled';
-      b.log.push(`${c.name} breaks and runs.`);
-    }
+    if (cwnBreaks(roll, c.morale as number))
+      b.log.push(flee(c) ? `${c.name} breaks and runs.` : `${c.name} won’t run.`);
   }
 }
 
-/** A side has lost when none of its fighters (operators, or foes) can fight on. */
+/**
+ * A side has lost when none of its fighters (operators, or foes) can fight on. Spirits whose
+ * summoner is gone fade first, so they can't hold up the end.
+ */
 export function checkWinner(b: Battle): void {
+  releaseSpirits(b);
   const fighters = (side: Side) =>
     b.combatants.filter(
       (c) => c.side === side && (side === 'enemy' ? c.kind !== 'vehicle' : c.kind === 'operator'),

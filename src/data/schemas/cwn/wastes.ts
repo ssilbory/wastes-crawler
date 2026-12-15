@@ -10,7 +10,7 @@ import { AceModSchema, modWorkFields } from './wastes-mods.ts';
 const CellSchema = z.strictObject({ x: z.int().min(0), y: z.int().min(0) });
 
 /** The save's shape; src/game/cwn/wastes/save.ts brings older saves up to it. */
-export const WASTES_SCHEMA_VERSION = 3;
+export const WASTES_SCHEMA_VERSION = 4;
 
 /** A Chrome Wastes game in progress, as saved. Operators are the world's own copies. */
 export const WastesWorldSchema = z.strictObject({
@@ -143,6 +143,10 @@ export const WastesWorldSchema = z.strictObject({
           /** A boss fight: the rung. */
           rung: IdSchema.nullable().default(null),
           count: z.int().min(1),
+          /** A boss's other guards, beside the first kind. */
+          also: z
+            .array(z.strictObject({ foes: WastesEncounterSchema, count: z.int().min(1) }))
+            .optional(),
           /** Met on the Known foes list: begun again after a reload, it isn't met twice. */
           counted: z.boolean().optional(),
         })

@@ -114,6 +114,17 @@ export function jobPlace(ctx: WastesContext, w: WastesWorld, id: string): JobPla
   return shown(ctx, w, back ? payerOf(ctx.jobs, jobOf(ctx.jobs, id)).site : siteOf(ctx, o));
 }
 
+/** Drops the jobs in a loaded save that the content no longer has, with what they carried. */
+export function dropLostJobs(ctx: WastesContext, w: WastesWorld): void {
+  const real = new Set(ctx.jobs.jobs.map((j) => j.id));
+  const lost = Object.keys(w.quests).filter((id) => !real.has(id));
+  w.quests = Object.fromEntries(Object.entries(w.quests).filter(([id]) => real.has(id)));
+  for (const id of lost) {
+    unload(w, id);
+    addLog(w, 'A job no one has work for any more is dropped.');
+  }
+}
+
 /** Charts where each job under way sends the crew, and where its step is done. */
 export function showTargets(ctx: WastesContext, w: WastesWorld): void {
   for (const id of Object.keys(w.quests)) {

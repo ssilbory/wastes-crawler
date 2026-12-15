@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { CampJob, CampPlan, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { confirmPlan, planFor } from '../../game/cwn/wastes/camp-plan.ts';
+import { livePicks } from '../../game/cwn/wastes/mod-crew.ts';
 import { modTeams, openProjects } from '../../game/cwn/wastes/mod-projects.ts';
 import { camp } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
@@ -22,6 +23,9 @@ export function CampPlanPanel(props: {
   const view = campView(ctx, world);
   const [plan, setPlan] = useState<CampPlan>(() => planFor(ctx, world));
   const [modWork, setModWork] = useState(() => world.modWork);
+  // A project called off here must not leave its picks to the next one with its serial.
+  const live = livePicks(world, modWork);
+  if (Object.keys(live).length < Object.keys(modWork).length) setModWork(live);
   const teams = modTeams(
     world.crew.filter((o) => plan[o.id] === 'mod'),
     openProjects(ctx, world),

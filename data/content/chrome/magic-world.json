@@ -4,9 +4,738 @@
     "col": 3,
     "row": 12
   },
-  "ladder": null,
-  "givers": [],
-  "jobs": [],
+  "ladder": {
+    "rungs": [
+      {
+        "id": "vr-drone",
+        "boss": {
+          "name": "The Doorman",
+          "creature": "vr-drone"
+        },
+        "core": null,
+        "guards": {
+          "kind": "creature",
+          "id": "cannibal-zombie",
+          "count": 2,
+          "weight": 1,
+          "bullets": null,
+          "scrap": null,
+          "fuel": null
+        },
+        "also": [
+          {
+            "kind": "creature",
+            "id": "vr-shambler",
+            "count": 1,
+            "weight": 1,
+            "bullets": {
+              "count": 1,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          }
+        ],
+        "site": "arcology-annex",
+        "briefing": "Something in the Arcology Annex still works the door for people who died years ago. It wears a headset and carries a rifle, and nobody from Last Haven has gotten past it.",
+        "intel": "The Doorman's headset is still playing: a woman in the Charnel Mall, calling the dead by name.",
+        "loot": {
+          "bullets": {
+            "count": 2,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 2,
+            "sides": 6,
+            "modifier": 0
+          },
+          "components": {
+            "count": 1,
+            "sides": 2,
+            "modifier": -1
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 3,
+            "modifier": 0
+          },
+          "items": [
+            {
+              "kind": "gear",
+              "id": "kit-medkit",
+              "odds": 4
+            },
+            {
+              "kind": "weapon",
+              "id": "shotgun",
+              "odds": 6
+            },
+            {
+              "kind": "armor",
+              "id": "armored-clothing",
+              "odds": 10
+            }
+          ],
+          "implants": [
+            {
+              "id": "cranial-jack",
+              "odds": 12
+            }
+          ]
+        }
+      },
+      {
+        "id": "spirit-caller",
+        "boss": {
+          "name": "Sister Marrow",
+          "creature": "spirit-caller"
+        },
+        "core": null,
+        "guards": {
+          "kind": "creature",
+          "id": "rage-zombie",
+          "count": 3,
+          "weight": 1,
+          "bullets": null,
+          "scrap": null,
+          "fuel": null
+        },
+        "also": [
+          {
+            "kind": "creature",
+            "id": "trioxin-corpse",
+            "count": 2,
+            "weight": 1,
+            "bullets": null,
+            "scrap": null,
+            "fuel": null
+          }
+        ],
+        "site": "charnel-mall",
+        "briefing": "Sister Marrow keeps spirits in the Charnel Mall, and the dead get up when she sings. On still nights Mirefold can hear her.",
+        "intel": "Sister Marrow kept receipts. She sold her dead and her captives east, to Warboss Harrok at Skullgate Hold in the Hollow Reach.",
+        "loot": {
+          "bullets": {
+            "count": 2,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 2,
+            "sides": 6,
+            "modifier": 0
+          },
+          "components": {
+            "count": 1,
+            "sides": 2,
+            "modifier": -1
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 3,
+            "modifier": 0
+          },
+          "items": [
+            {
+              "kind": "gear",
+              "id": "kit-medkit",
+              "odds": 4
+            },
+            {
+              "kind": "weapon",
+              "id": "shotgun",
+              "odds": 6
+            },
+            {
+              "kind": "armor",
+              "id": "armored-clothing",
+              "odds": 10
+            }
+          ],
+          "implants": [
+            {
+              "id": "cranial-jack",
+              "odds": 12
+            }
+          ]
+        }
+      },
+      {
+        "id": "orc-warboss",
+        "boss": {
+          "name": "Warboss Harrok",
+          "creature": "orc-warboss"
+        },
+        "core": null,
+        "guards": {
+          "kind": "creature",
+          "id": "orc-veteran",
+          "count": 4,
+          "weight": 1,
+          "bullets": {
+            "count": 2,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": null,
+          "fuel": null
+        },
+        "site": "orc-hold",
+        "briefing": "Warboss Harrok holds Skullgate Hold with the veterans of every road he ever took. He buys captives, and nobody sees them again.",
+        "intel": "Harrok's tally says where the captives went: to the Dream Farm, where something called the Overseer plugs them in.",
+        "loot": {
+          "bullets": {
+            "count": 3,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 3,
+            "sides": 6,
+            "modifier": 0
+          },
+          "components": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "items": [
+            {
+              "kind": "weapon",
+              "id": "combat-rifle",
+              "odds": 6
+            },
+            {
+              "kind": "armor",
+              "id": "light-armored-suit",
+              "odds": 8
+            },
+            {
+              "kind": "gear",
+              "id": "kit-cyberdoc",
+              "odds": 6
+            }
+          ],
+          "implants": [
+            {
+              "id": "dermal-armor-i",
+              "odds": 10
+            },
+            {
+              "id": "reaction-booster-i",
+              "odds": 12
+            }
+          ]
+        }
+      },
+      {
+        "id": "vr-overseer",
+        "boss": {
+          "name": "The Overseer",
+          "creature": "vr-overseer"
+        },
+        "core": null,
+        "guards": {
+          "kind": "creature",
+          "id": "vr-trooper",
+          "count": 1,
+          "weight": 1,
+          "bullets": {
+            "count": 2,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        "site": "vr-farm",
+        "briefing": "The Dream Farm grows people. The Overseer keeps them under headsets, row on row, and it walks the ones that wake.",
+        "intel": "The Overseer's last feed shows Troll Bridge, out in the Dragon Wastes, where Old Toll takes a body from every convoy and sends a share on.",
+        "loot": {
+          "bullets": {
+            "count": 3,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 3,
+            "sides": 6,
+            "modifier": 0
+          },
+          "components": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "items": [
+            {
+              "kind": "weapon",
+              "id": "combat-rifle",
+              "odds": 6
+            },
+            {
+              "kind": "armor",
+              "id": "light-armored-suit",
+              "odds": 8
+            },
+            {
+              "kind": "gear",
+              "id": "kit-cyberdoc",
+              "odds": 6
+            }
+          ],
+          "implants": [
+            {
+              "id": "dermal-armor-i",
+              "odds": 10
+            },
+            {
+              "id": "reaction-booster-i",
+              "odds": 12
+            }
+          ]
+        }
+      },
+      {
+        "id": "troll-brute",
+        "boss": {
+          "name": "Old Toll",
+          "creature": "troll-brute"
+        },
+        "core": null,
+        "guards": {
+          "kind": "creature",
+          "id": "troll",
+          "count": 2,
+          "weight": 1,
+          "bullets": null,
+          "scrap": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        "also": [
+          {
+            "kind": "creature",
+            "id": "rage-zombie",
+            "count": 3,
+            "weight": 1,
+            "bullets": null,
+            "scrap": null,
+            "fuel": null
+          }
+        ],
+        "site": "troll-bridge",
+        "briefing": "Old Toll sits under Troll Bridge and takes one body from every crossing. He's the size of a truck, and nobody has ever shorted him.",
+        "intel": "The bones under the bridge are scorched. Old Toll paid a toll of his own, to Cinderjaw, the dragon on the Roost.",
+        "loot": {
+          "bullets": {
+            "count": 3,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 3,
+            "sides": 6,
+            "modifier": 0
+          },
+          "components": {
+            "count": 1,
+            "sides": 2,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "items": [
+            {
+              "kind": "weapon",
+              "id": "combat-rifle",
+              "odds": 6
+            },
+            {
+              "kind": "armor",
+              "id": "light-armored-suit",
+              "odds": 8
+            },
+            {
+              "kind": "gear",
+              "id": "kit-cyberdoc",
+              "odds": 6
+            }
+          ],
+          "implants": [
+            {
+              "id": "dermal-armor-i",
+              "odds": 10
+            },
+            {
+              "id": "reaction-booster-i",
+              "odds": 12
+            }
+          ]
+        }
+      },
+      {
+        "id": "dragon",
+        "boss": {
+          "name": "Cinderjaw",
+          "creature": "dragon"
+        },
+        "core": null,
+        "guards": {
+          "kind": "creature",
+          "id": "drake",
+          "count": 1,
+          "weight": 1,
+          "bullets": null,
+          "scrap": {
+            "count": 2,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": null
+        },
+        "site": "dragon-roost",
+        "briefing": "Cinderjaw sleeps on the Roost. The Hold, the Farm, and the Bridge all paid it tribute, and its scales turn bullets.",
+        "intel": "Cinderjaw comes down across its own hoard. All over the wastes, everything that paid it tribute looks up at an empty sky.",
+        "loot": {
+          "bullets": {
+            "count": 3,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 3,
+            "sides": 6,
+            "modifier": 0
+          },
+          "components": {
+            "count": 2,
+            "sides": 4,
+            "modifier": 0
+          },
+          "fuel": {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0
+          },
+          "items": [
+            {
+              "kind": "weapon",
+              "id": "combat-rifle",
+              "odds": 6
+            },
+            {
+              "kind": "armor",
+              "id": "light-armored-suit",
+              "odds": 8
+            },
+            {
+              "kind": "gear",
+              "id": "kit-cyberdoc",
+              "odds": 6
+            }
+          ],
+          "implants": [
+            {
+              "id": "dermal-armor-i",
+              "odds": 10
+            },
+            {
+              "id": "reaction-booster-i",
+              "odds": 12
+            }
+          ]
+        }
+      }
+    ],
+    "climbed": "Cinderjaw is dead. The wastes are yours to roam.",
+    "ending": {
+      "title": "The dragon falls",
+      "text": [
+        "Cinderjaw burns out on the Roost, and the sky over the Dragon Wastes is only sky.",
+        "The orcs will pick a new warboss, and the dead will keep walking. But nobody out here pays in bodies any more, and the road from Last Haven runs clear to the end.",
+        "The crew can keep roaming: the settlements still trade, and the ruins still hold salvage."
+      ]
+    }
+  },
+  "givers": [
+    {
+      "id": "ines-calloway",
+      "name": "Ines Calloway",
+      "site": "last-haven",
+      "text": "She rations Last Haven's food, and she can tell you how many days are left."
+    },
+    {
+      "id": "hob-tarrow",
+      "name": "Hob Tarrow",
+      "site": "mirefold",
+      "text": "He digs Mirefold's graves. Lately he digs them deeper."
+    },
+    {
+      "id": "nan-oakes",
+      "name": "Nan Oakes",
+      "site": "gristmill",
+      "text": "She owns the mill, and every loaf in the Hollow Reach starts on her scales."
+    },
+    {
+      "id": "ilse-dunmore",
+      "name": "Keeper Ilse Dunmore",
+      "site": "last-light",
+      "text": "She lights the beacon at dusk and sits up to see who reaches it."
+    }
+  ],
+  "jobs": [
+    {
+      "id": "job-vr-drone",
+      "name": "The Doorman",
+      "giver": "ines-calloway",
+      "summary": "The Annex has a pantry and a clinic nobody has touched, and a thing with a rifle that still guards the door. Put it down and Last Haven pays the moment it drops.",
+      "prerequisites": {
+        "quests": [],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "kill",
+          "rung": "vr-drone",
+          "text": "Beat the Doorman at the Arcology Annex."
+        }
+      ],
+      "reward": {
+        "bullets": 400,
+        "scrap": 60,
+        "credits": 0,
+        "xp": 0,
+        "atOnce": true
+      },
+      "completion": "The Doorman is off shift. Last Haven can pick over the Annex by daylight."
+    },
+    {
+      "id": "annex-seed",
+      "name": "The Seed Vault",
+      "giver": "ines-calloway",
+      "summary": "The arcology grew its own food, so there's seed in the Annex somewhere, sealed and labelled. Check the caches. I want a harvest before I run out of days to count.",
+      "prerequisites": {
+        "quests": [],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "fetch",
+          "site": "arcology-annex",
+          "item": "a case of sealed seed",
+          "text": "Search the caches in the Arcology Annex for a case of sealed seed.",
+          "back": "Take the sealed seed to Ines Calloway in Last Haven."
+        }
+      ],
+      "reward": {
+        "bullets": 100,
+        "scrap": 20,
+        "credits": 0,
+        "xp": 1
+      },
+      "completion": "The seed is good. Last Haven will eat next year."
+    },
+    {
+      "id": "job-spirit-caller",
+      "name": "Sister Marrow",
+      "giver": "hob-tarrow",
+      "summary": "I bury them, and Sister Marrow sings them back up. She's in the Charnel Mall with her spirits and my last three funerals. Finish her and Mirefold pays on the spot.",
+      "prerequisites": {
+        "quests": ["job-vr-drone"],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "kill",
+          "rung": "spirit-caller",
+          "text": "Beat Sister Marrow at the Charnel Mall."
+        }
+      ],
+      "reward": {
+        "bullets": 600,
+        "scrap": 90,
+        "credits": 0,
+        "xp": 0,
+        "atOnce": true
+      },
+      "completion": "Sister Marrow is dead, and Mirefold's graves stay filled."
+    },
+    {
+      "id": "cargo-gristmill",
+      "name": "A Belt for the Mill",
+      "giver": "hob-tarrow",
+      "payer": "nan-oakes",
+      "summary": "The road east is quiet with Marrow gone, and Gristmill has been stopped since its drive belt tore. I stitched a new one. Take it to Nan Oakes in the Hollow Reach. She pays on arrival.",
+      "prerequisites": {
+        "quests": ["job-spirit-caller"],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "deliver",
+          "item": "a drive belt",
+          "to": "gristmill",
+          "text": "Drive the belt to Gristmill in the Hollow Reach."
+        }
+      ],
+      "reward": {
+        "bullets": 200,
+        "scrap": 40,
+        "credits": 0,
+        "xp": 1
+      },
+      "completion": "The wheel turns, and Gristmill grinds again."
+    },
+    {
+      "id": "job-orc-warboss",
+      "name": "Warboss Harrok",
+      "giver": "nan-oakes",
+      "summary": "Marrow sold her dead to Harrok, and when she ran short he started taking my millhands. He sits in Skullgate Hold behind his veterans. Kill him and the mill pays at once.",
+      "prerequisites": {
+        "quests": ["job-spirit-caller"],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "kill",
+          "rung": "orc-warboss",
+          "text": "Beat Warboss Harrok at Skullgate Hold."
+        }
+      ],
+      "reward": {
+        "bullets": 1000,
+        "scrap": 150,
+        "credits": 0,
+        "xp": 0,
+        "atOnce": true
+      },
+      "completion": "Warboss Harrok is dead, and the Hold has started fighting itself."
+    },
+    {
+      "id": "job-vr-overseer",
+      "name": "The Overseer",
+      "giver": "nan-oakes",
+      "summary": "Harrok sold my millhands on to the Dream Farm, and the Overseer put them under headsets. Some of them may still be breathing. Shut it down.",
+      "prerequisites": {
+        "quests": ["job-orc-warboss"],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "kill",
+          "rung": "vr-overseer",
+          "text": "Beat the Overseer at the Dream Farm."
+        }
+      ],
+      "reward": {
+        "bullets": 1400,
+        "scrap": 210,
+        "credits": 0,
+        "xp": 0,
+        "atOnce": true
+      },
+      "completion": "The feed cuts out. Row by row, the Dream Farm wakes up."
+    },
+    {
+      "id": "cargo-last-light",
+      "name": "Oil for Last Light",
+      "giver": "nan-oakes",
+      "payer": "ilse-dunmore",
+      "summary": "Last Light has been burning its furniture to keep the beacon lit. Take this oil to Keeper Dunmore, out in the Dragon Wastes. She pays on arrival.",
+      "prerequisites": {
+        "quests": ["job-vr-overseer"],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "deliver",
+          "item": "ten drums of lamp oil",
+          "to": "last-light",
+          "text": "Drive the lamp oil to Last Light in the Dragon Wastes."
+        }
+      ],
+      "reward": {
+        "bullets": 500,
+        "scrap": 70,
+        "credits": 0,
+        "xp": 1
+      },
+      "completion": "The beacon burns white again, and the highway can see it."
+    },
+    {
+      "id": "job-troll-brute",
+      "name": "Old Toll",
+      "giver": "ilse-dunmore",
+      "summary": "Old Toll takes one body from every convoy that crosses Troll Bridge. I've sat up for forty that never came in. Break him.",
+      "prerequisites": {
+        "quests": ["job-vr-overseer"],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "kill",
+          "rung": "troll-brute",
+          "text": "Beat Old Toll at Troll Bridge."
+        }
+      ],
+      "reward": {
+        "bullets": 1800,
+        "scrap": 270,
+        "credits": 0,
+        "xp": 0,
+        "atOnce": true
+      },
+      "completion": "Old Toll is dead, and the bridge is free to cross."
+    },
+    {
+      "id": "job-dragon",
+      "name": "Cinderjaw",
+      "giver": "ilse-dunmore",
+      "summary": "Cinderjaw took tribute from everything between here and Last Haven. You've killed the ones who paid it, so it will come looking. Go up to the Roost and kill it first.",
+      "prerequisites": {
+        "quests": ["job-troll-brute"],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "kill",
+          "rung": "dragon",
+          "text": "Beat Cinderjaw, the dragon on the Roost."
+        }
+      ],
+      "reward": {
+        "bullets": 2500,
+        "scrap": 400,
+        "credits": 0,
+        "xp": 0,
+        "atOnce": true
+      },
+      "completion": "Cinderjaw is dead. For one night, Last Light lets the beacon go out."
+    }
+  ],
   "maps": [
     {
       "id": "blight-edge",
@@ -146,7 +875,8 @@
             "doc": null,
             "codesmith": false
           },
-          "crawl": "charnel-mall"
+          "crawl": "charnel-mall",
+          "hiddenUntil": "vr-drone"
         }
       ],
       "exits": [
@@ -471,7 +1201,8 @@
             "doc": null,
             "codesmith": false
           },
-          "crawl": "orc-hold"
+          "crawl": "orc-hold",
+          "hiddenUntil": "spirit-caller"
         },
         {
           "id": "vr-farm-site",
@@ -487,7 +1218,8 @@
             "doc": null,
             "codesmith": false
           },
-          "crawl": "vr-farm"
+          "crawl": "vr-farm",
+          "hiddenUntil": "orc-warboss"
         }
       ],
       "exits": [
@@ -901,7 +1633,8 @@
             "doc": null,
             "codesmith": false
           },
-          "crawl": "dragon-roost"
+          "crawl": "dragon-roost",
+          "hiddenUntil": "troll-brute"
         },
         {
           "id": "troll-bridge-site",
@@ -917,7 +1650,8 @@
             "doc": null,
             "codesmith": false
           },
-          "crawl": "troll-bridge"
+          "crawl": "troll-bridge",
+          "hiddenUntil": "vr-overseer"
         }
       ],
       "exits": [
@@ -963,23 +1697,6 @@
         },
         {
           "kind": "creature",
-          "id": "orc-warboss",
-          "count": 1,
-          "weight": 1,
-          "bullets": {
-            "count": 3,
-            "sides": 6,
-            "modifier": 0
-          },
-          "scrap": {
-            "count": 1,
-            "sides": 4,
-            "modifier": 0
-          },
-          "fuel": null
-        },
-        {
-          "kind": "creature",
           "id": "troll",
           "count": {
             "count": 1,
@@ -1017,19 +1734,6 @@
           "scrap": {
             "count": 2,
             "sides": 4,
-            "modifier": 0
-          },
-          "fuel": null
-        },
-        {
-          "kind": "creature",
-          "id": "dragon",
-          "count": 1,
-          "weight": 1,
-          "bullets": null,
-          "scrap": {
-            "count": 3,
-            "sides": 6,
             "modifier": 0
           },
           "fuel": null

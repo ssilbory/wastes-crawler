@@ -6,6 +6,7 @@ import type {
   CrawlFeature,
   CrawlLevel,
   CrawlSite,
+  WastesEncounter,
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
 import type { Cell, Facing } from '../../../data/schemas/index.ts';
@@ -16,6 +17,14 @@ import { generateLevels } from './generate.ts';
 
 export type Crawl = NonNullable<WastesWorld['crawl']>;
 export type SiteState = WastesWorld['sites'][string];
+
+/** Every group of foes in a fight: the first kind, and a boss's other guards. */
+export const fightGroups = (
+  fight: NonNullable<Crawl['fight']>,
+): { foes: WastesEncounter; count: number }[] => [
+  ...(fight.foes ? [{ foes: fight.foes, count: fight.count }] : []),
+  ...(fight.also ?? []),
+];
 
 /** A network nothing has touched yet. */
 export const emptyNet = (): SiteState['net'] => ({
@@ -42,9 +51,13 @@ export const epochOf = (ctx: WastesContext, w: WastesWorld, site: CrawlSite): nu
 
 /** The site's levels: as written, or generated for this stocking. */
 export function levelsOf(ctx: WastesContext, w: WastesWorld, site: CrawlSite): CrawlLevel[] {
-  return site.profile
-    ? generateLevels(site, site.profile, `${w.stockSeed}:${epochOf(ctx, w, site)}`)
-    : site.levels;
+  if (!site.profile) return site.levels;
+  // A beaten boss stays dead through every restock.
+  const stands = (f: CrawlFeature) => f.kind !== 'boss' || !w.ladder.beaten.includes(f.rung);
+  return generateLevels(site, site.profile, `${w.stockSeed}:${epochOf(ctx, w, site)}`).map((l) => ({
+    ...l,
+    features: l.features.filter(stands),
+  }));
 }
 
 /** A level's map; every level is checked (crawl-check.ts) or generated valid. */

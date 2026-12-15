@@ -9,6 +9,7 @@ import { MEDKITS } from '../combat/setup.ts';
 import { operatorSheet } from '../sheet.ts';
 import { rentHere } from './gear-build.ts';
 import { viewOf } from './map.ts';
+import { livePicks } from './mod-crew.ts';
 import { canLead, modTeams, openProjects } from './mod-projects.ts';
 import { strainRoom } from './strain.ts';
 import { rigStats, type WastesContext } from './world.ts';
@@ -114,5 +115,5 @@ export function confirmPlan(
   modWork: WastesWorld['modWork'] = w.modWork,
 ): void {
   w.campPlan = sanitizePlan(ctx, w, plan);
-  w.modWork = modWork;
+  w.modWork = livePicks(w, modWork);
 }

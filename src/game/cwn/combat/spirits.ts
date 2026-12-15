@@ -164,13 +164,23 @@ export function summonAct(b: Battle, rng: Rng, actor: Combatant, a: SummonAction
   b.log.push(`${actor.name} calls up ${s.name}.`);
 }
 
-/** 6.2.3: spirits vanish the moment their summoner dies. */
+/** Dead or run off; a downed foe is as good as dead, with no one to stabilize it (Sam's call). */
+const lost = (c: Combatant) =>
+  c.side === 'enemy' ? !isUp(c) : c.status === 'dead' || c.status === 'fled';
+
+/** 6.2.3: spirits vanish when their summoner dies, or runs from the fight (Sam's call). */
 export function releaseSpirits(b: Battle): void {
-  for (const s of b.combatants.filter((c) => c.spirit && isUp(c))) {
-    if (get(b, s.spirit?.summoner as string)?.status === 'dead') {
-      s.status = 'destroyed';
-      b.log.push(`${s.name} fades with its summoner.`);
-    }
+  for (const owner of b.combatants.filter(lost)) {
+    const own = b.combatants.filter((c) => c.spirit?.summoner === owner.id && isUp(c));
+    const [first, ...more] = own;
+    if (!first) continue;
+    // A spirit that only left the fight is back with the crew after it (spiritsAfterFight).
+    for (const s of own) s.status = owner.status === 'fled' ? 'fled' : 'destroyed';
+    b.log.push(
+      more.length > 0
+        ? `${owner.name}’s spirits fade with their summoner.`
+        : `${first.name} fades with its summoner.`,
+    );
   }
 }
 

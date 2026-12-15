@@ -23,13 +23,12 @@ export const rungOf = (ctx: WastesContext, id: string): LadderRung =>
 export const revealed = (w: WastesWorld, site: WastesSite): boolean =>
   site.hiddenUntil === undefined || w.ladder.beaten.includes(site.hiddenUntil);
 
-/** The next boss to hunt, or null once the ladder is climbed or in a world without one. */
+/** The next boss to hunt, or null once the ladder is climbed. */
 export const nextRung = (ctx: WastesContext, w: WastesWorld): LadderRung | null =>
-  ladderOf(ctx, w)?.rungs.find((r) => !w.ladder.beaten.includes(r.id)) ?? null;
+  ladderOf(ctx, w).rungs.find((r) => !w.ladder.beaten.includes(r.id)) ?? null;
 
-/** Whether the whole ladder has fallen; a world without one can't be won. */
-export const won = (ctx: WastesContext, w: WastesWorld): boolean =>
-  ladderOf(ctx, w) !== null && nextRung(ctx, w) === null;
+/** Whether the whole ladder has fallen. */
+export const won = (ctx: WastesContext, w: WastesWorld): boolean => nextRung(ctx, w) === null;
 
 /** Experience for the whole crew, and any levels it brings. */
 export function award(ctx: WastesContext, w: WastesWorld, xp: number, rng: Rng, why: string): void {
@@ -56,6 +55,9 @@ export function bossFight(
     sentry: rung.core,
     rung: rung.id,
     count: groupSize(rng, rung.guards),
+    ...(rung.also && {
+      also: rung.also.map((foes) => ({ foes, count: groupSize(rng, foes) })),
+    }),
   };
 }
 
