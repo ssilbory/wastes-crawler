@@ -1,6 +1,6 @@
-// Playing a combatant automatically: the foes, autonomous drones (3.8.4.1), and the party when
-// the player asks for auto-resolve. Plain tactics: tend the dying, ram and man the guns aboard a
-// vehicle (2.4.8), shoot what's in reach, reload, close in with blades.
+// Playing a combatant automatically: the foes, autonomous drones (3.8.4.1), the crew's hired NPCs,
+// and the party when the player asks for auto-resolve. Plain tactics: tend the dying, ram and man
+// the guns aboard a vehicle (2.4.8), shoot what's in reach, reload, close in with blades.
 import type { Rng } from '../../../rules/rng.ts';
 import { act, find, type Action } from './actions.ts';
 import { bestAttack, bestMount } from './targeting.ts';
@@ -15,13 +15,13 @@ import { spiritsAct } from './spirit-ai.ts';
 import { foeMagic } from './foe-magic.ts';
 import type { Battle, Combatant } from './types.ts';
 import { gapTo, roadExit, wantedGap } from './driving.ts';
-import { hasWorkingVehicle } from './harm.ts';
+import { hasWorkingVehicle, hired } from './harm.ts';
 import { closeIn, engage } from './engage.ts';
 import { nearer } from '../../../rules/cwn/bands.ts';
 import { canRunOver } from './road-actions.ts';
 import { betweenWaves } from './waves.ts';
 
-/** After every action: foes may break, and the fight may be over (5.2.1). */
+/** After every action: foes and hired NPCs may break, and the fight may be over (5.2.1). */
 export function settle(b: Battle, rng: Rng): void {
   // A hacker who goes down drops their programs (4.3.0).
   endPrograms(b);
@@ -142,6 +142,15 @@ function autonomousDrones(b: Battle, rng: Rng, start: number): number | undefine
   }
 }
 
+/** Hired NPCs act after the operators, whom the player orders. */
+function hiredAct(b: Battle, rng: Rng, start: number): number | undefined {
+  for (const [offset, c] of b.combatants.slice(start).entries()) {
+    if (b.winner || !hired(c) || !isUp(c)) continue;
+    autoTurn(b, rng, c);
+    if (roadExit(b)) return start + offset + 1;
+  }
+}
+
 /** Plays every fighter on the acting side (operators, foes), then ends its turn. */
 export function playSide(b: Battle, rng: Rng): void {
   const side = b.turn;
@@ -153,6 +162,7 @@ export function playSide(b: Battle, rng: Rng): void {
       x.kind !== 'vehicle' &&
       x.kind !== 'spirit' &&
       x.kind !== 'passenger' &&
+      !hired(x) &&
       isUp(x),
   )) {
     if (roadExit(b)) return;
@@ -164,8 +174,8 @@ export function playSide(b: Battle, rng: Rng): void {
 type Stage = NonNullable<Battle['endPhase']>['stage'];
 
 /**
- * Ends the acting side's turn, once those who act on their own have: on the party's, held
- * machines and autonomous drones. A road exit offered midway pauses it.
+ * Ends the acting side's turn, once those who act on their own have: on the party's, its hired
+ * NPCs, held machines, and autonomous drones. A road exit offered midway pauses it.
  */
 export function finishTurn(b: Battle, rng: Rng): void {
   if (b.winner) {
@@ -176,6 +186,7 @@ export function finishTurn(b: Battle, rng: Rng): void {
   const phase = b.endPhase;
   const pause = () => roadExit(b) !== undefined;
   const party: [Stage, (start: number) => number | undefined][] = [
+    ['hired', (start) => hiredAct(b, rng, start)],
     ['held', (start) => heldAct(b, rng, 'party', start, pause)],
     ['drones', (start) => autonomousDrones(b, rng, start)],
   ];

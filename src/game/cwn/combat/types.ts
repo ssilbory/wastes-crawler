@@ -192,6 +192,7 @@ export interface Combatant {
   /**
    * A rogue machine is a feral drone fighting for itself (Sam's call); a vehicle carries the rest.
    * A passenger is an NPC with the crew who never acts and doesn't keep the fight going.
+   * An NPC on the crew's side is a hired guard, whom the game plays.
    */
   kind: 'operator' | 'passenger' | 'drone' | 'npc' | 'machine' | 'vehicle' | 'spirit';
   band: Band;
@@ -334,13 +335,14 @@ export interface Battle {
   /** The crew has answered the offer to leave the remaining foot foes. */
   roadExitAnswered?: boolean;
   /** End-of-turn effects still to run after a road exit choice. */
-  endPhase?: { stage: 'held' | 'drones' | 'spirits'; next: number };
+  endPhase?: { stage: 'hired' | 'held' | 'drones' | 'spirits'; next: number };
   /** Operators bitten by infecting zombies this fight (8f2). */
   bitten?: string[];
   /** A free round under way (2.4.2.2): who acts first once it ends, and the initiative line. */
   surprise?: { first: Side; log: string };
-  /** The opening foes' Morale checks (5.2.1). */
+  /** The opening foes' Morale checks (5.2.1), and the crew's hired NPCs', once any are made. */
   moraleChecked: MoraleChecks;
+  hiredMorale?: MoraleChecks;
   /** Foes still to come, and the waves that have joined. */
   waves?: Wave[];
   arrived?: Arrival[];

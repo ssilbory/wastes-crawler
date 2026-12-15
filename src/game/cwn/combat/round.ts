@@ -4,6 +4,7 @@ import { rollDie } from '../../../rules/dice.ts';
 import { CWN_MORTAL_ROUNDS } from '../../../rules/cwn/injury.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { isUp } from './attack.ts';
+import { hired } from './harm.ts';
 import { endPrograms } from './hacking.ts';
 import { endSpellRound, startSpellTurn } from './conditions.ts';
 import { freshChecks } from './morale.ts';
@@ -72,11 +73,13 @@ export function startBattle(
   return b;
 }
 
-/** Who keeps a side in the fight: operators, or foes. */
-const fighters = (b: Battle, side: Side) =>
-  b.combatants.filter(
-    (c) => c.side === side && (side === 'enemy' ? c.kind !== 'vehicle' : c.kind === 'operator'),
-  );
+/** Who keeps a side in the fight; the crew's hired NPCs do only if no operator began it. */
+function fighters(b: Battle, side: Side): Combatant[] {
+  const own = b.combatants.filter((c) => c.side === side);
+  if (side === 'enemy') return own.filter((c) => c.kind !== 'vehicle');
+  const ops = own.filter((c) => c.kind === 'operator');
+  return ops.length > 0 ? ops : own.filter(hired);
+}
 
 /**
  * A side has lost when none of its fighters can fight on; the foes, only once no more are coming.
