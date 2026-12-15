@@ -7,6 +7,7 @@ import { keptUp, modSlots } from '../../game/cwn/wastes/upkeep.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { dollars } from './data.ts';
+import { AceFitted, AceModPicker } from './AceMod.tsx';
 import { cueDone } from '../sound.ts';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
@@ -27,10 +28,11 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
       <h2>Rig mods</h2>
       <p class="hint">
         {world.stash.components} special components. Each tech keeps up Int + Con + 3 × Fix mods
-        they could build, and factory-fitted mods need no upkeep. A mod without upkeep stops
-        working, and a week without stops the rig.
+        they could build, the rig's and the crew's gear together; a Tinker keeps up twice as many,
+        and factory-fitted mods need no upkeep. A mod without upkeep stops working, and a week
+        without stops the rig.
       </p>
-      {world.rig.mods.length === 0 ? (
+      {world.rig.mods.length === 0 && !world.rig.ace ? (
         <p>No mods yet.</p>
       ) : (
         <ul>
@@ -45,6 +47,7 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
               </button>
             </li>
           ))}
+          <AceFitted ctx={ctx} world={world} play={play} />
         </ul>
       )}
       {garage && (
@@ -80,6 +83,7 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
               </li>
             ))}
           </ul>
+          <AceModPicker ctx={ctx} world={world} play={play} pay={pay} />
         </>
       )}
     </section>

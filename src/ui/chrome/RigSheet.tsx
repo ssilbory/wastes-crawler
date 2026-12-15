@@ -6,6 +6,7 @@ import { modSlots } from '../../game/cwn/wastes/upkeep.ts';
 import {
   rigDesign,
   rigStats,
+  fittedMods,
   fittedTank,
   type WastesContext,
 } from '../../game/cwn/wastes/world.ts';
@@ -17,7 +18,7 @@ export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
   const d = rigDesign(ctx, w);
   const s = rigStats(ctx, w);
   // The tank as fitted: a mod out of upkeep still holds its fuel.
-  const tankDays = rigStats(ctx, w, w.rig.mods).tankDays;
+  const tankDays = rigStats(ctx, w, fittedMods(w)).tankDays;
   const disabled = w.rig.hp === 0;
   const warning = w.over ? null : lowFuelWarning(ctx, w);
   const recovery = canFieldFix(ctx, w) ? 'make camp to fix it' : 'needs a Tool Rack or workshop';
@@ -80,7 +81,7 @@ export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
       </ul>
       <h3>Mods</h3>
       <ul>
-        {w.rig.mods.length === 0 && <li>None yet: build them at a garage, below.</li>}
+        {fittedMods(w).length === 0 && <li>None yet: build them at a garage, below.</li>}
         {modSlots(w).map(({ id, factory, days }, i) => (
           <li key={`${id}-${i}`}>
             {mod(id)}
@@ -88,6 +89,14 @@ export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
             {days ? ` (not working: ${days} days without upkeep)` : ''}
           </li>
         ))}
+        {w.rig.ace && (
+          <li>
+            {mod(w.rig.ace.mod)}{' '}
+            {w.crew.some((o) => o.id === w.rig.ace?.driver)
+              ? '(an Ace Driver’s free mod, no upkeep)'
+              : '(not working: its Ace Driver is gone)'}
+          </li>
+        )}
       </ul>
     </section>
   );

@@ -85,7 +85,8 @@
               "name": "Mother Agathe",
               "skill": 2,
               "tools": 0,
-              "cyberStock": 4
+              "cyberStock": 4,
+              "rentPerDay": 500
             },
             "codesmith": true
           }
@@ -447,7 +448,8 @@
               "name": "Brother Silt",
               "skill": 3,
               "tools": 0,
-              "cyberStock": 4
+              "cyberStock": 4,
+              "rentPerDay": 500
             },
             "codesmith": false
           }
@@ -876,7 +878,8 @@
               "name": "The Ashen Doctor",
               "skill": 4,
               "tools": 1,
-              "cyberStock": 6
+              "cyberStock": 6,
+              "rentPerDay": 500
             },
             "codesmith": false
           }

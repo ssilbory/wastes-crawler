@@ -1,57 +1,61 @@
-// Keeping up the rig's mods (vendor/cwn-srd/ 2.8.3 Maintaining Mods, 3.9.4 Vehicle Mods): each tech
-// keeps up as many mods as their maintenance score allows, and only mods they could build.
-import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
-import { canBuildMod, maintenanceScore, ITEM_FAILS_AFTER_DAYS } from '../../../rules/cwn/mods.ts';
-import { modTech } from '../gear-mods.ts';
-import { operatorSheet } from '../sheet.ts';
-import { modsOf } from '../vehicle-mods.ts';
+// A day's upkeep of the crew's mods (vendor/cwn-srd/ 2.8.3 Maintaining Mods): those mod-upkeep.ts
+// finds a tech for are kept up, and the rest go another day without, the rig's and gear's alike.
+import type { FittedMod, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import { ITEM_FAILS_AFTER_DAYS } from '../../../rules/cwn/mods.ts';
+import { gearAt, setMods, type GearLine, type GearPlace } from './modded-gear.ts';
+import { upkeepPlan, type UpkeepMod } from './mod-upkeep.ts';
 import { addLog, factorySlots, type WastesContext } from './world.ts';
 
 /**
- * Which of the rig's mods the crew can keep up, in the order they went on, Tinkers keeping up
- * more (1.6.1). Factory mods need no upkeep and take no tech's time (Sam's call, 2026-12-09).
+ * Which of the rig's mods are kept up, by slot: those a tech has room for, and the factory mods,
+ * which need no upkeep and take no tech's time (Sam's call, 2026-12-09).
  */
 export function keptUp(ctx: WastesContext, w: WastesWorld): Set<string> {
-  const all = modsOf(ctx.data, ctx.rules.vehicles);
-  const room = new Map(
-    w.crew.map((o) => {
-      const m = operatorSheet(ctx.data, ctx.rules, o).modifiers;
-      return [o.id, maintenanceScore(m.int, m.con, o.skills.fix ?? null, modTech(o).tinker)];
-    }),
-  );
-  const kept = new Set<string>();
-  const factory = factorySlots(w);
-  w.rig.mods.forEach((id, i) => {
-    if (factory.has(i)) {
-      kept.add(`${i}`);
-      return;
-    }
-    const mod = all.find((m) => m.id === id);
-    const tech = mod
-      ? w.crew.find((o) => (room.get(o.id) as number) > 0 && canBuildMod(modTech(o), mod))
-      : undefined;
-    if (!tech) return;
-    room.set(tech.id, (room.get(tech.id) as number) - 1);
-    kept.add(`${i}`);
+  const kept = upkeepPlan(ctx, w).mods.filter((m) => m.place === null && m.tech !== null);
+  return new Set([...factorySlots(w), ...kept.map((m) => m.slot)].map(String));
+}
+
+/** Says when a mod stops working, works again, or stops what it's on (2.8.3). */
+function report(w: WastesWorld, m: UpkeepMod): void {
+  const days = m.days + 1;
+  if (m.tech) {
+    if (m.days > 0) addLog(w, `${m.name} on ${m.on} is kept up again, and works.`);
+  } else if (days === 1) addLog(w, `No one can keep up ${m.on}'s ${m.name}; it stops working.`);
+  else if (days === ITEM_FAILS_AFTER_DAYS)
+    addLog(w, `A week without upkeep on its ${m.name} stops ${m.on}.`);
+}
+
+/** Moves a piece of gear's mods on a day: the kept lose their days without, the rest gain one. */
+function ageGear(
+  ctx: WastesContext,
+  w: WastesWorld,
+  place: GearPlace,
+  mods: readonly UpkeepMod[],
+): void {
+  const { target } = gearAt(ctx, w, place) as GearLine;
+  const aged = target.mods.map((m, slot): FittedMod => {
+    const out = { ...m };
+    delete out.days;
+    const kept = mods.some((u) => u.place === place && u.slot === slot && u.tech !== null);
+    return kept ? out : { ...out, days: (m.days ?? 0) + 1 };
   });
-  return kept;
+  setMods(w, place, aged);
 }
 
 /**
  * A day's upkeep: kept-up mods clear their backlog (an hour's work); the rest go another day
- * without, and stop working (2.8.3). Factory mods are always kept up, so only built ones backlog.
+ * without, and stop working (2.8.3). The rig's built mods count in its backlog, the gear's on
+ * the mods themselves.
  */
 export function upkeep(ctx: WastesContext, w: WastesWorld): void {
-  const kept = keptUp(ctx, w);
-  const all = modsOf(ctx.data, ctx.rules.vehicles);
-  const backlog: Record<string, number> = {};
-  w.rig.mods.forEach((id, i) => {
-    if (kept.has(`${i}`)) return;
-    backlog[id] = (w.rig.backlog[id] ?? 0) + 1;
-    const name = all.find((m) => m.id === id)?.name ?? id;
-    if (backlog[id] === 1) addLog(w, `No one can keep up the rig's ${name}; it stops working.`);
-  });
-  w.rig.backlog = backlog;
+  const { mods } = upkeepPlan(ctx, w);
+  const short = mods.filter((m) => m.place === null && m.tech === null);
+  // The backlog goes by id, so a kept copy of a mod doesn't work again while another goes without.
+  const stillShort = (m: UpkeepMod) => m.place === null && short.some((x) => x.name === m.name);
+  for (const m of mods) if (!m.tech || !stillShort(m)) report(w, m);
+  w.rig.backlog = Object.fromEntries(short.map((m) => [w.rig.mods[m.slot] as string, m.days + 1]));
+  const places = new Set(mods.flatMap((m) => (m.place ? [m.place] : [])));
+  for (const place of places) ageGear(ctx, w, place, mods);
 }
 
 /** 2.8.3: a mod a week without upkeep stops the vehicle it's on. */

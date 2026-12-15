@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { DiceSchema, IdSchema } from '../common.ts';
 
-export const CampJobSchema = z.enum(['sleep', 'watch', 'rig', 'scavenge', 'patch']);
+export const CampJobSchema = z.enum(['sleep', 'watch', 'rig', 'scavenge', 'patch', 'mod']);
 export type CampJob = z.infer<typeof CampJobSchema>;
 
 /** Each operator's job for the night, by operator id. */

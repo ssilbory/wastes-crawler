@@ -7,14 +7,7 @@ import type {
   WastesSite,
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
-import {
-  canBuildMod,
-  modBill,
-  modBuildDays,
-  modCost,
-  stripRefund,
-} from '../../../rules/cwn/mods.ts';
-import { modTech } from '../gear-mods.ts';
+import { modBuildDays, modCost, stripRefund } from '../../../rules/cwn/mods.ts';
 import { modsOf } from '../vehicle-mods.ts';
 import { vehicleStats } from '../vehicles.ts';
 import type { Rng } from '../../../rules/rng.ts';
@@ -22,7 +15,16 @@ import { viewOf } from './map.ts';
 import { payFor, type Payment } from './money.ts';
 import { paymentProblem, siteHere } from './sites.ts';
 import { passDay } from './day.ts';
-import { addLog, factorySlots, rigDesign, fittedTank, type WastesContext } from './world.ts';
+import { crewProblem, modCrew, savedText } from './mod-crew.ts';
+import { nextSeq } from './modded-gear.ts';
+import {
+  addLog,
+  factorySlots,
+  fittedMods,
+  fittedTank,
+  rigDesign,
+  type WastesContext,
+} from './world.ts';
 
 export interface ModOffer {
   mod: VehicleMod;
@@ -36,7 +38,7 @@ export interface ModOffer {
 }
 
 /** The garage where the rig stands, if any. */
-const garageHere = (ctx: WastesContext, w: WastesWorld) =>
+export const garageHere = (ctx: WastesContext, w: WastesWorld) =>
   viewOf(ctx.content, w.map).site(w.position)?.services.workshop ?? null;
 
 // cwn-check makes sure the stock rig is a real model, and a built one was checked when built.
@@ -52,29 +54,31 @@ const base = (ctx: WastesContext, w: WastesWorld) =>
 export function modOffers(ctx: WastesContext, w: WastesWorld): ModOffer[] {
   const garage = garageHere(ctx, w);
   return modsOf(ctx.data, ctx.rules.vehicles).map((mod) => {
-    const techs = w.crew.filter((o) => canBuildMod(modTech(o), mod));
-    const assistant =
-      techs.length > 0 && w.crew.filter((o) => o.skills.fix !== undefined).length > 1;
-    const days = modBuildDays(mod, assistant, true);
-    const tinker = Math.max(0, ...techs.map((o) => modTech(o).tinker));
-    const bill = modBill(
-      { dollars: modCost(base(ctx, w), mod.costPercent), components: mod.components },
-      tinker,
-    );
+    const needs = { fix: mod.fix, drive: mod.drive };
+    const crew = modCrew(w, needs, {
+      dollars: modCost(base(ctx, w), mod.costPercent),
+      components: mod.components,
+    });
+    const { bill } = crew;
+    const days = modBuildDays(needs, crew.assistant, true);
     const dollars = bill.dollars + (garage?.rentPerDay ?? 0) * days;
-    const fit = vehicleStats(ctx.data, ctx.rules.vehicles, {
-      ...rigDesign(ctx, w),
-      mods: [...w.rig.mods, mod.id],
-    }).problems;
-    let problem: string | null = null;
-    if (!garage) problem = 'there’s no garage here';
-    else if (techs.length === 0)
-      problem = `needs a tech with Fix-${mod.fix} and Drive-${mod.drive}`;
-    else if (w.stash.components < bill.components)
-      problem = `needs ${bill.components} special components`;
-    else if (fit.length > 0) problem = fit[0] as string;
+    const problem = garage
+      ? (crewProblem(w, needs, crew) ?? fitProblem(ctx, w, [...fittedMods(w), mod.id]))
+      : 'there’s no garage here';
     return { mod, dollars, components: bill.components, days, problem };
   });
+}
+
+/** What's wrong with the rig carrying these mods, or null. */
+export const fitProblem = (ctx: WastesContext, w: WastesWorld, mods: string[]): string | null =>
+  vehicleStats(ctx.data, ctx.rules.vehicles, { ...rigDesign(ctx, w), mods }).problems[0] ?? null;
+
+/** The next tier among these mods that needs this one under it, in words, or null. */
+export function neededBy(ctx: WastesContext, id: string, mods: readonly string[]): string | null {
+  const tier = ctx.rules.vehicles.mods.find((r) => r.requires === id && mods.includes(r.id));
+  if (!tier) return null;
+  const all = modsOf(ctx.data, ctx.rules.vehicles);
+  return `remove ${(all.find((m) => m.id === tier.id) as VehicleMod).name} first`;
 }
 
 /** The special components paid for the rig's mod in this slot: as recorded, else its list count. */
@@ -105,6 +109,8 @@ export function buildMod(
   if (unpaid) return unpaid;
   w.stash.components -= offer.components;
   w.rig.paid = [...w.rig.mods.map((_, i) => paidAt(ctx, w, i)), offer.components];
+  const seq = nextSeq(w);
+  w.rig.seq = [...w.rig.mods.map((_, i) => w.rig.seq?.[i] ?? 0), seq];
   w.rig.mods = [...w.rig.mods, id];
   addLog(
     w,
@@ -127,9 +133,8 @@ export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: R
   const at = w.rig.mods.lastIndexOf(id);
   if (at < 0) return 'the rig has no such mod';
   const rest = w.rig.mods.filter((_, i) => i !== at);
-  const needed = ctx.rules.vehicles.mods.find((r) => r.requires === id && rest.includes(r.id));
-  if (needed)
-    return `remove ${(modsOf(ctx.data, ctx.rules.vehicles).find((m) => m.id === needed.id) as VehicleMod).name} first`;
+  const needed = neededBy(ctx, id, w.rig.ace ? [...rest, w.rig.ace.mod] : rest);
+  if (needed) return needed;
   const tools = vehicleStats(ctx.data, ctx.rules.vehicles, rigDesign(ctx, w)).services.includes(
     'tool-rack',
   );
@@ -137,6 +142,7 @@ export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: R
   const factory = factorySlots(w).has(at);
   const back = factory ? 0 : stripRefund(paidAt(ctx, w, at));
   if (w.rig.paid) w.rig.paid = w.rig.paid.filter((_, i) => i !== at);
+  if (w.rig.seq) w.rig.seq = w.rig.seq.filter((_, i) => i !== at);
   w.rig.mods = rest;
   // A stripped factory mod is gone for good; one built again later needs upkeep.
   const drop = factory ? w.rig.factory.lastIndexOf(id) : -1;
@@ -150,10 +156,7 @@ export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: R
   w.rig.fuel = Math.min(w.rig.fuel, fittedTank(ctx, w));
   const mod = modsOf(ctx.data, ctx.rules.vehicles).find((m) => m.id === id);
   w.stash.components += back;
-  addLog(
-    w,
-    `The crew spends the day stripping ${mod?.name ?? id} off the rig${back > 0 ? `, saving ${back} special component${back > 1 ? 's' : ''}` : ''}.`,
-  );
+  addLog(w, `The crew spends the day stripping ${mod?.name ?? id} off the rig${savedText(back)}.`);
   passDay(ctx, w, rng);
   return null;
 }
