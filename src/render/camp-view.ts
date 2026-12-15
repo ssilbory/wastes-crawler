@@ -75,7 +75,7 @@ export function campView(ctx: WastesContext, w: WastesWorld): CampView {
   }));
   const lost = lostRest(w);
   const site = siteHere(ctx, w);
-  const alert = w.crew.find((o) => o.foci.some((f) => f.id === 'alert'));
+  const alert = w.crew.find((o) => canWork(o) && o.foci.some((f) => f.id === 'alert'));
   return {
     rows,
     notes: [

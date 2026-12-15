@@ -40,6 +40,10 @@ describe('the camp panel', () => {
     expect(campView(tinyCtx, w).notes[1]).toBe(
       "Foes may come in the night, but Ana is Alert: the crew won't be caught unaware.",
     );
+    w.crew = [operator('a', { hp: 0 })];
+    expect(campView(tinyCtx, w).notes[1]).toBe(
+      'Foes may come in the night: a watch may spot them before they strike.',
+    );
     w.crew = [operator('a', { foci: [] })];
     w.living = { ...w.living, squatting: true };
     expect(campView(tinyCtx, w).notes.slice(1)).toEqual([

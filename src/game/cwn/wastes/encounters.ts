@@ -78,7 +78,7 @@ export function meet(
     addLog(
       w,
       ambush === 'spotted'
-        ? `The watch spots ${name} creeping up on the camp.`
+        ? `The crew spots ${name} creeping up on the camp.`
         : `${name} hit the camp in the night.`,
     );
   else

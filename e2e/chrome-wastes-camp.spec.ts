@@ -61,7 +61,7 @@ test('foes who come at the camp in the night meet the watch', async ({ page }) =
   await editWorld(page, { rng: createRng(6).state() });
   await makeCamp(page);
   const encounter = page.getByRole('group', { name: 'Encounter' });
-  await expect(encounter).toContainText('creep up on the camp, but the watch spotted them.');
+  await expect(encounter).toContainText('creep up on the camp, but the crew saw them coming.');
   await expect(encounter.getByRole('button', { name: /^(Drive off|Run)$/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'The City Edge: day 2' })).toBeVisible();
 });

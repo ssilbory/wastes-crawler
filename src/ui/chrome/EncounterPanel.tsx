@@ -49,7 +49,7 @@ export function EncounterPanel(props: {
         {enc.ambush === 'surprised'
           ? 'hit the camp before anyone wakes.'
           : enc.ambush === 'spotted'
-            ? 'creep up on the camp, but the watch spotted them.'
+            ? 'creep up on the camp, but the crew saw them coming.'
             : enc.caught
               ? 'have the rig.'
               : enc.hostile
