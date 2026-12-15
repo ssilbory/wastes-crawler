@@ -18,7 +18,7 @@ function Highway({ cells }: { cells: WastesCell[] }) {
       <path d={d} stroke="#e8ad71" stroke-width="9" />
       <path d={d} stroke="#37323a" stroke-width="7.5" />
       <path d={d} stroke="#635052" stroke-width="6" stroke-dasharray="7 2 1 4" />
-      <path d={d} stroke="#f9c762" stroke-width="1.1" stroke-dasharray="3 4" />
+      <path class="wc-road-line" d={d} stroke="#f9c762" stroke-width="1.1" stroke-dasharray="3 4" />
       {cells
         .filter((c) => c.road && !c.site)
         .map((c) => (
@@ -46,6 +46,7 @@ function Landmark({ kind }: { kind: WastesCell['siteKind'] }) {
         />
         <path fill="#a7aca5" d="M-11-8h6v2h-6zM5-8h6v2H5zM-10-5h2V6h-2zM6-5h2V6H6zM-5-4H5v2H-5z" />
         <path fill="#ffad51" d="M-10-10h3v2h-3zM7-10h3v2H7zM-4 0h8v2h-8z" />
+        <path class="wc-lamps" d="M-10-11h3v3h-3zM7-11h3v3H7zM-4 0h8v2h-8z" />
       </g>
     );
   if (kind === 'crawl')
@@ -67,6 +68,7 @@ function Landmark({ kind }: { kind: WastesCell['siteKind'] }) {
       />
       <path fill="#ffc971" d="M-12 0l6-5 6 5zM-2-8l4-3 6 3v2H-2zM-8 2h2v3h-2zM6 1h3v2H6z" />
       <path fill="#cf8063" d="M-2-6h9v3h-9zM-10 0h2v5h-2zM0-3h1v9H0zM5-3h1v9H5z" />
+      <path class="wc-lamps" d="M-8 1h3v4h-3zM-2-6h3v2h-3zM3-6h3v2H3zM2 0h2v4H2zM6 1h3v2H6z" />
     </g>
   );
 }
@@ -136,10 +138,31 @@ function labelY(site: WastesCell, markers: WastesCell[], westUp: boolean) {
 export function WastesChart({ cells, width, height, westUp }: ChartProps) {
   const known = cells.filter((c) => c.glyph);
   const signature = known.map((c) => [c.key, c.glyph, c.road, c.site].join(':')).join('|');
-  const land = useMemo(
-    () => (
+  const land = useMemo(() => {
+    const outline = known.map((c) => 'M' + c.points + 'Z').join('');
+    return (
       <>
         <defs>
+          <radialGradient id="wc-halo">
+            <stop stop-color="#fff2a3" />
+            <stop offset=".6" stop-color="#ffb530" stop-opacity=".64" />
+            <stop offset="1" stop-color="#ff6e18" stop-opacity="0" />
+          </radialGradient>
+          <clipPath id="wc-explored">
+            <path d={outline} />
+          </clipPath>
+          <pattern id="wc-dust" width="128" height="96" patternUnits="userSpaceOnUse">
+            <path
+              opacity=".46"
+              fill="#fff2ae"
+              d="M6 12h9v.6H6zM18 11h2v1h-2zM24 9h1v1h-1zM51 71h15v.5H51zM72 69h3v1h-3zM96 41h6v.7h-6zM87 43h2v1h-2zM9 75h2v1H9zM108 84h1v1h-1z"
+            />
+            <path
+              opacity=".16"
+              fill="#ffdd9a"
+              d="M1 15h12v-1h11v-1h15v1H27v1h-8v1H1zM73 46h11v-1h19v-1h11v1h-8v1H92v1H73z"
+            />
+          </pattern>
           <pattern id="wc-grit" width={grit.tile} height={grit.tile} patternUnits="userSpaceOnUse">
             <path fill="#170f17" opacity=".55" d={grit.specks} />
             <path fill="none" stroke="#ffda99" opacity=".26" stroke-width=".7" d={grit.fibres} />
@@ -154,18 +177,21 @@ export function WastesChart({ cells, width, height, westUp }: ChartProps) {
             <path stroke="#3b4545" stroke-width=".8" d="M16 15.59h4M18 13.59v4" />
           </pattern>
         </defs>
-        <rect fill="url(#wc-grid)" width={width} height={height} />
+        <rect fill="url(#wc-grid)" width={width} height={height} opacity=".58" />
         <g class="chart-land">
           {known.map((c) => (
             <Terrain glyph={c.glyph} cell={c} key={c.key} />
           ))}
-          <path fill="url(#wc-grit)" d={known.map((c) => 'M' + c.points + 'Z').join('')} />
+          <path fill="url(#wc-grit)" d={outline} />
+          <path class="wc-tint" d={outline} />
           <Highway cells={known} />
         </g>
+        <g clip-path="url(#wc-explored)">
+          <rect class="wc-dust" x="-128" width={width + 128} height={height} fill="url(#wc-dust)" />
+        </g>
       </>
-    ),
-    [signature, width, height],
-  );
+    );
+  }, [signature, width, height]);
   return (
     <g class="wastes-chart" pointer-events="none" aria-hidden="true">
       {land}
@@ -204,6 +230,9 @@ export function WastesMarkers({
             data-mark={c.key}
           >
             <g transform={shared ? 'translate(0 -5) scale(.74)' : undefined}>
+              {c.site && c.siteKind !== 'crawl' && (
+                <circle class="wc-halo" r="21" fill="url(#wc-halo)" />
+              )}
               {c.site && <Landmark kind={c.siteKind} />}
               {c.wreck && (
                 <g transform={c.exit ? 'translate(-5 0) scale(.7)' : undefined}>

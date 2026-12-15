@@ -1,0 +1,83 @@
+.wastes-sky {
+  grid-area: 1 / 1;
+  position: relative;
+  background: #161e26;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wastes-sky svg {
+  position: absolute;
+  width: 100%;
+  height: max(106px, 12vw);
+}
+
+.wastes-exploration .wastes-map,
+.wastes-map .hex-map {
+  background: transparent;
+}
+
+@media (min-width: 761px) {
+  .wc-orbit {
+    transform: translate(156px, -3px);
+  }
+}
+
+[data-light='morning'] .wc-tint {
+  fill: #ff952321;
+}
+
+[data-light='midday'] .wc-tint {
+  fill: #ffe9a60d;
+}
+
+[data-light='dusk'] .wc-tint {
+  fill: #a32b443d;
+}
+
+[data-light='night'] .wc-tint {
+  fill: #10276096;
+}
+
+[data-light='night'] .wc-road-line {
+  stroke: #ffda84;
+}
+
+[data-light='night'] .wc-dust {
+  opacity: 0.45;
+}
+
+.wc-lamps {
+  fill: #fff5a7;
+}
+
+.wc-lamps,
+.wc-halo {
+  display: none;
+}
+
+:is([data-light='dusk'], [data-light='night']) :is(.wc-lamps, .wc-halo) {
+  display: inline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wc-dust {
+    animation: wc-drift 20s linear infinite;
+  }
+
+  .wc-storm {
+    animation: wc-bank 32s ease-in-out alternate infinite;
+  }
+}
+
+@keyframes wc-drift {
+  to {
+    transform: translateX(128px);
+  }
+}
+
+@keyframes wc-bank {
+  to {
+    transform: translateX(27px);
+  }
+}

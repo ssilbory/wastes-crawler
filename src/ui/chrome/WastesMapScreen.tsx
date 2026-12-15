@@ -27,6 +27,7 @@ import { CrewStrip } from './CrewStrip.tsx';
 import { dollars } from './data.ts';
 import { EncounterPanel, roadGetaway } from './EncounterPanel.tsx';
 import { WastesChart, WastesMarkers } from './WastesChart.tsx';
+import { drivingLight, WastesSky } from './WastesSky.tsx';
 import { TerrainDefs } from './WastesTerrain.tsx';
 import { WastesMapActions } from './WastesMapActions.tsx';
 import { LOW_FUEL } from '../../game/cwn/wastes/journey.ts';
@@ -116,6 +117,7 @@ export function WastesMapScreen(props: {
   const somethingHere =
     !!siteHere(ctx, world) || !!view.exit(world.position) || scouts(ctx, world).length > 0;
   const per = ctx.content.travel.stepsPerDay;
+  const light = drivingLight(world.steps, per);
   const rigHp = rigStats(ctx, world).hp;
   const hexes = path ? `${path.length} hex${path.length === 1 ? '' : 'es'}` : 'no route';
   return (
@@ -157,7 +159,8 @@ export function WastesMapScreen(props: {
         tabs={props.tabs}
       />
       <div class="world-main">
-        <div class="world-left">
+        <div class="world-left" data-light={light}>
+          {!shown && <WastesSky light={light} day={world.day} />}
           {shown ? (
             <ChaseScreen scene={shown.scene} result={shown.result}>
               {enc ? (
