@@ -1,0 +1,179 @@
+import { expect, test, type Page } from '@playwright/test';
+import { expectRoadLog, hereAction, ROSTER } from './chrome-wastes-world.ts';
+import { inWindow } from './windows.ts';
+
+// Chrome Wastes jobs (docs/rules-adaptation.md, Chrome Wastes: Jobs): givers' boards, the Contracts
+// journal, and each kind of job from taking it to its pay.
+
+/** Starts a game in the wastes, or the magical world, with Rook alone. */
+async function rollOut(page: Page, seed: string, magicWorld = false) {
+  await page.addInitScript((roster) => {
+    localStorage.setItem('wastes-crawler.chrome.operators', roster);
+  }, ROSTER);
+  await page.goto(`/#/chrome/wastes/seed/${seed}`);
+  if (magicWorld) await page.getByRole('radio', { name: /The magical world/ }).check();
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await expect(page.getByRole('button', { name: 'Here', exact: true })).toBeVisible();
+}
+
+/** Changes the saved game, then reloads it. */
+async function editWorld(page: Page, patch: string) {
+  await page.evaluate((code) => {
+    const key = 'wastes-crawler.chrome.world';
+    const w = JSON.parse(localStorage.getItem(key) as string);
+    new Function('w', code)(w);
+    localStorage.setItem(key, JSON.stringify(w));
+  }, patch);
+  await page.reload();
+}
+
+const done = (...ids: string[]) =>
+  ids.map((id) => `w.quests['${id}'] = { status: 'done', step: 1, acceptedDay: 1 };`).join('');
+const job = (page: Page, name: string) => page.getByRole('group', { name, exact: true });
+const accept = (page: Page, name: string) =>
+  job(page, name).getByRole('button', { name: 'Accept contract' });
+
+/** Expects the page no wider than the screen. */
+async function expectNoOverflow(page: Page) {
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+  ).toBeLessThanOrEqual(0);
+}
+
+test('a boss job pays in the field and opens the next', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await rollOut(page, 'job-boss');
+  await editWorld(
+    page,
+    `${done('transit-records')} w.position = { col: 14, row: 12 };
+     Object.assign(w.crew[0], { hp: 500, maxHp: 500 }); w.stash.bullets = 200;`,
+  );
+  await hereAction(page, 'Visit Rustwater');
+  await expect(job(page, 'Water Filters East')).toContainText('First: Razor Kane.');
+  await expect(job(page, 'Razor Kane')).toContainText('400 bullets, 60 scrap');
+  await accept(page, 'Razor Kane').click();
+  await expect(job(page, 'Razor Kane')).toContainText('The Chop Shop · The City Edge (10,20)');
+  await expectNoOverflow(page);
+
+  await editWorld(page, 'w.position = { col: 10, row: 20 };');
+  await hereAction(page, 'Go into The Chop Shop');
+  await editWorld(
+    page,
+    `w.crawl.fight = { key: null, sentry: null, rung: 'razor', count: 1, foes:
+      { kind: 'npc', id: 'gang-member', count: 1, weight: 1, bullets: null, scrap: null, fuel: null } };`,
+  );
+  await page.getByRole('button', { name: 'Fight', exact: true }).click();
+  await page.getByRole('button', { name: 'Auto-resolve' }).click();
+  await page.getByRole('button', { name: 'Back to the crawl' }).click();
+  await expectRoadLog(page, 'Dez Marchetti pays for Razor Kane: 400 bullets, 60 scrap.');
+  await inWindow(page, 'Contracts', async (journal) => {
+    const razor = journal.getByRole('listitem').filter({ hasText: 'Razor Kane' });
+    await expect(razor).toContainText('Completed');
+    await expect(razor.getByRole('button')).toHaveCount(0);
+  });
+
+  await editWorld(page, "w.crawl = null; w.map = 'dead-suburbs'; w.position = { col: 8, row: 7 };");
+  const levelUp = page.getByRole('dialog', { name: /^Level up/ });
+  await levelUp.getByRole('button', { name: 'Close', exact: true }).click();
+  await hereAction(page, 'Visit Cul-de-Sac Seven');
+  await accept(page, 'The Dogfather').click();
+  await expect(job(page, 'The Dogfather')).toContainText('The Kennel · The Dead Suburbs (26,18)');
+  await expectNoOverflow(page);
+});
+
+test('a cargo run crosses to the next map and pays on arrival', async ({ page }) => {
+  await rollOut(page, 'job-cargo');
+  await editWorld(
+    page,
+    `${done('transit-records', 'job-razor')} w.ladder.beaten = ['razor'];
+     w.position = { col: 14, row: 12 };`,
+  );
+  await hereAction(page, 'Visit Rustwater');
+  await accept(page, 'Water Filters East').click();
+  await editWorld(page, 'w.position = { col: 31, row: 12 };');
+  await hereAction(page, 'Take the highway east to the Dead Suburbs');
+  await expect(page.locator('[data-hex="8,7"]')).toHaveAccessibleName(
+    /Cul-de-Sac Seven.*Water Filters East/,
+  );
+  // Skip the drive to the next hex over, with that hex scouted empty.
+  await editWorld(page, "w.position = { col: 8, row: 6 }; w.scouted = { '8,7': -1 };");
+  await page.locator('[data-hex="8,7"]').click();
+  await page.getByRole('button', { name: 'Travel there' }).click();
+  await expectRoadLog(page, 'Return to June Abara in Cul-de-Sac Seven for the reward.');
+  await hereAction(page, 'Visit Cul-de-Sac Seven');
+  await job(page, 'Water Filters East').getByRole('button', { name: 'Collect the pay' }).click();
+  await expect(job(page, 'Water Filters East')).toHaveCount(0);
+  await expectRoadLog(page, 'June Abara pays for Water Filters East: 200 bullets, 40 scrap.');
+});
+
+test('an item turns up in the first cache, and goes back to its giver', async ({ page }) => {
+  await rollOut(page, 'job-item');
+  await editWorld(page, 'w.position = { col: 20, row: 4 };');
+  await hereAction(page, 'Visit Sawtooth Market');
+  await accept(page, 'The Pump Regulator').click();
+  await editWorld(page, 'w.position = { col: 25, row: 18 }; w.stockSeed = 1;');
+  await hereAction(page, 'Go into The Heap');
+  // With this stock there is a cache at 1,4.
+  await editWorld(page, 'w.crawl.at = { x: 1, y: 4 };');
+  await page.getByRole('button', { name: 'Loot', exact: true }).click();
+  await expectRoadLog(page, 'The crew finds a pump regulator.');
+  await editWorld(page, 'w.crawl = null; w.position = { col: 20, row: 4 };');
+  await inWindow(page, 'Contracts', async (journal) => {
+    await expect(journal).toContainText('Ready to deliver');
+    await expect(journal).toContainText('Sawtooth Market · The City Edge (20,4)');
+  });
+  await hereAction(page, 'Visit Sawtooth Market');
+  await job(page, 'The Pump Regulator').getByRole('button', { name: 'Hand it over' }).click();
+  await expect(page.getByRole('region', { name: 'Jobs from Old Pilar' })).toContainText(
+    'No more work for the crew here.',
+  );
+  await expectRoadLog(page, 'Old Pilar pays for The Pump Regulator: 100 bullets, 20 scrap.');
+});
+
+test('an abandoned job can be taken again', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await rollOut(page, 'job-abandon');
+  await hereAction(page, 'Visit Gate Nine');
+  await accept(page, 'Transit records').click();
+  await expect(accept(page, 'Transit records')).toHaveCount(0);
+  await inWindow(page, 'Contracts', async (journal) => {
+    await journal.getByRole('button', { name: 'Abandon Transit records' }).click();
+    await journal.getByRole('button', { name: 'Abandon this job' }).click();
+    await expect(journal).toHaveText('No contracts accepted.');
+  });
+  await page.reload();
+  await hereAction(page, 'Visit Gate Nine');
+  await accept(page, 'Transit records').click();
+  await inWindow(page, 'Contracts', async (journal) => {
+    await expect(journal).toContainText('In progress');
+  });
+});
+
+test('an older save keeps its active contract', async ({ page }) => {
+  await rollOut(page, 'job-old-save');
+  await editWorld(
+    page,
+    `w.version = 2; w.contract = 'active'; delete w.quests; delete w.stash.cargo;`,
+  );
+  const source = page.locator('[data-hex="12,7"]');
+  await expect(source).toHaveAccessibleName(/Old Transit Hub.*Transit records/);
+  await inWindow(page, 'Contracts', async (journal) => {
+    await expect(journal.getByRole('heading', { name: 'Transit records' })).toBeVisible();
+    await expect(journal).toContainText('In progress');
+  });
+});
+
+test('the magical world names no boss and no job of the wastes', async ({ page }) => {
+  await rollOut(page, 'job-magic', true);
+  await inWindow(page, 'Leads', async (leads) => {
+    await expect(leads).toHaveText('LeadsNo one out here has named a boss to hunt.');
+  });
+  await inWindow(page, 'Contracts', async (journal) => {
+    await expect(journal).toHaveText('No contracts accepted.');
+  });
+  await expect(page.getByRole('heading', { name: 'The Blighted Edge: day 1' })).toBeVisible();
+  await hereAction(page, 'Visit Last Haven');
+  await expect(page.getByRole('region', { name: 'Last Haven' })).toBeVisible();
+  await expect(page.getByRole('region', { name: /^Jobs from/ })).toHaveCount(0);
+});

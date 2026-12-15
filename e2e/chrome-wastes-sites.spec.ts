@@ -360,7 +360,7 @@ test('delivering the transit records opens the Gate Nine codesmith on later visi
   const source = page.locator('[data-hex="12,7"]');
   await expect(source).toHaveAccessibleName(/Unexplored/);
   await gate.click();
-  const contract = page.getByRole('region', { name: 'Contract' });
+  const contract = page.getByRole('group', { name: 'Transit records' });
   const kit = contract.getByRole('button', { name: /Buy a remote link kit/ });
   await expect(kit).toHaveCount(0);
   await inWindow(page, 'Contracts', async (journal) => {

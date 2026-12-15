@@ -39,7 +39,7 @@ test('shows explored terrain and landmarks while retaining keyboard navigation',
       [i % 16, 6 + Math.floor(i / 16)].join(','),
     );
     w.position = { col: 11, row: 6 };
-    w.contract = 'active';
+    w.quests = { 'transit-records': { status: 'active', step: 0, acceptedDay: 1 } };
     localStorage.setItem(key, JSON.stringify(w));
   });
   await page.reload();
