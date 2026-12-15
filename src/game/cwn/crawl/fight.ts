@@ -93,7 +93,7 @@ function wardenOf(ctx: WastesContext, site: string): Battle['warden'] {
 
 /** A rung's boss, under its own name, with any spirits it brings. */
 function bossSide(ctx: WastesContext, boss: NonNullable<LadderRung['boss']>): Combatant[] {
-  const as = { id: 'boss', name: boss.name };
+  const as = { id: 'boss', name: boss.name, boss: true };
   if ('npc' in boss) {
     const npc = ctx.data.npcs.find((n) => n.id === boss.npc) as Npc;
     return [{ ...npcCombatant(ctx.data, npc, 99, 'close'), ...as }];

@@ -5,6 +5,7 @@ import { cwnBreaks, cwnMoraleRoll } from '../../../rules/cwn/core.ts';
 import { CWN_MORTAL_ROUNDS } from '../../../rules/cwn/injury.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { isUp } from './attack.ts';
+import { flee } from './harm.ts';
 import { endPrograms } from './hacking.ts';
 import { endSpellRound, startSpellTurn } from './conditions.ts';
 import { releaseSpirits } from './spirits.ts';
@@ -84,10 +85,8 @@ export function checkMorale(b: Battle, rng: Rng): void {
   const roll = cwnMoraleRoll(rng);
   b.log.push(`The foes check their morale (${roll}).`);
   for (const c of foes.filter(isUp)) {
-    if (cwnBreaks(roll, c.morale as number)) {
-      c.status = 'fled';
-      b.log.push(`${c.name} breaks and runs.`);
-    }
+    if (cwnBreaks(roll, c.morale as number))
+      b.log.push(flee(c) ? `${c.name} breaks and runs.` : `${c.name} won’t run.`);
   }
 }
 

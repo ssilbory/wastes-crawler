@@ -10,6 +10,13 @@ import type { Battle, Combatant, Side } from './types.ts';
 
 export const isUp = (c: Combatant) => c.status === 'up';
 
+/** Takes someone out of the fight as fled; false for a ladder boss, who never runs (Sam's call). */
+export function flee(c: Combatant): boolean {
+  if (c.boss) return false;
+  c.status = 'fled';
+  return true;
+}
+
 export const hasWorkingVehicle = (b: Battle, side: Side): boolean =>
   b.combatants.some((c) => c.side === side && c.kind === 'vehicle' && isUp(c));
 
@@ -48,10 +55,9 @@ function wreck(b: Battle, rng: Rng, vehicle: Combatant, damage: number): void {
       fall(b, rng, c, false, c.hp, true);
     }
     if (!isUp(c)) continue;
-    if (hasWorkingVehicle(b, vehicle.side)) {
-      c.status = 'fled';
+    if (hasWorkingVehicle(b, vehicle.side) && flee(c))
       b.log.push(`${c.name} is left behind at the wreck.`);
-    } else b.log.push(`${c.name} crawls out of the wreck.`);
+    else b.log.push(`${c.name} crawls out of the wreck.`);
   }
 }
 

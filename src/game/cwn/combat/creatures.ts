@@ -140,7 +140,7 @@ export function creatureGroup(
   index: number,
   band: Band,
   /** A boss's own id and name. */
-  as: { id?: string; name?: string } = {},
+  as: { id?: string; name?: string; boss?: boolean } = {},
 ): Combatant[] {
   const foe = { ...creatureCombatant(data, rules, c, index, band), ...as };
   const kit = foe.summon;

@@ -37,7 +37,7 @@ export function foeStats(c: Combatant): string {
     ...(c.mage ? [`casts ${c.mage.prepared.map((s) => s.name).join(', ')}`] : []),
     ...(c.summon ? [`summons ${c.summon.designs.map((d) => d.name).join(', ')}`] : []),
     ...(c.zombie?.undead ? ['undead'] : []),
-    c.morale === null ? 'never breaks' : `Morale ${c.morale}`,
+    c.morale === null || c.boss ? 'never breaks' : `Morale ${c.morale}`,
     ...(c.kind === 'machine' ? [] : [`save ${c.physicalSave}+`]),
   ].join(', ');
 }
@@ -69,12 +69,14 @@ function foeOf(ctx: WastesContext, key: string): Foe | null {
   }
   const boss = findRung(ctx, id)?.boss;
   if (!boss) return null;
-  return 'npc' in boss
-    ? asNpc(
-        ctx.data.npcs.find((n) => n.id === boss.npc),
-        boss.name,
-      )
-    : asCreature(boss.creature, boss.name);
+  const foe =
+    'npc' in boss
+      ? asNpc(
+          ctx.data.npcs.find((n) => n.id === boss.npc),
+          boss.name,
+        )
+      : asCreature(boss.creature, boss.name);
+  return foe && { ...foe, c: { ...foe.c, boss: true } };
 }
 
 /** Every kind of foe the crew has met, in the order first met; numbers only for those beaten. */
