@@ -480,8 +480,262 @@
       ]
     }
   },
-  "givers": [],
-  "jobs": [],
+  "givers": [
+    {
+      "id": "ines-calloway",
+      "name": "Ines Calloway",
+      "site": "last-haven",
+      "text": "She rations Last Haven's food, and she can tell you how many days are left."
+    },
+    {
+      "id": "hob-tarrow",
+      "name": "Hob Tarrow",
+      "site": "mirefold",
+      "text": "He digs Mirefold's graves. Lately he digs them deeper."
+    },
+    {
+      "id": "nan-oakes",
+      "name": "Nan Oakes",
+      "site": "gristmill",
+      "text": "She owns the mill, and every loaf in the Hollow Reach starts on her scales."
+    },
+    {
+      "id": "ilse-dunmore",
+      "name": "Keeper Ilse Dunmore",
+      "site": "last-light",
+      "text": "She lights the beacon at dusk and sits up to see who reaches it."
+    }
+  ],
+  "jobs": [
+    {
+      "id": "job-vr-drone",
+      "name": "The Doorman",
+      "giver": "ines-calloway",
+      "summary": "The Annex has a pantry and a clinic nobody has touched, and a thing with a rifle that still guards the door. Put it down and Last Haven pays the moment it drops.",
+      "prerequisites": {
+        "quests": [],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "kill",
+          "rung": "vr-drone",
+          "text": "Beat the Doorman at the Arcology Annex."
+        }
+      ],
+      "reward": {
+        "bullets": 400,
+        "scrap": 60,
+        "credits": 0,
+        "xp": 0,
+        "atOnce": true
+      },
+      "completion": "The Doorman is off shift. Last Haven can pick over the Annex by daylight."
+    },
+    {
+      "id": "annex-seed",
+      "name": "The Seed Vault",
+      "giver": "ines-calloway",
+      "summary": "The arcology grew its own food, so there's seed in the Annex somewhere, sealed and labelled. Check the caches. I want a harvest before I run out of days to count.",
+      "prerequisites": {
+        "quests": [],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "fetch",
+          "site": "arcology-annex",
+          "item": "a case of sealed seed",
+          "text": "Search the caches in the Arcology Annex for a case of sealed seed.",
+          "back": "Take the sealed seed to Ines Calloway in Last Haven."
+        }
+      ],
+      "reward": {
+        "bullets": 100,
+        "scrap": 20,
+        "credits": 0,
+        "xp": 1
+      },
+      "completion": "The seed is good. Last Haven will eat next year."
+    },
+    {
+      "id": "job-spirit-caller",
+      "name": "Sister Marrow",
+      "giver": "hob-tarrow",
+      "summary": "I bury them, and Sister Marrow sings them back up. She's in the Charnel Mall with her spirits and my last three funerals. Finish her and Mirefold pays on the spot.",
+      "prerequisites": {
+        "quests": ["job-vr-drone"],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "kill",
+          "rung": "spirit-caller",
+          "text": "Beat Sister Marrow at the Charnel Mall."
+        }
+      ],
+      "reward": {
+        "bullets": 600,
+        "scrap": 90,
+        "credits": 0,
+        "xp": 0,
+        "atOnce": true
+      },
+      "completion": "Sister Marrow is dead, and Mirefold's graves stay filled."
+    },
+    {
+      "id": "cargo-gristmill",
+      "name": "A Belt for the Mill",
+      "giver": "hob-tarrow",
+      "payer": "nan-oakes",
+      "summary": "The road east is quiet with Marrow gone, and Gristmill has been stopped since its drive belt tore. I stitched a new one. Take it to Nan Oakes in the Hollow Reach. She pays on arrival.",
+      "prerequisites": {
+        "quests": ["job-spirit-caller"],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "deliver",
+          "item": "a drive belt",
+          "to": "gristmill",
+          "text": "Drive the belt to Gristmill in the Hollow Reach."
+        }
+      ],
+      "reward": {
+        "bullets": 200,
+        "scrap": 40,
+        "credits": 0,
+        "xp": 1
+      },
+      "completion": "The wheel turns, and Gristmill grinds again."
+    },
+    {
+      "id": "job-orc-warboss",
+      "name": "Warboss Harrok",
+      "giver": "nan-oakes",
+      "summary": "Marrow sold her dead to Harrok, and when she ran short he started taking my millhands. He sits in Skullgate Hold behind his veterans. Kill him and the mill pays at once.",
+      "prerequisites": {
+        "quests": ["job-spirit-caller"],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "kill",
+          "rung": "orc-warboss",
+          "text": "Beat Warboss Harrok at Skullgate Hold."
+        }
+      ],
+      "reward": {
+        "bullets": 1000,
+        "scrap": 150,
+        "credits": 0,
+        "xp": 0,
+        "atOnce": true
+      },
+      "completion": "Warboss Harrok is dead, and the Hold has started fighting itself."
+    },
+    {
+      "id": "job-vr-overseer",
+      "name": "The Overseer",
+      "giver": "nan-oakes",
+      "summary": "Harrok sold my millhands on to the Dream Farm, and the Overseer put them under headsets. Some of them may still be breathing. Shut it down.",
+      "prerequisites": {
+        "quests": ["job-orc-warboss"],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "kill",
+          "rung": "vr-overseer",
+          "text": "Beat the Overseer at the Dream Farm."
+        }
+      ],
+      "reward": {
+        "bullets": 1400,
+        "scrap": 210,
+        "credits": 0,
+        "xp": 0,
+        "atOnce": true
+      },
+      "completion": "The feed cuts out. Row by row, the Dream Farm wakes up."
+    },
+    {
+      "id": "cargo-last-light",
+      "name": "Oil for Last Light",
+      "giver": "nan-oakes",
+      "payer": "ilse-dunmore",
+      "summary": "Last Light has been burning its furniture to keep the beacon lit. Take this oil to Keeper Dunmore, out in the Dragon Wastes. She pays on arrival.",
+      "prerequisites": {
+        "quests": ["job-vr-overseer"],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "deliver",
+          "item": "ten drums of lamp oil",
+          "to": "last-light",
+          "text": "Drive the lamp oil to Last Light in the Dragon Wastes."
+        }
+      ],
+      "reward": {
+        "bullets": 500,
+        "scrap": 70,
+        "credits": 0,
+        "xp": 1
+      },
+      "completion": "The beacon burns white again, and the highway can see it."
+    },
+    {
+      "id": "job-troll-brute",
+      "name": "Old Toll",
+      "giver": "ilse-dunmore",
+      "summary": "Old Toll takes one body from every convoy that crosses Troll Bridge. I've sat up for forty that never came in. Break him.",
+      "prerequisites": {
+        "quests": ["job-vr-overseer"],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "kill",
+          "rung": "troll-brute",
+          "text": "Beat Old Toll at Troll Bridge."
+        }
+      ],
+      "reward": {
+        "bullets": 1800,
+        "scrap": 270,
+        "credits": 0,
+        "xp": 0,
+        "atOnce": true
+      },
+      "completion": "Old Toll is dead, and the bridge is free to cross."
+    },
+    {
+      "id": "job-dragon",
+      "name": "Cinderjaw",
+      "giver": "ilse-dunmore",
+      "summary": "Cinderjaw took tribute from everything between here and Last Haven. You've killed the ones who paid it, so it will come looking. Go up to the Roost and kill it first.",
+      "prerequisites": {
+        "quests": ["job-troll-brute"],
+        "minLevel": 1
+      },
+      "objectives": [
+        {
+          "kind": "kill",
+          "rung": "dragon",
+          "text": "Beat Cinderjaw, the dragon on the Roost."
+        }
+      ],
+      "reward": {
+        "bullets": 2500,
+        "scrap": 400,
+        "credits": 0,
+        "xp": 0,
+        "atOnce": true
+      },
+      "completion": "Cinderjaw is dead. For one night, Last Light lets the beacon go out."
+    }
+  ],
   "maps": [
     {
       "id": "blight-edge",
