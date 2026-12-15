@@ -108,7 +108,7 @@ export function modMisfit(
   target: ModTarget,
   id: string,
 ): string | null {
-  const mod = playedMods(data, rules, target.kind).find((m) => m.id === id);
+  const mod = buildableMods(data, rules, target.kind).find((m) => m.id === id);
   if (!mod) return 'no such mod';
   const name = target.item.name;
   if (target.mods.some((m) => m.id === id)) return `the ${name} already has ${mod.name}`;

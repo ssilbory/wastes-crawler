@@ -95,6 +95,7 @@ describe('gear mods (CWN 2.8.2, 3.3.4, 3.4.5, 3.6.6, 3.8.2)', () => {
 
   it('fit weapons by category, once each', () => {
     expect(misfit(weapon('rifle'), 'nope')).toBe('no such mod');
+    expect(misfit(weapon('rifle'), 'shock-burst')).toBe('no such mod');
     expect(misfit(weapon('rifle'), 'customized')).toBeNull();
     expect(misfit(weapon('rifle', [{ id: 'customized' }]), 'customized')).toBe(
       'the Rifle already has Customized',
