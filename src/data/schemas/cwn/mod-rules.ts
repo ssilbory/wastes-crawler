@@ -3,7 +3,7 @@ import { IdSchema } from '../common.ts';
 
 /**
  * What a played weapon mod does (3.4.5). Combat actions (Shock Burst, Thermal Charge) are named
- * here and played by the fight engine.
+ * here for a later fight-engine change; nothing plays them yet, so they can't be built.
  */
 export const WeaponModRuleSchema = z.strictObject({
   id: IdSchema,
@@ -29,7 +29,10 @@ export const WeaponModRuleSchema = z.strictObject({
 });
 export type WeaponModRule = z.infer<typeof WeaponModRuleSchema>;
 
-/** What a played armor mod does (3.3.4). Biostabilizing is an action in the fight engine. */
+/**
+ * What a played armor mod does (3.3.4). Biostabilizing is a combat action nothing plays yet, so
+ * it can't be built.
+ */
 export const ArmorModRuleSchema = z.strictObject({
   id: IdSchema,
   /** A mod that goes on only after this one (Trauma Dampers after Absorption Pads). */

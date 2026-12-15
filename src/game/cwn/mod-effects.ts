@@ -35,7 +35,7 @@ export interface WeaponModEffects {
   magazineTimes: number;
   vsMachines: boolean;
   stun: boolean;
-  /** Combat actions the mods give (Shock Burst, Thermal Charge). */
+  /** Combat actions the mods name (Shock Burst, Thermal Charge); nothing plays them yet. */
   actions: string[];
 }
 

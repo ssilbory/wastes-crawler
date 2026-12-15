@@ -7,6 +7,7 @@ import type {
   FittedMod,
 } from '../../../src/data/schemas/cwn/index.ts';
 import {
+  buildableMods,
   focusLevel,
   listPrice,
   modMisfit,
@@ -44,6 +45,20 @@ describe('gear mods (CWN 2.8.2, 3.3.4, 3.4.5, 3.6.6, 3.8.2)', () => {
       tinker: 2,
     });
     expect(focusLevel({ foci: [] }, 'tinker')).toBe(0);
+  });
+
+  it('leave mods with a combat action out of what can be built', () => {
+    const ids = (kind: 'weapon' | 'armor' | 'drone' | 'cyber') =>
+      buildableMods(cwn, rules.mods, kind).map((m) => m.id);
+    const played = (kind: 'weapon' | 'armor') => playedMods(cwn, rules.mods, kind).map((m) => m.id);
+    expect(played('weapon')).toEqual(expect.arrayContaining(['shock-burst', 'thermal-charge']));
+    expect(played('armor')).toContain('biostabilizing');
+    expect(ids('weapon')).toEqual(
+      played('weapon').filter((id) => id !== 'shock-burst' && id !== 'thermal-charge'),
+    );
+    expect(ids('armor')).toEqual(played('armor').filter((id) => id !== 'biostabilizing'));
+    expect(ids('drone')).toEqual(playedMods(cwn, rules.mods, 'drone').map((m) => m.id));
+    expect(ids('cyber')).toEqual(playedMods(cwn, rules.mods, 'cyber').map((m) => m.id));
   });
 
   it('list the played mods of each kind with their skills and price', () => {
