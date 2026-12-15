@@ -22,9 +22,10 @@ const mindless = (ctx: WastesContext, e: WastesEncounter): boolean =>
   e.kind === 'creature' && ctx.content.creatures.some((c) => c.id === e.id && c.mindless);
 
 /** 1.6.1 Alert: an operator who can't be surprised wakes the crew. */
-const alert = (w: WastesWorld): boolean => w.crew.some((o) => o.foci.some((f) => f.id === 'alert'));
+const alert = (w: WastesWorld): boolean =>
+  w.crew.some((o) => canWork(o) && o.foci.some((f) => f.id === 'alert'));
 
-/** Whether any watcher's Wis/Notice beats the foes' one Dex/Sneak roll; PCs win ties (2.3.4). */
+/** Whether any watcher's Wis/Notice beats the foes' one 2d6 + skill modifier roll; PCs win ties (2.3.4). */
 function watchSpots(
   ctx: WastesContext,
   w: WastesWorld,

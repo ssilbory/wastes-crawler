@@ -105,6 +105,9 @@ describe('foes at the camp in the night (CWN 2.3.4, 2.4.2.2)', () => {
     w.position = { col: 2, row: 0 };
     spendNight(tinyCtx, w, then([1, 1]), { a: 'sleep' });
     expect(w.encounter?.ambush).toBe('spotted');
+    const v = world([operator('a', { hp: 0 }), op('b')]);
+    spendNight(tinyCtx, v, then([1, 1]), { a: 'sleep', b: 'sleep' });
+    expect(v.encounter?.ambush).toBe('surprised');
   });
 
   it('don’t come at a gate, or when the night is quiet', () => {
