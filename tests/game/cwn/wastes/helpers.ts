@@ -45,6 +45,7 @@ export const tiny: WastesContent = {
       ],
       exits: [{ name: 'the east road', col: 5, row: 1, to: { map: 'other', col: 0, row: 0 } }],
       markup: 0,
+      depth: 0,
       encounterOdds: { road: 6, ordinary: 2, dangerous: 1 },
       encounters: [
         {
@@ -75,6 +76,7 @@ export const tiny: WastesContent = {
       sites: [],
       exits: [],
       markup: 0,
+      depth: 0,
       encounterOdds: { road: 6, ordinary: 6, dangerous: 6 },
       encounters: [
         {

@@ -46,11 +46,15 @@ export function EncounterPanel(props: {
         <strong>
           {enc.count} × {foeName(ctx, line)}
         </strong>{' '}
-        {enc.caught
-          ? 'have the rig.'
-          : enc.hostile
-            ? `come at the rig${line.ride ? ' in their vehicles' : ' on foot'}.`
-            : 'watch the rig pass.'}
+        {enc.ambush === 'surprised'
+          ? 'hit the camp before anyone wakes.'
+          : enc.ambush === 'spotted'
+            ? 'creep up on the camp, but the crew saw them coming.'
+            : enc.caught
+              ? 'have the rig.'
+              : enc.hostile
+                ? `come at the rig${line.ride ? ' in their vehicles' : ' on foot'}.`
+                : 'watch the rig pass.'}
       </p>
       <div class="threat" aria-live="polite">
         {!enc.hostile && asked !== enc ? (
@@ -74,7 +78,7 @@ export function EncounterPanel(props: {
             {attack} from the rig
           </button>
         )}
-        {enc.hostile && !enc.caught && world.rig.hp > 0 && (
+        {enc.hostile && !enc.caught && enc.ambush !== 'surprised' && world.rig.hp > 0 && (
           <button
             type="button"
             onClick={() =>

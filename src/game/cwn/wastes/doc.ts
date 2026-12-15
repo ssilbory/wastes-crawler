@@ -18,7 +18,7 @@ import { careKey, livingStrain } from './care.ts';
 import { stockRng } from './market.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
-import { passDay } from './travel.ts';
+import { passDay } from './day.ts';
 import { addLog, replaceOperator, type WastesContext } from './world.ts';
 import { raceCyber, racePrice } from '../race.ts';
 

@@ -12,7 +12,7 @@ import { WRITE_MIN_PROGRAM, writeCapacity, writeDays } from '../../../rules/cwn/
 import type { Rng } from '../../../rules/rng.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
-import { passDay } from './travel.ts';
+import { passDay } from './day.ts';
 import { addLog, replaceOperator, type WastesContext } from './world.ts';
 
 export type Program = (ProgramVerb | ProgramSubject) & { kind: 'verb' | 'subject' };

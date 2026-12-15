@@ -470,3 +470,15 @@ Dust drifts over explored land. A storm crosses the distant skyline on
 day two and every third day after that. Both stay still with reduced motion.
 Weather affects only the view. Roads, route markers and labels keep their
 contrast after dark.
+
+### V14a. Chrome Wastes operator portraits
+
+Each operator has a 32 × 32 pixel portrait on the map and crawl crew strips.
+Open a character sheet to see the same face at twice the size on phones and
+three times the size on desktop. The operator ID determines the hair, face
+and clothing colors, so the portrait survives a reload or a gear change.
+
+The collar and shoulders show armor, an active deck and exposed cyberware.
+Visible eye implants glow cyan. The health gauge and portrait change together.
+Scratches appear at half health, a bandage at a quarter and closed eyes at
+zero. Healing clears those marks. The art uses existing save data.

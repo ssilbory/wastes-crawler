@@ -49,12 +49,13 @@ const fightInputs = (w: WastesWorld): FightInputs =>
 
 /**
  * What the trials depend on, to weigh again only when it changes; null without an encounter. Of
- * the encounter, only which foes, how many, and how far: a fight reads no more of it.
+ * the encounter, only which foes, how many, how far, and any ambush: a fight reads no more of it.
  */
 export function threatKey(w: WastesWorld): string | null {
   const enc = w.encounter;
   if (!enc) return null;
-  return JSON.stringify({ ...fightInputs(w), encounter: [enc.entry, enc.count, enc.scouted] });
+  const encounter = [enc.entry, enc.count, enc.scouted, ...(enc.ambush ? [enc.ambush] : [])];
+  return JSON.stringify({ ...fightInputs(w), encounter });
 }
 
 /** A seed from what the trials read, never the world's RNG, so the same fight weighs the same. */
@@ -63,13 +64,13 @@ export const threatSeed = (key: string): string =>
 
 /**
  * The fights the encounter panel offers (EncounterPanel.tsx): on foot or from a working rig
- * against foes on foot, else the one fight.
+ * against foes on foot, else the one fight, as when foes hit the camp unseen (Camp).
  */
 export function fightWays(ctx: WastesContext, w: WastesWorld): FightWay[] {
   const enc = w.encounter;
   if (!enc) return [];
   const line = viewOf(ctx.content, w.map).map.encounters[enc.entry] as WastesEncounter;
-  return !line.ride && w.rig.hp > 0 ? ['foot', 'rig'] : ['only'];
+  return !line.ride && w.rig.hp > 0 && enc.ambush !== 'surprised' ? ['foot', 'rig'] : ['only'];
 }
 
 /** Trial fights under way: a copy of what they read, each way's tally, and how many have run. */

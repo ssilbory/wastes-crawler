@@ -1,0 +1,71 @@
+// A day ending at the rig (vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt 2.5.2, 2.5.3), with
+// Sam's calls in docs/rules-adaptation.md (Chrome Wastes: Camp): a night without rest heals no one.
+import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import { naturalHealing } from '../../../rules/cwn/wastes.ts';
+import type { Rng } from '../../../rules/rng.ts';
+import { repairRig, type RigWork } from './road.ts';
+import { dailyCare } from './care.ts';
+import { refreshAccess } from './access.ts';
+import { morningMagic } from './magic.ts';
+import { worsen } from './infection.ts';
+import { hasArt } from '../graced.ts';
+import { hasTrait } from '../race.ts';
+import { VITALITY_HEALING } from '../../../rules/cwn/graced.ts';
+import { upkeep } from './upkeep.ts';
+import type { WastesContext } from './world.ts';
+
+/** Why the crew can't drive, camp, or spend a day now, if it can't. */
+export function blocked(w: WastesWorld): string | null {
+  if (w.over) return 'the game is over';
+  if (w.encounter) return 'deal with the encounter first';
+  return w.crawl ? 'the crew is inside a site' : null;
+}
+
+/** 2.5.3: why tonight brings no rest, as the night begins: unfed (squatting), or no rig to sleep in. */
+export function lostRest(w: WastesWorld): string | null {
+  if (w.living.squatting) return 'the crew is squatting';
+  return w.rig.hp === 0 ? 'the rig is wrecked' : null;
+}
+
+export interface DayOptions {
+  /** Healing and a point of Strain back; by default unless lostRest says otherwise. */
+  rest?: boolean;
+  /** The night's work on the rig, from the camp's rig job. */
+  rigWork?: RigWork | undefined;
+}
+
+/**
+ * A day ends at the rig: the living heal (2.5.3), living costs and cyber upkeep come due
+ * (care.ts), drones recharge, the techs keep up the rig's mods (2.8.3), and the crew works on the
+ * rig (road.ts).
+ */
+export function passDay(
+  ctx: WastesContext,
+  w: WastesWorld,
+  rng: Rng,
+  options: DayOptions = {},
+): void {
+  const rest = options.rest ?? lostRest(w) === null;
+  // The night's shifts worsen an infection too (Sam's call, 8f2).
+  worsen(ctx, w, w.steps, ctx.content.travel.stepsPerDay);
+  if (w.over) return;
+  w.day += 1;
+  w.steps = 0;
+  // 2.5.3: the Frail don't heal naturally; Refulgent Vitality heals twice as much (6.3.1.1).
+  if (rest)
+    w.crew = w.crew.map((o) => {
+      if (w.frail.some((f) => f.id === o.id)) return o;
+      // A troll's Fast healing (8f1) does the same, and the two don't add up.
+      const fast =
+        hasArt(ctx.data, o, 'refulgent-vitality') || hasTrait(ctx.rules, o, 'fast-healing');
+      const healed = naturalHealing(o.level) * (fast ? VITALITY_HEALING : 1);
+      return { ...o, hp: Math.min(o.maxHp, o.hp + healed) };
+    });
+  dailyCare(ctx, w, rng);
+  refreshAccess(ctx, w);
+  morningMagic(ctx, w, rest);
+  w.dronesFlown = [];
+  w.scouted = {};
+  upkeep(ctx, w);
+  repairRig(ctx, w, options.rigWork);
+}

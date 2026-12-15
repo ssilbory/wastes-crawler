@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { DiceSchema, IdSchema } from '../common.ts';
 import { VehicleSizeSchema } from './vehicles.ts';
 import { CreatureSchema } from './creatures.ts';
+import { CampContentSchema } from './wastes-camp.ts';
 
 /** A danger the threat readout names: the first whose odds a way of fighting meets. */
 export const ThreatDangerSchema = z.strictObject({
@@ -124,6 +125,8 @@ export const WastesMapSchema = z.strictObject({
   exits: z.array(WastesExitSchema),
   /** Percent added to SRD prices out here (Sam's call: the farther from the city, the dearer). */
   markup: z.int().min(0),
+  /** Maps past the first on its road out, added to camp job difficulties (Sam's call, Camp). */
+  depth: z.int().min(0),
   /** 1 in N chance of an encounter on entering a hex, by its danger. */
   encounterOdds: z.strictObject({
     road: z.int().min(1),
@@ -220,6 +223,8 @@ export const WastesContentSchema = z.strictObject({
   roadMapPrice: z.int().positive().optional(),
   /** Whether a new game here starts with magic on; the player may change it before starting. */
   magicByDefault: z.boolean(),
+  /** A night's job checks at camp (Sam's call, Camp). */
+  camp: CampContentSchema,
   /** The encounter panel's threat readout (Sam's call, Threat readout). */
   threat: z.strictObject({
     /** Trial fights per way of fighting: enough that the odds hold steady. */
