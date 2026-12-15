@@ -369,12 +369,12 @@
 
 /* A fight (reworked at Sam's ask, 2026-11-29): the field across the top, then the orders beside
    a log that scrolls on its own, so the page itself barely does. */
-/* The whole fight fits the window: only the field and the log scroll. */
+/* The field, the orders, and the log each scroll; the screen does only if they can't all fit. */
 .builder.chrome-list.battle-screen {
   height: 100dvh;
   box-sizing: border-box;
   padding-bottom: 8px;
-  overflow: hidden;
+  overflow-y: auto;
 }
 .battle-screen main {
   max-width: 84rem;
@@ -413,8 +413,9 @@
 .turn-keys {
   margin: 0 0 0 auto;
 }
+/* The field shrinks to its least height before the orders start to. */
 .battle-field {
-  flex: 0 1 auto;
+  flex: 0 1000000 auto;
   min-height: 6rem;
   overflow: auto;
 }
@@ -594,7 +595,9 @@
 }
 /* The orders across the full width: a column of buttons for each kind of order. */
 .battle-orders {
-  flex: none;
+  flex: 0 1 auto;
+  min-height: 5rem;
+  overflow-y: auto;
   padding-top: 6px;
   padding-bottom: 6px;
 }
@@ -772,6 +775,23 @@ button.cmd kbd {
 @media (prefers-reduced-motion: reduce) {
   .rs-unit {
     transition: none;
+  }
+}
+
+/* A landscape phone: the fight's bar moves up beside the ☰ button, giving its row to the orders. */
+@media (min-width: 761px) and (max-height: 500px) {
+  .builder.chrome-list.battle-screen {
+    padding-top: 12px;
+  }
+  .battle-bar {
+    padding-left: 46px;
+  }
+  .turn-keys {
+    display: none;
+  }
+  .turn-row .acting {
+    max-height: 66px;
+    overflow-y: auto;
   }
 }
 
