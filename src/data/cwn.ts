@@ -169,6 +169,7 @@ export const SHIPPED_WASTES: unknown = {
   ...wastes,
   // The magical world's creatures and maps (8f2) ride along with the wastes' own.
   creatures: creatures.creatures,
+  captives: [...wastes.captives, ...magicWorld.captives],
   maps: [...wastes.maps, ...magicWorld.maps],
   magicStart: magicWorld.start,
   magicMaps: magicWorld.maps.map((m) => m.id),

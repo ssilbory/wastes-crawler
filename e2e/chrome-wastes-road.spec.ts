@@ -166,7 +166,7 @@ test('meets feral roaches on the highway and fights them on foot', async ({ page
     localStorage.setItem('wastes-crawler.chrome.operators', roster);
   }, ROSTER);
   // A fixed seed: three feral roaches wait at 8,12.
-  await page.goto('/#/chrome/wastes/seed/road-2');
+  await page.goto('/#/chrome/wastes/seed/road-1003');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
   await page.locator('[data-hex="10,12"]').click();
@@ -227,7 +227,7 @@ test('outruns bikers on the highway', async ({ page }) => {
     localStorage.setItem('wastes-crawler.chrome.operators', roster);
   }, ROSTER);
   // A fixed seed: a gang member on a motorcycle waits on the way to 10,12, and the rig outruns it.
-  await page.goto('/#/chrome/wastes/seed/rig-286');
+  await page.goto('/#/chrome/wastes/seed/rig-824');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
   await page.locator('[data-hex="10,12"]').click();
@@ -256,7 +256,7 @@ test('is caught by bikers and fights from the rig', async ({ page }, testInfo) =
     localStorage.setItem('wastes-crawler.chrome.operators', roster);
   }, ROSTER);
   // A fixed seed: three gang members on motorcycles wait at 10,12, and all three catch the rig.
-  await page.goto('/#/chrome/wastes/seed/rig-63');
+  await page.goto('/#/chrome/wastes/seed/rig-2275');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
   await page.locator('[data-hex="10,12"]').click();

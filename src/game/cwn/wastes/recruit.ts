@@ -4,6 +4,7 @@ import type { Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { FAST_XP } from '../../../rules/cwn/advancement.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { gainXp } from '../advance.ts';
+import { seatFree } from './passengers.ts';
 import { busy, siteHere } from './sites.ts';
 import { addLog, crewTracks, poolBullets, rigStats, type WastesContext } from './world.ts';
 
@@ -22,8 +23,8 @@ export function joinProblem(ctx: WastesContext, w: WastesWorld, o: Operator): st
   if (w.crew.some((x) => x.id === o.id)) return `${o.name} is already in the crew`;
   if (w.enlisted.includes(o.id)) return `${o.name} has already been in this crew`;
   if (o.magic && !w.magic) return `${o.name} needs a game with magic on`;
-  const seats = rigStats(ctx, w).crew;
-  return w.crew.length >= seats ? `the rig carries ${seats}` : null;
+  if (seatFree(ctx, w)) return null;
+  return `the rig carries ${rigStats(ctx, w).crew}${w.passengers.length > 0 ? ', passengers included' : ''}`;
 }
 
 /**

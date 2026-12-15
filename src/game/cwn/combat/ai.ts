@@ -149,6 +149,7 @@ export function playSide(b: Battle, rng: Rng): void {
       x.kind !== 'drone' &&
       x.kind !== 'vehicle' &&
       x.kind !== 'spirit' &&
+      x.kind !== 'passenger' &&
       isUp(x),
   )) {
     if (roadExit(b)) return;

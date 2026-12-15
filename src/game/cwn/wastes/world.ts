@@ -230,6 +230,8 @@ export function newWastesWorld(
     day: 1,
     steps: 0,
     crew,
+    passengers: [],
+    freedCaptive: null,
     enlisted: crew.map((o) => o.id),
     rig: {
       hp: built?.stats.hp ?? rigStats(ctx).hp,

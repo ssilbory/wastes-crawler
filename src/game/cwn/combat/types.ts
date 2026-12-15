@@ -187,8 +187,11 @@ export interface Combatant {
   id: string;
   name: string;
   side: Side;
-  /** A rogue machine is a feral drone fighting for itself (Sam's call); a vehicle carries the rest. */
-  kind: 'operator' | 'drone' | 'npc' | 'machine' | 'vehicle' | 'spirit';
+  /**
+   * A rogue machine is a feral drone fighting for itself (Sam's call); a vehicle carries the rest.
+   * A passenger is an NPC with the crew who never acts and doesn't keep the fight going.
+   */
+  kind: 'operator' | 'passenger' | 'drone' | 'npc' | 'machine' | 'vehicle' | 'spirit';
   band: Band;
   hp: number;
   maxHp: number;

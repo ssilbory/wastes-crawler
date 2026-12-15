@@ -78,7 +78,7 @@ describe('a quest’s standing', () => {
     expect(standing(again, world({ plain: state('ready') }), plain)?.status).toBe('ready');
     expect(standing(again, world({ plain: state('done') }), plain)).toBeUndefined();
     expect(standing(again, world({ plain: state('failed') }), plain)).toBeUndefined();
-    const retry = host({ again: (_, ended) => ended === 'failed' });
+    const retry = host({ again: (_, ended) => ended.status === 'failed' });
     expect(standing(retry, world({ plain: state('done') }), plain)?.status).toBe('done');
     expect(standing(retry, world({ plain: state('failed') }), plain)).toBeUndefined();
   });

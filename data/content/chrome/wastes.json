@@ -61,6 +61,78 @@
       "passable": false
     }
   ],
+  "captives": [
+    {
+      "id": "water-hauler",
+      "name": "a captured water hauler",
+      "npc": "unaffiliated-street-thug",
+      "destination": "sawtooth-market",
+      "bullets": 60,
+      "scrap": 10,
+      "xp": 1,
+      "text": "A water hauler is roped to her own cart."
+    },
+    {
+      "id": "gate-clerk",
+      "name": "a captured gate clerk",
+      "npc": "small-time-corper-code-drone",
+      "destination": "gate-nine",
+      "bullets": 60,
+      "scrap": 10,
+      "xp": 1,
+      "text": "A clerk in a Gate Nine jacket kneels with his hands on his head."
+    },
+    {
+      "id": "rig-mechanic",
+      "name": "a captured mechanic",
+      "npc": "unaffiliated-street-thug",
+      "destination": "rustwater",
+      "bullets": 60,
+      "scrap": 10,
+      "xp": 1,
+      "text": "A mechanic sits among them, one wrist cuffed to a toolbox."
+    },
+    {
+      "id": "fence-watcher",
+      "name": "a captured fence watcher",
+      "npc": "unaffiliated-street-thug",
+      "destination": "cul-de-sac-seven",
+      "bullets": 120,
+      "scrap": 20,
+      "xp": 1,
+      "text": "They have someone from the Cul-de-Sac Seven fence watch, with a sack over his head."
+    },
+    {
+      "id": "stallkeeper",
+      "name": "a captured stallkeeper",
+      "npc": "small-time-corper-code-drone",
+      "destination": "the-galleria",
+      "bullets": 120,
+      "scrap": 20,
+      "xp": 1,
+      "text": "A Galleria stallkeeper is wedged in the back seat with a gun in her ribs."
+    },
+    {
+      "id": "convoy-driver",
+      "name": "a captured convoy driver",
+      "npc": "unaffiliated-street-thug",
+      "destination": "last-stop",
+      "bullets": 250,
+      "scrap": 40,
+      "xp": 1,
+      "text": "One of Captain Solberg's drivers is on his knees in the dust, counting them."
+    },
+    {
+      "id": "salt-miner",
+      "name": "a captured salt miner",
+      "npc": "unaffiliated-street-thug",
+      "destination": "saltlick",
+      "bullets": 250,
+      "scrap": 40,
+      "xp": 1,
+      "text": "A salt miner is zip-tied to the last pack in their line."
+    }
+  ],
   "maps": [
     {
       "id": "city-edge",
@@ -504,6 +576,36 @@
             "modifier": 4
           },
           "magic": true
+        },
+        {
+          "kind": "npc",
+          "id": "gang-member",
+          "count": { "count": 1, "sides": 4, "modifier": 1 },
+          "weight": 1,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 1 },
+          "fuel": { "count": 1, "sides": 4, "modifier": 3 },
+          "captive": "water-hauler"
+        },
+        {
+          "kind": "npc",
+          "id": "low-end-private-security-and-street-muscle",
+          "count": { "count": 1, "sides": 4, "modifier": 0 },
+          "weight": 1,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 2 },
+          "fuel": { "count": 1, "sides": 2, "modifier": 0 },
+          "captive": "gate-clerk"
+        },
+        {
+          "kind": "npc",
+          "id": "unaffiliated-street-thug",
+          "count": { "count": 1, "sides": 4, "modifier": 1 },
+          "weight": 1,
+          "bullets": { "count": 1, "sides": 4, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 1 },
+          "fuel": null,
+          "captive": "rig-mechanic"
         }
       ]
     },
@@ -1030,6 +1132,27 @@
             "modifier": 0
           },
           "magic": true
+        },
+        {
+          "kind": "npc",
+          "id": "veteran-gang-gunman",
+          "count": { "count": 1, "sides": 3, "modifier": 0 },
+          "weight": 1,
+          "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+          "scrap": null,
+          "fuel": { "count": 1, "sides": 2, "modifier": -1 },
+          "captive": "fence-watcher"
+        },
+        {
+          "kind": "npc",
+          "id": "gang-member",
+          "count": 1,
+          "ride": { "model": "car", "fittings": ["ram-plate"], "weapons": ["rifle"], "crew": 3 },
+          "weight": 1,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+          "fuel": { "count": 1, "sides": 3, "modifier": 0 },
+          "captive": "stallkeeper"
         }
       ]
     },
@@ -1540,6 +1663,26 @@
             "modifier": 0
           },
           "magic": true
+        },
+        {
+          "kind": "npc",
+          "id": "veteran-gang-gunman",
+          "count": { "count": 1, "sides": 4, "modifier": 1 },
+          "weight": 1,
+          "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+          "scrap": null,
+          "fuel": { "count": 1, "sides": 2, "modifier": -1 },
+          "captive": "convoy-driver"
+        },
+        {
+          "kind": "npc",
+          "id": "breaching-team-member",
+          "count": { "count": 1, "sides": 3, "modifier": 0 },
+          "weight": 1,
+          "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "captive": "salt-miner"
         }
       ]
     }

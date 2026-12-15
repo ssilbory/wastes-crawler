@@ -43,13 +43,22 @@ describe('a Chrome Wastes save slot', () => {
 
   it('brings a first-version save up to date with no known foes or level-ups', () => {
     const w = world();
-    const old: Partial<typeof w> = { ...w, version: 1 as unknown as 4 };
+    const old: Partial<typeof w> = { ...w, version: 1 as unknown as 5 };
     delete old.foes;
     delete old.levelUps;
     expect(readWastesSlot(JSON.stringify(old))).toEqual({ kind: 'world', world: w });
     expect(migrateWastesWorld(null)).toBeNull();
-    expect(migrateWastesWorld({ version: 4 })).toEqual({ version: 4 });
-    expect(migrateWastesWorld({ version: 3 })).toEqual({ version: 4 });
+    const now = { version: 5, passengers: [], freedCaptive: null };
+    expect(migrateWastesWorld({ version: 5 })).toEqual({ version: 5 });
+    expect(migrateWastesWorld({ version: 3 })).toEqual(now);
+  });
+
+  it('gives a fourth-version save no passengers', () => {
+    const w = world();
+    const old: Record<string, unknown> = { ...w, version: 4 };
+    delete old.passengers;
+    delete old.freedCaptive;
+    expect(readWastesSlot(JSON.stringify(old))).toEqual({ kind: 'world', world: w });
   });
 
   it('turns a second-version contract flag, or none, into jobs taken', () => {

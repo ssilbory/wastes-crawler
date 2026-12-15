@@ -5,12 +5,13 @@ import { OperatorSchema, SpiritDesignSchema } from './operator.ts';
 import { NetSessionSchema, NetStateSchema } from './wastes-net.ts';
 import { WastesEncounterSchema } from './wastes-content.ts';
 import { CampPlanSchema } from './wastes-camp.ts';
+import { PassengerSchema } from './passengers.ts';
 import { AceModSchema, modWorkFields } from './wastes-mods.ts';
 
 const CellSchema = z.strictObject({ x: z.int().min(0), y: z.int().min(0) });
 
 /** The save's shape; src/game/cwn/wastes/save.ts brings older saves up to it. */
-export const WASTES_SCHEMA_VERSION = 4;
+export const WASTES_SCHEMA_VERSION = 5;
 
 /** A Chrome Wastes game in progress, as saved. Operators are the world's own copies. */
 export const WastesWorldSchema = z.strictObject({
@@ -25,6 +26,9 @@ export const WastesWorldSchema = z.strictObject({
   /** Eighths of today already spent. */
   steps: z.int().min(0),
   crew: z.array(OperatorSchema).min(1),
+  /** NPCs riding along, each in one of the rig's seats, and a freed captive waiting on a seat. */
+  passengers: z.array(PassengerSchema),
+  freedCaptive: IdSchema.nullable(),
   /** Everyone ever in the crew, the dead included (Sam's call, Joining a game). */
   enlisted: z.array(IdSchema).default([]),
   /** Fuel in the tank, and spare fuel in jerrycans in the bed. */

@@ -10,6 +10,7 @@ import type {
   WastesSite,
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
+import { hexKey } from '../../../rules/hex.ts';
 
 export interface JobPlace {
   map: WastesMap;
@@ -54,3 +55,10 @@ export const codesmithOpened = (jobs: JobsContent, w: WastesWorld, site: string)
       w.quests[j.id]?.status === 'done' &&
       payerOf(jobs, j).site === site,
   );
+
+/** Puts a place on its map for the crew, whether or not they have been there. */
+export function chart(w: WastesWorld, { map, site }: JobPlace): void {
+  const known = (w.explored[map.id] ??= []);
+  const key = hexKey(site);
+  if (!known.includes(key)) known.push(key);
+}

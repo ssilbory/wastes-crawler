@@ -15,6 +15,7 @@ import { viewOf } from './map.ts';
 import { payFor, type Payment } from './money.ts';
 import { paymentProblem, siteHere } from './sites.ts';
 import { passDay } from './day.ts';
+import { seatsProblem } from './passengers.ts';
 import { crewProblem, modCrew, savedText } from './mod-crew.ts';
 import { nextSeq } from './modded-gear.ts';
 import {
@@ -133,8 +134,11 @@ export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: R
   const at = w.rig.mods.lastIndexOf(id);
   if (at < 0) return 'the rig has no such mod';
   const rest = w.rig.mods.filter((_, i) => i !== at);
-  const needed = neededBy(ctx, id, w.rig.ace ? [...rest, w.rig.ace.mod] : rest);
+  const left = w.rig.ace ? [...rest, w.rig.ace.mod] : rest;
+  const needed = neededBy(ctx, id, left);
   if (needed) return needed;
+  const seats = seatsProblem(ctx, w, left);
+  if (seats) return seats;
   const tools = vehicleStats(ctx.data, ctx.rules.vehicles, rigDesign(ctx, w)).services.includes(
     'tool-rack',
   );

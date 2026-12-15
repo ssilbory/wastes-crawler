@@ -7,7 +7,7 @@ import { sellPaydata } from '../wastes/paydata.ts';
 import { busy, siteHere } from '../wastes/sites.ts';
 import type { WastesContext } from '../wastes/world.ts';
 import { heldAt, jobOf, payerOf, stepOf } from './content.ts';
-import { jobHost, noPay, payJob, settleJob, syncJobs } from './progress.ts';
+import { jobHost, noPay, noSeatFor, payJob, settleJob, syncJobs } from './progress.ts';
 
 /** Who offers jobs where the rig stands. */
 export function jobGiversHere(ctx: WastesContext, w: WastesWorld): JobGiver[] {
@@ -16,12 +16,13 @@ export function jobGiversHere(ctx: WastesContext, w: WastesWorld): JobGiver[] {
 }
 
 /**
- * A giver's board: their own jobs until they are paid, another's they pay for once it is under
- * way, and any that opened a service here.
+ * A giver's board: their own jobs until they are paid or failed for good, another's they pay for
+ * once it is under way, and any that opened a service here.
  */
 export function jobBoard(ctx: WastesContext, w: WastesWorld, giver: string): Job[] {
   return ctx.jobs.jobs.filter((j) => {
-    const status = w.quests[j.id]?.status;
+    const { status, lost } = w.quests[j.id] ?? {};
+    if (lost) return false;
     const pays = payerOf(ctx.jobs, j).id === giver;
     if (status === 'done') return pays && j.reward.unlock !== undefined;
     return j.giver === giver || (pays && (status === 'active' || status === 'ready'));
@@ -34,7 +35,7 @@ export const jobTaken = (ctx: WastesContext, w: WastesWorld, job: Job): boolean 
 
 /** Why a job can't be taken now, or null. */
 export const cannotTake = (ctx: WastesContext, w: WastesWorld, job: Job): string | null =>
-  core.cannotAccept(jobHost(ctx, noPay), w, job);
+  core.cannotAccept(jobHost(ctx, noPay), w, job) ?? noSeatFor(ctx, w, job);
 
 /** The jobs to finish before this one can be taken; a beaten boss's counts as finished. */
 export const unmetJobs = (ctx: WastesContext, w: WastesWorld, job: Job): Job[] =>
@@ -87,7 +88,7 @@ export function handInJob(ctx: WastesContext, w: WastesWorld, rng: Rng, id: stri
   return null;
 }
 
-/** Gives a job up anywhere, its cargo with it; it can be taken again. */
+/** Gives a job up anywhere, its cargo and its escort with it; it can be taken again. */
 export function dropJob(ctx: WastesContext, w: WastesWorld, id: string): string | null {
   const dropped = core.abandon(jobHost(ctx, noPay), w, id);
   return dropped.ok ? null : dropped.reason;

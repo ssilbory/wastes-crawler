@@ -33,7 +33,11 @@ describe('a giver’s board', () => {
   it('keeps a job until it is paid, with its payer from when it is under way', () => {
     const w = at(done(crew(), 'transit-records', 'job-razor'), 'rustwater');
     expect(ids(w, 'dez-marchetti')).toEqual(['cargo-suburbs']);
-    expect(ids(w, 'june-abara')).toEqual(['job-dogfather', 'saint-agnes-clear']);
+    expect(ids(w, 'june-abara')).toEqual([
+      'job-dogfather',
+      'saint-agnes-clear',
+      'escort-bookkeeper',
+    ]);
     expect(takeJob(ctx, w, rng(), 'cargo-suburbs')).toBeNull();
     expect(ids(w, 'june-abara')).toContain('cargo-suburbs');
     w.quests['cargo-suburbs'] = { status: 'ready', step: 1, acceptedDay: 1 };

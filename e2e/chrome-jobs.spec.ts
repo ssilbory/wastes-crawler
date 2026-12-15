@@ -154,9 +154,8 @@ test('an item turns up in the first cache, and goes back to its giver', async ({
   });
   await hereAction(page, 'Visit Sawtooth Market');
   await job(page, 'The Pump Regulator').getByRole('button', { name: 'Hand it over' }).click();
-  await expect(page.getByRole('region', { name: 'Jobs from Old Pilar' })).toContainText(
-    'No more work for the crew here.',
-  );
+  await expect(page.getByRole('region', { name: 'Jobs from Old Pilar' })).toBeVisible();
+  await expect(job(page, 'The Pump Regulator')).toHaveCount(0);
   await expectRoadLog(page, 'Old Pilar pays for The Pump Regulator: 100 bullets, 20 scrap.');
 });
 

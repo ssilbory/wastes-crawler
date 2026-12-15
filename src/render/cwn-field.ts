@@ -49,6 +49,7 @@ const STATUS: Record<Combatant['status'], string> = {
 
 const FIGURE: Record<Exclude<Combatant['kind'], 'vehicle'>, FigureArt> = {
   operator: 'crew',
+  passenger: 'person',
   npc: 'person',
   drone: 'drone',
   machine: 'machine',
@@ -104,6 +105,7 @@ export function chipOf(b: Battle, c: Combatant, sizes: VehicleSizes): FieldChip 
     out: c.status !== 'up',
     status: STATUS[c.status],
     tags: [
+      ...(c.kind === 'passenger' ? ['passenger'] : []),
       ...(c.driving ? ['driving'] : []),
       ...(c.cover ? ['cover'] : []),
       ...(c.totalDefense ? ['defending'] : []),
