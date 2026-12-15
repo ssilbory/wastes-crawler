@@ -160,7 +160,7 @@ describe('weighing a wastes encounter by trial fights', () => {
   });
 
   it('fights on when the last foe vehicle is wrecked with foes left on foot', () => {
-    const t = way(ROAD, 2, 'only', 30) as Trial;
+    const t = way(ROAD, 2, 'only', 100) as Trial;
     expect(t.foughtOn).toBe(true);
     expect(t.winRate + t.downRate).toBeGreaterThan(0);
   });

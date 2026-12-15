@@ -15,7 +15,7 @@ const deck = { kind: 'deck' as const, id: 'scrap-deck', quantity: 1 };
 const full = () =>
   hacker({ deck: deck.id, inventory: [stick, deck], loaded: hacker().loaded.slice(0, 8) });
 
-it('keeps the rig library free, saves the stick separately and never gives an old hacker a stick', () => {
+it('keeps the rig library free, saves the stick separately and adds no stick on loading', () => {
   const w = newWastesWorld(townCtx, [full()], s());
   const old = JSON.parse(wastesWorldText(w));
   delete old.crew[0].onStick;
