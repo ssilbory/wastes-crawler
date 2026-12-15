@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { foeName, passBy } from '../../game/cwn/wastes/encounters.ts';
+import { heldBy } from '../../game/cwn/wastes/captives.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
 import { fightWays } from '../../game/cwn/wastes/threat.ts';
 import { driveOff, run } from '../../game/cwn/wastes/road.ts';
@@ -39,6 +40,7 @@ export function EncounterPanel(props: {
     enc.entry
   ] as WastesContext['content']['maps'][number]['encounters'][number];
   const rigChoice = fightWays(ctx, world).includes('rig');
+  const held = heldBy(ctx, world, line);
   const attack = enc.hostile ? 'Fight' : 'Attack';
   return (
     <div role="group" aria-label="Encounter">
@@ -56,6 +58,7 @@ export function EncounterPanel(props: {
                 ? `come at the rig${line.ride ? ' in their vehicles' : ' on foot'}.`
                 : 'watch the rig pass.'}
       </p>
+      {held && <p>{held.text}</p>}
       <div class="threat" aria-live="polite">
         {!enc.hostile && asked !== enc ? (
           <button type="button" class="secondary" onClick={() => setAsked(enc)}>

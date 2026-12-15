@@ -7,6 +7,7 @@ import { GaragePanel } from './GaragePanel.tsx';
 import { RigSheet } from './RigSheet.tsx';
 import { HackingPanel } from './HackingPanel.tsx';
 import { LevelUpPanel } from './LadderPanels.tsx';
+import { PassengersPanel } from './PassengersPanel.tsx';
 import { MagicPanel } from './MagicPanel.tsx';
 import { TreasurePanel } from './TreasurePanel.tsx';
 import { RoadLog } from './RoadLog.tsx';
@@ -31,6 +32,7 @@ export function CrewScreen(props: {
         </p>
       )}
       <LevelUpPanel ctx={ctx} world={world} play={play} onCharacter={props.onCharacter} />
+      <PassengersPanel ctx={ctx} world={world} play={play} />
       <FrailtyPanel ctx={ctx} world={world} play={play} />
       <MagicPanel ctx={ctx} world={world} play={play} />
       <TreasurePanel ctx={ctx} world={world} play={play} />

@@ -45,11 +45,14 @@ export function WastesMapScreen(props: {
   play: Play;
   message: string | null;
   tabs: ComponentChildren;
+  /** The hex picked, and picking another. */
+  dest: Hex | null;
+  onPick: (hex: Hex) => void;
   onFight: (fromRig: boolean) => void;
   onCharacter: (id: string) => void;
   onTown: (() => void) | null;
 }) {
-  const { ctx, world } = props;
+  const { ctx, world, dest } = props;
   const { wideOverlandMaps, finerMapZoom } = useSettings();
   const landscape = useMedia(PHONE_LANDSCAPE);
   const reduced = useMedia('(prefers-reduced-motion: reduce)');
@@ -58,10 +61,9 @@ export function WastesMapScreen(props: {
   useEffect(() => {
     if (reduced) endDrive();
   }, [reduced]);
-  const [dest, setDest] = useState<Hex | null>(null);
   const pick = (hex: Hex) => {
     endDrive();
-    setDest(hex);
+    props.onPick(hex);
   };
   const [popup, setPopup] = useState<MapPopup | null>(null);
   const [pay, setPay] = useState<Payment>('bullets');

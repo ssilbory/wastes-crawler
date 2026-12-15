@@ -12,6 +12,7 @@ import { LeadsPanel } from './LadderPanels.tsx';
 import { RoadLog } from './RoadLog.tsx';
 import { FuelBarter } from './FuelBarter.tsx';
 import { FuelPurchase } from './FuelPurchase.tsx';
+import { FreedPrompt } from './FreedPrompt.tsx';
 import { CampPlanPanel } from './CampPlanPanel.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
@@ -126,7 +127,7 @@ export function WastesMapPopups(props: {
   onTown: (() => void) | null;
 }) {
   const { ctx, world, open, onClose } = props;
-  if (!open) return null;
+  if (!open) return <FreedPrompt ctx={ctx} world={world} play={props.play} />;
   const act = (fn: Parameters<Play>[0]) => {
     onClose();
     props.play(fn);

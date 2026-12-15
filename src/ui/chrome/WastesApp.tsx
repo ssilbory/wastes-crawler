@@ -4,8 +4,10 @@ import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { toPartyTurn } from '../../game/cwn/combat/ai.ts';
 import type { Battle } from '../../game/cwn/combat/types.ts';
 import { dropLostJobs, showTargets } from '../../game/cwn/jobs/progress.ts';
+import { dropLostCaptives } from '../../game/cwn/wastes/captives.ts';
 import { dropLostProjects } from '../../game/cwn/wastes/mod-projects.ts';
 import { beginFight, endFight } from '../../game/cwn/wastes/encounters.ts';
+import type { Hex } from '../../rules/hex.ts';
 import { rngFromState, type Rng } from '../../rules/rng.ts';
 import '../world/hex-map.css';
 import '../world/map-tip.css';
@@ -71,6 +73,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
     if (!saved) return null;
     dropLostJobs(ctx, saved);
     dropLostProjects(ctx, saved);
+    dropLostCaptives(ctx, saved);
     showTargets(ctx, saved);
     return saved;
   });
@@ -80,6 +83,8 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   const [battle, setBattle] = useState<Battle | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [screen, setScreen] = useState<WastesScreen>('map');
+  // The hex picked on a map, kept while the crew looks at other screens.
+  const [dest, setDest] = useState<{ map: string; hex: Hex } | null>(null);
   const fightRng = useRef<Rng | null>(null);
   const [, redraw] = useState(0);
   const [cyber, setCyber] = useState(false);
@@ -152,6 +157,11 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
     setMessage(null);
     setScreen(s);
   };
+  const pick = (hex: Hex) => setDest({ map: world.map, hex });
+  const onCourse = (to: Hex) => {
+    pick(to);
+    onScreen('map');
+  };
   const onCreate = world.over || world.encounter ? null : () => setCreatingOperator(true);
   const character = world.crew.find((o) => o.id === characterId);
   const canNavigate = !battle && !ending && !world.crawl && !creatingOperator;
@@ -161,6 +171,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
       town={town}
       play={canNavigate ? play : null}
       onScreen={canNavigate ? onScreen : null}
+      onCourse={canNavigate ? onCourse : null}
       onCreate={canNavigate ? onCreate : null}
     />
   );
@@ -265,6 +276,8 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
                 onScreen={onScreen}
               />
             }
+            dest={dest?.map === world.map ? dest.hex : null}
+            onPick={pick}
             onFight={(fromRig) => startFight((w, rng) => beginFight(ctx, w, rng, fromRig))}
             onCharacter={setCharacterId}
             onTown={town ? () => setScreen('town') : null}
