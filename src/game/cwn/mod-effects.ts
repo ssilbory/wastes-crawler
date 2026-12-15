@@ -30,7 +30,7 @@ export interface WeaponModEffects {
   hit: number;
   damage: number;
   shock: number;
-  /** What Integral Toxins adds under the cap, against all but drones and machines. */
+  /** What Integral Toxins adds (damage under the cap), against all but drones and machines. */
   toxin: { damage: number; shock: number };
   magazineTimes: number;
   vsMachines: boolean;
@@ -41,7 +41,7 @@ export interface WeaponModEffects {
 
 /**
  * A weapon's working mods, those needing a Gunlink or Cranial Jack only with one working, plus a
- * Targeting Processor's bonus. Hit, damage, and Shock bonuses stop at the cap (3.4.5).
+ * Targeting Processor's bonus. Hit and damage bonuses stop at the cap; Shock doesn't (3.4.5).
  */
 export function weaponModEffects(
   rules: ModRules,
@@ -55,13 +55,12 @@ export function weaponModEffects(
   const cap = (n: number) => capModBonus(n, rules.cap);
   const hit = targeting + sum(rs, (r) => r.hit);
   const damage = sum(rs, (r) => r.damage);
-  const shock = sum(rs, (r) => r.shock);
   const toxin = sum(rs, (r) => r.toxin);
   return {
     hit: cap(hit),
     damage: cap(damage),
-    shock: cap(shock),
-    toxin: { damage: cap(damage + toxin) - cap(damage), shock: cap(shock + toxin) - cap(shock) },
+    shock: sum(rs, (r) => r.shock),
+    toxin: { damage: cap(damage + toxin) - cap(damage), shock: toxin },
     magazineTimes: rs.reduce((n, r) => n * (r.magazineTimes ?? 1), 1),
     vsMachines: rs.some((r) => r.vsMachines),
     stun: rs.some((r) => r.stun),

@@ -63,7 +63,7 @@ describe('weapon mods (CWN 3.4.5)', () => {
     expect(weaponModEffects(mods, undefined, [], 1).hit).toBe(1);
   });
 
-  it('stop hit and damage at +3, toxins included, and pass penalties', () => {
+  it('stop hit and damage at +3, toxins included, but not Shock, and pass penalties', () => {
     const all = [
       { id: 'autotargeting' },
       { id: 'customized' },
@@ -75,7 +75,7 @@ describe('weapon mods (CWN 3.4.5)', () => {
       hit: 3,
       damage: 2,
       shock: 2,
-      toxin: { damage: 1, shock: 1 },
+      toxin: { damage: 1, shock: 2 },
     });
     expect(weaponModEffects(mods, [{ id: 'stun-rounds' }], [])).toMatchObject({
       damage: -2,

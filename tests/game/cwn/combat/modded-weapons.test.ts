@@ -121,7 +121,7 @@ describe('modded weapons in a fight (CWN 3.4.5, 2.8.3)', () => {
   it('lets toxins add Shock alone when damage is already at the cap', () => {
     const odd: ModRules = {
       ...rules.mods,
-      weapon: [{ id: 'customized', damage: 3, toxin: 1 }],
+      weapon: [{ id: 'customized', damage: 3, shock: 4, toxin: 1 }],
     };
     const ls = operatorWeapons(
       cwn,
@@ -131,6 +131,7 @@ describe('modded weapons in a fight (CWN 3.4.5, 2.8.3)', () => {
       { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 },
     );
     expect(line(ls, 'mod:s1')?.toxin).toEqual({ damage: 0, shock: 1 });
+    expect(line(ls, 'mod:s1')?.shockBonus).toBe(4);
   });
 
   it('poisons the living on a hit and a miss, but never drones and machines', () => {
