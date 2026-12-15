@@ -15,7 +15,7 @@ import { linksOf } from './links.ts';
 
 /** The mage's full Effort. */
 export function effortMax(ctx: WastesContext, o: Operator): number {
-  return effortMaxOf(ctx.data, o, operatorSheet(ctx.data, ctx.rules, o).modifiers);
+  return effortMaxOf(ctx.data, o, operatorSheet(ctx.data, ctx.rules, o).modifiers, ctx.rules.mods);
 }
 
 /** 6.4.2: the day's Effort, less a point held by each linked magic item. */

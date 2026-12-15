@@ -68,7 +68,7 @@ export function operatorSheet(data: CwnData, rules: ChromeRules, o: Operator): O
     raceCyber(rules, o.background),
     rules.mods,
   );
-  const arts = isGraced(o) ? artState(data, o) : null;
+  const arts = isGraced(o) ? artState(data, o, rules.mods) : null;
   const lit = arts?.lit ?? [];
   const skin = artDefense(lit, o.level);
   const modifiers = applyLowestModifier(

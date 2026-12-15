@@ -125,12 +125,16 @@ function bestCheck(
   // Arcane Skill: +1, and no tools needed (6.3.1.1).
   return bestOf(
     walkers(w)
-      .filter((o) => tool === null || has(o, tool) || artSkillBonus(ctx.data, o, skill) > 0)
+      .filter(
+        (o) =>
+          tool === null || has(o, tool) || artSkillBonus(ctx.data, o, skill, ctx.rules.mods) > 0,
+      )
       .map((o) => ({
         o,
         skill: o.skills[skill] ?? null,
         mod:
-          operatorSheet(ctx.data, ctx.rules, o).modifiers[attr] + artSkillBonus(ctx.data, o, skill),
+          operatorSheet(ctx.data, ctx.rules, o).modifiers[attr] +
+          artSkillBonus(ctx.data, o, skill, ctx.rules.mods),
       })),
   );
 }

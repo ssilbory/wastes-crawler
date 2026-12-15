@@ -1,7 +1,13 @@
 // What fitted gear mods do to the sheet and combat numbers (docs/rules-adaptation.md, Gear mods;
 // vendor/cwn-srd/ 2.8.3, 3.3.4, 3.4.5, 3.6.6, 3.8.2). A lapsed mod's bonus is off while the item
 // works; a mod a week unkept stops the item.
-import type { CyberModRule, FittedMod, ModRules, Operator } from '../../data/schemas/cwn/index.ts';
+import type {
+  CwnData,
+  CyberModRule,
+  FittedMod,
+  ModRules,
+  Operator,
+} from '../../data/schemas/cwn/index.ts';
 import { capModBonus, ITEM_FAILS_AFTER_DAYS, MOD_FAILS_AFTER_DAYS } from '../../rules/cwn/mods.ts';
 
 /** 2.8.3: a day without upkeep and the mod stops working. */
@@ -121,6 +127,21 @@ export function droneModEffects(rules: ModRules, mods?: readonly FittedMod[]): D
 /** A cyber system's working mods, or none when no mod rules apply (operator creation). */
 export function cyberMods(rules: ModRules | null, mods?: readonly FittedMod[]): CyberModRule[] {
   return rules ? working(rules.cyber, mods) : [];
+}
+
+/** Each implant's System Strain, less a working Tailored Interface (3.6.6); unknown ids count 0. */
+export function implantStrains(
+  data: CwnData,
+  rules: ModRules,
+  cyber: readonly { id: string; mods?: readonly FittedMod[] | undefined }[],
+): number[] {
+  return cyber.map((c) =>
+    Math.max(
+      0,
+      (data.cyberware.find((x) => x.id === c.id)?.strain ?? 0) +
+        sum(cyberMods(rules, c.mods), (r) => r.strain),
+    ),
+  );
 }
 
 /** Targeting Processor: its bonus to hit with guns, once however many (3.6.6). */

@@ -16,7 +16,12 @@ import { isMage } from '../magic.ts';
 type Spirit = WastesWorld['spirits'][number];
 
 export function summonEffortMax(ctx: WastesContext, o: Operator): number {
-  return summonEffortMaxOf(ctx.data, o, operatorSheet(ctx.data, ctx.rules, o).modifiers);
+  return summonEffortMaxOf(
+    ctx.data,
+    o,
+    operatorSheet(ctx.data, ctx.rules, o).modifiers,
+    ctx.rules.mods,
+  );
 }
 
 /**

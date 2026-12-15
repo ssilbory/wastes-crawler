@@ -113,7 +113,7 @@ describe('joining the crew', () => {
     const wired = operator('d', { cyber: skinmod, edges: ['wired', 'on-target'] });
     expect(joinCrew(ctx, w, wired, createRng('x'))).toBeNull();
     expect(w.effort).toEqual({
-      mage: effortMaxOf(cwn, m, operatorSheet(cwn, rules, m).modifiers),
+      mage: effortMaxOf(cwn, m, operatorSheet(cwn, rules, m).modifiers, rules.mods),
     });
     expect(w.summonEffort).toEqual({ sum: 1 });
     expect(w.cyberCare).toEqual({

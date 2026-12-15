@@ -72,9 +72,9 @@ export function harm(
   const kit =
     medic !== undefined &&
     (medic.inventory.some((i) => i.kind === 'gear' && MEDKITS.includes(i.id)) ||
-      artSkillBonus(ctx.data, medic, 'heal') > 0);
+      artSkillBonus(ctx.data, medic, 'heal', ctx.rules.mods) > 0);
   // 6.3.1.1 Refulgent Vitality: stable at once.
-  if (!frail && hasArt(ctx.data, o, 'refulgent-vitality')) {
+  if (!frail && hasArt(ctx.data, o, 'refulgent-vitality', ctx.rules.mods)) {
     replaceOperator(w, id, (x) => ({ ...x, hp: 1 }));
     w.frail = [...w.frail, { id, tried: false }];
     addLog(w, `${o.name} goes down, and their flesh knits. ${o.name} is Frail.`);
@@ -90,7 +90,7 @@ export function harm(
         ...(['int', 'dex'] as const).map(
           (a) => operatorSheet(ctx.data, ctx.rules, medic).modifiers[a],
         ),
-      ) + artSkillBonus(ctx.data, medic, 'heal'),
+      ) + artSkillBonus(ctx.data, medic, 'heal', ctx.rules.mods),
       cwnStabilizeDifficulty(0, kit),
     ).success;
   if (saved) {

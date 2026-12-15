@@ -142,7 +142,7 @@ export function operatorCombatant(
     physicalSave: n.saves.physical,
     mentalSave: n.saves.mental,
     evasionSave: n.saves.evasion,
-    summon: summonKit(data, o, sheet.modifiers),
+    summon: summonKit(data, o, sheet.modifiers, rules.mods),
     luckSave: n.saves.luck,
     mage: mageKit(data, rules, o, sheet.modifiers, n.attackBonus),
     graced,
