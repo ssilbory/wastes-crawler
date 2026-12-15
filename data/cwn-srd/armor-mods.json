@@ -1,0 +1,123 @@
+[
+  {
+    "id": "absorption-pads",
+    "name": "Absorption Pads",
+    "source": {
+      "section": "3.3.4"
+    },
+    "fix": 2,
+    "cost": 2000,
+    "components": 0,
+    "text": "Kinetic padding is added to the armor, granting it 5 more hit points of damage soak per fight."
+  },
+  {
+    "id": "active-response",
+    "name": "Active Response",
+    "source": {
+      "section": "3.3.4"
+    },
+    "fix": 3,
+    "cost": 20000,
+    "components": 2,
+    "text": "The armor has hyper-advanced reactive defenses that deflect and mitigate otherwise-critical injuries. Increase the wearer’s Trauma Target by 1. This stacks with any existing Trauma Target bonus the armor may already confer on the wearer."
+  },
+  {
+    "id": "biostabilizing",
+    "name": "Biostabilizing",
+    "source": {
+      "section": "3.3.4"
+    },
+    "fix": 1,
+    "cost": 2500,
+    "components": 0,
+    "text": "An integral biostatus monitor triggers emergency trauma drugs when the wearer is Mortally Wounded. As an Instant action, they roll 2d6+2 versus difficulty 8 to stabilize. Only one such attempt can be made before the suit needs an hour to recalibrate."
+  },
+  {
+    "id": "customized",
+    "name": "Customized",
+    "source": {
+      "section": "3.3.4"
+    },
+    "fix": 1,
+    "cost": 1000,
+    "components": 0,
+    "text": "The armor is tailored to a specific wearer, granting them a +1 bonus to both ranged and melee AC while it’s worn."
+  },
+  {
+    "id": "discreet-design",
+    "name": "Discreet Design",
+    "source": {
+      "section": "3.3.4"
+    },
+    "fix": 2,
+    "cost": 5000,
+    "components": 1,
+    "text": "The armor is carefully tailored and adjusted to be less imposing. Obvious armor is made Subtle by this mod, though it suffers a -2 penalty to its ranged and melee AC. The armor retains its original bulk, but its lines, drapes, and fabrics now appear to be particularly voluminous fashion couture rather than protective equipment."
+  },
+  {
+    "id": "flexible",
+    "name": "Flexible",
+    "source": {
+      "section": "3.3.4"
+    },
+    "fix": 2,
+    "cost": 10000,
+    "components": 1,
+    "text": "Bulky armor is carefully cut and tailored to allow a wearer the optimal range of movement. The Heavy quality of a suit of armor is removed."
+  },
+  {
+    "id": "quickchange",
+    "name": "Quickchange",
+    "source": {
+      "section": "3.3.4"
+    },
+    "fix": 1,
+    "cost": 1000,
+    "components": 0,
+    "text": "The armor or clothing is designed with chroma-shifting fabrics, bi-facial texture panels, and removable accessories. As a Main Action, the wearer can shift its appearance to that of a different type of clothing or armor with the same level of obviousness. The details of this alternate appearance can be set with an hour of adjustment."
+  },
+  {
+    "id": "sealed",
+    "name": "Sealed",
+    "source": {
+      "section": "3.3.4"
+    },
+    "fix": 1,
+    "cost": 2500,
+    "components": 0,
+    "text": "The armor is equipped with a concealed filter hood and temporary pressure gaskets. As a Main Action, the user can seal the clothing against the external atmosphere, rendering them immune to gases and contact toxins. The seal and its integral air supply last 30 minutes, after which an hour of cleaning and purging will be needed to refresh the system."
+  },
+  {
+    "id": "tailored-rig",
+    "name": "Tailored Rig",
+    "source": {
+      "section": "3.3.4"
+    },
+    "fix": 1,
+    "cost": 2000,
+    "components": 0,
+    "text": "Pouches, attachment points, holsters, and other rigging are designed for a particular wearer’s body contours. They gain 1 point of Readied Encumbrance and 2 points of Stowed Encumbrance added to their maximum. These items are clearly visible to others, however, and cannot be concealed."
+  },
+  {
+    "id": "trauma-dampers",
+    "name": "Trauma Dampers",
+    "source": {
+      "section": "3.3.4"
+    },
+    "fix": 3,
+    "cost": 10000,
+    "components": 1,
+    "text": "This mod can only be installed after Absorption Pads are in place. Once fully engineered, they add 5 additional hit points of damage soak per fight."
+  },
+  {
+    "id": "whisperlight",
+    "name": "Whisperlight",
+    "source": {
+      "section": "3.3.4"
+    },
+    "fix": 2,
+    "cost": 10000,
+    "components": 1,
+    "text": "The armor’s bulk is cut down and conventional materials are replaced with more advanced composites. The armor’s Encumbrance decreases by 1 point."
+  }
+]

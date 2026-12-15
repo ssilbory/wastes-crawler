@@ -1,0 +1,50 @@
+{
+  "cap": 3,
+  "droneComponents": [0, 0, 1, 1],
+  "weapon": [
+    { "id": "autotargeting", "needsCyber": ["gunlink", "cranial-jack"], "hit": 1 },
+    { "id": "customized", "hit": 1 },
+    { "id": "extended-mag", "fits": ["firearm", "heavy"], "magazineTimes": 2 },
+    { "id": "heavy-sabot", "fits": ["firearm"], "vsMachines": true },
+    { "id": "integral-toxins", "fits": ["melee"], "toxin": 2 },
+    {
+      "id": "predictive-guidance",
+      "needsCyber": ["gunlink", "cranial-jack"],
+      "hit": 1,
+      "damage": 1,
+      "shock": 1
+    },
+    { "id": "savage-impact", "fits": ["melee"], "damage": 1, "shock": 1 },
+    { "id": "shock-burst", "action": "shock-burst" },
+    { "id": "stun-rounds", "fits": ["firearm"], "damage": -2, "stun": true },
+    { "id": "thermal-charge", "fits": ["melee"], "action": "thermal-charge" }
+  ],
+  "armor": [
+    { "id": "absorption-pads", "soak": 5 },
+    { "id": "active-response", "traumaTarget": 1 },
+    { "id": "biostabilizing", "action": "biostabilizing" },
+    { "id": "customized", "ac": 1 },
+    { "id": "trauma-dampers", "requires": "absorption-pads", "soak": 5 }
+  ],
+  "drone": [
+    { "id": "additional-fitting", "fittings": 1 },
+    { "id": "additional-hardpoint", "hardpoints": 1 },
+    { "id": "boosted-engine", "move": 10 },
+    { "id": "heavy-plating", "ac": 2, "move": -5 },
+    { "id": "redundant-systems", "hpPercent": 25 }
+  ],
+  "cyber": [
+    {
+      "id": "hardened-weave",
+      "systems": ["dermal-armor-i", "dermal-armor-ii", "dermal-armor-iii"],
+      "baseAc": 2
+    },
+    {
+      "id": "low-maintenance",
+      "notOn": ["full-body-conversion", "regulated-anagathic-substrate"],
+      "noUpkeep": true
+    },
+    { "id": "tailored-interface", "minStrain": 2, "strain": -1 },
+    { "id": "targeting-processor", "systems": ["gunlink"], "firearmHit": 1 }
+  ]
+}

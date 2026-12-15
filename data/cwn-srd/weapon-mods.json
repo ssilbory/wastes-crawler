@@ -1,0 +1,145 @@
+[
+  {
+    "id": "autotargeting",
+    "name": "Autotargeting",
+    "source": {
+      "section": "3.4.5"
+    },
+    "fix": 1,
+    "cost": 5000,
+    "components": 0,
+    "text": "The weapon has kinetic sensors embedded in it that synchronize with onboard targeting chips. The user gains a +1 bonus to all hit rolls with the weapon, but needs to connect with it via either a Gunlink or a Cranial Jack."
+  },
+  {
+    "id": "concealed",
+    "name": "Concealed",
+    "source": {
+      "section": "3.4.5"
+    },
+    "fix": 2,
+    "cost": 5000,
+    "components": 1,
+    "text": "Materials are replaced, outlines are altered, and appearances are adjusted. Pistol-sized and smaller weapons now cannot be detected without a full minute of patting down the bearer, while anything no larger than a rifle can be concealed as if it were a pistol, unfolding to full size upon use."
+  },
+  {
+    "id": "customized",
+    "name": "Customized",
+    "source": {
+      "section": "3.4.5"
+    },
+    "fix": 1,
+    "cost": 1000,
+    "components": 0,
+    "text": "The weapon’s balance and form are tailored to a specific user. That user gains a +1 bonus to all hit rolls with the weapon."
+  },
+  {
+    "id": "extended-mag",
+    "name": "Extended Mag",
+    "source": {
+      "section": "3.4.5"
+    },
+    "fix": 1,
+    "cost": 1000,
+    "components": 0,
+    "text": "Caliber adjustments, feed assists, and magazine dimension alterations double a gun’s reliable magazine capacity."
+  },
+  {
+    "id": "heavy-sabot",
+    "name": "Heavy Sabot",
+    "source": {
+      "section": "3.4.5"
+    },
+    "fix": 1,
+    "cost": 2000,
+    "components": 0,
+    "text": "Applicable only to projectile weapons, the gun is modified to fire heavy AP rounds that can plausibly land Traumatic Hits even on armored vehicles or heavy drones."
+  },
+  {
+    "id": "integral-toxins",
+    "name": "Integral Toxins",
+    "source": {
+      "section": "3.4.5"
+    },
+    "fix": 2,
+    "cost": 10000,
+    "components": 1,
+    "text": "A melee or thrown weapon is impregnated with numerous microcells of an advanced hemotoxin, the cells rupturing on impact with a target. The weapon does +2 damage and Shock to subjects not immune to poison."
+  },
+  {
+    "id": "onboard-gunlink",
+    "name": "Onboard Gunlink",
+    "source": {
+      "section": "3.4.5"
+    },
+    "fix": 2,
+    "cost": 10000,
+    "components": 1,
+    "text": "Usable only on firearms, the weapon’s onboard targeting hardware emulates the effects of the Gunlink cyber-system. The user must have a Cranial Jack system to plug it in."
+  },
+  {
+    "id": "predictive-guidance",
+    "name": "Predictive Guidance",
+    "source": {
+      "section": "3.4.5"
+    },
+    "fix": 3,
+    "cost": 15000,
+    "components": 2,
+    "text": "An entire onboard computing core is augmented by advanced materials and cutting-edge kinetic analysis to increase the odds of landing a lethal blow. The weapon gains a +1 bonus to hit rolls, damage, and Shock. The user must be connected via a Gunlink or a Cranial Jack cybersystem."
+  },
+  {
+    "id": "reel-wires",
+    "name": "Reel Wires",
+    "source": {
+      "section": "3.4.5"
+    },
+    "fix": 1,
+    "cost": 2500,
+    "components": 0,
+    "text": "A thrown weapon is linked to a wrist spool with retractable wires that allow its retrieval as an On Turn action. The wires can be cut by a properly-timed attack with a sharp weapon, but are too thin and sharp to be easily grabbed. The wires can drag up to 20 kilos of mass when retracting. Replacing broken wires takes fifteen minutes."
+  },
+  {
+    "id": "savage-impact",
+    "name": "Savage Impact",
+    "source": {
+      "section": "3.4.5"
+    },
+    "fix": 1,
+    "cost": 5000,
+    "components": 0,
+    "text": "Usable only on melee weapons, powered impact plates, vibrating serrations, or other after-market adjustments increase its damage and Shock by +1."
+  },
+  {
+    "id": "shock-burst",
+    "name": "Shock Burst",
+    "source": {
+      "section": "3.4.5"
+    },
+    "fix": 2,
+    "cost": 5000,
+    "components": 0,
+    "text": "Once per fight, as an On Turn action, the weapon can imbue itself or a round of ammunition with an electrical charge, inflicting an additional 2d6 damage on a hit, or +2 damage to melee Shock on the next attack. This damage is not affected by the +3 cap to mod hit and damage."
+  },
+  {
+    "id": "stun-rounds",
+    "name": "Stun Rounds",
+    "source": {
+      "section": "3.4.5"
+    },
+    "fix": 2,
+    "cost": 5000,
+    "components": 0,
+    "text": "Usable only on firearms, the weapon’s barrel and firing mechanism is altered to accept soft, electrically-charged stun rounds. The firearm’s range is halved, it takes a -2 penalty to damage, and it loses its Trauma Die, but all damage it inflicts is treated as non-lethal. Stun rounds do no significant harm to inanimate objects."
+  },
+  {
+    "id": "thermal-charge",
+    "name": "Thermal Charge",
+    "source": {
+      "section": "3.4.5"
+    },
+    "fix": 2,
+    "cost": 7500,
+    "components": 0,
+    "text": "Usable only on melee or thrown weapons, the mod adds a bank of heat cells to the weapon. The weapon then inflicts +2 damage and Shock to all creatures not impervious to heat. The cells are activated as an On Turn action, but last for only two fights before requiring an hour to swap batteries and let the elements cool."
+  }
+]
