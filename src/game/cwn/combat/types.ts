@@ -14,6 +14,8 @@ import type { Band } from '../../../rules/cwn/bands.ts';
 import type { BattleEvent } from './events.ts';
 import type { GracedKit, ReflexKit } from './graced-kit.ts';
 import type { WandKit } from './item-kit.ts';
+import type { MoraleChecks } from './morale.ts';
+import type { Arrival, Runner, Wave } from './waves.ts';
 import type { ZombieKit } from './zombie-kit.ts';
 
 export type { BattleEvent } from './events.ts';
@@ -337,7 +339,14 @@ export interface Battle {
   bitten?: string[];
   /** A free round under way (2.4.2.2): who acts first once it ends, and the initiative line. */
   surprise?: { first: Side; log: string };
-  /** Morale checks already made this fight (5.2.1). */
-  moraleChecked: { firstDeath: boolean; halfDown: boolean };
+  /** The opening foes' Morale checks (5.2.1). */
+  moraleChecked: MoraleChecks;
+  /** Foes still to come, and the waves that have joined. */
+  waves?: Wave[];
+  arrived?: Arrival[];
+  /** No foe is up, but a wave is still to come, as the log has said. */
+  lull?: boolean;
+  /** The foe who leaves with a vehicle, and whether they got away. */
+  runner?: Runner;
   winner: Side | null;
 }

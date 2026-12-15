@@ -8,7 +8,8 @@ import { bestAttack, bestMount } from './targeting.ts';
 export { bestAttack, bestMount } from './targeting.ts';
 import { aim, attack, foesOf, isUp } from './attack.ts';
 import { endPrograms, heldAct, wardenTurn } from './hacking.ts';
-import { checkMorale, checkWinner, endTurn } from './round.ts';
+import { checkMorale } from './morale.ts';
+import { checkWinner, endTurn } from './round.ts';
 import { roundSaves, spellTurn } from './conditions.ts';
 import { spiritsAct } from './spirit-ai.ts';
 import { foeMagic } from './foe-magic.ts';
@@ -18,6 +19,7 @@ import { hasWorkingVehicle } from './harm.ts';
 import { closeIn, engage } from './engage.ts';
 import { nearer } from '../../../rules/cwn/bands.ts';
 import { canRunOver } from './road-actions.ts';
+import { betweenWaves } from './waves.ts';
 
 /** After every action: foes may break, and the fight may be over (5.2.1). */
 export function settle(b: Battle, rng: Rng): void {
@@ -103,6 +105,7 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
     }
     const empty = c.weapons.findIndex((w) => w.loaded === 0);
     if (empty >= 0 && tryAct({ kind: 'reload', actor: c.id, weapon: empty })) continue;
+    if (betweenWaves(b, c)) break;
     if (tryAct({ kind: 'move', actor: c.id, toward: true })) engage(b, c);
     else if (!closeIn(b, c)) break;
   }
@@ -158,7 +161,12 @@ export function playSide(b: Battle, rng: Rng): void {
   finishTurn(b, rng);
 }
 
-/** Ends the acting side's turn, letting autonomous drones fire first on the party's. */
+type Stage = NonNullable<Battle['endPhase']>['stage'];
+
+/**
+ * Ends the acting side's turn, once those who act on their own have: on the party's, held
+ * machines and autonomous drones. A road exit offered midway pauses it.
+ */
 export function finishTurn(b: Battle, rng: Rng): void {
   if (b.winner) {
     delete b.endPhase;
@@ -167,25 +175,22 @@ export function finishTurn(b: Battle, rng: Rng): void {
   if (roadExit(b)) return;
   const phase = b.endPhase;
   const pause = () => roadExit(b) !== undefined;
-  if (b.turn === 'party' && (!phase || phase.stage === 'held')) {
-    const next = heldAct(b, rng, 'party', phase?.next ?? 0, pause);
+  const party: [Stage, (start: number) => number | undefined][] = [
+    ['held', (start) => heldAct(b, rng, 'party', start, pause)],
+    ['drones', (start) => autonomousDrones(b, rng, start)],
+  ];
+  const stages: typeof party = [
+    ...(b.turn === 'party' ? party : []),
+    // Spirits act on their summoner's initiative (6.2.6).
+    ['spirits', (start) => spiritsAct(b, rng, settle, start, pause)],
+  ];
+  const from = stages.findIndex(([stage]) => stage === phase?.stage);
+  for (const [stage, run] of stages.slice(Math.max(0, from))) {
+    const next = run(stage === phase?.stage ? phase.next : 0);
     if (next !== undefined) {
-      b.endPhase = { stage: 'held', next };
+      b.endPhase = { stage, next };
       return;
     }
-  }
-  if (b.turn === 'party' && phase?.stage !== 'spirits') {
-    const next = autonomousDrones(b, rng, phase?.stage === 'drones' ? phase.next : 0);
-    if (next !== undefined) {
-      b.endPhase = { stage: 'drones', next };
-      return;
-    }
-  }
-  // Spirits act on their summoner's initiative (6.2.6).
-  const next = spiritsAct(b, rng, settle, phase?.stage === 'spirits' ? phase.next : 0, pause);
-  if (next !== undefined) {
-    b.endPhase = { stage: 'spirits', next };
-    return;
   }
   delete b.endPhase;
   // The round ends with this turn: the Cursed and Slowed try to throw it off (6.1.3.5).
