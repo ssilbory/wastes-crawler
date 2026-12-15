@@ -44,12 +44,12 @@ function stepProblem(c: JobWorld, o: JobObjective, home: Place): string | null {
   if (!places.some((p) => p.site.crawl === o.site))
     return `${o.site} is no crawl site in its world`;
   if (o.kind === 'clear') return null;
-  if (o.item === null)
-    return c.networks.networks.some((n) => n.site === o.site) ? null : `${o.site} has no network`;
-  // An authored site never restocks, so its caches may all be open before the job is taken.
+  if (o.item === null && !c.networks.networks.some((n) => n.site === o.site))
+    return `${o.site} has no network`;
+  // An authored site never restocks, so its caches and datafiles may be gone for good.
   return c.crawl.sites.find((s) => s.id === o.site)?.profile
     ? null
-    : `${o.site} never restocks, so its item could be out of reach`;
+    : `${o.site} never restocks, so what the job wants could run out`;
 }
 
 /** What's wrong with a job's pay. */

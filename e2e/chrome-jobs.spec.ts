@@ -101,6 +101,14 @@ test('a cargo run crosses to the next map and pays on arrival', async ({ page })
   await page.locator('[data-hex="8,7"]').click();
   await page.getByRole('button', { name: 'Travel there' }).click();
   await expectRoadLog(page, 'Return to June Abara in Cul-de-Sac Seven for the reward.');
+  // Back where the job was offered, the board says who pays and where.
+  await editWorld(page, "w.map = 'city-edge'; w.position = { col: 14, row: 12 };");
+  await hereAction(page, 'Visit Rustwater');
+  const offered = job(page, 'Water Filters East');
+  await expect(offered).toContainText('June Abara has the pay.');
+  await expect(offered).toContainText('Cul-de-Sac Seven · The Dead Suburbs (8,7)');
+  await expect(offered.getByRole('button')).toHaveCount(0);
+  await editWorld(page, "w.map = 'dead-suburbs'; w.position = { col: 8, row: 7 };");
   await hereAction(page, 'Visit Cul-de-Sac Seven');
   await job(page, 'Water Filters East').getByRole('button', { name: 'Collect the pay' }).click();
   await expect(job(page, 'Water Filters East')).toHaveCount(0);

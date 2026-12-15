@@ -109,7 +109,7 @@ export function camp(
 }
 
 /** Takes the highway off the map's edge onto the next map. */
-export function takeExit(ctx: WastesContext, w: WastesWorld): string | null {
+export function takeExit(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
   const stop = blocked(w);
   if (stop) return stop;
   const exit = viewOf(ctx.content, w.map).exit(w.position);
@@ -119,6 +119,7 @@ export function takeExit(ctx: WastesContext, w: WastesWorld): string | null {
   w.scouted = {};
   explore(w, ctx);
   addLog(w, `The rig takes ${exit.name}: ${viewOf(ctx.content, w.map).map.name}.`);
+  syncJobs(ctx, w, rng);
   return null;
 }
 

@@ -47,10 +47,13 @@ export const JobRewardSchema = z.strictObject({
 });
 export type JobReward = z.infer<typeof JobRewardSchema>;
 
-export const JobSchema = questSchema(JobObjectiveSchema, JobRewardSchema).extend({
-  /** The log's and journal's line once it is paid. */
-  completion: z.string().min(1),
-});
+/** Without the deadline jobs never act on: the strict schema refuses one. */
+export const JobSchema = questSchema(JobObjectiveSchema, JobRewardSchema)
+  .omit({ deadlineDays: true })
+  .extend({
+    /** The log's and journal's line once it is paid. */
+    completion: z.string().min(1),
+  });
 export type Job = z.infer<typeof JobSchema>;
 
 /** Someone in a settlement who offers jobs. */

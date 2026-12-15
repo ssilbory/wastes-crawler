@@ -296,13 +296,13 @@ describe('camping, highways, and fuel', () => {
 
   it('takes a highway off the map', () => {
     const w = fresh();
-    expect(takeExit(tinyCtx, w)).toBe('no highway leaves the map here');
+    expect(takeExit(tinyCtx, w, createRng('x'))).toBe('no highway leaves the map here');
     w.position = { col: 5, row: 1 };
-    expect(takeExit(tinyCtx, w)).toBeNull();
+    expect(takeExit(tinyCtx, w, createRng('x'))).toBeNull();
     expect(w).toMatchObject({ map: 'other', position: { col: 0, row: 0 } });
     expect(w.log.at(-1)).toBe('The rig takes the east road: Other.');
     w.over = true;
-    expect(takeExit(tinyCtx, w)).toBe('the game is over');
+    expect(takeExit(tinyCtx, w, createRng('x'))).toBe('the game is over');
   });
 
   it('fills up at a gate, in bullets, scrap, or credits', () => {

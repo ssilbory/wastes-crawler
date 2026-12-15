@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  canHandIn,
+  cannotHandIn,
   cannotTake,
   dropJob,
   handInJob,
@@ -110,12 +110,22 @@ describe('handing a job in', () => {
   it('is refused away from the payer, or before it is finished', () => {
     const w = at(crew(), 'sawtooth-market');
     takeJob(ctx, w, rng(), 'heap-regulator');
-    expect(canHandIn(ctx, w, 'heap-regulator')).toBe(false);
+    expect(cannotHandIn(ctx, w, 'heap-regulator')).toBe('The Pump Regulator isn’t finished');
     expect(handInJob(ctx, w, rng(), 'heap-regulator')).toBe('The Pump Regulator isn’t finished');
     w.stash.cargo = [{ job: 'heap-regulator', item: 'a pump regulator' }];
-    expect(canHandIn(ctx, w, 'heap-regulator')).toBe(true);
+    expect(cannotHandIn(ctx, w, 'heap-regulator')).toBeNull();
     at(w, 'rustwater');
+    expect(cannotHandIn(ctx, w, 'heap-regulator')).toBe('Old Pilar isn’t here');
     expect(handInJob(ctx, w, rng(), 'heap-regulator')).toBe('Old Pilar isn’t here');
+  });
+
+  it('is for the payer alone, not the giver who offered the job', () => {
+    const w = at(crew(), 'rustwater');
+    w.quests['cargo-suburbs'] = { status: 'ready', step: 1, acceptedDay: 1 };
+    expect(jobBoard(ctx, w, 'dez-marchetti').map((j) => j.id)).toContain('cargo-suburbs');
+    expect(cannotHandIn(ctx, w, 'cargo-suburbs')).toBe('June Abara isn’t here');
+    expect(handInJob(ctx, w, rng(), 'cargo-suburbs')).toBe('June Abara isn’t here');
+    expect(cannotHandIn(ctx, at(w, 'cul-de-sac-seven'), 'cargo-suburbs')).toBeNull();
   });
 
   it('takes the item and pays, with experience for each operator', () => {

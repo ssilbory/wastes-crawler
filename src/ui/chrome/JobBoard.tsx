@@ -1,6 +1,6 @@
 import type { Job, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import {
-  canHandIn,
+  cannotHandIn,
   cannotTake,
   handInJob,
   jobBoard,
@@ -49,14 +49,15 @@ function Offer(props: Props & { job: Job }) {
   );
 }
 
-/** A job taken: its next step, handing it in, and what it opened here once done. */
+/** A job taken: its next step and where, handing it in here, and what it opened once done. */
 function Taken(props: Props & { job: Job }) {
   const { ctx, world, play, job } = props;
   const note = jobNote(ctx, world, job.id);
+  const payable = cannotHandIn(ctx, world, job.id) === null;
   return (
     <>
       <p>{note?.text}</p>
-      {canHandIn(ctx, world, job.id) && (
+      {payable && (
         <button
           type="button"
           onClick={() => play((w, rng) => cueDone(handInJob(ctx, w, rng, job.id), 'coin'))}
@@ -64,7 +65,9 @@ function Taken(props: Props & { job: Job }) {
           {handInLabel(props, job)}
         </button>
       )}
-      {note?.status === 'In progress' && <p class="hint">{note.where ?? note.status}</p>}
+      {!payable && note?.status !== 'Completed' && (
+        <p class="hint">{note?.where ?? note?.status}</p>
+      )}
       {note?.status === 'Completed' && (
         <>
           <button

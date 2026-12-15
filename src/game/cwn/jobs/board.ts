@@ -52,18 +52,21 @@ export function takeJob(ctx: WastesContext, w: WastesWorld, rng: Rng, id: string
   return null;
 }
 
-/** Whether a job can be handed in to its payer: its steps done, or what it sent for in the rig. */
-export function canHandIn(ctx: WastesContext, w: WastesWorld, id: string): boolean {
+/** Why a job can't be handed in here and now, or null; a fetch only needs its goods in the rig. */
+export function cannotHandIn(ctx: WastesContext, w: WastesWorld, id: string): string | null {
+  const job = jobOf(ctx.jobs, id);
+  const why = unmet(ctx, w, payerOf(ctx.jobs, job));
+  if (why) return why;
   const o = stepOf(ctx.jobs, w, id);
-  return w.quests[id]?.status === 'ready' || (o?.kind === 'fetch' && heldAt(w, id, o) >= 0);
+  const due = w.quests[id]?.status === 'ready' || (o?.kind === 'fetch' && heldAt(w, id, o) >= 0);
+  return due ? null : `${job.name} isn’t finished`;
 }
 
 /** Hands a job in to its payer, with what it sent for, and collects the pay. */
 export function handInJob(ctx: WastesContext, w: WastesWorld, rng: Rng, id: string): string | null {
-  const job = jobOf(ctx.jobs, id);
-  const why = unmet(ctx, w, payerOf(ctx.jobs, job));
+  const why = cannotHandIn(ctx, w, id);
   if (why) return why;
-  if (!canHandIn(ctx, w, id)) return `${job.name} isn’t finished`;
+  const job = jobOf(ctx.jobs, id);
   const pay = payJob(ctx, rng);
   const o = stepOf(ctx.jobs, w, id);
   if (o?.kind !== 'fetch') {

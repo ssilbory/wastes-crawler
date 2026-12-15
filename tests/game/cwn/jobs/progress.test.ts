@@ -7,7 +7,7 @@ import { emptyNet, siteState } from '../../../../src/game/cwn/crawl/levels.ts';
 import { enterSite } from '../../../../src/game/cwn/crawl/walk.ts';
 import { dropJob, takeJob } from '../../../../src/game/cwn/jobs/board.ts';
 import { jobPlace, showTargets, syncJobs } from '../../../../src/game/cwn/jobs/progress.ts';
-import { step } from '../../../../src/game/cwn/wastes/travel.ts';
+import { step, takeExit } from '../../../../src/game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../../../src/game/cwn/wastes/world.ts';
 import { scriptedThen } from '../../../helpers/scripted-rng.ts';
 import type { Rng } from '../../../../src/rules/rng.ts';
@@ -140,6 +140,20 @@ describe('a cargo run', () => {
       'Water Filters East: done. Return to June Abara in Cul-de-Sac Seven for the reward.',
     );
     expect(w.encounter).not.toBeNull();
+  });
+
+  it('ends on a highway that comes out at its settlement', () => {
+    const maps = structuredClone(ctx.content.maps);
+    const exit = maps.find((m) => m.id === 'city-edge')?.exits[0];
+    if (!exit) throw new Error('missing content');
+    exit.to = { map: 'dead-suburbs', col: 8, row: 7 };
+    const c = { ...ctx, content: { ...ctx.content, maps } };
+    const w = at(done(crew(), 'transit-records', 'job-razor'), 'rustwater');
+    takeJob(c, w, rng(), 'cargo-suburbs');
+    w.position = { col: exit.col, row: exit.row };
+    expect(takeExit(c, w, rng())).toBeNull();
+    expect(w.quests['cargo-suburbs']?.status).toBe('ready');
+    expect(w.stash.cargo).toEqual([]);
   });
 
   it('carries on to a second stop', () => {
