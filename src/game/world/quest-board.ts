@@ -4,13 +4,14 @@
 import type { MissionGiver, Quest, QuestState, RaiserKind } from '../../data/schemas/index.ts';
 import { toTenths } from '../../rules/economy.ts';
 import type { GameData } from '../character/context.ts';
+import * as core from '../quests/core.ts';
 import { emit } from './bus.ts';
 import { partyLevel } from './difficulty.ts';
 import { note } from './members.ts';
 import { questXp } from './hardcore.ts';
 import { addNpc } from './npcs.ts';
 import { fulfilOrders, gainAuthority, learnCountersign } from './orders.ts';
-import { failQuest, giverName, payerName, payerOf, questOf } from './quests.ts';
+import { giverName, payerName, payerOf, questOf, questProgress } from './quests.ts';
 import { freeQuestsFrom, isFreeing } from './free-quests.ts';
 import { anyDead, isRaising, raisingBlocked } from './raising.ts';
 import type { TownResult } from './services.ts';
@@ -28,29 +29,44 @@ export function giversHere(w: World, data: GameData): MissionGiver[] {
   return data.content.missionGivers.filter((g) => g.town === town.id);
 }
 
+/** A raising or freeing quest can be taken again once it is over. */
+const again = (q: Quest) => isRaising(q) || isFreeing(q);
+
+/** What the shared quest code needs to offer this game's quests. */
+const questHost = (data: GameData): core.QuestHost<World, Quest> => ({
+  ...questProgress(data),
+  words: { party: 'party', quest: 'quest' },
+  level: (w) => partyLevel(w, data),
+  again,
+  blocked: (w, q) => {
+    const raising = isRaising(q) ? raisingBlocked(w, q) : null;
+    if (raising) return raising;
+    // A freeing quest is offered only while its town is held and no one else's is under way.
+    return isFreeing(q) && !freeQuestsFrom(w, data, q.giver).some((x) => x.id === q.id)
+      ? 'No longer offered.'
+      : null;
+  },
+  carries: (q) => q.objectives.flatMap((o) => (o.kind === 'deliver' ? [o.item] : [])),
+  prepare: (w, q) => {
+    const [first] = q.objectives;
+    return first?.kind !== 'escort' ||
+      addNpc(w, data, 'escort', q.id, first.monster, first.name, false)
+      ? null
+      : `Make room in the party for ${first.name}.`;
+  },
+});
+
 /**
  * A quest's standing state: a raising quest, or a quest to free a held town (Phase 23e), done or
  * failed before can be taken again.
  */
 export function standing(w: World, q: Quest): QuestState | undefined {
-  const st = w.quests[q.id];
-  const again = isRaising(q) || isFreeing(q);
-  return again && (st?.status === 'done' || st?.status === 'failed') ? undefined : st;
+  return core.standing({ again }, w, q);
 }
 
 /** Why a quest can't be taken now, or null if it can. */
 export function cannotAccept(w: World, data: GameData, q: Quest): string | null {
-  if (standing(w, q)) return 'Already taken.';
-  const raising = isRaising(q) ? raisingBlocked(w, q) : null;
-  if (raising) return raising;
-  // A freeing quest is offered only while its town is held and no one else's is under way.
-  if (isFreeing(q) && !freeQuestsFrom(w, data, q.giver).some((x) => x.id === q.id))
-    return 'No longer offered.';
-  const needed = q.prerequisites.quests.filter((id) => w.quests[id]?.status !== 'done');
-  if (needed.length > 0) return `First: ${needed.map((id) => questOf(data, id).name).join(', ')}.`;
-  if (partyLevel(w, data) < q.prerequisites.minLevel)
-    return `Needs a party of level ${q.prerequisites.minLevel}.`;
-  return null;
+  return core.cannotAccept(questHost(data), w, q);
 }
 
 /** A giver's quests, raising quests among them. */
@@ -81,21 +97,9 @@ export function acceptQuest(w: World, data: GameData, id: string): TownResult {
   const q = questOf(data, id);
   if (w.encounter) return no('Settle the encounter first.');
   if (!giverHere(w, data, q)) return no(`${giverName(data, q)} isn't here.`);
-  const blocked = cannotAccept(w, data, q);
-  if (blocked) return no(blocked);
-  const [first] = q.objectives;
-  if (first?.kind === 'escort') {
-    if (!addNpc(w, data, 'escort', q.id, first.monster, first.name, false))
-      return no(`Make room in the party for ${first.name}.`);
-  }
-  w.quests[q.id] = { status: 'active', step: 0, acceptedDay: w.day };
-  if (isRaising(q)) w.raising = { offer: null, accepted: w.day };
-  const items = q.objectives.flatMap((o) => (o.kind === 'deliver' ? [o.item] : []));
-  note(
-    w,
-    `The party takes on ${q.name}.${items.length > 0 ? ` They carry ${items.join(' and ')}.` : ''}`,
-  );
-  return { ok: true };
+  const taken = core.begin(questHost(data), w, q);
+  if (taken.ok && isRaising(q)) w.raising = { offer: null, accepted: w.day };
+  return taken;
 }
 
 /** Collects the reward from the giver once every step is done; a raising quest raises `raise`. */
@@ -133,8 +137,5 @@ export function turnInQuest(w: World, data: GameData, id: string, raise?: string
 
 /** Gives up a quest anywhere; it can't be taken again. */
 export function abandonQuest(w: World, data: GameData, id: string): TownResult {
-  const st = w.quests[id];
-  if (st?.status !== 'active' && st?.status !== 'ready') return no('That quest is not under way.');
-  failQuest(w, data, id, 'abandoned.');
-  return { ok: true };
+  return core.abandon(questHost(data), w, id);
 }

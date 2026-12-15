@@ -1,7 +1,7 @@
 // Quest progress (docs/rules-adaptation.md, Quests in Phase 6): each quest runs its steps in order,
 // moved on by world events from the bus. Slay steps wait at a hex as a fixed encounter; scout steps
 // are reached; deliver and escort steps end in a town. A deadline or an escort's death fails it.
-import type { Objective, Quest, QuestState, Site } from '../../data/schemas/index.ts';
+import type { Objective, Quest, Site } from '../../data/schemas/index.ts';
 import { hexKey } from '../../rules/hex.ts';
 import type { Cell } from '../../rules/grid.ts';
 import type { GameData } from '../character/context.ts';
@@ -9,6 +9,7 @@ import type { WorldEvent } from './bus.ts';
 import { reinforced } from './clock.ts';
 import { meetGroup } from './encounters.ts';
 import { note } from './members.ts';
+import { advance, expire, fail, type QuestProgress } from '../quests/core.ts';
 import { removeNpc } from './npcs.ts';
 import type { World } from './types.ts';
 import { levelOf } from '../dungeon/levels.ts';
@@ -70,19 +71,6 @@ function springSlay(w: World, data: GameData, id: string): void {
     );
 }
 
-function advance(w: World, data: GameData, id: string): void {
-  const st = w.quests[id] as QuestState;
-  const q = questOf(data, id);
-  st.step += 1;
-  if (st.step >= q.objectives.length) {
-    st.status = 'ready';
-    note(w, `${q.name}: done. Return to ${payerPlace(data, q)} for the reward.`);
-    return;
-  }
-  note(w, `${q.name}: ${(q.objectives[st.step] as Objective).text}`);
-  springSlay(w, data, id);
-}
-
 export function giverName(data: GameData, q: Quest): string {
   // Content checks guarantee every quest's giver exists.
   return (data.content.missionGivers.find((g) => g.id === q.giver) as { name: string }).name;
@@ -111,49 +99,57 @@ export function payerPlace(data: GameData, q: Quest): string {
   return `${payerName(data, q)} in ${town.name} (${hexKey(town)})`;
 }
 
+/** Sends a quest's escort away. */
+function dropEscort(w: World, id: string): void {
+  for (const n of w.npcs.filter((x) => x.kind === 'escort' && x.type === id)) removeNpc(w, n.id);
+}
+
+/** What the shared quest code needs to move this game's quests along. */
+export const questProgress = (data: GameData): QuestProgress<World, Quest> => ({
+  quest: (id) => questOf(data, id),
+  note,
+  payAt: (q) => payerPlace(data, q),
+  stepBegun: (w, q) => springSlay(w, data, q.id),
+  cleanUp: (w, q) => dropEscort(w, q.id),
+});
+
 /** Ends a quest as failed, sending any escort away. */
 export function failQuest(w: World, data: GameData, id: string, why: string): void {
-  const st = w.quests[id] as QuestState;
-  st.status = 'failed';
-  for (const n of w.npcs.filter((x) => x.kind === 'escort' && x.type === id)) removeNpc(w, n.id);
-  note(w, `${questOf(data, id).name} has failed: ${why}`);
+  fail(questProgress(data), w, id, why);
 }
 
 function onStep(w: World, data: GameData, id: string, e: WorldEvent): void {
-  const q = questOf(data, id);
-  const st = w.quests[id] as QuestState;
-  const o = q.objectives[st.step] as Objective;
+  const host = questProgress(data);
+  const o = currentStep(w, data, id) as Objective;
   switch (e.kind) {
     case 'hex-entered':
-      if (o.kind === 'scout' && here(w, o)) advance(w, data, id);
+      if (o.kind === 'scout' && here(w, o)) advance(host, w, id);
       else springSlay(w, data, id);
       return;
     case 'town-entered':
       if ((o.kind === 'deliver' || o.kind === 'escort') && o.to === e.town) {
-        if (o.kind === 'escort')
-          for (const n of w.npcs.filter((x) => x.kind === 'escort' && x.type === id))
-            removeNpc(w, n.id);
-        advance(w, data, id);
+        if (o.kind === 'escort') dropEscort(w, id);
+        advance(host, w, id);
       }
       return;
     case 'fight-won':
-      if (e.quest === id && (o.kind === 'slay' || o.kind === 'guardian')) advance(w, data, id);
+      if (e.quest === id && (o.kind === 'slay' || o.kind === 'guardian')) advance(host, w, id);
       // A slay held back while the fight ran (one encounter at a time) springs now, if the party
       // still stands at its hex.
       else springSlay(w, data, id);
       return;
     case 'level-entered':
-      if (o.kind === 'reach' && below(w, o)) advance(w, data, id);
+      if (o.kind === 'reach' && below(w, o)) advance(host, w, id);
       return;
     case 'cell-entered':
       if (o.kind === 'retrieve' && below(w, o)) {
         note(w, `The party takes ${o.item}.`);
-        advance(w, data, id);
+        advance(host, w, id);
       } else springSlay(w, data, id);
       return;
     case 'town-freed':
       if (o.kind !== 'free' || o.town !== e.town) return;
-      if (e.party) advance(w, data, id);
+      if (e.party) advance(host, w, id);
       else failQuest(w, data, id, `${townName(data, o.town)} was freed without the party.`);
       return;
     case 'npc-died':
@@ -161,8 +157,7 @@ function onStep(w: World, data: GameData, id: string, e: WorldEvent): void {
         failQuest(w, data, id, `${e.npc.name} is lost.`);
       return;
     case 'day-passed':
-      if (q.deadlineDays !== undefined && w.day - st.acceptedDay >= q.deadlineDays)
-        failQuest(w, data, id, 'time ran out.');
+      expire(host, w, id);
   }
 }
 
