@@ -56,13 +56,7 @@ export const TownLedgerSchema = z.strictObject({
 });
 export type TownLedger = z.infer<typeof TownLedgerSchema>;
 
-/** A quest taken (docs/rules-adaptation.md, Quests in Phase 6): the step in progress. */
-export const QuestStateSchema = z.strictObject({
-  status: z.enum(['active', 'ready', 'done', 'failed']),
-  step: z.int().min(0),
-  acceptedDay: z.int().min(0),
-});
-export type QuestState = z.infer<typeof QuestStateSchema>;
+export { QuestStateSchema, type QuestState } from './quest-core.ts';
 
 /** A major project the party has put Renown into (docs/rules-adaptation.md, Major projects). */
 export const MajorProjectStateSchema = z.strictObject({

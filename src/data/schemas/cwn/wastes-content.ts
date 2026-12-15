@@ -156,14 +156,6 @@ export type Machine = z.infer<typeof MachineSchema>;
 
 /** The Chrome Wastes world's authored content (data/content/chrome/wastes.json). */
 export const WastesContentSchema = z.strictObject({
-  contract: z.strictObject({
-    name: z.string().min(1),
-    issuer: IdSchema,
-    source: IdSchema,
-    briefing: z.string().min(1),
-    completion: z.string().min(1),
-    delivery: z.string().min(1),
-  }),
   terrains: z.array(WastesTerrainSchema).min(1),
   maps: z.array(WastesMapSchema).min(1),
   machines: z.array(MachineSchema),
@@ -173,6 +165,8 @@ export const WastesContentSchema = z.strictObject({
   magicStart: z
     .strictObject({ map: IdSchema, col: z.int().min(0), row: z.int().min(0) })
     .optional(),
+  /** The magical world's maps, by id; every other map is the wastes'. */
+  magicMaps: z.array(IdSchema),
   start: z.strictObject({ map: IdSchema, col: z.int().min(0), row: z.int().min(0) }),
   travel: z.strictObject({
     /** Eighths of a day a hex takes: on a highway, and off it. */

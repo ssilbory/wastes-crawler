@@ -1,4 +1,10 @@
-import { loadCrawl, loadLadder, loadNetworks, loadWastes } from '../../../../src/data/cwn.ts';
+import {
+  loadCrawl,
+  loadJobs,
+  loadLadder,
+  loadNetworks,
+  loadWastes,
+} from '../../../../src/data/cwn.ts';
 import type { Operator, WastesContent } from '../../../../src/data/schemas/cwn/index.ts';
 import { createOperator } from '../../../../src/game/cwn/finalize.ts';
 import type { WastesContext } from '../../../../src/game/cwn/wastes/world.ts';
@@ -9,7 +15,8 @@ export const content: WastesContent = loadWastes();
 export const crawl = loadCrawl();
 export const ladder = loadLadder();
 export const networks = loadNetworks();
-export const ctx: WastesContext = { data: cwn, rules, content, crawl, ladder, networks };
+export const jobs = loadJobs();
+export const ctx: WastesContext = { data: cwn, rules, content, crawl, ladder, jobs, networks };
 
 export function operator(id: string, patch: Partial<Operator> = {}): Operator {
   const made = createOperator(cwn, rules, soldier({ name: id }), id, scriptedRng([4]));
@@ -93,4 +100,12 @@ export const tiny: WastesContent = {
   ],
   start: { map: 'tiny', col: 1, row: 1 },
 };
-export const tinyCtx: WastesContext = { data: cwn, rules, content: tiny, crawl, ladder, networks };
+export const tinyCtx: WastesContext = {
+  data: cwn,
+  rules,
+  content: tiny,
+  crawl,
+  ladder,
+  jobs,
+  networks,
+};

@@ -2,6 +2,7 @@
 import { allMonsters } from '../data/monsters.ts';
 import type { GameData } from '../game/character/context.ts';
 import type { Here } from '../game/cwn/crawl/levels.ts';
+import { findRung } from '../game/cwn/wastes/setting.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { VIEW_WIDTH } from './dungeon-geometry.ts';
 import { facesMiddle, lightFrom, type Relief } from './figure-draw.ts';
@@ -102,7 +103,7 @@ export function crawlPortrait(ctx: WastesContext, fight: Here['crawl']['fight'])
     motion: flies ? 'hover' : machine ? 'still' : 'breathe',
   };
   const rows: Foe[][] = [];
-  const leader = ctx.ladder.rungs.find((r) => r.id === fight.rung);
+  const leader = findRung(ctx, fight.rung);
   if (leader)
     rows.push([
       {

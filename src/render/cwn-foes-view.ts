@@ -4,6 +4,7 @@ import { creatureCombatant } from '../game/cwn/combat/creatures.ts';
 import { machineCombatant, npcCombatant } from '../game/cwn/combat/foes.ts';
 import type { Combatant } from '../game/cwn/combat/types.ts';
 import { sentryCombatant } from '../game/cwn/crawl/fight.ts';
+import { findRung } from '../game/cwn/wastes/setting.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { diceText } from './bestiary-view.ts';
 
@@ -63,7 +64,7 @@ function foeOf(ctx: WastesContext, key: string): Foe | null {
     const s = ctx.crawl.sentries.find((x) => x.id === id);
     return s ? { name: s.name, c: sentryCombatant(ctx.data, s) } : null;
   }
-  const boss = ctx.ladder.rungs.find((r) => r.id === id)?.boss;
+  const boss = findRung(ctx, id)?.boss;
   return boss
     ? asNpc(
         ctx.data.npcs.find((n) => n.id === boss.npc),

@@ -4,23 +4,10 @@
 // remote link kits.
 import type { Operator, WastesSite, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { sellPrice } from '../../../rules/cwn/settlements.ts';
-import { revealContractSource } from './contract.ts';
+import { fileSold } from '../jobs/progress.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
 import { addLog, replaceOperator, type WastesContext } from './world.ts';
-
-/** A local recovery job using the existing Copy File action (vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt, 4.2.6). */
-export function acceptContract(ctx: WastesContext, w: WastesWorld): string | null {
-  const problem = busy(w);
-  if (problem) return problem;
-  const job = ctx.content.contract;
-  if (siteHere(ctx, w)?.id !== job.issuer) return 'Visit the issuing settlement.';
-  if (w.contract !== 'available') return 'This contract has already been accepted.';
-  w.contract = 'active';
-  revealContractSource(ctx.content, w);
-  addLog(w, `The crew accepts ${job.name}.`);
-  return null;
-}
 
 /** Sells one piece of paydata the crew carries. */
 export function sellPaydata(
@@ -46,16 +33,7 @@ export function sellPaydata(
     w.stash[take] += got;
     addLog(w, `The crew sells paydata at ${site.name} for ${got} ${take}.`);
   }
-  const job = ctx.content.contract;
-  if (
-    w.contract === 'active' &&
-    data.site === job.source &&
-    site?.id === job.issuer &&
-    take === 'credits'
-  ) {
-    w.contract = 'completed';
-    addLog(w, `${job.name}: ${job.completion}`);
-  }
+  if (take === 'credits') fileSold(ctx, w, data.site, site?.id);
   w.stash.paydata = w.stash.paydata.filter((_, i) => i !== index);
   return null;
 }

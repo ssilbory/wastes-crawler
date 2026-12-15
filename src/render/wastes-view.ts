@@ -1,7 +1,6 @@
 // Read-only drawing data for a Chrome Wastes map: the same hex cells the overland map draws
 // (hex-view.ts), from the wastes' own terrain, fog, sites, highways, and the rig.
 import type { WastesContent, WastesSite, WastesWorld } from '../data/schemas/cwn/index.ts';
-import { contractObjective } from '../game/cwn/wastes/contract.ts';
 import { viewOf } from '../game/cwn/wastes/map.ts';
 import { unspentWrecks } from '../game/cwn/wastes/wrecks.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
@@ -22,12 +21,12 @@ export function wastesCells(
   route: readonly Hex[],
   destination: Hex | null,
   size: number,
+  /** The names of the jobs that lead to each hex here (job-view.ts). */
+  jobs: ReadonlyMap<string, string> = new Map(),
 ): WastesCell[] {
   const view = viewOf(content, w.map);
   const seen = new Set(w.explored[w.map] ?? []);
   const onRoute = new Set(route.map(hexKey));
-  const target = contractObjective(content, w)?.place;
-  const targetKey = target?.map.id === w.map ? hexKey(target.site) : null;
   const wrecks = unspentWrecks(content, w);
   const cells: WastesCell[] = [];
   for (let row = 0; row < view.height; row++) {
@@ -35,6 +34,7 @@ export function wastesCells(
       const h = { col, row };
       const key = hexKey(h);
       const known = seen.has(key);
+      const job = jobs.get(key) ?? null;
       const terrain = view.terrain(h);
       // Boss sites stay off the map until the ladder's intel shows them.
       const found = view.site(h);
@@ -54,7 +54,7 @@ export function wastesCells(
         terrain: known ? terrain.art : null,
         terrainName: known ? terrain.name : null,
         label: known
-          ? `${site ?? terrain.name} (${key})${key === targetKey ? `, ${content.contract.name}` : ''}`
+          ? `${site ?? terrain.name} (${key})${job ? `, ${job}` : ''}`
           : `Unexplored (${key})`,
         road: known && view.danger(h) === 'road',
         visited: known,
@@ -62,8 +62,8 @@ export function wastesCells(
         party: key === hexKey(w.position),
         destination: destination !== null && key === hexKey(destination),
         route: onRoute.has(key),
-        quest: key === targetKey,
-        questName: key === targetKey ? content.contract.name : null,
+        quest: job !== null,
+        questName: job,
         questLabel: 'Contract',
         dungeon: null,
         exit: known ? (view.exit(h)?.name ?? null) : null,

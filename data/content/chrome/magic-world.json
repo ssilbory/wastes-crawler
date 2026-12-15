@@ -4,6 +4,9 @@
     "col": 3,
     "row": 12
   },
+  "ladder": null,
+  "givers": [],
+  "jobs": [],
   "maps": [
     {
       "id": "blight-edge",

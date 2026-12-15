@@ -20,10 +20,18 @@ export const LadderRungSchema = z.strictObject({
 });
 export type LadderRung = z.infer<typeof LadderRungSchema>;
 
-export const LadderContentSchema = z.strictObject({
-  /** 2.7.0: experience for beating a boss, and for clearing a site's foes. */
-  xp: z.strictObject({ boss: z.int().min(0), clearedSite: z.int().min(0) }),
+/** One world's ladder, bottom rung first, and what climbing it brings. */
+export const LadderSchema = z.strictObject({
   rungs: z.array(LadderRungSchema).min(1),
   ending: z.strictObject({ title: z.string().min(1), text: z.array(z.string().min(1)).min(1) }),
+});
+export type Ladder = z.infer<typeof LadderSchema>;
+
+/** The wastes' ladder, and the magical world's, or null while it has none. */
+export const LadderContentSchema = z.strictObject({
+  ...LadderSchema.shape,
+  magic: LadderSchema.nullable(),
+  /** 2.7.0: experience for beating a boss, and for clearing a site's foes. */
+  xp: z.strictObject({ boss: z.int().min(0), clearedSite: z.int().min(0) }),
 });
 export type LadderContent = z.infer<typeof LadderContentSchema>;

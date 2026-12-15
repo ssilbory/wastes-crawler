@@ -14,6 +14,7 @@ import { ahead } from '../../../rules/grid.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { operatorSheet } from '../sheet.ts';
 import { artSkillBonus } from '../graced.ts';
+import { findJobItems } from '../jobs/progress.ts';
 import { findMagic } from '../wastes/magic-items.ts';
 import { storeFuel } from '../wastes/fuel.ts';
 import { addLog, replaceOperator, type WastesContext } from '../wastes/world.ts';
@@ -79,6 +80,7 @@ export function lootCache(ctx: WastesContext, w: WastesWorld, rng: Rng): string 
   if (cache?.kind !== 'cache' && cache?.kind !== 'safe') return 'there’s nothing to loot here';
   h.state.done.push(featureKey(h.crawl.level, cache));
   takeLoot(ctx, w, rng, cache.loot);
+  findJobItems(ctx, w, h.site.id);
   return null;
 }
 
@@ -173,6 +175,7 @@ export function workLock(
   if (opened && lock.kind === 'safe') {
     h.state.done.push(lock.key);
     takeLoot(ctx, w, rng, lock.loot);
+    findJobItems(ctx, w, h.site.id);
   }
   if (how === 'force') wanderCheck(ctx, w, rng);
   spend(ctx, w, rng, ctx.crawl.rules.lockMinutes);

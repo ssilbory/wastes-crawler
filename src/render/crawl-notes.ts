@@ -2,6 +2,7 @@
 // target readout (foes, a locked door, a spotted trap, or the edge ahead).
 import { liveAt, lockKey, type Here } from '../game/cwn/crawl/levels.ts';
 import { foeName } from '../game/cwn/wastes/encounters.ts';
+import { findRung } from '../game/cwn/wastes/setting.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { ahead } from '../rules/grid.ts';
 
@@ -50,7 +51,7 @@ export function crawlTarget(ctx: WastesContext, h: Here): string {
     const group = `${fight.count} × ${fight.foes ? foeName(ctx, fight.foes) : 'foes'}`;
     const leader = fight.sentry
       ? ctx.crawl.sentries.find((s) => s.id === fight.sentry)?.name
-      : ctx.ladder.rungs.find((r) => r.id === fight.rung)?.boss?.name;
+      : findRung(ctx, fight.rung)?.boss?.name;
     return leader ? `${leader} and ${group}` : group;
   }
   if (lockAhead(h) !== null) return 'Locked door ahead';

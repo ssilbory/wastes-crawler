@@ -4,6 +4,7 @@ import type { CampPlan, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { fuelForSteps, hexSteps } from '../../../rules/cwn/wastes.ts';
 import { distance, hexKey, neighbors, type Hex } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
+import { syncJobs } from '../jobs/progress.ts';
 import { meet, rollEncounter } from './encounters.ts';
 import { route, viewOf } from './map.ts';
 import { canFieldFix } from './road.ts';
@@ -53,6 +54,7 @@ export function step(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): str
   w.scouted = Object.fromEntries(Object.entries(w.scouted).filter(([k]) => k !== key));
   const site = view.site(to);
   if (site) addLog(w, `The rig reaches ${site.name}.`);
+  syncJobs(ctx, w, rng);
   if (entry >= 0) meet(ctx, w, entry, scouted, rng);
   return null;
 }
@@ -107,7 +109,7 @@ export function camp(
 }
 
 /** Takes the highway off the map's edge onto the next map. */
-export function takeExit(ctx: WastesContext, w: WastesWorld): string | null {
+export function takeExit(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
   const stop = blocked(w);
   if (stop) return stop;
   const exit = viewOf(ctx.content, w.map).exit(w.position);
@@ -117,6 +119,7 @@ export function takeExit(ctx: WastesContext, w: WastesWorld): string | null {
   w.scouted = {};
   explore(w, ctx);
   addLog(w, `The rig takes ${exit.name}: ${viewOf(ctx.content, w.map).map.name}.`);
+  syncJobs(ctx, w, rng);
   return null;
 }
 

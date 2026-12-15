@@ -226,6 +226,20 @@
     inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 #7a4413;
 }
 
+/* Jobs on a giver's board and in the Contracts journal. */
+.job-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.job-list > li + li {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
 /* The rig's sheet: its numbers in two columns (phase 9c). */
 .rig-stats {
   display: grid;

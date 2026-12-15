@@ -1,5 +1,6 @@
 import { parseLevelMap } from './dungeon-map.ts';
 import { allMonsters } from './monsters.ts';
+import { linkErrors, needsItself } from './quest-graph-check.ts';
 import type { ContentData, SrdData } from './schemas/index.ts';
 
 /**
@@ -35,16 +36,11 @@ export function questReferenceErrors(srd: SrdData, content: ContentData): string
   const raising = new Set(content.missionGivers.filter((g) => g.raises).map((g) => g.id));
   for (const q of content.quests) {
     const where = `quests/${q.id}`;
-    if (!givers.has(q.giver)) errors.push(`${where}: unknown giver ${q.giver}`);
-    else if (q.reward.raise && !raising.has(q.giver))
+    errors.push(...linkErrors(where, q, givers, quests));
+    if (q.reward.raise && givers.has(q.giver) && !raising.has(q.giver))
       errors.push(`${where}: ${q.giver} can't raise the dead`);
-    if (q.payer !== undefined) {
-      if (!givers.has(q.payer)) errors.push(`${where}: unknown payer ${q.payer}`);
-      if (q.payer === q.giver) errors.push(`${where}: the giver already pays`);
-      if (q.reward.raise) errors.push(`${where}: a raising quest is paid by its giver`);
-    }
-    for (const p of q.prerequisites.quests)
-      if (!quests.has(p)) errors.push(`${where}: unknown prerequisite ${p}`);
+    if (q.reward.raise && q.payer !== undefined)
+      errors.push(`${where}: a raising quest is paid by its giver`);
     q.objectives.forEach((o, i) => {
       if ((o.kind === 'slay' || o.kind === 'scout') && !passable(o.region, o.hex))
         errors.push(`${where}: step ${i + 1} is not on passable land`);
@@ -76,14 +72,7 @@ export function questReferenceErrors(srd: SrdData, content: ContentData): string
             : [];
       for (const id of ids) if (!monsters.has(id)) errors.push(`${where}: unknown monster ${id}`);
     });
-    const seen = new Set<string>();
-    const walk = (id: string): boolean => {
-      if (id === q.id && seen.size > 0) return true;
-      if (seen.has(id)) return false;
-      seen.add(id);
-      return (quests.get(id)?.prerequisites.quests ?? []).some(walk);
-    };
-    if (walk(q.id)) errors.push(`${where}: needs itself`);
+    if (needsItself(q.id, quests)) errors.push(`${where}: needs itself`);
   }
   return errors;
 }

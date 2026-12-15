@@ -2,6 +2,7 @@
 // docs/rules-adaptation.md, Chrome Wastes: The rig, Money).
 import type {
   CrawlContent,
+  JobsContent,
   LadderContent,
   NetworkContent,
   CwnData,
@@ -30,6 +31,7 @@ export interface WastesContext {
   content: WastesContent;
   crawl: CrawlContent;
   ladder: LadderContent;
+  jobs: JobsContent;
   networks: NetworkContent;
 }
 
@@ -220,7 +222,6 @@ export function newWastesWorld(
     setting === 'magic' ? (ctx.content.magicStart ?? ctx.content.start) : ctx.content.start;
   const world: WastesWorld = {
     kind: 'chrome-wastes-world',
-    contract: 'available',
     version: WASTES_SCHEMA_VERSION,
     magic,
     rng: rng.state() as [number, number, number, number],
@@ -246,6 +247,7 @@ export function newWastesWorld(
       supplies: 0,
       remoteLinks: 0,
       paydata: [],
+      cargo: [],
       implants: [],
       magic: [],
       grimoires: [],
@@ -254,6 +256,7 @@ export function newWastesWorld(
     crawl: null,
     infected: [],
     net: null,
+    quests: {},
     ladder: { beaten: [], ended: false },
     access: tracks.access,
     effort: tracks.effort,

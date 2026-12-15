@@ -12,6 +12,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { startBattle } from '../combat/round.ts';
 import { base } from '../combat/setup.ts';
 import type { Battle, Combatant, CombatWeapon } from '../combat/types.ts';
+import { syncJobs } from '../jobs/progress.ts';
 import { bringBackCrew } from '../wastes/aftermath.ts';
 import { spoils } from '../wastes/encounters.ts';
 import { npcCombatant } from '../combat/foes.ts';
@@ -154,6 +155,7 @@ export function endCrawlFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng
       beatBoss(ctx, w, fight.rung, rng);
     }
     checkCleared(ctx, w, rng);
+    syncJobs(ctx, w, rng);
     return;
   }
   // Walkers who all died leave a hacker who sat the fight out, and play goes on (afterLoss).

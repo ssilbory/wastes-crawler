@@ -1,11 +1,14 @@
-import { ContractEntry } from './ContractEntry.tsx';
 import { hasLevelChoices, levelProgress } from './level-progress.ts';
 import { LevelUpDialog } from './LevelUpDialog.tsx';
 import { useState } from 'preact/hooks';
-import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
+import type { Ladder, Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { nextRung, rungOf, seeEnding } from '../../game/cwn/crawl/ladder.ts';
+import { jobOf } from '../../game/cwn/jobs/content.ts';
+import { ladderOf } from '../../game/cwn/wastes/setting.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { jobJournal } from '../../render/job-view.ts';
 import type { Rng } from '../../rules/rng.ts';
+import { JobEntry } from './JobJournal.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -15,17 +18,25 @@ export function LeadsPanel(props: { ctx: WastesContext; world: WastesWorld }) {
   const next = nextRung(ctx, world);
   const site = next && ctx.crawl.sites.find((s) => s.id === next.site);
   const map = next && ctx.content.maps.find((m) => m.sites.some((s) => s.crawl === next.site));
+  // A finished job stays only for what it opened.
+  const jobs = jobJournal(ctx, world).filter(
+    (n) => n.status !== 'Completed' || jobOf(ctx.jobs, n.id).reward.unlock,
+  );
   return (
     <section class="sheet" aria-label="Leads">
       <h2>Leads</h2>
-      {world.contract !== 'available' && <ContractEntry content={ctx.content} world={world} />}
+      {jobs.map((n) => (
+        <JobEntry key={n.id} note={n} />
+      ))}
       {next ? (
         <p>
           <strong>{next.boss?.name ?? 'The Warden'}</strong>, at {site?.name} ({map?.name}):{' '}
           {next.briefing}
         </p>
-      ) : (
+      ) : ladderOf(ctx, world) ? (
         <p>The Warden is dead. The wastes are yours to roam.</p>
+      ) : (
+        <p>No one out here has named a boss to hunt.</p>
       )}
       {world.ladder.beaten.length > 0 && (
         <ol>
@@ -101,8 +112,8 @@ export function LevelUpPanel(props: {
 }
 
 /** The ending (Sam's call): read once, then the crew roams on. */
-export function EndingScreen(props: { ctx: WastesContext; play: Play }) {
-  const { ending } = props.ctx.ladder;
+export function EndingScreen(props: { ending: Ladder['ending']; play: Play }) {
+  const { ending } = props;
   return (
     <div class="builder chrome-list">
       <main>
