@@ -1,6 +1,11 @@
 import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
-import { aceOffers, buildAceMod, stripAceMod } from '../../game/cwn/wastes/ace-mod.ts';
+import {
+  aceOffers,
+  aceStripProblem,
+  buildAceMod,
+  stripAceMod,
+} from '../../game/cwn/wastes/ace-mod.ts';
 import type { Payment } from '../../game/cwn/wastes/money.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { modsOf } from '../../game/cwn/vehicle-mods.ts';
@@ -20,15 +25,21 @@ export function AceFitted({ ctx, world, play }: AceProps) {
   const ace = world.rig.ace;
   if (!ace) return null;
   const driver = world.crew.find((o) => o.id === ace.driver);
+  const problem = aceStripProblem(ctx, world);
   return (
     <li>
       <strong>{modsOf(ctx.data, ctx.rules.vehicles).find((m) => m.id === ace.mod)?.name}</strong>
       {driver
         ? ` · ${driver.name}’s free mod, no upkeep`
         : ' · not working: its Ace Driver is gone'}{' '}
-      <button type="button" onClick={() => play((w, rng) => stripAceMod(ctx, w, rng))}>
+      <button
+        type="button"
+        disabled={problem !== null}
+        onClick={() => play((w, rng) => stripAceMod(ctx, w, rng))}
+      >
         Strip it
       </button>
+      {problem && <span class="hint"> {problem}</span>}
     </li>
   );
 }

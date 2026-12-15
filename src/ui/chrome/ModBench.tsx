@@ -6,6 +6,7 @@ import {
   gearOffers,
   rentHere,
   stripGearMod,
+  stripProblem,
 } from '../../game/cwn/wastes/gear-build.ts';
 import type { GearLine } from '../../game/cwn/wastes/modded-gear.ts';
 import { startProject } from '../../game/cwn/wastes/mod-projects.ts';
@@ -69,19 +70,21 @@ export function ModBench(props: {
           ))}
         </select>
       </label>
-      {here && mods.length > 0 && (
-        <div class="actions">
-          {mods.map((m) => (
+      {mods.map((m) => {
+        const problem = stripProblem(ctx, world, line.place, m.id);
+        return (
+          <div key={m.id} class="actions">
             <button
-              key={m.id}
               type="button"
+              disabled={problem !== null}
               onClick={() => play((w, rng) => stripGearMod(ctx, w, line.place, m.id, rng))}
             >
               Strip {modName(ctx.data, kind, m.id)} (a day)
             </button>
-          ))}
-        </div>
-      )}
+            {problem && <span class="hint">{problem}</span>}
+          </div>
+        );
+      })}
       {here && offer && (
         <>
           <label>

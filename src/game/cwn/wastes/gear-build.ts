@@ -1,7 +1,7 @@
 // Building and stripping the crew's gear mods (vendor/cwn-srd/ 2.8.2 Crafting Mods, 1.6.1 Tinker
 // and Cyberdoc), with Sam's calls in docs/rules-adaptation.md (Chrome Wastes: Gear mods): drones
 // at a rented garage, cyber at a clinic, and weapons and armor at camp (mod-projects.ts).
-import type { Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import type { FittedMod, Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import {
   canBuildMod,
   cyberdocFreeMod,
@@ -126,14 +126,18 @@ export function payForMod(
   return (site && paymentProblem(site, pay)) ?? payFor(ctx, w, dollars, pay);
 }
 
-/** A drone's hit points when whole, with the mods working on it now. */
+/** A drone's hit points when whole, a lapsed mod's counted: a lapse takes none away. */
 function wholeHp(ctx: WastesContext, w: WastesWorld, { owner, at }: GearPlace): number {
   const o = w.crew.find((x) => x.id === owner) as Operator;
   const d = o.drones[at] as Operator['drones'][number];
-  return droneStats(ctx.data, ctx.rules.drones, d, droneModEffects(ctx.rules.mods, d.mods)).hp;
+  const mods = (d.mods ?? []).map(({ id }) => ({ id }));
+  return droneStats(ctx.data, ctx.rules.drones, d, droneModEffects(ctx.rules.mods, mods)).hp;
 }
 
-/** Changes a piece of gear's mods, a drone gaining or losing the hit points they give it. */
+/**
+ * Changes a piece of gear's mods, a drone gaining or losing the hit points they give it: never its
+ * last one, and a wreck stays a wreck.
+ */
 export function refit(
   ctx: WastesContext,
   w: WastesWorld,
@@ -143,13 +147,11 @@ export function refit(
   if (place.kind !== 'drone') return setMods(w, place, mods);
   const before = wholeHp(ctx, w, place);
   setMods(w, place, mods);
-  const after = wholeHp(ctx, w, place);
+  const gained = wholeHp(ctx, w, place) - before;
   replaceOperator(w, place.owner, (o) => ({
     ...o,
     drones: o.drones.map((d, i) =>
-      i === place.at && d.hp > 0
-        ? { ...d, hp: Math.min(after, d.hp + Math.max(0, after - before)) }
-        : d,
+      i === place.at && d.hp > 0 ? { ...d, hp: Math.max(1, d.hp + gained) } : d,
     ),
   }));
 }
@@ -194,6 +196,28 @@ export function buildGearMod(
   return null;
 }
 
+/** Why a mod can't be stripped off a piece of gear now, or null. */
+export function stripProblem(
+  ctx: WastesContext,
+  w: WastesWorld,
+  place: GearPlace,
+  id: string,
+): string | null {
+  const why = busy(w);
+  if (why) return why;
+  const gear = gearAt(ctx, w, place);
+  if (!gear?.target.mods.some((m) => m.id === id)) return 'it has no such mod';
+  if (rentHere(ctx, w, place.kind) === null) return NO_WORKPLACE[place.kind];
+  if (w.modProjects.some((p) => p.serial === gear.serial))
+    return 'it’s being worked on: call that off';
+  const needs = ctx.rules.mods.armor.find(
+    (r) => r.requires === id && gear.target.mods.some((m) => m.id === r.id),
+  );
+  if (!needs) return null;
+  const all = playedMods(ctx.data, ctx.rules.mods, place.kind);
+  return `remove ${(all.find((m) => m.id === needs.id) as PlayedMod).name} first`;
+}
+
 /**
  * Strips a mod off a piece of gear where its kind is built: a day's work, giving back half the
  * special components paid for it, rounded up (2.8.2, Sam's call).
@@ -205,20 +229,11 @@ export function stripGearMod(
   id: string,
   rng: Rng,
 ): string | null {
-  const why = busy(w);
+  const why = stripProblem(ctx, w, place, id);
   if (why) return why;
-  const gear = gearAt(ctx, w, place);
-  const fitted = gear?.target.mods.find((m) => m.id === id);
-  if (!gear || !fitted) return 'it has no such mod';
-  if (rentHere(ctx, w, place.kind) === null) return NO_WORKPLACE[place.kind];
-  const { target, serial } = gear;
-  if (w.modProjects.some((p) => p.serial === serial)) return 'it’s being worked on: call that off';
-  const all = playedMods(ctx.data, ctx.rules.mods, place.kind);
-  const named = (x: string) => all.find((m) => m.id === x);
-  const needs = ctx.rules.mods.armor.find(
-    (r) => r.requires === id && target.mods.some((m) => m.id === r.id),
-  );
-  if (needs) return `remove ${(named(needs.id) as PlayedMod).name} first`;
+  const { owner, target, serial } = gearAt(ctx, w, place) as GearLine;
+  const fitted = target.mods.find((m) => m.id === id) as FittedMod;
+  const played = playedMods(ctx.data, ctx.rules.mods, place.kind).find((m) => m.id === id);
   refit(
     ctx,
     w,
@@ -226,11 +241,11 @@ export function stripGearMod(
     target.mods.filter((m) => m !== fitted),
   );
   if (serial) rejoinStack(w, serial);
-  const back = stripRefund(fitted.paid ?? named(id)?.components ?? 0);
+  const back = stripRefund(fitted.paid ?? played?.components ?? 0);
   w.stash.components += back;
   addLog(
     w,
-    `The crew spends the day stripping ${named(id)?.name ?? id} off ${gear.owner}'s ${target.item.name}${savedText(back)}.`,
+    `The crew spends the day stripping ${played?.name ?? id} off ${owner}'s ${target.item.name}${savedText(back)}.`,
   );
   passDay(ctx, w, rng);
   return null;

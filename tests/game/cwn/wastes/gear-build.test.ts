@@ -5,9 +5,11 @@ import {
   gearOffers,
   rentHere,
   stripGearMod,
+  stripProblem,
   type GearOffer,
 } from '../../../../src/game/cwn/wastes/gear-build.ts';
 import { removeCyber } from '../../../../src/game/cwn/wastes/doc.ts';
+import { setMods } from '../../../../src/game/cwn/wastes/modded-gear.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { scriptedThen } from '../../../helpers/scripted-rng.ts';
 import { drone, gearOf, inTown, modded, shop, tech, tinker } from './mod-helpers.ts';
@@ -82,6 +84,34 @@ describe('drone mods at a rented garage (CWN 2.8.2, 3.8.2)', () => {
     expect(w.log).toContain(
       "The crew spends the day stripping Redundant Systems off p's Roach, saving 1 special component.",
     );
+  });
+
+  it('leave out those that only make room for a fitting or gun', () => {
+    const w = inTown([pilot()]);
+    expect(gearOffers(townCtx, w, gearOf(w, 'p', 'drone')).map((o) => o.mod.id)).toEqual([
+      'boosted-engine',
+      'heavy-plating',
+      'redundant-systems',
+    ]);
+  });
+
+  it('take back the hit points they gave when stripped, never the last, so no one heals', () => {
+    const hp = (start: number, days?: number) => {
+      const w = inTown([pilot({ drones: [drone({ hp: start })] })]);
+      const { place } = gearOf(w, 'p', 'drone');
+      const now = () => w.crew[0]?.drones[0]?.hp;
+      buildGearMod(townCtx, w, place, 'redundant-systems', 'scrap', rng());
+      const fitted = now();
+      if (days) setMods(w, place, [{ id: 'redundant-systems', days }]);
+      stripGearMod(townCtx, w, place, 'redundant-systems', rng());
+      return [fitted, now()];
+    };
+    expect(hp(8)).toEqual([10, 8]);
+    expect(hp(3)).toEqual([5, 3]);
+    expect(hp(3, 2)).toEqual([5, 3]);
+    const w = inTown([pilot({ drones: [drone({ hp: 1, mods: [{ id: 'redundant-systems' }] })] })]);
+    stripGearMod(townCtx, w, gearOf(w, 'p', 'drone').place, 'redundant-systems', rng());
+    expect(w.crew[0]?.drones[0]?.hp).toBe(1);
   });
 
   it('don’t go on a wrecked drone, though its mods can be stripped for parts', () => {
@@ -216,6 +246,7 @@ describe('stripping weapon and armor mods at camp (Sam’s call)', () => {
     expect(stripGearMod(townCtx, w, armor, 'absorption-pads', rng())).toMatch(
       /^remove Trauma Dampers first/,
     );
+    expect(stripProblem(townCtx, w, armor, 'trauma-dampers')).toBeNull();
     expect(stripGearMod(townCtx, w, armor, 'trauma-dampers', rng())).toBeNull();
     expect(stripGearMod(townCtx, w, armor, 'absorption-pads', rng())).toBeNull();
     expect(w.day).toBe(3);

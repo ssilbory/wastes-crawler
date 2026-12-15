@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Operator } from '../../../../src/data/schemas/cwn/index.ts';
-import { aceOffers, buildAceMod, stripAceMod } from '../../../../src/game/cwn/wastes/ace-mod.ts';
+import {
+  aceOffers,
+  aceStripProblem,
+  buildAceMod,
+  stripAceMod,
+} from '../../../../src/game/cwn/wastes/ace-mod.ts';
 import { modOffers, removeMod } from '../../../../src/game/cwn/wastes/garage.ts';
 import { upkeepPlan } from '../../../../src/game/cwn/wastes/mod-upkeep.ts';
 import { parseWastesWorld, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
@@ -77,6 +82,7 @@ describe('Ace Driver 2’s free mod on the rig (CWN 1.6.1; Sam’s call)', () =>
     w.rig.mods = ['chassis-2'];
     expect(strip()).toBe('remove Chassis II first');
     w.rig.mods = [];
+    expect(aceStripProblem(tinyCtx, w)).toBeNull();
     w.position = { col: 2, row: 1 };
     expect(strip()).toBeNull();
     expect(w.rig).not.toHaveProperty('ace');
