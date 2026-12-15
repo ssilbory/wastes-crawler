@@ -1,5 +1,5 @@
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
-import { travelTo } from '../../game/cwn/wastes/journey.ts';
+import { MAX_NIGHTS, travelTo } from '../../game/cwn/wastes/journey.ts';
 import { camp, driveTo, fuelShortfall, scavengeFuel } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { roomForFuel, siphonWreck, wreckAt } from '../../game/cwn/wastes/wrecks.ts';
@@ -20,6 +20,7 @@ export function WastesMapActions(props: {
   ctx: WastesContext;
   world: WastesWorld;
   play: Play;
+  onDrive: (trail: Hex[]) => void;
   /** The picked hex, when it is somewhere else and the rig can reach it. */
   to: Hex | null;
   alternative: { label: string; select: () => void } | null;
@@ -28,6 +29,15 @@ export function WastesMapActions(props: {
   onOpen: (popup: MapPopup) => void;
 }) {
   const { ctx, world, play, to, busy } = props;
+  const drive = (target: Hex, todayOnly: boolean) =>
+    play((w, rng) => {
+      const trail = [w.position];
+      const why = todayOnly
+        ? driveTo(ctx, w, target, rng, trail)
+        : travelTo(ctx, w, target, rng, MAX_NIGHTS, trail);
+      if (trail.length > 1 && !w.over && !w.encounter) props.onDrive(trail);
+      return why;
+    });
   const warning = world.over ? null : lowFuelWarning(ctx, world);
   return (
     <div class="exploration-actions wastes-actions">
@@ -37,12 +47,12 @@ export function WastesMapActions(props: {
         </p>
       )}
       {!busy && to && (
-        <button type="button" onClick={() => play((w, rng) => travelTo(ctx, w, to, rng))}>
+        <button type="button" onClick={() => drive(to, false)}>
           Travel there
         </button>
       )}
       {!busy && to && (
-        <button type="button" onClick={() => play((w, rng) => driveTo(ctx, w, to, rng))}>
+        <button type="button" onClick={() => drive(to, true)}>
           Drive today only
         </button>
       )}

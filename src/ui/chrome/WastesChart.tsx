@@ -4,6 +4,8 @@ import { roadPath } from '../../render/hex-art.ts';
 import { paperGrain } from '../../render/paper-grain.ts';
 import type { WastesCell } from '../../render/wastes-view.ts';
 import { Terrain } from './WastesTerrain.tsx';
+import type { Hex } from '../../rules/hex.ts';
+import { DriveMotion } from './DriveMotion.tsx';
 import './wastes-chart.css';
 
 const grit = paperGrain(48, 86, 12);
@@ -182,7 +184,13 @@ export function WastesMarkers({
   cells,
   westUp,
   art,
-}: Pick<ChartProps, 'cells' | 'westUp'> & { art: ChaseArt }) {
+  trail,
+  onStop,
+}: Pick<ChartProps, 'cells' | 'westUp'> & {
+  art: ChaseArt;
+  trail: Hex[] | null;
+  onStop: () => void;
+}) {
   const markers = cells.filter((c) => c.site || c.exit || c.wreck || c.party);
   markers.sort((a, b) => Number(a.party) - Number(b.party));
   return (
@@ -217,7 +225,7 @@ export function WastesMarkers({
                 </g>
               )}
             </g>
-            {c.party && (
+            {c.party && !trail && (
               <g transform={shared ? 'translate(0 7) scale(.88)' : undefined}>
                 <Rig art={art} />
               </g>
@@ -230,6 +238,11 @@ export function WastesMarkers({
           </g>
         );
       })}
+      {trail && (
+        <DriveMotion cells={cells} trail={trail} westUp={westUp} onStop={onStop}>
+          <Rig art={art} />
+        </DriveMotion>
+      )}
     </g>
   );
 }
