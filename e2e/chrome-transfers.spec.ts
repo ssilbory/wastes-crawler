@@ -15,6 +15,55 @@ async function start(page: Page) {
   await page.getByRole('button', { name: 'Roll out' }).click();
 }
 
+test('shows equipment, the pack and program locations at both widths', async ({ page }) => {
+  await start(page);
+  await page.getByRole('button', { name: "Open Jin Park's character sheet" }).click();
+  const inventory = page.getByRole('region', { name: 'Inventory' });
+  const storage = inventory.getByRole('region', { name: 'Program storage' });
+  const pack = inventory.getByRole('list', { name: 'Pack' });
+  await expect(pack).toContainText('Memory Stick');
+  await expect(storage).toContainText('Full');
+  await expect(inventory.getByRole('list', { name: 'Equipment slots' })).toHaveScreenshot(
+    'slots-phone.png',
+  );
+  await inventory.getByRole('button', { name: 'Offload Drone' }).click();
+  await expect(storage.getByRole('group', { name: 'Memory stick' })).toContainText('Drone');
+  await expect(storage.locator('.storage-summary')).toHaveScreenshot('memory-phone.png');
+  expect(await inventory.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.setViewportSize({ width: 1280, height: 1200 });
+  await expect(inventory).toHaveScreenshot('inventory-desktop.png');
+  await inventory.getByRole('button', { name: 'Return Drone to rig' }).press('Enter');
+  await expect(storage.getByRole('button', { name: 'Offload Drone' })).toBeFocused();
+  await expect(storage.getByRole('group', { name: 'Rig library' })).toContainText('Drone');
+  await inventory.getByRole('button', { name: /Put away/ }).press('Enter');
+  await expect(inventory.getByRole('button', { name: /Use deck/ })).toBeFocused();
+  await expect(
+    storage.getByRole('group', { name: 'Rig library' }).getByRole('listitem'),
+  ).toHaveCount(8);
+  await expect(inventory).toContainText('No active deck');
+});
+
+test('shows combined space for two sticks and disables offloading when full', async ({ page }) => {
+  await start(page);
+  await page.evaluate(() => {
+    const key = 'wastes-crawler.chrome.world';
+    const world = JSON.parse(localStorage.getItem(key) as string);
+    const jin = world.crew[1];
+    jin.inventory.find((i: { id: string }) => i.id === 'memory-stick').quantity = 2;
+    jin.onStick = jin.loaded.splice(0, 5);
+    localStorage.setItem(key, JSON.stringify(world));
+  });
+  await page.reload();
+  await page.getByRole('button', { name: "Open Jin Park's character sheet" }).click();
+  const sheet = page.getByRole('dialog', { name: 'Characters' });
+  await expect(sheet.getByRole('list', { name: 'Pack' })).toContainText('2× Memory Stick');
+  await expect(sheet).toContainText('Memory stick storage 5/6');
+  const offload = sheet.getByRole('button', { name: /Offload/ }).first();
+  await offload.press('Enter');
+  await expect(sheet).toContainText('Memory stick storage 6/6');
+  await expect(offload).toBeDisabled();
+});
+
 test('gives a worn item and moves a program onto another active deck', async ({ page }) => {
   await start(page);
   await page.evaluate(() => {
@@ -41,7 +90,10 @@ test('gives a worn item and moves a program onto another active deck', async ({ 
   await page.reload();
   await page.getByRole('button', { name: "Open Mara Vale's character sheet" }).click();
   await expect(sheet).toContainText('Deck memory 1/10');
-  await expect(sheet).toContainText('Stun');
+  await expect(sheet.getByRole('group', { name: /Loaded on Tanto/i })).toContainText('Stun');
+  await expect(sheet).toContainText('9 free');
+  await expect(sheet.getByRole('list', { name: 'Pack' })).toContainText('Street Leathers');
+  await expect(sheet.getByRole('button', { name: /Take off Street Leathers/ })).toHaveCount(1);
 });
 
 test('frees space for the transit records in the crawl with a full starter deck', async ({
@@ -75,11 +127,19 @@ test('frees space for the transit records in the crawl with a full starter deck'
     await button('End round').click();
   };
   await connect(true);
+  await button('Back to the crew').click();
+  await button("Open Jin Park's character sheet").click();
+  const storage = page.getByRole('region', { name: 'Program storage' });
+  await expect(storage).toContainText('Jack out before transferring');
+  await expect(storage).toContainText('Drone');
+  await expect(storage.getByRole('button')).toHaveCount(0);
+  await button('Close').click();
+  await button('Jack in').click();
+  await button('To cyberspace').click();
   await button('Copy a datafile').click();
   await expect(page.getByRole('alert')).toContainText('Jack out');
   await button('Jack out').click();
   await button("Open Jin Park's character sheet").click();
-  const storage = page.getByRole('region', { name: 'Program storage' });
   await expect(storage).toContainText('Deck memory 8/8');
   await button('Offload Drone').click();
   await expect(storage).toContainText('Memory stick storage 1/3');

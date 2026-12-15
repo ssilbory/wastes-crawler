@@ -38,7 +38,8 @@ export function CrewTransfers(props: {
       .filter((p) => !world.crawl || onDeck(wastesCtx, o, p.id) || o.onStick.includes(p.id))
       .map((p) => ({
         item: { kind: 'program' as const, id: p.id },
-        label: `${code.find((c) => c.id === p.id)?.name ?? p.id} · ${p.kind}${onDeck(wastesCtx, o, p.id) ? ' · loaded' : ''}`,
+        label: `${code.find((c) => c.id === p.id)?.name ?? p.id} · ${p.kind}`,
+        location: o.onStick.includes(p.id) ? 'Stick' : onDeck(wastesCtx, o, p.id) ? 'Deck' : 'Rig',
       })),
   ];
   const picked = options.find(({ item }) => key(item) === choice);
@@ -69,8 +70,11 @@ export function CrewTransfers(props: {
               }}
             >
               <option value="">Choose gear or a program</option>
-              {options.map(({ item, label }) => (
-                <option value={key(item)}>{label}</option>
+              {options.map((option) => (
+                <option value={key(option.item)}>
+                  {option.label}
+                  {'location' in option && ` · ${option.location}`}
+                </option>
               ))}
             </select>
           </label>

@@ -168,7 +168,7 @@ export function OperatorSheet(props: {
           {v.cyberIds.map((id) => cwn.cyberware.find((c) => c.id === id)?.name ?? id).join(', ')}
         </p>
       )}
-      {v.programs && v.programs.length > 0 && (
+      {!props.inventory && v.programs && v.programs.length > 0 && (
         <p>
           Programs:{' '}
           {v.programs
