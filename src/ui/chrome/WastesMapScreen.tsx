@@ -5,8 +5,13 @@ import { chase, type ChaseResult } from '../../game/cwn/wastes/road.ts';
 import { route, viewOf } from '../../game/cwn/wastes/map.ts';
 import { scouts } from '../../game/cwn/wastes/scout.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
-import { fittedTank, rigStats, type WastesContext } from '../../game/cwn/wastes/world.ts';
-import { chaseScene, type ChaseScene } from '../../render/chase-view.ts';
+import {
+  fittedTank,
+  rigDesign,
+  rigStats,
+  type WastesContext,
+} from '../../game/cwn/wastes/world.ts';
+import { chaseScene, rigCar, type ChaseScene } from '../../render/chase-view.ts';
 import { wastesHexInfo } from '../../render/wastes-info.ts';
 import { wastesCells, wastesPixels } from '../../render/wastes-view.ts';
 import { knownBounds, mapDisplay, turnsWestUp } from '../../render/map-zoom.ts';
@@ -21,6 +26,8 @@ import { ChaseScreen } from './ChaseScreen.tsx';
 import { CrewStrip } from './CrewStrip.tsx';
 import { dollars } from './data.ts';
 import { EncounterPanel, roadGetaway } from './EncounterPanel.tsx';
+import { WastesChart, WastesMarkers } from './WastesChart.tsx';
+import { TerrainDefs } from './WastesTerrain.tsx';
 import { WastesMapActions } from './WastesMapActions.tsx';
 import { LOW_FUEL } from '../../game/cwn/wastes/journey.ts';
 import { fuelExit, NO_FUEL, type Payment } from '../../game/cwn/wastes/travel.ts';
@@ -78,7 +85,7 @@ export function WastesMapScreen(props: {
       : { x: rig.cx / width, y: rig.cy / height }
     : null;
   // Open on the land the crew has seen, with some of the dark around it.
-  const bounds = knownBounds(cells, { width, height }, HEX_SIZE * 6);
+  const bounds = knownBounds(cells, { width, height }, HEX_SIZE * 1.4);
   const known =
     westUp && bounds
       ? { x0: 1 - bounds.y1, x1: 1 - bounds.y0, y0: bounds.x0, y1: bounds.x1 }
@@ -102,6 +109,10 @@ export function WastesMapScreen(props: {
   const hexes = path ? `${path.length} hex${path.length === 1 ? '' : 'es'}` : 'no route';
   return (
     <div class="world map-screen exploration wastes-exploration">
+      {/* The legend still uses the terrain symbols while a chase replaces the map. */}
+      <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
+        <TerrainDefs />
+      </svg>
       <Readouts
         heading={`${view.map.name}: day ${world.day}`}
         location={
@@ -174,6 +185,16 @@ export function WastesMapScreen(props: {
                 display={display}
                 label={view.map.name}
                 onPick={(col, row) => setDest({ col, row })}
+                chart={{
+                  land: <WastesChart cells={cells} width={width} height={height} westUp={westUp} />,
+                  markers: (
+                    <WastesMarkers
+                      cells={cells}
+                      westUp={westUp}
+                      art={rigCar(ctx, rigDesign(ctx, world)).art}
+                    />
+                  ),
+                }}
               />
             </ZoomFrame>
           )}

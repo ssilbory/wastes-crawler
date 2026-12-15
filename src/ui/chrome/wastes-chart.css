@@ -1,0 +1,39 @@
+.wastes-map .hex-map {
+  background: #161e26;
+}
+.wastes-map .pixel .chart-land,
+.wastes-map .pixel .chart-rig {
+  shape-rendering: crispEdges;
+}
+.wastes-map .chart-name {
+  font: bold 9px var(--font-body);
+  text-anchor: middle;
+  fill: #ffedbf;
+  stroke: #191824;
+  stroke-width: 3px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+.wastes-map .pixel .chart-name {
+  font: 12px var(--font-term);
+}
+.wastes-map .hex-map .hex.route .hit {
+  stroke: #ffe38a;
+  stroke-dasharray: 4 2;
+  stroke-width: 2;
+}
+.wastes-map .hex-map .hex.destination .hit {
+  stroke: #ff6241;
+  stroke-dasharray: none;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 1px #401321);
+}
+.wastes-map .hex-map .hex.quest .hit {
+  stroke: #e4a5ff;
+  stroke-width: 2.6;
+  stroke-dasharray: 5 2;
+}
+.wastes-map .hex-map .hex:focus-visible .hit {
+  stroke: #f4ffff;
+  stroke-width: 2;
+}

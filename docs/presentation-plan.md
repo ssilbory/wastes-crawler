@@ -436,3 +436,14 @@ the broken arcology and small lights drift past the codesmith's stall.
 
 Both towns show the crew's rig in a 320 × 72 panorama. Reduced motion keeps
 the scenes still. Desktop and phone screenshots cover both towns.
+
+### V13a. Chrome Wastes overland map
+
+The City Wall has watchtowers, the Dead Suburbs have broken skylines, and
+toxic water shows green ripples. Cracked asphalt and worn yellow lines
+trace the highways. The legend uses the same terrain drawings as the map.
+
+Cyan brackets frame the crew's chassis. Gates, settlements and crawl sites
+have separate silhouettes. A gold drop marks a wreck until the crew siphons
+it. Unexplored hexes show a dark grid. The opening view fits the known land
+with a narrow margin, and Fit shows the entire map.

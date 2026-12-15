@@ -242,6 +242,10 @@ test('outruns bikers on the highway', async ({ page }) => {
   // The chase screen keeps the dice on the road strip until the crew drives on (phase 9d).
   await expect(chase).toContainText(/Rook floors it: a pace of \d+\./);
   await expect(chase).toContainText(/Motorcycle 1 rolls \d+: lost\./);
+  await page.getByRole('button', { name: 'Legend' }).click();
+  const legend = page.getByRole('dialog', { name: 'Legend' });
+  await expect(legend.locator('use[href="#wc-M"]')).toBeVisible();
+  await legend.getByRole('button', { name: 'Close', exact: true }).click();
   await chase.getByRole('button', { name: 'Drive on' }).click();
   await expect(chase).toHaveCount(0);
   await expect(page.locator('[data-hex="10,12"]')).toBeVisible();

@@ -1,6 +1,6 @@
 // Read-only drawing data for a Chrome Wastes map: the same hex cells the overland map draws
 // (hex-view.ts), from the wastes' own terrain, fog, sites, highways, and the rig.
-import type { WastesContent, WastesWorld } from '../data/schemas/cwn/index.ts';
+import type { WastesContent, WastesSite, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { contractObjective } from '../game/cwn/wastes/contract.ts';
 import { viewOf } from '../game/cwn/wastes/map.ts';
 import { unspentWrecks } from '../game/cwn/wastes/wrecks.ts';
@@ -10,20 +10,26 @@ import { hexCenter, hexPoints, type HexCell } from './hex-view.ts';
 /** What the map calls a wreck still holding fuel. */
 export const WRECK = 'A wreck to siphon';
 
+export interface WastesCell extends HexCell {
+  /** The map glyph distinguishes terrain that shares fantasy art. */
+  glyph: string | null;
+  siteKind: WastesSite['kind'] | null;
+}
+
 export function wastesCells(
   w: WastesWorld,
   content: WastesContent,
   route: readonly Hex[],
   destination: Hex | null,
   size: number,
-): HexCell[] {
+): WastesCell[] {
   const view = viewOf(content, w.map);
   const seen = new Set(w.explored[w.map] ?? []);
   const onRoute = new Set(route.map(hexKey));
   const target = contractObjective(content, w)?.place;
   const targetKey = target?.map.id === w.map ? hexKey(target.site) : null;
   const wrecks = unspentWrecks(content, w);
-  const cells: HexCell[] = [];
+  const cells: WastesCell[] = [];
   for (let row = 0; row < view.height; row++) {
     for (let col = 0; col < view.width; col++) {
       const h = { col, row };
@@ -43,6 +49,8 @@ export function wastesCells(
         points: hexPoints(h, size),
         cx: x,
         cy: y,
+        glyph: known ? terrain.glyph : null,
+        siteKind: site && found ? found.kind : null,
         terrain: known ? terrain.art : null,
         terrainName: known ? terrain.name : null,
         label: known

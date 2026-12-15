@@ -83,13 +83,17 @@ describe('the boss ladder', () => {
     });
     expect(siteHere(fullCtx, w)).toBeNull();
     expect(
-      wastesCells(w, fullCtx.content, [], null, 10).find((c) => c.site !== null),
+      wastesCells(w, fullCtx.content, [], null, 10).find(
+        (c) => c.site !== null || c.siteKind !== null,
+      ),
     ).toBeUndefined();
     w.ladder.beaten = ['razor'];
     expect(siteHere(fullCtx, w)?.name).toBe('The Kennel');
-    expect(wastesCells(w, fullCtx.content, [], null, 10).some((c) => c.site === 'The Kennel')).toBe(
-      true,
-    );
+    expect(
+      wastesCells(w, fullCtx.content, [], null, 10).some(
+        (c) => c.site === 'The Kennel' && c.siteKind === 'crawl',
+      ),
+    ).toBe(true);
   });
 
   it('fights a boss with guards in a crawl site, then pays the loot, the intel, and the clear', () => {
