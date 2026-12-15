@@ -93,6 +93,7 @@ test('a locked job shows its pitch and pay, and where to start', async ({ page }
   await expect(board.getByRole('heading', { level: 3 })).toHaveText([
     'Quiet at Saint Agnes',
     'The Dogfather',
+    "The Dogfather's Bookkeeper",
   ]);
   await expect(accept(page, 'Quiet at Saint Agnes')).toBeEnabled();
   await expect(job(page, 'The Dogfather')).toContainText('Pay: ');
