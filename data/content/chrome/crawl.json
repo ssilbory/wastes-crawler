@@ -3016,19 +3016,6 @@
             },
             "scrap": null,
             "fuel": null
-          },
-          {
-            "kind": "creature",
-            "id": "orc-warboss",
-            "count": 1,
-            "weight": 1,
-            "bullets": {
-              "count": 3,
-              "sides": 6,
-              "modifier": 0
-            },
-            "scrap": null,
-            "fuel": null
           }
         ],
         "trapKinds": ["buried-mine", "demo-charge", "toxic-pool"],
@@ -3431,19 +3418,6 @@
             "scrap": {
               "count": 1,
               "sides": 4,
-              "modifier": 0
-            },
-            "fuel": null
-          },
-          {
-            "kind": "creature",
-            "id": "dragon",
-            "count": 1,
-            "weight": 1,
-            "bullets": null,
-            "scrap": {
-              "count": 3,
-              "sides": 6,
               "modifier": 0
             },
             "fuel": null

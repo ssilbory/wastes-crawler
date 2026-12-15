@@ -9,7 +9,7 @@ import { CampPlanSchema } from './wastes-camp.ts';
 const CellSchema = z.strictObject({ x: z.int().min(0), y: z.int().min(0) });
 
 /** The save's shape; src/game/cwn/wastes/save.ts brings older saves up to it. */
-export const WASTES_SCHEMA_VERSION = 3;
+export const WASTES_SCHEMA_VERSION = 4;
 
 /** A Chrome Wastes game in progress, as saved. Operators are the world's own copies. */
 export const WastesWorldSchema = z.strictObject({

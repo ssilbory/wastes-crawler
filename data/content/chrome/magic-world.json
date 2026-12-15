@@ -1440,23 +1440,6 @@
         },
         {
           "kind": "creature",
-          "id": "orc-warboss",
-          "count": 1,
-          "weight": 1,
-          "bullets": {
-            "count": 3,
-            "sides": 6,
-            "modifier": 0
-          },
-          "scrap": {
-            "count": 1,
-            "sides": 4,
-            "modifier": 0
-          },
-          "fuel": null
-        },
-        {
-          "kind": "creature",
           "id": "troll",
           "count": {
             "count": 1,
@@ -1494,19 +1477,6 @@
           "scrap": {
             "count": 2,
             "sides": 4,
-            "modifier": 0
-          },
-          "fuel": null
-        },
-        {
-          "kind": "creature",
-          "id": "dragon",
-          "count": 1,
-          "weight": 1,
-          "bullets": null,
-          "scrap": {
-            "count": 3,
-            "sides": 6,
             "modifier": 0
           },
           "fuel": null
