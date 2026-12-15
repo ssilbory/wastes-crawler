@@ -135,13 +135,16 @@ export function implantStrains(
   rules: ModRules,
   cyber: readonly { id: string; mods?: readonly FittedMod[] | undefined }[],
 ): number[] {
-  return cyber.map((c) =>
-    Math.max(
-      0,
-      (data.cyberware.find((x) => x.id === c.id)?.strain ?? 0) +
-        sum(cyberMods(rules, c.mods), (r) => r.strain),
-    ),
-  );
+  // A system stopped by a week-unkept mod weighs nothing on magic (Sam's call).
+  return cyber
+    .filter((c) => !stopped(c.mods))
+    .map((c) =>
+      Math.max(
+        0,
+        (data.cyberware.find((x) => x.id === c.id)?.strain ?? 0) +
+          sum(cyberMods(rules, c.mods), (r) => r.strain),
+      ),
+    );
 }
 
 /** Targeting Processor: its bonus to hit with guns, once however many (3.6.6). */

@@ -21,6 +21,14 @@ describe('Tailored Interface on the magic numbers (CWN 3.6.6, 6.1.2, 6.2.2, 6.3.
     ).toEqual([0.25, 1, 2, 0]);
   });
 
+  it('counts nothing for a system a week-unkept mod has stopped', () => {
+    expect(implantStrains(cwn, rules.mods, [reflexes(7)])).toEqual([]);
+    const m = mage({ skills: { ...mage().skills, cast: 3 } });
+    expect(effortMaxOf(cwn, { ...m, cyber: [reflexes(7)] }, zero, rules.mods)).toBe(
+      effortMaxOf(cwn, { ...m, cyber: [] }, zero, rules.mods),
+    );
+  });
+
   it('gives back the Effort and art points the eased Strain took', () => {
     const m = mage({ skills: { ...mage().skills, cast: 3 } });
     expect(effortMaxOf(cwn, { ...m, cyber: [reflexes()] }, zero, rules.mods)).toBe(2);
