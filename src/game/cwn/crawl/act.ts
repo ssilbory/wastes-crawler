@@ -39,7 +39,7 @@ export function takeLoot(ctx: WastesContext, w: WastesWorld, rng: Rng, loot: Cra
   const items = loot.items.filter((i) => rng.int(1, i.odds) === 1);
   let inventory = lead.inventory;
   for (const i of items) {
-    const has = inventory.find((x) => x.kind === i.kind && x.id === i.id);
+    const has = inventory.find((x) => x.kind === i.kind && x.id === i.id && !x.serial);
     inventory = has
       ? inventory.map((x) => (x === has ? { ...x, quantity: x.quantity + 1 } : x))
       : [...inventory, { kind: i.kind, id: i.id, quantity: 1 }];
