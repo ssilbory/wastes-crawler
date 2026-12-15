@@ -205,7 +205,7 @@ describe('the boss ladder', () => {
       );
       return { ...Object.fromEntries(keep), version: 4 };
     });
-    expect(parseWastesWorld(JSON.stringify(old))?.crew[0]?.version).toBe(10);
+    expect(parseWastesWorld(JSON.stringify(old))?.crew[0]?.version).toBe(11);
     expect(parseWastesWorld(JSON.stringify({ ...old, crew: 'x' }))).toBeNull();
   });
 });

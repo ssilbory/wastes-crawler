@@ -3,7 +3,7 @@ import { loadPrograms, useDeck } from '../../../../src/game/cwn/hacking.ts';
 import { dropProgram } from '../../../../src/game/cwn/wastes/codesmith.ts';
 import { stockHere, buy, sell } from '../../../../src/game/cwn/wastes/market.ts';
 import { parseWastesWorld, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
-import { moveCode, stickSlots } from '../../../../src/game/cwn/wastes/storage.ts';
+import { moveCode, placeOf, stickSlots } from '../../../../src/game/cwn/wastes/storage.ts';
 import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
 import { nth } from '../combat/helpers.ts';
 import { hacker, inside, netCtx, s } from '../net/helpers.ts';
@@ -15,7 +15,7 @@ const deck = { kind: 'deck' as const, id: 'scrap-deck', quantity: 1 };
 const full = () =>
   hacker({ deck: deck.id, inventory: [stick, deck], loaded: hacker().loaded.slice(0, 8) });
 
-it('keeps the rig library free, saves the stick separately and never gives an old hacker a stick', () => {
+it('keeps the rig library free, saves the stick separately and adds no stick on loading', () => {
   const w = newWastesWorld(townCtx, [full()], s());
   const old = JSON.parse(wastesWorldText(w));
   delete old.crew[0].onStick;
@@ -43,7 +43,9 @@ it('offloads instantly, counts paydata, and spends mission time only on a succes
     moveCode(ctx, w, s(), 'h', id, where);
   expect(move('nope', 'stick')).toContain('No such');
   expect(move('door', 'stick')).toContain('back at the rig');
-  expect(move('stun', 'deck')).toContain('isn’t on a stick');
+  expect(move('stun', 'deck')).toContain('Already');
+  expect(move('stun', 'rig')).toContain('Return');
+  expect(move('door', 'deck')).toContain('back at the rig');
   expect(move('stun', 'stick')).toBeNull();
   expect(move('stun', 'stick')).toContain('Already');
   expect(move('stun', 'rig')).toContain('Return');
@@ -100,4 +102,40 @@ it('clears stale deck assignments without losing programs and lets old saves unl
     loaded: [],
     programs: o.programs,
   });
+});
+
+it('loads from the rig library and unloads back to it at the rig without a stick', () => {
+  const w = newWastesWorld(townCtx, [{ ...full(), inventory: [deck] }], s());
+  const move = (id: string, where: 'deck' | 'stick' | 'rig') =>
+    moveCode(ctx, w, s(), 'h', id, where);
+  const loaded = nth(w.crew, 0).loaded;
+  expect(move('door', 'rig')).toContain('Already in the rig');
+  expect(move('door', 'deck')).toContain('holds 8');
+  expect(move('stun', 'stick')).toContain('No free');
+  expect(move('stun', 'rig')).toBeNull();
+  expect(placeOf(ctx, nth(w.crew, 0), 'stun')).toBe('rig');
+  w.stash.paydata.push({ holder: 'h', site: 'test-site', value: 500 });
+  expect(move('door', 'deck')).toContain('paydata');
+  w.stash.paydata = [];
+  expect(move('door', 'deck')).toBeNull();
+  expect(placeOf(ctx, nth(w.crew, 0), 'door')).toBe('deck');
+  expect(nth(w.crew, 0)).toMatchObject({
+    loaded: [...loaded.filter((p) => p !== 'stun'), 'door'],
+    onStick: [],
+  });
+  expect(w.steps).toBe(0);
+  w.encounter = { entry: 0, count: 1, hostile: true, scouted: false, caught: false };
+  expect(move('stun', 'deck')).toContain('encounter');
+  w.encounter = null;
+  w.crew[0] = { ...nth(w.crew, 0), deck: null, loaded: [] };
+  expect(move('stun', 'deck')).toContain('no deck in use');
+});
+
+it('drops programs only at the rig, between encounters', () => {
+  const w = inside(ctx, [full()]);
+  const before = structuredClone(w.crew);
+  expect(dropProgram(w, 'h', 'stun')).toBe('Return to the rig first.');
+  w.over = true;
+  expect(dropProgram(w, 'h', 'stun')).toBe('The game is over.');
+  expect(w.crew).toEqual(before);
 });

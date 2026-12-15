@@ -14,7 +14,7 @@ import { UpkeepPanel } from './UpkeepPanel.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
-/** The crew and the rig between fights (Sam's call, phase 9b): levels, magic, decks, and mods. */
+/** The crew and the rig between fights (Sam's call, phase 9b): levels, magic, hacking, and mods. */
 export function CrewScreen(props: {
   ctx: WastesContext;
   world: WastesWorld;
@@ -34,7 +34,7 @@ export function CrewScreen(props: {
       <FrailtyPanel ctx={ctx} world={world} play={play} />
       <MagicPanel ctx={ctx} world={world} play={play} />
       <TreasurePanel ctx={ctx} world={world} play={play} />
-      <HackingPanel ctx={ctx} world={world} play={play} />
+      <HackingPanel ctx={ctx} world={world} play={play} onCharacter={props.onCharacter} />
       <RigSheet ctx={ctx} world={world} />
       <GaragePanel ctx={ctx} world={world} play={play} />
       <DroneMods ctx={ctx} world={world} play={play} />

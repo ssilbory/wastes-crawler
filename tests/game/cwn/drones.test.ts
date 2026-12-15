@@ -217,7 +217,7 @@ describe('drones at creation (CWN 1.7.5, 1.6.2)', () => {
 describe('migrateOperator to version 3', () => {
   it('gives earlier operators no drones', () => {
     expect(migrateOperator({ version: 2, id: 'a' })).toEqual({
-      version: 10,
+      version: 11,
       magic: false,
       spells: [],
       prepared: [],
@@ -244,7 +244,7 @@ describe('migrateOperator to version 3', () => {
       alienation: 0,
       drones: [],
       vehicles: [],
-      version: 10,
+      version: 11,
       magic: false,
       spells: [],
       prepared: [],

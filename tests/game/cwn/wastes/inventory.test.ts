@@ -49,7 +49,7 @@ it('refuses accessories as outfits, absent gear and changes when busy', () => {
   expect(w.crew).toEqual(before);
 });
 
-it('uses the same deck selection as the hacking panel', () => {
+it('puts a carried deck in use and puts it away', () => {
   const w = ready();
   expect(equip(ctx, w, 'a', 'deck', 'scrap-deck')).toBeNull();
   expect(w.crew[0]?.deck).toBe('scrap-deck');

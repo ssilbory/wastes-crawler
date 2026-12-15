@@ -1,17 +1,17 @@
 import { useState } from 'preact/hooks';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
-import type { Result } from '../../game/cwn/advance.ts';
-import { deckOf, fileSlots, linkOf, loadPrograms, useDeck } from '../../game/cwn/hacking.ts';
+import { deckOf, linkOf } from '../../game/cwn/hacking.ts';
 import {
   buyProgram,
-  dropProgram,
   programs,
   writeProgram,
   writeRoom,
+  writtenCount,
+  type Program,
 } from '../../game/cwn/wastes/codesmith.ts';
 import { priceHere, siteHere } from '../../game/cwn/wastes/sites.ts';
 import { buyRemoteLink, sellPaydata } from '../../game/cwn/wastes/paydata.ts';
-import { replaceOperator, type WastesContext } from '../../game/cwn/wastes/world.ts';
+import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { Select } from '../builder/Field.tsx';
 import { dollars } from './data.ts';
@@ -19,31 +19,29 @@ import { cueDone } from '../sound.ts';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
-/** One operator's deck, link, Access, programs, and what they can buy or write. */
-function Hacker(props: { ctx: WastesContext; world: WastesWorld; o: Operator; play: Play }) {
+/** One operator's link, Access, the way to their inventory, and what they can buy or write. */
+function Hacker(props: {
+  ctx: WastesContext;
+  world: WastesWorld;
+  o: Operator;
+  play: Play;
+  onCharacter: (id: string) => void;
+}) {
   const { ctx, world, o, play } = props;
   const all = programs(ctx);
   const [pick, setPick] = useState(all[0]?.id ?? '');
   const [pay, setPay] = useState<'scrap' | 'bullets'>('scrap');
   const deck = deckOf(ctx.data, o);
-  const decks = o.inventory.filter((i) => i.kind === 'deck');
   const codesmith = siteHere(ctx, world)?.services.codesmith === true;
-  const apply = (fn: (x: Operator) => Result) =>
-    play((w) => {
-      const r = fn(w.crew.find((x) => x.id === o.id) as Operator);
-      if (!r.ok) return r.reason;
-      replaceOperator(w, o.id, r.operator);
-      return null;
-    });
-  const name = (id: string) => all.find((p) => p.id === id)?.name ?? id;
   const link = linkOf(o);
+  const price = (p: Program) => {
+    if (o.programs.some((x) => x.id === p.id)) return ' · owned';
+    return codesmith ? ` · ${dollars(priceHere(ctx, world, p.cost))}` : '';
+  };
   return (
     <div role="group" aria-label={`${o.name}'s deck`}>
       <h3>
-        {o.name}:{' '}
-        {deck
-          ? `${deck.name} (Memory ${deck.memory}, CPU ${deck.cpu}, Shielding ${deck.shielding})`
-          : 'no deck'}
+        {o.name}: {deck ? deck.name : 'no deck'}
       </h3>
       <p class="hint">
         Access {world.access[o.id] ?? 0} today ·{' '}
@@ -53,57 +51,15 @@ function Hacker(props: { ctx: WastesContext; world: WastesWorld; o: Operator; pl
             ? 'VR crown (-1)'
             : 'no way to jack in'}
         {' · '}
-        {o.programs.filter((p) => p.from === 'written').length} of {writeRoom(o)} written programs
-        kept up
+        {writtenCount(o)} of {writeRoom(o)} written programs kept up
       </p>
-      {decks.length > 0 && (
-        <Select
-          label="Deck in use"
-          value={o.deck ?? ''}
-          options={[
-            { value: '', label: 'none' },
-            ...decks.map((d) => ({ value: d.id, label: d.id })),
-          ]}
-          onChange={(v) =>
-            apply((x) => useDeck(ctx.data, x, v === '' ? null : v, fileSlots(world, x)))
-          }
-        />
-      )}
-      <ul>
-        {o.programs.map((p) => (
-          <li key={p.id}>
-            <label class="check">
-              <input
-                type="checkbox"
-                checked={o.loaded.includes(p.id)}
-                onChange={() =>
-                  apply((x) =>
-                    loadPrograms(
-                      ctx.data,
-                      x,
-                      x.loaded.includes(p.id)
-                        ? x.loaded.filter((l) => l !== p.id)
-                        : [...x.loaded, p.id],
-                      fileSlots(world, x),
-                    ),
-                  )
-                }
-              />
-              {name(p.id)} ({p.kind}, {p.from}){o.onStick.includes(p.id) && ' · on stick'}
-            </label>{' '}
-            <button type="button" onClick={() => play((w) => dropProgram(w, o.id, p.id))}>
-              Drop
-            </button>
-          </li>
-        ))}
-      </ul>
       <div class="actions">
         <Select
           label="Program"
           value={pick}
           options={all.map((p) => ({
             value: p.id,
-            label: `${p.name} (${p.kind})${codesmith ? ` · ${dollars(priceHere(ctx, world, p.cost))}` : ''}`,
+            label: `${p.name} (${p.kind})${price(p)}`,
           }))}
           onChange={setPick}
         />
@@ -133,13 +89,25 @@ function Hacker(props: { ctx: WastesContext; world: WastesWorld; o: Operator; pl
             Write it ({7 - (o.skills.program as number)} days)
           </button>
         )}
+        <button
+          type="button"
+          aria-label={`Open ${o.name}'s inventory`}
+          onClick={() => props.onCharacter(o.id)}
+        >
+          Inventory
+        </button>
       </div>
     </div>
   );
 }
 
 /** The crew's hacking kit (CWN 3.7, 4.1.3, 4.3), and a settlement's codesmith. */
-export function HackingPanel(props: { ctx: WastesContext; world: WastesWorld; play: Play }) {
+export function HackingPanel(props: {
+  ctx: WastesContext;
+  world: WastesWorld;
+  play: Play;
+  onCharacter: (id: string) => void;
+}) {
   const { ctx, world, play } = props;
   const codesmith = siteHere(ctx, world)?.services.codesmith === true;
   const hackers = world.crew.filter(
@@ -150,12 +118,10 @@ export function HackingPanel(props: { ctx: WastesContext; world: WastesWorld; pl
   return (
     <section class="sheet" aria-label="Hacking">
       <h2>Hacking{codesmith ? ': codesmith here' : ''}</h2>
-      {world.crew.length > 1 && (
-        <p class="hint">
-          Use Sheet and inventory to move a program to another crew member’s active deck.
-        </p>
-      )}
-      <p class="hint">{world.stash.remoteLinks} remote link kits in the rig.</p>
+      <p class="hint">
+        {world.stash.remoteLinks} remote link kits in the rig. Manage decks and move programs in
+        each operator’s inventory.
+      </p>
       {codesmith && (
         <button
           type="button"
@@ -199,7 +165,14 @@ export function HackingPanel(props: { ctx: WastesContext; world: WastesWorld; pl
         </ul>
       )}
       {hackers.map((o) => (
-        <Hacker key={o.id} ctx={ctx} world={world} o={o} play={play} />
+        <Hacker
+          key={o.id}
+          ctx={ctx}
+          world={world}
+          o={o}
+          play={play}
+          onCharacter={props.onCharacter}
+        />
       ))}
     </section>
   );

@@ -4,9 +4,10 @@ import { AttributeSchema, IdSchema } from '../common.ts';
 /**
  * 2 added cyber, syndromes, and Alienation (phase 3); 3 drones (phase 4); 4 vehicles (phase 5);
  * 5 advancement (phase 6e); 6 cyberdecks and programs (phase 7a); 7 the magic flag (phase 8a);
- * 8 spells known and prepared (phase 8b); 9 spirit designs (phase 8c); 10 Graced arts (phase 8d).
+ * 8 spells known and prepared (phase 8b); 9 spirit designs (phase 8c); 10 Graced arts (phase 8d);
+ * 11 a memory stick for every Hacker.
  */
-export const OPERATOR_SCHEMA_VERSION = 10;
+export const OPERATOR_SCHEMA_VERSION = 11;
 
 /** A summoner's spirit, designed to be summoned (6.2.3.1 steps 2 to 5): its nature, form, and powers. */
 export const SpiritDesignSchema = z.strictObject({

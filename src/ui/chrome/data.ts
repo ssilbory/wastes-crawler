@@ -14,6 +14,7 @@ import {
   withHouseMagic,
 } from '../../data/cwn.ts';
 import type { ChromeRules } from '../../game/cwn/evaluate.ts';
+import { programs } from '../../game/cwn/wastes/codesmith.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Attribute } from '../../data/schemas/index.ts';
 
@@ -84,3 +85,6 @@ export const wastesCtx: WastesContext = {
   jobs: loadJobs(),
   networks: networkContent,
 };
+
+const code = programs(wastesCtx);
+export const programName = (id: string) => code.find((p) => p.id === id)?.name ?? id;

@@ -18,19 +18,23 @@
 }
 
 .crew-transfer,
-.crew-transfer label {
+.drop-program,
+.crew-transfer label,
+.drop-program label {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   overflow-wrap: anywhere;
 }
 
-.crew-transfer select {
+.crew-transfer select,
+.drop-program select {
   min-width: 0;
   width: 100%;
 }
 
-.crew-transfer [role='status']:empty {
+.crew-transfer [role='status']:empty,
+.drop-program [role='status']:empty {
   display: none;
 }
 
@@ -97,6 +101,7 @@
 }
 
 .deck-storage,
+.drop-program,
 .crew-transfer {
   margin-top: 14px;
 }
@@ -150,8 +155,20 @@
   column-gap: 12px;
 }
 
-.deck-storage [role='status']:not(:empty) {
+.deck-storage [role='status']:not(:empty),
+.drop-program [role='status']:not(:empty) {
   display: block;
   margin-top: 8px;
   color: var(--accent-hi);
+}
+
+/* On the narrowest phones each program and its two moves still share a line. */
+@media (max-width: 359px) {
+  .program-groups li .inventory-tile {
+    display: none;
+  }
+
+  .program-groups li .gear-name {
+    flex-basis: 4.5rem;
+  }
 }

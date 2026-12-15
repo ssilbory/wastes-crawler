@@ -33,7 +33,7 @@ test('shows equipment, the pack and program locations at both widths', async ({ 
   await page.setViewportSize({ width: 1280, height: 1200 });
   await expect(inventory).toHaveScreenshot('inventory-desktop.png');
   await inventory.getByRole('button', { name: 'Return Drone to rig' }).press('Enter');
-  await expect(storage.getByRole('button', { name: 'Offload Drone' })).toBeFocused();
+  await expect(storage.getByRole('button', { name: 'Load Drone', exact: true })).toBeFocused();
   await expect(storage.getByRole('group', { name: 'Rig library' })).toContainText('Drone');
   await inventory.getByRole('button', { name: /Put away/ }).press('Enter');
   await expect(inventory.getByRole('button', { name: /Use deck/ })).toBeFocused();
@@ -41,6 +41,63 @@ test('shows equipment, the pack and program locations at both widths', async ({ 
     storage.getByRole('group', { name: 'Rig library' }).getByRole('listitem'),
   ).toHaveCount(8);
   await expect(inventory).toContainText('No active deck');
+});
+
+test('loads, unloads and drops programs at the rig without a memory stick', async ({ page }) => {
+  await start(page);
+  await page.evaluate(() => {
+    const key = 'wastes-crawler.chrome.world';
+    const world = JSON.parse(localStorage.getItem(key) as string);
+    const jin = world.crew[1];
+    jin.inventory = jin.inventory.filter((i: { id: string }) => i.id !== 'memory-stick');
+    jin.programs.push({ id: 'sabotage', kind: 'verb', from: 'written' });
+    localStorage.setItem(key, JSON.stringify(world));
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Crew and rig' }).click();
+  await page.getByRole('button', { name: "Open Jin Park's inventory" }).click();
+  const inventory = page.getByRole('region', { name: 'Inventory' });
+  const storage = inventory.getByRole('region', { name: 'Program storage' });
+  const deck = storage.getByRole('group', { name: /Loaded on/ });
+  const library = storage.getByRole('group', { name: 'Rig library' });
+  const button = (name: string) => inventory.getByRole('button', { name, exact: true });
+  await expect(storage).toContainText('Deck memory 8/8 · CPU 2 · Shielding 5');
+  await expect(storage).toContainText('1 of 2 written programs kept up');
+  await expect(storage.getByRole('button', { name: /Offload/ })).toHaveCount(0);
+  await expect(button('Load Sabotage')).toBeDisabled();
+  await expect(button('Load Sabotage')).toHaveAccessibleDescription(/Deck full/);
+  await button('Return Drone to rig').press('Enter');
+  await expect(button('Load Drone')).toBeFocused();
+  await expect(library).toContainText('Drone');
+  await expect(storage).toContainText('Deck memory 7/8');
+  await button('Load Sabotage').press('Enter');
+  await expect(button('Return Sabotage to rig')).toBeFocused();
+  await expect(deck).toContainText('Sabotage');
+  await expect(button('Load Drone')).toBeDisabled();
+  expect(await inventory.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+
+  const drop = inventory.getByRole('group', { name: 'Drop a program' });
+  const pick = drop.getByRole('combobox');
+  await pick.selectOption('sabotage');
+  await button('Drop').press('Enter');
+  await expect(button('Keep')).toBeFocused();
+  await button('Keep').press('Enter');
+  await expect(button('Drop')).toBeFocused();
+  await expect(deck).toContainText('Sabotage');
+  await button('Drop').click();
+  await button('Drop Sabotage for good').press('Enter');
+  await expect(pick).toBeFocused();
+  await expect(drop.getByRole('status')).toHaveText('Dropped Sabotage.');
+  await expect(storage).not.toContainText('Sabotage');
+  await expect(storage).toContainText('0 of 2 written programs kept up');
+  await button('Put away Scrap Deck').click();
+  await expect(inventory.getByRole('list', { name: 'Pack' })).toContainText(
+    'Memory 8 · CPU 2 · Shielding 5',
+  );
+  await expect(button('Load Drone')).toHaveAccessibleDescription(/deck in use/);
+  await page.reload();
+  await page.getByRole('button', { name: "Open Jin Park's character sheet" }).click();
+  await expect(library.getByRole('listitem')).toHaveCount(8);
 });
 
 test('shows combined space for two sticks and disables offloading when full', async ({ page }) => {

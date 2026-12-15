@@ -13,6 +13,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
 import { passDay } from './day.ts';
+import { transferBlock } from './storage.ts';
 import { addLog, replaceOperator, type WastesContext } from './world.ts';
 
 export type Program = (ProgramVerb | ProgramSubject) & { kind: 'verb' | 'subject' };
@@ -58,6 +59,10 @@ export function buyProgram(
   return null;
 }
 
+/** How many of their own written programs an operator keeps up. */
+export const writtenCount = (o: Operator): number =>
+  o.programs.filter((p) => p.from === 'written').length;
+
 /** How many written programs an operator can keep up (4.3.2, and Expert Programmer). */
 export function writeRoom(o: Operator): number {
   // Expert Programmer keeps up the character level plus two more, at either Focus level.
@@ -84,7 +89,7 @@ export function writeProgram(
   const skill = o.skills.program ?? -1;
   if (skill < WRITE_MIN_PROGRAM) return 'writing programs takes Program-1';
   if (o.programs.some((p) => p.id === id)) return `${o.name} already has ${program.name}`;
-  if (o.programs.filter((p) => p.from === 'written').length >= writeRoom(o))
+  if (writtenCount(o) >= writeRoom(o))
     return `${o.name} can keep up only ${writeRoom(o)} written programs`;
   const days = writeDays(skill);
   addLog(w, `${o.name} sits down to write ${program.name}: ${days} days.`);
@@ -98,8 +103,10 @@ export function writeProgram(
   return null;
 }
 
-/** Drops a program: written code abandoned must be written again from scratch (4.3.2). */
+/** Drops a program at the rig: written code abandoned must be written again from scratch (4.3.2). */
 export function dropProgram(w: WastesWorld, operatorId: string, id: string): string | null {
+  const stop = transferBlock(w, operatorId) ?? (w.crawl ? 'Return to the rig first.' : null);
+  if (stop) return stop;
   const o = opIn(w, operatorId);
   if (!o?.programs.some((p) => p.id === id)) return 'they don’t have that program';
   update(w, {

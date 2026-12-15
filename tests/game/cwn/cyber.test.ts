@@ -230,17 +230,17 @@ describe('Wired starting cyber (CWN 1.5.2)', () => {
 
 describe('migrateOperator', () => {
   it('leaves current operators and non-objects alone', () => {
-    expect(migrateOperator({ version: 10, id: 'a' })).toEqual({ version: 10, id: 'a' });
+    expect(migrateOperator({ version: 11, id: 'a' })).toEqual({ version: 11, id: 'a' });
     expect(migrateOperator({ version: 9, id: 'a' })).toEqual({
-      version: 10,
+      version: 11,
       id: 'a',
       arts: [],
       artSkill: null,
       darkArts: [],
     });
-    expect(migrateOperator({ version: 8, id: 'a' })).toMatchObject({ version: 10, designs: [] });
+    expect(migrateOperator({ version: 8, id: 'a' })).toMatchObject({ version: 11, designs: [] });
     expect(migrateOperator({ version: 7, id: 'a' })).toEqual({
-      version: 10,
+      version: 11,
       id: 'a',
       spells: [],
       prepared: [],
@@ -250,7 +250,7 @@ describe('migrateOperator', () => {
       darkArts: [],
     });
     expect(migrateOperator({ version: 6, id: 'a' })).toEqual({
-      version: 10,
+      version: 11,
       id: 'a',
       magic: false,
       spells: [],
@@ -261,7 +261,7 @@ describe('migrateOperator', () => {
       darkArts: [],
     });
     expect(migrateOperator({ version: 5, id: 'a' })).toEqual({
-      version: 10,
+      version: 11,
       magic: false,
       spells: [],
       prepared: [],
@@ -275,7 +275,7 @@ describe('migrateOperator', () => {
       loaded: [],
     });
     expect(migrateOperator({ version: 4, id: 'a' })).toEqual({
-      version: 10,
+      version: 11,
       magic: false,
       spells: [],
       prepared: [],

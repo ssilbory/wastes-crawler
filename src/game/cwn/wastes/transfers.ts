@@ -6,7 +6,7 @@ import { spend } from '../crawl/hazards.ts';
 import { transferBlock, stickInUse, RELOAD_MINUTES, onDeck } from './storage.ts';
 import { deckOf, fileSlots, loadPrograms } from '../hacking.ts';
 import { takeOne } from './inventory.ts';
-import { writeRoom } from './codesmith.ts';
+import { writeRoom, writtenCount } from './codesmith.ts';
 import { replaceOperator, type WastesContext } from './world.ts';
 
 /** An item by kind and id, and its serial for a modded unit; or a program. */
@@ -27,10 +27,7 @@ function moveProgram(
   if (w.crawl && !onStick && !onDeck(ctx, from, id)) return 'That program is back at the rig.';
   if (to.programs.some((p) => p.id === id)) return `${to.name} already owns that program.`;
   if (!deckOf(ctx.data, to)) return `${to.name} needs a deck in use.`;
-  if (
-    program.from === 'written' &&
-    to.programs.filter((p) => p.from === 'written').length >= writeRoom(to)
-  )
+  if (program.from === 'written' && writtenCount(to) >= writeRoom(to))
     return `${to.name} can’t maintain another written program.`;
   const owner = { ...to, programs: [...to.programs, program] };
   const result = loadPrograms(ctx.data, owner, [...to.loaded, id], fileSlots(w, to));
