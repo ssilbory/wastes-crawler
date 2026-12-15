@@ -166,7 +166,7 @@
       "name": "Medicine for Last Stop",
       "giver": "teodor-vance",
       "payer": "ruth-solberg",
-      "summary": "Halvorsen's blockade is over, and Last Stop has been out of medicine for months. Take these cases to Captain Solberg in the Deep Wastes. She pays on arrival.",
+      "summary": "Last Stop has been out of medicine since Halvorsen blockaded the road. Take these cases to Captain Solberg in the Deep Wastes. She pays on arrival.",
       "prerequisites": { "quests": ["job-halvorsen"], "minLevel": 1 },
       "objectives": [
         {
