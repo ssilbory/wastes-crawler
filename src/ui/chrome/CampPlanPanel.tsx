@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { CampJob, CampPlan, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { confirmPlan, planFor } from '../../game/cwn/wastes/camp-plan.ts';
+import { modTeams, openProjects } from '../../game/cwn/wastes/mod-projects.ts';
 import { camp } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { campView } from '../../render/camp-view.ts';
@@ -21,13 +22,17 @@ export function CampPlanPanel(props: {
   const view = campView(ctx, world);
   const [plan, setPlan] = useState<CampPlan>(() => planFor(ctx, world));
   const [modWork, setModWork] = useState(() => world.modWork);
+  const teams = modTeams(
+    world.crew.filter((o) => plan[o.id] === 'mod'),
+    openProjects(ctx, world),
+    modWork,
+  );
   /** A row's choice: its job, the mod job with the project's serial. */
   const chosen = (r: (typeof view.rows)[number]): string => {
     const job = plan[r.id] ?? 'sleep';
     if (job !== 'mod') return job;
-    const picked = r.options.find((o) => o.project && o.project === modWork[r.id]);
-    const serial = picked?.project ?? r.project;
-    return serial ? `mod:${serial}` : 'sleep';
+    const project = teams.get(r.id)?.project;
+    return project ? `mod:${project.serial}` : 'sleep';
   };
   const choose = (id: string, value: string) => {
     const [job, serial] = value.split(/:(.*)/) as [CampJob, string?];
@@ -68,7 +73,7 @@ export function CampPlanPanel(props: {
         class="create"
         onClick={() =>
           props.act((w, rng) => {
-            confirmPlan(w, plan, modWork);
+            confirmPlan(ctx, w, plan, modWork);
             return camp(ctx, w, rng, plan);
           })
         }

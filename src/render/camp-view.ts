@@ -14,7 +14,6 @@ import {
   canHelp,
   canLead,
   openProjects,
-  projectFor,
   type OpenProject,
 } from '../game/cwn/wastes/mod-projects.ts';
 import { siteHere } from '../game/cwn/wastes/sites.ts';
@@ -34,8 +33,6 @@ export interface CampRow {
   /** Downed operators only sleep. */
   canWork: boolean;
   options: CampOption[];
-  /** The project they'd work on unless they pick another, by its serial. */
-  project?: string;
 }
 
 export interface CampView {
@@ -93,9 +90,7 @@ export function campView(ctx: WastesContext, w: WastesWorld): CampView {
   const open = openProjects(ctx, w);
   const rows = w.crew.map((o): CampRow => {
     const up = canWork(o);
-    const serial = projectFor(o, open, w.modWork)?.project.serial;
     return {
-      ...(serial === undefined ? {} : { project: serial }),
       id: o.id,
       name: o.name,
       canWork: up,

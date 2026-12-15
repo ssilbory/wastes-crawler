@@ -44,18 +44,40 @@ export const canLead = (o: Operator, p: OpenProject): boolean =>
 /** Fix-0 is enough to help with a mod (2.8.2). */
 export const canHelp = (o: Operator): boolean => o.skills.fix !== undefined;
 
-/** The project an operator on the mod job works on: their pick, else one they can build. */
-export function projectFor(
-  o: Operator,
+/**
+ * Who works on which project tonight: each their own pick, then a tech for every project that has
+ * none if the crew has enough who could build them, then the rest helping where one works alone.
+ */
+export function modTeams(
+  workers: readonly Operator[],
   open: readonly OpenProject[],
   picks: WastesWorld['modWork'],
-): OpenProject | null {
-  return (
-    open.find((p) => p.project.serial === picks[o.id]) ??
-    open.find((p) => canLead(o, p)) ??
-    open[0] ??
-    null
-  );
+): Map<string, OpenProject> {
+  const able = workers.filter(canHelp);
+  const on = new Map<string, OpenProject>();
+  const put = (o: Operator, p: OpenProject | undefined) => p && on.set(o.id, p);
+  for (const o of able)
+    put(
+      o,
+      open.find((p) => p.project.serial === picks[o.id]),
+    );
+  const free = able.filter((o) => !on.has(o.id));
+  const team = (p: OpenProject) => able.filter((o) => on.get(o.id) === p);
+  const led = (p: OpenProject) => team(p).some((o) => canLead(o, p));
+  // A tech already on one project moves to this one only if another can take theirs.
+  const staff = (p: OpenProject, tried: Set<string>): boolean =>
+    free.some((o) => {
+      if (tried.has(o.id) || !canLead(o, p)) return false;
+      tried.add(o.id);
+      const was = on.get(o.id);
+      if (was && !staff(was, tried)) return false;
+      on.set(o.id, p);
+      return true;
+    });
+  for (const p of open) if (!led(p)) staff(p, new Set());
+  for (const o of free.filter((x) => !on.has(x.id)))
+    put(o, open.find((p) => led(p) && team(p).length === 1) ?? open[0]);
+  return on;
 }
 
 /** Starts a mod on a carried weapon or armor: paid now, at the best Tinker's price. */
@@ -108,20 +130,35 @@ export function cancelProject(ctx: WastesContext, w: WastesWorld, serial: string
 }
 
 /**
+ * Ends the projects in a loaded save that the content no longer has a mod or item for, so nothing
+ * is stuck on the bench: all the components paid come back, unless the item itself is gone.
+ */
+export function dropLostProjects(ctx: WastesContext, w: WastesWorld): void {
+  const open = new Set(openProjects(ctx, w).map((p) => p.project));
+  for (const p of w.modProjects.filter((x) => !open.has(x))) {
+    const held = w.crew.some((o) => o.inventory.some((i) => i.serial === p.serial));
+    const back = held ? p.paid : 0;
+    w.stash.components += back;
+    close(w, p.serial);
+    rejoinStack(w, p.serial);
+    addLog(w, `Mod work that can’t be finished is called off${savedText(back)}.`);
+  }
+}
+
+/**
  * A night of the mod job: each project with a tech on it who can build it moves on a night, or two
  * with someone of Fix-0 helping (2.8.2), and goes on when its nights are done.
  */
 export function modNight(ctx: WastesContext, w: WastesWorld, workers: readonly Operator[]): void {
   const open = openProjects(ctx, w);
-  const able = workers.filter(canHelp);
-  if (open.length === 0 || able.length === 0) return;
+  const teams = modTeams(workers, open, w.modWork);
+  if (teams.size === 0) return;
   if (rentHere(ctx, w, 'weapon') === null) {
     addLog(w, `No mod work tonight: ${NO_WORKPLACE.weapon}.`);
     return;
   }
-  const picks = new Map(able.map((o) => [o.id, projectFor(o, open, w.modWork)]));
   for (const p of open) {
-    const hands = able.filter((o) => picks.get(o.id) === p);
+    const hands = workers.filter((o) => teams.get(o.id) === p);
     if (hands.length === 0) continue;
     const { serial, left, paid } = p.project;
     const names = hands.map((o) => o.name).join(' and ');

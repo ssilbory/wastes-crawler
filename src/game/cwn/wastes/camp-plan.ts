@@ -9,7 +9,7 @@ import { MEDKITS } from '../combat/setup.ts';
 import { operatorSheet } from '../sheet.ts';
 import { rentHere } from './gear-build.ts';
 import { viewOf } from './map.ts';
-import { canLead, openProjects, projectFor, type OpenProject } from './mod-projects.ts';
+import { canLead, modTeams, openProjects } from './mod-projects.ts';
 import { strainRoom } from './strain.ts';
 import { rigStats, type WastesContext } from './world.ts';
 
@@ -60,10 +60,11 @@ export const patients = (ctx: WastesContext, w: WastesWorld): Operator[] =>
  * Every operator in the crew with a job: the plan's, or sleep for the downed and the new, and for
  * the mod job once no project is left.
  */
-export function sanitizePlan(w: WastesWorld, plan: CampPlan): CampPlan {
+export function sanitizePlan(ctx: WastesContext, w: WastesWorld, plan: CampPlan): CampPlan {
+  const open = openProjects(ctx, w);
   const job = (o: Operator): CampJob => {
     const given = canWork(o) ? (plan[o.id] ?? 'sleep') : 'sleep';
-    return given === 'mod' && w.modProjects.length === 0 ? 'sleep' : given;
+    return given === 'mod' && open.length === 0 ? 'sleep' : given;
   };
   return Object.fromEntries(w.crew.map((o) => [o.id, job(o)]));
 }
@@ -90,12 +91,10 @@ export function suggestCampPlan(ctx: WastesContext, w: WastesWorld): CampPlan {
   if (patients(ctx, w).length > 0) take('patch', hasMedkit);
   take('watch');
   const projects = rentHere(ctx, w, 'weapon') === null ? [] : openProjects(ctx, w);
-  const taken = new Set<OpenProject>();
-  for (const o of free) {
-    const p = projectFor(o, projects, w.modWork);
-    if (!p || taken.has(p) || !canLead(o, p)) continue;
-    taken.add(p);
-    plan[o.id] = 'mod';
+  const teams = modTeams(free, projects, w.modWork);
+  for (const p of projects) {
+    const tech = free.find((o) => teams.get(o.id) === p && canLead(o, p));
+    if (tech) plan[tech.id] = 'mod';
   }
   free = free.filter((o) => plan[o.id] !== 'mod');
   take('scavenge');
@@ -104,15 +103,16 @@ export function suggestCampPlan(ctx: WastesContext, w: WastesWorld): CampPlan {
 
 /** The last plan confirmed, kept to the crew now, else the suggested one. */
 export function planFor(ctx: WastesContext, w: WastesWorld): CampPlan {
-  return w.campPlan ? sanitizePlan(w, w.campPlan) : suggestCampPlan(ctx, w);
+  return w.campPlan ? sanitizePlan(ctx, w, w.campPlan) : suggestCampPlan(ctx, w);
 }
 
 /** Keeps the plan, and who works on which mod, for travel's automatic camps. */
 export function confirmPlan(
+  ctx: WastesContext,
   w: WastesWorld,
   plan: CampPlan,
   modWork: WastesWorld['modWork'] = w.modWork,
 ): void {
-  w.campPlan = sanitizePlan(w, plan);
+  w.campPlan = sanitizePlan(ctx, w, plan);
   w.modWork = modWork;
 }

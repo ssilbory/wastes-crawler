@@ -119,6 +119,20 @@ test('builds and strips a drone mod at the garage', async ({ page }) => {
   await expect(drones.getByRole('combobox', { name: 'Work on' })).not.toContainText('Boosted');
 });
 
+test('says why a drone’s mod can’t be stripped away from a garage', async ({ page }) => {
+  await rollOut(page, 2);
+  const { crew } = await readWorld(page);
+  const mods = [{ id: 'heavy-plating' }];
+  await editWorld(page, {
+    crew: crew.map((o) => ({ ...o, drones: o.drones.map((d) => ({ ...d, mods })) })),
+    position: { col: 6, row: 12 },
+  });
+  await page.getByRole('button', { name: 'Crew and rig' }).click();
+  const drones = page.getByRole('region', { name: 'Drone mods' });
+  await expect(drones.getByRole('button', { name: /^Strip Heavy Plating/ })).toBeDisabled();
+  await expect(drones.locator('.actions')).toContainText('there’s no garage here');
+});
+
 test('adds an Ace Driver’s free mod to the rig', async ({ page }) => {
   await rollOut(page);
   const { crew } = await readWorld(page);
@@ -163,4 +177,23 @@ test('loads a game saved before mod work', async ({ page }) => {
   await camp.getByRole('button', { name: 'Camp for the night' }).click();
   await expect(page.getByRole('heading', { name: 'The City Edge: day 2' })).toBeVisible();
   expect((await readWorld(page)).modProjects).toEqual([]);
+});
+
+test('frees a rifle from saved work on a mod the game no longer has', async ({ page }) => {
+  await rollOut(page);
+  const { crew } = await readWorld(page);
+  await editWorld(page, {
+    crew: crew.map((o) => ({
+      ...o,
+      inventory: o.inventory.map((i) => (i.id === 'rifle' ? { ...i, serial: 'rifle-1' } : i)),
+    })),
+    modProjects: [{ serial: 'rifle-1', mod: 'gone', left: 4, paid: 1 }],
+  });
+  await expectRoadLog(page, 'is called off, saving 1 special component.');
+  await page.getByRole('button', { name: 'Make camp', exact: true }).click();
+  const camp = page.getByRole('dialog', { name: 'Camp' });
+  await camp.getByText('Weapon and armor mods').click();
+  await camp.getByRole('combobox', { name: 'Work on' }).selectOption({ label: 'Rook: Rifle' });
+  await camp.getByRole('combobox', { name: 'Mod to build' }).selectOption('customized');
+  await expect(camp.getByRole('button', { name: 'Start Customized' })).toBeEnabled();
 });

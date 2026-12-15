@@ -78,12 +78,12 @@ describe('building a weapon or armor mod at camp (Sam’s calls; CWN 2.8.2)', ()
       startProject(townCtx, w, gearOf(w, 'b', 'armor').place, 'absorption-pads', 'scrap'),
     ).toBeNull();
     expect(left(w)).toEqual([28, 56]);
-    confirmPlan(w, { a: 'mod', b: 'mod' }, { b: 'street-leathers-1' });
+    confirmPlan(townCtx, w, { a: 'mod', b: 'mod' }, { b: 'street-leathers-1' });
     night(w, w.campPlan as CampPlan);
     expect(left(w)).toEqual([27, 55]);
     night(w, { b: 'mod' });
     expect(left(w)).toEqual([27, 54]);
-    confirmPlan(w, { a: 'mod', b: 'mod' });
+    confirmPlan(townCtx, w, { a: 'mod', b: 'mod' });
     expect(w.modWork).toEqual({ b: 'street-leathers-1' });
   });
 
@@ -131,7 +131,7 @@ describe('when a project’s gear or tech goes', () => {
     expect(startProject(townCtx, w, place, 'active-response', 'scrap')).toBeNull();
     expect(w.stash.components).toBe(3);
     expect(w.crew[0]?.wornSerial).toBe('street-leathers-1');
-    confirmPlan(w, { a: 'mod' }, { a: 'street-leathers-1' });
+    confirmPlan(townCtx, w, { a: 'mod' }, { a: 'street-leathers-1' });
     expect(cancelProject(townCtx, w, 'nope')).toBe('no such project');
     expect(cancelProject(townCtx, w, 'street-leathers-1')).toBeNull();
     expect(w).toMatchObject({ modProjects: [], modWork: {}, stash: { components: 4 } });
@@ -140,7 +140,7 @@ describe('when a project’s gear or tech goes', () => {
       "The crew calls off Active Response on a's Street Leathers, saving 1 special component.",
     );
     // The plan kept for the road sleeps once there's nothing to build.
-    expect(sanitizePlan(w, { a: 'mod' })).toEqual({ a: 'sleep' });
+    expect(sanitizePlan(townCtx, w, { a: 'mod' })).toEqual({ a: 'sleep' });
   });
 
   it('can’t be sold or stripped meanwhile, but goes on in another’s hands', () => {
@@ -166,7 +166,7 @@ describe('when a project’s gear or tech goes', () => {
   it('waits for another tech when its builder dies, and goes with its owner', () => {
     const w = shop([tech('a', 1), tech('b', 1), tech('c', 1)]);
     start(w, 'customized', 'b');
-    confirmPlan(w, { a: 'mod', c: 'mod' }, { a: 'rifle-1', c: 'rifle-1' });
+    confirmPlan(townCtx, w, { a: 'mod', c: 'mod' }, { a: 'rifle-1', c: 'rifle-1' });
     w.cyberdocMods = ['a', 'c'];
     loseOperator(w, 'a');
     expect(left(w)).toEqual([28]);
