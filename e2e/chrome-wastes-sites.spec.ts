@@ -274,16 +274,30 @@ test('loads programs into a deck and writes a new one', async ({ page }) => {
   await page.reload();
   await page.getByRole('button', { name: 'Crew and rig' }).click();
   const deck = page.getByRole('group', { name: "Rook's deck" });
-  await expect(deck).toContainText('Scrap Deck (Memory 8, CPU 2, Shielding 5)');
-  await expect(deck.getByRole('checkbox', { name: 'Stun (verb, bought)' })).toBeChecked();
-  await deck.getByRole('checkbox', { name: 'Avatar (subject, bought)' }).check();
-  await expect(deck.getByRole('checkbox', { name: 'Avatar (subject, bought)' })).toBeChecked();
+  await expect(deck).toContainText('Rook: Scrap Deck');
+  await expect(deck.getByRole('checkbox')).toHaveCount(0);
+  const open = deck.getByRole('button', { name: "Open Rook's inventory" });
+  await open.click();
+  const sheet = page.getByRole('dialog', { name: 'Characters' });
+  const loaded = sheet.getByRole('group', { name: 'Loaded on Scrap Deck' });
+  await expect(loaded).toContainText('Stun');
+  await sheet.getByRole('button', { name: 'Load Avatar' }).click();
+  await expect(loaded).toContainText('Avatar');
+  await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(open).toBeFocused();
   await deck.getByRole('combobox', { name: 'Program' }).selectOption('camera');
   await deck.getByRole('button', { name: 'Write it (6 days)' }).click();
   await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
     'Day 7. Rook finishes Camera.',
   );
-  await expect(deck).toContainText('Camera (subject, written)');
+  await expect(deck).toContainText('1 of 2 written programs kept up');
+  await expect(deck.getByRole('combobox', { name: 'Program' })).toContainText(
+    'Camera (subject) · owned',
+  );
+  await open.click();
+  await expect(sheet.getByRole('group', { name: 'Rig library' })).toContainText(
+    'Camera subject · written',
+  );
 });
 
 test('scrolls the long Crew and rig page on desktop and mobile', async ({ page }) => {
@@ -329,7 +343,7 @@ test('scrolls the long Crew and rig page on desktop and mobile', async ({ page }
     const magic = crew.getByRole('region', { name: 'Magic' });
     await expect(magic.getByRole('group', { name: "Rook's spells" })).toBeVisible();
     await expect(magic.getByText(/Spirit 12/)).toBeAttached();
-    await expect(crew.getByRole('checkbox', { name: 'Stun (verb, bought)' })).toBeAttached();
+    await expect(crew.getByRole('button', { name: "Open Rook's inventory" })).toBeAttached();
 
     await crew.focus();
     const top = await magic.evaluate((el) => el.getBoundingClientRect().top);

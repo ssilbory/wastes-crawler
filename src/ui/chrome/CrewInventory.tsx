@@ -1,6 +1,7 @@
 import type { Operator, OperatorItem, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { DeckStorage } from './DeckStorage.tsx';
+import { DropProgram } from './DropProgram.tsx';
 import { equip } from '../../game/cwn/wastes/inventory.ts';
 import { busy } from '../../game/cwn/wastes/sites.ts';
 import { inventoryText } from './EndSteps.tsx';
@@ -17,7 +18,9 @@ function followItem(event: MouseEvent) {
   if (!key) return;
   requestAnimationFrame(() => {
     const item = inventory.querySelector<HTMLElement>(`[data-inventory-key="${CSS.escape(key)}"]`);
-    if (item) (item.querySelector<HTMLElement>('button:enabled') ?? item).focus();
+    // Never onto a confirming button, which a held Enter would press.
+    const button = item?.querySelector<HTMLElement>('button:enabled:not(.danger)');
+    (button ?? item?.querySelector('select') ?? item)?.focus();
   });
 }
 
@@ -40,6 +43,8 @@ export function CrewInventory(props: {
   function row(item: OperatorItem, active: boolean) {
     const { kind, id, serial } = item;
     const label = inventoryText([item]);
+    const spareDeck =
+      !active && kind === 'deck' && wastesCtx.data.cyberdecks.find((d) => d.id === id);
     const wearable =
       kind === 'armor' && wastesCtx.data.armor.some((a) => a.id === id && a.kind !== 'accessory');
     const spare = !active && (isWorn(item) || (kind === 'deck' && id === o.deck));
@@ -52,6 +57,11 @@ export function CrewInventory(props: {
           <span>
             {label}
             {active && (kind === 'armor' ? ' · Worn' : ' · In use')}
+            {spareDeck && (
+              <small>
+                Memory {spareDeck.memory} · CPU {spareDeck.cpu} · Shielding {spareDeck.shielding}
+              </small>
+            )}
           </span>
         </span>
         {!locked && !spare && (kind === 'deck' || wearable) && (
@@ -103,6 +113,7 @@ export function CrewInventory(props: {
         <p>Empty pack.</p>
       )}
       <DeckStorage key={`${o.id}:${o.deck}:${o.programs.length}`} {...props} />
+      <DropProgram key={`drop:${o.id}`} {...props} />
       <CrewTransfers key={o.id} {...props} />
       <p class="hint">
         {locked

@@ -26,42 +26,54 @@ export function transferBlock(w: WastesWorld, id: string): string | null {
   return null;
 }
 
+export type ProgramPlace = 'stick' | 'deck' | 'rig';
+
+const ALREADY: Record<ProgramPlace, string> = {
+  stick: 'Already on a stick.',
+  deck: 'Already on the deck.',
+  rig: 'Already in the rig library.',
+};
+
+export function onDeck(ctx: WastesContext, o: Operator, id: string): boolean {
+  return o.loaded.includes(id) && deckOf(ctx.data, o) !== null;
+}
+
+export function placeOf(ctx: WastesContext, o: Operator, id: string): ProgramPlace {
+  if (o.onStick.includes(id)) return 'stick';
+  return onDeck(ctx, o, id) ? 'deck' : 'rig';
+}
+
+/** Moves an owned program between the deck, the memory sticks, and the rig's library. */
 export function moveCode(
   ctx: WastesContext,
   w: WastesWorld,
   rng: Rng,
   operator: string,
   id: string,
-  destination: 'stick' | 'deck' | 'rig',
+  destination: ProgramPlace,
 ): string | null {
   const stop = transferBlock(w, operator);
   if (stop) return stop;
   const o = w.crew.find((x) => x.id === operator);
   if (!o?.programs.some((p) => p.id === id)) return 'No such program.';
-  if (destination === 'stick') {
-    if (o.onStick.includes(id)) return 'Already on a stick.';
-    if (w.crawl && !onDeck(ctx, o, id)) return 'That program is back at the rig.';
-    if (o.onStick.length >= stickSlots(o)) return 'No free memory stick slots.';
-    replaceOperator(w, operator, {
-      ...o,
-      loaded: o.loaded.filter((p) => p !== id),
-      onStick: [...o.onStick, id],
-    });
-  } else {
-    if (!o.onStick.includes(id)) return 'That program isn’t on a stick.';
-    if (destination === 'rig') {
-      if (w.crawl) return 'Return to the rig first.';
-      replaceOperator(w, operator, { ...o, onStick: o.onStick.filter((p) => p !== id) });
-    } else {
-      const result = loadPrograms(ctx.data, o, [...o.loaded, id], fileSlots(w, o));
-      if (!result.ok) return result.reason;
-      replaceOperator(w, operator, result.operator);
-      if (w.crawl) spend(ctx, w, rng, RELOAD_MINUTES);
-    }
+  const from = placeOf(ctx, o, id);
+  if (from === destination) return ALREADY[destination];
+  if (w.crawl && from === 'rig') return 'That program is back at the rig.';
+  if (w.crawl && destination === 'rig') return 'Return to the rig first.';
+  if (destination === 'deck') {
+    const result = loadPrograms(ctx.data, o, [...o.loaded, id], fileSlots(w, o));
+    if (!result.ok) return result.reason;
+    replaceOperator(w, operator, result.operator);
+    if (w.crawl) spend(ctx, w, rng, RELOAD_MINUTES);
+    return null;
   }
+  if (destination === 'stick' && o.onStick.length >= stickSlots(o))
+    return 'No free memory stick slots.';
+  const onStick = o.onStick.filter((p) => p !== id);
+  replaceOperator(w, operator, {
+    ...o,
+    loaded: o.loaded.filter((p) => p !== id),
+    onStick: destination === 'stick' ? [...onStick, id] : onStick,
+  });
   return null;
-}
-
-export function onDeck(ctx: WastesContext, o: Operator, id: string): boolean {
-  return o.loaded.includes(id) && deckOf(ctx.data, o) !== null;
 }
