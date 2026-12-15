@@ -118,7 +118,7 @@ export function buy(
   const unpaid = paymentProblem(site, pay) ?? payFor(ctx, w, goods.price, pay);
   if (unpaid) return unpaid;
   const buyer = opIn(w, operatorId) as Operator;
-  const has = buyer.inventory.find((i) => i.kind === kind && i.id === id);
+  const has = buyer.inventory.find((i) => i.kind === kind && i.id === id && !i.serial);
   const inventory = has
     ? buyer.inventory.map((i) => (i === has ? { ...i, quantity: i.quantity + 1 } : i))
     : [...buyer.inventory, { kind, id, quantity: 1 }];
@@ -138,7 +138,10 @@ export function worth(ctx: WastesContext, kind: Goods['kind'], id: string): numb
   return sellPrice(list.find((x) => x.id === id)?.cost ?? 0, ctx.content.market.sellPercent);
 }
 
-/** Sells one of an operator's things to the trade post, for bullets or scrap at their worth. */
+/**
+ * Sells one of an operator's things to the trade post, for bullets or scrap at their worth; a
+ * modded unit, named by its serial, at its base worth (Sam's call, Gear mods).
+ */
 export function sell(
   ctx: WastesContext,
   w: WastesWorld,
@@ -146,13 +149,14 @@ export function sell(
   kind: Goods['kind'],
   id: string,
   take: 'bullets' | 'scrap',
+  serial?: string,
 ): string | null {
   const why = busy(w);
   if (why) return why;
   const site = siteHere(ctx, w);
   if (!site?.services.trade) return 'there’s no trade post here';
   const op = opIn(w, operatorId);
-  const item = op?.inventory.find((i) => i.kind === kind && i.id === id);
+  const item = op?.inventory.find((i) => i.kind === kind && i.id === id && i.serial === serial);
   if (!op || !item) return 'they don’t have that';
   if (stickInUse(op, item)) return 'Empty a memory stick before selling it.';
   const dollars = worth(ctx, kind, id);

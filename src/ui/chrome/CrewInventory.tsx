@@ -23,7 +23,10 @@ export function CrewInventory(props: {
           const { kind, id } = item;
           const armor = kind === 'armor' && wastesCtx.data.armor.find((a) => a.id === id);
           const wearable = armor && armor.kind !== 'accessory';
-          const active = kind === 'armor' ? id === o.worn : kind === 'deck' && id === o.deck;
+          const active =
+            kind === 'armor'
+              ? id === o.worn && item.serial === o.wornSerial
+              : kind === 'deck' && id === o.deck;
           const label = inventoryText([item]);
           const action =
             kind === 'armor' ? (active ? 'Take off' : 'Wear') : active ? 'Put away' : 'Use deck';
@@ -38,7 +41,9 @@ export function CrewInventory(props: {
                   type="button"
                   aria-label={`${action} ${label}`}
                   onClick={() =>
-                    props.play((w) => equip(wastesCtx, w, o.id, kind, active ? null : id))
+                    props.play((w) =>
+                      equip(wastesCtx, w, o.id, kind, active ? null : id, item.serial),
+                    )
                   }
                 >
                   {action}

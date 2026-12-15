@@ -23,7 +23,8 @@ export function CrewTransfers(props: {
   if (world.crew.length < 2) return null;
   if (blocked) return null;
 
-  const key = (item: Transfer) => `${item.kind}:${item.id}`;
+  const key = (item: Transfer) =>
+    `${item.kind}:${item.id}${'serial' in item && item.serial ? `:${item.serial}` : ''}`;
   const stacks = new Map<string, Operator['inventory'][number]>();
   for (const item of o.inventory) {
     const count = stacks.get(key(item))?.quantity ?? 0;
@@ -103,9 +104,10 @@ export function CrewTransfers(props: {
               {item.kind === 'deck' && item.id === o.deck && item.quantity === 1 && (
                 <span class="hint">The deck will be unloaded. {o.name} keeps the programs.</span>
               )}
-              {item.kind === 'armor' && item.id === o.worn && item.quantity === 1 && (
-                <span class="hint">{o.name} will take this off.</span>
-              )}
+              {item.kind === 'armor' &&
+                item.id === o.worn &&
+                item.serial === o.wornSerial &&
+                item.quantity === 1 && <span class="hint">{o.name} will take this off.</span>}
               <button type="button" disabled={!target} onClick={give}>
                 {program ? 'Move program' : 'Give item'}
                 {program &&

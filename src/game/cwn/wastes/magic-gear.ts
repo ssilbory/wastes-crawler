@@ -6,6 +6,7 @@ import type { Combatant, WandKit } from '../combat/types.ts';
 import { ferocious, magicWeaponLine } from '../combat/weapon-lines.ts';
 import { hasTrait } from '../race.ts';
 import { operatorSheet } from '../sheet.ts';
+import { wearing } from './inventory.ts';
 import { itemOf, wardOf } from './links.ts';
 import type { WastesContext } from './world.ts';
 
@@ -27,7 +28,7 @@ export function equipMagic(ctx: WastesContext, w: WastesWorld, o: Operator, op: 
     }
     if (item?.kind === 'armor') {
       // Worn in place of their own armor where it's better.
-      const n = operatorSheet(ctx.data, ctx.rules, { ...o, worn: item.base }).numbers;
+      const n = operatorSheet(ctx.data, ctx.rules, wearing(o, item.base)).numbers;
       op.rangedAc = Math.max(op.rangedAc, n.rangedAc + item.bonus);
       op.meleeAc = Math.max(op.meleeAc, n.meleeAc + item.bonus);
       op.soak = Math.max(op.soak, n.soak);
