@@ -36,8 +36,8 @@ export interface DayOptions {
 
 /**
  * A day ends at the rig: the living heal (2.5.3), living costs and cyber upkeep come due
- * (care.ts), drones recharge, the techs keep up the rig's mods (2.8.3), and the crew works on the
- * rig (road.ts).
+ * (care.ts), the techs keep up the rig's mods and the gear's (2.8.3), drones recharge, and the
+ * crew works on the rig (road.ts).
  */
 export function passDay(
   ctx: WastesContext,
@@ -63,10 +63,11 @@ export function passDay(
       return { ...o, hp: Math.min(o.maxHp, o.hp + healed) };
     });
   dailyCare(ctx, w, rng);
+  // Before Access and Effort, which a lapsed cyber mod lowers.
+  upkeep(ctx, w);
   refreshAccess(ctx, w);
   morningMagic(ctx, w, rest);
   w.dronesFlown = [];
   w.scouted = {};
-  upkeep(ctx, w);
   repairRig(ctx, w, options.rigWork);
 }

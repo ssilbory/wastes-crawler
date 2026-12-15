@@ -31,6 +31,10 @@ const ScoresSchema = z.strictObject({
 export const FittedModSchema = z.strictObject({
   id: IdSchema,
   days: z.int().min(1).optional(),
+  /** When it went on, counting every mod the crew has fitted: the newest lapse first. */
+  seq: z.int().min(1).optional(),
+  /** Special components paid for it, half of which stripping gives back. */
+  paid: z.int().min(0).optional(),
 });
 export type FittedMod = z.infer<typeof FittedModSchema>;
 

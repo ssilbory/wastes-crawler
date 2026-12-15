@@ -1,0 +1,30 @@
+/* The mod benches (camp, garage, clinic) and the upkeep list: one narrow column, for phones too. */
+.mod-bench,
+.mod-bench label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.mod-bench select {
+  min-width: 0;
+  width: 100%;
+}
+
+.mod-bench p {
+  margin: 0;
+}
+
+.mod-bench button {
+  white-space: normal;
+}
+
+.mod-bench [role='status']:empty {
+  display: none;
+}
+
+.mod-bench [role='status'],
+.mod-upkeep .not-working {
+  color: var(--accent-hi);
+}

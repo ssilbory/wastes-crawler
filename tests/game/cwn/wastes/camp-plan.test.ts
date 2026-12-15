@@ -77,14 +77,14 @@ describe('the camp plan', () => {
 
   it('keeps a plan to the crew: the gone dropped, the new and the downed asleep', () => {
     const w = world([op('a'), op('new'), op('down', { hp: 0 })]);
-    const plan = sanitizePlan(w, { a: 'rig', gone: 'watch', down: 'scavenge' });
+    const plan = sanitizePlan(tinyCtx, w, { a: 'rig', gone: 'watch', down: 'scavenge' });
     expect(plan).toEqual({ a: 'rig', new: 'sleep', down: 'sleep' });
   });
 
   it('starts from the last plan confirmed, else the suggested one', () => {
     const w = world([op('a'), op('b', { skills: {} })]);
     expect(planFor(tinyCtx, w)).toEqual({ a: 'watch', b: 'scavenge' });
-    confirmPlan(w, { a: 'sleep', b: 'rig', gone: 'watch' });
+    confirmPlan(tinyCtx, w, { a: 'sleep', b: 'rig', gone: 'watch' });
     expect(w.campPlan).toEqual({ a: 'sleep', b: 'rig' });
     w.crew = [...w.crew, op('c')];
     expect(planFor(tinyCtx, w)).toEqual({ a: 'sleep', b: 'rig', c: 'sleep' });

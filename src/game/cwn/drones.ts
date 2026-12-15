@@ -94,8 +94,8 @@ export function droneStats(
   let ac = drone.ac + mods.ac;
   let hp = drone.hp + Math.ceil((drone.hp * mods.hpPercent) / 100);
   let enc = base;
-  let hardpoints = drone.hardpoints + mods.hardpoints;
-  const fittingsMax = drone.fittings + mods.fittings;
+  let hardpoints = drone.hardpoints;
+  const fittingsMax = drone.fittings;
   let slots = 0;
   let batteryHours = BASE_BATTERY_HOURS;
   let autonomousAttack = false;

@@ -159,6 +159,7 @@ export function sell(
   const item = op?.inventory.find((i) => i.kind === kind && i.id === id && i.serial === serial);
   if (!op || !item) return 'they don’t have that';
   if (stickInUse(op, item)) return 'Empty a memory stick before selling it.';
+  if (w.modProjects.some((p) => p.serial === serial)) return 'call off the mod work on it first';
   const dollars = worth(ctx, kind, id);
   const got = Math.floor(dollars / ctx.content.currency[take === 'bullets' ? 'bullet' : 'scrap']);
   if (got === 0) return 'that’s worth nothing here';

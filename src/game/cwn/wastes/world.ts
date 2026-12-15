@@ -48,13 +48,21 @@ export function factorySlots(w: WastesWorld): Set<number> {
   return slots;
 }
 
+/** Ace Driver 2's free mod on the rig, with or without its driver aboard (1.6.1). */
+const aceMod = (w: WastesWorld): string[] => (w.rig.ace ? [w.rig.ace.mod] : []);
+
+/** Every mod on the rig, working or not, the free one last. */
+export const fittedMods = (w: WastesWorld): string[] => [...w.rig.mods, ...aceMod(w)];
+
 /**
- * The rig's mods that work (vendor/cwn-srd/ 2.8.3): factory mods, and the rest unless their id is
- * backlogged. The backlog names built mods only, so a factory copy of a backlogged id still works.
+ * The rig's mods that work (vendor/cwn-srd/ 2.8.3): factory mods, the rest unless their id is
+ * backlogged, and Ace Driver 2's free one while its driver is in the crew. The backlog names
+ * built mods only, so a factory copy of a backlogged id still works.
  */
 export function workingMods(w: WastesWorld): string[] {
   const factory = factorySlots(w);
-  return w.rig.mods.filter((m, i) => factory.has(i) || !(m in w.rig.backlog));
+  const built = w.rig.mods.filter((m, i) => factory.has(i) || !(m in w.rig.backlog));
+  return w.crew.some((o) => o.id === w.rig.ace?.driver) ? [...built, ...aceMod(w)] : built;
 }
 
 export type RigDesign = { model: string; fittings: string[]; weapons: string[] };
@@ -85,7 +93,7 @@ export function rigTank(ctx: WastesContext, w?: WastesWorld, mods?: string[]): n
 
 /** The tank as built, every fitted mod counted: one out of upkeep still holds what it held. */
 export const fittedTank = (ctx: WastesContext, w: WastesWorld): number =>
-  rigTank(ctx, w, w.rig.mods);
+  rigTank(ctx, w, fittedMods(w));
 
 /** How far the crew sees from the rig, in hexes (Sam's call, Sight). */
 export const SIGHT = 2;
@@ -272,6 +280,9 @@ export function newWastesWorld(
     log: [],
     over: false,
     campPlan: null,
+    modProjects: [],
+    modWork: {},
+    cyberdocMods: [],
   };
   // A full tank for whatever the rig was built on.
   world.rig.fuel = rigTank(ctx, world);

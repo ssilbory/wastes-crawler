@@ -2,6 +2,7 @@ import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { FrailtyPanel } from './FrailtyPanel.tsx';
+import { DroneMods } from './DroneMods.tsx';
 import { GaragePanel } from './GaragePanel.tsx';
 import { RigSheet } from './RigSheet.tsx';
 import { HackingPanel } from './HackingPanel.tsx';
@@ -9,6 +10,7 @@ import { LevelUpPanel } from './LadderPanels.tsx';
 import { MagicPanel } from './MagicPanel.tsx';
 import { TreasurePanel } from './TreasurePanel.tsx';
 import { RoadLog } from './RoadLog.tsx';
+import { UpkeepPanel } from './UpkeepPanel.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -35,6 +37,8 @@ export function CrewScreen(props: {
       <HackingPanel ctx={ctx} world={world} play={play} />
       <RigSheet ctx={ctx} world={world} />
       <GaragePanel ctx={ctx} world={world} play={play} />
+      <DroneMods ctx={ctx} world={world} play={play} />
+      <UpkeepPanel ctx={ctx} world={world} />
       <RoadLog world={world} lines={6} />
     </section>
   );

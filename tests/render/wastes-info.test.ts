@@ -85,7 +85,7 @@ describe('hex info', () => {
         credits: false,
         workshop: null,
         trade: { weapons: 1, armor: 1, gear: 1, restrictedOdds: 0, decks: 0, deckMaxCost: 0 },
-        doc: { name: 'Doc', skill: 1, tools: 0, cyberStock: 1 },
+        doc: { name: 'Doc', skill: 1, tools: 0, cyberStock: 1, rentPerDay: 500 },
         codesmith: true,
       },
     } as WastesSite;

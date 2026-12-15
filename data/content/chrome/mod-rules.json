@@ -27,8 +27,6 @@
     { "id": "trauma-dampers", "requires": "absorption-pads", "soak": 5 }
   ],
   "drone": [
-    { "id": "additional-fitting", "fittings": 1 },
-    { "id": "additional-hardpoint", "hardpoints": 1 },
     { "id": "boosted-engine", "move": 10 },
     { "id": "heavy-plating", "ac": 2, "move": -5 },
     { "id": "redundant-systems", "hpPercent": 25 }

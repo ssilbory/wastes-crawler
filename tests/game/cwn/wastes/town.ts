@@ -24,7 +24,7 @@ export const townContent: WastesContent = {
             credits: false,
             workshop: { rentPerDay: 500 },
             trade: { weapons: 4, armor: 2, gear: 3, decks: 1, deckMaxCost: 500, restrictedOdds: 1 },
-            doc: { name: 'Doc', skill: 2, tools: 0, cyberStock: 80 },
+            doc: { name: 'Doc', skill: 2, tools: 0, cyberStock: 80, rentPerDay: 500 },
             codesmith: true,
           },
         },

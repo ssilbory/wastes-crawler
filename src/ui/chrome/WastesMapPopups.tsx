@@ -151,7 +151,7 @@ export function WastesMapPopups(props: {
             }
           />
         )}
-        {open === 'camp' && <CampPlanPanel ctx={ctx} world={world} act={act} />}
+        {open === 'camp' && <CampPlanPanel ctx={ctx} world={world} act={act} play={props.play} />}
         {open === 'leads' && <LeadsPanel ctx={ctx} world={world} />}
         {open === 'legend' && <Legend ctx={ctx} world={world} />}
         {open === 'log' && <RoadLog world={world} lines={20} />}

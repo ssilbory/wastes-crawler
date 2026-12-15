@@ -21,7 +21,7 @@ export function spendNight(
   const stop = blocked(w);
   if (stop) return stop;
   const lost = lostRest(w);
-  const jobs = plan && sanitizePlan(w, plan);
+  const jobs = plan && sanitizePlan(ctx, w, plan);
   const ambush = jobs && nightAmbush(ctx, w, rng, jobs);
   const work = jobs && !ambush ? nightJobs(ctx, w, rng, jobs) : null;
   passDay(ctx, w, rng, { rest: lost === null && !ambush, rigWork: work?.rigWork });
