@@ -33,6 +33,8 @@ export const WastesDocSchema = z.strictObject({
   tools: z.int().min(-2).max(4),
   /** How many cyber systems they have on the shelf each week. */
   cyberStock: z.int().min(0),
+  /** The clinic's workshop, rented by the day to build cyber mods (2.8.2). */
+  rentPerDay: z.int().min(0),
 });
 export type WastesDoc = z.infer<typeof WastesDocSchema>;
 
