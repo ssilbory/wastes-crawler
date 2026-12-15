@@ -79,6 +79,78 @@ describe('taking a job', () => {
   });
 });
 
+describe('a boss beaten before its job is done', () => {
+  const open = (w: ReturnType<typeof crew>, c = ctx) =>
+    c.jobs.jobs
+      .filter((j) => j.prerequisites.quests.length > 0 && cannotTake(c, w, j) === null)
+      .map((j) => j.id);
+  const beat = (...rungs: string[]) => {
+    const w = crew();
+    w.ladder.beaten = rungs;
+    return w;
+  };
+
+  it('opens the jobs after its own, in either world', () => {
+    expect(open(crew())).toEqual([]);
+    // Razor's own job still waits on Transit records, which is no hunt.
+    expect(open(beat('razor'))).toEqual(['cargo-suburbs', 'job-dogfather']);
+    expect(open(beat('vr-drone'))).toEqual(['job-spirit-caller']);
+  });
+
+  it('opens what follows each of several bosses', () => {
+    expect(open(beat('razor', 'dogfather'))).toEqual([
+      'cargo-suburbs',
+      'job-dogfather',
+      'job-halvorsen',
+    ]);
+    expect(open(beat('vr-drone', 'spirit-caller'))).toEqual([
+      'job-spirit-caller',
+      'cargo-gristmill',
+      'job-orc-warboss',
+    ]);
+  });
+
+  it('counts with its job under way or given up', () => {
+    const w = beat('razor');
+    for (const status of ['active', 'failed'] as const) {
+      w.quests['job-razor'] = { status, step: 0, acceptedDay: 1 };
+      expect(cannotTake(ctx, w, jobOf(ctx.jobs, 'job-dogfather'))).toBeNull();
+    }
+  });
+
+  it('opens nothing for a job with more to it than the boss, or a crew short of the level', () => {
+    const hunt = { kind: 'kill' as const, rung: 'razor', text: 'x' };
+    const mixed = withJob({
+      objectives: [hunt, { kind: 'deliver', item: 'x', to: 'rustwater', text: 'x' }],
+    });
+    const after = (c: typeof ctx, minLevel: number) => {
+      const job = { ...jobOf(c.jobs, 'odd-job'), id: 'after' };
+      return { ...job, prerequisites: { quests: ['odd-job'], minLevel } };
+    };
+    const w = beat('razor');
+    expect(cannotTake(mixed, w, after(mixed, 1))).toBe('First: Odd job.');
+    const plain = withJob({ objectives: [hunt] });
+    expect(cannotTake(plain, w, after(plain, 3))).toBe('Needs a crew of level 3.');
+  });
+
+  it('leaves the skipped job on its board, to pay once taken', () => {
+    for (const [rung, id, giver, site] of [
+      ['dogfather', 'job-dogfather', 'june-abara', 'cul-de-sac-seven'],
+      ['vr-drone', 'job-vr-drone', 'ines-calloway', 'last-haven'],
+    ] as const) {
+      const w = at(beat('razor', rung), site);
+      expect(w.quests).toEqual({});
+      expect(ids(w, giver)).toContain(id);
+      const { bullets } = w.stash;
+      const { reward } = jobOf(ctx.jobs, id);
+      expect(takeJob(ctx, w, rng(), id)).toBeNull();
+      expect(w.quests[id]?.status).toBe('done');
+      expect(w.stash.bullets).toBe(bullets + reward.bullets);
+      expect(ids(w, giver)).not.toContain(id);
+    }
+  });
+});
+
 describe('giving a job up', () => {
   it('gives up its cargo, and only that job’s, and it can be taken again', () => {
     const w = at(done(crew(), 'transit-records', 'job-razor'), 'rustwater');

@@ -1,7 +1,8 @@
 // Chrome Wastes jobs in words and on the map (docs/rules-adaptation.md, Chrome Wastes: Jobs): what
 // one pays, how far along it is, and where each job under way leads.
-import type { Job, WastesWorld } from '../data/schemas/cwn/index.ts';
-import { heldAt, jobOf, payerOf, stepOf } from '../game/cwn/jobs/content.ts';
+import type { Job, JobGiver, WastesWorld } from '../data/schemas/cwn/index.ts';
+import { cannotTake, jobTaken, unmetJobs } from '../game/cwn/jobs/board.ts';
+import { heldAt, jobOf, payerOf, placeOf, stepOf } from '../game/cwn/jobs/content.ts';
 import { jobPlace } from '../game/cwn/jobs/progress.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { hexKey } from '../rules/hex.ts';
@@ -17,6 +18,41 @@ export function jobPay(job: Job): string {
     ...(xp > 0 ? [`${xp} XP each`] : []),
   ];
   return `${parts.join(', ')}${atOnce ? ', paid the moment it’s done' : ''}`;
+}
+
+/** The nearest unmet job behind this one that can be taken or is under way, else one short of a level. */
+function nextJob(ctx: WastesContext, w: WastesWorld, job: Job): Job {
+  const queue = unmetJobs(ctx, w, job);
+  // The queue grows as it is read, so nearer jobs come before those behind them.
+  for (const j of queue) {
+    if (jobTaken(ctx, w, j) || cannotTake(ctx, w, j) === null) return j;
+    queue.push(...unmetJobs(ctx, w, j));
+  }
+  return queue.at(-1) as Job;
+}
+
+/** Why a job not taken yet is locked and where to go about it, or null if it isn't. */
+export function lockReason(ctx: WastesContext, w: WastesWorld, job: Job): string | null {
+  if (jobTaken(ctx, w, job)) return null;
+  const needed = unmetJobs(ctx, w, job);
+  if (needed.length === 0) return cannotTake(ctx, w, job);
+  const next = nextJob(ctx, w, job);
+  const named = needed.length === 1 && needed[0] === next;
+  const names = needed.map((j) => j.name).join(' and ');
+  const locked = `Locked until ${names} ${needed.length > 1 ? 'are' : 'is'} done.`;
+  if (jobTaken(ctx, w, next)) return `${locked} ${named ? 'It’s' : `${next.name} is`} under way.`;
+  if (cannotTake(ctx, w, next))
+    return `${locked} ${named ? 'It' : next.name} needs a crew of level ${next.prerequisites.minLevel}.`;
+  const giver = ctx.jobs.givers.find((g) => g.id === next.giver) as JobGiver;
+  const { site, map } = placeOf(ctx.content, giver.site);
+  const see = `${giver.name} at ${site.name}, ${map.name}.`;
+  return `${locked} ${named ? 'See' : `Start with ${next.name}: see`} ${see}`;
+}
+
+/** A board's jobs with the locked ones last. */
+export function lockedLast(ctx: WastesContext, w: WastesWorld, jobs: Job[]): Job[] {
+  const locked = (job: Job) => lockReason(ctx, w, job) !== null;
+  return [...jobs.filter((j) => !locked(j)), ...jobs.filter(locked)];
 }
 
 export interface JobNote {

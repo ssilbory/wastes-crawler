@@ -50,7 +50,9 @@ test('a boss job pays in the field and opens the next', async ({ page }) => {
      Object.assign(w.crew[0], { hp: 500, maxHp: 500 }); w.stash.bullets = 200;`,
   );
   await hereAction(page, 'Visit Rustwater');
-  await expect(job(page, 'Water Filters East')).toContainText('First: Razor Kane.');
+  await expect(job(page, 'Water Filters East')).toContainText(
+    'Locked until Razor Kane is done. See Dez Marchetti at Rustwater, The City Edge.',
+  );
   await expect(job(page, 'Razor Kane')).toContainText('400 bullets, 60 scrap');
   await accept(page, 'Razor Kane').click();
   await expect(job(page, 'Razor Kane')).toContainText('The Chop Shop · The City Edge (10,20)');
@@ -79,6 +81,25 @@ test('a boss job pays in the field and opens the next', async ({ page }) => {
   await hereAction(page, 'Visit Cul-de-Sac Seven');
   await accept(page, 'The Dogfather').click();
   await expect(job(page, 'The Dogfather')).toContainText('The Kennel · The Dead Suburbs (26,18)');
+  await expectNoOverflow(page);
+});
+
+test('a locked job shows its pitch and pay, and where to start', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await rollOut(page, 'job-locked');
+  await editWorld(page, "w.map = 'dead-suburbs'; w.position = { col: 8, row: 7 };");
+  await hereAction(page, 'Visit Cul-de-Sac Seven');
+  const board = page.getByRole('region', { name: 'Jobs from June Abara' });
+  await expect(board.getByRole('heading', { level: 3 })).toHaveText([
+    'Quiet at Saint Agnes',
+    'The Dogfather',
+  ]);
+  await expect(accept(page, 'Quiet at Saint Agnes')).toBeEnabled();
+  await expect(job(page, 'The Dogfather')).toContainText('Pay: ');
+  await expect(accept(page, 'The Dogfather')).toBeDisabled();
+  await expect(accept(page, 'The Dogfather')).toHaveAccessibleDescription(
+    'Locked until Razor Kane is done. Start with Transit records: see Sergeant Imani Cole at Gate Nine, The City Edge.',
+  );
   await expectNoOverflow(page);
 });
 

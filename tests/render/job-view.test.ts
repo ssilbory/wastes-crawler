@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import type { Job, WastesWorld } from '../../src/data/schemas/cwn/index.ts';
 import { jobOf } from '../../src/game/cwn/jobs/content.ts';
-import { dropWarning, jobJournal, jobNote, jobPay, jobTargets } from '../../src/render/job-view.ts';
+import { jobBoard } from '../../src/game/cwn/jobs/board.ts';
+import {
+  dropWarning,
+  jobJournal,
+  jobNote,
+  jobPay,
+  jobTargets,
+  lockedLast,
+  lockReason,
+} from '../../src/render/job-view.ts';
 import { wastesCells } from '../../src/render/wastes-view.ts';
 import { at, crew, done, withJob } from '../game/cwn/jobs/helpers.ts';
 import { ctx } from '../game/cwn/wastes/helpers.ts';
@@ -15,6 +25,103 @@ describe('what a job pays', () => {
     expect(pay('heap-regulator')).toBe('100 bullets, 20 scrap, 1 XP each');
     const credits = withJob({ reward: { bullets: 0, scrap: 0, credits: 250 } });
     expect(pay('odd-job', credits)).toBe('$250 in credits');
+  });
+});
+
+describe('why a job is locked', () => {
+  const why = (w: WastesWorld, id: string, c = ctx) => lockReason(c, w, jobOf(c.jobs, id));
+  const IMANI = 'Sergeant Imani Cole at Gate Nine, The City Edge.';
+
+  it('has nothing to say of a job open, taken, or done', () => {
+    const w = crew();
+    expect(why(w, 'transit-records')).toBeNull();
+    w.quests['job-dogfather'] = { ...active };
+    expect(why(w, 'job-dogfather')).toBeNull();
+    expect(why(done(w, 'transit-records'), 'transit-records')).toBeNull();
+  });
+
+  it('sends the crew to the job it waits on, named once', () => {
+    expect(why(crew(), 'job-razor')).toBe(`Locked until Transit records is done. See ${IMANI}`);
+    const w = done(crew(), 'transit-records', 'job-razor');
+    w.quests['job-dogfather'] = { status: 'failed', step: 0, acceptedDay: 1 };
+    expect(why(w, 'job-halvorsen')).toBe(
+      'Locked until The Dogfather is done. See June Abara at Cul-de-Sac Seven, The Dead Suburbs.',
+    );
+  });
+
+  it('walks back several jobs to the nearest the crew can start', () => {
+    expect(why(crew(), 'job-halvorsen')).toBe(
+      `Locked until The Dogfather is done. Start with Transit records: see ${IMANI}`,
+    );
+    expect(why(crew(), 'cargo-deep')).toBe(
+      `Locked until Chief Halvorsen is done. Start with Transit records: see ${IMANI}`,
+    );
+    expect(why(done(crew(), 'transit-records'), 'cargo-deep')).toBe(
+      'Locked until Chief Halvorsen is done. Start with Razor Kane: see Dez Marchetti at Rustwater, The City Edge.',
+    );
+  });
+
+  it('says when the job to finish first is under way', () => {
+    const w = crew();
+    w.quests['transit-records'] = { ...active };
+    expect(why(w, 'job-razor')).toBe('Locked until Transit records is done. It’s under way.');
+    expect(why(w, 'job-halvorsen')).toBe(
+      'Locked until The Dogfather is done. Transit records is under way.',
+    );
+  });
+
+  it('works for the magical world’s jobs', () => {
+    expect(why(crew(), 'job-orc-warboss')).toBe(
+      'Locked until Sister Marrow is done. Start with The Doorman: see Ines Calloway at Last Haven, The Blighted Edge.',
+    );
+  });
+
+  it('names every job it waits on, and the nearest open one behind any of them', () => {
+    const c = withJob({ prerequisites: { quests: ['job-razor', 'silo-logs'], minLevel: 1 } });
+    expect(why(crew(c), 'odd-job', c)).toMatch(
+      /^Locked until Razor Kane and What the Silo Heard are done\. Start with What the Silo Heard: see Captain Ruth Solberg at Last Stop, /,
+    );
+  });
+
+  it('gives the level a job needs, or the one behind it', () => {
+    const c = withJob({ prerequisites: { quests: [], minLevel: 3 } });
+    const waits = (id: string, on: string): Job => ({
+      ...jobOf(c.jobs, 'odd-job'),
+      id,
+      name: id,
+      prerequisites: { quests: [on], minLevel: 1 },
+    });
+    c.jobs.jobs.push(waits('Second', 'odd-job'), waits('Third', 'Second'));
+    expect(why(crew(c), 'odd-job', c)).toBe('Needs a crew of level 3.');
+    expect(why(crew(c), 'Second', c)).toBe(
+      'Locked until Odd job is done. It needs a crew of level 3.',
+    );
+    expect(why(crew(c), 'Third', c)).toBe(
+      'Locked until Second is done. Odd job needs a crew of level 3.',
+    );
+  });
+
+  it('never sends the crew after a boss already beaten', () => {
+    const w = crew();
+    w.ladder.beaten = ['razor'];
+    expect(why(w, 'job-dogfather')).toBeNull();
+    expect(why(w, 'job-halvorsen')).toBe(
+      'Locked until The Dogfather is done. See June Abara at Cul-de-Sac Seven, The Dead Suburbs.',
+    );
+    w.ladder.beaten = ['vr-drone', 'spirit-caller'];
+    expect(why(w, 'job-vr-overseer')).toBe(
+      'Locked until Warboss Harrok is done. See Nan Oakes at Gristmill, The Hollow Reach.',
+    );
+  });
+
+  it('lists the locked jobs on a board last', () => {
+    const names = (w: WastesWorld) =>
+      lockedLast(ctx, w, jobBoard(ctx, w, 'june-abara')).map((j) => j.name);
+    expect(names(crew())).toEqual(['Quiet at Saint Agnes', 'The Dogfather']);
+    expect(names(done(crew(), 'transit-records', 'job-razor'))).toEqual([
+      'The Dogfather',
+      'Quiet at Saint Agnes',
+    ]);
   });
 });
 

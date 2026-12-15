@@ -588,7 +588,7 @@
       "name": "A Belt for the Mill",
       "giver": "hob-tarrow",
       "payer": "nan-oakes",
-      "summary": "The road east is quiet with Marrow gone, and Gristmill has been stopped since its drive belt tore. I stitched a new one. Take it to Nan Oakes in the Hollow Reach. She pays on arrival.",
+      "summary": "Sister Marrow's dead kept everyone off the road east, and Gristmill has been stopped since its drive belt tore. I stitched a new one. Take it to Nan Oakes in the Hollow Reach. She pays on arrival.",
       "prerequisites": {
         "quests": ["job-spirit-caller"],
         "minLevel": 1
@@ -714,7 +714,7 @@
       "id": "job-dragon",
       "name": "Cinderjaw",
       "giver": "ilse-dunmore",
-      "summary": "Cinderjaw took tribute from everything between here and Last Haven. You've killed the ones who paid it, so it will come looking. Go up to the Roost and kill it first.",
+      "summary": "Cinderjaw took tribute from everything between here and Last Haven. When the ones who pay it are dead, it will come looking. Go up to the Roost and kill it first.",
       "prerequisites": {
         "quests": ["job-troll-brute"],
         "minLevel": 1
