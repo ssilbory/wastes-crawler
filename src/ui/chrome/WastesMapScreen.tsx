@@ -5,8 +5,13 @@ import { chase, type ChaseResult } from '../../game/cwn/wastes/road.ts';
 import { route, viewOf } from '../../game/cwn/wastes/map.ts';
 import { scouts } from '../../game/cwn/wastes/scout.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
-import { fittedTank, rigStats, type WastesContext } from '../../game/cwn/wastes/world.ts';
-import { chaseScene, type ChaseScene } from '../../render/chase-view.ts';
+import {
+  fittedTank,
+  rigDesign,
+  rigStats,
+  type WastesContext,
+} from '../../game/cwn/wastes/world.ts';
+import { chaseScene, rigCar, type ChaseScene } from '../../render/chase-view.ts';
 import { wastesHexInfo } from '../../render/wastes-info.ts';
 import { wastesCells, wastesPixels } from '../../render/wastes-view.ts';
 import { knownBounds, mapDisplay, turnsWestUp } from '../../render/map-zoom.ts';
@@ -21,6 +26,9 @@ import { ChaseScreen } from './ChaseScreen.tsx';
 import { CrewStrip } from './CrewStrip.tsx';
 import { dollars } from './data.ts';
 import { EncounterPanel, roadGetaway } from './EncounterPanel.tsx';
+import { WastesChart, WastesMarkers } from './WastesChart.tsx';
+import { drivingLight, WastesSky } from './WastesSky.tsx';
+import { TerrainDefs } from './WastesTerrain.tsx';
 import { WastesMapActions } from './WastesMapActions.tsx';
 import { LOW_FUEL } from '../../game/cwn/wastes/journey.ts';
 import { fuelExit, NO_FUEL, type Payment } from '../../game/cwn/wastes/travel.ts';
@@ -43,13 +51,24 @@ export function WastesMapScreen(props: {
   const { ctx, world } = props;
   const { wideOverlandMaps, finerMapZoom } = useSettings();
   const landscape = useMedia(PHONE_LANDSCAPE);
+  const reduced = useMedia('(prefers-reduced-motion: reduce)');
+  const [trail, setTrail] = useState<Hex[] | null>(null);
+  const endDrive = useCallback(() => setTrail(null), []);
+  useEffect(() => {
+    if (reduced) endDrive();
+  }, [reduced]);
   const [dest, setDest] = useState<Hex | null>(null);
+  const pick = (hex: Hex) => {
+    endDrive();
+    setDest(hex);
+  };
   const [popup, setPopup] = useState<MapPopup | null>(null);
   const [pay, setPay] = useState<Payment>('bullets');
   const closePopup = useCallback(() => setPopup(null), []);
   // The last chase's dice, kept on screen until the crew drives on or fights (phase 9d).
   const [last, setLast] = useState<{ scene: ChaseScene; result: ChaseResult } | null>(null);
   const play: Play = (fn) => {
+    endDrive();
     setLast(null);
     props.play(fn);
   };
@@ -78,7 +97,7 @@ export function WastesMapScreen(props: {
       : { x: rig.cx / width, y: rig.cy / height }
     : null;
   // Open on the land the crew has seen, with some of the dark around it.
-  const bounds = knownBounds(cells, { width, height }, HEX_SIZE * 6);
+  const bounds = knownBounds(cells, { width, height }, HEX_SIZE * 1.4);
   const known =
     westUp && bounds
       ? { x0: 1 - bounds.y1, x1: 1 - bounds.y0, y0: bounds.x0, y1: bounds.x1 }
@@ -98,10 +117,15 @@ export function WastesMapScreen(props: {
   const somethingHere =
     !!siteHere(ctx, world) || !!view.exit(world.position) || scouts(ctx, world).length > 0;
   const per = ctx.content.travel.stepsPerDay;
+  const light = drivingLight(world.steps, per);
   const rigHp = rigStats(ctx, world).hp;
   const hexes = path ? `${path.length} hex${path.length === 1 ? '' : 'es'}` : 'no route';
   return (
     <div class="world map-screen exploration wastes-exploration">
+      {/* The legend still uses the terrain symbols while a chase replaces the map. */}
+      <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
+        <TerrainDefs />
+      </svg>
       <Readouts
         heading={`${view.map.name}: day ${world.day}`}
         location={
@@ -135,7 +159,8 @@ export function WastesMapScreen(props: {
         tabs={props.tabs}
       />
       <div class="world-main">
-        <div class="world-left">
+        <div class="world-left" data-light={light}>
+          {!shown && <WastesSky light={light} day={world.day} />}
           {shown ? (
             <ChaseScreen scene={shown.scene} result={shown.result}>
               {enc ? (
@@ -173,7 +198,19 @@ export function WastesMapScreen(props: {
                 height={height}
                 display={display}
                 label={view.map.name}
-                onPick={(col, row) => setDest({ col, row })}
+                onPick={(col, row) => pick({ col, row })}
+                chart={{
+                  land: <WastesChart cells={cells} width={width} height={height} westUp={westUp} />,
+                  markers: (
+                    <WastesMarkers
+                      cells={cells}
+                      trail={reduced ? null : trail}
+                      onStop={endDrive}
+                      westUp={westUp}
+                      art={rigCar(ctx, rigDesign(ctx, world)).art}
+                    />
+                  ),
+                }}
               />
             </ZoomFrame>
           )}
@@ -186,10 +223,11 @@ export function WastesMapScreen(props: {
             </ul>
           </section>
           <WastesMapActions
+            onDrive={(path) => {
+              if (!reduced) setTrail(path);
+            }}
             alternative={
-              alternative
-                ? { label: hexKey(alternative), select: () => setDest(alternative) }
-                : null
+              alternative ? { label: hexKey(alternative), select: () => pick(alternative) } : null
             }
             ctx={ctx}
             world={world}

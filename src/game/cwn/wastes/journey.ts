@@ -28,10 +28,11 @@ export function travelTo(
   to: Hex,
   rng: Rng,
   maxNights = MAX_NIGHTS,
+  trail?: Hex[],
 ): string | null {
   if (there(w, to)) return 'the rig is already there';
   for (let nights = 0; ; nights++) {
-    const why = driveTo(ctx, w, to, rng);
+    const why = driveTo(ctx, w, to, rng, trail);
     if (why !== DAY_SPENT) return why;
     if (nights >= maxNights) return `still on the road after ${maxNights} nights: travel on`;
     // The day ran out on the open road, so nothing stands in the way of camping.
