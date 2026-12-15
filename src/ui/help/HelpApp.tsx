@@ -25,7 +25,9 @@ export function HelpApp() {
             order for the active operator. Return to the entrance and tap Back to the rig to leave.
           </p>
           <p>
-            Open the ☰ menu and choose Contracts to see accepted jobs and their next steps. Leads
+            People in the settlements offer jobs: take one from its giver on the town page. Open the
+            ☰ menu and choose Contracts to see your jobs, their next steps, and where they lead, or
+            to abandon one. A boss pays the moment it falls; hand other jobs in to collect. Leads
             tracks your next boss, and Road log shows recent events. On the overland map, choose
             Crew and rig to manage the crew. At a settlement, choose its name for local services.
           </p>

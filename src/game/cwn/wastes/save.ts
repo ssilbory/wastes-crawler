@@ -3,11 +3,31 @@ import { WastesWorldSchema, type WastesWorld } from '../../../data/schemas/cwn/i
 import { migrateOperator } from '../roster.ts';
 import { clearMissingDeck } from './inventory.ts';
 
-/** Brings a world saved by an older version up to date: 1 kept no known foes or level-ups. */
+/** The one job there was before version 3, kept as a flag of its own, and how far each flag was. */
+const CONTRACT = 'transit-records';
+const CONTRACT_STATES: Record<string, { status: string; step: number }> = {
+  active: { status: 'active', step: 0 },
+  completed: { status: 'done', step: 1 },
+};
+
+/** The contract flag as jobs taken. It kept no day, and the job has no deadline to count from it. */
+function contractQuests(flag: unknown): Record<string, unknown> {
+  const state = CONTRACT_STATES[String(flag)];
+  return state ? { [CONTRACT]: { ...state, acceptedDay: 1 } } : {};
+}
+
+/**
+ * Brings a world saved by an older version up to date: 1 kept no known foes or level-ups, and 2
+ * kept a contract flag, or none, in place of jobs.
+ */
 export function migrateWastesWorld(raw: unknown): unknown {
   if (typeof raw !== 'object' || raw === null) return raw;
   let w = raw as Record<string, unknown>;
   if (w.version === 1) w = { ...w, version: 2, foes: {}, levelUps: {} };
+  if (w.version === 2) {
+    const { contract, ...rest } = w;
+    w = { ...rest, version: 3, quests: contractQuests(contract) };
+  }
   return w;
 }
 

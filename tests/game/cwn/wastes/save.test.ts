@@ -33,11 +33,32 @@ describe('a Chrome Wastes save slot', () => {
 
   it('brings a first-version save up to date with no known foes or level-ups', () => {
     const w = world();
-    const old: Partial<typeof w> = { ...w, version: 1 as unknown as 2 };
+    const old: Partial<typeof w> = { ...w, version: 1 as unknown as 3 };
     delete old.foes;
     delete old.levelUps;
     expect(readWastesSlot(JSON.stringify(old))).toEqual({ kind: 'world', world: w });
     expect(migrateWastesWorld(null)).toBeNull();
-    expect(migrateWastesWorld({ version: 2 })).toEqual({ version: 2 });
+    expect(migrateWastesWorld({ version: 3 })).toEqual({ version: 3 });
+  });
+
+  it('turns a second-version contract flag, or none, into jobs taken', () => {
+    const w = world();
+    const before: Partial<typeof w> = { ...w };
+    delete before.quests;
+    const stash: Partial<typeof w.stash> = { ...w.stash };
+    delete stash.cargo;
+    const load = (more: object) =>
+      readWastesSlot(JSON.stringify({ ...before, stash, version: 2, ...more }));
+    const taken = (status: 'active' | 'done', step: number) => ({
+      kind: 'world',
+      world: { ...w, quests: { 'transit-records': { status, step, acceptedDay: 1 } } },
+    });
+    expect(load({ contract: 'active' })).toEqual(taken('active', 0));
+    expect(load({ contract: 'completed' })).toEqual(taken('done', 1));
+    expect(load({ contract: 'available' })).toEqual({ kind: 'world', world: w });
+    expect(load({})).toEqual({ kind: 'world', world: w });
+    const first: Record<string, unknown> = { ...before, version: 1, contract: 'active' };
+    delete first.foes;
+    expect(readWastesSlot(JSON.stringify(first))).toEqual(taken('active', 0));
   });
 });

@@ -166,6 +166,7 @@ describe('fighting an encounter', () => {
       supplies: 0,
       remoteLinks: 0,
       paydata: [],
+      cargo: [],
       implants: [],
       magic: [],
       grimoires: [],

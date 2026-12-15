@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { IdSchema } from '../common.ts';
+import { QuestStateSchema } from '../quest-core.ts';
 import { OperatorSchema, SpiritDesignSchema } from './operator.ts';
 import { NetSessionSchema, NetStateSchema } from './wastes-net.ts';
 import { WastesEncounterSchema } from './wastes-content.ts';
@@ -8,12 +9,11 @@ import { CampPlanSchema } from './wastes-camp.ts';
 const CellSchema = z.strictObject({ x: z.int().min(0), y: z.int().min(0) });
 
 /** The save's shape; src/game/cwn/wastes/save.ts brings older saves up to it. */
-export const WASTES_SCHEMA_VERSION = 2;
+export const WASTES_SCHEMA_VERSION = 3;
 
 /** A Chrome Wastes game in progress, as saved. Operators are the world's own copies. */
 export const WastesWorldSchema = z.strictObject({
   kind: z.literal('chrome-wastes-world'),
-  contract: z.enum(['available', 'active', 'completed']).default('available'),
   version: z.literal(WASTES_SCHEMA_VERSION),
   /** Magic on for this game, set at its start (Sam's call, Chrome Wastes magic). */
   magic: z.boolean().default(false),
@@ -65,6 +65,8 @@ export const WastesWorldSchema = z.strictObject({
     paydata: z
       .array(z.strictObject({ site: IdSchema, value: z.int().min(0), holder: IdSchema.optional() }))
       .default([]),
+    /** What's carried for jobs, by the job it is for: cargo loaded on taking it, or an item found. */
+    cargo: z.array(z.strictObject({ job: IdSchema, item: z.string().min(1) })).default([]),
     /** Cyber out of a body, kept to sell or reinstall: used, so no new-cyber bonus (3.6.1). */
     implants: z.array(z.strictObject({ id: IdSchema })).default([]),
     /**
@@ -143,6 +145,8 @@ export const WastesWorldSchema = z.strictObject({
     })
     .nullable()
     .default(null),
+  /** The jobs taken, by id (docs/rules-adaptation.md, Chrome Wastes: Jobs). */
+  quests: z.record(IdSchema, QuestStateSchema).default({}),
   /** The boss ladder: the rungs beaten, and whether the ending has been seen. */
   ladder: z
     .strictObject({ beaten: z.array(IdSchema), ended: z.boolean() })

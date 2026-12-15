@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { toPartyTurn } from '../../game/cwn/combat/ai.ts';
 import type { Battle } from '../../game/cwn/combat/types.ts';
-import { revealContractSource } from '../../game/cwn/wastes/contract.ts';
+import { showTargets } from '../../game/cwn/jobs/progress.ts';
 import { beginFight, endFight } from '../../game/cwn/wastes/encounters.ts';
 import { rngFromState, type Rng } from '../../rules/rng.ts';
 import '../world/hex-map.css';
@@ -67,7 +67,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   const [refused, setRefused] = useState(false);
   const [world, setWorld] = useState<WastesWorld | null>(() => {
     const saved = loadWastesWorld(props.slot);
-    if (saved) revealContractSource(ctx.content, saved);
+    if (saved) showTargets(ctx, saved);
     return saved;
   });
   useEffect(() => {

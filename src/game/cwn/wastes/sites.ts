@@ -2,6 +2,7 @@
 // Wastes: Settlements, Prices).
 import type { WastesSite, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { markedUp } from '../../../rules/cwn/settlements.ts';
+import { codesmithOpened } from '../jobs/content.ts';
 import { viewOf } from './map.ts';
 import type { Payment } from './money.ts';
 import type { WastesContext } from './world.ts';
@@ -16,7 +17,7 @@ export function siteAt(
   if (!site || (site.hiddenUntil !== undefined && !w.ladder.beaten.includes(site.hiddenUntil)))
     return null;
   // Transit records opens a standard codesmith (vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt, 4.3.1).
-  if (w.contract === 'completed' && site.id === ctx.content.contract.issuer)
+  if (codesmithOpened(ctx.jobs, w, site.id))
     return { ...site, services: { ...site.services, codesmith: true } };
   return site;
 }

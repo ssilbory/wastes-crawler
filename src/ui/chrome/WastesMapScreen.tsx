@@ -12,6 +12,7 @@ import {
   type WastesContext,
 } from '../../game/cwn/wastes/world.ts';
 import { chaseScene, rigCar, type ChaseScene } from '../../render/chase-view.ts';
+import { jobTargets } from '../../render/job-view.ts';
 import { wastesHexInfo } from '../../render/wastes-info.ts';
 import { wastesCells, wastesPixels } from '../../render/wastes-view.ts';
 import { knownBounds, mapDisplay, turnsWestUp } from '../../render/map-zoom.ts';
@@ -86,7 +87,14 @@ export function WastesMapScreen(props: {
   const enc = world.encounter;
   const away = dest !== null && hexKey(dest) !== hexKey(world.position);
   const path = away ? route(view, world.position, dest, ctx.content.travel) : [];
-  const cells = wastesCells(world, ctx.content, path ?? [], away ? dest : null, HEX_SIZE);
+  const cells = wastesCells(
+    world,
+    ctx.content,
+    path ?? [],
+    away ? dest : null,
+    HEX_SIZE,
+    jobTargets(ctx, world),
+  );
   const { width, height } = wastesPixels(ctx.content, world.map, HEX_SIZE);
   const westUp = turnsWestUp({ width, height }, wideOverlandMaps, landscape);
   const display = mapDisplay({ width, height }, wideOverlandMaps, westUp);

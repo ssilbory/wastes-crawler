@@ -4,7 +4,7 @@ import type { Rng } from '../../rules/rng.ts';
 import { useProvideScreenMenu } from '../screen-menu.ts';
 import { SheetDialog } from '../world/SheetDialog.tsx';
 import { wastesCtx } from './data.ts';
-import { ContractEntry } from './ContractEntry.tsx';
+import { JobJournal } from './JobJournal.tsx';
 import { KnownFoesPanel } from './KnownFoesPanel.tsx';
 import { LeadsPanel } from './LadderPanels.tsx';
 import { LevelUpPrompt } from './LevelUpDialog.tsx';
@@ -60,7 +60,7 @@ export function CampaignMenu(props: {
             <KnownFoesPanel ctx={wastesCtx} world={props.world} />
           ) : panel === 'Contracts' ? (
             <section class="sheet" aria-label="Contracts">
-              <ContractEntry content={wastesCtx.content} world={props.world} />
+              <JobJournal ctx={wastesCtx} world={props.world} play={props.play} />
             </section>
           ) : (
             <RoadLog world={props.world} lines={props.world.log.length} />

@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { buyRoadMap, roadMapOffer, roadMapPrice } from '../../game/cwn/wastes/road-maps.ts';
-import { acceptContract, buyRemoteLink, sellPaydata } from '../../game/cwn/wastes/paydata.ts';
-import { busy, priceHere, siteHere } from '../../game/cwn/wastes/sites.ts';
+import { busy, siteHere } from '../../game/cwn/wastes/sites.ts';
 import type { Payment } from '../../game/cwn/wastes/travel.ts';
 import { rigDesign, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import { rigCar } from '../../render/chase-view.ts';
@@ -10,6 +9,7 @@ import { WastesTownScene } from './WastesTownScene.tsx';
 import { servicesOf } from '../../render/wastes-info.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { dollars } from './data.ts';
+import { JobBoard } from './JobBoard.tsx';
 import { DocPanel } from './DocPanel.tsx';
 import { RecruitPanel } from './RecruitPanel.tsx';
 import { TradePanel } from './TradePanel.tsx';
@@ -53,8 +53,6 @@ export function TownScreen(props: {
   const here = siteHere(ctx, world);
   if (!here) return null;
   const design = rigDesign(ctx, world);
-  const job = ctx.content.contract;
-  const file = world.stash.paydata.findIndex((p) => p.site === job.source);
   const mapPayments: Payment[] = here.services.credits
     ? ['bullets', 'scrap', 'credits']
     : ['bullets', 'scrap'];
@@ -116,42 +114,7 @@ export function TownScreen(props: {
           </p>
         )}
       </section>
-      {here.id === job.issuer && (
-        <section class="sheet" aria-label="Contract">
-          <h2>{job.name}</h2>
-          {world.contract === 'completed' ? (
-            <>
-              <p>{job.completion}</p>
-              <button
-                type="button"
-                onClick={() => play((w) => cueDone(buyRemoteLink(ctx, w, 'credits'), 'coin'))}
-              >
-                Buy a remote link kit (
-                {dollars(priceHere(ctx, world, ctx.networks.rules.remoteLinkCost))} credits)
-              </button>
-              <p class="hint">
-                Visit Hacking under Crew and rig for programs or to pay for a kit in scrap.
-              </p>
-            </>
-          ) : (
-            <>
-              <p>{job.briefing}</p>
-              {world.contract === 'available' ? (
-                <button onClick={() => play((w) => acceptContract(ctx, w))}>Accept contract</button>
-              ) : file >= 0 ? (
-                <button onClick={() => play((w) => sellPaydata(ctx, w, file, 'credits'))}>
-                  Deliver datafile for{' '}
-                  {dollars(
-                    (world.stash.paydata[file] as WastesWorld['stash']['paydata'][number]).value,
-                  )}
-                </button>
-              ) : (
-                <p>Waiting for the datafile.</p>
-              )}
-            </>
-          )}
-        </section>
-      )}
+      <JobBoard ctx={ctx} world={world} play={play} />
       {here.services.trade && (
         <TradePanel ctx={ctx} world={world} play={play} onCharacter={props.onCharacter} />
       )}

@@ -9,6 +9,7 @@ import { takeLoot } from '../crawl/act.ts';
 import { groupSize } from '../crawl/hazards.ts';
 import { beatBoss, bossFight, checkCleared, rungOf } from '../crawl/ladder.ts';
 import { featureKey, here, type Crawl, type SiteState } from '../crawl/levels.ts';
+import { syncJobs } from '../jobs/progress.ts';
 import { haul } from '../wastes/encounters.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
 import { netAlerted } from './graph.ts';
@@ -66,5 +67,6 @@ export function hackCore(
   takeLoot(ctx, w, rng, rung.loot);
   beatBoss(ctx, w, rung.id, rng, true);
   checkCleared(ctx, w, rng);
+  syncJobs(ctx, w, rng);
   return 'Sabotage Machine burns through the core. The Warden goes dark.';
 }

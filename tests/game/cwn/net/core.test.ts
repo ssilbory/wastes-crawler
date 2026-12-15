@@ -80,6 +80,14 @@ describe('the Warden core in the network (CWN 4.3.3, 4.3.4; Sam’s calls, 7d)',
     expect(run(w, 'sabotage', 'machine')).toBe('the core is already dead');
   });
 
+  it('pays the job to kill it on the spot', () => {
+    const w = atCore();
+    w.quests['job-warden'] = { status: 'active', step: 0, acceptedDay: 1 };
+    expect(run(w, 'sabotage', 'machine')).toBeNull();
+    expect(w.quests['job-warden']?.status).toBe('done');
+    expect(w.log).toContain('Brine pays for The Warden: 2500 bullets, 400 scrap.');
+  });
+
   it('wakes on a miss: the alarm, and the core and its guards on the crew', () => {
     const w = atCore();
     expect(run(w, 'sabotage', 'machine', [1, 1])).toBeNull();

@@ -1,0 +1,167 @@
+// Jobs under way (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Jobs), on the quest engine
+// both games share. Kill, clear, and deliver steps are read from the world, so a boss beaten before
+// its job was taken counts; a fetch ends only when what it sends for is handed over.
+import type {
+  Job,
+  JobObjective,
+  LadderRung,
+  WastesWorld,
+} from '../../../data/schemas/cwn/index.ts';
+import { hexKey } from '../../../rules/hex.ts';
+import type { Rng } from '../../../rules/rng.ts';
+import { advance, type QuestHost } from '../../quests/core.ts';
+import { award, revealed } from '../crawl/ladder.ts';
+import { crawlSite, epochOf } from '../crawl/levels.ts';
+import { findRung } from '../wastes/setting.ts';
+import { addLog, type WastesContext } from '../wastes/world.ts';
+import { heldAt, jobOf, payerOf, placeOf, stepOf, type JobPlace } from './content.ts';
+
+type Pay = (w: WastesWorld, job: Job) => void;
+
+/** For what never pays: looking at a job, dropping one, or a datafile whose price is its pay. */
+export const noPay: Pay = () => {};
+
+/** The living operators' average level, rounded. */
+const crewLevel = (w: WastesWorld): number =>
+  Math.round(w.crew.reduce((sum, o) => sum + o.level, 0) / w.crew.length);
+
+/** Takes one thing carried for a job out of the rig, or everything for it. */
+function unload(w: WastesWorld, job: string, item?: string): void {
+  w.stash.cargo = w.stash.cargo.filter(
+    (c) => c.job !== job || (item !== undefined && c.item !== item),
+  );
+}
+
+/** Pays a job and closes it in the log. */
+export function settleJob(w: WastesWorld, job: Job, pay: Pay): void {
+  pay(w, job);
+  addLog(w, `${job.name}: ${job.completion}`);
+}
+
+/** How this game runs its jobs; `pay` hands over one's reward. */
+export const jobHost = (ctx: WastesContext, pay: Pay): QuestHost<WastesWorld, Job> => ({
+  words: { party: 'crew', quest: 'job' },
+  quest: (id) => jobOf(ctx.jobs, id),
+  note: addLog,
+  settle: (w, job) => {
+    // A last fetch is handed to the payer in person, who pays then and there.
+    if (!job.reward.atOnce && job.objectives.at(-1)?.kind !== 'fetch') return false;
+    settleJob(w, job, pay);
+    return true;
+  },
+  payAt: (job) => {
+    const payer = payerOf(ctx.jobs, job);
+    return `${payer.name} in ${placeOf(ctx.content, payer.site).site.name}`;
+  },
+  stepBegun: () => {},
+  cleanUp: (w, job) => unload(w, job.id),
+  level: crewLevel,
+  again: (_, ended) => ended === 'failed',
+  blocked: () => null,
+  carries: (job) => job.objectives.flatMap((o) => (o.kind === 'deliver' ? [o.item] : [])),
+  prepare: (w, job) => {
+    for (const o of job.objectives)
+      if (o.kind === 'deliver') w.stash.cargo.push({ job: job.id, item: o.item });
+    return null;
+  },
+});
+
+/** Pays a job's bullets and scrap into the rig, its credits to the lead, and its experience. */
+export function payJob(ctx: WastesContext, rng: Rng): Pay {
+  return (w, job) => {
+    const { bullets, scrap, credits, xp } = job.reward;
+    w.stash.bullets += bullets;
+    w.stash.scrap += scrap;
+    w.crew = w.crew.map((o, i) => (i === 0 ? { ...o, cash: o.cash + credits } : o));
+    const parts = [`${bullets} bullets`, `${scrap} scrap`];
+    if (credits > 0) parts.push(`$${credits} in credits`);
+    addLog(w, `${payerOf(ctx.jobs, job).name} pays for ${job.name}: ${parts.join(', ')}.`);
+    if (xp > 0) award(ctx, w, xp, rng, job.name);
+  };
+}
+
+/** Whether the world already shows a step done. */
+function met(ctx: WastesContext, w: WastesWorld, o: JobObjective): boolean {
+  if (o.kind === 'kill') return w.ladder.beaten.includes(o.rung);
+  if (o.kind === 'fetch') return false;
+  if (o.kind === 'clear') {
+    const state = w.sites[o.site];
+    // A site restocked since it was cleared has foes again.
+    return state?.cleared === true && state.epoch === epochOf(ctx, w, crawlSite(ctx, o.site));
+  }
+  const { map, site } = placeOf(ctx.content, o.to);
+  return map.id === w.map && hexKey(site) === hexKey(w.position);
+}
+
+/** Where a step is done: a settlement's id, or a crawl site's. */
+function siteOf(ctx: WastesContext, o: JobObjective): string {
+  if (o.kind === 'kill') return (findRung(ctx, o.rung) as LadderRung).site;
+  return o.kind === 'deliver' ? o.to : o.site;
+}
+
+/** A place by its id, or null while the ladder hides it. */
+function shown(ctx: WastesContext, w: WastesWorld, id: string): JobPlace | null {
+  const place = placeOf(ctx.content, id);
+  return revealed(w, place.site) ? place : null;
+}
+
+/** Where a job under way sends the crew now, or null: not a site the ladder still hides. */
+export function jobPlace(ctx: WastesContext, w: WastesWorld, id: string): JobPlace | null {
+  const status = w.quests[id]?.status;
+  if (status !== 'active' && status !== 'ready') return null;
+  const o = stepOf(ctx.jobs, w, id);
+  const back = !o || (o.kind === 'fetch' && heldAt(w, id, o) >= 0);
+  return shown(ctx, w, back ? payerOf(ctx.jobs, jobOf(ctx.jobs, id)).site : siteOf(ctx, o));
+}
+
+/** Charts where each job under way sends the crew, and where its step is done. */
+export function showTargets(ctx: WastesContext, w: WastesWorld): void {
+  for (const id of Object.keys(w.quests)) {
+    const o = stepOf(ctx.jobs, w, id);
+    for (const place of [jobPlace(ctx, w, id), o ? shown(ctx, w, siteOf(ctx, o)) : null]) {
+      if (!place) continue;
+      const known = (w.explored[place.map.id] ??= []);
+      const key = hexKey(place.site);
+      if (!known.includes(key)) known.push(key);
+    }
+  }
+}
+
+/** Moves every job on past the steps the world shows done. */
+export function syncJobs(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
+  const host = jobHost(ctx, payJob(ctx, rng));
+  for (const id of Object.keys(w.quests))
+    for (let o = stepOf(ctx.jobs, w, id); o && met(ctx, w, o); o = stepOf(ctx.jobs, w, id)) {
+      if (o.kind === 'deliver') unload(w, id, o.item);
+      advance(host, w, id);
+    }
+  showTargets(ctx, w);
+}
+
+/** The first cache or safe opened in a site holds what jobs under way send for there. */
+export function findJobItems(ctx: WastesContext, w: WastesWorld, site: string): void {
+  for (const id of Object.keys(w.quests)) {
+    const o = stepOf(ctx.jobs, w, id);
+    if (o?.kind !== 'fetch' || o.site !== site || o.item === null || heldAt(w, id, o) >= 0)
+      continue;
+    w.stash.cargo.push({ job: id, item: o.item });
+    addLog(w, `The crew finds ${o.item}.`);
+  }
+  showTargets(ctx, w);
+}
+
+/** A datafile sold for credits to the payer who sent for it finishes the job: the price is the pay. */
+export function fileSold(
+  ctx: WastesContext,
+  w: WastesWorld,
+  source: string,
+  buyer: string | undefined,
+): void {
+  for (const id of Object.keys(w.quests)) {
+    const o = stepOf(ctx.jobs, w, id);
+    const job = jobOf(ctx.jobs, id);
+    if (o?.kind !== 'fetch' || o.item !== null || o.site !== source || !job.reward.fileValue)
+      continue;
+    if (payerOf(ctx.jobs, job).site === buyer) advance(jobHost(ctx, noPay), w, id);
+  }
+}

@@ -154,14 +154,6 @@ export type Machine = z.infer<typeof MachineSchema>;
 
 /** The Chrome Wastes world's authored content (data/content/chrome/wastes.json). */
 export const WastesContentSchema = z.strictObject({
-  contract: z.strictObject({
-    name: z.string().min(1),
-    issuer: IdSchema,
-    source: IdSchema,
-    briefing: z.string().min(1),
-    completion: z.string().min(1),
-    delivery: z.string().min(1),
-  }),
   terrains: z.array(WastesTerrainSchema).min(1),
   maps: z.array(WastesMapSchema).min(1),
   machines: z.array(MachineSchema),

@@ -6,6 +6,7 @@ import {
   loadModRules,
   loadVehicleRules,
   loadCrawl,
+  loadJobs,
   loadLadder,
   loadNetworks,
   loadStarterCrew,
@@ -80,5 +81,6 @@ export const wastesCtx: WastesContext = {
   content: wastes,
   crawl: crawlContent,
   ladder: ladderContent,
+  jobs: loadJobs(),
   networks: networkContent,
 };
