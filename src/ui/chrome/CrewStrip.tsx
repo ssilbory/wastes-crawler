@@ -1,5 +1,7 @@
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
-import { hpLevel } from '../../render/hp-level.ts';
+import { operatorLook } from '../../render/pixel/operator.ts';
+import { cwn } from './data.ts';
+import { OperatorPortrait } from './OperatorPortrait.tsx';
 
 /**
  * The crew along the bottom of the map and the crawl, one card an operator: hit points, a gauge,
@@ -16,6 +18,7 @@ export function CrewStrip(props: { world: WastesWorld; onCharacter: (id: string)
             const frail = w.frail.some((f) => f.id === o.id);
             const sick = w.infected.includes(o.id);
             const percent = Math.round((Math.max(0, o.hp) / o.maxHp) * 100);
+            const look = operatorLook(cwn, o);
             const chips = [frail && 'Frail', sick && 'Infected'].filter(
               (t): t is string => typeof t === 'string',
             );
@@ -25,13 +28,14 @@ export function CrewStrip(props: { world: WastesWorld; onCharacter: (id: string)
                 class={o.hp < o.maxHp / 2 || chips.length > 0 ? 'hud-warn' : undefined}
                 title={[`${o.name}, level ${o.level}`, ...chips].join(' · ')}
               >
+                <OperatorPortrait look={look} />
                 <span class="member-head">
                   <strong>{o.name}</strong>
                   <span class="slot-stats">
                     HP {o.hp}/{o.maxHp}
                   </span>
                 </span>
-                <span class={`hp-bar ${hpLevel(percent)}`} aria-hidden="true">
+                <span class={`hp-bar ${look.health}`} aria-hidden="true">
                   <span style={{ width: `${percent}%` }} />
                 </span>
                 {chips.length > 0 && (

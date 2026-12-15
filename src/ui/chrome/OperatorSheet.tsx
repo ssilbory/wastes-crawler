@@ -18,9 +18,12 @@ import {
   skillName,
 } from './data.ts';
 import { inventoryText } from './EndSteps.tsx';
+import { operatorLook, type OperatorLook } from '../../render/pixel/operator.ts';
+import { OperatorPortrait } from './OperatorPortrait.tsx';
 
 /** What a sheet shows, from a finished operator or the builder's preview. */
 export interface SheetView {
+  portrait?: OperatorLook;
   name: string;
   background: string | null;
   /** Made with magic on. */
@@ -59,6 +62,7 @@ export function sheetOf(o: Operator): SheetView {
   const sheet = operatorSheet(cwn, chromeRules, o);
   return {
     name: o.name,
+    portrait: operatorLook(cwn, o),
     magic: o.magic,
     background: o.background,
     scores: sheet.scores,
@@ -95,10 +99,22 @@ export function OperatorSheet(props: {
   const armor = cwn.armor.find((a) => a.id === v.worn)?.name ?? 'Ordinary clothes';
   return (
     <section class="sheet" aria-label="Operator sheet">
-      <h2>{v.name || 'New operator'}</h2>
+      {v.portrait ? (
+        <div class="operator-heading">
+          <OperatorPortrait look={v.portrait} />
+          <div>
+            <h2>{v.name}</h2>
+            <p>
+              {backgroundName(v.background)} · HP {v.hp}
+            </p>
+          </div>
+        </div>
+      ) : (
+        <h2>{v.name || 'New operator'}</h2>
+      )}
       {props.children}
       {props.inventory}
-      {v.background && <p>{backgroundName(v.background)}</p>}
+      {!v.portrait && v.background && <p>{backgroundName(v.background)}</p>}
       {v.magic && <p>Made with magic</p>}
       {v.scores && v.modifiers && (
         <table class="attributes">
@@ -113,7 +129,7 @@ export function OperatorSheet(props: {
           </tbody>
         </table>
       )}
-      <p>HP {v.hp}</p>
+      {!v.portrait && <p>HP {v.hp}</p>}
       {n && (
         <>
           <p>
