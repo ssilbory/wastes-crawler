@@ -42,11 +42,13 @@ import creatures from '../../data/content/chrome/creatures.json';
 import magicWorld from '../../data/content/chrome/magic-world.json';
 import crawl from '../../data/content/chrome/crawl.json';
 import ladder from '../../data/content/chrome/ladder.json';
+import jobs from '../../data/content/chrome/jobs.json';
 import networks from '../../data/content/chrome/networks.json';
 import starterCrew from '../../data/content/chrome/starter-crew.json';
 import { StarterCrewSchema, type StarterCrew } from './schemas/cwn/starter-crew.ts';
 import {
   CrawlContentSchema,
+  JobsContentSchema,
   LadderContentSchema,
   NetworkContentSchema,
   CwnSchemas,
@@ -57,6 +59,7 @@ import {
   MagicRulesSchema,
   WastesContentSchema,
   type CrawlContent,
+  type JobsContent,
   type LadderContent,
   type NetworkContent,
   type CwnData,
@@ -187,6 +190,16 @@ export const SHIPPED_LADDER: unknown = { ...ladder, magic: magicWorld.ladder };
 
 export function loadLadder(): LadderContent {
   return parseShipped(LadderContentSchema, SHIPPED_LADDER) as LadderContent;
+}
+
+/** Each world's jobs (data/content/chrome/jobs.json and magic-world.json). */
+export const SHIPPED_JOBS: unknown = {
+  givers: [...jobs.givers, ...magicWorld.givers],
+  jobs: [...jobs.jobs, ...magicWorld.jobs],
+};
+
+export function loadJobs(): JobsContent {
+  return parseShipped(JobsContentSchema, SHIPPED_JOBS) as JobsContent;
 }
 
 /** The crawl sites' networks (data/content/chrome/networks.json). */

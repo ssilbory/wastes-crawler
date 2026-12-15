@@ -1,0 +1,233 @@
+{
+  "givers": [
+    {
+      "id": "imani-cole",
+      "name": "Sergeant Imani Cole",
+      "site": "gate-nine",
+      "text": "She keeps the gate log, and she remembers who comes back."
+    },
+    {
+      "id": "dez-marchetti",
+      "name": "Dez Marchetti",
+      "site": "rustwater",
+      "text": "He rents out Rustwater's garage bays. Too many of them are empty these days."
+    },
+    {
+      "id": "old-pilar",
+      "name": "Old Pilar",
+      "site": "sawtooth-market",
+      "text": "She keeps the market's well pump running with wire, grease, and bad language."
+    },
+    {
+      "id": "june-abara",
+      "name": "June Abara",
+      "site": "cul-de-sac-seven",
+      "text": "She walks the fence every night and counts the lights on the road."
+    },
+    {
+      "id": "teodor-vance",
+      "name": "Teodor Vance",
+      "site": "the-galleria",
+      "text": "He runs the Galleria's stalls, and he pays for news as readily as for goods."
+    },
+    {
+      "id": "ruth-solberg",
+      "name": "Captain Ruth Solberg",
+      "site": "last-stop",
+      "text": "Her convoy came out here forty strong. She still wears the rank."
+    },
+    {
+      "id": "brine",
+      "name": "Brine",
+      "site": "saltlick",
+      "text": "Nobody else in Saltlick has seen the bunker door and walked home."
+    }
+  ],
+  "jobs": [
+    {
+      "id": "transit-records",
+      "name": "Transit records",
+      "giver": "imani-cole",
+      "summary": "Gate Nine wants a datafile from the Old Transit Hub. Jack into its network, copy a file from the server, and bring it back to Gate Nine for its full credit value. The records will let the gate open a codesmith counter.",
+      "prerequisites": { "quests": [], "minLevel": 1 },
+      "objectives": [
+        {
+          "kind": "fetch",
+          "site": "transit-hub",
+          "item": null,
+          "text": "Gate Nine wants a datafile from the Old Transit Hub. Jack into its network, copy a file from the server, and bring it back to Gate Nine for its full credit value. The records will let the gate open a codesmith counter.",
+          "back": "Return the transit datafile to Gate Nine."
+        }
+      ],
+      "reward": {
+        "bullets": 0,
+        "scrap": 0,
+        "credits": 0,
+        "xp": 0,
+        "fileValue": true,
+        "unlock": "codesmith"
+      },
+      "completion": "Contract complete. Gate Nine’s codesmith counter is open for remote link kits and programs."
+    },
+    {
+      "id": "job-razor",
+      "name": "Razor Kane",
+      "giver": "dez-marchetti",
+      "summary": "Every rig that breaks down near here ends up in Razor Kane's Chop Shop, and the drivers don't walk home. Put her out of business and Rustwater pays the moment she drops.",
+      "prerequisites": { "quests": ["transit-records"], "minLevel": 1 },
+      "objectives": [
+        { "kind": "kill", "rung": "razor", "text": "Beat Razor Kane at the Chop Shop." }
+      ],
+      "reward": { "bullets": 400, "scrap": 60, "credits": 0, "xp": 0, "atOnce": true },
+      "completion": "Razor Kane is finished. Rigs will make it to Rustwater again."
+    },
+    {
+      "id": "heap-regulator",
+      "name": "The Pump Regulator",
+      "giver": "old-pilar",
+      "summary": "The market's well pump is dying. The Heap was a waterworks yard before it was a heap, and there's a regulator in there somewhere. Check the caches.",
+      "prerequisites": { "quests": [], "minLevel": 1 },
+      "objectives": [
+        {
+          "kind": "fetch",
+          "site": "the-heap",
+          "item": "a pump regulator",
+          "text": "Search the caches in the Heap for a pump regulator.",
+          "back": "Take the pump regulator to Old Pilar in Sawtooth Market."
+        }
+      ],
+      "reward": { "bullets": 100, "scrap": 20, "credits": 0, "xp": 1 },
+      "completion": "The pump coughs, catches, and runs. Sawtooth Market has water."
+    },
+    {
+      "id": "cargo-suburbs",
+      "name": "Water Filters East",
+      "giver": "dez-marchetti",
+      "payer": "june-abara",
+      "summary": "With Razor gone the road east is worth driving. Cul-de-Sac Seven is drinking out of swimming pools, so take June Abara these filters. She pays on arrival.",
+      "prerequisites": { "quests": ["job-razor"], "minLevel": 1 },
+      "objectives": [
+        {
+          "kind": "deliver",
+          "item": "a crate of water filters",
+          "to": "cul-de-sac-seven",
+          "text": "Drive the water filters to Cul-de-Sac Seven in the Dead Suburbs."
+        }
+      ],
+      "reward": { "bullets": 200, "scrap": 40, "credits": 0, "xp": 1 },
+      "completion": "The filters are in, and Cul-de-Sac Seven drinks clean water tonight."
+    },
+    {
+      "id": "job-dogfather",
+      "name": "The Dogfather",
+      "giver": "june-abara",
+      "summary": "Razor's ledger names the Dogfather, and so does every grave along our fence. His raiders and his wired hounds den in the Kennel. Finish him and the Suburbs pay on the spot.",
+      "prerequisites": { "quests": ["job-razor"], "minLevel": 1 },
+      "objectives": [
+        { "kind": "kill", "rung": "dogfather", "text": "Beat the Dogfather at the Kennel." }
+      ],
+      "reward": { "bullets": 800, "scrap": 120, "credits": 0, "xp": 0, "atOnce": true },
+      "completion": "The Dogfather is dead, and the hounds have stopped howling."
+    },
+    {
+      "id": "saint-agnes-clear",
+      "name": "Quiet at Saint Agnes",
+      "giver": "june-abara",
+      "summary": "Something in the Saint Agnes ruins keeps coming up to our fence after dark. Go in and leave nothing that moves.",
+      "prerequisites": { "quests": [], "minLevel": 1 },
+      "objectives": [
+        {
+          "kind": "clear",
+          "site": "saint-agnes",
+          "text": "Beat everything in the Saint Agnes Ruins."
+        }
+      ],
+      "reward": { "bullets": 300, "scrap": 50, "credits": 0, "xp": 0 },
+      "completion": "Saint Agnes is quiet, and the fence watch gets some sleep."
+    },
+    {
+      "id": "job-halvorsen",
+      "name": "Chief Halvorsen",
+      "giver": "teodor-vance",
+      "summary": "Halvorsen Security paid for the Dogfather's hounds, and now they're buying machine scrap by the ton. Chief Ida Halvorsen runs it all from the relay station. Take her out.",
+      "prerequisites": { "quests": ["job-dogfather"], "minLevel": 1 },
+      "objectives": [
+        {
+          "kind": "kill",
+          "rung": "halvorsen",
+          "text": "Beat Chief Ida Halvorsen at the Halvorsen Relay Station."
+        }
+      ],
+      "reward": { "bullets": 1200, "scrap": 180, "credits": 0, "xp": 0, "atOnce": true },
+      "completion": "The relay station goes dark. Halvorsen won't buy another machine."
+    },
+    {
+      "id": "cargo-deep",
+      "name": "Medicine for Last Stop",
+      "giver": "teodor-vance",
+      "payer": "ruth-solberg",
+      "summary": "Halvorsen's blockade is over, and Last Stop has been out of medicine for months. Take these cases to Captain Solberg in the Deep Wastes. She pays on arrival.",
+      "prerequisites": { "quests": ["job-halvorsen"], "minLevel": 1 },
+      "objectives": [
+        {
+          "kind": "deliver",
+          "item": "six cases of medicine",
+          "to": "last-stop",
+          "text": "Drive the medicine to Last Stop in the Deep Wastes."
+        }
+      ],
+      "reward": { "bullets": 500, "scrap": 70, "credits": 0, "xp": 1 },
+      "completion": "Last Stop's sick beds have medicine again."
+    },
+    {
+      "id": "job-rattlesnake",
+      "name": "Queen Rattlesnake",
+      "giver": "ruth-solberg",
+      "summary": "Rattlesnake took thirty of my people at her fort on the highway. She's guarding a door out there for someone else. Kill her and find out whose it is.",
+      "prerequisites": { "quests": ["job-halvorsen"], "minLevel": 1 },
+      "objectives": [
+        {
+          "kind": "kill",
+          "rung": "rattlesnake",
+          "text": "Beat Queen Rattlesnake at Fort Rattlesnake."
+        }
+      ],
+      "reward": { "bullets": 1800, "scrap": 270, "credits": 0, "xp": 0, "atOnce": true },
+      "completion": "Queen Rattlesnake is dead, and the last highway is open."
+    },
+    {
+      "id": "silo-logs",
+      "name": "What the Silo Heard",
+      "giver": "ruth-solberg",
+      "summary": "The Silo listened to every channel out here until it went quiet. Copy a datafile from its network and bring it to me. I want to know what it heard, so don't sell it.",
+      "prerequisites": { "quests": [], "minLevel": 1 },
+      "objectives": [
+        {
+          "kind": "fetch",
+          "site": "the-silo",
+          "item": null,
+          "text": "Copy a datafile from the Silo's network.",
+          "back": "Take the Silo's datafile to Captain Solberg in Last Stop."
+        }
+      ],
+      "reward": { "bullets": 700, "scrap": 100, "credits": 0, "xp": 1 },
+      "completion": "The last hours on the Silo's log are machine talk: one voice, giving orders."
+    },
+    {
+      "id": "job-warden",
+      "name": "The Warden",
+      "giver": "brine",
+      "summary": "Every feral machine in the wastes answers to the mind under Site Zero. I've seen its door, and you have Rattlesnake's keys. Kill the core, however you like.",
+      "prerequisites": { "quests": ["job-rattlesnake"], "minLevel": 1 },
+      "objectives": [
+        {
+          "kind": "kill",
+          "rung": "warden",
+          "text": "Smash the Warden's core at Site Zero, or hack it dead."
+        }
+      ],
+      "reward": { "bullets": 2500, "scrap": 400, "credits": 0, "xp": 0, "atOnce": true },
+      "completion": "The Warden is gone, and Saltlick's machines have stopped in their tracks."
+    }
+  ]
+}
