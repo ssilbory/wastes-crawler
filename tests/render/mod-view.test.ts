@@ -24,7 +24,7 @@ describe('mods in words', () => {
   });
 
   it('gives a mod’s skills, price, and time: nights at camp, days at a workshop', () => {
-    const w = inTown([tech('a', 1, { drones: [drone()], skills: { drive: 1 } })]);
+    const w = inTown([tech('a', 1, { drones: [drone()], skills: { drive: 2 } })]);
     const text = (kind: 'weapon' | 'drone', id: string) => {
       const offer = gearOffers(townCtx, w, gearOf(w, 'a', kind)).find((o) => o.mod.id === id);
       return offer && offerText(kind, offer);
@@ -32,8 +32,8 @@ describe('mods in words', () => {
     expect(text('weapon', 'customized')).toBe(
       'Fix-1 · $1,000 · 0 components · 28 nights, half with a helper',
     );
-    expect(text('drone', 'additional-fitting')).toBe(
-      'Fix-1 and Drive-1 · $4,000 · 0 components · 7 days, rent included',
+    expect(text('drone', 'boosted-engine')).toBe(
+      'Fix-1 and Drive-2 · $5,750 · 0 components · 11 days, rent included',
     );
   });
 });
@@ -70,7 +70,6 @@ describe('the mod job on the camp panel', () => {
     expect(job(0)).toEqual([{ job: 'mod', project: 'rifle-1', label: `Work on ${text}` }]);
     expect(job(1)).toEqual([{ job: 'mod', project: 'rifle-1', label: `Help with ${text}` }]);
     expect([job(2), job(3)]).toEqual([[], []]);
-    expect(rows[0]?.project).toBe('rifle-1');
     w.modProjects = w.modProjects.map((p) => ({ ...p, left: 1 }));
     expect(openProjects(townCtx, w).map(projectText)).toEqual([
       "Customized for a's Rifle · 1 night left",

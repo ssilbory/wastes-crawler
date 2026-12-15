@@ -115,17 +115,13 @@ describe('armor, drone, and cyber mods (CWN 3.3.4, 3.6.6, 3.8.2)', () => {
     });
   });
 
-  it('change a drone’s fittings, hardpoints, Move, AC, and hit points', () => {
+  it('change a drone’s Move, AC, and hit points', () => {
     const fx = droneModEffects(mods, [
-      { id: 'additional-fitting' },
-      { id: 'additional-hardpoint' },
       { id: 'boosted-engine' },
       { id: 'heavy-plating' },
       { id: 'redundant-systems' },
     ]);
     expect(fx).toEqual({
-      fittings: 1,
-      hardpoints: 1,
       move: 5,
       ac: 2,
       hpPercent: 25,
@@ -142,8 +138,6 @@ describe('armor, drone, and cyber mods (CWN 3.3.4, 3.6.6, 3.8.2)', () => {
     expect(modded).toMatchObject({
       ac: plain.ac + 2,
       hp: plain.hp + Math.ceil(plain.hp / 4),
-      hardpoints: plain.hardpoints + 1,
-      fittingsMax: plain.fittingsMax + 1,
       move: { meters: drone.move.meters + 5 },
       grounded: false,
     });

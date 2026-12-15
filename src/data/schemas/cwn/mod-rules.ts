@@ -47,8 +47,6 @@ export type ArmorModRule = z.infer<typeof ArmorModRuleSchema>;
 /** What a played drone mod does (3.8.2). */
 export const DroneModRuleSchema = z.strictObject({
   id: IdSchema,
-  fittings: z.int().min(1).optional(),
-  hardpoints: z.int().min(1).optional(),
   /** Meters added to its Move. */
   move: z.int().optional(),
   ac: z.int().optional(),

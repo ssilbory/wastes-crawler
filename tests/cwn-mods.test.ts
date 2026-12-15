@@ -48,9 +48,8 @@ describe('data/content/chrome/mod-rules.json', () => {
     const ids = (k: 'weapon' | 'armor' | 'drone' | 'cyber') => rules[k].map((r) => r.id);
     expect(ids('weapon')).not.toContain('concealed');
     expect(ids('armor')).not.toContain('tailored-rig');
-    expect(ids('drone')).not.toEqual(
-      expect.arrayContaining(['stripped-fittings', 'battery-swapping', 'quick-launch']),
-    );
+    // The wastes can't add a fitting or gun to a drone, so mods making room for one do nothing.
+    expect(ids('drone')).toEqual(['boosted-engine', 'heavy-plating', 'redundant-systems']);
     expect(ids('cyber')).not.toContain('profile-adjustment');
   });
 
