@@ -5,7 +5,7 @@ import type { ModProject, Operator, WastesWorld } from '../../../data/schemas/cw
 import { canBuildMod, stripRefund } from '../../../rules/cwn/mods.ts';
 import { modTech, playedMods, type PlayedMod } from '../gear-mods.ts';
 import { atCamp, gearOffers, NO_WORKPLACE, payForMod, rentHere } from './gear-build.ts';
-import { needsText, savedText } from './mod-crew.ts';
+import { livePicks, needsText, savedText } from './mod-crew.ts';
 import {
   crewGear,
   gearAt,
@@ -109,7 +109,7 @@ export function startProject(
 
 function close(w: WastesWorld, serial: string): void {
   w.modProjects = w.modProjects.filter((p) => p.serial !== serial);
-  w.modWork = Object.fromEntries(Object.entries(w.modWork).filter(([, s]) => s !== serial));
+  w.modWork = livePicks(w);
 }
 
 /** Calls a project off: the weapon or armor is as it was, and half the components come back. */

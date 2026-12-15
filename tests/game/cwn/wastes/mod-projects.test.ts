@@ -174,7 +174,25 @@ describe('when a project’s gear or tech goes', () => {
     night(w, { c: 'mod' });
     expect(left(w)).toEqual([27]);
     loseOperator(w, 'b');
-    expect(w.modProjects).toEqual([]);
+    expect([w.modProjects, w.modWork]).toEqual([[], {}]);
+  });
+
+  it('leaves no pick behind to put someone on the next project with its serial', () => {
+    const w = shop([tech('a', 1), tech('b', 1), tech('c', 1)]);
+    start(w, 'customized', 'b');
+    start(w, 'customized', 'a');
+    const [first, second] = w.modProjects.map((p) => p.serial);
+    const picks = { a: first as string, c: second as string };
+    confirmPlan(townCtx, w, { a: 'mod', c: 'mod' }, picks);
+    expect(w.modWork).toEqual(picks);
+    expect(cancelProject(townCtx, w, second as string)).toBeNull();
+    expect(w.modWork).toEqual({ a: first });
+    // The camp panel's picks, made before the project was called off.
+    confirmPlan(townCtx, w, { a: 'mod', c: 'mod' }, picks);
+    expect(w.modWork).toEqual({ a: first });
+    w.modProjects = w.modProjects.map((p) => ({ ...p, left: 1 }));
+    night(w, { a: 'mod' });
+    expect([w.modProjects, w.modWork]).toEqual([[], {}]);
   });
 
   it('leaves out a project for a mod the data no longer has', () => {
