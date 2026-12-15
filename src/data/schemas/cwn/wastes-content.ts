@@ -171,6 +171,8 @@ export const WastesContentSchema = z.strictObject({
   magicStart: z
     .strictObject({ map: IdSchema, col: z.int().min(0), row: z.int().min(0) })
     .optional(),
+  /** The magical world's maps, by id; every other map is the wastes'. */
+  magicMaps: z.array(IdSchema),
   start: z.strictObject({ map: IdSchema, col: z.int().min(0), row: z.int().min(0) }),
   travel: z.strictObject({
     /** Eighths of a day a hex takes: on a highway, and off it. */

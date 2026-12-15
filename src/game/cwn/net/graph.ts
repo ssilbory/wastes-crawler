@@ -9,6 +9,7 @@ import type {
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
 import type { Cell, Facing } from '../../../data/schemas/index.ts';
+import { findRung } from '../wastes/setting.ts';
 import type { WastesContext } from '../wastes/world.ts';
 import { featureKey, lockKey, type Here } from '../crawl/levels.ts';
 
@@ -57,7 +58,7 @@ export function nodesOf(ctx: WastesContext, h: Here, level: number): NetNode[] {
   }
   // The Warden core, where a rung's boss is a machine core (Sam's call, 7d).
   for (const f of lv.features) {
-    const rung = f.kind === 'boss' ? ctx.ladder.rungs.find((r) => r.id === f.rung) : undefined;
+    const rung = f.kind === 'boss' ? findRung(ctx, f.rung) : undefined;
     const core = ctx.crawl.sentries.find((s) => s.id === rung?.core);
     if (!core) continue;
     nodes.push({

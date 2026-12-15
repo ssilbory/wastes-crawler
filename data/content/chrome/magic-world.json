@@ -4,6 +4,7 @@
     "col": 3,
     "row": 12
   },
+  "ladder": null,
   "maps": [
     {
       "id": "blight-edge",

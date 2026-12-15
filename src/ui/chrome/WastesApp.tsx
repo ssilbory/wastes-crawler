@@ -16,6 +16,7 @@ import { CrawlScreen } from './CrawlScreen.tsx';
 import { NetScreen } from './NetScreen.tsx';
 import { EndingScreen } from './LadderPanels.tsx';
 import { won } from '../../game/cwn/crawl/ladder.ts';
+import { ladderOf } from '../../game/cwn/wastes/setting.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
 import { withDice } from '../../game/cwn/wastes/world.ts';
 import { NewGame } from './NewWastesGame.tsx';
@@ -140,7 +141,9 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   const here = siteHere(ctx, world);
   const town = here && here.kind !== 'crawl' && !world.encounter && !world.over ? here.name : null;
   const shown = town ? screen : screen === 'town' ? 'map' : screen;
-  const ending = won(ctx, world) && !world.ladder.ended && !world.over;
+  const ladder =
+    won(ctx, world) && !world.ladder.ended && !world.over ? ladderOf(ctx, world) : null;
+  const ending = ladder?.ending ?? null;
   const onScreen = (s: WastesScreen) => {
     setMessage(null);
     setScreen(s);
@@ -199,7 +202,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   }
 
   if (ending) {
-    return campaign(<EndingScreen ctx={ctx} play={play} />);
+    return campaign(<EndingScreen ending={ending} play={play} />);
   }
 
   if (world.crawl && world.net && cyber) {

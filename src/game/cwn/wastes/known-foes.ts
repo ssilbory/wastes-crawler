@@ -1,6 +1,7 @@
 // The kinds of foe the crew has met and beaten, for Known foes (cf. src/game/world/bestiary.ts).
 import type { WastesEncounter, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import type { Crawl } from '../crawl/levels.ts';
+import { findRung } from './setting.ts';
 import type { WastesContext } from './world.ts';
 
 /** A road or crawl line's kind of foe: "npc:id", "machine:id", or "creature:id". */
@@ -9,7 +10,7 @@ export const encounterKey = (e: Pick<WastesEncounter, 'kind' | 'id'>): string =>
 
 /** The kinds of foe a crawl fight puts up: its foes' line, a sentry gun, and a rung's boss. */
 export function crawlFightKeys(ctx: WastesContext, fight: NonNullable<Crawl['fight']>): string[] {
-  const rung = fight.rung ? ctx.ladder.rungs.find((r) => r.id === fight.rung) : undefined;
+  const rung = findRung(ctx, fight.rung);
   return [
     ...(rung?.boss ? [`boss:${rung.id}`] : []),
     ...(fight.foes ? [encounterKey(fight.foes)] : []),

@@ -168,6 +168,7 @@ export const SHIPPED_WASTES: unknown = {
   creatures: creatures.creatures,
   maps: [...wastes.maps, ...magicWorld.maps],
   magicStart: magicWorld.start,
+  magicMaps: magicWorld.maps.map((m) => m.id),
 };
 
 export function loadWastes(): WastesContent {
@@ -181,8 +182,8 @@ export function loadCrawl(): CrawlContent {
   return parseShipped(CrawlContentSchema, SHIPPED_CRAWL) as CrawlContent;
 }
 
-/** The Chrome Wastes' boss ladder (data/content/chrome/ladder.json). */
-export const SHIPPED_LADDER: unknown = ladder;
+/** Each world's boss ladder (data/content/chrome/ladder.json and magic-world.json). */
+export const SHIPPED_LADDER: unknown = { ...ladder, magic: magicWorld.ladder };
 
 export function loadLadder(): LadderContent {
   return parseShipped(LadderContentSchema, SHIPPED_LADDER) as LadderContent;

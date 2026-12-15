@@ -2,8 +2,9 @@ import { ContractEntry } from './ContractEntry.tsx';
 import { hasLevelChoices, levelProgress } from './level-progress.ts';
 import { LevelUpDialog } from './LevelUpDialog.tsx';
 import { useState } from 'preact/hooks';
-import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
+import type { Ladder, Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { nextRung, rungOf, seeEnding } from '../../game/cwn/crawl/ladder.ts';
+import { ladderOf } from '../../game/cwn/wastes/setting.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 
@@ -24,8 +25,10 @@ export function LeadsPanel(props: { ctx: WastesContext; world: WastesWorld }) {
           <strong>{next.boss?.name ?? 'The Warden'}</strong>, at {site?.name} ({map?.name}):{' '}
           {next.briefing}
         </p>
-      ) : (
+      ) : ladderOf(ctx, world) ? (
         <p>The Warden is dead. The wastes are yours to roam.</p>
+      ) : (
+        <p>No one out here has named a boss to hunt.</p>
       )}
       {world.ladder.beaten.length > 0 && (
         <ol>
@@ -101,8 +104,8 @@ export function LevelUpPanel(props: {
 }
 
 /** The ending (Sam's call): read once, then the crew roams on. */
-export function EndingScreen(props: { ctx: WastesContext; play: Play }) {
-  const { ending } = props.ctx.ladder;
+export function EndingScreen(props: { ending: Ladder['ending']; play: Play }) {
+  const { ending } = props;
   return (
     <div class="builder chrome-list">
       <main>

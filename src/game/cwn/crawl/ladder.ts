@@ -10,24 +10,26 @@ import type {
 import type { Rng } from '../../../rules/rng.ts';
 import { gainXp } from '../advance.ts';
 import { noteLevelUps } from '../wastes/level-ups.ts';
+import { findRung, ladderOf } from '../wastes/setting.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
 import { groupSize } from './hazards.ts';
 import { featureKey, levelsOf, siteState, type Crawl } from './levels.ts';
 import { crawlSite } from './levels.ts';
 
 export const rungOf = (ctx: WastesContext, id: string): LadderRung =>
-  ctx.ladder.rungs.find((r) => r.id === id) as LadderRung;
+  findRung(ctx, id) as LadderRung;
 
 /** Whether a site is on the map yet: hidden ones wait for their rung's intel. */
 export const revealed = (w: WastesWorld, site: WastesSite): boolean =>
   site.hiddenUntil === undefined || w.ladder.beaten.includes(site.hiddenUntil);
 
-/** The next boss to hunt, or null once the ladder is climbed. */
+/** The next boss to hunt, or null once the ladder is climbed or in a world without one. */
 export const nextRung = (ctx: WastesContext, w: WastesWorld): LadderRung | null =>
-  ctx.ladder.rungs.find((r) => !w.ladder.beaten.includes(r.id)) ?? null;
+  ladderOf(ctx, w)?.rungs.find((r) => !w.ladder.beaten.includes(r.id)) ?? null;
 
-/** Whether the whole ladder has fallen. */
-export const won = (ctx: WastesContext, w: WastesWorld): boolean => nextRung(ctx, w) === null;
+/** Whether the whole ladder has fallen; a world without one can't be won. */
+export const won = (ctx: WastesContext, w: WastesWorld): boolean =>
+  ladderOf(ctx, w) !== null && nextRung(ctx, w) === null;
 
 /** Experience for the whole crew, and any levels it brings. */
 export function award(ctx: WastesContext, w: WastesWorld, xp: number, rng: Rng, why: string): void {
