@@ -144,7 +144,7 @@ export function crewTracks(ctx: WastesContext, crew: readonly Operator[], day: n
         .filter(isMage)
         .map((o) => [
           o.id,
-          effortMaxOf(ctx.data, o, operatorSheet(ctx.data, ctx.rules, o).modifiers),
+          effortMaxOf(ctx.data, o, operatorSheet(ctx.data, ctx.rules, o).modifiers, ctx.rules.mods),
         ]),
     ),
     summonEffort: Object.fromEntries(
@@ -152,7 +152,12 @@ export function crewTracks(ctx: WastesContext, crew: readonly Operator[], day: n
         .filter(isSummoner)
         .map((o) => [
           o.id,
-          summonEffortMaxOf(ctx.data, o, operatorSheet(ctx.data, ctx.rules, o).modifiers),
+          summonEffortMaxOf(
+            ctx.data,
+            o,
+            operatorSheet(ctx.data, ctx.rules, o).modifiers,
+            ctx.rules.mods,
+          ),
         ]),
     ),
     // 1.5.2: Wired's starting cyber is maintained for two months; other cyber for one.

@@ -45,23 +45,31 @@ describe('the shipped arts', () => {
 describe('art points', () => {
   it('come from the levels, less a point or the Strain for each cyber system (6.3.2)', () => {
     const o = graced(['brazen-thews'], { level: 4, cyber: [jack, strain2] });
-    expect(artState(cwn, o)).toMatchObject({ earned: 6, penalty: 3, points: 3, spent: 1 });
+    expect(artState(cwn, o, rules.mods)).toMatchObject({
+      earned: 6,
+      penalty: 3,
+      points: 3,
+      spent: 1,
+    });
     // Unknown arts cost nothing; unknown cyber still costs a point.
     const odd = graced(['nonesuch'], { cyber: [{ id: 'nonesuch', complication: null }] });
-    expect(artState(cwn, odd)).toMatchObject({ penalty: 1, spent: 0 });
+    expect(artState(cwn, odd, rules.mods)).toMatchObject({ penalty: 1, spent: 0 });
   });
 
   it('darken the newest arts while the player hasn’t picked which', () => {
     const o = graced(['brazen-thews', 'faultless-grace'], { cyber: [jack] });
-    expect(artState(cwn, o)).toMatchObject({
+    expect(artState(cwn, o, rules.mods)).toMatchObject({
       lit: ['brazen-thews'],
       dark: ['faultless-grace'],
       forced: ['faultless-grace'],
     });
     const picked = { ...o, darkArts: ['brazen-thews'] };
-    expect(artState(cwn, picked)).toMatchObject({ lit: ['faultless-grace'], forced: [] });
-    expect(litArts(cwn, mage({ arts: ['brazen-thews'] }))).toEqual([]);
-    expect(artState(cwn, graced([], { cyber: [strain2, strain2] }))).toMatchObject({
+    expect(artState(cwn, picked, rules.mods)).toMatchObject({
+      lit: ['faultless-grace'],
+      forced: [],
+    });
+    expect(litArts(cwn, mage({ arts: ['brazen-thews'] }), rules.mods)).toEqual([]);
+    expect(artState(cwn, graced([], { cyber: [strain2, strain2] }), rules.mods)).toMatchObject({
       points: -2,
       lit: [],
     });
@@ -124,15 +132,15 @@ describe('buying arts (6.3.1)', () => {
 describe('dark arts (6.3.2; Sam’s call)', () => {
   it('are the player’s pick, so long as the lit ones fit', () => {
     const o = graced(['brazen-thews', 'faultless-grace'], { cyber: [jack] });
-    expect(setDarkArts(cwn, o, ['nonesuch'])).toEqual({
+    expect(setDarkArts(cwn, o, ['nonesuch'], rules.mods)).toEqual({
       ok: false,
       reason: "Rook doesn't have that art",
     });
-    expect(setDarkArts(cwn, o, [])).toEqual({
+    expect(setDarkArts(cwn, o, [], rules.mods)).toEqual({
       ok: false,
       reason: 'those arts need 2 art points; Rook has 1',
     });
-    const r = setDarkArts(cwn, o, ['brazen-thews']);
+    const r = setDarkArts(cwn, o, ['brazen-thews'], rules.mods);
     expect(r.ok && r.operator.darkArts).toEqual(['brazen-thews']);
   });
 });
@@ -157,10 +165,10 @@ describe('arts on the sheet', () => {
 
   it('tell whether an art is at work, and Arcane Skill’s bonus', () => {
     const o = graced(['arcane-skill'], { artSkill: 'notice' });
-    expect(hasArt(cwn, o, 'arcane-skill')).toBe(true);
-    expect(artSkillBonus(cwn, o, 'notice')).toBe(1);
-    expect(artSkillBonus(cwn, o, 'fix')).toBe(0);
-    expect(artSkillBonus(cwn, { ...o, darkArts: ['arcane-skill'] }, 'notice')).toBe(0);
+    expect(hasArt(cwn, o, 'arcane-skill', rules.mods)).toBe(true);
+    expect(artSkillBonus(cwn, o, 'notice', rules.mods)).toBe(1);
+    expect(artSkillBonus(cwn, o, 'fix', rules.mods)).toBe(0);
+    expect(artSkillBonus(cwn, { ...o, darkArts: ['arcane-skill'] }, 'notice', rules.mods)).toBe(0);
   });
 });
 

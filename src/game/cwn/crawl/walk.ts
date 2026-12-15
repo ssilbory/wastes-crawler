@@ -220,7 +220,10 @@ function spots(ctx: WastesContext, w: WastesWorld, rng: Rng, difficulty: number)
     // Arcane Skill in Notice: +1 (6.3.1.1).
     return {
       skill: o.skills.notice ?? null,
-      mod: Math.max(m.int, m.wis) + artSkillBonus(ctx.data, o, 'notice') + raceNotice(ctx.rules, o),
+      mod:
+        Math.max(m.int, m.wis) +
+        artSkillBonus(ctx.data, o, 'notice', ctx.rules.mods) +
+        raceNotice(ctx.rules, o),
     };
   });
   const score = (e: (typeof eyes)[number]) => (e.skill ?? -1) + e.mod;

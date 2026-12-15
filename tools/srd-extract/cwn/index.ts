@@ -30,6 +30,7 @@ import {
   extractSpiritForms,
   extractSpiritPowers,
 } from './magic.ts';
+import { extractArmorMods, extractCyberMods, extractDroneMods, extractWeaponMods } from './mods.ts';
 import { extractNpcs } from './npcs.ts';
 import { extractVehicleFittings, extractVehicleMods, extractVehicles } from './vehicles.ts';
 import type { CwnText } from './text.ts';
@@ -47,14 +48,18 @@ export function extractCwn(text: CwnText): CwnData {
     ),
     'gear-budgets': extractGearBudgets(text),
     armor: extractCwnArmor(text),
+    'armor-mods': extractArmorMods(text),
     weapons: extractCwnWeapons(text),
+    'weapon-mods': extractWeaponMods(text),
     gear: extractCwnGear(text),
     cyberware: extractCyberware(text),
+    'cyberware-mods': extractCyberMods(text),
     'install-tiers': extractInstallTiers(text),
     complications: extractComplications(text),
     'chrome-syndromes': extractChromeSyndromes(text),
     drones: extractDrones(text),
     'drone-fittings': extractDroneFittings(text),
+    'drone-mods': extractDroneMods(text),
     vehicles: extractVehicles(text),
     'vehicle-fittings': extractVehicleFittings(text),
     'vehicle-mods': extractVehicleMods(text),

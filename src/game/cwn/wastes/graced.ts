@@ -39,7 +39,7 @@ export function darkenArts(
   return apply(
     w,
     id,
-    setDarkArts(ctx.data, o, dark),
+    setDarkArts(ctx.data, o, dark, ctx.rules.mods),
     dark.length > 0
       ? `${o.name} lets ${dark.length} of their arts go dark.`
       : `${o.name}'s arts are all lit.`,

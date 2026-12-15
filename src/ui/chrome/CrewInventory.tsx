@@ -28,7 +28,9 @@ export function CrewInventory(props: {
 }) {
   const { operator: o, world } = props;
   const locked = busy(world);
-  const armor = o.inventory.find((i) => i.kind === 'armor' && i.id === o.worn);
+  const isWorn = (i: OperatorItem) =>
+    i.kind === 'armor' && i.id === o.worn && i.serial === o.wornSerial;
+  const armor = o.inventory.find(isWorn);
   const deck = o.inventory.find((i) => i.kind === 'deck' && i.id === o.deck);
   const pack = o.inventory.flatMap((item) => {
     if (item !== armor && item !== deck) return [item];
@@ -36,12 +38,11 @@ export function CrewInventory(props: {
   });
 
   function row(item: OperatorItem, active: boolean) {
-    const { kind, id } = item;
+    const { kind, id, serial } = item;
     const label = inventoryText([item]);
     const wearable =
       kind === 'armor' && wastesCtx.data.armor.some((a) => a.id === id && a.kind !== 'accessory');
-    const spare =
-      !active && ((kind === 'armor' && id === o.worn) || (kind === 'deck' && id === o.deck));
+    const spare = !active && (isWorn(item) || (kind === 'deck' && id === o.deck));
     const action =
       kind === 'armor' ? (active ? 'Take off' : 'Wear') : active ? 'Put away' : 'Use deck';
     return (
@@ -56,9 +57,11 @@ export function CrewInventory(props: {
         {!locked && !spare && (kind === 'deck' || wearable) && (
           <button
             type="button"
-            data-inventory-key={`${kind}:${id}`}
+            data-inventory-key={[kind, id, serial].filter(Boolean).join(':')}
             aria-label={`${action} ${label}`}
-            onClick={() => props.play((w) => equip(wastesCtx, w, o.id, kind, active ? null : id))}
+            onClick={() =>
+              props.play((w) => equip(wastesCtx, w, o.id, kind, active ? null : id, serial))
+            }
           >
             {action}
           </button>

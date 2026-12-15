@@ -76,7 +76,7 @@ describe('a mage', () => {
 
   it('has Effort from Int or Wis and Cast, less its cyber (6.1.1, 6.1.2)', () => {
     const o = mage({ skills: { ...mage().skills, cast: 2 } });
-    expect(effortMaxOf(cwn, o, { ...zero, wis: 1 })).toBe(3);
+    expect(effortMaxOf(cwn, o, { ...zero, wis: 1 }, rules.mods)).toBe(3);
     const chromed = {
       ...o,
       cyber: [
@@ -84,8 +84,8 @@ describe('a mage', () => {
         { id: 'nonesuch', complication: null },
       ],
     };
-    expect(effortMaxOf(cwn, chromed, { ...zero, wis: 1 })).toBe(1);
-    expect(effortMaxOf(cwn, mage({ edges: ['ghost', 'on-target'] }), zero)).toBe(0);
+    expect(effortMaxOf(cwn, chromed, { ...zero, wis: 1 }, rules.mods)).toBe(1);
+    expect(effortMaxOf(cwn, mage({ edges: ['ghost', 'on-target'] }), zero, rules.mods)).toBe(0);
   });
 
   it('prepares known spells up to the limit, once each (6.1.3.1)', () => {
@@ -134,7 +134,7 @@ describe('a mage', () => {
     // A mage without even Cast-0 (an old save) counts it as 0.
     const unskilled = mage({ skills: {} });
     expect(mageKit(cwn, rules, unskilled, zero, 0)?.cast).toBe(0);
-    expect(effortMaxOf(cwn, unskilled, zero)).toBe(1);
+    expect(effortMaxOf(cwn, unskilled, zero, rules.mods)).toBe(1);
     expect(preparedLimitOf(unskilled)).toBe(1);
   });
 });

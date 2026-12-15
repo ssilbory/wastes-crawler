@@ -10,6 +10,7 @@ import {
   weaponSize,
   type WeaponSize,
 } from '../../rules/cwn/drones.ts';
+import { NO_DRONE_MODS, type DroneModEffects } from './mod-effects.ts';
 
 export interface DroneLoadout {
   model: string;
@@ -39,6 +40,8 @@ export interface DroneStats {
   extrasCost: number;
   /** A mounted gun needs a Contact to buy. */
   restricted: boolean;
+  /** A mod a week without upkeep: it can't fly (2.8.3). */
+  grounded: boolean;
   problems: string[];
 }
 
@@ -55,7 +58,13 @@ function maxCopies(rule: FittingRule | undefined, enc: number | null): number {
   return rule?.max ?? 1;
 }
 
-export function droneStats(data: CwnData, rules: DroneRules, loadout: DroneLoadout): DroneStats {
+/** A loadout's numbers, with its mods' effects (3.8.2) added to the model's. */
+export function droneStats(
+  data: CwnData,
+  rules: DroneRules,
+  loadout: DroneLoadout,
+  mods: DroneModEffects = NO_DRONE_MODS,
+): DroneStats {
   const drone = data.drones.find((d) => d.id === loadout.model);
   if (!drone) {
     return {
@@ -75,16 +84,18 @@ export function droneStats(data: CwnData, rules: DroneRules, loadout: DroneLoado
       cost: 0,
       extrasCost: 0,
       restricted: false,
+      grounded: false,
       problems: [`unknown drone ${loadout.model}`],
     };
   }
   const problems: string[] = [];
   const base = drone.encumbrance;
   const portable = base !== null;
-  let ac = drone.ac;
-  let hp = drone.hp;
+  let ac = drone.ac + mods.ac;
+  let hp = drone.hp + Math.ceil((drone.hp * mods.hpPercent) / 100);
   let enc = base;
-  let hardpoints = drone.hardpoints;
+  let hardpoints = drone.hardpoints + mods.hardpoints;
+  const fittingsMax = drone.fittings + mods.fittings;
   let slots = 0;
   let batteryHours = BASE_BATTERY_HOURS;
   let autonomousAttack = false;
@@ -123,8 +134,8 @@ export function droneStats(data: CwnData, rules: DroneRules, loadout: DroneLoado
     autonomousAttack ||= rule?.autonomousAttack === true;
     targetingLogic ||= rule?.targetingLogic === true;
   }
-  if (slots > drone.fittings) {
-    problems.push(`${slots} fittings is more than the ${drone.name}'s ${drone.fittings}`);
+  if (slots > fittingsMax) {
+    problems.push(`${slots} fittings is more than the ${drone.name}'s ${fittingsMax}`);
   }
 
   const size = hardpointSize(base);
@@ -151,9 +162,9 @@ export function droneStats(data: CwnData, rules: DroneRules, loadout: DroneLoado
     hp,
     traumaTarget: drone.traumaTarget,
     encumbrance: enc,
-    move: drone.move,
+    move: { ...drone.move, meters: Math.max(1, drone.move.meters + mods.move) },
     fittingsUsed: slots,
-    fittingsMax: drone.fittings,
+    fittingsMax,
     hardpoints,
     hardpointSize: size,
     batteryHours,
@@ -162,6 +173,7 @@ export function droneStats(data: CwnData, rules: DroneRules, loadout: DroneLoado
     cost: drone.cost + extrasCost,
     extrasCost,
     restricted,
+    grounded: mods.grounded,
     problems,
   };
 }

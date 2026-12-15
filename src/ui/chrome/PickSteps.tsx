@@ -83,6 +83,7 @@ export function EdgesStep(props: StepProps) {
             cyberPenaltyOf(
               cwn,
               startingCyber(choices).map((id) => ({ id })),
+              chromeRules.mods,
             )
           }
           skills={chromeRules.magic.artSkills}

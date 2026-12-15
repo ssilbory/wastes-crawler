@@ -13,6 +13,7 @@ import {
   InstallTierSchema,
 } from './cyber.ts';
 import { DroneFittingSchema, DroneSchema } from './drones.ts';
+import { CyberModSchema, DroneModSchema, GearModSchema } from './mods.ts';
 import { CwnArmorSchema, CwnGearSchema, CwnWeaponSchema } from './equipment.ts';
 import { VehicleFittingSchema, VehicleModSchema, VehicleSchema } from './vehicles.ts';
 import {
@@ -41,14 +42,18 @@ export const CwnSchemas = {
   backgrounds: z.array(CwnBackgroundSchema).min(1),
   'gear-budgets': z.array(GearBudgetSchema).length(10),
   armor: z.array(CwnArmorSchema).min(1),
+  'armor-mods': z.array(GearModSchema).min(1),
   weapons: z.array(CwnWeaponSchema).min(1),
+  'weapon-mods': z.array(GearModSchema).min(1),
   gear: z.array(CwnGearSchema).min(1),
   cyberware: z.array(CyberwareSchema).min(1),
+  'cyberware-mods': z.array(CyberModSchema).min(1),
   'install-tiers': z.array(InstallTierSchema).length(5),
   complications: z.array(ComplicationSchema).length(12),
   'chrome-syndromes': z.array(ChromeSyndromeSchema).min(1),
   drones: z.array(DroneSchema).min(1),
   'drone-fittings': z.array(DroneFittingSchema).min(1),
+  'drone-mods': z.array(DroneModSchema).min(1),
   vehicles: z.array(VehicleSchema).min(1),
   'vehicle-fittings': z.array(VehicleFittingSchema).min(1),
   'vehicle-mods': z.array(VehicleModSchema).min(1),
@@ -75,6 +80,8 @@ export * from './common.ts';
 export * from './cyber.ts';
 export * from './cyber-rules.ts';
 export * from './drones.ts';
+export * from './mods.ts';
+export * from './mod-rules.ts';
 export * from './equipment.ts';
 export * from './npcs.ts';
 export * from './operator.ts';

@@ -89,13 +89,15 @@ export function TradePanel(props: {
       <ul>
         {world.crew.flatMap((o) =>
           o.inventory.map((item) => (
-            <li key={`${o.id}-${item.kind}-${item.id}`}>
+            <li key={`${o.id}-${item.kind}-${item.id}-${item.serial ?? ''}`}>
               {o.name}: {name(item.kind, item.id)} ×{item.quantity} ·{' '}
               {dollars(worth(ctx, item.kind, item.id))}{' '}
               <button
                 type="button"
                 aria-label={`Sell ${o.name}'s ${name(item.kind, item.id)}`}
-                onClick={() => play((w) => sell(ctx, w, o.id, item.kind, item.id, pay))}
+                onClick={() =>
+                  play((w) => sell(ctx, w, o.id, item.kind, item.id, pay, item.serial))
+                }
               >
                 Sell
               </button>

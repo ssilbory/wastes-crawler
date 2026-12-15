@@ -126,7 +126,10 @@ export function operatorCombatant(
     rangedAc: n.rangedAc,
     meleeAc: n.meleeAc,
     traumaTarget: n.traumaTarget,
-    weapons: ferocious(operatorWeapons(data, o, n.attackBonus, sheet.modifiers, lit), fierce),
+    weapons: ferocious(
+      operatorWeapons(data, rules.mods, o, n.attackBonus, sheet.modifiers, lit),
+      fierce,
+    ),
     attacksPerAction: 1,
     spareRounds: count('gear', [BULLETS]),
     skills: o.skills,
@@ -139,7 +142,7 @@ export function operatorCombatant(
     physicalSave: n.saves.physical,
     mentalSave: n.saves.mental,
     evasionSave: n.saves.evasion,
-    summon: summonKit(data, o, sheet.modifiers),
+    summon: summonKit(data, o, sheet.modifiers, rules.mods),
     luckSave: n.saves.luck,
     mage: mageKit(data, rules, o, sheet.modifiers, n.attackBonus),
     graced,
@@ -169,7 +172,7 @@ export function droneCombatant(
   pilot: Combatant,
   index: number,
 ): Combatant | null {
-  if (!drone.canPilot && drone.autonomousAttack === null) return null;
+  if ((!drone.canPilot && drone.autonomousAttack === null) || drone.stats.grounded) return null;
   const s = drone.stats;
   const lead = drone.autonomousAttack ?? (drone.pilotedAttack as number);
   return {

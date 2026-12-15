@@ -15,6 +15,7 @@ import {
   type ArtState,
 } from './graced.ts';
 import type { ChromeRules } from './evaluate.ts';
+import { armorModEffects, droneModEffects, workingCyber } from './mod-effects.ts';
 import { operatorNumbers, type OperatorNumbers } from './numbers.ts';
 import { raceCyber, raceRangedAc } from './race.ts';
 import { vehicleStats, type VehicleStats } from './vehicles.ts';
@@ -65,8 +66,9 @@ export function operatorSheet(data: CwnData, rules: ChromeRules, o: Operator): O
     o.syndromes,
     o.scores,
     raceCyber(rules, o.background),
+    rules.mods,
   );
-  const arts = isGraced(o) ? artState(data, o) : null;
+  const arts = isGraced(o) ? artState(data, o, rules.mods) : null;
   const lit = arts?.lit ?? [];
   const skin = artDefense(lit, o.level);
   const modifiers = applyLowestModifier(
@@ -80,6 +82,11 @@ export function operatorSheet(data: CwnData, rules: ChromeRules, o: Operator): O
     edges: o.edges,
     foci: o.foci,
     worn: o.worn,
+    armorMods: armorModEffects(
+      rules.mods,
+      o.inventory.find((i) => i.kind === 'armor' && i.id === o.worn && i.serial === o.wornSerial)
+        ?.mods,
+    ),
     rangedAcBonus: raceRangedAc(rules, o.background),
     cyber: {
       baseAc: Math.max(cyber.baseAc ?? 0, skin.baseAc ?? 0) || null,
@@ -90,7 +97,7 @@ export function operatorSheet(data: CwnData, rules: ChromeRules, o: Operator): O
     skills: o.skills,
     attackBonus: numbers.attackBonus,
     modifiers,
-    cyberIds: o.cyber.map((c) => c.id),
+    cyberIds: workingCyber(o),
   });
   return {
     scores: cyber.scores,
@@ -98,7 +105,7 @@ export function operatorSheet(data: CwnData, rules: ChromeRules, o: Operator): O
     cyber,
     numbers,
     drones: o.drones.map((d) => ({
-      ...droneSheet(droneStats(data, rules.drones, d), pilot),
+      ...droneSheet(droneStats(data, rules.drones, d, droneModEffects(rules.mods, d.mods)), pilot),
       hp: d.hp,
       focusGear: d.focusGear,
     })),

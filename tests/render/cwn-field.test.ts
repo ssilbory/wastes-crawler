@@ -102,7 +102,9 @@ describe('who acts', () => {
 
   it('lists the crew still up, with what they have left', () => {
     const b = battle([fighter('rook', { mainUsed: true }), down(), foe('f')]);
-    expect(actorsOf(b)).toEqual([{ id: 'rook', name: 'rook', main: false, move: true }]);
+    expect(actorsOf(b)).toEqual([
+      { id: 'rook', name: 'rook', main: false, move: true, ready: false },
+    ]);
   });
 
   it('keeps the one picked, else the first with a Main action left', () => {
@@ -123,6 +125,13 @@ describe('who acts', () => {
     expect(nextActor(b, 'b')).toBe('a');
     expect(nextActor(b, 'a')).toBeNull();
     expect(nextActor(battle([fighter('a'), fighter('b')]), 'a')).toBe('b');
+  });
+
+  it('counts a driver with a stunt left, though the wheel took their Main (2.4.8)', () => {
+    const driver = (patch = {}) => fighter('d', { mainUsed: true, driving: true, ...patch });
+    expect(whoActs(battle([driver(), fighter('g', { mainUsed: true })]), null)).toBe('d');
+    expect(nextActor(battle([fighter('a'), driver()]), 'a')).toBe('d');
+    expect(nextActor(battle([fighter('a'), driver({ stunt: true })]), 'a')).toBeNull();
   });
 });
 

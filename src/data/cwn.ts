@@ -1,9 +1,12 @@
 import armor from '../../data/cwn-srd/armor.json';
+import armorMods from '../../data/cwn-srd/armor-mods.json';
 import backgrounds from '../../data/cwn-srd/backgrounds.json';
 import chromeSyndromes from '../../data/cwn-srd/chrome-syndromes.json';
 import complications from '../../data/cwn-srd/complications.json';
 import cyberware from '../../data/cwn-srd/cyberware.json';
+import cyberwareMods from '../../data/cwn-srd/cyberware-mods.json';
 import droneFittings from '../../data/cwn-srd/drone-fittings.json';
+import droneMods from '../../data/cwn-srd/drone-mods.json';
 import drones from '../../data/cwn-srd/drones.json';
 import edges from '../../data/cwn-srd/edges.json';
 import foci from '../../data/cwn-srd/foci.json';
@@ -21,6 +24,7 @@ import programVerbs from '../../data/cwn-srd/program-verbs.json';
 import demons from '../../data/cwn-srd/demons.json';
 import watchdogs from '../../data/cwn-srd/watchdogs.json';
 import servers from '../../data/cwn-srd/servers.json';
+import weaponMods from '../../data/cwn-srd/weapon-mods.json';
 import weapons from '../../data/cwn-srd/weapons.json';
 import spells from '../../data/cwn-srd/spells.json';
 import { overcastTable as overcasting } from './overcasting.ts';
@@ -31,6 +35,7 @@ import artPoints from '../../data/cwn-srd/art-points.json';
 import cyberRules from '../../data/content/chrome/cyber-rules.json';
 import droneRules from '../../data/content/chrome/drone-rules.json';
 import vehicleRules from '../../data/content/chrome/vehicle-rules.json';
+import modRules from '../../data/content/chrome/mod-rules.json';
 import magicRules from '../../data/content/chrome/magic-rules.json';
 import wastes from '../../data/content/chrome/wastes.json';
 import creatures from '../../data/content/chrome/creatures.json';
@@ -47,6 +52,7 @@ import {
   CwnSchemas,
   CyberRulesSchema,
   DroneRulesSchema,
+  ModRulesSchema,
   VehicleRulesSchema,
   MagicRulesSchema,
   WastesContentSchema,
@@ -56,6 +62,7 @@ import {
   type CwnData,
   type CyberRules,
   type DroneRules,
+  type ModRules,
   type VehicleRules,
   type MagicRules,
   type WastesContent,
@@ -70,14 +77,18 @@ export const SHIPPED_CWN: Record<keyof CwnData, unknown> = {
   backgrounds,
   'gear-budgets': gearBudgets,
   armor,
+  'armor-mods': armorMods,
   weapons,
+  'weapon-mods': weaponMods,
   gear,
   cyberware,
+  'cyberware-mods': cyberwareMods,
   'install-tiers': installTiers,
   complications,
   'chrome-syndromes': chromeSyndromes,
   drones,
   'drone-fittings': droneFittings,
+  'drone-mods': droneMods,
   vehicles,
   'vehicle-fittings': vehicleFittings,
   'vehicle-mods': vehicleMods,
@@ -124,6 +135,13 @@ export const SHIPPED_VEHICLE_RULES: unknown = vehicleRules;
 
 export function loadVehicleRules(): VehicleRules {
   return parseShipped(VehicleRulesSchema, SHIPPED_VEHICLE_RULES) as VehicleRules;
+}
+
+/** The authored Chrome Wastes gear mod rules (data/content/chrome/mod-rules.json). */
+export const SHIPPED_MOD_RULES: unknown = modRules;
+
+export function loadModRules(): ModRules {
+  return parseShipped(ModRulesSchema, SHIPPED_MOD_RULES) as ModRules;
 }
 
 /** The authored Chrome Wastes spell rules (data/content/chrome/magic-rules.json). */

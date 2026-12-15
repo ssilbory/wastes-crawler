@@ -3,11 +3,19 @@
 // magic-rules.json can be bought, they work as soon as they're bought, and when cyber leaves too
 // few art points the player picks which arts go dark.
 import type { Attribute } from '../../data/schemas/index.ts';
-import type { CwnData, GracedArt, GracedArtRule, Operator } from '../../data/schemas/cwn/index.ts';
+import type {
+  CwnData,
+  FittedMod,
+  GracedArt,
+  GracedArtRule,
+  ModRules,
+  Operator,
+} from '../../data/schemas/cwn/index.ts';
 import { artPointsEarned, cyberArtPenalty, skinOfSteel } from '../../rules/cwn/graced.ts';
 import type { Result } from './advance.ts';
 import { fail, OK, type OperatorChoices, type StepStatus } from './choices.ts';
 import type { ChromeRules } from './evaluate.ts';
+import { implantStrains } from './mod-effects.ts';
 
 export const GRACED = 'graced';
 export const ARCANE_SKILL = 'arcane-skill';
@@ -28,8 +36,12 @@ const costOf = (data: CwnData, ids: readonly string[]) =>
   ids.reduce((t, id) => t + artCost(data, id), 0);
 
 /** 6.3.2: the art points the installed cyber takes away. */
-export function cyberPenaltyOf(data: CwnData, cyber: readonly { id: string }[]): number {
-  return cyberArtPenalty(cyber.map((c) => data.cyberware.find((x) => x.id === c.id)?.strain ?? 0));
+export function cyberPenaltyOf(
+  data: CwnData,
+  cyber: readonly { id: string; mods?: readonly FittedMod[] | undefined }[],
+  mods: ModRules,
+): number {
+  return cyberArtPenalty(implantStrains(data, mods, cyber));
 }
 
 export interface ArtState {
@@ -45,9 +57,9 @@ export interface ArtState {
   forced: string[];
 }
 
-export function artState(data: CwnData, o: ArtHolder): ArtState {
+export function artState(data: CwnData, o: ArtHolder, mods: ModRules): ArtState {
   const earned = artPointsEarned(data['art-points'], o.level);
-  const penalty = cyberPenaltyOf(data, o.cyber);
+  const penalty = cyberPenaltyOf(data, o.cyber, mods);
   const points = earned - penalty;
   const lit = o.arts.filter((a) => !o.darkArts.includes(a));
   const forced: string[] = [];
@@ -64,16 +76,16 @@ export function artState(data: CwnData, o: ArtHolder): ArtState {
 }
 
 /** The arts working now; none for anyone but the Graced. */
-export const litArts = (data: CwnData, o: ArtHolder): string[] =>
-  isGraced(o) ? artState(data, o).lit : [];
+export const litArts = (data: CwnData, o: ArtHolder, mods: ModRules): string[] =>
+  isGraced(o) ? artState(data, o, mods).lit : [];
 
 /** Whether this art is at work for the operator. */
-export const hasArt = (data: CwnData, o: Operator, id: string): boolean =>
-  litArts(data, o).includes(id);
+export const hasArt = (data: CwnData, o: Operator, id: string, mods: ModRules): boolean =>
+  litArts(data, o, mods).includes(id);
 
 /** Arcane Skill: +1 to checks of its skill (6.3.1.1). */
-export const artSkillBonus = (data: CwnData, o: Operator, skill: string): number =>
-  o.artSkill === skill && hasArt(data, o, ARCANE_SKILL) ? 1 : 0;
+export const artSkillBonus = (data: CwnData, o: Operator, skill: string, mods: ModRules): number =>
+  o.artSkill === skill && hasArt(data, o, ARCANE_SKILL, mods) ? 1 : 0;
 
 /** Brazen Thews, Faultless Grace, and Inexhaustible Vigor: +1 to a modifier each. */
 export function artBonuses(
@@ -147,7 +159,7 @@ export function buyArt(
     if (problem) return no(problem);
   }
   const below = o.arts.find((a) => lineOf(rules, id).includes(a)) ?? null;
-  const state = artState(data, o);
+  const state = artState(data, o, rules.mods);
   const cost = artCost(data, id) - (below ? artCost(data, below) : 0);
   if (state.spent + cost > state.points)
     return no(
@@ -165,10 +177,15 @@ export function buyArt(
 }
 
 /** Sam's call: the player picks which arts go dark while cyber leaves too few points. */
-export function setDarkArts(data: CwnData, o: Operator, dark: readonly string[]): Result {
+export function setDarkArts(
+  data: CwnData,
+  o: Operator,
+  dark: readonly string[],
+  mods: ModRules,
+): Result {
   if (dark.some((a) => !o.arts.includes(a))) return no(`${o.name} doesn't have that art`);
   const lit = o.arts.filter((a) => !dark.includes(a));
-  const points = Math.max(0, artState(data, o).points);
+  const points = Math.max(0, artState(data, o, mods).points);
   if (costOf(data, lit) > points)
     return no(`those arts need ${costOf(data, lit)} art points; ${o.name} has ${points}`);
   return { ok: true, operator: { ...o, darkArts: o.arts.filter((a) => dark.includes(a)) } };
@@ -195,7 +212,7 @@ export function evaluateArts(
   if (new Set(choices.arts).size !== choices.arts.length) return fail('each art once');
   if (choices.arts.some((a) => lineOf(rules, a).some((b) => choices.arts.includes(b))))
     return fail('one Alacrity art at most');
-  const points = artPointsEarned(data['art-points'], 1) - cyberPenaltyOf(data, cyber);
+  const points = artPointsEarned(data['art-points'], 1) - cyberPenaltyOf(data, cyber, rules.mods);
   const cost = costOf(data, choices.arts);
   if (cost > points) return fail(`those arts cost ${cost} art points of ${Math.max(0, points)}`);
   if (!choices.arts.includes(ARCANE_SKILL))

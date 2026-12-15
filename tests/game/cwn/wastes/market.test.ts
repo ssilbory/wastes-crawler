@@ -91,6 +91,33 @@ describe('a trade post (Sam’s calls: Trade, Prices)', () => {
     expect(sell(townCtx, w, 'a', 'weapon', 'rifle', 'scrap')).toBe('there’s no trade post here');
   });
 
+  it('sells a modded unit by its serial at base worth, and buys into plain stacks', () => {
+    const w = inTown();
+    const a = nth(w.crew, 0);
+    const modded = {
+      kind: 'weapon' as const,
+      id: 'knife',
+      quantity: 1,
+      serial: 's1',
+      mods: [{ id: 'savage-impact' }],
+    };
+    w.crew = [{ ...a, inventory: [modded] }];
+    expect(sell(townCtx, w, 'a', 'weapon', 'knife', 'scrap')).toBe('they don’t have that');
+    const before = w.stash.scrap;
+    expect(sell(townCtx, w, 'a', 'weapon', 'knife', 'scrap', 's1')).toBeNull();
+    expect(w.stash.scrap - before).toBe(
+      Math.floor(worth(townCtx, 'weapon', 'knife') / townCtx.content.currency.scrap),
+    );
+    expect(nth(w.crew, 0).inventory).toEqual([]);
+    const g = nth(stockHere(townCtx, w), 6);
+    w.crew = [{ ...a, inventory: [{ ...modded, kind: g.kind, id: g.id }] }];
+    expect(buy(townCtx, w, g.kind, g.id, 'a', 'scrap')).toBeNull();
+    expect(nth(w.crew, 0).inventory).toEqual([
+      { ...modded, kind: g.kind, id: g.id },
+      { kind: g.kind, id: g.id, quantity: 1 },
+    ]);
+  });
+
   it('keeps worn armor on when a spare is sold', () => {
     const w = inTown();
     const a = nth(w.crew, 0);

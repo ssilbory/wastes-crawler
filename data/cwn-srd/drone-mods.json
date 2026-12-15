@@ -1,0 +1,90 @@
+[
+  {
+    "id": "additional-fitting",
+    "name": "Additional Fitting",
+    "source": {
+      "section": "3.8.2"
+    },
+    "fix": 1,
+    "drive": 1,
+    "costPercent": 50,
+    "text": "Careful optimization of power lines and chassis reinforcement allows for adding an additional fitting to the drone. Man-portable drones add one point of Encumbrance, though this doesn’t affect their maximum hardpoint weapon size. The cost is 50% of the drone’s base cost."
+  },
+  {
+    "id": "additional-hardpoint",
+    "name": "Additional Hardpoint",
+    "source": {
+      "section": "3.8.2"
+    },
+    "fix": 1,
+    "drive": 1,
+    "costPercent": 50,
+    "text": "By rearranging wiring, adding mass, and overriding safety protocols, an additional hardpoint can be added to a drone. This mod adds one point of Encumbrance to portable drones, though this doesn’t affect their maximum weapon size. The cost is 50% of the drone’s base cost plus the weapon."
+  },
+  {
+    "id": "battery-swapping",
+    "name": "Battery Swapping",
+    "source": {
+      "section": "3.8.2"
+    },
+    "fix": 1,
+    "drive": 1,
+    "costPercent": 10,
+    "text": "Replacing proprietary battery systems with off-the-shelf models allows man-portable drones to have their battery swapped with a minute of work. Backup batteries cost 10% of the drone’s base cost and count as Enc 1 items, and this mod itself costs 10% of the drone’s base cost."
+  },
+  {
+    "id": "boosted-engine",
+    "name": "Boosted Engine",
+    "source": {
+      "section": "3.8.2"
+    },
+    "fix": 1,
+    "drive": 2,
+    "costPercent": 25,
+    "text": "The drone’s engines are tuned to optimize speed, increasing its Move rate by 10m. It costs 25% of the drone’s base cost."
+  },
+  {
+    "id": "heavy-plating",
+    "name": "Heavy Plating",
+    "source": {
+      "section": "3.8.2"
+    },
+    "fix": 1,
+    "drive": 2,
+    "costPercent": 25,
+    "text": "Strategic armor reinforcement improves its base AC by 2, but decreases its Move rate by 5m. It also increases its effective Encumbrance by 1 if it’s man-portable. The cost is 25% of the drone’s base cost."
+  },
+  {
+    "id": "quick-launch",
+    "name": "Quick Launch",
+    "source": {
+      "section": "3.8.2"
+    },
+    "fix": 1,
+    "drive": 2,
+    "costPercent": 10,
+    "text": "A packed man-portable drone is modified to deploy itself as an On Turn action by its controller instead of a Main Action, even if it’s currently Stowed. The cost is 10% of the drone’s base cost."
+  },
+  {
+    "id": "redundant-systems",
+    "name": "Redundant Systems",
+    "source": {
+      "section": "3.8.2"
+    },
+    "fix": 2,
+    "drive": 2,
+    "costPercent": 50,
+    "text": "Careful duplication of critical systems increases the drone’s hit points by 25% of its unmodified base score, rounded up. The extra mass increases the Encumbrance of man-portable drones by 1. The cost is 50% of the drone’s base cost."
+  },
+  {
+    "id": "stripped-fittings",
+    "name": "Stripped Fittings",
+    "source": {
+      "section": "3.8.2"
+    },
+    "fix": 2,
+    "drive": 1,
+    "costPercent": 10,
+    "text": "Mass and power allocated to a man-portable drone’s fittings are removed. The drone’s maximum fitting total is decreased by 1 and its Encumbrance rating is reduced by 1, to a minimum of 1. The cost is 10% of the drone’s base cost."
+  }
+]

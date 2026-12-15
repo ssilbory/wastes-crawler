@@ -269,4 +269,19 @@ describe('the clinic (CWN 2.5.1, 2.5.3, 3.6.8.1)', () => {
     w.position = { col: 2, row: 1 };
     expect(therapy(townCtx, w, createRng('x'), 'a', 'scrap')).toBe('there’s no clinic here');
   });
+
+  it('counts a working Tailored Interface in the Alienation floor', () => {
+    const armor = (days?: number) => ({
+      id: 'dermal-armor-ii',
+      complication: null,
+      mods: [{ id: 'tailored-interface', ...(days ? { days } : {}) }],
+    });
+    const w = inTown([operator('a', { cyber: [armor()], alienation: 2 })]);
+    expect(therapy(townCtx, w, createRng('x'), 'a', 'scrap')).toBeNull();
+    expect(a(w).alienation).toBe(1);
+    const lapsed = inTown([operator('a', { cyber: [armor(1)], alienation: 2 })]);
+    expect(therapy(townCtx, lapsed, createRng('x'), 'a', 'scrap')).toBe(
+      'therapy can’t lower it further',
+    );
+  });
 });

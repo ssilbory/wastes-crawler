@@ -1,7 +1,14 @@
 // An operator's cyber (vendor/cwn-srd/ 3.6.7, 3.6.8) and the Wired Edge's starting cyber (1.5.2):
 // what the installed systems do to the sheet, and whether a set of them can be installed.
 import type { Attribute } from '../../data/schemas/index.ts';
-import type { CwnData, Cyberware, CyberEffect, CyberRules } from '../../data/schemas/cwn/index.ts';
+import type {
+  CwnData,
+  Cyberware,
+  CyberEffect,
+  CyberRules,
+  FittedMod,
+  ModRules,
+} from '../../data/schemas/cwn/index.ts';
 import type { CwnScores } from '../../rules/cwn/core.ts';
 import {
   alienationFor,
@@ -10,6 +17,7 @@ import {
   effectiveStrain,
   strainAllowance,
 } from '../../rules/cwn/cyber.ts';
+import { cyberMods, stopped } from './mod-effects.ts';
 
 /** 1.5.2 Wired: up to $200,000 of cyber at creation, installed and maintained for free. */
 export const WIRED_BUDGET = 200_000;
@@ -18,6 +26,8 @@ export interface InstalledCyber {
   id: string;
   /** A 3.6.1.1 complication's id, from a surgery that went partly wrong. */
   complication: string | null;
+  /** Mods fitted to it (3.6.6). */
+  mods?: readonly FittedMod[] | undefined;
 }
 
 export interface CyberState {
@@ -54,6 +64,8 @@ export function cyberState(
   base: CwnScores,
   /** A race's extra Strain for each system, and its change to the maximum (8f1). */
   race: { strain: number; strainMax: number } = { strain: 0, strainMax: 0 },
+  /** The gear mod rules, for systems' mods (3.6.6); none at operator creation. */
+  modRules: ModRules | null = null,
 ): CyberState {
   const problems: string[] = [];
   const ids = installed.map((c) => c.id);
@@ -81,8 +93,11 @@ export function cyberState(
       problems.push(`${system.name} can only be installed once`);
     }
     const halved = (effect?.halvedBy ?? []).some((h) => ids.includes(h));
+    const mods = cyberMods(modRules, c.mods);
+    const modded = (f: (r: (typeof mods)[number]) => number | undefined) =>
+      mods.reduce((n, r) => n + (f(r) ?? 0), 0);
     const strain =
-      effectiveStrain(system.strain, halved) +
+      Math.max(0, effectiveStrain(system.strain, halved) + modded((r) => r.strain)) +
       copies * (effect?.repeatStrain ?? 0) +
       (c.complication === 'inefficient' ? 0.5 : 0) +
       (c.complication === 'uncooperative' &&
@@ -94,7 +109,10 @@ export function cyberState(
     rawStrain += strain + race.strain;
     alienation += alienationFor(strain, system.type === 'nerve');
     cost += system.cost;
-    if (effect?.baseAc !== undefined) baseAc = Math.max(baseAc ?? 0, effect.baseAc);
+    // 2.8.3: a mod a week unkept stops the system; it still holds its Strain.
+    if (stopped(c.mods)) continue;
+    if (effect?.baseAc !== undefined)
+      baseAc = Math.max(baseAc ?? 0, effect.baseAc + modded((r) => r.baseAc));
     traumaTarget += effect?.traumaTarget ?? 0;
     ignoresFirstShock ||= effect?.ignoresFirstShock === true;
     if (effect?.strainCapacity !== undefined)

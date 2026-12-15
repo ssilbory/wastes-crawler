@@ -112,3 +112,23 @@ it('rejects stale loadouts in a site when the deck is missing', () => {
   expect(transfer(ctx, w, s(), 'h', 'b', code)).toContain('rig');
   expect(moveCode(ctx, w, s(), 'h', 'stun', 'stick')).toContain('rig');
 });
+
+it('hands a modded unit over whole, never merged into a plain stack', () => {
+  const modded = { ...suit, serial: 's1', mods: [{ id: 'customized' }] };
+  const w = newWastesWorld(
+    ctx,
+    [
+      operator('a', { inventory: [suit, modded], worn: suit.id, wornSerial: 's1' }),
+      operator('b', { inventory: [suit] }),
+    ],
+    s(),
+  );
+  expect(transfer(ctx, w, s(), 'a', 'b', { kind: 'armor', id: suit.id, serial: 's2' })).toBe(
+    'No such item.',
+  );
+  expect(transfer(ctx, w, s(), 'a', 'b', modded)).toBeNull();
+  expect(nth(w.crew, 0)).toMatchObject({ inventory: [suit], worn: null });
+  expect(nth(w.crew, 1).inventory).toEqual([suit, modded]);
+  expect(transfer(ctx, w, s(), 'a', 'b', suit)).toBeNull();
+  expect(nth(w.crew, 1).inventory).toEqual([{ ...suit, quantity: 2 }, modded]);
+});

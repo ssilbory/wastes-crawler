@@ -39,7 +39,7 @@ export function takeLoot(ctx: WastesContext, w: WastesWorld, rng: Rng, loot: Cra
   const items = loot.items.filter((i) => rng.int(1, i.odds) === 1);
   let inventory = lead.inventory;
   for (const i of items) {
-    const has = inventory.find((x) => x.kind === i.kind && x.id === i.id);
+    const has = inventory.find((x) => x.kind === i.kind && x.id === i.id && !x.serial);
     inventory = has
       ? inventory.map((x) => (x === has ? { ...x, quantity: x.quantity + 1 } : x))
       : [...inventory, { kind: i.kind, id: i.id, quantity: 1 }];
@@ -125,12 +125,16 @@ function bestCheck(
   // Arcane Skill: +1, and no tools needed (6.3.1.1).
   return bestOf(
     walkers(w)
-      .filter((o) => tool === null || has(o, tool) || artSkillBonus(ctx.data, o, skill) > 0)
+      .filter(
+        (o) =>
+          tool === null || has(o, tool) || artSkillBonus(ctx.data, o, skill, ctx.rules.mods) > 0,
+      )
       .map((o) => ({
         o,
         skill: o.skills[skill] ?? null,
         mod:
-          operatorSheet(ctx.data, ctx.rules, o).modifiers[attr] + artSkillBonus(ctx.data, o, skill),
+          operatorSheet(ctx.data, ctx.rules, o).modifiers[attr] +
+          artSkillBonus(ctx.data, o, skill, ctx.rules.mods),
       })),
   );
 }

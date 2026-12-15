@@ -57,7 +57,8 @@ export function passDay(
       if (w.frail.some((f) => f.id === o.id)) return o;
       // A troll's Fast healing (8f1) does the same, and the two don't add up.
       const fast =
-        hasArt(ctx.data, o, 'refulgent-vitality') || hasTrait(ctx.rules, o, 'fast-healing');
+        hasArt(ctx.data, o, 'refulgent-vitality', ctx.rules.mods) ||
+        hasTrait(ctx.rules, o, 'fast-healing');
       const healed = naturalHealing(o.level) * (fast ? VITALITY_HEALING : 1);
       return { ...o, hp: Math.min(o.maxHp, o.hp + healed) };
     });

@@ -5,6 +5,7 @@ import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { neighbors, hexKey } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { droneStats } from '../drones.ts';
+import { droneModEffects } from '../mod-effects.ts';
 import { foeName, rollEncounter } from './encounters.ts';
 import { viewOf } from './map.ts';
 import { addLog, explore, type WastesContext } from './world.ts';
@@ -18,9 +19,13 @@ export function scouts(
     o.skills.drive === undefined
       ? []
       : o.drones.flatMap((d, i) => {
-          const stats = droneStats(ctx.data, ctx.rules.drones, d);
+          const mods = droneModEffects(ctx.rules.mods, d.mods);
+          const stats = droneStats(ctx.data, ctx.rules.drones, d, mods);
           const ready =
-            stats.move?.mode === 'fly' && d.hp > 0 && !w.dronesFlown.includes(`${o.id}:${i}`);
+            stats.move?.mode === 'fly' &&
+            !stats.grounded &&
+            d.hp > 0 &&
+            !w.dronesFlown.includes(`${o.id}:${i}`);
           return ready ? [{ operator: o.id, drone: i, name: `${o.name}'s ${stats.name}` }] : [];
         }),
   );

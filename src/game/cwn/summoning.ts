@@ -2,11 +2,18 @@
 // in docs/rules-adaptation.md (Chrome Wastes summoners): designs are made at the rig and summoned
 // from the list; only the powers in data/content/chrome/magic-rules.json can be picked.
 import type { Attribute } from '../../data/schemas/index.ts';
-import type { CwnData, Operator, SpiritDesign, SpiritForm } from '../../data/schemas/cwn/index.ts';
+import type {
+  CwnData,
+  ModRules,
+  Operator,
+  SpiritDesign,
+  SpiritForm,
+} from '../../data/schemas/cwn/index.ts';
 import { summonerEffortMax } from '../../rules/cwn/summoning.ts';
 import type { Result } from './advance.ts';
 import type { SummonKit } from './combat/types.ts';
 import type { ChromeRules } from './evaluate.ts';
+import { implantStrains } from './mod-effects.ts';
 
 export const SUMMONER = 'summoner';
 export const isSummoner = (o: { edges: readonly string[] }) => o.edges.includes(SUMMONER);
@@ -17,9 +24,10 @@ export function summonEffortMaxOf(
   data: CwnData,
   o: Operator,
   modifiers: Record<Attribute, number>,
+  mods: ModRules,
 ): number {
   if (!isSummoner(o)) return 0;
-  const strains = o.cyber.map((c) => data.cyberware.find((x) => x.id === c.id)?.strain ?? 0);
+  const strains = implantStrains(data, mods, o.cyber);
   return summonerEffortMax(modifiers.con, modifiers.cha, summonOf(o), strains);
 }
 
@@ -76,9 +84,10 @@ export function summonKit(
   data: CwnData,
   o: Operator,
   modifiers: Record<Attribute, number>,
+  mods: ModRules,
 ): SummonKit | null {
   if (!isSummoner(o)) return null;
-  const effort = summonEffortMaxOf(data, o, modifiers);
+  const effort = summonEffortMaxOf(data, o, modifiers, mods);
   return {
     summon: summonOf(o),
     level: o.level,
