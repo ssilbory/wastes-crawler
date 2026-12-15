@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { here } from '../../../../src/game/cwn/crawl/levels.ts';
 import { stepCrew } from '../../../../src/game/cwn/crawl/walk.ts';
+import { placeOf } from '../../../../src/game/cwn/jobs/content.ts';
+import { jobPlace } from '../../../../src/game/cwn/jobs/progress.ts';
 import { copyFile, moveNode } from '../../../../src/game/cwn/net/actions.ts';
 import { endRound, waitOut } from '../../../../src/game/cwn/net/defenders.ts';
 import { jackIn } from '../../../../src/game/cwn/net/session.ts';
@@ -9,6 +11,7 @@ import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { nth } from '../combat/helpers.ts';
 import { lead } from '../crawl/helpers.ts';
+import { withJob } from '../jobs/helpers.ts';
 import { operator } from '../wastes/helpers.ts';
 import { townCtx } from '../wastes/town.ts';
 import { hacker, inside, netCtx, s } from './helpers.ts';
@@ -82,6 +85,22 @@ describe('defenders and rounds (CWN 4.1.5, 4.2.3, 4.4)', () => {
     expect(here(ctx, w).state.net.alertSteps).toBe(steps);
     for (let i = 0; i < 10; i++) endRound(ctx, w, s());
     expect((w.crawl as NonNullable<typeof w.crawl>).minutes).toBe(3);
+  });
+
+  it('charts the buyer a job names as their datafile is copied', () => {
+    const c = withJob({
+      objectives: [{ kind: 'fetch', site: 'test-site', item: null, text: 'x', back: 'y' }],
+    });
+    const plain = netCtx({ paydata: { files: 1, value: 500, encrypted: false } });
+    const givers = c.jobs.givers.map((g) => (g.id === 'imani-cole' ? { ...g, site: 'gate' } : g));
+    const sent = { ...plain, jobs: { ...c.jobs, givers } };
+    const w = atServer(sent, [hacker({ loaded: ['stun'] }), lead()]);
+    w.quests = { 'odd-job': { status: 'active', step: 0, acceptedDay: 1 } };
+    const { map, site } = placeOf(sent.content, 'gate');
+    w.explored = {};
+    expect(copyFile(sent, w)).toBeNull();
+    expect(jobPlace(sent, w, 'odd-job')?.site.id).toBe('gate');
+    expect(w.explored[map.id]).toContain(`${site.col},${site.row}`);
   });
 
   it('moves nodes along connections, not wireless; copies only into free Memory', () => {
