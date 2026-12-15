@@ -10,12 +10,21 @@ import {
   jobDifficulty,
 } from '../game/cwn/wastes/camp-plan.ts';
 import { lostRest } from '../game/cwn/wastes/day.ts';
+import {
+  canHelp,
+  canLead,
+  openProjects,
+  projectFor,
+  type OpenProject,
+} from '../game/cwn/wastes/mod-projects.ts';
 import { siteHere } from '../game/cwn/wastes/sites.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { checkChance } from '../rules/cwn/camp.ts';
 
 export interface CampOption {
   job: CampJob;
+  /** The mod job's project, by its serial. */
+  project?: string;
   label: string;
 }
 
@@ -25,6 +34,8 @@ export interface CampRow {
   /** Downed operators only sleep. */
   canWork: boolean;
   options: CampOption[];
+  /** The project they'd work on unless they pick another, by its serial. */
+  project?: string;
 }
 
 export interface CampView {
@@ -38,6 +49,7 @@ const JOB_NAMES: Record<CampJob, string> = {
   rig: 'Work on the rig',
   scavenge: 'Scavenge nearby',
   patch: 'Patch up the crew',
+  mod: 'Work on a mod',
 };
 
 const ATTRIBUTE: Record<'int' | 'dex' | 'wis', string> = { int: 'Int', dex: 'Dex', wis: 'Wis' };
@@ -48,7 +60,7 @@ const signed = (n: number) => (n < 0 ? `${n}` : `+${n}`);
 function optionLabel(
   ctx: WastesContext,
   o: WastesWorld['crew'][number],
-  job: CampJob,
+  job: Exclude<CampJob, 'mod'>,
   dc: number,
 ): string {
   if (job === 'sleep') return JOB_NAMES.sleep;
@@ -61,18 +73,37 @@ function optionLabel(
   return `${JOB_NAMES[job]} · ${attrs}/${skill} ${signed(bonus)}${odds}${kit}`;
 }
 
+/** An option for each mod under way, to build it or, short of the skills, to help (2.8.2). */
+function modOptions(o: WastesWorld['crew'][number], open: readonly OpenProject[]): CampOption[] {
+  if (!canHelp(o)) return [];
+  return open.map((p) => ({
+    job: 'mod',
+    project: p.project.serial,
+    label: `${canLead(o, p) ? 'Work on' : 'Help with'} ${projectText(p)}`,
+  }));
+}
+
+/** "Customized for Ana's Rifle · 28 nights left". */
+export const projectText = (p: OpenProject): string =>
+  `${p.mod.name} for ${p.gear.owner}'s ${p.gear.target.item.name} · ${p.project.left} night${p.project.left > 1 ? 's' : ''} left`;
+
 /** The panel's rows and notes for tonight. */
 export function campView(ctx: WastesContext, w: WastesWorld): CampView {
   const dc = jobDifficulty(ctx, w);
-  const rows = w.crew.map((o) => ({
-    id: o.id,
-    name: o.name,
-    canWork: canWork(o),
-    options: (canWork(o) ? CAMP_JOBS : (['sleep'] as const)).map((job) => ({
-      job,
-      label: optionLabel(ctx, o, job, dc),
-    })),
-  }));
+  const open = openProjects(ctx, w);
+  const rows = w.crew.map((o): CampRow => {
+    const up = canWork(o);
+    const serial = projectFor(o, open, w.modWork)?.project.serial;
+    return {
+      ...(serial === undefined ? {} : { project: serial }),
+      id: o.id,
+      name: o.name,
+      canWork: up,
+      options: (up ? CAMP_JOBS : (['sleep'] as const)).flatMap((job) =>
+        job === 'mod' ? modOptions(o, open) : [{ job, label: optionLabel(ctx, o, job, dc) }],
+      ),
+    };
+  });
   const lost = lostRest(w);
   const site = siteHere(ctx, w);
   const alert = w.crew.find((o) => canWork(o) && o.foci.some((f) => f.id === 'alert'));

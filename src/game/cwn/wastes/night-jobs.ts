@@ -1,6 +1,6 @@
 // A quiet night's jobs at camp (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Camp):
-// Int/Fix on the rig, Wis/Survive scavenging, and Int or Dex/Heal first aid with a medkit
-// (vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt 2.3.0, 2.5.4, 3.9.1).
+// Int/Fix on the rig, Wis/Survive scavenging, Int or Dex/Heal first aid with a medkit, and mods
+// (mod-projects.ts) (vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt 2.3.0, 2.5.4, 3.9.1).
 import type { CampJob, CampPlan, Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { siteHere } from './sites.ts';
 import { failedBy, scavengeFind } from '../../../rules/cwn/camp.ts';
@@ -9,6 +9,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { canWork, hasMedkit, jobCheck, jobDifficulty, patients } from './camp-plan.ts';
 import { pickEncounter } from './encounters.ts';
 import { storeFuel } from './fuel.ts';
+import { modNight } from './mod-projects.ts';
 import type { RigWork } from './road.ts';
 import { addLog, replaceOperator, type WastesContext } from './world.ts';
 
@@ -80,11 +81,12 @@ function patchJob(ctx: WastesContext, w: WastesWorld, rng: Rng, plan: CampPlan, 
   }
 }
 
-/** The night's jobs, in order: the rig, scavenging, then first aid. */
+/** The night's jobs, in order: the rig, scavenging, first aid, then mods. */
 export function nightJobs(ctx: WastesContext, w: WastesWorld, rng: Rng, plan: CampPlan): NightWork {
   const dc = jobDifficulty(ctx, w);
   const rigWork = rigJob(ctx, w, rng, plan, dc);
   const encounter = scavengeJob(ctx, w, rng, plan, dc);
   patchJob(ctx, w, rng, plan, dc);
+  modNight(ctx, w, workers(w, plan, 'mod'));
   return { rigWork, encounter };
 }

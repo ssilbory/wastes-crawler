@@ -7,15 +7,20 @@ import { rollDice } from '../../../rules/dice.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { MEDKITS } from '../combat/setup.ts';
 import { operatorSheet } from '../sheet.ts';
+import { rentHere } from './gear-build.ts';
 import { viewOf } from './map.ts';
+import { canLead, openProjects, projectFor, type OpenProject } from './mod-projects.ts';
 import { strainRoom } from './strain.ts';
 import { rigStats, type WastesContext } from './world.ts';
 
-export const CAMP_JOBS: readonly CampJob[] = ['sleep', 'watch', 'rig', 'scavenge', 'patch'];
+export const CAMP_JOBS: readonly CampJob[] = ['sleep', 'watch', 'rig', 'scavenge', 'patch', 'mod'];
+
+/** The jobs with a check: mod work takes nights, not a roll (Sam's call, Gear mods). */
+export type CheckedJob = Exclude<CampJob, 'sleep' | 'mod'>;
 
 /** Each working job's skill and the attributes it may pair with (the better one counts). */
 export const JOB_CHECKS: Record<
-  Exclude<CampJob, 'sleep'>,
+  CheckedJob,
   { skill: string; attributes: readonly ('int' | 'dex' | 'wis')[] }
 > = {
   watch: { skill: 'notice', attributes: ['wis'] },
@@ -25,19 +30,14 @@ export const JOB_CHECKS: Record<
 };
 
 /** 2.3.0: the skill, or -1 untrained, plus the better attribute modifier. */
-export function jobBonus(ctx: WastesContext, o: Operator, job: Exclude<CampJob, 'sleep'>): number {
+export function jobBonus(ctx: WastesContext, o: Operator, job: CheckedJob): number {
   const check = JOB_CHECKS[job];
   const mods = operatorSheet(ctx.data, ctx.rules, o).modifiers;
   return (o.skills[check.skill] ?? -1) + Math.max(...check.attributes.map((a) => mods[a]));
 }
 
 /** 2.3.0: a job's check, 2d6 plus its bonus. */
-export function jobCheck(
-  ctx: WastesContext,
-  o: Operator,
-  job: Exclude<CampJob, 'sleep'>,
-  rng: Rng,
-): number {
+export function jobCheck(ctx: WastesContext, o: Operator, job: CheckedJob, rng: Rng): number {
   return rollDice(rng, 2, 6).reduce((a, b) => a + b, 0) + jobBonus(ctx, o, job);
 }
 
@@ -56,18 +56,26 @@ export const hasMedkit = (o: Operator): boolean =>
 export const patients = (ctx: WastesContext, w: WastesWorld): Operator[] =>
   w.crew.filter((o) => o.hp < o.maxHp && strainRoom(ctx, w, o) >= 1);
 
-/** Every operator in the crew with a job: the plan's, or sleep for the downed and the new. */
+/**
+ * Every operator in the crew with a job: the plan's, or sleep for the downed and the new, and for
+ * the mod job once no project is left.
+ */
 export function sanitizePlan(w: WastesWorld, plan: CampPlan): CampPlan {
-  return Object.fromEntries(
-    w.crew.map((o) => [o.id, canWork(o) ? (plan[o.id] ?? 'sleep') : 'sleep']),
-  );
+  const job = (o: Operator): CampJob => {
+    const given = canWork(o) ? (plan[o.id] ?? 'sleep') : 'sleep';
+    return given === 'mod' && w.modProjects.length === 0 ? 'sleep' : given;
+  };
+  return Object.fromEntries(w.crew.map((o) => [o.id, job(o)]));
 }
 
-/** The best hands on the rig if damaged, first aid if needed, the watch, and scavenging. */
+/**
+ * The best hands on the rig if damaged, first aid if needed, the watch, a tech on each mod under
+ * way with a working Tool Rack, and scavenging.
+ */
 export function suggestCampPlan(ctx: WastesContext, w: WastesWorld): CampPlan {
   const plan: CampPlan = Object.fromEntries(w.crew.map((o) => [o.id, 'sleep']));
   let free = w.crew.filter(canWork);
-  const take = (job: Exclude<CampJob, 'sleep'>, fits: (o: Operator) => boolean = () => true) => {
+  const take = (job: CheckedJob, fits: (o: Operator) => boolean = () => true) => {
     const best = free
       .filter(fits)
       .reduce<Operator | null>(
@@ -81,6 +89,15 @@ export function suggestCampPlan(ctx: WastesContext, w: WastesWorld): CampPlan {
   if (w.rig.hp < rigStats(ctx, w).hp) take('rig');
   if (patients(ctx, w).length > 0) take('patch', hasMedkit);
   take('watch');
+  const projects = rentHere(ctx, w, 'weapon') === null ? [] : openProjects(ctx, w);
+  const taken = new Set<OpenProject>();
+  for (const o of free) {
+    const p = projectFor(o, projects, w.modWork);
+    if (!p || taken.has(p) || !canLead(o, p)) continue;
+    taken.add(p);
+    plan[o.id] = 'mod';
+  }
+  free = free.filter((o) => plan[o.id] !== 'mod');
   take('scavenge');
   return plan;
 }
@@ -90,7 +107,12 @@ export function planFor(ctx: WastesContext, w: WastesWorld): CampPlan {
   return w.campPlan ? sanitizePlan(w, w.campPlan) : suggestCampPlan(ctx, w);
 }
 
-/** Keeps the plan for travel's automatic camps. */
-export function confirmPlan(w: WastesWorld, plan: CampPlan): void {
+/** Keeps the plan, and who works on which mod, for travel's automatic camps. */
+export function confirmPlan(
+  w: WastesWorld,
+  plan: CampPlan,
+  modWork: WastesWorld['modWork'] = w.modWork,
+): void {
   w.campPlan = sanitizePlan(w, plan);
+  w.modWork = modWork;
 }
