@@ -482,3 +482,15 @@ The collar and shoulders show armor, an active deck and exposed cyberware.
 Visible eye implants glow cyan. The health gauge and portrait change together.
 Scratches appear at half health, a bandage at a quarter and closed eyes at
 zero. Healing clears those marks. The art uses existing save data.
+
+### V14b. Illustrated inventory
+
+The campaign character sheet shows worn armor and the active deck above
+the pack. A spare copy stays in the pack. Empty slots keep a dim outline
+of the gear that fits there.
+
+The deck and memory sticks have separate gauges with used and free counts.
+Copied files occupy deck space. An operator's sticks share one pool of
+slots. The program lists and transfer picker show which programs are on
+the deck, on a stick or back at the rig. While the operator is jacked in,
+the lists stay readable and the transfer controls disappear.

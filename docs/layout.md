@@ -162,7 +162,7 @@ One `*-view.ts` per screen or panel that turns game state into text or drawing d
 
 ### src/ui/ (Preact components and CSS)
 
-Chrome Wastes uses `chrome/level-progress.ts` for level and XP readouts in the campaign. `CrewInventory` shows the campaign operator's gear on `OperatorSheet`. Changes to armor and deck selection go through `src/game/cwn/wastes/inventory.ts`. The sheet also uses `CrewTransfers` and `DeckStorage` for crew handoffs and memory sticks (`transfers.ts`, `storage.ts`, and `data/content/chrome/memory-stick.json`).
+Chrome Wastes uses `chrome/level-progress.ts` for level and XP readouts in the campaign. `CrewInventory` shows the campaign operator's gear on `OperatorSheet`. `InventoryTile` draws the gear and program icons from `src/render/pixel/inventory.ts`. Changes to armor and deck selection go through `src/game/cwn/wastes/inventory.ts`. The sheet also uses `CrewTransfers` and `DeckStorage` for crew handoffs and memory sticks (`transfers.ts`, `storage.ts`, and `data/content/chrome/memory-stick.json`).
 
 Chrome Wastes overland art lives in `chrome/WastesChart` (highways, rig, landmarks and fog), `chrome/WastesTerrain` (map and legend tiles), `chrome/WastesSky` (daylight and distant storms), `chrome/DriveMotion` (the driven route and arrival), `chrome/wastes-chart.css` and `chrome/wastes-atmosphere.css`. The shared `world/HexMap` handles input, routes and the scale bar.
 
