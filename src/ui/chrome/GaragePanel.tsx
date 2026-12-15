@@ -65,8 +65,8 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
           <ul>
             {offers.map((o) => (
               <li key={o.mod.id} title={o.mod.text}>
-                <strong>{o.mod.name}</strong> · Fix-{o.mod.fix}/Drive-{o.mod.drive} ·{' '}
-                {o.components} components · {o.days} days · {dollars(o.dollars)}{' '}
+                <strong>{o.mod.name}</strong> · Fix-{o.mod.fix}/Drive-{o.mod.drive} · {o.components}{' '}
+                components · {o.days} days · {dollars(o.dollars)}{' '}
                 <button
                   type="button"
                   disabled={o.problem !== null}

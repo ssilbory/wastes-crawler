@@ -31,7 +31,7 @@ const mods = { str: 1, dex: 0, con: 0, int: 0, wis: 0, cha: -1 };
 
 describe('operator weapons (CWN 2.4.5, 2.4.6)', () => {
   it('folds in attack bonus, attribute, and skill, untrained at -2', () => {
-    const ws = operatorWeapons(cwn, rook, 1, mods);
+    const ws = operatorWeapons(cwn, rules.mods, rook, 1, mods);
     expect(ws.map((w) => w.id)).toEqual(['rifle', 'knife', 'unarmed-attack']);
     // Rifle: AB 1, Dex 0, Shoot-0. Knife: Str 1, Stab-0. Unarmed: no Punch, -2.
     expect(ws[0]).toMatchObject({ hit: 1, melee: false, twoHanded: true, range: { normal: 200 } });
@@ -63,6 +63,7 @@ describe('operator weapons (CWN 2.4.5, 2.4.6)', () => {
     };
     const untrained = operatorWeapons(
       cwn,
+      rules.mods,
       {
         ...o,
         skills: {},
@@ -76,7 +77,7 @@ describe('operator weapons (CWN 2.4.5, 2.4.6)', () => {
       damageBonus: 2,
     });
     expect(untrained.find((w) => w.id === 'knife')).toMatchObject({ damageBonus: 1 + 2 });
-    const ws = operatorWeapons(cwn, o, 3, mods);
+    const ws = operatorWeapons(cwn, rules.mods, o, 3, mods);
     expect(ws.map((w) => w.id)).toEqual(['light-pistol', 'rifle', 'knife', 'unarmed-attack']);
     expect(ws[0]).toMatchObject({ damageBonus: 0 + 2 + 1, traumaBonus: 1, twoHanded: false });
     expect(ws[2]).toMatchObject({ damageBonus: 1 + 2 + 1, shockBonus: 1 + 2 + 1 });

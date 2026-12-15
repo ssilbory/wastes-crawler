@@ -5,6 +5,7 @@ import type { CwnData, Operator } from '../../../data/schemas/cwn/index.ts';
 import { instinctRolls } from '../../../rules/cwn/graced.ts';
 import type { ChromeRules } from '../evaluate.ts';
 import { ARCANE_SKILL } from '../graced.ts';
+import { workingCyber } from '../mod-effects.ts';
 import type { GracedKit, ReflexKit } from './graced-kit.ts';
 import { bladeLines } from './weapon-lines.ts';
 
@@ -41,7 +42,7 @@ export function reflexKit(
   lit: readonly string[],
 ): ReflexKit | null {
   const sources = [
-    ...o.cyber.map((c) => c.id),
+    ...workingCyber(o),
     ...rules.magic.arts.filter((a) => a.as !== undefined && lit.includes(a.id)).map((a) => a.as),
   ];
   const best = rules.cyber.systems

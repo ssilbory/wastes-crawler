@@ -1,10 +1,24 @@
 // An operator's attack lines (vendor/cwn-srd/ 2.4.5 attack rolls, 2.4.6 damage, 3.4.3 unarmed
-// attacks), with the Graced's Hand of Doom and Blades of Will (6.3.1.1).
+// attacks), with weapon mods (3.4.5) and the Graced's Hand of Doom and Blades of Will (6.3.1.1).
 import type { Attribute } from '../../../data/schemas/index.ts';
-import type { CwnData, CwnWeapon, Operator } from '../../../data/schemas/cwn/index.ts';
+import type {
+  CwnData,
+  CwnWeapon,
+  FittedMod,
+  ModRules,
+  Operator,
+  OperatorItem,
+} from '../../../data/schemas/cwn/index.ts';
 import { CWN_UNTRAINED_ATTACK } from '../../../rules/cwn/combat.ts';
 import { weaponSize } from '../../../rules/cwn/drones.ts';
 import { HAND_OF_DOOM, levelThird } from '../../../rules/cwn/graced.ts';
+import {
+  stopped,
+  targetingHit,
+  weaponModEffects,
+  workingCyber,
+  type WeaponModEffects,
+} from '../mod-effects.ts';
 import type { CombatWeapon } from './types.ts';
 
 /** Blades of Will's conjured weapons go by this id prefix: magic, they touch spirit forms. */
@@ -54,21 +68,71 @@ export const twoHandedGun = (w: CwnWeapon): boolean =>
   w.category === 'vehicle' ||
   weaponSize(w.category, w.encumbrance) !== 'pistol';
 
-/** An operator's weapons, unarmed attack included, with their sheet's bonuses (2.4.5, 2.4.6). */
+/** Modded weapons go by this prefix and their serial: each a line of its own. */
+export const MODDED_WEAPON = 'mod:';
+
+const modded = (i: OperatorItem) => (i.mods ?? []).length > 0;
+
+/** A line with its mods' effects: bonuses, magazine, Heavy Sabot, Stun Rounds (3.4.5). */
+function withMods(l: CombatWeapon, fx: WeaponModEffects): CombatWeapon {
+  const half = (n: number) => Math.max(1, Math.floor(n / 2));
+  const out: CombatWeapon = {
+    ...l,
+    hit: l.hit + fx.hit,
+    damageBonus: l.damageBonus + fx.damage,
+    shockBonus: l.shockBonus + fx.shock,
+    magazine: l.magazine === null ? null : l.magazine * fx.magazineTimes,
+    loaded: l.loaded === null ? null : l.loaded * fx.magazineTimes,
+    vsMachines: l.vsMachines || fx.vsMachines,
+  };
+  if (fx.toxin.damage > 0 || fx.toxin.shock > 0) out.toxin = fx.toxin;
+  if (!fx.stun || !l.range) return out;
+  return {
+    ...out,
+    range: { normal: half(l.range.normal), max: half(l.range.max) },
+    trauma: null,
+    nonLethal: true,
+  };
+}
+
+/**
+ * An operator's weapons, unarmed attack included, with their sheet's bonuses (2.4.5, 2.4.6). Each
+ * modded weapon is a line of its own, gone once a mod on it goes a week unkept (2.8.3).
+ */
 export function operatorWeapons(
   data: CwnData,
+  mods: ModRules,
   o: Operator,
   attackBonus: number,
   modifiers: Record<Attribute, number>,
   arts: readonly string[] = [],
 ): CombatWeapon[] {
   const unarmed = data.weapons.find((w) => w.id === 'unarmed-attack') as CwnWeapon;
+  const weapons = o.inventory.filter((i) => i.kind === 'weapon');
   const carried = data.weapons.filter(
-    (w) => usable(w) && o.inventory.some((i) => i.kind === 'weapon' && i.id === w.id),
+    (w) => usable(w) && weapons.some((i) => i.id === w.id && !modded(i)),
   );
   const line = lineMaker(o, attackBonus, modifiers);
+  const cyber = workingCyber(o);
+  const aimed = targetingHit(mods, o);
+  const fitted = (l: CombatWeapon, i?: OperatorItem) =>
+    withMods(l, weaponModEffects(mods, i?.mods, cyber, l.melee ? 0 : aimed));
+  const own = weapons.flatMap((i) => {
+    const w = data.weapons.find((x) => x.id === i.id && usable(x));
+    if (!modded(i) || !w || stopped(i.mods)) return [];
+    const names = (i.mods as FittedMod[]).map(
+      (m) => data['weapon-mods'].find((x) => x.id === m.id)?.name ?? m.id,
+    );
+    const l = fitted(line(w), i);
+    const id = `${MODDED_WEAPON}${i.serial as string}`;
+    return [{ ...l, id, name: `${w.name} (${names.join(', ')})` }];
+  });
   const fist = line(unarmed);
-  return [...carried.map(line), arts.includes('hand-of-doom') ? handOfDoom(fist, o.level) : fist];
+  return [
+    ...carried.map((w) => fitted(line(w))),
+    ...own,
+    arts.includes('hand-of-doom') ? handOfDoom(fist, o.level) : fist,
+  ];
 }
 
 /**

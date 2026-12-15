@@ -93,6 +93,7 @@ export function installProblem(
     [...o.syndromes, ...syndromes],
     o.scores,
     raceCyber(ctx.rules, o.background),
+    ctx.rules.mods,
   );
   const max = next.strainMax + livingStrain(ctx, w, o);
   const other = next.problems.find((p) => !p.includes('System Strain is more'));
@@ -150,6 +151,7 @@ export function install(
       patient.syndromes,
       patient.scores,
       raceCyber(ctx.rules, patient.background),
+      ctx.rules.mods,
     );
     const cyber = [...patient.cyber, { id, complication: glitch?.id ?? null }];
     const taken = [...patient.syndromes, ...syndromes];
@@ -160,6 +162,7 @@ export function install(
       taken,
       patient.scores,
       raceCyber(ctx.rules, patient.background),
+      ctx.rules.mods,
     );
     update(w, {
       ...patient,

@@ -55,6 +55,8 @@ export interface CombatWeapon {
   loaded: number | null;
   /** Reloads with a Move action (§), or On Turn with Shoot-1. */
   quickReload: boolean;
+  /** Integral Toxins (3.4.5): damage and Shock added against all but drones and machines. */
+  toxin?: { damage: number; shock: number };
 }
 
 export type Status =
