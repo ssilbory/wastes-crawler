@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { WastesWorld } from '../../../../src/data/schemas/cwn/index.ts';
+import { act } from '../../../../src/game/cwn/combat/actions.ts';
+import { settle } from '../../../../src/game/cwn/combat/ai.ts';
 import type { Battle } from '../../../../src/game/cwn/combat/types.ts';
 import { beginCrawlFight, endCrawlFight } from '../../../../src/game/cwn/crawl/fight.ts';
 import { nextRung, revealed, rungOf, won } from '../../../../src/game/cwn/crawl/ladder.ts';
@@ -127,6 +129,47 @@ describe('a creature boss', () => {
     expect(w.log).toContain('Ines Calloway pays for The Doorman: 400 bullets, 60 scrap.');
     w.day = 60;
     expect(bosses(w, 'arcology-annex')).toEqual([]);
+  });
+
+  it.each([
+    ['vr-drone', 'Ines Calloway pays for The Doorman: 400 bullets, 60 scrap.'],
+    ['vr-overseer', 'Nan Oakes pays for The Overseer: 1400 bullets, 210 scrap.'],
+  ])('is beaten, and paid for, when hacked over to the crew as the last foe: %s', (id, paid) => {
+    const w = game();
+    const rung = rungOf(ctx, id);
+    const before = rungs.slice(0, rungs.indexOf(rung)).map((r) => r.id);
+    w.ladder.beaten = [...before];
+    w.quests[`job-${id}`] = { status: 'active', step: 0, acceptedDay: 1 };
+    reachBoss(w, rung.site);
+    const b = beginCrawlFight(ctx, w, rng());
+    b.turn = 'party';
+    const boss = nth(
+      b.combatants.filter((c) => c.id === 'boss'),
+      0,
+    );
+    const verbs = { hijack: { name: 'Hijack', access: 1, checkMod: 0 } };
+    const kit = { cpu: 2, verbs, program: 2, int: 0, penalty: 0, hacker: false };
+    Object.assign(
+      nth(
+        b.combatants.filter((c) => c.id === 'a'),
+        0,
+      ),
+      { kit },
+    );
+    b.access = { a: 1 };
+    for (const c of b.combatants) if (c.side === 'enemy' && c !== boss) c.status = 'dead';
+    b.moraleChecked = { firstDeath: true, halfDown: true };
+    expect(act(b, high, { kind: 'hack', actor: 'a', verb: 'hijack', target: 'boss' })).toBeNull();
+    settle(b, high);
+    expect([boss.side, boss.status, b.winner]).toEqual(['party', 'up', 'party']);
+    const { bullets } = w.stash;
+    endCrawlFight(ctx, w, b, rng());
+    expect(w.ladder.beaten).toEqual([...before, id]);
+    expect(w.quests[`job-${id}`]?.status).toBe('done');
+    expect(w.log).toContain(paid);
+    expect(w.stash.bullets).toBeGreaterThan(bullets);
+    expect(bosses(w, rung.site)).toEqual([]);
+    expect(nextRung(ctx, w)).toBe(rungs[before.length + 1]);
   });
 
   it('brings its spirits, which serve it by its boss id', () => {
