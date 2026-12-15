@@ -2,7 +2,7 @@ import { checkAtmosphere } from './atmosphere.ts';
 import { checkStreetMotion } from './street-life.ts';
 import { expect, test } from '@playwright/test';
 import { inWindow } from './windows.ts';
-import { expectRoadLog, hereAction, ROSTER } from './chrome-wastes-world.ts';
+import { expectRoadLog, hereAction, makeCamp, ROSTER } from './chrome-wastes-world.ts';
 
 // Chrome Wastes settlements, crawl sites, the boss ladder, and hacking from the crew page.
 // Chrome Wastes phase 6c: a settlement's trade post and street doc.
@@ -16,7 +16,7 @@ test('trades and sees the doc at Rustwater', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'Roll out' }).click();
   await page.locator('[data-hex="10,12"]').click();
   await page.getByRole('button', { name: 'Drive today only' }).click();
-  await page.getByRole('button', { name: 'Make camp' }).click();
+  await makeCamp(page);
   await page.locator('[data-hex="14,12"]').click();
   await page.getByRole('button', { name: 'Drive today only' }).click();
   await expectRoadLog(page, 'The rig reaches Rustwater.');
@@ -77,7 +77,7 @@ test('goes into the Old Transit Hub and back out to the rig', async ({ page }, t
   await page.locator('[data-hex="12,7"]').click();
   for (let day = 0; day < 2; day++) {
     await page.getByRole('button', { name: 'Drive today only' }).click();
-    await page.getByRole('button', { name: 'Make camp' }).click();
+    await makeCamp(page);
   }
   await page.getByRole('button', { name: 'Drive today only' }).click();
   await hereAction(page, 'Go into Old Transit Hub');

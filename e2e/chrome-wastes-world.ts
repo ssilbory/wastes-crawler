@@ -25,3 +25,12 @@ export async function hereAction(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name: 'Here', exact: true }).click();
   await page.getByRole('dialog', { name: 'Here' }).getByRole('button', { name }).click();
 }
+
+/** Opens the camp plan from Make camp and spends the night on the plan as it stands. */
+export async function makeCamp(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Make camp', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Camp' })
+    .getByRole('button', { name: 'Camp for the night' })
+    .click();
+}

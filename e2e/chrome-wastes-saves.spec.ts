@@ -1,6 +1,6 @@
 import { checkStreetMotion } from './street-life.ts';
 import { expect, test } from '@playwright/test';
-import { hereAction, ROSTER } from './chrome-wastes-world.ts';
+import { hereAction, makeCamp, ROSTER } from './chrome-wastes-world.ts';
 
 // Chrome Wastes save slots, setting out, and building the rig.
 test('keeps three independent Overland saves and confirms replacement and deletion', async ({
@@ -13,7 +13,7 @@ test('keeps three independent Overland saves and confirms replacement and deleti
   await page.goto('/#/chrome/wastes/seed/road-1');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
-  await page.getByRole('button', { name: 'Make camp' }).click();
+  await makeCamp(page);
   const overland = '/#/chrome/wastes';
   await page.goto(overland);
   const first = page.getByRole('region', { name: 'Slot 1' });
@@ -30,8 +30,8 @@ test('keeps three independent Overland saves and confirms replacement and deleti
   await second.getByRole('button', { name: 'New game' }).click();
   await rollOut();
   await expect(page).toHaveURL(/slot\/2$/);
-  await page.getByRole('button', { name: 'Make camp' }).click();
-  await page.getByRole('button', { name: 'Make camp' }).click();
+  await makeCamp(page);
+  await makeCamp(page);
   await page.goto(overland);
   await third.getByRole('button', { name: 'New game' }).click();
   await rollOut();

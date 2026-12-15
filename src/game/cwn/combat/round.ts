@@ -31,17 +31,29 @@ function rollInitiative(rng: Rng, combatants: Combatant[]): { first: Side; log: 
   };
 }
 
-export function startBattle(rng: Rng, combatants: Combatant[], footSide?: Side): Battle {
+export function startBattle(
+  rng: Rng,
+  combatants: Combatant[],
+  footSide?: Side,
+  surprised?: Side,
+): Battle {
   // Road fights against the rig give the side on foot initiative (Sam's call, changes 2.4.2).
   const { first, log } = footSide
     ? { first: footSide, log: 'The side on foot wins initiative.' }
     : rollInitiative(rng, combatants);
+  // 2.4.2.2: the side caught unaware gives the other a free round; initiative, rolled now, follows.
+  const free: Side | null = surprised ? (surprised === 'party' ? 'enemy' : 'party') : null;
   const b: Battle = {
     round: 1,
-    turn: first,
-    first,
+    turn: free ?? first,
+    first: free ?? first,
     combatants,
-    log: [log],
+    log: free
+      ? [
+          `The ${free === 'party' ? 'party strikes' : 'foes strike'} first, a free round before initiative.`,
+        ]
+      : [log],
+    ...(free && { surprise: { first, log } }),
     events: [],
     moraleChecked: { firstDeath: false, halfDown: false },
     winner: null,
@@ -50,7 +62,7 @@ export function startBattle(rng: Rng, combatants: Combatant[], footSide?: Side):
     warden: null,
     sabotaged: [],
   };
-  beginTurn(b, first);
+  beginTurn(b, b.first);
   return b;
 }
 
@@ -143,6 +155,17 @@ function endRound(b: Battle): void {
 /** Ends the acting side's turn: the other side acts, or the round ends. */
 export function endTurn(b: Battle): void {
   if (b.winner) return;
+  if (b.surprise) {
+    const { first, log } = b.surprise;
+    delete b.surprise;
+    endRound(b);
+    checkWinner(b);
+    if (b.winner) return;
+    b.first = first;
+    b.log.push(log);
+    beginTurn(b, first);
+    return;
+  }
   const other: Side = b.turn === 'party' ? 'enemy' : 'party';
   if (b.turn !== b.first) {
     endRound(b);

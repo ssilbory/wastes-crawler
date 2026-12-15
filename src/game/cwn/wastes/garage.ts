@@ -14,7 +14,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { viewOf } from './map.ts';
 import { payFor, type Payment } from './money.ts';
 import { paymentProblem, siteHere } from './sites.ts';
-import { passDay } from './travel.ts';
+import { passDay } from './day.ts';
 import { addLog, factorySlots, rigDesign, fittedTank, type WastesContext } from './world.ts';
 
 const skill = (o: WastesWorld['crew'][number], id: string) => o.skills[id] ?? null;

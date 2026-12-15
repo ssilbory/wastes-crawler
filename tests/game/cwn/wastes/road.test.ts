@@ -281,6 +281,10 @@ describe('mending the rig (CWN 3.9.1)', () => {
     repairRig(ctx, w);
     expect(w.log.at(-1)).toBe('The rig needs scrap for parts.');
     expect(w.rig.hp).toBe(12);
+    const v = at(10);
+    v.stash.scrap = 80;
+    repairRig(ctx, v, { times: 2, fieldFix: false });
+    expect([v.rig.hp, v.stash.scrap]).toEqual([14, 0]);
   });
 
   it('is free for an Ace Driver or Roamer, and stops at full', () => {

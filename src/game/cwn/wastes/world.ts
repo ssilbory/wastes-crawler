@@ -263,6 +263,7 @@ export function newWastesWorld(
     levelUps: {},
     log: [],
     over: false,
+    campPlan: null,
   };
   // A full tank for whatever the rig was built on.
   world.rig.fuel = rigTank(ctx, world);

@@ -112,7 +112,7 @@ export function WastesMapScreen(props: {
   const error = !low && props.message !== NO_FUEL && props.message;
   // Nothing can be done here once the road or the game's end takes over.
   useEffect(() => {
-    if (busy) setPopup((p) => (p === 'here' ? null : p));
+    if (busy) setPopup((p) => (p === 'here' || p === 'camp' ? null : p));
   }, [busy]);
   const somethingHere =
     !!siteHere(ctx, world) || !!view.exit(world.position) || scouts(ctx, world).length > 0;

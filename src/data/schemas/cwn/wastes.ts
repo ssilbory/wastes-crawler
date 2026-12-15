@@ -3,6 +3,7 @@ import { IdSchema } from '../common.ts';
 import { OperatorSchema, SpiritDesignSchema } from './operator.ts';
 import { NetSessionSchema, NetStateSchema } from './wastes-net.ts';
 import { WastesEncounterSchema } from './wastes-content.ts';
+import { CampPlanSchema } from './wastes-camp.ts';
 
 const CellSchema = z.strictObject({ x: z.int().min(0), y: z.int().min(0) });
 
@@ -219,6 +220,8 @@ export const WastesWorldSchema = z.strictObject({
       scouted: z.boolean(),
       /** Pursuers who caught the rig, or foes who stopped it: no more running. */
       caught: z.boolean().default(false),
+      /** Foes who came at the camp in the night: seen by the watch, or not (Sam's call, Camp). */
+      ambush: z.enum(['spotted', 'surprised']).optional(),
     })
     .nullable(),
   /** Each kind of foe the crew has met ("kind:id"), and how many fights met and won against it. */
@@ -227,5 +230,7 @@ export const WastesWorldSchema = z.strictObject({
   levelUps: z.record(IdSchema, z.strictObject({ level: z.int().min(1), maxHp: z.int().min(1) })),
   log: z.array(z.string()),
   over: z.boolean(),
+  /** The last camp plan confirmed, which travel's automatic camp reuses (Sam's call, Camp). */
+  campPlan: CampPlanSchema.nullable().default(null),
 });
 export type WastesWorld = z.infer<typeof WastesWorldSchema>;

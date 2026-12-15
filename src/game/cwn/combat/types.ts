@@ -328,6 +328,8 @@ export interface Battle {
   endPhase?: { stage: 'held' | 'drones' | 'spirits'; next: number };
   /** Operators bitten by infecting zombies this fight (8f2). */
   bitten?: string[];
+  /** A free round under way (2.4.2.2): who acts first once it ends, and the initiative line. */
+  surprise?: { first: Side; log: string };
   /** Morale checks already made this fight (5.2.1). */
   moraleChecked: { firstDeath: boolean; halfDown: boolean };
   winner: Side | null;

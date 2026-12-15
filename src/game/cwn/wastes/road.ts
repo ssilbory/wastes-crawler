@@ -33,6 +33,7 @@ function stuck(w: WastesWorld): string | null {
   if (!w.encounter) return 'there is no one here';
   if (!w.encounter.hostile) return 'they mean no harm: drive on';
   if (w.encounter.caught) return 'they have the rig: fight';
+  if (w.encounter.ambush === 'surprised') return 'they have the camp: fight';
   return w.rig.hp > 0 ? null : 'the rig is disabled';
 }
 
@@ -130,15 +131,25 @@ const scrounger = (w: WastesWorld) =>
 export const canFieldFix = (ctx: WastesContext, w: WastesWorld): boolean =>
   rigStats(ctx, w).services.includes('tool-rack') || siteHere(ctx, w)?.services.workshop != null;
 
+/** A night's camp job on the rig (Sam's call, Camp): repair times this, and a field fix anywhere. */
+export interface RigWork {
+  times: number;
+  fieldFix: boolean;
+}
+
 /**
  * A day at camp spent on the rig. Disabled: a day's work with a Tool Rack or at a workshop
  * brings it to 1 HP. Otherwise the best technician mends 1 + Fix + Drive HP (3.9.1), paying
  * $200 an HP in scrap unless a scrounger is aboard.
  */
-export function repairRig(ctx: WastesContext, w: WastesWorld): void {
+export function repairRig(
+  ctx: WastesContext,
+  w: WastesWorld,
+  work: RigWork = { times: 1, fieldFix: false },
+): void {
   const stats = rigStats(ctx, w);
   if (w.rig.hp === 0) {
-    if (!canFieldFix(ctx, w)) return;
+    if (!work.fieldFix && !canFieldFix(ctx, w)) return;
     w.rig.hp = fieldFix(w.rig.hp);
     addLog(w, 'The crew spends the day getting the rig running again.');
     return;
@@ -146,7 +157,7 @@ export function repairRig(ctx: WastesContext, w: WastesWorld): void {
   const skill = (o: WastesWorld['crew'][number], id: string) => o.skills[id] ?? null;
   const techs = w.crew.filter((o) => canRepairVehicle(skill(o, 'fix'), skill(o, 'drive')));
   const rate = Math.max(0, ...techs.map((o) => repairPerDay(skill(o, 'fix'), skill(o, 'drive'))));
-  let hp = Math.min(stats.hp - w.rig.hp, rate);
+  let hp = Math.min(stats.hp - w.rig.hp, rate * work.times);
   if (hp <= 0) return;
   let paid = 0;
   if (!scrounger(w)) {

@@ -158,6 +158,7 @@
         }
       ],
       "markup": 0,
+      "depth": 0,
       "encounterOdds": {
         "road": 12,
         "ordinary": 8,
@@ -507,6 +508,7 @@
         }
       ],
       "markup": 25,
+      "depth": 1,
       "encounterOdds": {
         "road": 8,
         "ordinary": 6,
@@ -925,6 +927,7 @@
         }
       ],
       "markup": 50,
+      "depth": 2,
       "encounterOdds": {
         "road": 6,
         "ordinary": 4,
