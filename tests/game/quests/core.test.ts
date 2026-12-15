@@ -41,6 +41,7 @@ const host = (
   words: { party: 'crew', quest: 'job' },
   quest: (id) => QUESTS.find((q) => q.id === id) as QuestCore,
   note: (w, text) => w.log.push(text),
+  settle: () => false,
   payAt: (q) => `${q.giver} at the bar`,
   stepBegun: (w, q) => w.log.push(`[begun ${q.id} step ${w.quests[q.id]?.step}]`),
   cleanUp: (w, q) => w.log.push(`[clean ${q.id} ${w.quests[q.id]?.status}]`),
@@ -77,6 +78,9 @@ describe('a quest’s standing', () => {
     expect(standing(again, world({ plain: state('ready') }), plain)?.status).toBe('ready');
     expect(standing(again, world({ plain: state('done') }), plain)).toBeUndefined();
     expect(standing(again, world({ plain: state('failed') }), plain)).toBeUndefined();
+    const retry = host({ again: (_, ended) => ended === 'failed' });
+    expect(standing(retry, world({ plain: state('done') }), plain)?.status).toBe('done');
+    expect(standing(retry, world({ plain: state('failed') }), plain)).toBeUndefined();
   });
 });
 
@@ -140,6 +144,16 @@ describe('moving a quest along', () => {
     advance(host(), w, 'plain');
     expect(w.quests.plain).toEqual(state('ready', 2));
     expect(w.log).toEqual(['Job plain: done. Return to fixer at the bar for the reward.']);
+  });
+});
+
+describe('settling a quest', () => {
+  it('is done at once when the host pays it, with no trip back to the payer', () => {
+    const w = world({ plain: state('active', 1) });
+    const paying = host({ settle: (x, q) => x.log.push(`[paid ${q.id}]`) > 0 });
+    advance(paying, w, 'plain');
+    expect(w.quests.plain).toEqual(state('done', 2));
+    expect(w.log).toEqual(['[paid plain]']);
   });
 });
 

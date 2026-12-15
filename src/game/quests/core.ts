@@ -15,6 +15,8 @@ export interface QuestProgress<W extends QuestWorld, Q extends QuestCore> {
   quest(id: string): Q;
   /** Writes a line in the world's log. */
   note(w: W, text: string): void;
+  /** Pays a quest that needs no trip back to its payer, or returns false to leave it waiting. */
+  settle(w: W, q: Q): boolean;
   /** Who pays for a finished quest, and where. */
   payAt(q: Q): string;
   /** Runs after a new step is noted, but not after the last is done. */
@@ -28,8 +30,8 @@ export interface QuestHost<W extends QuestWorld, Q extends QuestCore> extends Qu
   words: { party: string; quest: string };
   /** The party's level, against a quest's minLevel. */
   level(w: W): number;
-  /** Whether a quest can be taken again once done or failed. */
-  again(q: Q): boolean;
+  /** Whether a quest that ended this way can be taken again. */
+  again(q: Q, ended: 'done' | 'failed'): boolean;
   /** The game's own reason a quest can't be taken now, or null. */
   blocked(w: W, q: Q): string | null;
   /** The items handed over on accepting. */
@@ -47,7 +49,8 @@ export function standing<W extends QuestWorld, Q extends QuestCore>(
   q: Q,
 ): QuestState | undefined {
   const st = w.quests[q.id];
-  return host.again(q) && (st?.status === 'done' || st?.status === 'failed') ? undefined : st;
+  if (st?.status !== 'done' && st?.status !== 'failed') return st;
+  return host.again(q, st.status) ? undefined : st;
 }
 
 /** Why a quest can't be taken now, or null if it can. */
@@ -94,6 +97,10 @@ export function advance<W extends QuestWorld, Q extends QuestCore>(
   st.step += 1;
   const next = q.objectives[st.step];
   if (!next) {
+    if (host.settle(w, q)) {
+      st.status = 'done';
+      return;
+    }
     st.status = 'ready';
     host.note(w, `${q.name}: done. Return to ${host.payAt(q)} for the reward.`);
     return;

@@ -108,6 +108,7 @@ function dropEscort(w: World, id: string): void {
 export const questProgress = (data: GameData): QuestProgress<World, Quest> => ({
   quest: (id) => questOf(data, id),
   note,
+  settle: () => false,
   payAt: (q) => payerPlace(data, q),
   stepBegun: (w, q) => springSlay(w, data, q.id),
   cleanUp: (w, q) => dropEscort(w, q.id),
