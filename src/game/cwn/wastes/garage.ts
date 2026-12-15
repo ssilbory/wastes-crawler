@@ -77,6 +77,16 @@ export function modOffers(ctx: WastesContext, w: WastesWorld): ModOffer[] {
   });
 }
 
+/** The special components paid for the rig's mod in this slot: as recorded, else its list count. */
+function paidAt(ctx: WastesContext, w: WastesWorld, slot: number): number {
+  const id = w.rig.mods[slot];
+  return (
+    w.rig.paid?.[slot] ??
+    modsOf(ctx.data, ctx.rules.vehicles).find((m) => m.id === id)?.components ??
+    0
+  );
+}
+
 /** Builds a mod onto the rig: pays, spends the components, and lays the rig up for the days. */
 export function buildMod(
   ctx: WastesContext,
@@ -94,6 +104,7 @@ export function buildMod(
     paymentProblem(siteHere(ctx, w) as WastesSite, pay) ?? payFor(ctx, w, offer.dollars, pay);
   if (unpaid) return unpaid;
   w.stash.components -= offer.components;
+  w.rig.paid = [...w.rig.mods.map((_, i) => paidAt(ctx, w, i)), offer.components];
   w.rig.mods = [...w.rig.mods, id];
   addLog(
     w,
@@ -106,8 +117,9 @@ export function buildMod(
 
 /**
  * Strips a mod off the rig: a day's work (2.8.2) at a garage or with the rig's Tool Rack, which
- * serves as a makeshift workshop (3.9.2), giving back half its special components, rounded up
- * (Sam's call). A tier the next one needs stays until that one goes.
+ * serves as a makeshift workshop (3.9.2), giving back half the special components paid for it,
+ * rounded up, and none for a factory mod (Sam's call). A tier the next one needs stays until
+ * that one goes.
  */
 export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: Rng): string | null {
   if (w.over) return 'the game is over';
@@ -123,6 +135,8 @@ export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: R
   );
   if (!garageHere(ctx, w) && !tools) return 'it takes a garage or a Tool Rack';
   const factory = factorySlots(w).has(at);
+  const back = factory ? 0 : stripRefund(paidAt(ctx, w, at));
+  if (w.rig.paid) w.rig.paid = w.rig.paid.filter((_, i) => i !== at);
   w.rig.mods = rest;
   // A stripped factory mod is gone for good; one built again later needs upkeep.
   const drop = factory ? w.rig.factory.lastIndexOf(id) : -1;
@@ -135,7 +149,6 @@ export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: R
   // Fuel past a smaller tank is lost.
   w.rig.fuel = Math.min(w.rig.fuel, fittedTank(ctx, w));
   const mod = modsOf(ctx.data, ctx.rules.vehicles).find((m) => m.id === id);
-  const back = stripRefund(mod?.components ?? 0);
   w.stash.components += back;
   addLog(
     w,

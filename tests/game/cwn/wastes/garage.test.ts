@@ -63,6 +63,25 @@ describe('the garage (CWN 2.8.2, 3.9.4)', () => {
     expect(two.stash.components).toBe(1);
   });
 
+  it('refunds half the components paid, none for a Tinker’s free one or a factory mod', () => {
+    const w = at([tech({ foci: [{ id: 'tinker', level: 2 }] })]);
+    w.rig.mods = ['chassis-1'];
+    w.rig.factory = ['chassis-1'];
+    expect(buildMod(tinyCtx, w, 'engine-1', 'scrap', createRng('d'))).toBeNull();
+    expect(buildMod(tinyCtx, w, 'chassis-2', 'scrap', createRng('d'))).toBeNull();
+    // Engine I cost nothing at Tinker 2, Chassis II one of its two.
+    expect(w.rig).toMatchObject({ mods: ['chassis-1', 'engine-1', 'chassis-2'], paid: [1, 0, 1] });
+    expect(w.stash.components).toBe(2);
+    expect(removeMod(tinyCtx, w, 'engine-1', createRng('d'))).toBeNull();
+    expect(w.rig.paid).toEqual([1, 1]);
+    expect(w.stash.components).toBe(2);
+    expect(removeMod(tinyCtx, w, 'chassis-2', createRng('d'))).toBeNull();
+    expect(w.stash.components).toBe(3);
+    expect(removeMod(tinyCtx, w, 'chassis-1', createRng('d'))).toBeNull();
+    expect(w.rig).toMatchObject({ mods: [], factory: [], paid: [] });
+    expect(w.stash.components).toBe(3);
+  });
+
   it('won’t overload the rig, and an assistant halves the time', () => {
     const w = at([tech({ skills: { fix: 3, drive: 3 } }), operator('b', { skills: { fix: 0 } })]);
     expect(offer(w, 'reinforced-chassis')?.problem).toBe("14 Mass is more than the Truck's 12");
