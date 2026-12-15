@@ -101,6 +101,19 @@ describe('why a job is locked', () => {
     );
   });
 
+  it('never sends the crew after a boss already beaten', () => {
+    const w = crew();
+    w.ladder.beaten = ['razor'];
+    expect(why(w, 'job-dogfather')).toBeNull();
+    expect(why(w, 'job-halvorsen')).toBe(
+      'Locked until The Dogfather is done. See June Abara at Cul-de-Sac Seven, The Dead Suburbs.',
+    );
+    w.ladder.beaten = ['vr-drone', 'spirit-caller'];
+    expect(why(w, 'job-vr-overseer')).toBe(
+      'Locked until Warboss Harrok is done. See Nan Oakes at Gristmill, The Hollow Reach.',
+    );
+  });
+
   it('lists the locked jobs on a board last', () => {
     const names = (w: WastesWorld) =>
       lockedLast(ctx, w, jobBoard(ctx, w, 'june-abara')).map((j) => j.name);

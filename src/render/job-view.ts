@@ -1,7 +1,7 @@
 // Chrome Wastes jobs in words and on the map (docs/rules-adaptation.md, Chrome Wastes: Jobs): what
 // one pays, how far along it is, and where each job under way leads.
 import type { Job, JobGiver, WastesWorld } from '../data/schemas/cwn/index.ts';
-import { cannotTake, jobTaken } from '../game/cwn/jobs/board.ts';
+import { cannotTake, jobTaken, unmetJobs } from '../game/cwn/jobs/board.ts';
 import { heldAt, jobOf, payerOf, placeOf, stepOf } from '../game/cwn/jobs/content.ts';
 import { jobPlace } from '../game/cwn/jobs/progress.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
@@ -19,11 +19,6 @@ export function jobPay(job: Job): string {
   ];
   return `${parts.join(', ')}${atOnce ? ', paid the moment it’s done' : ''}`;
 }
-
-const unmetJobs = (ctx: WastesContext, w: WastesWorld, job: Job): Job[] =>
-  job.prerequisites.quests
-    .filter((id) => w.quests[id]?.status !== 'done')
-    .map((id) => jobOf(ctx.jobs, id));
 
 /** The nearest unmet job behind this one that can be taken or is under way, else one short of a level. */
 function nextJob(ctx: WastesContext, w: WastesWorld, job: Job): Job {

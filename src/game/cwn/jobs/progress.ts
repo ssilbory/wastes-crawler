@@ -58,6 +58,8 @@ export const jobHost = (ctx: WastesContext, pay: Pay): QuestHost<WastesWorld, Jo
   level: crewLevel,
   again: (_, ended) => ended === 'failed',
   blocked: () => null,
+  // A beaten boss opens the jobs after its own, taken or not.
+  passed: (w, job) => job.objectives.every((o) => o.kind === 'kill' && met(ctx, w, o)),
   carries: (job) => job.objectives.flatMap((o) => (o.kind === 'deliver' ? [o.item] : [])),
   prepare: (w, job) => {
     for (const o of job.objectives)

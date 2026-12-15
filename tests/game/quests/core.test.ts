@@ -97,6 +97,15 @@ describe('taking a quest', () => {
     expect(cannotAccept(host({ level: () => 4 }), w, gated)).toBeNull();
   });
 
+  it('waits only for quests done, unless the host passes others', () => {
+    const w = world({ plain: state('ready'), timed: state('failed') });
+    expect(cannotAccept(host(), w, gated)).toBe('First: Job plain, Job timed.');
+    const passing = host({ passed: (_, q) => q.id === 'plain', level: () => 4 });
+    expect(cannotAccept(passing, w, gated)).toBe('First: Job timed.');
+    w.quests.timed = state('done');
+    expect(cannotAccept(passing, w, gated)).toBeNull();
+  });
+
   it('starts at the first step, on the day taken', () => {
     const w = world();
     expect(begin(host(), w, plain)).toEqual({ ok: true });

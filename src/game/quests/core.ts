@@ -34,6 +34,8 @@ export interface QuestHost<W extends QuestWorld, Q extends QuestCore> extends Qu
   again(q: Q, ended: 'done' | 'failed'): boolean;
   /** The game's own reason a quest can't be taken now, or null. */
   blocked(w: W, q: Q): string | null;
+  /** Whether a quest not done still counts as done for those that wait on it; without this, never. */
+  passed?(w: W, q: Q): boolean;
   /** The items handed over on accepting. */
   carries(q: Q): string[];
   /** Sets up a quest about to be taken, or says why it can't be. */
@@ -53,6 +55,17 @@ export function standing<W extends QuestWorld, Q extends QuestCore>(
   return host.again(q, st.status) ? undefined : st;
 }
 
+/** The quests to finish before this one can be taken. */
+export const unmetPrerequisites = <W extends QuestWorld, Q extends QuestCore>(
+  host: Pick<QuestHost<W, Q>, 'quest' | 'passed'>,
+  w: W,
+  q: Q,
+): Q[] =>
+  q.prerequisites.quests
+    .filter((id) => w.quests[id]?.status !== 'done')
+    .map((id) => host.quest(id))
+    .filter((p) => !host.passed?.(w, p));
+
 /** Why a quest can't be taken now, or null if it can. */
 export function cannotAccept<W extends QuestWorld, Q extends QuestCore>(
   host: QuestHost<W, Q>,
@@ -62,8 +75,8 @@ export function cannotAccept<W extends QuestWorld, Q extends QuestCore>(
   if (standing(host, w, q)) return 'Already taken.';
   const blocked = host.blocked(w, q);
   if (blocked) return blocked;
-  const needed = q.prerequisites.quests.filter((id) => w.quests[id]?.status !== 'done');
-  if (needed.length > 0) return `First: ${needed.map((id) => host.quest(id).name).join(', ')}.`;
+  const needed = unmetPrerequisites(host, w, q);
+  if (needed.length > 0) return `First: ${needed.map((p) => p.name).join(', ')}.`;
   if (host.level(w) < q.prerequisites.minLevel)
     return `Needs a ${host.words.party} of level ${q.prerequisites.minLevel}.`;
   return null;

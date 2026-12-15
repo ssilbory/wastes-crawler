@@ -36,6 +36,10 @@ export const jobTaken = (ctx: WastesContext, w: WastesWorld, job: Job): boolean 
 export const cannotTake = (ctx: WastesContext, w: WastesWorld, job: Job): string | null =>
   core.cannotAccept(jobHost(ctx, noPay), w, job);
 
+/** The jobs to finish before this one can be taken; a beaten boss's counts as finished. */
+export const unmetJobs = (ctx: WastesContext, w: WastesWorld, job: Job): Job[] =>
+  core.unmetPrerequisites(jobHost(ctx, noPay), w, job);
+
 /** What stands between the crew and this person, or null. */
 function unmet(ctx: WastesContext, w: WastesWorld, person: JobGiver): string | null {
   return busy(w) ?? (siteHere(ctx, w)?.id === person.site ? null : `${person.name} isn’t here`);
