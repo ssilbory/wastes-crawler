@@ -49,12 +49,8 @@ export function maintainCyber(ctx: WastesContext, w: WastesWorld, rng: Rng): voi
   for (const o of w.crew) {
     for (const c of o.cyber) {
       const key = careKey(o.id, c.id);
-      // Low Maintenance: no monthly upkeep while the mod works (3.6.6); a malfunction stays.
-      if (needsNoUpkeep(ctx.rules.mods, c.mods)) {
-        const kept = w.cyberCare[key];
-        if (kept) care[key] = kept;
-        continue;
-      }
+      // Low Maintenance: no monthly upkeep while the mod works (3.6.6), once any fault is mended.
+      if (needsNoUpkeep(ctx.rules.mods, c.mods) && !w.cyberCare[key]?.malfunction) continue;
       const system = ctx.data.cyberware.find((s) => s.id === c.id) as Cyberware;
       const interval = ctx.content.cyberCare.intervalDays / (c.complication === 'fussy' ? 2 : 1);
       const entry = w.cyberCare[key] ?? { due: w.day + interval, malfunction: null };

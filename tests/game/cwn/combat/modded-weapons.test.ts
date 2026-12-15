@@ -189,7 +189,7 @@ describe('modded drones and cyber in the wastes (CWN 3.6.6, 3.8.2, 2.8.3)', () =
     expect(droneCombatant(cwn, { ...sheet, hp: 5 }, [], pilot, 0)).toBeNull();
   });
 
-  it('skips monthly maintenance with Low Maintenance working, keeping a malfunction', () => {
+  it('skips monthly maintenance with Low Maintenance working, once a fault is mended', () => {
     const lowMaintenance = {
       id: 'skinmod',
       complication: null,
@@ -202,7 +202,7 @@ describe('modded drones and cyber in the wastes (CWN 3.6.6, 3.8.2, 2.8.3)', () =
     );
     w.day = 31;
     maintainCyber(tinyCtx, w, scriptedRng([]));
-    expect(w.cyberCare[careKey('a', 'skinmod')]).toEqual({ due: 31, malfunction: null });
+    expect(w.cyberCare[careKey('a', 'skinmod')]).toBeUndefined();
     const lapsed = { ...lowMaintenance, mods: [{ id: 'low-maintenance', days: 1 }] };
     nth(w.crew, 0).cyber = [lapsed];
     w.stash.supplies = 13;
@@ -212,8 +212,8 @@ describe('modded drones and cyber in the wastes (CWN 3.6.6, 3.8.2, 2.8.3)', () =
     w.cyberCare = { [careKey('a', 'skinmod')]: broken };
     nth(w.crew, 0).cyber = [lowMaintenance];
     maintainCyber(tinyCtx, w, scriptedRng([]));
-    expect(w.cyberCare[careKey('a', 'skinmod')]).toEqual(broken);
-    w.cyberCare = {};
+    expect(w.cyberCare[careKey('a', 'skinmod')]).toEqual({ due: 61, malfunction: null });
+    expect(w.log.at(-1)).toMatch(/works again\.$/);
     maintainCyber(tinyCtx, w, scriptedRng([]));
     expect(w.cyberCare).toEqual({});
   });
