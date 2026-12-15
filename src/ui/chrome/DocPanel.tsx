@@ -11,6 +11,8 @@ import {
 } from '../../game/cwn/wastes/doc.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
+import { modSuffix } from '../../render/mod-view.ts';
+import { CyberMods } from './CyberMods.tsx';
 import { dollars } from './data.ts';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
@@ -112,6 +114,7 @@ export function DocPanel(props: { ctx: WastesContext; world: WastesWorld; play: 
         {patient.cyber.map((c) => (
           <li key={c.id}>
             {name(c.id)}
+            {modSuffix(ctx.data, 'cyber', c.mods)}
             {c.complication ? ` (${c.complication})` : ''}
             {world.cyberCare[`${patient.id}:${c.id}`]?.malfunction ? ' · malfunctioning' : ''}{' '}
             <button
@@ -124,6 +127,7 @@ export function DocPanel(props: { ctx: WastesContext; world: WastesWorld; play: 
           </li>
         ))}
       </ul>
+      <CyberMods ctx={ctx} world={world} play={play} patient={patient} />
       <h3>On the shelf</h3>
       <ul>
         {cyberShelf(ctx, world).map((s) => (

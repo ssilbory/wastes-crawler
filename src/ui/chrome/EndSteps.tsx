@@ -3,6 +3,7 @@ import type { OperatorItem } from '../../data/schemas/cwn/index.ts';
 import { MAX_GOAL, MAX_NAME } from '../../game/cwn/choices.ts';
 import { FREE_ITEM_LIMIT, shopItems, STARTING_FUNDS } from '../../game/cwn/gear.ts';
 import { pickableSkills } from '../../game/cwn/skill-picks.ts';
+import { modSuffix } from '../../render/mod-view.ts';
 import { Select, Step } from '../builder/Field.tsx';
 import type { StepProps } from './common.ts';
 import { cwn, dollars, skillName } from './data.ts';
@@ -135,13 +136,20 @@ export function IdentityStep(props: StepProps) {
 }
 
 /** "2× Knife, Street Leathers" for an inventory. */
+/** A modded weapon's or suit's mods, or that it's on the bench, after its name. */
+function fitted({ kind, mods, serial }: OperatorItem): string {
+  if (kind !== 'weapon' && kind !== 'armor') return '';
+  return modSuffix(cwn, kind, mods) || (serial ? ' (being modded)' : '');
+}
+
 export function inventoryText(items: readonly OperatorItem[]): string {
   return items
     .map((i) => {
-      const name =
+      const base =
         i.kind === 'gear' && i.id === memoryStick.id
           ? memoryStick.name
           : (shop.find((s) => s.kind === i.kind && s.id === i.id)?.name ?? i.id);
+      const name = base + fitted(i);
       return i.quantity > 1 ? `${i.quantity}× ${name}` : name;
     })
     .join(', ');
