@@ -27,11 +27,22 @@ const ScoresSchema = z.strictObject({
   cha: z.int().min(3).max(18),
 });
 
+/** A mod fitted to gear (2.8.2), and the days it has gone without upkeep (2.8.3); none when kept up. */
+export const FittedModSchema = z.strictObject({
+  id: IdSchema,
+  days: z.int().min(1).optional(),
+});
+export type FittedMod = z.infer<typeof FittedModSchema>;
+
 /** One line of an operator's gear: so many of an armor, weapon, or mission gear record. */
 export const OperatorItemSchema = z.strictObject({
   kind: z.enum(['armor', 'weapon', 'gear', 'deck']),
   id: IdSchema,
   quantity: z.int().min(1),
+  /** Marks one modded weapon or suit of armor, a line of its own (quantity 1). */
+  serial: z.string().min(1).optional(),
+  /** Mods fitted to it (3.3.4, 3.4.5). */
+  mods: z.array(FittedModSchema).optional(),
 });
 export type OperatorItem = z.infer<typeof OperatorItemSchema>;
 
@@ -71,7 +82,14 @@ export const OperatorSchema = z.strictObject({
   prodigy: AttributeSchema.nullable(),
   foci: z.array(z.strictObject({ id: IdSchema, level: z.int().min(1).max(2) })),
   /** Installed cyber systems (3.6.7), each with any implant complication (3.6.1.1). */
-  cyber: z.array(z.strictObject({ id: IdSchema, complication: IdSchema.nullable() })),
+  cyber: z.array(
+    z.strictObject({
+      id: IdSchema,
+      complication: IdSchema.nullable(),
+      /** Mods fitted to the system (3.6.6); lost when it's taken out. */
+      mods: z.array(FittedModSchema).optional(),
+    }),
+  ),
   /** Chrome syndromes taken (3.6.8.3). */
   syndromes: z.array(IdSchema),
   /** Current Alienation (3.6.8): never below what the installed cyber imposes. */
@@ -80,6 +98,8 @@ export const OperatorSchema = z.strictObject({
   hp: z.int().min(0),
   /** The armor worn, if any: an armor record the operator carries. */
   worn: IdSchema.nullable(),
+  /** The serial of the worn armor, when it's a modded suit. */
+  wornSerial: z.string().min(1).optional(),
   inventory: z.array(OperatorItemSchema),
   /** Dollars. */
   cash: z.int().min(0),
@@ -92,6 +112,8 @@ export const OperatorSchema = z.strictObject({
       hp: z.int().min(0),
       /** Bought with Drone Pilot's budget: can't be sold, and is rebuilt for free (1.6.2). */
       focusGear: z.boolean(),
+      /** Mods fitted to the drone (3.8.2); lost when it's rebuilt. */
+      mods: z.array(FittedModSchema).optional(),
     }),
   ),
   /** The cyberdeck in use (3.7.0), if any: one the operator carries. */

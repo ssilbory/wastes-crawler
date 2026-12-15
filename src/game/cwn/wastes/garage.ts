@@ -7,7 +7,14 @@ import type {
   WastesSite,
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
-import { canBuildMod, modBuildDays, modCost } from '../../../rules/cwn/mods.ts';
+import {
+  canBuildMod,
+  modBill,
+  modBuildDays,
+  modCost,
+  stripRefund,
+} from '../../../rules/cwn/mods.ts';
+import { modTech } from '../gear-mods.ts';
 import { modsOf } from '../vehicle-mods.ts';
 import { vehicleStats } from '../vehicles.ts';
 import type { Rng } from '../../../rules/rng.ts';
@@ -17,12 +24,12 @@ import { paymentProblem, siteHere } from './sites.ts';
 import { passDay } from './travel.ts';
 import { addLog, factorySlots, rigDesign, fittedTank, type WastesContext } from './world.ts';
 
-const skill = (o: WastesWorld['crew'][number], id: string) => o.skills[id] ?? null;
-
 export interface ModOffer {
   mod: VehicleMod;
   /** The mod's price plus the garage's rent for the days it takes. */
   dollars: number;
+  /** Special components it takes, one fewer for a Tinker 2 (1.6.1). */
+  components: number;
   days: number;
   /** Why it can't be built now, or null. */
   problem: string | null;
@@ -39,15 +46,22 @@ const base = (ctx: WastesContext, w: WastesWorld) =>
 /**
  * What each mod would cost and take at this garage. The tech needs the mod's Fix and Drive; an
  * assistant with Fix-0 halves the time, and the crew works nothing else, halving it again
- * (2.8.2). It must fit the rig's Mass and Power with everything else on it.
+ * (2.8.2). The best Tinker among the techs builds it, at their price (1.6.1). It must fit the
+ * rig's Mass and Power with everything else on it.
  */
 export function modOffers(ctx: WastesContext, w: WastesWorld): ModOffer[] {
   const garage = garageHere(ctx, w);
   return modsOf(ctx.data, ctx.rules.vehicles).map((mod) => {
-    const techs = w.crew.filter((o) => canBuildMod(skill(o, 'fix'), skill(o, 'drive'), mod));
-    const assistant = techs.length > 0 && w.crew.filter((o) => skill(o, 'fix') !== null).length > 1;
+    const techs = w.crew.filter((o) => canBuildMod(modTech(o), mod));
+    const assistant =
+      techs.length > 0 && w.crew.filter((o) => o.skills.fix !== undefined).length > 1;
     const days = modBuildDays(mod, assistant, true);
-    const dollars = modCost(base(ctx, w), mod.costPercent) + (garage?.rentPerDay ?? 0) * days;
+    const tinker = Math.max(0, ...techs.map((o) => modTech(o).tinker));
+    const bill = modBill(
+      { dollars: modCost(base(ctx, w), mod.costPercent), components: mod.components },
+      tinker,
+    );
+    const dollars = bill.dollars + (garage?.rentPerDay ?? 0) * days;
     const fit = vehicleStats(ctx.data, ctx.rules.vehicles, {
       ...rigDesign(ctx, w),
       mods: [...w.rig.mods, mod.id],
@@ -56,10 +70,10 @@ export function modOffers(ctx: WastesContext, w: WastesWorld): ModOffer[] {
     if (!garage) problem = 'there’s no garage here';
     else if (techs.length === 0)
       problem = `needs a tech with Fix-${mod.fix} and Drive-${mod.drive}`;
-    else if (w.stash.components < mod.components)
-      problem = `needs ${mod.components} special components`;
+    else if (w.stash.components < bill.components)
+      problem = `needs ${bill.components} special components`;
     else if (fit.length > 0) problem = fit[0] as string;
-    return { mod, dollars, days, problem };
+    return { mod, dollars, components: bill.components, days, problem };
   });
 }
 
@@ -79,7 +93,7 @@ export function buildMod(
   const unpaid =
     paymentProblem(siteHere(ctx, w) as WastesSite, pay) ?? payFor(ctx, w, offer.dollars, pay);
   if (unpaid) return unpaid;
-  w.stash.components -= offer.mod.components;
+  w.stash.components -= offer.components;
   w.rig.mods = [...w.rig.mods, id];
   addLog(
     w,
@@ -92,7 +106,8 @@ export function buildMod(
 
 /**
  * Strips a mod off the rig: a day's work (2.8.2) at a garage or with the rig's Tool Rack, which
- * serves as a makeshift workshop (3.9.2). A tier the next one needs stays until that one goes.
+ * serves as a makeshift workshop (3.9.2), giving back half its special components, rounded up
+ * (Sam's call). A tier the next one needs stays until that one goes.
  */
 export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: Rng): string | null {
   if (w.over) return 'the game is over';
@@ -119,8 +134,13 @@ export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: R
   );
   // Fuel past a smaller tank is lost.
   w.rig.fuel = Math.min(w.rig.fuel, fittedTank(ctx, w));
-  const name = modsOf(ctx.data, ctx.rules.vehicles).find((m) => m.id === id)?.name ?? id;
-  addLog(w, `The crew spends the day stripping ${name} off the rig.`);
+  const mod = modsOf(ctx.data, ctx.rules.vehicles).find((m) => m.id === id);
+  const back = stripRefund(mod?.components ?? 0);
+  w.stash.components += back;
+  addLog(
+    w,
+    `The crew spends the day stripping ${mod?.name ?? id} off the rig${back > 0 ? `, saving ${back} special component${back > 1 ? 's' : ''}` : ''}.`,
+  );
   passDay(ctx, w, rng);
   return null;
 }
