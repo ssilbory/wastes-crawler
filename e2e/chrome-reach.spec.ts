@@ -1,0 +1,136 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { ROSTER } from './chrome-wastes-world.ts';
+
+// Every control on a screen taller than the window can be brought into view with the wheel.
+const ROOK = JSON.parse(ROSTER).operators[0];
+const GUNS = ['light-pistol', 'heavy-pistol', 'rifle', 'combat-rifle', 'submachine-gun', 'shotgun'];
+const BLADES = ['knife', 'club', 'spear', 'sword', 'big-sword', 'advanced-knife', 'advanced-sword'];
+
+const seed = (page: Page, operators: readonly unknown[]) =>
+  page.addInitScript(
+    (text) => localStorage.setItem('wastes-crawler.chrome.operators', text),
+    JSON.stringify({ kind: 'chrome-wastes-roster', operators }),
+  );
+const twelve = Array.from({ length: 12 }, (_, i) => ({
+  ...ROOK,
+  id: `rook-${i + 1}`,
+  name: `Rook ${i + 1}`,
+}));
+
+/** The control's middle when a click there would land on it. */
+const target = (control: Locator) =>
+  control.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const at = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    const hit = document.elementFromPoint(at.x, at.y);
+    return hit && el.contains(hit) ? at : null;
+  });
+
+/** Turns the wheel over `over` until the control shows, then clicks it with the mouse. */
+async function wheelAndClick(page: Page, over: Locator, control: Locator) {
+  // Playwright's own click would scroll even a box that a player can't.
+  const box = await over.boundingBox();
+  const size = page.viewportSize();
+  if (!box || !size) throw new Error('Nothing to scroll');
+  const bottom = Math.min(box.y + box.height, size.height);
+  await page.mouse.move(box.x + box.width / 2, (Math.max(box.y, 0) + bottom) / 2);
+  await expect(async () => {
+    if (!(await target(control))) await page.mouse.wheel(0, 60);
+    expect(await target(control)).not.toBeNull();
+  }).toPass({ timeout: 5000, intervals: [50] });
+  const at = await target(control);
+  if (at) await page.mouse.click(at.x, at.y);
+}
+
+/** The field, the crew, End turn, and the log all show, whatever the orders' height. */
+async function expectFightInView(page: Page, field: Locator) {
+  await expect(page.getByRole('button', { name: 'End turn' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('group', { name: 'Acting' })).toBeInViewport({ ratio: 1 });
+  await expect(field).toBeInViewport();
+  await expect(page.getByRole('region', { name: 'Fight log' })).toBeInViewport({ ratio: 1 });
+}
+
+test('reaches the last of twelve operators and the end of a sheet', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await seed(page, twelve);
+  await page.goto('/#/chrome');
+  const main = page.getByRole('main');
+  await wheelAndClick(page, main, page.getByRole('link', { name: 'Sheet' }).last());
+  await expect(page).toHaveURL(/sheet\/rook-12$/);
+  const sheet = page.getByRole('region', { name: 'Operator sheet' });
+  await expect(sheet).toContainText('Rook 12');
+  await page.mouse.wheel(0, 5000);
+  await expect(page.getByRole('region', { name: 'The rig' })).toBeInViewport({ ratio: 1 });
+});
+
+test('reaches Roll out in a road practice fight as it opens', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await seed(page, twelve);
+  await page.goto('/#/chrome/skirmish/seed/road-2');
+  await page.getByRole('button', { name: 'On the road' }).click();
+  await page.getByRole('checkbox', { name: 'Rook 1', exact: true }).check();
+  const rollOut = page.getByRole('button', { name: 'Roll out' });
+  await wheelAndClick(page, page.getByRole('main'), rollOut);
+  await expect(page.getByRole('region', { name: 'Chase' })).toBeVisible();
+});
+
+test('reaches the last order of an operator with many weapons', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const weapons = [...GUNS, ...BLADES].map((id) => ({ kind: 'weapon', id, quantity: 1 }));
+  await seed(page, [{ ...ROOK, inventory: [ROOK.inventory[0], ...weapons] }]);
+  await page.goto('/#/chrome/skirmish/seed/e2e-2');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('combobox', { name: 'Starting range' }).selectOption('melee');
+  await page.getByRole('button', { name: 'Fight' }).click();
+  const field = page.getByRole('region', { name: 'Your crew' });
+  await expectFightInView(page, field);
+  const orders = page.getByRole('region', { name: "Rook's orders" });
+  await wheelAndClick(page, orders, orders.getByRole('button', { name: /^Unarmed Attack/ }));
+  await expect(orders).toContainText('Main spent');
+  await expectFightInView(page, field);
+});
+
+test('reaches Run, Fight, and the orders on a landscape phone', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await seed(page, [ROOK]);
+  // A fixed seed: three gang members on motorcycles wait at 10,12, and all three catch the rig.
+  await page.goto('/#/chrome/wastes/seed/rig-63');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await page.locator('[data-hex="10,12"]').click();
+  await page.getByRole('button', { name: 'Drive today only' }).click();
+  const chase = page.getByRole('region', { name: 'Chase' });
+  await expect(chase).toContainText(/the crew wins \d+%/);
+  await wheelAndClick(page, chase, chase.getByRole('button', { name: 'Run' }));
+  await expect(chase).toContainText('have the rig.');
+  await wheelAndClick(page, chase, chase.getByRole('button', { name: 'Fight' }));
+  await expectFightInView(page, page.getByRole('group', { name: 'The road' }));
+  const orders = page.getByRole('region', { name: "Rook's orders" });
+  await wheelAndClick(page, orders, orders.getByRole('button', { name: 'Bail out of The Rig' }));
+  await expect(orders).toContainText('Move spent');
+});
+
+test('keeps the screen tabs in view with a crew of sixteen on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await seed(page, [ROOK]);
+  await page.goto('/#/chrome/wastes/seed/road-1');
+  await page.getByRole('checkbox', { name: 'Rook' }).check();
+  await page.getByRole('button', { name: 'Roll out' }).click();
+  await expect(page.getByRole('heading', { name: 'The City Edge: day 1' })).toBeVisible();
+  await page.evaluate(() => {
+    const key = 'wastes-crawler.chrome.world';
+    const w = JSON.parse(localStorage.getItem(key) as string);
+    const extra = Array.from({ length: 15 }, (_, i) => ({
+      ...w.crew[0],
+      id: `extra-${i}`,
+      name: `Wilhelmina Strand ${i}`,
+    }));
+    w.crew.push(...extra);
+    localStorage.setItem(key, JSON.stringify(w));
+  });
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Make camp' })).toBeInViewport({ ratio: 1 });
+  const tabs = page.getByRole('navigation', { name: 'Screens' });
+  await tabs.getByRole('button', { name: 'Gate Nine' }).click();
+  await expect(tabs.getByRole('button', { name: 'Map' })).toBeInViewport({ ratio: 1 });
+});
