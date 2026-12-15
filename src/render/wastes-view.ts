@@ -64,7 +64,7 @@ export function wastesCells(
         route: onRoute.has(key),
         quest: job !== null,
         questName: job,
-        questLabel: 'Contract',
+        questLabel: 'Job',
         dungeon: null,
         exit: known ? (view.exit(h)?.name ?? null) : null,
         grove: null,

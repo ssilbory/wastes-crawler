@@ -172,6 +172,40 @@ test('an older save keeps its active contract', async ({ page }) => {
   });
 });
 
+test('a save loads without a job or mod work the game no longer has', async ({ page }) => {
+  await rollOut(page, 'job-lost');
+  await editWorld(
+    page,
+    `w.quests = { gone: { status: 'active', step: 0, acceptedDay: 1 },
+                  'transit-records': { status: 'active', step: 0, acceptedDay: 1 } };
+     w.explored = {};
+     w.modProjects = [{ serial: 'rifle-1', mod: 'gone', left: 4, paid: 0 }];`,
+  );
+  const source = page.locator('[data-hex="12,7"]');
+  await expect(source).toHaveAccessibleName(/Old Transit Hub.*Transit records/);
+  await source.hover();
+  await expect(page.getByText('Job: Transit records')).toBeVisible();
+  await expectRoadLog(page, 'A job no one has work for any more is dropped.');
+  await expectRoadLog(page, 'Mod work that can’t be finished is called off.');
+  await inWindow(page, 'Contracts', async (journal) => {
+    await expect(journal.getByRole('listitem')).toHaveCount(1);
+  });
+});
+
+test('abandoning a job ready to collect warns of its pay', async ({ page }) => {
+  await rollOut(page, 'job-ready');
+  await editWorld(
+    page,
+    "w.quests = { 'saint-agnes-clear': { status: 'ready', step: 1, acceptedDay: 1 } };",
+  );
+  await inWindow(page, 'Contracts', async (journal) => {
+    await expect(journal).toContainText('Done: collect the pay');
+    await journal.getByRole('button', { name: /^Abandon/ }).click();
+    await journal.getByRole('button', { name: 'Abandon it, and the pay it has earned' }).click();
+    await expect(journal).toHaveText('No contracts accepted.');
+  });
+});
+
 /** Leaves the site the crew is in for a settlement, closing the level-up a boss brings. */
 async function driveTo(page: Page, patch: string) {
   await editWorld(page, `w.crawl = null; ${patch}`);

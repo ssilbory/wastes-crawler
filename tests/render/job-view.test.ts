@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { jobOf } from '../../src/game/cwn/jobs/content.ts';
-import { jobJournal, jobNote, jobPay, jobTargets } from '../../src/render/job-view.ts';
+import { dropWarning, jobJournal, jobNote, jobPay, jobTargets } from '../../src/render/job-view.ts';
 import { wastesCells } from '../../src/render/wastes-view.ts';
 import { at, crew, done, withJob } from '../game/cwn/jobs/helpers.ts';
 import { ctx } from '../game/cwn/wastes/helpers.ts';
@@ -49,6 +49,16 @@ describe('the job journal', () => {
     w.quests['heap-regulator'] = { status: 'failed', step: 0, acceptedDay: 1 };
     expect(jobJournal(ctx, w).map((n) => n.name)).toEqual(['Razor Kane', 'Transit records']);
   });
+
+  it('says what giving a job up loses: its pay once earned, or its cargo', () => {
+    const w = crew();
+    w.quests = { 'cargo-suburbs': { ...active }, 'saint-agnes-clear': { ...active } };
+    w.stash.cargo = [{ job: 'cargo-suburbs', item: 'filters' }];
+    expect(dropWarning(w, 'saint-agnes-clear')).toBe('Abandon this job');
+    expect(dropWarning(w, 'cargo-suburbs')).toBe('Abandon it, and its cargo');
+    w.quests['saint-agnes-clear'] = { ...active, status: 'ready', step: 1 };
+    expect(dropWarning(w, 'saint-agnes-clear')).toBe('Abandon it, and the pay it has earned');
+  });
 });
 
 describe('jobs on the map', () => {
@@ -79,7 +89,7 @@ describe('jobs on the map', () => {
     const cells = wastesCells(w, ctx.content, [], null, 18, new Map([['12,7', 'Transit records']]));
     const marked = cells.filter((c) => c.quest);
     expect(marked.map((c) => [c.site, c.questName, c.questLabel])).toEqual([
-      ['Old Transit Hub', 'Transit records', 'Contract'],
+      ['Old Transit Hub', 'Transit records', 'Job'],
     ]);
     expect(marked[0]?.label).toBe('Old Transit Hub (12,7), Transit records');
   });
