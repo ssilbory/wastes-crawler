@@ -6,6 +6,15 @@
   padding-top: 3.5rem;
 }
 
+/* These scroll as a whole. The saves, the new game, and a fight scroll panels of their own. */
+.builder.chrome-list:not(.wastes-slots, .wastes-setup, .battle-screen) {
+  overflow-y: auto;
+}
+
+.builder.chrome-list:not(.wastes-slots, .wastes-setup, .battle-screen) > main {
+  flex: none;
+}
+
 .chrome-tabs {
   display: flex;
   flex-wrap: wrap;
