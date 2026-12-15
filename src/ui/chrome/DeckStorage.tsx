@@ -124,7 +124,7 @@ export function DeckStorage(props: {
   if (files > 0) hints.push(`Paydata takes up ${files} ${files === 1 ? 'slot' : 'slots'}.`);
   if (blocked) hints.push(blocked);
   else {
-    if (full.deck)
+    if (full.deck && (deck || o.programs.length > 0))
       hints.push(
         <span id="deck-full">
           {deck
