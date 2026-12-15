@@ -10,6 +10,7 @@ import {
 import { jobProblems, type JobWorld } from '../src/data/jobs-check.ts';
 import {
   JobsContentSchema,
+  JobSchema,
   type Job,
   type JobObjective,
   type JobReward,
@@ -81,6 +82,15 @@ describe('the shipped jobs', () => {
   });
 });
 
+describe('a job’s schema', () => {
+  it('takes no deadline, which jobs never act on', () => {
+    const plain = job([kill]);
+    expect(JobSchema.safeParse(plain).success).toBe(true);
+    const late = JobSchema.safeParse({ ...plain, deadlineDays: 5 });
+    expect(late.error?.issues.map((i) => i.message)).toEqual(['Unrecognized key: "deadlineDays"']);
+  });
+});
+
 describe('the jobs check', () => {
   it('flags givers with no settlement, and ids used twice', () => {
     const [cole] = jobs.givers;
@@ -126,6 +136,7 @@ describe('the jobs check', () => {
           clear('charnel-mall'),
           fetch('the-heap', null),
           fetch('chop-shop', 'a key'),
+          fetch('chop-shop', null),
           deliver('the-heap-site'),
           deliver('last-haven'),
           deliver('gate-nine'),
@@ -137,10 +148,11 @@ describe('the jobs check', () => {
       'jobs/odd: step 1: unknown rung nobody',
       'jobs/odd: step 2: charnel-mall is no crawl site in its world',
       'jobs/odd: step 3: the-heap has no network',
-      'jobs/odd: step 4: chop-shop never restocks, so its item could be out of reach',
-      'jobs/odd: step 5: the-heap-site is no settlement in its world',
-      'jobs/odd: step 6: last-haven is no settlement in its world',
-      'jobs/odd: step 7: the cargo is already there',
+      'jobs/odd: step 4: chop-shop never restocks, so what the job wants could run out',
+      'jobs/odd: step 5: chop-shop never restocks, so what the job wants could run out',
+      'jobs/odd: step 6: the-heap-site is no settlement in its world',
+      'jobs/odd: step 7: last-haven is no settlement in its world',
+      'jobs/odd: step 8: the cargo is already there',
     ]);
   });
 
