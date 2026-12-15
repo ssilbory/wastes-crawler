@@ -1,7 +1,6 @@
 import type { Job, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import {
   cannotHandIn,
-  cannotTake,
   handInJob,
   jobBoard,
   jobGiversHere,
@@ -12,7 +11,7 @@ import { heldAt, stepOf } from '../../game/cwn/jobs/content.ts';
 import { buyRemoteLink } from '../../game/cwn/wastes/paydata.ts';
 import { priceHere } from '../../game/cwn/wastes/sites.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
-import { jobNote, jobPay } from '../../render/job-view.ts';
+import { jobNote, jobPay, lockedLast, lockReason } from '../../render/job-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { cueDone } from '../sound.ts';
 import { dollars } from './data.ts';
@@ -33,18 +32,29 @@ function handInLabel({ ctx, world }: Props, job: Job): string {
     : 'Hand it over';
 }
 
-/** A job not taken yet: its pitch and pay, or what has to be done first. */
+/** A job not taken yet: its pitch and pay, and what has to be done first. */
 function Offer(props: Props & { job: Job }) {
   const { ctx, world, play, job } = props;
-  const blocked = cannotTake(ctx, world, job);
-  if (blocked) return <p class="hint">{blocked}</p>;
+  const locked = lockReason(ctx, world, job);
+  const reason = `job-lock-${job.id}`;
   return (
     <>
       <p>{job.summary}</p>
       <p class="hint">Pay: {jobPay(job)}</p>
-      <button type="button" onClick={() => play((w, rng) => takeJob(ctx, w, rng, job.id))}>
+      <button
+        type="button"
+        disabled={locked !== null}
+        aria-describedby={locked ? reason : undefined}
+        onClick={() => play((w, rng) => takeJob(ctx, w, rng, job.id))}
+      >
         Accept contract
       </button>
+      {locked && (
+        <span id={reason} class="hint">
+          {' '}
+          {locked}
+        </span>
+      )}
     </>
   );
 }
@@ -92,7 +102,7 @@ export function JobBoard(props: Props) {
   return (
     <>
       {jobGiversHere(ctx, world).map((g) => {
-        const jobs = jobBoard(ctx, world, g.id);
+        const jobs = lockedLast(ctx, world, jobBoard(ctx, world, g.id));
         return (
           <section key={g.id} class="sheet" aria-label={`Jobs from ${g.name}`}>
             <h2>Jobs: {g.name}</h2>
