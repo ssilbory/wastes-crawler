@@ -29,7 +29,7 @@ const car = (id: string, side: Combatant['side'], patch: Partial<Combatant> = {}
 };
 const statuses = (cs: readonly Combatant[]) => cs.map((c) => c.status);
 const fades = (b: Battle) => b.log.filter((l) => l.includes('fade'));
-const FADED = ["Spirit Caller 1's spirits fade with their summoner."];
+const FADED = ['Spirit Caller 1’s spirits fade with their summoner.'];
 
 describe('a foe summoner’s spirits', () => {
   it('fade when it is killed, in one line, and the fight is won at once', () => {

@@ -178,7 +178,7 @@ export function releaseSpirits(b: Battle): void {
     for (const s of own) s.status = owner.status === 'fled' ? 'fled' : 'destroyed';
     b.log.push(
       more.length > 0
-        ? `${owner.name}'s spirits fade with their summoner.`
+        ? `${owner.name}’s spirits fade with their summoner.`
         : `${first.name} fades with its summoner.`,
     );
   }
