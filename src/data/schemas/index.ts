@@ -71,6 +71,7 @@ export * from './grove-content.ts';
 export * from './npc-content.ts';
 export * from './mount-content.ts';
 export * from './travel-content.ts';
+export * from './quest-core.ts';
 export * from './quest-content.ts';
 export * from './dungeon-content.ts';
 export * from './chest-content.ts';

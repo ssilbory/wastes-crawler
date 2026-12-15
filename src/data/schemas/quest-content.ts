@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { IdSchema } from './common.ts';
 import { CellSchema } from './dungeon-content.ts';
+import { questSchema } from './quest-core.ts';
 import { LootDiceSchema } from './town-content.ts';
 
 const HexSchema = z.strictObject({ col: z.int().min(0), row: z.int().min(0) });
@@ -77,46 +78,29 @@ export const ObjectiveSchema = z.discriminatedUnion('kind', [
 ]);
 export type Objective = z.infer<typeof ObjectiveSchema>;
 
-export const QuestSchema = z.strictObject({
-  id: IdSchema,
-  name: z.string().min(1),
-  giver: IdSchema,
-  /**
-   * The giver who pays on turning it in, if not the one who offered it: a letter of introduction is
-   * paid for by whoever it is addressed to (Sam's call).
-   */
-  payer: IdSchema.optional(),
-  summary: z.string().min(1),
-  prerequisites: z.strictObject({
-    quests: z.array(IdSchema),
-    /** The party's average PC level, rounded. */
-    minLevel: z.int().min(1),
-  }),
-  /** Days to finish every step, counted from accepting; none if absent. */
-  deadlineDays: z.int().min(1).optional(),
-  objectives: z.array(ObjectiveSchema).min(1),
-  reward: z
-    .strictObject({
-      crowns: z.number().min(0),
-      /** SRD 2.7.0: three for an average mission. */
-      xp: z.number().min(0).multipleOf(0.5),
-      loot: z.array(LootDiceSchema),
-      /** A raising quest: the giver raises one dead PC for free, and pays nothing else. */
-      raise: z.literal(true).optional(),
-      /** Standing orders whose countersigns the giver tells the party (Phase 12b). */
-      countersigns: z.array(IdSchema).optional(),
-      /** A token of command authority handed over (Phase 12b). */
-      authority: IdSchema.optional(),
-    })
-    .refine(
-      (r) =>
-        !r.raise ||
-        (r.crowns === 0 && r.xp === 0 && r.loot.length === 0 && !r.countersigns && !r.authority),
-      {
-        message: 'a raising quest pays nothing but the raising',
-      },
-    ),
-});
+const RewardSchema = z
+  .strictObject({
+    crowns: z.number().min(0),
+    /** SRD 2.7.0: three for an average mission. */
+    xp: z.number().min(0).multipleOf(0.5),
+    loot: z.array(LootDiceSchema),
+    /** A raising quest: the giver raises one dead PC for free, and pays nothing else. */
+    raise: z.literal(true).optional(),
+    /** Standing orders whose countersigns the giver tells the party (Phase 12b). */
+    countersigns: z.array(IdSchema).optional(),
+    /** A token of command authority handed over (Phase 12b). */
+    authority: IdSchema.optional(),
+  })
+  .refine(
+    (r) =>
+      !r.raise ||
+      (r.crowns === 0 && r.xp === 0 && r.loot.length === 0 && !r.countersigns && !r.authority),
+    {
+      message: 'a raising quest pays nothing but the raising',
+    },
+  );
+
+export const QuestSchema = questSchema(ObjectiveSchema, RewardSchema);
 export type Quest = z.infer<typeof QuestSchema>;
 
 export const RaiserKindSchema = z.enum(['crypt', 'mortuary', 'temple']);
