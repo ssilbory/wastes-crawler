@@ -1,0 +1,122 @@
+[
+  {
+    "id": "biocapacitors",
+    "name": "Biocapacitors",
+    "source": {
+      "section": "3.6.6"
+    },
+    "fix": 1,
+    "heal": 2,
+    "costPercent": 30,
+    "components": 1,
+    "text": "The first System Strain cost that the cyber would normally exact in a day is ignored. Thus, the first time an Enhanced Reflexes system is triggered, it would not add System Strain to the modded user."
+  },
+  {
+    "id": "durable-system",
+    "name": "Durable System",
+    "source": {
+      "section": "3.6.6"
+    },
+    "fix": 1,
+    "heal": 1,
+    "costPercent": 20,
+    "components": 0,
+    "text": "A limb or eye system is up-armored to resist injury. The next Major Injury directed at the modded limb is treated as if it were just a flesh wound roll of 12. It destroys this mod instead."
+  },
+  {
+    "id": "firewalled",
+    "name": "Firewalled",
+    "source": {
+      "section": "3.6.6"
+    },
+    "fix": 1,
+    "heal": 1,
+    "costPercent": 20,
+    "components": 0,
+    "text": "The modded system is much harder to hack, inflicting a -2 penalty on any related skill checks."
+  },
+  {
+    "id": "hardened-weave",
+    "name": "Hardened Weave",
+    "source": {
+      "section": "3.6.6"
+    },
+    "fix": 2,
+    "heal": 1,
+    "costPercent": 30,
+    "components": 0,
+    "text": "Skin cyber that grants an improved base armor class such as Dermal Armor has any AC it grants improved by +2. The additional armor makes the system Obvious, regardless of its original subtlety, and counts as one item of Readied encumbrance that cannot be dropped."
+  },
+  {
+    "id": "low-maintenance",
+    "name": "Low Maintenance",
+    "source": {
+      "section": "3.6.6"
+    },
+    "fix": 2,
+    "heal": 2,
+    "costPercent": 10,
+    "components": 1,
+    "text": "The modded system no longer requires any significant maintenance. This mod does not work on systems with special maintenance costs or consequences, such as a Full Body Conversion or a Regulated Anagathic Substrate."
+  },
+  {
+    "id": "monoblade",
+    "name": "Monoblade",
+    "source": {
+      "section": "3.6.6"
+    },
+    "fix": 2,
+    "heal": 1,
+    "costPercent": 20,
+    "components": 0,
+    "text": "A bladed cyber system has advanced monomolecular cutting elements installed. The edge is difficult to maintain but inflicts horrific injuries when it strikes cleanly. The weapon’s Trauma Die gets a +1 bonus, but its base damage die and Shock is decreased by -2."
+  },
+  {
+    "id": "profile-adjustment",
+    "name": "Profile Adjustment",
+    "source": {
+      "section": "3.6.6"
+    },
+    "fix": 1,
+    "heal": 2,
+    "costPercent": 20,
+    "components": 0,
+    "text": "The system’s obviousness is lowered by one step, from Sight to Touch, or Touch to Medical. It has no benefit for a system that is already at a Medical grade of concealment."
+  },
+  {
+    "id": "quick-detach",
+    "name": "Quick Detach",
+    "source": {
+      "section": "3.6.6"
+    },
+    "fix": 2,
+    "heal": 2,
+    "costPercent": 30,
+    "components": 0,
+    "text": "Usable only on limb cyber, eyes, or other parts that could conceivably be removed, this mod allows the user to attach or detach the system with five minutes of work, and replace it with any other Quick Detach-modded system that would fit in the same place."
+  },
+  {
+    "id": "tailored-interface",
+    "name": "Tailored Interface",
+    "source": {
+      "section": "3.6.6"
+    },
+    "fix": 1,
+    "heal": 3,
+    "costPercent": 30,
+    "components": 1,
+    "text": "A demanding cyber system is adjusted to specifically match the biochemistry of the user rather than using a factory-set best approximation. This mod only functions on cyber that inflicts 2+ points of permanent System Strain, but lowers the strain cost by 1 point."
+  },
+  {
+    "id": "targeting-processor",
+    "name": "Targeting Processor",
+    "source": {
+      "section": "3.6.6"
+    },
+    "fix": 2,
+    "heal": 1,
+    "costPercent": 30,
+    "components": 0,
+    "text": "This mod must be installed in Gunlink, or in a weapon system such as Body Blades or Eye Mod/Flechette. Improved targeting calculations grant a +1 bonus to hit with the cyber-weapon or with guns aimed with the Gunlink system. An attack can only ever benefit from one instance of this mod."
+  }
+]

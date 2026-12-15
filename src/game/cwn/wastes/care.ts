@@ -9,6 +9,7 @@ import type {
 } from '../../../data/schemas/cwn/index.ts';
 import { monthlyMaintenance, rollComplication } from '../../../rules/cwn/cyber.ts';
 import type { Rng } from '../../../rules/rng.ts';
+import { needsNoUpkeep } from '../mod-effects.ts';
 import { payFromStash } from './money.ts';
 import { addLog, type WastesContext } from './world.ts';
 
@@ -48,6 +49,8 @@ export function maintainCyber(ctx: WastesContext, w: WastesWorld, rng: Rng): voi
   for (const o of w.crew) {
     for (const c of o.cyber) {
       const key = careKey(o.id, c.id);
+      // Low Maintenance: no monthly upkeep while the mod works (3.6.6), once any fault is mended.
+      if (needsNoUpkeep(ctx.rules.mods, c.mods) && !w.cyberCare[key]?.malfunction) continue;
       const system = ctx.data.cyberware.find((s) => s.id === c.id) as Cyberware;
       const interval = ctx.content.cyberCare.intervalDays / (c.complication === 'fussy' ? 2 : 1);
       const entry = w.cyberCare[key] ?? { due: w.day + interval, malfunction: null };

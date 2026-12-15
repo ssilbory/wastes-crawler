@@ -9,7 +9,9 @@ import { takeOne } from './inventory.ts';
 import { writeRoom } from './codesmith.ts';
 import { replaceOperator, type WastesContext } from './world.ts';
 
-export type Transfer = Pick<OperatorItem, 'kind' | 'id'> | { kind: 'program'; id: string };
+/** An item by kind and id, and its serial for a modded unit; or a program. */
+export type Transfer =
+  Pick<OperatorItem, 'kind' | 'id' | 'serial'> | { kind: 'program'; id: string };
 
 function moveProgram(
   ctx: WastesContext,
@@ -57,17 +59,19 @@ export function transfer(
   const from = w.crew.find((o) => o.id === sender);
   const to = w.crew.find((o) => o.id === recipient);
   if (!from || !to || from === to) return 'Choose another crew member.';
-  const { kind, id } = item;
-  if (kind === 'program') return moveProgram(ctx, w, rng, from, to, id);
+  if (item.kind === 'program') return moveProgram(ctx, w, rng, from, to, item.id);
+  const { kind, id, serial } = item;
 
-  const matches = (i: OperatorItem) => i.kind === kind && i.id === id;
+  const matches = (i: OperatorItem) => i.kind === kind && i.id === id && i.serial === serial;
   const carried = from.inventory.find(matches);
   if (!carried) return 'No such item.';
   if (stickInUse(from, carried)) return 'Empty a memory stick before giving it away.';
-  const stack = to.inventory.find(matches);
+  // A modded unit keeps its serial and mods, a line of its own (Sam's call, Gear mods).
+  const stack = serial === undefined ? to.inventory.find(matches) : undefined;
+  const one = serial === undefined ? { kind, id, quantity: 1 } : { ...carried, quantity: 1 };
   const inventory = stack
     ? to.inventory.map((i) => (i === stack ? { ...i, quantity: i.quantity + 1 } : i))
-    : [...to.inventory, { kind, id, quantity: 1 }];
+    : [...to.inventory, one];
   replaceOperator(w, sender, takeOne(from, carried));
   replaceOperator(w, recipient, { ...to, inventory });
   return null;

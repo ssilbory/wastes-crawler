@@ -5,6 +5,7 @@ import type { CwnData, Cyberdeck, Operator, WastesWorld } from '../../data/schem
 import { baseAccess, CRANIAL_JACK, linkPenalty, type Link } from '../../rules/cwn/hacking.ts';
 import type { HackKit } from './combat/types.ts';
 import type { Result } from './advance.ts';
+import { workingCyber } from './mod-effects.ts';
 import type { ChromeRules } from './evaluate.ts';
 import { operatorSheet } from './sheet.ts';
 
@@ -22,7 +23,7 @@ export function deckOf(data: CwnData, o: Operator): Cyberdeck | null {
 
 /** 4.1.2: a Cranial Jack, else a VR crown at -1, else no way to jack in. */
 export function linkOf(o: Operator): Link | null {
-  if (o.cyber.some((c) => c.id === CRANIAL_JACK)) return 'cranial-jack';
+  if (workingCyber(o).includes(CRANIAL_JACK)) return 'cranial-jack';
   return carries(o, 'gear', VR_CROWN) ? 'vr-crown' : null;
 }
 

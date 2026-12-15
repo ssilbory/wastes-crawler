@@ -44,9 +44,9 @@ describe('a summoner', () => {
   it('has Summoner Effort from Con or Cha and Summon, less cyber; others none', () => {
     const o = summoner();
     expect(isSummoner(o)).toBe(true);
-    expect(summonEffortMaxOf(cwn, o, { ...zero, cha: 2 })).toBe(2);
-    expect(summonEffortMaxOf(cwn, summoner({ skills: {} }), zero)).toBe(1);
-    expect(summonEffortMaxOf(cwn, mage(), zero)).toBe(0);
+    expect(summonEffortMaxOf(cwn, o, { ...zero, cha: 2 }, rules.mods)).toBe(2);
+    expect(summonEffortMaxOf(cwn, summoner({ skills: {} }), zero, rules.mods)).toBe(1);
+    expect(summonEffortMaxOf(cwn, mage(), zero, rules.mods)).toBe(0);
     const chromed = summoner({
       skills: { summon: 3 },
       cyber: [
@@ -54,9 +54,9 @@ describe('a summoner', () => {
         { id: 'nonesuch', complication: null },
       ],
     });
-    expect(summonEffortMaxOf(cwn, chromed, zero)).toBe(1);
-    expect(summonKit(cwn, mage(), zero)).toBeNull();
-    expect(summonKit(cwn, o, zero)).toMatchObject({
+    expect(summonEffortMaxOf(cwn, chromed, zero, rules.mods)).toBe(1);
+    expect(summonKit(cwn, mage(), zero, rules.mods)).toBeNull();
+    expect(summonKit(cwn, o, zero, rules.mods)).toMatchObject({
       summon: 0,
       level: 1,
       designs: [],

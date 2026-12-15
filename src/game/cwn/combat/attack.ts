@@ -155,11 +155,14 @@ export function attack(
     recordBlow(b, 'hit', attacker, target, hpBefore);
     return;
   }
+  const machine = target.kind === 'drone' || target.kind === 'machine';
+  // Integral Toxins: poison can't touch drones and machines (3.4.5).
+  const venom = machine ? { damage: 0, shock: 0 } : (weapon.toxin ?? { damage: 0, shock: 0 });
   const shockImmune = target.totalDefense || (weapon.melee && target.ignoresMeleeShock);
   const ctx = () => ({ meleeAc: target.meleeAc, immune: shockImmune, shieldNegates: false });
   if (!roll.hit) {
     const shock = weapon.melee
-      ? cwnShockDamage(weapon.shock, 0, weapon.shockBonus + spell + bane, ctx())
+      ? cwnShockDamage(weapon.shock, 0, weapon.shockBonus + venom.shock + spell + bane, ctx())
       : 0;
     if (shock > 0 && shockShield(target)) {
       recordBlow(b, 'turned', attacker, target);
@@ -175,14 +178,13 @@ export function attack(
     hurt(b, rng, target, shock, weapon.nonLethal);
     return;
   }
-  const machine = target.kind === 'drone' || target.kind === 'machine';
   const hit = cwnHitDamage(
     rng,
     {
       dice: weapon.damage,
       attributeModifier: 0,
-      bonus: weapon.damageBonus + (burst ? BURST_BONUS : 0) + spell + bane,
-      shockBonus: weapon.shockBonus + spell + bane,
+      bonus: weapon.damageBonus + venom.damage + (burst ? BURST_BONUS : 0) + spell + bane,
+      shockBonus: weapon.shockBonus + venom.shock + spell + bane,
       trauma: machine && !weapon.vsMachines ? null : weapon.trauma,
       traumaBonus: weapon.traumaBonus,
       traumaTarget: target.traumaTarget,

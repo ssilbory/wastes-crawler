@@ -45,6 +45,11 @@ export const WastesWorldSchema = z.strictObject({
     factory: z.array(IdSchema).default([]),
     /** Days each mod has gone without maintenance (2.8.3); missing means kept up. */
     backlog: z.record(IdSchema, z.int().min(1)).default({}),
+    /**
+     * Special components paid for each mod, in mods' order; older saves lack it and count each
+     * mod's list price.
+     */
+    paid: z.array(z.int().min(0)).optional(),
   }),
   /** The party's bullets and scrap, kept in the rig. */
   stash: z.strictObject({

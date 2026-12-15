@@ -5,6 +5,7 @@ import type {
   CyberRules,
   DroneRules,
   MagicRules,
+  ModRules,
   OperatorItem,
   VehicleRules,
 } from '../../data/schemas/cwn/index.ts';
@@ -168,6 +169,7 @@ export interface ChromeRules {
   drones: DroneRules;
   vehicles: VehicleRules;
   magic: MagicRules;
+  mods: ModRules;
 }
 
 export function evaluateOperator(

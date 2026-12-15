@@ -12,6 +12,7 @@ import { rollDice } from '../../../rules/dice.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { MEDKITS } from '../combat/setup.ts';
 import { cyberState } from '../cyber.ts';
+import { raceCyber } from '../race.ts';
 import { docHere, surgery } from './doc.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
@@ -174,7 +175,15 @@ export function therapy(
   if (!docHere(ctx, w)) return 'there’s no clinic here';
   const o = opIn(w, operatorId);
   if (!o) return 'no such operator';
-  const floor = cyberState(ctx.data, ctx.rules.cyber, o.cyber, o.syndromes, o.scores).alienation;
+  const floor = cyberState(
+    ctx.data,
+    ctx.rules.cyber,
+    o.cyber,
+    o.syndromes,
+    o.scores,
+    raceCyber(ctx.rules, o.background),
+    ctx.rules.mods,
+  ).alienation;
   if (o.alienation <= floor) return 'therapy can’t lower it further';
   const fee = priceHere(ctx, w, THERAPY_WEEK_COST);
   const unpaid = paymentProblem(siteHere(ctx, w) as WastesSite, pay) ?? payFor(ctx, w, fee, pay);

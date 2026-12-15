@@ -135,28 +135,36 @@ export interface Actor {
   name: string;
   main: boolean;
   move: boolean;
+  /** A Main action left, or a driver's stunt (2.4.8), whose Main goes to the wheel. */
+  ready: boolean;
 }
 
 export function actorsOf(b: Battle): Actor[] {
   return b.combatants
     .filter((c) => c.side === 'party' && c.kind === 'operator' && c.status === 'up')
-    .map((c) => ({ id: c.id, name: c.name, main: !c.mainUsed, move: !c.moveUsed }));
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      main: !c.mainUsed,
+      move: !c.moveUsed,
+      ready: !c.mainUsed || (c.driving && !c.stunt),
+    }));
 }
 
-/** Who acts: the one picked, while they're still up; else the first with a Main action left. */
+/** Who acts: the one picked, while they're still up; else the first with something left to do. */
 export function whoActs(b: Battle, picked: string | null): string | null {
   const actors = actorsOf(b);
   return (
-    (actors.find((a) => a.id === picked) ?? actors.find((a) => a.main) ?? actors[0])?.id ?? null
+    (actors.find((a) => a.id === picked) ?? actors.find((a) => a.ready) ?? actors[0])?.id ?? null
   );
 }
 
-/** After an action spends someone's Main: the next in the crew with one left, if any. */
+/** After an action spends someone's Main: the next in the crew with something left, if any. */
 export function nextActor(b: Battle, current: string): string | null {
   const actors = actorsOf(b);
   const at = actors.findIndex((a) => a.id === current);
   const order = [...actors.slice(at + 1), ...actors.slice(0, Math.max(0, at))];
-  return order.find((a) => a.main)?.id ?? null;
+  return order.find((a) => a.ready)?.id ?? null;
 }
 
 /** Hit points by combatant, to compare after an action. */

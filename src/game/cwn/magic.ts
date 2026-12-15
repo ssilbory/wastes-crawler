@@ -2,13 +2,14 @@
 // docs/rules-adaptation.md (Chrome Wastes mages): only the spells in data/content/chrome/
 // magic-rules.json can be picked, and prepared spells change whenever no Effort is committed.
 import type { Attribute } from '../../data/schemas/index.ts';
-import type { CwnData, Operator, Spell } from '../../data/schemas/cwn/index.ts';
+import type { CwnData, ModRules, Operator, Spell } from '../../data/schemas/cwn/index.ts';
 import { CWN_UNTRAINED_ATTACK } from '../../rules/cwn/combat.ts';
 import { mageEffortMax, preparedLimit } from '../../rules/cwn/magic.ts';
 import type { Result } from './advance.ts';
 import { fail, INCOMPLETE, OK, type OperatorChoices, type StepStatus } from './choices.ts';
 import type { MageKit, PreparedSpell } from './combat/types.ts';
 import type { ChromeRules } from './evaluate.ts';
+import { implantStrains } from './mod-effects.ts';
 
 export const SPELLCASTER = 'spellcaster';
 export const isMage = (o: { edges: readonly string[] }) => o.edges.includes(SPELLCASTER);
@@ -44,9 +45,10 @@ export function effortMaxOf(
   data: CwnData,
   o: Operator,
   modifiers: Record<Attribute, number>,
+  mods: ModRules,
 ): number {
   if (!isMage(o)) return 0;
-  const strains = o.cyber.map((c) => data.cyberware.find((x) => x.id === c.id)?.strain ?? 0);
+  const strains = implantStrains(data, mods, o.cyber);
   return mageEffortMax(modifiers.int, modifiers.wis, o.skills.cast ?? 0, strains);
 }
 
@@ -76,7 +78,7 @@ export function mageKit(
     const rule = rules.magic.spells.find((r) => r.id === id);
     return spell && rule ? [{ id, name: spell.name, effort: spell.effort, rule }] : [];
   });
-  const effort = effortMaxOf(data, o, modifiers);
+  const effort = effortMaxOf(data, o, modifiers, rules.mods);
   return {
     cast: o.skills.cast ?? 0,
     level: o.level,

@@ -48,6 +48,40 @@ describe('the garage (CWN 2.8.2, 3.9.4)', () => {
     expect(offer(w, 'extra-seating')?.problem).toBe('there’s no garage here');
   });
 
+  it('prices a Tinker’s mods at half the dollars, one component fewer at Tinker 2 (1.6.1)', () => {
+    const tinker = (level: number) => tech({ foci: [{ id: 'tinker', level }] });
+    const one = at([tinker(1)]);
+    expect(offer(one, 'chassis-1')).toMatchObject({ dollars: 938 + 500 * 7, components: 1 });
+    const two = at([tinker(2)]);
+    // Fix-1 counts as Fix-2 for Chassis II, which still needs Chassis I first.
+    expect(offer(two, 'chassis-2')).toMatchObject({
+      components: 1,
+      problem: 'Chassis II needs Chassis I',
+    });
+    two.stash.components = 1;
+    expect(buildMod(tinyCtx, two, 'chassis-1', 'scrap', createRng('d'))).toBeNull();
+    expect(two.stash.components).toBe(1);
+  });
+
+  it('refunds half the components paid, none for a Tinker’s free one or a factory mod', () => {
+    const w = at([tech({ foci: [{ id: 'tinker', level: 2 }] })]);
+    w.rig.mods = ['chassis-1'];
+    w.rig.factory = ['chassis-1'];
+    expect(buildMod(tinyCtx, w, 'engine-1', 'scrap', createRng('d'))).toBeNull();
+    expect(buildMod(tinyCtx, w, 'chassis-2', 'scrap', createRng('d'))).toBeNull();
+    // Engine I cost nothing at Tinker 2, Chassis II one of its two.
+    expect(w.rig).toMatchObject({ mods: ['chassis-1', 'engine-1', 'chassis-2'], paid: [1, 0, 1] });
+    expect(w.stash.components).toBe(2);
+    expect(removeMod(tinyCtx, w, 'engine-1', createRng('d'))).toBeNull();
+    expect(w.rig.paid).toEqual([1, 1]);
+    expect(w.stash.components).toBe(2);
+    expect(removeMod(tinyCtx, w, 'chassis-2', createRng('d'))).toBeNull();
+    expect(w.stash.components).toBe(3);
+    expect(removeMod(tinyCtx, w, 'chassis-1', createRng('d'))).toBeNull();
+    expect(w.rig).toMatchObject({ mods: [], factory: [], paid: [] });
+    expect(w.stash.components).toBe(3);
+  });
+
   it('won’t overload the rig, and an assistant halves the time', () => {
     const w = at([tech({ skills: { fix: 3, drive: 3 } }), operator('b', { skills: { fix: 0 } })]);
     expect(offer(w, 'reinforced-chassis')?.problem).toBe("14 Mass is more than the Truck's 12");
@@ -109,7 +143,17 @@ describe('the garage (CWN 2.8.2, 3.9.4)', () => {
     expect(removeMod(tinyCtx, w, 'engine-2', createRng('d'))).toBeNull();
     expect(w.rig).toMatchObject({ mods: ['engine-1'], backlog: {} });
     expect(w.day).toBe(3);
-    expect(w.log).toContain('The crew spends the day stripping Engine II off the rig.');
+    // Half of Engine II's 2 components come back, and of Engine I's 1, rounded up.
+    expect(w.stash.components).toBe(4);
+    expect(w.log).toContain(
+      'The crew spends the day stripping Engine II off the rig, saving 1 special component.',
+    );
+    w.rig.mods = ['chassis-1', 'chassis-2', 'chassis-3'];
+    expect(removeMod(tinyCtx, w, 'chassis-3', createRng('d'))).toBeNull();
+    expect(w.stash.components).toBe(6);
+    expect(w.log).toContain(
+      'The crew spends the day stripping Chassis III off the rig, saving 2 special components.',
+    );
     const bare: WastesContext = {
       ...tinyCtx,
       rules: {
@@ -149,6 +193,12 @@ describe('keeping up the rig’s mods (CWN 2.8.3)', () => {
     expect(workingMods(w)).toEqual(['engine-1', 'chassis-1', 'drone-hub']);
     upkeep(tinyCtx, w);
     expect(w.rig.backlog).toEqual({ 'reactive-defenses': 2, nope: 2 });
+  });
+
+  it('lets a Tinker keep up twice as many, and Tinker 2 a level past their Fix (1.6.1)', () => {
+    const w = at([tech({ foci: [{ id: 'tinker', level: 2 }] })]);
+    w.rig.mods = ['engine-1', 'chassis-1', 'drone-hub', 'reinforced-chassis', 'remote-sensors'];
+    expect([...keptUp(tinyCtx, w)]).toEqual(['0', '1', '2', '3', '4']);
   });
 
   it('keeps the stock rig’s factory tanks working with no tech, and spares the techs for the rest', () => {

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { IdSchema } from '../common.ts';
-import { OperatorItemSchema, SpiritDesignSchema } from './operator.ts';
+import { OperatorItemBaseSchema, OperatorItemSchema, SpiritDesignSchema } from './operator.ts';
 
 export const StarterCrewSchema = z
   .array(
@@ -27,7 +27,7 @@ export const StarterCrewSchema = z
       cyber: z.array(IdSchema),
       programs: z.array(IdSchema),
       bought: z.array(OperatorItemSchema),
-      freeItem: OperatorItemSchema.omit({ quantity: true }),
+      freeItem: OperatorItemBaseSchema.omit({ quantity: true }),
       magic: z.literal(true).optional(),
       spells: z.array(IdSchema).optional(),
       spirit: SpiritDesignSchema.optional(),

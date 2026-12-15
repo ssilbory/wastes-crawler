@@ -15,7 +15,7 @@ type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
  */
 export function Graced(props: { ctx: WastesContext; world: WastesWorld; o: Operator; play: Play }) {
   const { ctx, o, play } = props;
-  const s = artState(ctx.data, o);
+  const s = artState(ctx.data, o, ctx.rules.mods);
   const [dark, setDark] = useState<string[]>(s.dark);
   const [art, setArt] = useState('');
   const [skill, setSkill] = useState('');

@@ -3,6 +3,7 @@ import {
   loadCyberRules,
   loadDroneRules,
   loadMagicRules,
+  loadModRules,
   loadVehicleRules,
   withHouseMagic,
 } from '../../../src/data/cwn.ts';
@@ -15,6 +16,7 @@ export const rules: ChromeRules = {
   drones: loadDroneRules(),
   vehicles: loadVehicleRules(),
   magic: loadMagicRules(),
+  mods: loadModRules(),
 };
 
 /** A finished operator: a Soldier with Hard To Kill, On Target, and Alert. */

@@ -1,27 +1,22 @@
 // Keeping up the rig's mods (vendor/cwn-srd/ 2.8.3 Maintaining Mods, 3.9.4 Vehicle Mods): each tech
 // keeps up as many mods as their maintenance score allows, and only mods they could build.
 import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
-import {
-  canBuildMod,
-  maintenanceScore,
-  VEHICLE_FAILS_AFTER_DAYS,
-} from '../../../rules/cwn/mods.ts';
+import { canBuildMod, maintenanceScore, ITEM_FAILS_AFTER_DAYS } from '../../../rules/cwn/mods.ts';
+import { modTech } from '../gear-mods.ts';
 import { operatorSheet } from '../sheet.ts';
 import { modsOf } from '../vehicle-mods.ts';
 import { addLog, factorySlots, type WastesContext } from './world.ts';
 
-const skill = (o: WastesWorld['crew'][number], id: string) => o.skills[id] ?? null;
-
 /**
- * Which of the rig's mods the crew can keep up, in the order they went on. Factory mods need no
- * upkeep and take no tech's time (Sam's call, 2026-12-09).
+ * Which of the rig's mods the crew can keep up, in the order they went on, Tinkers keeping up
+ * more (1.6.1). Factory mods need no upkeep and take no tech's time (Sam's call, 2026-12-09).
  */
 export function keptUp(ctx: WastesContext, w: WastesWorld): Set<string> {
   const all = modsOf(ctx.data, ctx.rules.vehicles);
   const room = new Map(
     w.crew.map((o) => {
       const m = operatorSheet(ctx.data, ctx.rules, o).modifiers;
-      return [o.id, maintenanceScore(m.int, m.con, skill(o, 'fix'))];
+      return [o.id, maintenanceScore(m.int, m.con, o.skills.fix ?? null, modTech(o).tinker)];
     }),
   );
   const kept = new Set<string>();
@@ -33,10 +28,7 @@ export function keptUp(ctx: WastesContext, w: WastesWorld): Set<string> {
     }
     const mod = all.find((m) => m.id === id);
     const tech = mod
-      ? w.crew.find(
-          (o) =>
-            (room.get(o.id) as number) > 0 && canBuildMod(skill(o, 'fix'), skill(o, 'drive'), mod),
-        )
+      ? w.crew.find((o) => (room.get(o.id) as number) > 0 && canBuildMod(modTech(o), mod))
       : undefined;
     if (!tech) return;
     room.set(tech.id, (room.get(tech.id) as number) - 1);
@@ -64,7 +56,7 @@ export function upkeep(ctx: WastesContext, w: WastesWorld): void {
 
 /** 2.8.3: a mod a week without upkeep stops the vehicle it's on. */
 export const brokenDown = (w: WastesWorld): boolean =>
-  Object.values(w.rig.backlog).some((d) => d >= VEHICLE_FAILS_AFTER_DAYS);
+  Object.values(w.rig.backlog).some((d) => d >= ITEM_FAILS_AFTER_DAYS);
 
 /** One of the rig's mods as the crew sees it: fitted at the factory, or its days without upkeep. */
 export interface ModSlot {
