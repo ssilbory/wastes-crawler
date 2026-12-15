@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadCwnSrd, loadModRules, SHIPPED_MOD_RULES } from '../src/data/cwn.ts';
 import { modRulesProblems } from '../src/data/mods-check.ts';
-import { ModRulesSchema } from '../src/data/schemas/cwn/index.ts';
+import { ModRulesSchema, OperatorItemSchema } from '../src/data/schemas/cwn/index.ts';
 
 const cwn = loadCwnSrd();
 const rules = loadModRules();
@@ -78,5 +78,19 @@ describe('data/content/chrome/mod-rules.json', () => {
       'cyber/low-maintenance: unknown cyber ghost-arm',
       'droneComponents: no count for Fix-2',
     ]);
+  });
+});
+
+describe('modded operator items', () => {
+  const rifle = { kind: 'weapon' as const, id: 'rifle', quantity: 1 };
+  const parse = (item: object) => OperatorItemSchema.safeParse(item).success;
+
+  it('take a serial with mods, and a serial marks one unit', () => {
+    expect(parse(rifle)).toBe(true);
+    expect(parse({ ...rifle, quantity: 3, mods: [] })).toBe(true);
+    expect(parse({ ...rifle, serial: 's1', mods: [{ id: 'customized' }] })).toBe(true);
+    expect(parse({ ...rifle, serial: 's1' })).toBe(true);
+    expect(parse({ ...rifle, mods: [{ id: 'customized' }] })).toBe(false);
+    expect(parse({ ...rifle, quantity: 2, serial: 's1' })).toBe(false);
   });
 });

@@ -35,7 +35,7 @@ export const FittedModSchema = z.strictObject({
 export type FittedMod = z.infer<typeof FittedModSchema>;
 
 /** One line of an operator's gear: so many of an armor, weapon, or mission gear record. */
-export const OperatorItemSchema = z.strictObject({
+export const OperatorItemBaseSchema = z.strictObject({
   kind: z.enum(['armor', 'weapon', 'gear', 'deck']),
   id: IdSchema,
   quantity: z.int().min(1),
@@ -43,6 +43,14 @@ export const OperatorItemSchema = z.strictObject({
   serial: z.string().min(1).optional(),
   /** Mods fitted to it (3.3.4, 3.4.5). */
   mods: z.array(FittedModSchema).optional(),
+});
+
+/** A modded unit has a serial, and a serial marks a single unit. */
+export const OperatorItemSchema = OperatorItemBaseSchema.superRefine((item, ctx) => {
+  if ((item.mods ?? []).length > 0 && item.serial === undefined)
+    ctx.addIssue({ code: 'custom', message: 'a modded item needs a serial', path: ['serial'] });
+  if (item.serial !== undefined && item.quantity !== 1)
+    ctx.addIssue({ code: 'custom', message: 'a serial marks one item', path: ['quantity'] });
 });
 export type OperatorItem = z.infer<typeof OperatorItemSchema>;
 
