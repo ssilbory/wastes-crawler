@@ -458,3 +458,15 @@ and the stopping hex pulses once. The whole animation takes at most
 Travel and autosave resolve immediately. Picking another hex or taking
 another map action ends playback. Encounters, game over and reduced
 motion skip it. The trail stays out of the save.
+
+### V13c. Light and weather on the wastes map
+
+The sky and terrain follow the driving day. Morning lasts through the first
+quarter, midday through the middle half and dusk through the last quarter.
+When the crew spends the last of the day, the moon rises. Gate lights and
+settlement windows glow from dusk until camp.
+
+Dust drifts over explored land. A storm crosses the distant skyline on
+day two and every third day after that. Both stay still with reduced motion.
+Weather affects only the view. Roads, route markers and labels keep their
+contrast after dark.

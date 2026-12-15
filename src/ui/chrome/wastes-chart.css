@@ -1,6 +1,3 @@
-.wastes-map .hex-map {
-  background: #161e26;
-}
 .wastes-map .pixel .chart-land,
 .wastes-map .pixel .chart-rig {
   shape-rendering: crispEdges;

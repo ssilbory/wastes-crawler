@@ -21,7 +21,7 @@ async function drive(page: Page, key: string, button = 'Drive today only') {
 test('drives through the highway bends, raises dust and marks the stop on a phone', async ({
   page,
 }, testInfo) => {
-  await page.setViewportSize({ width: 390, height: 740 });
+  await page.setViewportSize({ width: 320, height: 740 });
   await rollOut(page);
   await drive(page, '6,12');
   const motion = page.locator('.drive-motion');
