@@ -4,6 +4,7 @@ import { OperatorSchema, SpiritDesignSchema } from './operator.ts';
 import { NetSessionSchema, NetStateSchema } from './wastes-net.ts';
 import { WastesEncounterSchema } from './wastes-content.ts';
 import { CampPlanSchema } from './wastes-camp.ts';
+import { AceModSchema, modWorkFields } from './wastes-mods.ts';
 
 const CellSchema = z.strictObject({ x: z.int().min(0), y: z.int().min(0) });
 
@@ -50,6 +51,10 @@ export const WastesWorldSchema = z.strictObject({
      * mod's list price.
      */
     paid: z.array(z.int().min(0)).optional(),
+    /** When each mod went on, in mods' order (see FittedMod's seq); 0, or missing, is oldest. */
+    seq: z.array(z.int().min(0)).optional(),
+    /** Ace Driver 2's free mod, kept apart from mods: it needs no upkeep (1.6.1). */
+    ace: AceModSchema.optional(),
   }),
   /** The party's bullets and scrap, kept in the rig. */
   stash: z.strictObject({
@@ -237,5 +242,6 @@ export const WastesWorldSchema = z.strictObject({
   over: z.boolean(),
   /** The last camp plan confirmed, which travel's automatic camp reuses (Sam's call, Camp). */
   campPlan: CampPlanSchema.nullable().default(null),
+  ...modWorkFields,
 });
 export type WastesWorld = z.infer<typeof WastesWorldSchema>;
