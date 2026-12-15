@@ -164,16 +164,81 @@ test('an older save keeps its active contract', async ({ page }) => {
   });
 });
 
-test('the magical world names no boss and no job of the wastes', async ({ page }) => {
+/** Leaves the site the crew is in for a settlement, closing the level-up a boss brings. */
+async function driveTo(page: Page, patch: string) {
+  await editWorld(page, `w.crawl = null; ${patch}`);
+  const levelUp = page.getByRole('dialog', { name: /^Level up/ });
+  await levelUp.getByRole('button', { name: 'Close', exact: true }).click();
+}
+
+/** Steps onto a boss's square from beside it, and fights it to the end. */
+async function fightBoss(page: Page, name: string) {
+  await page.getByRole('button', { name: 'Forward' }).click();
+  await expectRoadLog(page, `${name} is waiting.`);
+  await page.getByRole('button', { name: 'Fight', exact: true }).click();
+  await page.getByRole('button', { name: 'Auto-resolve' }).click();
+  await page.getByRole('button', { name: 'Back to the crawl' }).click();
+}
+
+const HERO = `Object.assign(w.crew[0], { hp: 5000, maxHp: 5000, level: 10, xp: 93 });
+  w.crew[0].skills.shoot = 4; w.stash.bullets = 1000; w.stockSeed = 1;`;
+
+test('a magic game’s first job beats its boss, pays, and opens the next site', async ({ page }) => {
   await rollOut(page, 'job-magic', true);
   await inWindow(page, 'Leads', async (leads) => {
-    await expect(leads).toHaveText('LeadsNo one out here has named a boss to hunt.');
+    await expect(leads).toContainText('The Doorman, at The Arcology Annex (The Blighted Edge)');
   });
-  await inWindow(page, 'Contracts', async (journal) => {
-    await expect(journal).toHaveText('No contracts accepted.');
-  });
-  await expect(page.getByRole('heading', { name: 'The Blighted Edge: day 1' })).toBeVisible();
   await hereAction(page, 'Visit Last Haven');
-  await expect(page.getByRole('region', { name: 'Last Haven' })).toBeVisible();
-  await expect(page.getByRole('region', { name: /^Jobs from/ })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Jobs from Ines Calloway' })).toBeVisible();
+  await accept(page, 'The Doorman').click();
+  await expect(job(page, 'The Doorman')).toContainText(
+    'The Arcology Annex · The Blighted Edge (10,18)',
+  );
+  // Seeing the mall's hex doesn't show the mall while its boss is still to be named.
+  await editWorld(
+    page,
+    `${HERO} Object.assign(w.crew[0], { level: 1, xp: 0 });
+     w.position = { col: 10, row: 18 }; w.explored['blight-edge'].push('24,4');`,
+  );
+  await expect(page.locator('[data-hex="24,4"]')).not.toHaveAccessibleName(/Charnel Mall/);
+  await hereAction(page, 'Go into The Arcology Annex');
+  // With this stock the boss is at 1,0 on the second level.
+  await editWorld(page, "Object.assign(w.crawl, { level: 1, at: { x: 0, y: 0 }, facing: 'e' });");
+  await fightBoss(page, 'The Doorman');
+  await expectRoadLog(page, 'Ines Calloway pays for The Doorman: 400 bullets, 60 scrap.');
+
+  await driveTo(page, 'w.position = { col: 16, row: 6 };');
+  await inWindow(page, 'Leads', async (leads) => {
+    await expect(leads).toContainText('Sister Marrow, at The Charnel Mall (The Blighted Edge)');
+  });
+  await hereAction(page, 'Visit Mirefold');
+  await accept(page, 'Sister Marrow').click();
+  await expect(job(page, 'Sister Marrow')).toContainText(
+    'The Charnel Mall · The Blighted Edge (24,4)',
+  );
+  await page.getByRole('button', { name: 'Map', exact: true }).click();
+  await expect(page.locator('[data-hex="24,4"]')).toHaveAccessibleName(
+    /The Charnel Mall.*Sister Marrow/,
+  );
+});
+
+test('the dragon’s death ends the magic game’s ladder', async ({ page }) => {
+  await rollOut(page, 'job-dragon', true);
+  await editWorld(
+    page,
+    `${HERO} w.map = 'dragon-wastes'; w.position = { col: 26, row: 6 };
+     w.ladder.beaten = ['vr-drone', 'spirit-caller', 'orc-warboss', 'vr-overseer', 'troll-brute'];
+     w.quests['job-dragon'] = { status: 'active', step: 0, acceptedDay: 1 };`,
+  );
+  await hereAction(page, 'Go into The Roost');
+  // With this stock the boss is at 6,0 on the third level.
+  await editWorld(page, "Object.assign(w.crawl, { level: 2, at: { x: 5, y: 0 }, facing: 'e' });");
+  await fightBoss(page, 'Cinderjaw');
+  await expect(page.getByRole('heading', { name: 'The dragon falls' })).toBeVisible();
+  await page.getByRole('button', { name: 'Keep roaming' }).click();
+  await expectRoadLog(page, 'Keeper Ilse Dunmore pays for Cinderjaw: 2500 bullets, 400 scrap.');
+  await editWorld(page, 'w.crawl = null;');
+  await inWindow(page, 'Leads', async (leads) => {
+    await expect(leads).toContainText('Cinderjaw is dead. The wastes are yours to roam.');
+  });
 });
