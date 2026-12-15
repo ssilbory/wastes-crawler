@@ -6,20 +6,21 @@ import { SheetDialog } from './SheetDialog.tsx';
 /** A Keys button, and `?` (again to close), for the list of keys this screen answers to (render/key-help.ts). */
 export function KeyHelp(props: { rows: readonly KeyRow[] }) {
   const [open, setOpen] = useState(false);
+  const shown = useRef(open);
+  shown.current = open;
   const toggle = useRef<HTMLButtonElement>(null);
   // A screen kept mounted under a hidden wrapper doesn't answer `?`.
   useKeys({ '?': () => setOpen(true) }, () => !toggle.current?.closest('[hidden]'));
-  // The open sheet owns the keyboard, so `?` closing it is heard here rather than in useKeys.
+  // The open sheet owns the keyboard, so `?` closing it is heard here; the press that opened it is already handled.
   useEffect(() => {
-    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== '?' || e.repeat) return;
+      if (e.key !== '?' || e.repeat || e.defaultPrevented || !shown.current) return;
       e.preventDefault();
       setOpen(false);
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, [open]);
+  }, []);
   return (
     <>
       <button
