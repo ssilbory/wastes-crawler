@@ -104,6 +104,15 @@ describe('a captive freed with no seat', () => {
     expect(w.passengers.map((p) => p.source)).toEqual(['gate-clerk']);
   });
 
+  it('leaves when another is freed into a seat that has come free', () => {
+    const w = withCaptive(crewOf(seats - 1));
+    freeCaptive(ctx, w, clerk);
+    w.passengers = [];
+    freeCaptive(ctx, w, captiveOf(ctx, 'rig-mechanic'));
+    expect(w.freedCaptive).toBeNull();
+    expect(w.passengers.map((p) => p.source)).toEqual(['rig-mechanic']);
+  });
+
   it('can be sent on their way, and no one waits after that', () => {
     const w = crewOf(seats);
     freeCaptive(ctx, w, clerk);

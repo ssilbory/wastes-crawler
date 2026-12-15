@@ -234,7 +234,7 @@
       "name": "A Midwife for the Cul-de-Sac",
       "giver": "old-pilar",
       "payer": "june-abara",
-      "summary": "June Abara's people have four babies due and nobody who knows what to do about it. Amparo Reyes delivered half this market, but she won't ride while Razor Kane holds the road. June pays on arrival.",
+      "summary": "June Abara's people have four babies due and nobody who knows what to do about it. Amparo Reyes delivered half this market, but she's been stuck here since Razor Kane took the road. June pays on arrival.",
       "prerequisites": { "quests": ["job-razor"], "minLevel": 1 },
       "objectives": [
         {

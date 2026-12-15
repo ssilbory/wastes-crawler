@@ -31,8 +31,8 @@ export function FreedPrompt(props: {
       <section class="sheet" aria-label="A freed captive">
         <h2>{name} is free</h2>
         <p>
-          {name} would ride with the crew to {homeOf(ctx, c).site.name}, but every seat in the rig
-          is taken.
+          {name} would ride with the crew to {homeOf(ctx, c).site.name}
+          {seatFree(ctx, world) ? '.' : ', but every seat in the rig is taken.'}
         </p>
         {seatFree(ctx, world) ? (
           <button type="button" onClick={() => play((w, rng) => takeFreed(ctx, w, rng))}>

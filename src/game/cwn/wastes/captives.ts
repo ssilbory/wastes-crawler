@@ -40,11 +40,11 @@ function join(ctx: WastesContext, w: WastesWorld, c: Captive): void {
 
 /** Frees a captive into a seat, or to wait on one; whoever waited before goes their own way. */
 export function freeCaptive(ctx: WastesContext, w: WastesWorld, c: Captive): void {
+  partWithFreed(ctx, w);
   if (seatFree(ctx, w)) {
     join(ctx, w, c);
     return;
   }
-  partWithFreed(ctx, w);
   w.freedCaptive = c.id;
   addLog(w, `${captiveName(c)} is free, but the rig has no seat for them.`);
 }

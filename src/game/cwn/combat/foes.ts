@@ -1,5 +1,6 @@
-// Foes for a Chrome Wastes fight, and passengers on the crew's side: SRD stat blocks (vendor/cwn-srd/ 5.3.0 to 5.6.0) and rogue
-// machines, feral drones fighting on their own (3.8.4.1; Sam's call).
+// Foes for a Chrome Wastes fight, and passengers on the crew's side: SRD stat blocks
+// (vendor/cwn-srd/ 5.3.0 to 5.6.0) and rogue machines, feral drones fighting on their own
+// (3.8.4.1; Sam's call).
 import type {
   CwnData,
   CwnWeapon,
