@@ -824,6 +824,11 @@ button.cmd kbd {
     margin-left: -46px;
   }
 
+  .hud-crew {
+    max-height: 40dvh;
+    overflow-y: auto;
+  }
+
   .chrome-builder .wizard-body {
     display: block;
   }
