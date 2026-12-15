@@ -104,7 +104,7 @@
       "name": "Water Filters East",
       "giver": "dez-marchetti",
       "payer": "june-abara",
-      "summary": "With Razor gone the road east is worth driving. Cul-de-Sac Seven is drinking out of swimming pools, so take June Abara these filters. She pays on arrival.",
+      "summary": "Nobody has hauled freight east since Razor Kane took the road. Cul-de-Sac Seven is drinking out of swimming pools, so take June Abara these filters. She pays on arrival.",
       "prerequisites": { "quests": ["job-razor"], "minLevel": 1 },
       "objectives": [
         {
@@ -121,7 +121,7 @@
       "id": "job-dogfather",
       "name": "The Dogfather",
       "giver": "june-abara",
-      "summary": "Razor's ledger names the Dogfather, and so does every grave along our fence. His raiders and his wired hounds den in the Kennel. Finish him and the Suburbs pay on the spot.",
+      "summary": "The Dogfather buys Razor Kane's parts and fills every grave along our fence. His raiders and his wired hounds den in the Kennel. Finish him and the Suburbs pay on the spot.",
       "prerequisites": { "quests": ["job-razor"], "minLevel": 1 },
       "objectives": [
         { "kind": "kill", "rung": "dogfather", "text": "Beat the Dogfather at the Kennel." }
@@ -217,7 +217,7 @@
       "id": "job-warden",
       "name": "The Warden",
       "giver": "brine",
-      "summary": "Every feral machine in the wastes answers to the mind under Site Zero. I've seen its door, and you have Rattlesnake's keys. Kill the core, however you like.",
+      "summary": "Every feral machine in the wastes answers to the mind under Site Zero. I've seen its door, and Rattlesnake's keys open it. Kill the core, however you like.",
       "prerequisites": { "quests": ["job-rattlesnake"], "minLevel": 1 },
       "objectives": [
         {
