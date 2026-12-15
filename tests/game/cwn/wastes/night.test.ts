@@ -84,7 +84,7 @@ describe('foes at the camp in the night (CWN 2.3.4, 2.4.2.2)', () => {
     spendNight(tinyCtx, w, then([1, 1, 3, 3, 3, 3]), { a: 'watch' });
     expect(w.encounter?.ambush).toBe('spotted');
     expect(w.log.at(-1)).toBe(
-      'The watch spots 2 × Unaffiliated Street Thug creeping up on the camp.',
+      'The crew spots 2 × Unaffiliated Street Thug creeping up on the camp.',
     );
     const v = world([op('a'), op('b')]);
     spendNight(tinyCtx, v, then([1, 1, 6, 6, 1, 1, 1, 1]), { a: 'watch', b: 'watch' });
@@ -142,8 +142,8 @@ describe('foes at the camp in the night (CWN 2.3.4, 2.4.2.2)', () => {
 describe('a scavenge gone wrong', () => {
   it('draws a normal encounter in the morning, and the crew still rests', () => {
     const w = world([op('a', { hp: 3, skills: { survive: 0 } })]);
-    w.position = { col: 1, row: 1 };
-    spendNight(tinyCtx, w, scriptedThen([1, 1, 1, 6, 6], createRng('rest')), { a: 'scavenge' });
+    w.position = { col: 2, row: 0 };
+    spendNight(tinyCtx, w, scriptedThen([2, 1, 1, 1, 6, 6], createRng('rest')), { a: 'scavenge' });
     expect(hp(w)).toBe(4);
     expect(w.encounter).toEqual({
       entry: 0,

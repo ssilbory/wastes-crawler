@@ -2,6 +2,7 @@
 // Int/Fix on the rig, Wis/Survive scavenging, and Int or Dex/Heal first aid with a medkit
 // (vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt 2.3.0, 2.5.4, 3.9.1).
 import type { CampJob, CampPlan, Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import { siteHere } from './sites.ts';
 import { failedBy, scavengeFind } from '../../../rules/cwn/camp.ts';
 import { cwnFirstAid } from '../../../rules/cwn/injury.ts';
 import type { Rng } from '../../../rules/rng.ts';
@@ -35,9 +36,10 @@ function rigJob(ctx: WastesContext, w: WastesWorld, rng: Rng, plan: CampPlan, dc
   return work;
 }
 
-/** Scrap, fuel on a high roll, or, failed badly, the first encounter drawn. */
+/** Scrap, fuel on a high roll, or, failed badly off a site, the first encounter drawn. */
 function scavengeJob(ctx: WastesContext, w: WastesWorld, rng: Rng, plan: CampPlan, dc: number) {
   let encounter: number | null = null;
+  const safe = siteHere(ctx, w) !== null;
   for (const o of workers(w, plan, 'scavenge')) {
     const score = jobCheck(ctx, o, 'scavenge', rng);
     const found = scavengeFind(rng, score, dc, ctx.content.camp);
@@ -46,7 +48,7 @@ function scavengeJob(ctx: WastesContext, w: WastesWorld, rng: Rng, plan: CampPla
       w.stash.scrap += found.scrap;
       const fuel = storeFuel(ctx, w, found.fuel, 'fuel');
       addLog(w, `${at}: ${found.scrap} scrap${fuel > 0 ? ` and ${fuel} fuel` : ''}.`);
-    } else if (encounter === null && failedBy(score, dc) >= ctx.content.camp.failBy) {
+    } else if (!safe && encounter === null && failedBy(score, dc) >= ctx.content.camp.failBy) {
       encounter = pickEncounter(ctx, w, rng);
       addLog(w, `${at} and draws attention.`);
     } else addLog(w, `${at}: nothing worth taking.`);

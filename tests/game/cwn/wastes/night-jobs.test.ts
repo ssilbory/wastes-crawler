@@ -52,6 +52,7 @@ describe('scavenging nearby (Wis/Survive)', () => {
 
   it('draws one encounter when it fails by 3 or more', () => {
     const w = world(crew());
+    w.position = { col: 2, row: 0 };
     const work = nightJobs(tinyCtx, w, scriptedRng([1, 1, 2, 1, 1]), {
       s: 'scavenge',
       t: 'scavenge',
@@ -61,6 +62,13 @@ describe('scavenging nearby (Wis/Survive)', () => {
       's scavenges (3 vs 8) and draws attention.',
       't scavenges (3 vs 8): nothing worth taking.',
     ]);
+  });
+
+  it('draws nothing at a gate, however badly it fails', () => {
+    const w = world(crew());
+    w.position = { col: 1, row: 1 };
+    expect(nightJobs(tinyCtx, w, scriptedRng([1, 1]), { s: 'scavenge' }).encounter).toBeNull();
+    expect(w.log.at(-1)).toBe('s scavenges (3 vs 8): nothing worth taking.');
   });
 
   it('comes back empty when it fails by less', () => {
