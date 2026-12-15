@@ -103,6 +103,19 @@ describe('Frailty in a fight (CWN 2.5.1)', () => {
     expect(w.crew.find((c) => c.id === driver.id)?.hp).toBe(4);
   });
 
+  it('leaves the stash’s bullets alone when no operator fought', () => {
+    const w = broke();
+    w.stash.bullets = 37;
+    const guard = {
+      ...nth(crewSide(townCtx, w, 'close', false), 0),
+      id: 'g',
+      kind: 'npc' as const,
+    };
+    const crew = structuredClone(w.crew);
+    bringBackCrew(w, battle([guard]), createRng('x'));
+    expect([w.stash.bullets, w.crew]).toEqual([37, crew]);
+  });
+
   it('kills the Frail when they drop again, and marks the stabilized Frail afterwards', () => {
     const w = broke();
     w.frail = [
