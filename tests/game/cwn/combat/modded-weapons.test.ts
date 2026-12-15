@@ -172,8 +172,6 @@ describe('modded drones and cyber in the wastes (CWN 3.6.6, 3.8.2, 2.8.3)', () =
     expect(scouts(tinyCtx, w).map((s) => s.drone)).toEqual([0]);
     const pilot = fighter('p');
     const stats = droneStats(cwn, rules.drones, grounded, {
-      fittings: 0,
-      hardpoints: 0,
       move: 0,
       ac: 0,
       hpPercent: 0,

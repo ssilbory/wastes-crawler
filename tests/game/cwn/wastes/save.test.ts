@@ -31,6 +31,15 @@ describe('a Chrome Wastes save slot', () => {
     });
   });
 
+  it('loads a save from before mod work with none under way', () => {
+    const w = world();
+    const old: Partial<typeof w> = { ...w };
+    delete old.modProjects;
+    delete old.modWork;
+    delete old.cyberdocMods;
+    expect(readWastesSlot(JSON.stringify(old))).toEqual({ kind: 'world', world: w });
+  });
+
   it('brings a first-version save up to date with no known foes or level-ups', () => {
     const w = world();
     const old: Partial<typeof w> = { ...w, version: 1 as unknown as 3 };

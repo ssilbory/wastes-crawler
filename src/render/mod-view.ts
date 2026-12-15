@@ -1,0 +1,80 @@
+// The crew's mods in words (docs/rules-adaptation.md, Chrome Wastes: Gear mods, Mod upkeep;
+// vendor/cwn-srd/ 2.8.3): what's fitted to each thing and whether it works, who keeps up what,
+// and what a mod takes to build. Pure.
+import type { CwnData, FittedMod, WastesWorld } from '../data/schemas/cwn/index.ts';
+import type { GearKind } from '../game/cwn/gear-mods.ts';
+import { lapsed, stopped } from '../game/cwn/mod-effects.ts';
+import { atCamp, type GearOffer } from '../game/cwn/wastes/gear-build.ts';
+import { needsText } from '../game/cwn/wastes/mod-crew.ts';
+import type { GearLine } from '../game/cwn/wastes/modded-gear.ts';
+import { upkeepPlan, type UpkeepMod } from '../game/cwn/wastes/mod-upkeep.ts';
+import type { WastesContext } from '../game/cwn/wastes/world.ts';
+import { ITEM_FAILS_AFTER_DAYS } from '../rules/cwn/mods.ts';
+
+const LISTS = {
+  weapon: 'weapon-mods',
+  armor: 'armor-mods',
+  drone: 'drone-mods',
+  cyber: 'cyberware-mods',
+} as const satisfies Record<GearKind, keyof CwnData>;
+
+export function modName(data: CwnData, kind: GearKind, id: string): string {
+  const list: readonly { id: string; name: string }[] = data[LISTS[kind]];
+  return list.find((m) => m.id === id)?.name ?? id;
+}
+
+/** " (Customized, Heavy Sabot lapsed)", after an item's name; nothing without mods. */
+export function modSuffix(data: CwnData, kind: GearKind, mods: readonly FittedMod[] = []): string {
+  if (mods.length === 0) return '';
+  const names = mods.map((m) => modName(data, kind, m.id) + (lapsed(m) ? ' lapsed' : ''));
+  const end = stopped(mods) ? '; stopped by a week without upkeep' : '';
+  return ` (${names.join(', ')}${end})`;
+}
+
+/** "Ana: Rifle (Customized)", for choosing what to work on. */
+export const gearText = (data: CwnData, g: GearLine): string =>
+  `${g.owner}: ${g.target.item.name}${modSuffix(data, g.target.kind, g.target.mods)}`;
+
+const days = (n: number) => `${n} day${n === 1 ? '' : 's'}`;
+
+/** What a mod needs, costs, and takes: at camp in nights, at a workshop in days with the rent. */
+export function offerText(kind: GearKind, o: GearOffer): string {
+  return [
+    needsText(o.mod.needs),
+    `$${o.dollars.toLocaleString('en-US')}`,
+    `${o.components} components`,
+    atCamp(kind) ? `${o.days} nights, half with a helper` : `${days(o.days)}, rent included`,
+  ].join(' · ');
+}
+
+export interface UpkeepRow {
+  label: string;
+  state: string;
+  /** Not working now, or about to stop. */
+  bad: boolean;
+}
+
+function stateOf(w: WastesWorld, m: UpkeepMod): string {
+  const tech = w.crew.find((o) => o.id === m.tech)?.name;
+  const out = m.days >= ITEM_FAILS_AFTER_DAYS ? `has stopped ${m.on}` : 'lapsed';
+  if (tech) return m.days > 0 ? `${out}; ${tech} gets to it tonight` : `kept up by ${tech}`;
+  return m.days > 0
+    ? `${out}, ${days(m.days)} without upkeep`
+    : 'no one to keep it up: lapses tonight';
+}
+
+/** The techs' room for mods, and every mod that needs upkeep with its state, oldest first. */
+export function upkeepView(
+  ctx: WastesContext,
+  w: WastesWorld,
+): { techs: string[]; rows: UpkeepRow[] } {
+  const plan = upkeepPlan(ctx, w);
+  return {
+    techs: plan.techs.map((t) => `${t.name}: ${t.used} of ${t.capacity}`),
+    rows: plan.mods.map((m) => ({
+      label: `${m.name} on ${m.on}`,
+      state: stateOf(w, m),
+      bad: m.days > 0 || m.tech === null,
+    })),
+  };
+}

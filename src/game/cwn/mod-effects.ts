@@ -93,8 +93,6 @@ export function armorModEffects(rules: ModRules, mods?: readonly FittedMod[]): A
 }
 
 export interface DroneModEffects {
-  fittings: number;
-  hardpoints: number;
   move: number;
   ac: number;
   /** A share of the base hit points, rounded up. */
@@ -104,8 +102,6 @@ export interface DroneModEffects {
 }
 
 export const NO_DRONE_MODS: DroneModEffects = {
-  fittings: 0,
-  hardpoints: 0,
   move: 0,
   ac: 0,
   hpPercent: 0,
@@ -115,8 +111,6 @@ export const NO_DRONE_MODS: DroneModEffects = {
 export function droneModEffects(rules: ModRules, mods?: readonly FittedMod[]): DroneModEffects {
   const rs = working(rules.drone, mods);
   return {
-    fittings: sum(rs, (r) => r.fittings),
-    hardpoints: sum(rs, (r) => r.hardpoints),
     move: sum(rs, (r) => r.move),
     ac: sum(rs, (r) => r.ac),
     hpPercent: sum(rs, (r) => r.hpPercent),

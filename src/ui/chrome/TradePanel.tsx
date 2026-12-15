@@ -5,6 +5,7 @@ import { buy, buySupplies, sell, stockHere, worth } from '../../game/cwn/wastes/
 import type { Payment } from '../../game/cwn/wastes/money.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
+import { modSuffix } from '../../render/mod-view.ts';
 import { dollars } from './data.ts';
 import { MagicTrade } from './MagicTrade.tsx';
 import { cueDone } from '../sound.ts';
@@ -90,8 +91,11 @@ export function TradePanel(props: {
         {world.crew.flatMap((o) =>
           o.inventory.map((item) => (
             <li key={`${o.id}-${item.kind}-${item.id}-${item.serial ?? ''}`}>
-              {o.name}: {name(item.kind, item.id)} ×{item.quantity} ·{' '}
-              {dollars(worth(ctx, item.kind, item.id))}{' '}
+              {o.name}: {name(item.kind, item.id)}
+              {item.kind === 'weapon' || item.kind === 'armor'
+                ? modSuffix(ctx.data, item.kind, item.mods)
+                : ''}{' '}
+              ×{item.quantity} · {dollars(worth(ctx, item.kind, item.id))}{' '}
               <button
                 type="button"
                 aria-label={`Sell ${o.name}'s ${name(item.kind, item.id)}`}

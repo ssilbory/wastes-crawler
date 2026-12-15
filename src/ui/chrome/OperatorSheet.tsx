@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import type { Attribute } from '../../data/schemas/index.ts';
-import type { Operator, OperatorItem } from '../../data/schemas/cwn/index.ts';
+import type { FittedMod, Operator, OperatorItem } from '../../data/schemas/cwn/index.ts';
 import type { CyberState } from '../../game/cwn/cyber.ts';
 import type { OperatorNumbers } from '../../game/cwn/numbers.ts';
 import { operatorSheet, type DroneSheet } from '../../game/cwn/sheet.ts';
@@ -18,6 +18,7 @@ import {
   skillName,
 } from './data.ts';
 import { inventoryText } from './EndSteps.tsx';
+import { modSuffix } from '../../render/mod-view.ts';
 import { operatorLook, type OperatorLook } from '../../render/pixel/operator.ts';
 import { OperatorPortrait } from './OperatorPortrait.tsx';
 
@@ -40,12 +41,14 @@ export interface SheetView {
   cash: number;
   /** Installed cyber ids, chrome syndromes, and what they come to. */
   cyberIds: readonly string[];
+  /** The mods fitted to each system, in cyberIds' order. */
+  cyberMods?: readonly (readonly FittedMod[] | undefined)[];
   syndromes: readonly string[];
   cyber: CyberState | null;
   /** Current Alienation, which may sit above what the cyber imposes. */
   alienation: number | null;
   /** Drones, with hit points left once saved. */
-  drones: readonly (DroneSheet & { hp?: number })[];
+  drones: readonly (DroneSheet & { hp?: number; mods?: readonly FittedMod[] | undefined })[];
   /** Program Verbs and Subjects owned (4.3), if any. */
   programs?: readonly string[];
   /** A mage's spells known, and those prepared (6.1.3.1). */
@@ -76,6 +79,7 @@ export function sheetOf(o: Operator): SheetView {
     inventory: o.inventory,
     cash: o.cash,
     cyberIds: o.cyber.map((c) => c.id),
+    cyberMods: o.cyber.map((c) => c.mods),
     programs: o.programs.map((p) => p.id),
     spells: o.spells,
     prepared: o.prepared,
@@ -84,7 +88,7 @@ export function sheetOf(o: Operator): SheetView {
     syndromes: o.syndromes,
     cyber: sheet.cyber,
     alienation: o.alienation,
-    drones: sheet.drones,
+    drones: sheet.drones.map((d, i) => ({ ...d, mods: o.drones[i]?.mods })),
     vehicles: sheet.vehicles,
   };
 }
@@ -165,7 +169,12 @@ export function OperatorSheet(props: {
       {v.cyberIds.length > 0 && (
         <p>
           Cyber:{' '}
-          {v.cyberIds.map((id) => cwn.cyberware.find((c) => c.id === id)?.name ?? id).join(', ')}
+          {v.cyberIds
+            .map((id, i) => {
+              const name = cwn.cyberware.find((c) => c.id === id)?.name ?? id;
+              return name + modSuffix(cwn, 'cyber', v.cyberMods?.[i]);
+            })
+            .join(', ')}
         </p>
       )}
       {!props.inventory && v.programs && v.programs.length > 0 && (
@@ -211,8 +220,9 @@ export function OperatorSheet(props: {
       )}
       {v.drones.map((d, i) => (
         <p key={i}>
-          Drone: {d.stats.name} · AC {d.stats.ac} · HP {d.hp ?? d.stats.hp}/{d.stats.hp} · Move{' '}
-          {d.stats.move?.meters}m {d.stats.move?.mode}
+          Drone: {d.stats.name}
+          {modSuffix(cwn, 'drone', d.mods)} · AC {d.stats.ac} · HP {d.hp ?? d.stats.hp}/{d.stats.hp}{' '}
+          · Move {d.stats.move?.meters}m {d.stats.move?.mode}
           {d.canPilot
             ? ` · piloted attack ${signed(d.pilotedAttack ?? 0)}`
             : ' · needs Drive-0 to fly'}

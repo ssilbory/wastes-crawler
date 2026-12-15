@@ -159,7 +159,8 @@
               "name": "Doc Okafor",
               "skill": 2,
               "tools": 0,
-              "cyberStock": 4
+              "cyberStock": 4,
+              "rentPerDay": 500
             },
             "codesmith": false
           }
@@ -584,7 +585,8 @@
               "name": "Mama Kessel",
               "skill": 3,
               "tools": 1,
-              "cyberStock": 5
+              "cyberStock": 5,
+              "rentPerDay": 500
             },
             "codesmith": false
           }
@@ -1111,7 +1113,8 @@
               "name": "The Saint",
               "skill": 4,
               "tools": 2,
-              "cyberStock": 6
+              "cyberStock": 6,
+              "rentPerDay": 500
             },
             "codesmith": true
           }

@@ -28,6 +28,11 @@ export function loseOperator(w: WastesWorld, id: string): void {
   );
   w.stash.magic = w.stash.magic.map((m) => (m.linked === id ? { ...m, linked: null } : m));
   w.spirits = w.spirits.filter((s) => s.summoner !== id);
+  // Mod work on their gear goes with it; work on someone else's waits for another tech.
+  const serials = w.crew.flatMap((o) => o.inventory.map((i) => i.serial));
+  w.modProjects = w.modProjects.filter((p) => serials.includes(p.serial));
+  w.modWork = without(w.modWork, id);
+  w.cyberdocMods = w.cyberdocMods.filter((x) => x !== id);
   if (w.net?.hacker === id) w.net = null;
   if (w.crawl?.hacker?.id === id) w.crawl.hacker = null;
 }

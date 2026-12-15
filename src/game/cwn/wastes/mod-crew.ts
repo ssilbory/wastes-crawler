@@ -1,0 +1,41 @@
+// Who in the crew can build a mod, and at what price (vendor/cwn-srd/ 2.8.2, and 1.6.1 Tinker).
+import type { Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import { canBuildMod, modBill, type ModBill, type ModNeeds } from '../../../rules/cwn/mods.ts';
+import { modTech } from '../gear-mods.ts';
+
+export interface ModCrew {
+  /** Those with every skill the mod needs. */
+  techs: Operator[];
+  /** Someone else aboard with Fix-0 halves the time (2.8.2). */
+  assistant: boolean;
+  /** The price with the best Tinker among the techs building it (1.6.1). */
+  bill: ModBill;
+}
+
+export function modCrew(w: WastesWorld, needs: ModNeeds, price: ModBill): ModCrew {
+  const techs = w.crew.filter((o) => canBuildMod(modTech(o), needs));
+  return {
+    techs,
+    assistant: techs.length > 0 && w.crew.filter((o) => o.skills.fix !== undefined).length > 1,
+    bill: modBill(price, Math.max(0, ...techs.map((o) => modTech(o).tinker))),
+  };
+}
+
+/** "Fix-2 and Drive-1": the skills a mod needs, in words. */
+export const needsText = (n: ModNeeds): string =>
+  [
+    `Fix-${n.fix}`,
+    ...(n.drive === undefined ? [] : [`Drive-${n.drive}`]),
+    ...(n.heal === undefined ? [] : [`Heal-${n.heal}`]),
+  ].join(' and ');
+
+/** Why the crew can't start a mod for want of a tech or special components, or null. */
+export function crewProblem(w: WastesWorld, needs: ModNeeds, crew: ModCrew): string | null {
+  if (crew.techs.length === 0) return `needs a tech with ${needsText(needs)}`;
+  const { components } = crew.bill;
+  return w.stash.components < components ? `needs ${components} special components` : null;
+}
+
+/** ", saving 2 special components": what stripping or calling off a mod gives back, in words. */
+export const savedText = (n: number): string =>
+  n > 0 ? `, saving ${n} special component${n > 1 ? 's' : ''}` : '';
