@@ -7,6 +7,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { isUp } from './attack.ts';
 import { endPrograms } from './hacking.ts';
 import { endSpellRound, startSpellTurn } from './conditions.ts';
+import { releaseSpirits } from './spirits.ts';
 import type { Battle, Combatant, Side } from './types.ts';
 
 /** 2.4.2: 1d8 plus the operators' best Dex modifier, even below 0; twice with Alert (1.6.1). */
@@ -90,8 +91,12 @@ export function checkMorale(b: Battle, rng: Rng): void {
   }
 }
 
-/** A side has lost when none of its fighters (operators, or foes) can fight on. */
+/**
+ * A side has lost when none of its fighters (operators, or foes) can fight on. Spirits whose
+ * summoner is gone fade first, so they can't hold up the end.
+ */
 export function checkWinner(b: Battle): void {
+  releaseSpirits(b);
   const fighters = (side: Side) =>
     b.combatants.filter(
       (c) => c.side === side && (side === 'enemy' ? c.kind !== 'vehicle' : c.kind === 'operator'),

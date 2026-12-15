@@ -10,7 +10,6 @@ import { aim, attack, foesOf, isUp } from './attack.ts';
 import { endPrograms, heldAct, wardenTurn } from './hacking.ts';
 import { checkMorale, checkWinner, endTurn } from './round.ts';
 import { roundSaves, spellTurn } from './conditions.ts';
-import { releaseSpirits } from './spirits.ts';
 import { spiritsAct } from './spirit-ai.ts';
 import { foeMagic } from './foe-magic.ts';
 import type { Battle, Combatant } from './types.ts';
@@ -22,9 +21,8 @@ import { canRunOver } from './road-actions.ts';
 
 /** After every action: foes may break, and the fight may be over (5.2.1). */
 export function settle(b: Battle, rng: Rng): void {
-  // A hacker who goes down drops their programs (4.3.0); spirits fade with their summoner (6.2.3).
+  // A hacker who goes down drops their programs (4.3.0).
   endPrograms(b);
-  releaseSpirits(b);
   checkMorale(b, rng);
   checkWinner(b);
 }

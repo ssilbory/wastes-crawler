@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SpiritDesign } from '../../../../src/data/schemas/cwn/index.ts';
 import type { Battle, Combatant } from '../../../../src/game/cwn/combat/types.ts';
+import { settle } from '../../../../src/game/cwn/combat/ai.ts';
 import { beginFight, endFight } from '../../../../src/game/cwn/wastes/encounters.ts';
 import {
   callSpirit,
@@ -134,6 +135,28 @@ describe('spirits through a fight', () => {
       ['spirit-2', 5],
     ]);
     expect(w.summonEffort).toEqual({ s: 1 });
+  });
+
+  it('come back with wounds kept when they left the fight with their summoner', () => {
+    const w = fresh(3);
+    w.summonEffort = { s: 5 };
+    ritualSummon(tinyCtx, w, 's', 'wolf');
+    w.encounter = { entry: 0, count: 1, hostile: true, scouted: false, caught: false };
+    const b = beginFight(tinyCtx, w, createRng('f'));
+    byId(b, 'spirit-1').hp = 3;
+    byId(b, 's').status = 'fled';
+    settle(b, createRng('m'));
+    expect(byId(b, 'spirit-1').status).toBe('fled');
+    for (const c of b.combatants.filter((x) => x.side === 'enemy')) c.status = 'dead';
+    b.winner = 'party';
+    endFight(tinyCtx, w, b, createRng('g'));
+    expect(w.crew.map((o) => o.id)).toContain('s');
+    expect(w.spirits.map((s) => [s.id, s.hp])).toEqual([['spirit-1', 3]]);
+    w.encounter = { entry: 0, count: 1, hostile: true, scouted: false, caught: false };
+    expect(byId(beginFight(tinyCtx, w, createRng('h')), 'spirit-1')).toMatchObject({
+      status: 'up',
+      hp: 3,
+    });
   });
 
   it('lose the destroyed, and every spirit of a fallen summoner', () => {
