@@ -24,7 +24,13 @@ export function DropProgram(props: {
       return null;
     });
   return (
-    <div class="drop-program" role="group" aria-label="Drop a program" data-inventory-key="drop">
+    <div
+      class="drop-program"
+      role="group"
+      aria-label="Drop a program"
+      data-inventory-key="drop"
+      tabIndex={-1}
+    >
       {o.programs.length > 0 && (
         <>
           <label>
