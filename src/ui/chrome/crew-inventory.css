@@ -1,0 +1,157 @@
+.crew-inventory ul {
+  padding: 0;
+  margin: 0;
+}
+
+.crew-inventory li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.crew-inventory button {
+  white-space: normal;
+}
+
+.crew-transfer,
+.crew-transfer label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.crew-transfer select {
+  min-width: 0;
+  width: 100%;
+}
+
+.crew-transfer [role='status']:empty {
+  display: none;
+}
+
+.crew-inventory {
+  overflow-wrap: anywhere;
+}
+
+.inventory-tile {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.gear-name,
+.program-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gear-name {
+  flex: 1 1 7rem;
+  min-width: 0;
+}
+
+.program-actions {
+  flex-wrap: wrap;
+}
+
+.gear-name small {
+  color: var(--muted);
+  display: block;
+}
+
+.equipment-slots,
+.pack-items,
+.program-groups,
+.storage-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 6px 12px;
+}
+
+.crew-inventory .equipment-slots li,
+.capacity {
+  padding: 8px;
+  background: var(--panel-sunk);
+  box-shadow: var(--px-bevel-in);
+  border: 0;
+}
+
+.crew-inventory .equipment-slots .equipped {
+  border-left: 3px solid var(--accent);
+}
+
+.vacant {
+  color: var(--muted);
+}
+
+.vacant .inventory-tile {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.deck-storage,
+.crew-transfer {
+  margin-top: 14px;
+}
+
+.capacity {
+  --charge: #69e0d2;
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+
+.capacity.stick {
+  --charge: var(--accent-hi);
+}
+
+.capacity > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.capacity span {
+  grid-column: 1 / -1;
+}
+
+.capacity small {
+  color: var(--charge);
+  font-variant-numeric: tabular-nums;
+}
+
+.slot-meter {
+  height: 9px;
+  background: var(--line);
+  mask: linear-gradient(to right, black calc(100% - 2px), transparent 0) 0 0 /
+    max(4px, calc(100% / var(--slots))) 100%;
+}
+
+.slot-meter i {
+  display: block;
+  width: calc(100% * var(--used) / var(--slots));
+  height: 100%;
+  background: var(--charge);
+  box-shadow: inset 0 -3px 0 #0004;
+}
+
+.program-groups ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  column-gap: 12px;
+}
+
+.deck-storage [role='status']:not(:empty) {
+  display: block;
+  margin-top: 8px;
+  color: var(--accent-hi);
+}
