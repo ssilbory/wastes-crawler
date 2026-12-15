@@ -139,16 +139,26 @@ export function spoils(
   b: Battle,
   e: WastesEncounter,
   rng: Rng,
+  /** A boss's other guards, whose own dice they leave. */
+  also: readonly WastesEncounter[] = [],
 ): void {
-  const beaten = b.combatants.filter(
+  const fallen = b.combatants.filter(
     (x) => x.side === 'enemy' && x.kind !== 'vehicle' && x.status !== 'fled' && x.status !== 'up',
-  ).length;
+  );
+  // A foe's id is its kind's and a number (footFoes).
+  const others = also.map((g) => ({
+    e: g,
+    beaten: fallen.filter((x) => x.id.replace(/-\d+$/, '') === g.id).length,
+  }));
+  const beaten = others.reduce((n, o) => n - o.beaten, fallen.length);
   // Sam's call (docs/rules-adaptation.md, Road fights): even if all riders flee,
   // a road victory recovers one share of supplies.
   const shares = e.ride ? Math.max(1, beaten) : beaten;
-  const loot = haul(ctx, w, e, shares, rng);
-  const { bullets, scrap } = loot;
-  const fuel = loot.fuel + siphonRides(ctx, w, b, e);
+  const hauls = [{ e, beaten: shares }, ...others].map((g) => haul(ctx, w, g.e, g.beaten, rng));
+  const total = (key: 'bullets' | 'scrap' | 'fuel') => hauls.reduce((n, h) => n + h[key], 0);
+  const bullets = total('bullets');
+  const scrap = total('scrap');
+  const fuel = total('fuel') + siphonRides(ctx, w, b, e);
   addLog(
     w,
     `The crew wins${bullets + scrap + fuel > 0 ? `, and picks up ${bullets} bullets, ${scrap} scrap, and ${fuel} fuel` : ''}.`,

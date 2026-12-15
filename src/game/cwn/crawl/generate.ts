@@ -84,6 +84,10 @@ function level(rng: Rng, site: CrawlSite, p: CrawlProfile, index: number): Crawl
   place(p.sentries, (at) => ({ kind: 'sentry', at, sentry: pick(rng, p.sentryKinds) }));
   place(p.cameras, (at) => ({ kind: 'camera', at }));
   const locks = lockDoors(rng, edges, p, up);
+  // The boss takes the farthest square left (free runs near to far), with no dice: the rest of the
+  // level is the same without one.
+  if (last && p.boss)
+    features.push({ kind: 'boss', at: cellOf(free.at(-1) as string), rung: p.boss });
   const glyphs = new Map([[`${up.x},${up.y}`, '<']]);
   if (down) glyphs.set(`${down.x},${down.y}`, '>');
   return {

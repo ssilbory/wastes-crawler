@@ -81,5 +81,17 @@ describe('crawl target', () => {
     expect(crawlTarget(crawlCtx, here(crawlCtx, w))).toMatch(/^Razor Kane and 2 × /);
     crawl.fight.sentry = 'ai-core';
     expect(crawlTarget(crawlCtx, here(crawlCtx, w))).toMatch(/^The Warden core and 2 × /);
+    const [drone] = crawlCtx.ladder.magic.rungs;
+    crawl.fight = {
+      ...fight,
+      sentry: null,
+      foes: drone?.guards ?? null,
+      rung: 'vr-drone',
+      count: 2,
+      also: (drone?.also ?? []).map((foes) => ({ foes, count: 1 })),
+    };
+    expect(crawlTarget(crawlCtx, here(crawlCtx, w))).toBe(
+      'The Doorman, 2 × Cannibal Zombie, and 1 × VR Shambler',
+    );
   });
 });

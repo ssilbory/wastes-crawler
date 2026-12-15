@@ -220,6 +220,30 @@ describe('ladder content', () => {
     expect(ladderProblems(cwn, wastes, crawl, ladder)).toEqual([]);
   });
 
+  it('flags a creature boss or guards that don’t exist, and a core with two kinds of guard', () => {
+    const [drone, caller, ...rest] = ladder.magic.rungs;
+    const warden = nth(ladder.rungs, 4);
+    if (!drone || !caller) throw new Error('missing content');
+    const also = [{ ...drone.guards, id: 'ghost' }];
+    const broken: LadderContent = {
+      ...ladder,
+      rungs: [...ladder.rungs.slice(0, 4), { ...warden, also: [warden.guards] }],
+      magic: {
+        ...ladder.magic,
+        rungs: [
+          { ...drone, boss: { name: 'X', creature: 'gang-member' } },
+          { ...caller, also },
+          ...rest,
+        ],
+      },
+    };
+    expect(ladderProblems(cwn, wastes, crawl, broken)).toEqual([
+      'rungs/warden: a core has one kind of guard',
+      'rungs/vr-drone: unknown creature gang-member',
+      'rungs/spirit-caller: unknown guards ghost',
+    ]);
+  });
+
   it('flags broken rungs, bosses, and hidden sites', () => {
     const broken: LadderContent = {
       ...ladder,
@@ -246,6 +270,7 @@ describe('ladder content', () => {
         'rungs/razor: give a boss or a core',
         'rungs/razor: unknown npc nope',
         'rungs/razor: unknown core nope',
+        'rungs/razor: its core needs a name',
         'rungs/razor: unknown guards nope',
         'rungs/razor: site the-heap must hold the boss once',
         'rungs/m: give a boss or a core',

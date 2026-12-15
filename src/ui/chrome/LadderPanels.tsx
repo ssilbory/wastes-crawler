@@ -30,13 +30,11 @@ export function LeadsPanel(props: { ctx: WastesContext; world: WastesWorld }) {
       ))}
       {next ? (
         <p>
-          <strong>{next.boss?.name ?? 'The Warden'}</strong>, at {site?.name} ({map?.name}):{' '}
+          <strong>{next.boss?.name ?? next.coreName}</strong>, at {site?.name} ({map?.name}):{' '}
           {next.briefing}
         </p>
-      ) : ladderOf(ctx, world) ? (
-        <p>The Warden is dead. The wastes are yours to roam.</p>
       ) : (
-        <p>No one out here has named a boss to hunt.</p>
+        <p>{ladderOf(ctx, world).climbed}</p>
       )}
       {world.ladder.beaten.length > 0 && (
         <ol>

@@ -1,7 +1,8 @@
 // Pending encounters in the first-person view (docs/presentation-plan.md, V10a).
 import { allMonsters } from '../data/monsters.ts';
 import type { GameData } from '../game/character/context.ts';
-import type { Here } from '../game/cwn/crawl/levels.ts';
+import type { LadderRung, WastesEncounter } from '../data/schemas/cwn/index.ts';
+import { fightGroups, type Here } from '../game/cwn/crawl/levels.ts';
 import { findRung } from '../game/cwn/wastes/setting.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { VIEW_WIDTH } from './dungeon-geometry.ts';
@@ -80,14 +81,17 @@ export function encounterPortrait(data: GameData, enemies: readonly string[][]):
   );
 }
 
-/** Only show foes after the crawl has revealed them and resolved the group size. */
-export function crawlPortrait(ctx: WastesContext, fight: Here['crawl']['fight']): PortraitFigure[] {
-  if (!fight?.foes) return [];
-  const { id, kind } = fight.foes;
+type CrawlFoe = Foe & { figure: Extract<FigureView, { kind: 'monster' }> };
+
+/** How one kind of crawl foe looks. */
+function crawlFoe(
+  ctx: WastesContext,
+  { id, kind }: Pick<WastesEncounter, 'id' | 'kind'>,
+): CrawlFoe {
   const machine = kind === 'machine' ? ctx.content.machines.find((m) => m.id === id) : undefined;
   const creature = kind === 'creature' ? ctx.content.creatures.find((c) => c.id === id) : undefined;
   const flies = machine && ctx.data.drones.find((d) => d.id === machine.drone)?.move.mode === 'fly';
-  const foe: Foe = {
+  return {
     figure: {
       kind: 'monster',
       shape: machine
@@ -102,17 +106,31 @@ export function crawlPortrait(ctx: WastesContext, fight: Here['crawl']['fight'])
     portrait: machine?.portrait ?? creature?.portrait,
     motion: flies ? 'hover' : machine ? 'still' : 'breathe',
   };
-  const rows: Foe[][] = [];
+}
+
+/** A rung's boss or core, larger than its guards; a creature with no weapons looks like its kind. */
+function leaderFoe(ctx: WastesContext, { boss }: LadderRung): Foe {
+  const creature = boss && 'creature' in boss ? boss.creature : null;
+  const beast = ctx.content.creatures.find((c) => c.id === creature && c.weapons.length === 0);
+  const own = beast && crawlFoe(ctx, { kind: 'creature', id: beast.id });
+  return {
+    figure: {
+      kind: 'monster',
+      shape: own ? own.figure.shape : boss ? 'soldier' : 'automaton',
+      large: true,
+    },
+    portrait: own?.portrait,
+    motion: 'still',
+  };
+}
+
+/** Only show foes after the crawl has revealed them and resolved the group size. */
+export function crawlPortrait(ctx: WastesContext, fight: Here['crawl']['fight']): PortraitFigure[] {
+  if (!fight?.foes) return [];
   const leader = findRung(ctx, fight.rung);
-  if (leader)
-    rows.push([
-      {
-        figure: { kind: 'monster', shape: leader.boss ? 'soldier' : 'automaton', large: true },
-        portrait: undefined,
-        motion: 'still',
-      },
-    ]);
-  for (let left = fight.count; left > 0 && rows.length < ROWS.length; left -= ROW_SHOWN)
-    rows.push(Array<Foe>(Math.min(ROW_SHOWN, left)).fill(foe));
+  const rows: Foe[][] = leader ? [[leaderFoe(ctx, leader)]] : [];
+  for (const { foes, count } of fightGroups(fight))
+    for (let left = count; left > 0 && rows.length < ROWS.length; left -= ROW_SHOWN)
+      rows.push(Array<Foe>(Math.min(ROW_SHOWN, left)).fill(crawlFoe(ctx, foes)));
   return formation(rows);
 }

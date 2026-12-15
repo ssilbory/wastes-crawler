@@ -58,6 +58,7 @@ describe('known foes', () => {
   it('names a boss by name, and tells creatures’ magic, spirits, undeath, and attacks', () => {
     const stats = known([
       'boss:razor',
+      'boss:dragon',
       'creature:cannibal-zombie',
       'creature:petty-mage',
       'creature:street-summoner',
@@ -65,6 +66,7 @@ describe('known foes', () => {
     ]).map((f) => `${f.name}: ${f.stats}`);
     expect(stats).toEqual([
       'Razor Kane: HP 30, Soak 5, AC 16 ranged, 14 melee, Trauma Target 7, Heavy Pistol +9 for 1d8, Morale 10, save 12+',
+      'Cinderjaw: HP 45, Soak 5, AC 18, Trauma Target 8, Claws and bite +12 ×4 for 1d10+5, Morale 11, save 10+',
       'Cannibal Zombie: HP 9, AC 10, Trauma Target 6, Bite +1 for 1d3, undead, Morale 12, save 17+',
       'Hedge Mage: HP 9, AC 10, Trauma Target 6, Light Pistol +1 for 1d6, casts Blast, Stun, Morale 8, save 14+',
       'Street Summoner: HP 9, AC 10, Trauma Target 6, Light Pistol +1 for 1d6, summons Hound, Morale 8, save 14+',

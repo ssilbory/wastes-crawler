@@ -2776,7 +2776,8 @@
             }
           ],
           "implants": []
-        }
+        },
+        "boss": "vr-drone"
       },
       "wanderers": [
         {
@@ -2932,7 +2933,8 @@
             }
           ],
           "implants": []
-        }
+        },
+        "boss": "spirit-caller"
       },
       "wanderers": [
         {
@@ -3128,7 +3130,8 @@
               "odds": 12
             }
           ]
-        }
+        },
+        "boss": "orc-warboss"
       },
       "wanderers": [
         {
@@ -3344,7 +3347,8 @@
               "odds": 12
             }
           ]
-        }
+        },
+        "boss": "vr-overseer"
       },
       "wanderers": [
         {
@@ -3544,7 +3548,8 @@
               "odds": 12
             }
           ]
-        }
+        },
+        "boss": "dragon"
       },
       "wanderers": [
         {
@@ -3704,7 +3709,8 @@
             }
           ],
           "implants": []
-        }
+        },
+        "boss": "troll-brute"
       },
       "wanderers": [
         {

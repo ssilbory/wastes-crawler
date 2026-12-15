@@ -151,7 +151,7 @@ describe('the jobs check', () => {
     if (!razor) throw new Error('missing content');
     const climbed = {
       ...world,
-      ladder: { ...world.ladder, magic: { rungs: [razor], ending: world.ladder.ending } },
+      ladder: { ...world.ladder, magic: { ...world.ladder.magic, rungs: [razor] } },
     };
     expect(jobProblems(climbed, { givers: [magicGiver], jobs: [magic] })).toEqual([]);
   });

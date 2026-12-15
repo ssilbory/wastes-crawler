@@ -3,15 +3,15 @@
 import type { Ladder, LadderRung, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import type { WastesContext } from './world.ts';
 
-/** This game's ladder, or null in a world with none. */
+/** The ladder of the world this game is in. */
 export const ladderOf = (
   ctx: Pick<WastesContext, 'content' | 'ladder'>,
   w: Pick<WastesWorld, 'map'>,
-): Ladder | null => (ctx.content.magicMaps.includes(w.map) ? ctx.ladder.magic : ctx.ladder);
+): Ladder => (ctx.content.magicMaps.includes(w.map) ? ctx.ladder.magic : ctx.ladder);
 
 /** A rung of either world's ladder; rung ids are unique across both. */
 export const findRung = (
   ctx: Pick<WastesContext, 'ladder'>,
   id: string | null,
 ): LadderRung | undefined =>
-  [...ctx.ladder.rungs, ...(ctx.ladder.magic?.rungs ?? [])].find((r) => r.id === id);
+  [...ctx.ladder.rungs, ...ctx.ladder.magic.rungs].find((r) => r.id === id);

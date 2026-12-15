@@ -139,8 +139,10 @@ export function creatureGroup(
   c: Creature,
   index: number,
   band: Band,
+  /** A boss's own id and name. */
+  as: { id?: string; name?: string } = {},
 ): Combatant[] {
-  const foe = creatureCombatant(data, rules, c, index, band);
+  const foe = { ...creatureCombatant(data, rules, c, index, band), ...as };
   const kit = foe.summon;
   if (!kit) return [foe];
   const spirits = kit.designs.map((d, i) =>

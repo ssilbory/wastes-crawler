@@ -85,6 +85,26 @@ describe('first-person encounter art', () => {
     ]);
   });
 
+  it('draws an unarmed creature boss as its kind, an armed one as a soldier, and every guard', () => {
+    const troll = fight('creature', 'troll', 2);
+    const toll = crawlPortrait(ctx, {
+      ...troll,
+      rung: 'troll-brute',
+      also: [{ foes: { ...troll.foes, id: 'rage-zombie' }, count: 3 }],
+    });
+    expect(toll.map((f) => [f.depth, f.portrait])).toEqual([
+      [4, 'rage-zombie'],
+      [4, 'rage-zombie'],
+      [4, 'rage-zombie'],
+      [3, 'troll'],
+      [3, 'troll'],
+      [2, undefined],
+    ]);
+    expect(toll.at(-1)?.figure).toEqual({ kind: 'monster', shape: 'beast', large: true });
+    const orcs = crawlPortrait(ctx, { ...troll, rung: 'orc-warboss' });
+    expect(orcs.at(-1)?.figure).toMatchObject({ shape: 'soldier', large: true });
+  });
+
   it('warms the sprite, leaves its transparent margin alone, and dims distant rows unless lit', () => {
     const original = encounterPortrait(data, [['barrow-rat']])[0];
     if (!original) throw new Error('missing rat');
