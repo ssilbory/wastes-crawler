@@ -7,25 +7,45 @@ import { jobOf } from '../../game/cwn/jobs/content.ts';
 import { ladderOf } from '../../game/cwn/wastes/setting.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { jobJournal } from '../../render/job-view.ts';
+import { nextNotes } from '../../render/next-jobs.ts';
+import type { Hex } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
-import { JobEntry } from './JobJournal.tsx';
+import { JobEntry, SetCourse } from './JobJournal.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
-/** The next boss to hunt, and what the beaten ones gave away. */
-export function LeadsPanel(props: { ctx: WastesContext; world: WastesWorld }) {
+/**
+ * The jobs under way and those to take next, the next boss to hunt, and what the beaten ones gave
+ * away. Without `onCourse` (in a fight or a site) no course can be set.
+ */
+export function LeadsPanel(props: {
+  ctx: WastesContext;
+  world: WastesWorld;
+  onCourse: ((to: Hex) => void) | null;
+}) {
   const { ctx, world } = props;
   const next = nextRung(ctx, world);
   const site = next && ctx.crawl.sites.find((s) => s.id === next.site);
   const map = next && ctx.content.maps.find((m) => m.sites.some((s) => s.crawl === next.site));
+  const jobs = jobJournal(ctx, world);
+  const active = jobs.filter((n) => n.status !== 'Completed');
   // A finished job stays only for what it opened.
-  const jobs = jobJournal(ctx, world).filter(
-    (n) => n.status !== 'Completed' || jobOf(ctx.jobs, n.id).reward.unlock,
+  const unlocked = jobs.filter(
+    (n) => n.status === 'Completed' && jobOf(ctx.jobs, n.id).reward.unlock,
   );
   return (
     <section class="sheet" aria-label="Leads">
       <h2>Leads</h2>
-      {jobs.map((n) => (
+      {active.map((n) => (
+        <JobEntry key={n.id} note={n} />
+      ))}
+      {nextNotes(ctx, world).map((n) => (
+        <div key={n.id}>
+          <JobEntry note={n} />
+          <SetCourse name={n.name} to={n.course} onCourse={props.onCourse} />
+        </div>
+      ))}
+      {unlocked.map((n) => (
         <JobEntry key={n.id} note={n} />
       ))}
       {next ? (

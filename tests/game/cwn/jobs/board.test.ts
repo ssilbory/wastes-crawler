@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   cannotHandIn,
-  cannotTake,
   dropJob,
   handInJob,
   jobBoard,
   jobGiversHere,
-  jobTaken,
   takeJob,
 } from '../../../../src/game/cwn/jobs/board.ts';
 import { emptyNet } from '../../../../src/game/cwn/crawl/levels.ts';
 import { jobOf } from '../../../../src/game/cwn/jobs/content.ts';
+import { cannotTake, jobTaken } from '../../../../src/game/cwn/jobs/open.ts';
 import { syncJobs } from '../../../../src/game/cwn/jobs/progress.ts';
 import { buyRemoteLink, sellPaydata } from '../../../../src/game/cwn/wastes/paydata.ts';
 import { parseWastesWorld, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
@@ -299,9 +298,10 @@ describe('Transit records (docs/rules-adaptation.md, Gate Nine)', () => {
     expect(handInJob(ctx, w, rng(), 'transit-records')).toBeNull();
     expect(w.crew.map((o) => o.cash)).toEqual([0, 1000]);
     expect(w.stash.paydata).toHaveLength(1);
-    expect(w.log.slice(-2)).toEqual([
+    expect(w.log.slice(-3)).toEqual([
       'The crew sells paydata at Gate Nine for $500 in credits.',
       'Transit records: Contract complete. Gate Nine’s codesmith counter is open for remote link kits and programs.',
+      'Next: see Dez Marchetti at Rustwater, The City Edge (14,12), about Razor Kane.',
     ]);
     const restored = parseWastesWorld(wastesWorldText(w));
     if (!restored) throw new Error('failed to reload');

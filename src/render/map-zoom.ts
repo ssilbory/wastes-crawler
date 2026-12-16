@@ -95,11 +95,11 @@ export interface MapBounds {
  * map; null when everything is known, since Fit already shows it all.
  */
 export function knownBounds(
-  cells: readonly { cx: number; cy: number; terrain: string | null }[],
+  cells: readonly { cx: number; cy: number; terrain: string | null; work?: string | null }[],
   map: { width: number; height: number },
   margin: number,
 ): MapBounds | null {
-  const known = cells.filter((c) => c.terrain !== null);
+  const known = cells.filter((c) => c.terrain !== null || c.work);
   if (known.length === 0 || known.length === cells.length) return null;
   const xs = known.map((c) => c.cx);
   const ys = known.map((c) => c.cy);

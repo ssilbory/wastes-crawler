@@ -13,6 +13,7 @@ import {
 } from '../../game/cwn/wastes/world.ts';
 import { chaseScene, rigCar, type ChaseScene } from '../../render/chase-view.ts';
 import { jobTargets } from '../../render/job-view.ts';
+import { nextPlaces } from '../../render/next-jobs.ts';
 import { wastesHexInfo } from '../../render/wastes-info.ts';
 import { wastesCells, wastesPixels } from '../../render/wastes-view.ts';
 import { knownBounds, mapDisplay, turnsWestUp } from '../../render/map-zoom.ts';
@@ -89,6 +90,7 @@ export function WastesMapScreen(props: {
   const enc = world.encounter;
   const away = dest !== null && hexKey(dest) !== hexKey(world.position);
   const path = away ? route(view, world.position, dest, ctx.content.travel) : [];
+  const work = nextPlaces(ctx, world);
   const cells = wastesCells(
     world,
     ctx.content,
@@ -96,6 +98,7 @@ export function WastesMapScreen(props: {
     away ? dest : null,
     HEX_SIZE,
     jobTargets(ctx, world),
+    work,
   );
   const { width, height } = wastesPixels(ctx.content, world.map, HEX_SIZE);
   const westUp = turnsWestUp({ width, height }, wideOverlandMaps, landscape);
@@ -112,7 +115,7 @@ export function WastesMapScreen(props: {
     westUp && bounds
       ? { x0: 1 - bounds.y1, x1: 1 - bounds.y0, y0: bounds.x0, y1: bounds.x1 }
       : bounds;
-  const info = wastesHexInfo(ctx, world, dest ?? world.position, path);
+  const info = wastesHexInfo(ctx, world, dest ?? world.position, path, work);
   const busy = world.over || enc !== null;
   const exit = busy ? null : fuelExit(ctx, world, path?.[0]);
   const stranded = exit && !exit.reachable;
@@ -289,6 +292,7 @@ export function WastesMapScreen(props: {
             pay={pay}
             onPay={setPay}
             onClose={closePopup}
+            onCourse={busy ? null : pick}
             onTown={props.onTown}
           />
         </div>

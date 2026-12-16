@@ -7,8 +7,8 @@ import { needsRig, pack } from '../wastes/party.ts';
 import { sellPaydata } from '../wastes/paydata.ts';
 import { busy, siteHere } from '../wastes/sites.ts';
 import type { WastesContext } from '../wastes/world.ts';
-import { heldAt, jobOf, payerOf, stepOf } from './content.ts';
-import { jobHost, noPay, noSeatFor, payJob, settleJob, syncJobs } from './progress.ts';
+import { giverOf, heldAt, jobOf, payerOf, stepOf } from './content.ts';
+import { jobHost, noPay, payJob, settleJob, syncJobs } from './progress.ts';
 
 /** Who offers jobs where the rig stands. */
 export function jobGiversHere(ctx: WastesContext, w: WastesWorld): JobGiver[] {
@@ -30,18 +30,6 @@ export function jobBoard(ctx: WastesContext, w: WastesWorld, giver: string): Job
   });
 }
 
-/** Whether a job is under way or over for good. */
-export const jobTaken = (ctx: WastesContext, w: WastesWorld, job: Job): boolean =>
-  core.standing(jobHost(ctx, noPay), w, job) !== undefined;
-
-/** Why a job can't be taken now, or null. */
-export const cannotTake = (ctx: WastesContext, w: WastesWorld, job: Job): string | null =>
-  core.cannotAccept(jobHost(ctx, noPay), w, job) ?? noSeatFor(ctx, w, job);
-
-/** The jobs to finish before this one can be taken; a beaten boss's counts as finished. */
-export const unmetJobs = (ctx: WastesContext, w: WastesWorld, job: Job): Job[] =>
-  core.unmetPrerequisites(jobHost(ctx, noPay), w, job);
-
 /** What stands between the crew and this person, or null. */
 function unmet(ctx: WastesContext, w: WastesWorld, person: JobGiver): string | null {
   return busy(w) ?? (siteHere(ctx, w)?.id === person.site ? null : `${person.name} isn’t here`);
@@ -50,7 +38,7 @@ function unmet(ctx: WastesContext, w: WastesWorld, person: JobGiver): string | n
 /** Takes a job; one the crew has done already goes on, or pays, at once. */
 export function takeJob(ctx: WastesContext, w: WastesWorld, rng: Rng, id: string): string | null {
   const job = jobOf(ctx.jobs, id);
-  const why = unmet(ctx, w, ctx.jobs.givers.find((g) => g.id === job.giver) as JobGiver);
+  const why = unmet(ctx, w, giverOf(ctx.jobs, job));
   if (why) return why;
   const taken = core.begin(jobHost(ctx, payJob(ctx, rng)), w, job);
   if (!taken.ok) return taken.reason;
@@ -79,8 +67,7 @@ export function handInJob(ctx: WastesContext, w: WastesWorld, rng: Rng, id: stri
   const pay = payJob(ctx, rng);
   const o = stepOf(ctx.jobs, w, id);
   if (o?.kind !== 'fetch') {
-    (w.quests[id] as { status: string }).status = 'done';
-    settleJob(w, job, pay);
+    settleJob(ctx, w, job, pay);
     return null;
   }
   const goods = pack(w);

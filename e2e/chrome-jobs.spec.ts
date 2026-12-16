@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectRoadLog, hereAction, ROSTER } from './chrome-wastes-world.ts';
-import { inWindow } from './windows.ts';
+import { inWindow, openWindow } from './windows.ts';
 
 // Chrome Wastes jobs (docs/rules-adaptation.md, Chrome Wastes: Jobs): givers' boards, the Contracts
 // journal, and each kind of job from taking it to its pay.
@@ -82,6 +82,47 @@ test('a boss job pays in the field and opens the next', async ({ page }) => {
   await accept(page, 'The Dogfather').click();
   await expect(job(page, 'The Dogfather')).toContainText('The Kennel · The Dead Suburbs (26,18)');
   await expectNoOverflow(page);
+});
+
+test('the first job done, the next is named, listed in Leads, and marked', async ({ page }) => {
+  await rollOut(page, 'job-next');
+  await hereAction(page, 'Visit Gate Nine');
+  await accept(page, 'Transit records').click();
+  await editWorld(page, "w.stash.paydata = [{ site: 'transit-hub', value: 500 }];");
+  const rustwater = page.locator('[data-hex="14,12"]');
+  await expect(rustwater).toHaveAccessibleName('Unexplored (14,12)');
+  await hereAction(page, 'Visit Gate Nine');
+  await job(page, 'Transit records')
+    .getByRole('button', { name: /^Deliver datafile/ })
+    .click();
+  const next = 'Next: see Dez Marchetti at Rustwater, The City Edge (14,12), about Razor Kane.';
+  await expect(job(page, 'Transit records')).toContainText(next);
+  await expectRoadLog(page, next);
+
+  // The way on is there from the save alone.
+  await page.reload();
+  await expect(rustwater).toHaveAccessibleName('Rustwater (14,12), New work: Razor Kane');
+  await expect(rustwater).toHaveClass(/\bfog\b.*\bwork\b/);
+  await expect(page.locator('[data-mark="14,12"] .chart-name')).toHaveText('Rustwater');
+  await expect(page.locator('[data-mark="14,12"] .chart-name')).toBeInViewport();
+
+  const course = { name: 'Set course for Razor Kane' };
+  await page.getByRole('button', { name: 'Leads', exact: true }).click();
+  const leads = page.getByRole('dialog', { name: 'Leads' });
+  await expect(leads).toContainText('See Dez Marchetti about it.');
+  await expect(leads).toContainText('Rustwater · The City Edge (14,12)');
+  await leads.getByRole('button', course).click();
+  await expect(leads).toHaveCount(0);
+  await expect(page.locator('.hex.destination')).toHaveAttribute('data-hex', '14,12');
+  await expect(page.getByRole('region', { name: 'Hex', exact: true })).toContainText(
+    'New work: Razor Kane',
+  );
+
+  // The menu's Leads sets the same course from another page.
+  await page.locator('[data-hex="3,12"]').click();
+  await hereAction(page, 'Visit Gate Nine');
+  await (await openWindow(page, 'Leads')).getByRole('button', course).click();
+  await expect(page.locator('.hex.destination')).toHaveAttribute('data-hex', '14,12');
 });
 
 test('a locked job shows its pitch and pay, and where to start', async ({ page }) => {

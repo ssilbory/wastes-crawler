@@ -18,9 +18,17 @@ const questLine = (c: HexCell): string | null =>
       : null;
 
 export function hexTip(c: HexCell): HexTip {
-  const places = [c.site, c.dungeon, questLine(c), c.grove, c.lair, c.camp, c.exit, c.wreck].filter(
-    (x): x is string => x !== null && x !== undefined,
-  );
+  const places = [
+    c.site,
+    c.dungeon,
+    questLine(c),
+    c.work,
+    c.grove,
+    c.lair,
+    c.camp,
+    c.exit,
+    c.wreck,
+  ].filter((x): x is string => x !== null && x !== undefined);
   const [first, ...rest] = places;
   return {
     title: first ?? c.terrainName ?? 'Unexplored',

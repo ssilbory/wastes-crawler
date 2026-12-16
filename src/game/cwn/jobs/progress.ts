@@ -8,42 +8,27 @@ import type {
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
 import type { QuestState } from '../../../data/schemas/index.ts';
-import { hexKey } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { advance, fail, type QuestHost } from '../../quests/core.ts';
 import { award, revealed } from '../crawl/ladder.ts';
-import { crawlSite, epochOf } from '../crawl/levels.ts';
 import { bringHome, captiveOf, homeOf } from '../wastes/captives.ts';
-import { addPassenger, passengerFor, removePassenger, seatFree } from '../wastes/passengers.ts';
+import { addPassenger, passengerFor, removePassenger } from '../wastes/passengers.ts';
 import { findRung } from '../wastes/setting.ts';
-import { gain, needsRig, pack, packs, present } from '../wastes/party.ts';
+import { gain, pack, packs, present } from '../wastes/party.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
 import { chart, heldAt, jobOf, payerOf, placeOf, stepOf, type JobPlace } from './content.ts';
+import { nextLines } from './next.ts';
+import { escortOf, jobRules, met, noSeatFor } from './open.ts';
 
 type Pay = (w: WastesWorld, job: Job) => void;
 
 /** For what never pays: looking at a job, dropping one, or a datafile whose price is its pay. */
 export const noPay: Pay = () => {};
 
-/** The living operators' average level, rounded. */
-const crewLevel = (w: WastesWorld): number =>
-  Math.round(w.crew.reduce((sum, o) => sum + o.level, 0) / w.crew.length);
-
 /** Takes one thing carried for a job from the crew, or everything for it. */
 function unload(w: WastesWorld, job: string, item?: string): void {
   for (const p of packs(w))
     p.cargo = p.cargo.filter((c) => c.job !== job || (item !== undefined && c.item !== item));
-}
-
-/** Who a job brings along, if it's an escort: only its first step can be one (jobs-check.ts). */
-const escortOf = (job: Job): Extract<JobObjective, { kind: 'escort' }> | null =>
-  job.objectives[0]?.kind === 'escort' ? job.objectives[0] : null;
-
-/** Why a job's escort can't board, or null: the rig is elsewhere, or has no seat for them. */
-export function noSeatFor(ctx: WastesContext, w: WastesWorld, job: Job): string | null {
-  const escort = escortOf(job);
-  if (!escort) return null;
-  return needsRig(w) ?? (seatFree(ctx, w) ? null : `Make room in the rig for ${escort.name}.`);
 }
 
 /** Lets a job's escort out of the rig, if they are aboard. */
@@ -52,21 +37,22 @@ function letOut(w: WastesWorld, job: string): void {
   if (p) removePassenger(w, p.id);
 }
 
-/** Pays a job and closes it in the log. */
-export function settleJob(w: WastesWorld, job: Job, pay: Pay): void {
+/** Pays a job and closes it, and says in the log who to see about each job it opened. */
+export function settleJob(ctx: WastesContext, w: WastesWorld, job: Job, pay: Pay): void {
+  (w.quests[job.id] as QuestState).status = 'done';
   pay(w, job);
   addLog(w, `${job.name}: ${job.completion}`);
+  for (const line of nextLines(ctx, w, job)) addLog(w, line);
 }
 
 /** How this game runs its jobs; `pay` hands over one's reward. */
 export const jobHost = (ctx: WastesContext, pay: Pay): QuestHost<WastesWorld, Job> => ({
-  words: { party: 'crew', quest: 'job' },
-  quest: (id) => jobOf(ctx.jobs, id),
+  ...jobRules(ctx),
   note: addLog,
   settle: (w, job) => {
     // A last fetch is handed to the payer in person, who pays then and there.
     if (!job.reward.atOnce && job.objectives.at(-1)?.kind !== 'fetch') return false;
-    settleJob(w, job, pay);
+    settleJob(ctx, w, job, pay);
     return true;
   },
   payAt: (job) => {
@@ -78,11 +64,6 @@ export const jobHost = (ctx: WastesContext, pay: Pay): QuestHost<WastesWorld, Jo
     unload(w, job.id);
     letOut(w, job.id);
   },
-  level: crewLevel,
-  again: (_, ended) => ended.status === 'failed' && !ended.lost,
-  blocked: () => null,
-  // A beaten boss opens the jobs after its own, taken or not.
-  passed: (w, job) => job.objectives.every((o) => o.kind === 'kill' && met(ctx, w, job.id, o)),
   carries: (job) => job.objectives.flatMap((o) => (o.kind === 'deliver' ? [o.item] : [])),
   prepare: (w, job) => {
     const full = noSeatFor(ctx, w, job);
@@ -114,25 +95,6 @@ export function payJob(ctx: WastesContext, rng: Rng): Pay {
     addLog(w, `${payerOf(ctx.jobs, job).name} pays for ${job.name}: ${parts.join(', ')}.`);
     if (xp > 0) award(ctx, w, xp, rng, job.name);
   };
-}
-
-/**
- * Whether the world already shows a step done. A passenger or cargo gets there in the rig, and
- * cargo lost on foot never does.
- */
-function met(ctx: WastesContext, w: WastesWorld, job: string, o: JobObjective): boolean {
-  if (o.kind === 'kill') return w.ladder.beaten.includes(o.rung);
-  if (o.kind === 'fetch') return false;
-  if (o.kind === 'clear') {
-    const state = w.sites[o.site];
-    // A site restocked since it was cleared has foes again.
-    return state?.cleared === true && state.epoch === epochOf(ctx, w, crawlSite(ctx, o.site));
-  }
-  if (w.away) return false;
-  if (o.kind === 'deliver' && !w.stash.cargo.some((c) => c.job === job && c.item === o.item))
-    return false;
-  const { map, site } = placeOf(ctx.content, o.to);
-  return map.id === w.map && hexKey(site) === hexKey(w.position);
 }
 
 /** Where a step is done: a settlement's id, or a crawl site's. */

@@ -21,6 +21,9 @@ export interface JobPlace {
 export const jobOf = (jobs: JobsContent, id: string): Job =>
   jobs.jobs.find((j) => j.id === id) as Job;
 
+export const giverOf = (jobs: JobsContent, job: Job): JobGiver =>
+  jobs.givers.find((g) => g.id === job.giver) as JobGiver;
+
 /** Who pays for a job: its payer, or else its giver. */
 export const payerOf = (jobs: JobsContent, job: Job): JobGiver =>
   jobs.givers.find((g) => g.id === (job.payer ?? job.giver)) as JobGiver;

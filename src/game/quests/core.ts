@@ -42,6 +42,12 @@ export interface QuestHost<W extends QuestWorld, Q extends QuestCore> extends Qu
   prepare(w: W, q: Q): string | null;
 }
 
+/** What decides whether a quest can be taken now. */
+export type QuestRules<W extends QuestWorld, Q extends QuestCore> = Pick<
+  QuestHost<W, Q>,
+  'words' | 'quest' | 'level' | 'again' | 'blocked' | 'passed'
+>;
+
 const no = (reason: string): QuestResult => ({ ok: false, reason });
 
 /** A quest's state, or undefined if it was never taken or can be taken again. */
@@ -68,7 +74,7 @@ export const unmetPrerequisites = <W extends QuestWorld, Q extends QuestCore>(
 
 /** Why a quest can't be taken now, or null if it can. */
 export function cannotAccept<W extends QuestWorld, Q extends QuestCore>(
-  host: QuestHost<W, Q>,
+  host: QuestRules<W, Q>,
   w: W,
   q: Q,
 ): string | null {

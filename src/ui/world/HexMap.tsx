@@ -173,6 +173,7 @@ export function HexMap(props: {
                 c.route ? 'route' : '',
                 c.destination ? 'destination' : '',
                 c.quest ? 'quest' : '',
+                c.work ? 'work' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}

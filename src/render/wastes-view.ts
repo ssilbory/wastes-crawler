@@ -23,6 +23,8 @@ export function wastesCells(
   size: number,
   /** The names of the jobs that lead to each hex here (job-view.ts). */
   jobs: ReadonlyMap<string, string> = new Map(),
+  /** The settlements here to find the next jobs in (next-jobs.ts), named even under fog. */
+  work: ReadonlyMap<string, string> = new Map(),
 ): WastesCell[] {
   const view = viewOf(content, w.map);
   const seen = new Set(w.explored[w.map] ?? []);
@@ -35,12 +37,13 @@ export function wastesCells(
       const key = hexKey(h);
       const known = seen.has(key);
       const job = jobs.get(key) ?? null;
+      const offer = work.get(key) ?? null;
       const terrain = view.terrain(h);
       // Boss sites stay off the map until the ladder's intel shows them.
       const found = view.site(h);
       const hidden =
         found?.hiddenUntil !== undefined && !w.ladder.beaten.includes(found.hiddenUntil);
-      const site = known && !hidden ? (found?.name ?? null) : null;
+      const site = (known || offer) && !hidden ? (found?.name ?? null) : null;
       const { x, y } = hexCenter(h, size);
       cells.push({
         key,
@@ -53,9 +56,11 @@ export function wastesCells(
         siteKind: site && found ? found.kind : null,
         terrain: known ? terrain.art : null,
         terrainName: known ? terrain.name : null,
-        label: known
-          ? `${site ?? terrain.name} (${key})${job ? `, ${job}` : ''}`
-          : `Unexplored (${key})`,
+        label: [
+          `${site ?? (known ? terrain.name : 'Unexplored')} (${key})`,
+          ...(known && job ? [job] : []),
+          ...(offer ? [offer] : []),
+        ].join(', '),
         road: known && view.danger(h) === 'road',
         visited: known,
         site,
@@ -65,6 +70,7 @@ export function wastesCells(
         quest: job !== null,
         questName: job,
         questLabel: 'Job',
+        work: offer,
         dungeon: null,
         exit: known ? (view.exit(h)?.name ?? null) : null,
         grove: null,
