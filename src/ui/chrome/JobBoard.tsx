@@ -4,10 +4,11 @@ import {
   handInJob,
   jobBoard,
   jobGiversHere,
-  jobTaken,
   takeJob,
 } from '../../game/cwn/jobs/board.ts';
 import { heldAt, stepOf } from '../../game/cwn/jobs/content.ts';
+import { nextLines } from '../../game/cwn/jobs/next.ts';
+import { jobTaken } from '../../game/cwn/jobs/open.ts';
 import { buyRemoteLink } from '../../game/cwn/wastes/paydata.ts';
 import { priceHere } from '../../game/cwn/wastes/sites.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
@@ -80,6 +81,9 @@ function Taken(props: Props & { job: Job }) {
       )}
       {note?.status === 'Completed' && (
         <>
+          {nextLines(ctx, world, job).map((line) => (
+            <p key={line}>{line}</p>
+          ))}
           <button
             type="button"
             onClick={() => play((w) => cueDone(buyRemoteLink(ctx, w, 'credits'), 'coin'))}

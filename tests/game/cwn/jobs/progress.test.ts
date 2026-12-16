@@ -50,7 +50,7 @@ describe('a kill job', () => {
     expect(w.quests['job-razor']).toMatchObject({ status: 'done', step: 1 });
     const log = w.log.slice(w.log.indexOf(rungOf(ctx, 'razor').intel));
     expect(log).toContain('Dez Marchetti pays for Razor Kane: 400 bullets, 60 scrap.');
-    expect(log.at(-1)).toBe(
+    expect(log.at(-4)).toBe(
       'Razor Kane: Razor Kane is finished. Rigs will make it to Rustwater again.',
     );
     // The ladder alone gives experience for the boss.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cannotTake, dropJob, handInJob, takeJob } from '../../../../src/game/cwn/jobs/board.ts';
+import { dropJob, handInJob, takeJob } from '../../../../src/game/cwn/jobs/board.ts';
+import { cannotTake } from '../../../../src/game/cwn/jobs/open.ts';
 import { jobOf } from '../../../../src/game/cwn/jobs/content.ts';
 import { dropLostJobs, syncJobs } from '../../../../src/game/cwn/jobs/progress.ts';
 import { parseWastesWorld, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
