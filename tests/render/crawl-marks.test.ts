@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { here, lockKey } from '../../src/game/cwn/crawl/levels.ts';
+import { here, lockKey, mapOf } from '../../src/game/cwn/crawl/levels.ts';
 import { enterSite } from '../../src/game/cwn/crawl/walk.ts';
 import {
   crawlLegend,
   lockMarks,
   mapKeyKinds,
   minimapMarks,
+  seenSquares,
   seenStairs,
   squareMarks,
 } from '../../src/render/crawl-marks.ts';
+import { cellKey } from '../../src/rules/grid.ts';
 import { atSite, crawlCtx } from '../game/cwn/crawl/helpers.ts';
 
 const EVERY = ['0,0', '1,0', '2,0', '3,0', '0,1', '1,1', '2,1', '3,1'];
@@ -24,6 +26,27 @@ function seeing(seen: string[], level = 0) {
 }
 
 const kinds = (h: ReturnType<typeof here>) => squareMarks(h).map((m) => [m.x, m.y, m.kinds]);
+
+/** The crew on a level of the test site with a column of solid rock on its right, all of it seen. */
+function rocky(at = { x: 0, y: 0 }) {
+  const { crawl, h } = seeing([...EVERY, '4,0', '4,1']);
+  crawl.at = at;
+  const rows = ['+-+-+-+-+-+', '|<    l | |', '+ + + + +-+', '|     |>| |', '+-+-+-+-+-+'];
+  return { ...h(), map: mapOf({ ...h().level, rows }) };
+}
+
+describe('seen squares on the crawl map', () => {
+  it('leaves out solid rock a save has down as seen, but not under the crew', () => {
+    expect(seenSquares(rocky()).map(cellKey)).toEqual(EVERY);
+    expect(seenSquares(rocky({ x: 4, y: 1 })).map(cellKey)).toEqual([...EVERY, '4,1']);
+  });
+
+  it('marks nothing in the rock', () => {
+    const h = rocky();
+    h.crawl.link = { level: 0, at: { x: 4, y: 0 } };
+    expect(squareMarks(h).flatMap((m) => m.kinds)).not.toContain('link');
+  });
+});
 
 describe('crawl map marks', () => {
   it('marks only seen squares, and no marks at all when nothing is seen', () => {

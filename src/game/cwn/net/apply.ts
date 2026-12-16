@@ -1,10 +1,10 @@
 // What a successful program does in a crawl site's network (vendor/cwn-srd/ 4.3.4 Verbs, with Sam's
 // calls in docs/rules-adaptation.md, Chrome Wastes: Networks): ongoing programs held, devices
 // turned off or opened, the level analyzed or sealed, datafiles decrypted, barriers opened.
+import { levelReach } from '../../../data/level-reach.ts';
 import type { ProgramSubject, ProgramVerb, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { glitchRounds } from '../../../rules/cwn/cyberspace.ts';
-import { cellKey } from '../../../rules/grid.ts';
-import { here, type Crawl, type SiteState } from '../crawl/levels.ts';
+import { here, mapOf, type Crawl, type SiteState } from '../crawl/levels.ts';
 import type { WastesContext } from '../wastes/world.ts';
 import { hackerOf } from './defenders.ts';
 import { nodesOf, SERVER, type NetNode } from './graph.ts';
@@ -44,12 +44,8 @@ export function apply(
   }
   if (subject.id === 'datafile' && verb.id === 'analyze') {
     const lv = h.levels[s.level] as typeof h.level;
-    const rows = (lv.rows.length - 1) / 2;
-    const cols = ((lv.rows[0] as string).length - 1) / 2;
-    const all = Array.from({ length: rows * cols }, (_, i) =>
-      cellKey({ x: i % cols, y: Math.floor(i / cols) }),
-    );
-    (w.crawl as Crawl).seen = { ...(w.crawl as Crawl).seen, [s.level]: all };
+    const crawl = w.crawl as Crawl;
+    crawl.seen = { ...crawl.seen, [s.level]: [...levelReach(mapOf(lv))] };
     for (const f of lv.features)
       if (f.kind === 'trap') h.state.spotted.push(`${s.level}:${f.at.x},${f.at.y}:trap`);
     if (!state.analyzed.includes(s.level)) state.analyzed.push(s.level);
