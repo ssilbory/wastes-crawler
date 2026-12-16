@@ -94,7 +94,7 @@
   }
 
   & .bf-chip {
-    flex: 1 1 5rem;
+    flex: 1 1 80px;
     grid-template-areas: 'name' 'hp';
     grid-template-columns: minmax(0, 1fr);
     max-width: 9rem;

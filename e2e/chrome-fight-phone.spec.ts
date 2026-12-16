@@ -136,3 +136,18 @@ test('leaves Up and Down to the page with one weapon', async ({ page }) => {
   await expect(page.getByRole('group', { name: 'Weapon' })).toHaveCount(0);
   expect(await takes(page, 'ArrowUp')).toBe(false);
 });
+
+for (const [width, height] of [
+  [844, 390],
+  [667, 375],
+] as const)
+  test(`shows names, not tags, in a crowded fight at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openFight(page, 'waves', TWELVE);
+    await button(page, 'End turn').tap();
+    await button(page, 'End turn').tap();
+    const last = page.getByRole('region', { name: 'Foes' }).getByRole('button').last();
+    await expect(last).toContainText('Gang Member');
+    await expect(last.getByText('Gang Member')).toBeVisible();
+    await expect(page.locator('.battle-field .bf-token').first()).toBeHidden();
+  });
