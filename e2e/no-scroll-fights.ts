@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { ARMORY, JIN, MAXINE, seedRoster, TWELVE } from './chrome-fighters.ts';
+import { openFight } from './fight-harness.ts';
 import { expectNoScroll } from './no-scroll.ts';
 
 // The walks of no-scroll.spec.ts through the Chrome fights, at their most crowded.
@@ -60,6 +61,37 @@ async function walkTabs(page: Page, where: string, check: Check) {
   }
 }
 
+/** Picks the weapon that brings the most orders, and tells how many. */
+async function pickBusiest(page: Page): Promise<number> {
+  const orders = page.locator('.battle-orders button.cmd');
+  const next = button(page, 'Next weapon');
+  const counts = [await orders.count()];
+  const held = page.getByRole('group', { name: 'Weapon' }).getByRole('button', { pressed: true });
+  const first = await held.innerText();
+  for (await next.click(); (await held.innerText()) !== first; await next.click())
+    counts.push(await orders.count());
+  for (let n = counts.indexOf(Math.max(...counts)); n > 0; n--) await next.click();
+  return Math.max(...counts);
+}
+
+/** Opens the tab with the moves and first aid: Move on a phone, else Combat. */
+async function openMoves(page: Page) {
+  const tabs = await page.locator('.battle-orders .tabs-copy button').allTextContents();
+  const label = tabs.includes('Move') ? 'Move' : 'Combat';
+  const select = page.locator('.battle-orders .tabs-fit > select');
+  if (await select.count()) await select.selectOption({ label });
+  else if (tabs.length > 0) await page.getByRole('tab', { name: label, exact: true }).click();
+}
+
+/** Picks another of the dying to stabilize. */
+async function pickDying(page: Page) {
+  await openMoves(page);
+  const dying = page.getByRole('combobox', { name: 'Dying' });
+  const second = await dying.locator('option').nth(1).innerText();
+  await dying.selectOption({ index: 1 });
+  await expect(button(page, new RegExp(`Stabilize ${second}$`))).toBeVisible();
+}
+
 async function endTurns(page: Page, turns: number) {
   for (let n = 0; n < turns && (await button(page, 'End turn').count()); n++)
     await button(page, 'End turn').click();
@@ -75,9 +107,12 @@ async function onFoot(page: Page, check: Check) {
   await act(page, 'Maxine Vandergelt');
   await walkTabs(page, 'a crowded fight, every kind of order', check);
   await act(page, 'Armory');
+  expect(await pickBusiest(page)).toBeGreaterThan(2);
   await check(page, 'a crowded fight, many weapons');
   await endTurns(page, 3);
   await check(page, 'a crowded fight, rounds in');
+  await pickDying(page);
+  await check(page, 'a crowded fight, several dying');
   const log = button(page, 'Log');
   if (await log.count()) {
     await log.click();
@@ -90,9 +125,29 @@ async function onFoot(page: Page, check: Check) {
   await check(page, 'a crowded fight, decided');
 }
 
-async function smallFight(page: Page, check: Check) {
-  await fightOnFoot(page, [JIN], [['gang-drone-pilot', '2']]);
-  await walkTabs(page, 'a small fight, a hacker', check);
+async function hackers(page: Page, check: Check) {
+  await openFight(page, 'machines', [MAXINE, JIN]);
+  for (const { name } of [MAXINE, JIN]) {
+    await act(page, name);
+    await walkTabs(page, `a small fight, ${name} hacking`, check);
+  }
+}
+
+async function reinforced(page: Page, check: Check) {
+  await openFight(page, 'waves', TWELVE);
+  const foes = page.getByRole('region', { name: 'Foes' }).getByRole('button');
+  await act(page, 'Maxine Vandergelt');
+  await button(page, 'Combat Rifle').or(button(page, 'Next weapon')).first().click();
+  const held = page.getByRole('group', { name: 'Weapon' }).getByRole('button', { pressed: true });
+  const weapon = await held.innerText();
+  await check(page, 'before the reinforcements');
+  for (const last of ['Gang Member 24', 'Gang Member 34']) {
+    await button(page, 'End turn').click();
+    await expect(foes.filter({ hasText: last })).toBeVisible();
+    await check(page, `with ${last} joined`);
+  }
+  await act(page, 'Maxine Vandergelt');
+  await expect(held).toHaveText(weapon);
 }
 
 async function onTheRoad(page: Page, check: Check) {
@@ -134,7 +189,8 @@ async function leaving(page: Page, check: Check) {
 /** `check` runs at each state: the fit check, unless something else wants the same walk. */
 export const FIGHT_WALKS: Record<string, (page: Page, check?: Check) => Promise<void>> = {
   'chrome-fight': async (page, check = expectNoScroll) => onFoot(page, check),
-  'chrome-fight, a lone hacker': async (page, check = expectNoScroll) => smallFight(page, check),
+  'chrome-fight, hackers': async (page, check = expectNoScroll) => hackers(page, check),
+  'chrome-fight, reinforced': async (page, check = expectNoScroll) => reinforced(page, check),
   'chrome-road-fight': async (page, check = expectNoScroll) => onTheRoad(page, check),
   'chrome-road-fight, leaving': async (page, check = expectNoScroll) => leaving(page, check),
 };
