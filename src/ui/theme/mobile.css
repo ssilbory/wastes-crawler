@@ -420,20 +420,21 @@
   }
 
   /* A character sheet popup takes nearly the whole screen (builder.css). */
-  .sheet-popup {
+  .sheet-dialog.sheet-popup {
     inset: 8px;
   }
 
-  /* About: each install step stacks under its platform (about.css). */
-  .about .install-steps {
-    grid-template-columns: 1fr;
+  /* Help, About, and Settings: the topic tabs in a row above the topic, or a select (frame.css). */
+  .topics {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .about .install-steps dd {
-    margin-bottom: 6px;
+  .topics .tabs-fit {
+    width: auto;
   }
 
-  .about table {
-    overflow-wrap: anywhere;
+  .topics .tabs-fit .tabs {
+    flex-direction: row;
   }
 }

@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 const port = 4173;
 // Lets a machine with a preinstalled Chromium skip `playwright install`.
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH;
+// Text is cut into pages by each browser's own layout, so these run in all three.
+const LAYOUT = /\/(no-scroll|shared-pieces)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -22,6 +24,8 @@ export default defineConfig({
         ...(executablePath ? { launchOptions: { executablePath } } : {}),
       },
     },
+    { name: 'firefox', testMatch: LAYOUT, use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', testMatch: LAYOUT, use: { ...devices['Desktop Safari'] } },
   ],
   webServer: {
     // CI builds once before the tests (.github/workflows/ci.yml) and publishes that same build.

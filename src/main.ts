@@ -30,6 +30,7 @@ import './ui/town/town.css';
 import './ui/world/popups.css';
 import './ui/world/map-window.css';
 import './ui/theme/screens.css';
+import './ui/theme/frame.css';
 import './ui/theme/pixel.css';
 // After the shared screen rules: the builder fits its window instead of scrolling.
 import './ui/builder/wizard.css';

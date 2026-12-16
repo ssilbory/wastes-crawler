@@ -1,9 +1,9 @@
-/* The modes outside the world screens (arena, builder, settings, editor) and the start, intro, and
-   fight screens. Each fills the window; if its content is taller, it scrolls inside itself while
-   the window stays put. Content is centered, but the scrollbar sits at the window's edge. */
+/* The modes outside the world screens (arena, builder, editor) and the start and fight screens. Each
+   fills the window; if its content is taller, it scrolls inside itself while the window stays put.
+   Content is centered, but the scrollbar sits at the window's edge. A screen built on the frame
+   that never scrolls (frame.css) takes none of this. */
 .arena,
-.builder,
-.settings {
+.builder {
   height: 100dvh;
   max-width: none;
   margin: 0;
@@ -22,8 +22,7 @@
 .arena > header,
 .builder > header,
 .fight-bar,
-.editor > h1,
-.settings > h1 {
+.editor > h1 {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 12px;
@@ -41,8 +40,7 @@
 @media (min-width: 1310px) {
   .arena > header,
   .builder > header,
-  .arena > .fight > .fight-bar,
-  .settings > h1 {
+  .arena > .fight > .fight-bar {
     padding-left: 12px;
   }
 }
@@ -129,32 +127,6 @@
 
 .slot.target:hover {
   background: color-mix(in srgb, var(--accent) 18%, var(--panel-sunk));
-}
-
-/* The setting in brief: a page of parchment-dark text in the middle of the screen. */
-.arena.intro {
-  display: grid;
-  place-items: center;
-}
-
-.intro-text {
-  max-width: 44rem;
-  margin: 0 auto;
-  padding: 28px 36px;
-  line-height: 1.65;
-  font-size: 1.05rem;
-  background: linear-gradient(180deg, var(--panel-raised), var(--panel));
-  border: 2px solid var(--bevel-lo);
-  border-radius: var(--radius-panel);
-  box-shadow:
-    var(--bevel-out),
-    0 10px 40px rgb(0 0 0 / 60%);
-}
-
-.intro-text h1 {
-  font-size: 3rem;
-  text-align: center;
-  margin-bottom: 1rem;
 }
 
 /* The start screen's save slots. */

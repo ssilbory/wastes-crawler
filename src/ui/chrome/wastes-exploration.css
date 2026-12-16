@@ -70,6 +70,7 @@
   margin: 0;
   max-width: none;
   min-height: 0;
+  max-height: 100%;
   overflow-y: auto;
 }
 
@@ -79,6 +80,21 @@
 
 .wastes-exploration .world-left:has(> .chase-screen) {
   container-type: size;
+}
+
+/* In a short window the orders stay in view while the chase scrolls behind them. */
+@media (max-height: 600px) {
+  /* Lets the orders stick to the chase's box, not just to the encounter's. */
+  .wastes-exploration .chase-screen > [role='group'] {
+    display: contents;
+  }
+
+  .wastes-exploration .chase-screen .actions {
+    position: sticky;
+    bottom: 0;
+    background: var(--panel);
+    box-shadow: 0 12px var(--panel);
+  }
 }
 
 /* Over an encounter, the game's end, or foes, the log and the map's notes stay in reach. */
@@ -159,6 +175,11 @@
     font-size: 1rem;
   }
 
+  .wastes-exploration .exploration-party {
+    max-height: 40dvh;
+    overflow-y: auto;
+  }
+
   .exploration-readouts > .readout-status {
     grid-column: 1 / -1;
     display: flex;
@@ -204,7 +225,7 @@
 /* A landscape phone: the ☰ menu lists the screens, so the tabs give their row to the map. */
 @media (orientation: landscape) and (max-height: 600px) {
   .exploration .wastes-readouts {
-    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-columns: auto auto minmax(9rem, 1fr);
     gap: 2px 14px;
     font-size: 0.8rem;
   }

@@ -1,55 +1,61 @@
-import '../about/about.css';
 import './help.css';
 import { useMode } from '../mode.ts';
-import { HelpControls } from './HelpControls.tsx';
-import { HelpGameplay } from './HelpGameplay.tsx';
+import { TopicScreen, type Topic } from '../TopicScreen.tsx';
+import { CONTROL_TOPICS } from './HelpControls.tsx';
+import { GAMEPLAY_TOPICS } from './HelpGameplay.tsx';
 
-/** Help: how to play, the controls, and what to do when the game is too hard. */
-export function HelpApp() {
-  if (useMode() === 'chrome')
-    return (
-      <main class="about help">
-        <h1>Chrome Wastes Help</h1>
-        <section class="panel">
-          <h2>Your first trip</h2>
-          <p>
-            Open Overland, choose an empty slot, and tap New game. Use the starter crew, keep the
-            stock rig, and tap Roll out. Switch on Magic before recruiting if you want Sera aboard.
-          </p>
-          <p>
-            Tap a destination on the map to see the route. Drive today only spends the driving time
-            left today. Check your fuel before setting out and make camp when you need another day.
-          </p>
-          <p>
-            At a ruin, enter the site and use the crawl controls to explore. In a fight, choose an
-            order for the active operator. Return to the entrance and tap Back to the rig to leave.
-          </p>
-          <p>
-            People in the settlements offer jobs: take one from its giver on the town page. Open the
-            ☰ menu and choose Contracts to see your jobs, their next steps, and where they lead, or
-            to abandon one. A boss pays the moment it falls; hand other jobs in to collect. Leads
-            tracks your next boss, and Road log shows recent events. On the overland map, choose
-            Crew and rig to manage the crew. At a settlement, choose its name for local services.
-          </p>
-        </section>
-        <section class="panel">
-          <h2>Continue on another device</h2>
-          <p>
-            From the campaign menu, choose Return to campaign slots and export your campaign. On the
-            other device, open Overland, import the file into a slot, and press Continue. The file
-            carries your crew, rig, supplies, and campaign progress.
-          </p>
-        </section>
-      </main>
-    );
-  return (
-    <main class="about help">
-      <h1>Help</h1>
+const CHROME: readonly [Topic, ...Topic[]] = [
+  {
+    key: 'first',
+    label: 'Your first trip',
+    body: (
+      <>
+        <h2>Your first trip</h2>
+        <p>
+          Open Overland, choose an empty slot, and tap New game. Use the starter crew, keep the
+          stock rig, and tap Roll out. Switch on Magic before recruiting if you want Sera aboard.
+        </p>
+        <p>
+          Tap a destination on the map to see the route. Drive today only spends the driving time
+          left today. Check your fuel before setting out and make camp when you need another day.
+        </p>
+        <p>
+          At a ruin, enter the site and use the crawl controls to explore. In a fight, choose an
+          order for the active operator. Return to the entrance and tap Back to the rig to leave.
+        </p>
+        <p>
+          People in the settlements offer jobs: take one from its giver on the town page. Open the
+          ☰ menu and choose Contracts to see your jobs, their next steps, and where they lead, or
+          to abandon one. A boss pays the moment it falls; hand other jobs in to collect. Leads
+          tracks your next boss, and Road log shows recent events. On the overland map, choose Crew
+          and rig to manage the crew. At a settlement, choose its name for local services.
+        </p>
+      </>
+    ),
+  },
+  {
+    key: 'device',
+    label: 'Another device',
+    body: (
+      <>
+        <h2>Continue on another device</h2>
+        <p>
+          From the campaign menu, choose Return to campaign slots and export your campaign. On the
+          other device, open Overland, import the file into a slot, and press Continue. The file
+          carries your crew, rig, supplies, and campaign progress.
+        </p>
+      </>
+    ),
+  },
+];
 
-      <details class="panel" open>
-        <summary>
-          <h2>The game is too hard</h2>
-        </summary>
+const FANTASY: readonly [Topic, ...Topic[]] = [
+  {
+    key: 'hard',
+    label: 'Too hard?',
+    body: (
+      <>
+        <h2>The game is too hard</h2>
         <p>Yes. It is designed that way, because that's how I play it.</p>
         <p>
           The Wastes are meant to be a very hard hex crawl. No town there raises the dead: a PC who
@@ -103,17 +109,26 @@ export function HelpApp() {
             costs 100 crowns.
           </li>
         </ul>
-      </details>
-
-      <details class="panel" open>
-        <summary>
-          <h2>But isn't that cheating?</h2>
-        </summary>
+        <h2>But isn't that cheating?</h2>
         <p>It's a game. It should be fun to play. Play however feels fun to you.</p>
-      </details>
+      </>
+    ),
+  },
+  ...CONTROL_TOPICS,
+  ...GAMEPLAY_TOPICS,
+];
 
-      <HelpControls />
-      <HelpGameplay />
-    </main>
+/** Help: how to play, the controls, and what to do when the game is too hard. */
+export function HelpApp() {
+  return useMode() === 'chrome' ? (
+    <TopicScreen
+      key="chrome"
+      class="help"
+      title="Chrome Wastes Help"
+      label="Help topics"
+      topics={CHROME}
+    />
+  ) : (
+    <TopicScreen key="fantasy" class="help" title="Help" label="Help topics" topics={FANTASY} />
   );
 }

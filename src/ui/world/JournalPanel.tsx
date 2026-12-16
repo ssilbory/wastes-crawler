@@ -3,7 +3,8 @@ import type { World } from '../../game/world/types.ts';
 import { filterLog, LOG_FILTERS, type LogFilter } from '../../render/log-view.ts';
 import { warlordViews } from '../../render/warlord-view.ts';
 import { data } from '../builder/data.ts';
-import { SheetDialog } from './SheetDialog.tsx';
+import { LogWindow } from '../LogWindow.tsx';
+import { Popup } from '../Popup.tsx';
 
 /**
  * The journey log, newest line first, so it reads from the top of its scrolling strip. A screen
@@ -77,40 +78,46 @@ function FullLog(props: {
   const [filter, setFilter] = useState<LogFilter>('all');
   const [text, setText] = useState('');
   const lines = filterLog(props.log, filter, text);
-  return (
-    <SheetDialog title="Journey log" onClose={props.onClose}>
-      {props.lead && <p aria-label="Campaign lead">{props.lead}</p>}
-      <div class="log-tools">
-        <label>
-          Search{' '}
-          <input
-            type="search"
-            value={text}
-            onInput={(e) => setText((e.target as HTMLInputElement).value)}
-          />
-        </label>
-        <div class="tabs" role="radiogroup" aria-label="Show">
-          {(Object.keys(LOG_FILTERS) as LogFilter[]).map((f) => (
-            <button
-              key={f}
-              type="button"
-              role="radio"
-              aria-checked={filter === f}
-              onClick={() => setFilter(f)}
-            >
-              {LOG_FILTERS[f].label}
-            </button>
-          ))}
-        </div>
-        <p class="hint">
-          {lines.length} of {props.log.length} lines
-        </p>
-      </div>
-      <ol class="full-log">
-        {lines.map((l) => (
-          <li key={l.key}>{l.line}</li>
+  const tools = (
+    <div class="log-tools">
+      <label>
+        Search{' '}
+        <input
+          type="search"
+          value={text}
+          onInput={(e) => setText((e.target as HTMLInputElement).value)}
+        />
+      </label>
+      <div class="tabs" role="radiogroup" aria-label="Show">
+        {(Object.keys(LOG_FILTERS) as LogFilter[]).map((f) => (
+          <button
+            key={f}
+            type="button"
+            role="radio"
+            aria-checked={filter === f}
+            onClick={() => setFilter(f)}
+          >
+            {LOG_FILTERS[f].label}
+          </button>
         ))}
-      </ol>
-    </SheetDialog>
+      </div>
+      <p class="hint">
+        {lines.length} of {props.log.length} lines
+      </p>
+    </div>
+  );
+  return (
+    <Popup size="screen" label="Journey log" title="Journey log" onClose={props.onClose}>
+      {props.lead && <p aria-label="Campaign lead">{props.lead}</p>}
+      <LogWindow
+        label="Journey log"
+        lines={lines.map((l) => ({ key: l.key, text: l.line }))}
+        newest="top"
+        rows={4}
+        fill
+        live={false}
+        tools={tools}
+      />
+    </Popup>
   );
 }
