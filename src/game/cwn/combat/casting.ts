@@ -6,7 +6,8 @@ import { hasteStrain, overcast } from '../../../rules/cwn/magic.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { isUp } from './harm.ts';
 import { addStrain, canStrain, forceStrain } from './spell-state.ts';
-import { applySpell, immunityOf, living } from './spell-effects.ts';
+import { living } from './harm.ts';
+import { applySpell, immunityOf } from './spell-effects.ts';
 import type { Battle, Combatant, MageKit, PreparedSpell } from './types.ts';
 
 export type CastAction =

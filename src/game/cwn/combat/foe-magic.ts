@@ -1,7 +1,7 @@
 // Foe mages and summoners on their turn (Sam's calls, docs/rules-adaptation.md, Chrome Wastes
 // foes): a summoner banishes the crew's spirits; a mage Dispels the crew's spells on them, then
 // casts the first of its spells that reaches a target, while its Effort lasts.
-import { isUp } from './harm.ts';
+import { foesOf, isUp } from './attack.ts';
 import type { Action } from './actions.ts';
 import { castWhyNot, type CastAction } from './casting.ts';
 import { summonWhyNot } from './spirits.ts';
@@ -14,7 +14,7 @@ const buffed = (c: Combatant) =>
 /** The foe's magic this turn, if any: true once it has used its Main action on it. */
 export function foeMagic(b: Battle, c: Combatant, tryAct: (a: Action) => boolean): boolean {
   if (c.mainUsed) return false;
-  const crew = b.combatants.filter((x) => x.side !== c.side && isUp(x));
+  const crew = foesOf(b, c).filter(isUp);
   if (c.summon) {
     for (const s of crew.filter((x) => x.spirit)) {
       const a: Action = { kind: 'banish', actor: c.id, spirit: s.id };

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
+import type { Hex } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { useProvideScreenMenu } from '../screen-menu.ts';
 import { SheetDialog } from '../world/SheetDialog.tsx';
@@ -18,6 +19,8 @@ export function CampaignMenu(props: {
   /** Null while a fight, crawl, or the ending holds the screen: the level-up prompt waits. */
   play: ((fn: (w: WastesWorld, rng: Rng) => string | null) => void) | null;
   onScreen: ((screen: WastesScreen) => void) | null;
+  /** Opens the map with a hex picked. */
+  onCourse: ((to: Hex) => void) | null;
   onCreate: (() => void) | null;
 }) {
   const [panel, setPanel] = useState<'Contracts' | 'Leads' | 'Known foes' | 'Road log' | null>(
@@ -60,7 +63,18 @@ export function CampaignMenu(props: {
             <KnownFoesPanel ctx={wastesCtx} world={props.world} />
           ) : panel === 'Contracts' ? (
             <section class="sheet" aria-label="Contracts">
-              <JobJournal ctx={wastesCtx} world={props.world} play={props.play} />
+              <JobJournal
+                ctx={wastesCtx}
+                world={props.world}
+                play={props.play}
+                onCourse={
+                  props.onCourse &&
+                  ((to) => {
+                    close();
+                    props.onCourse?.(to);
+                  })
+                }
+              />
             </section>
           ) : (
             <RoadLog world={props.world} lines={props.world.log.length} />

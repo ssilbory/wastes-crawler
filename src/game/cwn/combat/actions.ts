@@ -90,6 +90,7 @@ export function whyNot(b: Battle, a: Action): string | null {
   if (actor.kind === 'drone') return 'drones act through their pilot';
   if (actor.kind === 'vehicle') return 'vehicles act through their crew';
   if (actor.kind === 'spirit') return 'spirits act on their own';
+  if (actor.kind === 'passenger') return 'passengers keep their heads down';
   if (isRoadAction(a)) return roadWhyNot(b, actor, a);
   if (isHackAction(a)) return hackWhyNot(b, actor, a);
   // Passengers can cast; the driver's Main action is at the wheel (Sam's call).

@@ -11,7 +11,7 @@ import type {
   Creature,
 } from '../../../data/schemas/cwn/index.ts';
 import type { Band } from '../../../rules/cwn/bands.ts';
-import { machineCombatant, npcCombatant } from '../combat/foes.ts';
+import { machineCombatant, npcCombatant, passengerCombatant } from '../combat/foes.ts';
 import { droneCombatant, operatorCombatant } from '../combat/setup.ts';
 import type { Combatant } from '../combat/types.ts';
 import { board, vehicleCombatant } from '../combat/vehicles.ts';
@@ -21,6 +21,7 @@ import { effortLeft, strainRoom, usesOf } from './magic.ts';
 import { spiritsToFight } from './spirits.ts';
 import { creatureGroup } from '../combat/creatures.ts';
 import { possess } from '../combat/possession.ts';
+import { statLine } from './passengers.ts';
 import { equipMagic } from './magic-gear.ts';
 import { rigDesign, rigStats, type WastesContext } from './world.ts';
 
@@ -87,6 +88,19 @@ export function crewSide(
     combatants.unshift(rig);
   }
   return combatants;
+}
+
+/** The passengers (combat/foes.ts), in the rig's seats if it's in the fight, else with the crew. */
+export function passengerSide(
+  ctx: WastesContext,
+  w: WastesWorld,
+  band: Band,
+  inRig: boolean,
+): Combatant[] {
+  return w.passengers.map((p) => ({
+    ...passengerCombatant(ctx.data, statLine(ctx, p), p, band),
+    aboard: inRig && w.rig.hp > 0 ? RIG : null,
+  }));
 }
 
 /** One foe of a table line, numbered, with any spirits a foe summoner brings (8f3). */

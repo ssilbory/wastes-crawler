@@ -17,9 +17,10 @@ import { startBattle } from '../combat/round.ts';
 import type { Combatant } from '../combat/types.ts';
 import { vehicleStats } from '../vehicles.ts';
 import { bringBackCrew } from './aftermath.ts';
+import { bringBackPassengers } from './parting.ts';
 import { viewOf } from './map.ts';
 import { siteHere } from './sites.ts';
-import { crewSide, footFoes } from './road-fight.ts';
+import { crewSide, footFoes, passengerSide } from './road-fight.ts';
 import { addLog, rigStats, type WastesContext } from './world.ts';
 
 const lineOf = (ctx: WastesContext, w: WastesWorld) =>
@@ -97,6 +98,7 @@ export function driveOff(ctx: WastesContext, w: WastesWorld, rng: Rng): string |
   const band = enc.scouted ? 'far' : 'close';
   const b = startBattle(rng, [
     ...crewSide(ctx, w, band, true),
+    ...passengerSide(ctx, w, band, true),
     ...footFoes(ctx, e, enc.count, band),
   ]);
   b.log = [];
@@ -109,6 +111,7 @@ export function driveOff(ctx: WastesContext, w: WastesWorld, rng: Rng): string |
   }
   for (const line of b.log) addLog(w, line);
   bringBackCrew(w, b, rng);
+  bringBackPassengers(ctx, w, b, rng);
   if (w.over) {
     w.encounter = null;
     return null;

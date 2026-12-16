@@ -313,6 +313,7 @@ describe('data/cwn-srd', () => {
       ],
       machines: [{ id: 'm', name: 'M', drone: 'zep', fittings: ['fin'], weapons: ['ray'] }],
       start: { map: 'gone', col: 0, row: 0 },
+      captives: [],
     };
     expect(wastesProblems(withHouseMagic(cwn, loadMagicRules()), broken)).toEqual([
       "city-edge: overlay row 0 doesn't match",

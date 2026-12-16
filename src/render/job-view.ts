@@ -5,7 +5,10 @@ import { cannotTake, jobTaken, unmetJobs } from '../game/cwn/jobs/board.ts';
 import { heldAt, jobOf, payerOf, placeOf, stepOf } from '../game/cwn/jobs/content.ts';
 import { jobPlace } from '../game/cwn/jobs/progress.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
-import { hexKey } from '../rules/hex.ts';
+import { hexKey, type Hex } from '../rules/hex.ts';
+import { courseTo, placeText } from './passenger-view.ts';
+import { captiveOf, homeOf } from '../game/cwn/wastes/captives.ts';
+import { passengerFor } from '../game/cwn/wastes/passengers.ts';
 
 /** What a job pays, and when it is more than a trip back to its payer. */
 export function jobPay(job: Job): string {
@@ -62,6 +65,8 @@ export interface JobNote {
   text: string;
   /** "Old Transit Hub · The City Edge (12,7)", or null once over or while the site is hidden. */
   where: string | null;
+  /** The hex it leads to, to set course for, or null when that isn't elsewhere on this map. */
+  course: Hex | null;
 }
 
 /** A job taken, as the journal and its giver's board tell it, or null before that or once failed. */
@@ -75,7 +80,8 @@ export function jobNote(ctx: WastesContext, w: WastesWorld, id: string): JobNote
     name: job.name,
     status,
     text,
-    where: place && `${place.site.name} · ${place.map.name} (${hexKey(place.site)})`,
+    where: place && placeText(place),
+    course: courseTo(w, place),
   });
   const o = stepOf(ctx.jobs, w, id);
   if (!o)
@@ -90,6 +96,8 @@ export function jobNote(ctx: WastesContext, w: WastesWorld, id: string): JobNote
 /** What giving a job up costs, on the button that does it. */
 export function dropWarning(w: WastesWorld, id: string): string {
   if (w.quests[id]?.status === 'ready') return 'Abandon it, and the pay it has earned';
+  const escort = passengerFor(w, 'escort', id);
+  if (escort) return `Abandon it, and put ${escort.name} off`;
   return w.stash.cargo.some((c) => c.job === id) ? 'Abandon it, and its cargo' : 'Abandon this job';
 }
 
@@ -100,14 +108,21 @@ export function jobJournal(ctx: WastesContext, w: WastesWorld): JobNote[] {
   return [...notes.filter((n) => !over(n)), ...notes.filter(over)];
 }
 
-/** The hexes on this map jobs under way lead to, by key, with the jobs' names. */
+/** The hexes on this map jobs under way and captives' homes lie at, by key, with their names. */
 export function jobTargets(ctx: WastesContext, w: WastesWorld): Map<string, string> {
   const out = new Map<string, string>();
-  for (const id of Object.keys(w.quests)) {
-    const place = jobPlace(ctx, w, id);
+  const places = [
+    ...Object.keys(w.quests).map((id) => ({
+      place: jobPlace(ctx, w, id),
+      name: jobOf(ctx.jobs, id).name,
+    })),
+    ...w.passengers
+      .filter((p) => p.kind === 'captive')
+      .map((p) => ({ place: homeOf(ctx, captiveOf(ctx, p.source)), name: p.name })),
+  ];
+  for (const { place, name } of places) {
     if (place?.map.id !== w.map) continue;
     const key = hexKey(place.site);
-    const { name } = jobOf(ctx.jobs, id);
     out.set(key, out.has(key) ? `${out.get(key)}; ${name}` : name);
   }
   return out;

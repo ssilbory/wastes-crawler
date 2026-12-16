@@ -20,7 +20,7 @@ import {
   canHarmVehicle,
 } from '../../../rules/cwn/vehicles.ts';
 import { recordBlow } from './events.ts';
-import { driverOf, hurt, isUp, moving } from './harm.ts';
+import { driverOf, hurt, isUp, living, moving } from './harm.ts';
 import { foresee, spellBonus } from './spell-state.ts';
 import { braveAura, shieldHit } from './spirit-guard.ts';
 import { magicSave, spiritbaneBonus, spiritbaneReroll, withInstinct } from './arts.ts';
@@ -34,7 +34,12 @@ import type { Battle, Combatant, CombatWeapon, MageKit } from './types.ts';
 const UNARMED = 'unarmed-attack';
 
 export { driverOf, hurt, isUp, moving } from './harm.ts';
-export const foesOf = (b: Battle, c: Combatant) => b.combatants.filter((x) => x.side !== c.side);
+/** Everyone against this combatant, those who don't fight last: they're spared while others stand. */
+export function foesOf(b: Battle, c: Combatant): Combatant[] {
+  const foes = b.combatants.filter((x) => x.side !== c.side);
+  const harmless = (x: Combatant) => x.kind === 'passenger';
+  return [...foes.filter((x) => !harmless(x)), ...foes.filter(harmless)];
+}
 
 /** Whether an enemy stands with this combatant in the melee band. */
 export function engaged(b: Battle, c: Combatant): boolean {
@@ -217,8 +222,7 @@ export function attack(
 function disrupted(b: Battle, rng: Rng, mage: MageKit, target: Combatant): number {
   const d8s = mage.disrupt as number;
   mage.disrupt = null;
-  const creature = target.kind === 'npc' || target.kind === 'operator';
-  if (creature && magicSave(rng, target, target.physicalSave)) {
+  if (living(target) && magicSave(rng, target, target.physicalSave)) {
     b.log.push(`${target.name} shrugs off the Disrupt.`);
     return 0;
   }

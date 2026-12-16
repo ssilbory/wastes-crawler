@@ -38,7 +38,8 @@ function movedLines(w: Record<string, unknown>): Record<string, unknown> {
 
 /**
  * Brings a world saved by an older version up to date: 1 kept no known foes or level-ups, 2 kept a
- * contract flag, or none, in place of jobs, and 3 numbered the Dragon Wastes' encounters otherwise.
+ * contract flag, or none, in place of jobs, 3 numbered the Dragon Wastes' encounters otherwise, and
+ * 4 had no passengers.
  */
 export function migrateWastesWorld(raw: unknown): unknown {
   if (typeof raw !== 'object' || raw === null) return raw;
@@ -49,6 +50,7 @@ export function migrateWastesWorld(raw: unknown): unknown {
     w = { ...rest, version: 3, quests: contractQuests(contract) };
   }
   if (w.version === 3) w = { ...w, ...(w.map === DROPPED.map ? movedLines(w) : {}), version: 4 };
+  if (w.version === 4) w = { ...w, version: 5, passengers: [], freedCaptive: null };
   return w;
 }
 

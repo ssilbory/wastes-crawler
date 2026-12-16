@@ -30,8 +30,8 @@ export interface QuestHost<W extends QuestWorld, Q extends QuestCore> extends Qu
   words: { party: string; quest: string };
   /** The party's level, against a quest's minLevel. */
   level(w: W): number;
-  /** Whether a quest that ended this way can be taken again. */
-  again(q: Q, ended: 'done' | 'failed'): boolean;
+  /** Whether a quest that ended, done or failed, can be taken again. */
+  again(q: Q, ended: QuestState): boolean;
   /** The game's own reason a quest can't be taken now, or null. */
   blocked(w: W, q: Q): string | null;
   /** Whether a quest not done still counts as done for those that wait on it; without this, never. */
@@ -52,7 +52,7 @@ export function standing<W extends QuestWorld, Q extends QuestCore>(
 ): QuestState | undefined {
   const st = w.quests[q.id];
   if (st?.status !== 'done' && st?.status !== 'failed') return st;
-  return host.again(q, st.status) ? undefined : st;
+  return host.again(q, st) ? undefined : st;
 }
 
 /** The quests to finish before this one can be taken. */

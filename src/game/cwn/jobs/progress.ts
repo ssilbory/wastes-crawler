@@ -1,20 +1,23 @@
 // Jobs under way (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Jobs), on the quest engine
-// both games share. Kill, clear, and deliver steps are read from the world, so a boss beaten before
-// its job was taken counts; a fetch ends only when what it sends for is handed over.
+// both games share. Kill, clear, escort, and deliver steps are read from the world, so a boss beaten
+// before its job was taken counts; a fetch ends only when what it sends for is handed over.
 import type {
   Job,
   JobObjective,
   LadderRung,
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
+import type { QuestState } from '../../../data/schemas/index.ts';
 import { hexKey } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { advance, type QuestHost } from '../../quests/core.ts';
+import { advance, fail, type QuestHost } from '../../quests/core.ts';
 import { award, revealed } from '../crawl/ladder.ts';
 import { crawlSite, epochOf } from '../crawl/levels.ts';
+import { bringHome, captiveOf, homeOf } from '../wastes/captives.ts';
+import { addPassenger, passengerFor, removePassenger, seatFree } from '../wastes/passengers.ts';
 import { findRung } from '../wastes/setting.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
-import { heldAt, jobOf, payerOf, placeOf, stepOf, type JobPlace } from './content.ts';
+import { chart, heldAt, jobOf, payerOf, placeOf, stepOf, type JobPlace } from './content.ts';
 
 type Pay = (w: WastesWorld, job: Job) => void;
 
@@ -30,6 +33,22 @@ function unload(w: WastesWorld, job: string, item?: string): void {
   w.stash.cargo = w.stash.cargo.filter(
     (c) => c.job !== job || (item !== undefined && c.item !== item),
   );
+}
+
+/** Who a job brings along, if it's an escort: only its first step can be one (jobs-check.ts). */
+const escortOf = (job: Job): Extract<JobObjective, { kind: 'escort' }> | null =>
+  job.objectives[0]?.kind === 'escort' ? job.objectives[0] : null;
+
+/** Why a job's escort can't board, or null: the rig has no seat for them. */
+export function noSeatFor(ctx: WastesContext, w: WastesWorld, job: Job): string | null {
+  const escort = escortOf(job);
+  return escort && !seatFree(ctx, w) ? `Make room in the rig for ${escort.name}.` : null;
+}
+
+/** Lets a job's escort out of the rig, if they are aboard. */
+function letOut(w: WastesWorld, job: string): void {
+  const p = passengerFor(w, 'escort', job);
+  if (p) removePassenger(w, p.id);
 }
 
 /** Pays a job and closes it in the log. */
@@ -54,14 +73,27 @@ export const jobHost = (ctx: WastesContext, pay: Pay): QuestHost<WastesWorld, Jo
     return `${payer.name} in ${placeOf(ctx.content, payer.site).site.name}`;
   },
   stepBegun: () => {},
-  cleanUp: (w, job) => unload(w, job.id),
+  cleanUp: (w, job) => {
+    unload(w, job.id);
+    letOut(w, job.id);
+  },
   level: crewLevel,
-  again: (_, ended) => ended === 'failed',
+  again: (_, ended) => ended.status === 'failed' && !ended.lost,
   blocked: () => null,
   // A beaten boss opens the jobs after its own, taken or not.
   passed: (w, job) => job.objectives.every((o) => o.kind === 'kill' && met(ctx, w, o)),
   carries: (job) => job.objectives.flatMap((o) => (o.kind === 'deliver' ? [o.item] : [])),
   prepare: (w, job) => {
+    const full = noSeatFor(ctx, w, job);
+    if (full) return full;
+    const escort = escortOf(job);
+    if (escort)
+      addPassenger(ctx, w, {
+        kind: 'escort',
+        source: job.id,
+        name: escort.name,
+        npc: escort.npc,
+      });
     for (const o of job.objectives)
       if (o.kind === 'deliver') w.stash.cargo.push({ job: job.id, item: o.item });
     return null;
@@ -98,7 +130,7 @@ function met(ctx: WastesContext, w: WastesWorld, o: JobObjective): boolean {
 /** Where a step is done: a settlement's id, or a crawl site's. */
 function siteOf(ctx: WastesContext, o: JobObjective): string {
   if (o.kind === 'kill') return (findRung(ctx, o.rung) as LadderRung).site;
-  return o.kind === 'deliver' ? o.to : o.site;
+  return o.kind === 'deliver' || o.kind === 'escort' ? o.to : o.site;
 }
 
 /** A place by its id, or null while the ladder hides it. */
@@ -116,6 +148,12 @@ export function jobPlace(ctx: WastesContext, w: WastesWorld, id: string): JobPla
   return shown(ctx, w, back ? payerOf(ctx.jobs, jobOf(ctx.jobs, id)).site : siteOf(ctx, o));
 }
 
+/** Fails the job of an escort dead or put off, which can't be taken again. */
+export function loseEscort(ctx: WastesContext, w: WastesWorld, job: string, why: string): void {
+  fail(jobHost(ctx, noPay), w, job, why);
+  (w.quests[job] as QuestState).lost = true;
+}
+
 /** Drops the jobs in a loaded save that the content no longer has, with what they carried. */
 export function dropLostJobs(ctx: WastesContext, w: WastesWorld): void {
   const real = new Set(ctx.jobs.jobs.map((j) => j.id));
@@ -123,31 +161,33 @@ export function dropLostJobs(ctx: WastesContext, w: WastesWorld): void {
   w.quests = Object.fromEntries(Object.entries(w.quests).filter(([id]) => real.has(id)));
   for (const id of lost) {
     unload(w, id);
+    letOut(w, id);
     addLog(w, 'A job no one has work for any more is dropped.');
   }
 }
 
-/** Charts where each job under way sends the crew, and where its step is done. */
+/** Charts where each job under way sends the crew, where its step is done, and captives' homes. */
 export function showTargets(ctx: WastesContext, w: WastesWorld): void {
+  for (const p of w.passengers)
+    if (p.kind === 'captive') chart(w, homeOf(ctx, captiveOf(ctx, p.source)));
   for (const id of Object.keys(w.quests)) {
     const o = stepOf(ctx.jobs, w, id);
     for (const place of [jobPlace(ctx, w, id), o ? shown(ctx, w, siteOf(ctx, o)) : null]) {
-      if (!place) continue;
-      const known = (w.explored[place.map.id] ??= []);
-      const key = hexKey(place.site);
-      if (!known.includes(key)) known.push(key);
+      if (place) chart(w, place);
     }
   }
 }
 
-/** Moves every job on past the steps the world shows done. */
+/** Moves every job on past the steps the world shows done, and lets out captives who are home. */
 export function syncJobs(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
   const host = jobHost(ctx, payJob(ctx, rng));
   for (const id of Object.keys(w.quests))
     for (let o = stepOf(ctx.jobs, w, id); o && met(ctx, w, o); o = stepOf(ctx.jobs, w, id)) {
       if (o.kind === 'deliver') unload(w, id, o.item);
+      if (o.kind === 'escort') letOut(w, id);
       advance(host, w, id);
     }
+  bringHome(ctx, w, rng);
   showTargets(ctx, w);
 }
 

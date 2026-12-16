@@ -12,6 +12,7 @@ import { hasArt } from '../graced.ts';
 import { hasTrait } from '../race.ts';
 import { VITALITY_HEALING } from '../../../rules/cwn/graced.ts';
 import { upkeep } from './upkeep.ts';
+import { restPassengers } from './passengers.ts';
 import type { WastesContext } from './world.ts';
 
 /** Why the crew can't drive, camp, or spend a day now, if it can't. */
@@ -62,6 +63,7 @@ export function passDay(
       const healed = naturalHealing(o.level) * (fast ? VITALITY_HEALING : 1);
       return { ...o, hp: Math.min(o.maxHp, o.hp + healed) };
     });
+  if (rest) restPassengers(ctx, w);
   dailyCare(ctx, w, rng);
   // Before Access and Effort, which a lapsed cyber mod lowers.
   upkeep(ctx, w);

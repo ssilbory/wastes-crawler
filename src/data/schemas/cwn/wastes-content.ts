@@ -4,6 +4,7 @@ import { DiceSchema, IdSchema } from '../common.ts';
 import { VehicleSizeSchema } from './vehicles.ts';
 import { CreatureSchema } from './creatures.ts';
 import { CampContentSchema } from './wastes-camp.ts';
+import { CaptiveSchema } from './passengers.ts';
 
 /** A danger the threat readout names: the first whose odds a way of fighting meets. */
 export const ThreatDangerSchema = z.strictObject({
@@ -116,6 +117,10 @@ export const WastesEncounterSchema = z.strictObject({
 });
 export type WastesEncounter = z.infer<typeof WastesEncounterSchema>;
 
+/** A map's table line, which can hold a captive. */
+export const WastesRoadLineSchema = WastesEncounterSchema.extend({ captive: IdSchema.optional() });
+export type WastesRoadLine = z.infer<typeof WastesRoadLineSchema>;
+
 export const WastesMapSchema = z.strictObject({
   id: IdSchema,
   name: z.string().min(1),
@@ -135,7 +140,7 @@ export const WastesMapSchema = z.strictObject({
     ordinary: z.int().min(1),
     dangerous: z.int().min(1),
   }),
-  encounters: z.array(WastesEncounterSchema).min(1),
+  encounters: z.array(WastesRoadLineSchema).min(1),
 });
 export type WastesMap = z.infer<typeof WastesMapSchema>;
 
@@ -161,6 +166,8 @@ export const WastesContentSchema = z.strictObject({
   machines: z.array(MachineSchema),
   /** The magical world's creatures (8f2; data/content/chrome/creatures.json). */
   creatures: z.array(CreatureSchema).default([]),
+  /** Both worlds' captives, held by lines of the maps' tables. */
+  captives: z.array(CaptiveSchema).default([]),
   /** Where a game in the magical world starts (8f2; data/content/chrome/magic-world.json). */
   magicStart: z
     .strictObject({ map: IdSchema, col: z.int().min(0), row: z.int().min(0) })

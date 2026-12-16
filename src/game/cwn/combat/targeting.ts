@@ -9,10 +9,22 @@ import type { Battle, Combatant, CombatWeapon } from './types.ts';
 const worth = (w: CombatWeapon, target: Combatant, burst: boolean) =>
   maxRoll(w.damage) + w.damageBonus + w.hit - target.hp / 10 - target.armor + (burst ? 2 : 0);
 
+/** The pick of those who fight, or of those who don't when no one else can be had. */
+function sparing<T>(b: Battle, c: Combatant, pick: (foes: Combatant[]) => T | null): T | null {
+  const foes = foesOf(b, c).filter(isUp);
+  return (
+    pick(foes.filter((x) => x.kind !== 'passenger')) ??
+    pick(foes.filter((x) => x.kind === 'passenger'))
+  );
+}
+
 /** The best attack this combatant can make now with its own weapons. */
-export function bestAttack(b: Battle, c: Combatant): Action | null {
+export const bestAttack = (b: Battle, c: Combatant): Action | null =>
+  sparing(b, c, (foes) => bestShot(b, c, foes));
+
+function bestShot(b: Battle, c: Combatant, foes: readonly Combatant[]): Action | null {
   let best: { action: Action; score: number } | null = null;
-  for (const target of foesOf(b, c).filter(isUp)) {
+  for (const target of foes) {
     c.weapons.forEach((w, i) => {
       if (!aim(b, c, w, target).ok) return;
       const burst = w.burst && (w.loaded as number) >= 3;
@@ -29,9 +41,17 @@ export function bestAttack(b: Battle, c: Combatant): Action | null {
 }
 
 /** The best shot with a vehicle's mounted guns that haven't fired this turn (3.9.3). */
-export function bestMount(b: Battle, c: Combatant, vehicle: Combatant): Action | null {
+export const bestMount = (b: Battle, c: Combatant, vehicle: Combatant): Action | null =>
+  sparing(b, c, (foes) => bestMountShot(b, c, vehicle, foes));
+
+function bestMountShot(
+  b: Battle,
+  c: Combatant,
+  vehicle: Combatant,
+  foes: readonly Combatant[],
+): Action | null {
   let best: { action: Action; score: number } | null = null;
-  for (const target of foesOf(b, c).filter(isUp)) {
+  for (const target of foes) {
     vehicle.weapons.forEach((w, i) => {
       if (vehicle.mountsFired.includes(i) || !aim(b, c, w, target).ok) return;
       const score = worth(w, target, false);
@@ -47,11 +67,12 @@ export function bestMount(b: Battle, c: Combatant, vehicle: Combatant): Action |
  * The foe in the close band this combatant's melee weapons would best strike were it in melee with
  * them, for a foe closing in to engage (Sam's call: Melee engage); vehicles and riders can't be.
  */
-export function bestPrey(b: Battle, c: Combatant): Combatant | null {
+export const bestPrey = (b: Battle, c: Combatant): Combatant | null =>
+  sparing(b, c, (foes) => preyAmong(b, c, foes));
+
+function preyAmong(b: Battle, c: Combatant, foes: readonly Combatant[]): Combatant | null {
   let best: { target: Combatant; score: number } | null = null;
-  const prey = foesOf(b, c).filter(
-    (t) => isUp(t) && !t.aboard && t.kind !== 'vehicle' && t.band === 'close',
-  );
+  const prey = foes.filter((t) => !t.aboard && t.kind !== 'vehicle' && t.band === 'close');
   for (const target of prey) {
     for (const w of c.weapons.filter((x) => x.melee)) {
       if (!aim(b, c, w, { ...target, band: 'melee' }).ok) continue;

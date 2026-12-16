@@ -5,6 +5,7 @@ import type {
   Machine,
   Npc,
   WastesEncounter,
+  WastesRoadLine,
   WastesWorld,
   Creature,
   VehicleSize,
@@ -19,10 +20,13 @@ import type { Battle } from '../combat/types.ts';
 import { operatorSheet } from '../sheet.ts';
 import { vehicleStats } from '../vehicles.ts';
 import { bringBackCrew } from './aftermath.ts';
+import { freeCaptive, heldBy } from './captives.ts';
+import { bringBackPassengers } from './parting.ts';
+import { syncJobs } from '../jobs/progress.ts';
 import { viewOf } from './map.ts';
 import { storeFuel } from './fuel.ts';
 import { encounterKey, noteBeaten, noteMet } from './known-foes.ts';
-import { crewSide, footFoes, riders } from './road-fight.ts';
+import { crewSide, footFoes, passengerSide, riders } from './road-fight.ts';
 import { addLog, type WastesContext } from './world.ts';
 
 const tableOf = (ctx: WastesContext, w: WastesWorld) => viewOf(ctx.content, w.map).map.encounters;
@@ -113,7 +117,7 @@ export function beginFight(ctx: WastesContext, w: WastesWorld, rng: Rng, fromRig
   const mounted = w.rig.hp > 0 && (Boolean(e.ride) || fromRig || surprised);
   const b = startBattle(
     rng,
-    [...crewSide(ctx, w, band, mounted), ...foes],
+    [...crewSide(ctx, w, band, mounted), ...passengerSide(ctx, w, band, mounted), ...foes],
     mounted && !e.ride && !surprised ? 'enemy' : undefined,
     surprised ? 'party' : undefined,
   );
@@ -199,17 +203,22 @@ export function haul(
 
 /**
  * Brings a finished fight back to the world (aftermath.ts). Beaten foes leave bullets, scrap,
- * and fuel. A beaten crew ends the game.
+ * and fuel, and free whoever they held. A beaten crew ends the game.
  */
 export function endFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng): void {
   const e = tableOf(ctx, w)[
     (w.encounter as NonNullable<WastesWorld['encounter']>).entry
-  ] as WastesEncounter;
+  ] as WastesRoadLine;
   bringBackCrew(w, b, rng);
+  bringBackPassengers(ctx, w, b, rng);
   if (b.winner === 'party' && !b.escaped && !w.over) {
     noteBeaten(w, [encounterKey(e)]);
     spoils(ctx, w, b, e, rng);
     salvage(ctx, w, b, rng);
+    const held = heldBy(ctx, w, e);
+    if (held) freeCaptive(ctx, w, held);
+    // The fight may have been on their doorstep.
+    syncJobs(ctx, w, rng);
   }
   w.encounter = null;
   if (!w.over && b.winner === 'enemy' && !b.escaped) {

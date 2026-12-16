@@ -8,7 +8,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { attack, foesOf, hurt, isUp } from './attack.ts';
 import { bestAttack } from './targeting.ts';
 import { addStrain, canStrain } from './spell-state.ts';
-import { living } from './spell-effects.ts';
+import { living } from './harm.ts';
 import type { Action } from './actions.ts';
 import type { Battle, Combatant, CombatWeapon, SpiritTraits } from './types.ts';
 import { magicSave } from './arts.ts';

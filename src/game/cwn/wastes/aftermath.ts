@@ -18,17 +18,12 @@ import { afterLoss, loseOperator } from './losses.ts';
 const emptied = (c: Combatant) =>
   c.weapons.reduce((t, wp) => t + ((wp.magazine ?? 0) - (wp.loaded ?? 0)), 0);
 
-/**
- * The dying are stabilized by the best medic or die; the stabilized and the knocked out come to
- * on 1 HP, the stabilized Frail (2.5.1). Guns, the rig's mounts too, are topped up from the
- * bullets left. The rig keeps its damage; the dead leave the crew.
- */
-export function bringBackCrew(w: WastesWorld, b: Battle, rng: Rng): void {
-  const ops = b.combatants.filter((c) => c.kind === 'operator');
-  const medic = ops
-    .filter((c) => c.status === 'up' && c.skills.heal !== undefined)
+/** 2.5.1: the crew's best medic left standing stabilizes each of the dying, or they die. */
+export function tendDying(w: WastesWorld, b: Battle, fallen: readonly Combatant[], rng: Rng): void {
+  const medic = b.combatants
+    .filter((c) => c.kind === 'operator' && c.status === 'up' && c.skills.heal !== undefined)
     .sort((a, z) => (z.skills.heal as number) - (a.skills.heal as number))[0];
-  for (const c of ops.filter((x) => x.status === 'mortal')) {
+  for (const c of fallen.filter((x) => x.status === 'mortal')) {
     const saved =
       medic !== undefined &&
       cwnSkillCheck(
@@ -40,6 +35,16 @@ export function bringBackCrew(w: WastesWorld, b: Battle, rng: Rng): void {
     c.status = saved ? 'stable' : 'dead';
     addLog(w, saved ? `${medic.name} stabilizes ${c.name}.` : `${c.name} dies of their wounds.`);
   }
+}
+
+/**
+ * The dying are stabilized by the best medic or die; the stabilized and the knocked out come to
+ * on 1 HP, the stabilized Frail (2.5.1). Guns, the rig's mounts too, are topped up from the
+ * bullets left. The rig keeps its damage; the dead leave the crew.
+ */
+export function bringBackCrew(w: WastesWorld, b: Battle, rng: Rng): void {
+  const ops = b.combatants.filter((c) => c.kind === 'operator');
+  tendDying(w, b, ops, rng);
   const rig = b.combatants.find((c) => c.id === RIG);
   // Operators always carry a count of spare rounds; only foes have none.
   const spare = ops.reduce((s, c) => s + (c.spareRounds as number), 0);

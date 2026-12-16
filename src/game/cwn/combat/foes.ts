@@ -1,11 +1,13 @@
-// Foes for a Chrome Wastes fight: SRD stat blocks (vendor/cwn-srd/ 5.3.0 to 5.6.0) and rogue
-// machines, feral drones fighting on their own (3.8.4.1; Sam's call).
+// Foes for a Chrome Wastes fight, and passengers on the crew's side: SRD stat blocks
+// (vendor/cwn-srd/ 5.3.0 to 5.6.0) and rogue machines, feral drones fighting on their own
+// (3.8.4.1; Sam's call).
 import type {
   CwnData,
   CwnWeapon,
   DroneRules,
   Machine,
   Npc,
+  Passenger,
 } from '../../../data/schemas/cwn/index.ts';
 import type { Band } from '../../../rules/cwn/bands.ts';
 import { autonomousAttackBonus } from '../../../rules/cwn/drones.ts';
@@ -77,6 +79,29 @@ export function npcCombatant(data: CwnData, npc: Npc, index: number, band: Band)
     pistolsInMelee: false,
     pilot: null,
     autonomous: false,
+  };
+}
+
+/**
+ * An NPC riding with the crew: unarmed, and, being named, mortally wounded at 0 HP like an operator
+ * (2.5.1.1). Their skill bonus is for getting clear of a vehicle (2.3.2).
+ */
+export function passengerCombatant(
+  data: CwnData,
+  npc: Npc,
+  p: Pick<Passenger, 'id' | 'name' | 'hp'>,
+  band: Band,
+): Combatant {
+  return {
+    ...npcCombatant(data, npc, 0, band),
+    id: p.id,
+    name: p.name,
+    hp: p.hp,
+    side: 'party',
+    kind: 'passenger',
+    weapons: [],
+    morale: null,
+    skills: { exert: npc.skill },
   };
 }
 

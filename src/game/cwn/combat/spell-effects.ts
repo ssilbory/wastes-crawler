@@ -14,7 +14,7 @@ import {
   spellLevel,
 } from '../../../rules/cwn/magic.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { flee, hurt, isUp } from './harm.ts';
+import { flee, hurt, isUp, living } from './harm.ts';
 import { addStrain } from './spell-state.ts';
 import type { Battle, Combatant, MageKit, PreparedSpell } from './types.ts';
 import { magicSave } from './arts.ts';
@@ -35,9 +35,6 @@ export interface Cast {
 
 const dice = (rng: Rng, count: number, sides: number) =>
   roll(rng, { count, sides, modifier: 0 }).total;
-
-/** Creatures save; machines don't. */
-export const living = (c: Combatant) => c.kind === 'npc' || c.kind === 'operator';
 
 /** Stun and Stunwave share their immunity. */
 export const immunityOf = (spell: string) => (spell === 'stunwave' ? 'stun' : spell);

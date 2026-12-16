@@ -21,6 +21,7 @@ import { passDay } from './day.ts';
 import { fitProblem, garageHere, neededBy } from './garage.ts';
 import { modCrew, needsText } from './mod-crew.ts';
 import { payFor, type Payment } from './money.ts';
+import { seatsProblem } from './passengers.ts';
 import { busy, paymentProblem, siteHere } from './sites.ts';
 import { addLog, fittedTank, rigStats, type WastesContext } from './world.ts';
 
@@ -59,7 +60,7 @@ export function aceOffers(ctx: WastesContext, w: WastesWorld): AceOffer[] {
       const { assistant } = modCrew(w, needs, { dollars: 0, components: 0 });
       const days = now ? ACE_FREE_MOD_CHANGE_DAYS : modBuildDays(needs, assistant, true);
       const mods = [...w.rig.mods, mod.id];
-      let problem = fitProblem(ctx, w, mods);
+      let problem = fitProblem(ctx, w, mods) ?? seatsProblem(ctx, w, mods);
       if (!garage) problem = 'there’s no garage here';
       else if (!builder(w, mod)) problem = `needs an Ace Driver with ${needsText(needs)}`;
       return { mod, dollars: (garage?.rentPerDay ?? 0) * days, days, problem };
@@ -101,6 +102,8 @@ export function aceStripProblem(ctx: WastesContext, w: WastesWorld): string | nu
   if (!w.rig.ace) return 'the rig has no such mod';
   const needed = neededBy(ctx, w.rig.ace.mod, w.rig.mods);
   if (needed) return needed;
+  const seats = seatsProblem(ctx, w, w.rig.mods);
+  if (seats) return seats;
   const tools = garageHere(ctx, w) || rigStats(ctx, w).services.includes('tool-rack');
   return tools ? null : 'it takes a garage or a Tool Rack';
 }

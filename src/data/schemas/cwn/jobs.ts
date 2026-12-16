@@ -27,6 +27,15 @@ export const JobObjectiveSchema = z.discriminatedUnion('kind', [
     to: IdSchema,
     text: z.string().min(1),
   }),
+  /** Bring someone who boards on taking the job to another settlement; only ever the first step. */
+  z.strictObject({
+    kind: z.literal('escort'),
+    name: z.string().min(1),
+    /** Their stat line in data/cwn-srd/npcs.json. */
+    npc: IdSchema,
+    to: IdSchema,
+    text: z.string().min(1),
+  }),
 ]);
 export type JobObjective = z.infer<typeof JobObjectiveSchema>;
 

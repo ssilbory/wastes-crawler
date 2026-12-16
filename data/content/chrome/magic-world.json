@@ -734,6 +734,125 @@
         "atOnce": true
       },
       "completion": "Cinderjaw is dead. For one night, Last Light lets the beacon go out."
+    },
+    {
+      "id": "escort-gravedigger",
+      "name": "A Second Shovel",
+      "giver": "ines-calloway",
+      "payer": "hob-tarrow",
+      "summary": "Hob Tarrow digs Mirefold's graves alone, and he's falling behind. Josef Brandt has a strong back and nobody left here to bury. Drive him over. Hob pays on arrival.",
+      "prerequisites": { "quests": ["job-vr-drone"], "minLevel": 1 },
+      "objectives": [
+        {
+          "kind": "escort",
+          "name": "Josef Brandt",
+          "npc": "unaffiliated-street-thug",
+          "to": "mirefold",
+          "text": "Bring Josef Brandt to Mirefold."
+        }
+      ],
+      "reward": { "bullets": 150, "scrap": 30, "credits": 0, "xp": 1 },
+      "completion": "Josef Brandt takes the second shovel. Hob shows him how deep."
+    },
+    {
+      "id": "escort-dreamer",
+      "name": "Home from the Dream Farm",
+      "giver": "nan-oakes",
+      "payer": "ilse-dunmore",
+      "summary": "One of the Dream Farm's sleepers is Wren Halloran. She kept the beacon at Last Light before the orcs took her. Once she wakes, take her home to Keeper Dunmore, who pays on arrival.",
+      "prerequisites": { "quests": ["job-vr-overseer"], "minLevel": 1 },
+      "objectives": [
+        {
+          "kind": "escort",
+          "name": "Wren Halloran",
+          "npc": "unaffiliated-street-thug",
+          "to": "last-light",
+          "text": "Bring Wren Halloran to Last Light in the Dragon Wastes."
+        }
+      ],
+      "reward": { "bullets": 500, "scrap": 70, "credits": 0, "xp": 1 },
+      "completion": "Wren Halloran climbs the beacon stairs without counting them."
+    },
+    {
+      "id": "escort-survivor",
+      "name": "One Who Came In",
+      "giver": "ilse-dunmore",
+      "payer": "nan-oakes",
+      "summary": "I sat up for forty convoys, and Abel Quist walked in off the last of them. He hasn't dared the bridge since. His wife works at Gristmill, so take him back to her. Nan Oakes pays on arrival.",
+      "prerequisites": { "quests": ["job-troll-brute"], "minLevel": 1 },
+      "objectives": [
+        {
+          "kind": "escort",
+          "name": "Abel Quist",
+          "npc": "basic-corp-guard-or-city-cop",
+          "to": "gristmill",
+          "text": "Bring Abel Quist to Gristmill in the Hollow Reach."
+        }
+      ],
+      "reward": { "bullets": 700, "scrap": 100, "credits": 0, "xp": 1 },
+      "completion": "Abel Quist's wife has flour to the elbows. She doesn't wash it off first."
+    }
+  ],
+  "captives": [
+    {
+      "id": "seed-keeper",
+      "name": "a captured seed keeper",
+      "npc": "unaffiliated-street-thug",
+      "destination": "last-haven",
+      "bullets": 60,
+      "scrap": 10,
+      "xp": 1,
+      "text": "A seed keeper from Last Haven is slung over an orc's shoulder, and kicking."
+    },
+    {
+      "id": "shroud-sewer",
+      "name": "a captured shroud sewer",
+      "npc": "unaffiliated-street-thug",
+      "destination": "mirefold",
+      "bullets": 60,
+      "scrap": 10,
+      "xp": 1,
+      "text": "A woman from Mirefold sits tied among them, needles still in her collar."
+    },
+    {
+      "id": "millhand",
+      "name": "a captured millhand",
+      "npc": "unaffiliated-street-thug",
+      "destination": "gristmill",
+      "bullets": 120,
+      "scrap": 20,
+      "xp": 1,
+      "text": "A millhand walks at the end of their rope, white with flour."
+    },
+    {
+      "id": "grain-buyer",
+      "name": "a captured grain buyer",
+      "npc": "small-time-corper-code-drone",
+      "destination": "gristmill",
+      "bullets": 120,
+      "scrap": 20,
+      "xp": 1,
+      "text": "A grain buyer is face down across the back seat, under a witch's boots."
+    },
+    {
+      "id": "lamp-trimmer",
+      "name": "a captured lamp trimmer",
+      "npc": "unaffiliated-street-thug",
+      "destination": "last-light",
+      "bullets": 250,
+      "scrap": 40,
+      "xp": 1,
+      "text": "They have a lamp trimmer from Last Light on a chain, carrying their water."
+    },
+    {
+      "id": "signal-runner",
+      "name": "a captured signal runner",
+      "npc": "unaffiliated-street-thug",
+      "destination": "last-light",
+      "bullets": 250,
+      "scrap": 40,
+      "xp": 1,
+      "text": "A runner from the beacon sits bound at the swordsman's feet."
     }
   ],
   "maps": [
@@ -1098,6 +1217,26 @@
             "sides": 4,
             "modifier": 4
           }
+        },
+        {
+          "kind": "creature",
+          "id": "orc-raider",
+          "count": { "count": 1, "sides": 4, "modifier": 1 },
+          "weight": 1,
+          "bullets": { "count": 1, "sides": 4, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 1 },
+          "fuel": { "count": 1, "sides": 4, "modifier": 3 },
+          "captive": "seed-keeper"
+        },
+        {
+          "kind": "npc",
+          "id": "gang-member",
+          "count": { "count": 1, "sides": 4, "modifier": 0 },
+          "weight": 1,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 1 },
+          "fuel": { "count": 1, "sides": 4, "modifier": 3 },
+          "captive": "shroud-sewer"
         }
       ]
     },
@@ -1530,6 +1669,27 @@
             "sides": 2,
             "modifier": 0
           }
+        },
+        {
+          "kind": "creature",
+          "id": "orc-warrior",
+          "count": { "count": 1, "sides": 4, "modifier": 0 },
+          "weight": 1,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": null,
+          "fuel": null,
+          "captive": "millhand"
+        },
+        {
+          "kind": "creature",
+          "id": "road-witch",
+          "count": { "count": 1, "sides": 2, "modifier": 0 },
+          "ride": { "model": "car", "fittings": [], "weapons": [], "crew": 2 },
+          "weight": 1,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": { "count": 1, "sides": 2, "modifier": 0 },
+          "captive": "grain-buyer"
         }
       ]
     },
@@ -1935,6 +2095,26 @@
             "sides": 2,
             "modifier": 0
           }
+        },
+        {
+          "kind": "creature",
+          "id": "orc-veteran",
+          "count": { "count": 1, "sides": 4, "modifier": 0 },
+          "weight": 1,
+          "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+          "fuel": null,
+          "captive": "lamp-trimmer"
+        },
+        {
+          "kind": "creature",
+          "id": "graced-duelist",
+          "count": { "count": 1, "sides": 2, "modifier": 0 },
+          "weight": 1,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "captive": "signal-runner"
         }
       ]
     }

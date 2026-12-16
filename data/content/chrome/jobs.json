@@ -228,6 +228,63 @@
       ],
       "reward": { "bullets": 2500, "scrap": 400, "credits": 0, "xp": 0, "atOnce": true },
       "completion": "The Warden is gone, and Saltlick's machines have stopped in their tracks."
+    },
+    {
+      "id": "escort-midwife",
+      "name": "A Midwife for the Cul-de-Sac",
+      "giver": "old-pilar",
+      "payer": "june-abara",
+      "summary": "June Abara's people have four babies due and nobody who knows what to do about it. Amparo Reyes delivered half this market, but she's been stuck here since Razor Kane took the road. June pays on arrival.",
+      "prerequisites": { "quests": ["job-razor"], "minLevel": 1 },
+      "objectives": [
+        {
+          "kind": "escort",
+          "name": "Amparo Reyes",
+          "npc": "unaffiliated-street-thug",
+          "to": "cul-de-sac-seven",
+          "text": "Bring Amparo Reyes to Cul-de-Sac Seven in the Dead Suburbs."
+        }
+      ],
+      "reward": { "bullets": 200, "scrap": 40, "credits": 0, "xp": 1 },
+      "completion": "Amparo Reyes is through the fence with her bag. The first baby didn't wait for supper."
+    },
+    {
+      "id": "escort-bookkeeper",
+      "name": "The Dogfather's Bookkeeper",
+      "giver": "june-abara",
+      "payer": "teodor-vance",
+      "summary": "The Dogfather kept his bookkeeper, Kip Lindqvist, on a chain. Kip knows who paid for the hounds, and he'll only say it to Teodor Vance at the Galleria. Once he's loose, get him there. Teodor pays for news.",
+      "prerequisites": { "quests": ["job-dogfather"], "minLevel": 1 },
+      "objectives": [
+        {
+          "kind": "escort",
+          "name": "Kip Lindqvist",
+          "npc": "small-time-corper-code-drone",
+          "to": "the-galleria",
+          "text": "Bring Kip Lindqvist to the Galleria."
+        }
+      ],
+      "reward": { "bullets": 400, "scrap": 60, "credits": 0, "xp": 1 },
+      "completion": "Kip Lindqvist talks for two hours, and Teodor writes down every name."
+    },
+    {
+      "id": "escort-sapper",
+      "name": "The Sapper",
+      "giver": "ruth-solberg",
+      "payer": "brine",
+      "summary": "Brine says there's a bunker door past Saltlick that nothing will open. Corporal Ngozi Adeyemi opened doors for me for nine years. Once Rattlesnake is off the highway, drive her out to him. He's good for the pay.",
+      "prerequisites": { "quests": ["job-rattlesnake"], "minLevel": 1 },
+      "objectives": [
+        {
+          "kind": "escort",
+          "name": "Corporal Ngozi Adeyemi",
+          "npc": "basic-corp-guard-or-city-cop",
+          "to": "saltlick",
+          "text": "Bring Corporal Ngozi Adeyemi to Saltlick."
+        }
+      ],
+      "reward": { "bullets": 700, "scrap": 100, "credits": 0, "xp": 1 },
+      "completion": "Ngozi Adeyemi and Brine draw the door in the salt and argue about its hinges."
     }
   ]
 }

@@ -10,6 +10,10 @@ import type { Battle, Combatant, Side } from './types.ts';
 
 export const isUp = (c: Combatant) => c.status === 'up';
 
+/** Creatures save; machines don't. */
+export const living = (c: Combatant) =>
+  c.kind === 'npc' || c.kind === 'operator' || c.kind === 'passenger';
+
 /** Takes someone out of the fight as fled; false for a ladder boss, who never runs (Sam's call). */
 export function flee(c: Combatant): boolean {
   if (c.boss) return false;

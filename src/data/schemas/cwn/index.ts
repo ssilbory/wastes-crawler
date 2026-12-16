@@ -96,6 +96,7 @@ export * from './networks.ts';
 export * from './crawl.ts';
 export * from './ladder.ts';
 export * from './jobs.ts';
+export * from './passengers.ts';
 export * from './vehicle-rules.ts';
 export * from './wastes.ts';
 export * from './wastes-net.ts';

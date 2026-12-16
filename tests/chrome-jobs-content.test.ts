@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   loadCrawl,
+  loadCwnSrd,
   loadJobs,
   loadLadder,
   loadNetworks,
@@ -21,6 +22,7 @@ const world: JobWorld = {
   crawl: loadCrawl(),
   networks: loadNetworks(),
   ladder: loadLadder(),
+  npcs: loadCwnSrd().npcs,
 };
 const jobs = loadJobs();
 const magicGiver = { id: 'agathe', name: 'Agathe', site: 'last-haven', text: 'x' };
@@ -161,6 +163,32 @@ describe('the jobs check', () => {
       'jobs/odd: step 7: last-haven is no settlement in its world',
       'jobs/odd: step 8: the cargo is already there',
     ]);
+  });
+
+  it('flags an escort that can’t set out, or that another job waits on', () => {
+    const escort = (to: string, npc = 'gang-member'): JobObjective => ({
+      kind: 'escort',
+      name: 'Pat',
+      npc,
+      to,
+      text: 'x',
+    });
+    const wrong = (o: JobObjective) => problems(job([o]));
+    expect(wrong(escort('rustwater'))).toEqual([]);
+    expect(wrong(escort('the-galleria'))).toEqual([]);
+    expect(wrong(escort('rustwater', 'nobody'))).toEqual(['jobs/odd: step 1: unknown npc nobody']);
+    for (const to of ['the-heap-site', 'last-haven'])
+      expect(wrong(escort(to))).toEqual([`jobs/odd: step 1: ${to} is no settlement in its world`]);
+    expect(wrong(escort('gate-nine'))).toEqual(['jobs/odd: step 1: Pat is already there']);
+    expect(wrong(escort('last-stop'))).toEqual([
+      'jobs/odd: step 1: last-stop is farther than the next map',
+    ]);
+    expect(problems(job([kill, escort('rustwater')]))).toEqual([
+      'jobs/odd: step 2: only the first step can be an escort',
+    ]);
+    expect(
+      problems(job([kill], {}, { prerequisites: { quests: ['escort-midwife'], minLevel: 1 } })),
+    ).toEqual(['jobs/odd: waits on escort-midwife, which can fail for good']);
   });
 
   it('gives the magical world’s jobs its own ladder', () => {

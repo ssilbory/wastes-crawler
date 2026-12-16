@@ -33,7 +33,11 @@ describe('a giver’s board', () => {
   it('keeps a job until it is paid, with its payer from when it is under way', () => {
     const w = at(done(crew(), 'transit-records', 'job-razor'), 'rustwater');
     expect(ids(w, 'dez-marchetti')).toEqual(['cargo-suburbs']);
-    expect(ids(w, 'june-abara')).toEqual(['job-dogfather', 'saint-agnes-clear']);
+    expect(ids(w, 'june-abara')).toEqual([
+      'job-dogfather',
+      'saint-agnes-clear',
+      'escort-bookkeeper',
+    ]);
     expect(takeJob(ctx, w, rng(), 'cargo-suburbs')).toBeNull();
     expect(ids(w, 'june-abara')).toContain('cargo-suburbs');
     w.quests['cargo-suburbs'] = { status: 'ready', step: 1, acceptedDay: 1 };
@@ -93,20 +97,27 @@ describe('a boss beaten before its job is done', () => {
   it('opens the jobs after its own, in either world', () => {
     expect(open(crew())).toEqual([]);
     // Razor's own job still waits on Transit records, which is no hunt.
-    expect(open(beat('razor'))).toEqual(['cargo-suburbs', 'job-dogfather']);
-    expect(open(beat('vr-drone'))).toEqual(['job-spirit-caller']);
+    expect(open(beat('razor')).sort()).toEqual([
+      'cargo-suburbs',
+      'escort-midwife',
+      'job-dogfather',
+    ]);
+    expect(open(beat('vr-drone')).sort()).toEqual(['escort-gravedigger', 'job-spirit-caller']);
   });
 
   it('opens what follows each of several bosses', () => {
-    expect(open(beat('razor', 'dogfather'))).toEqual([
+    expect(open(beat('razor', 'dogfather')).sort()).toEqual([
       'cargo-suburbs',
+      'escort-bookkeeper',
+      'escort-midwife',
       'job-dogfather',
       'job-halvorsen',
     ]);
-    expect(open(beat('vr-drone', 'spirit-caller'))).toEqual([
-      'job-spirit-caller',
+    expect(open(beat('vr-drone', 'spirit-caller')).sort()).toEqual([
       'cargo-gristmill',
+      'escort-gravedigger',
       'job-orc-warboss',
+      'job-spirit-caller',
     ]);
   });
 

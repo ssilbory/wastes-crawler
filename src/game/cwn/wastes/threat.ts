@@ -34,6 +34,7 @@ export const FIGHT_FIELDS = [
   'frail',
   'living',
   'map',
+  'passengers',
   'rig',
   'spellUses',
   'spirits',

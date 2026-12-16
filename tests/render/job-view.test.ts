@@ -117,10 +117,15 @@ describe('why a job is locked', () => {
   it('lists the locked jobs on a board last', () => {
     const names = (w: WastesWorld) =>
       lockedLast(ctx, w, jobBoard(ctx, w, 'june-abara')).map((j) => j.name);
-    expect(names(crew())).toEqual(['Quiet at Saint Agnes', 'The Dogfather']);
+    expect(names(crew())).toEqual([
+      'Quiet at Saint Agnes',
+      'The Dogfather',
+      "The Dogfather's Bookkeeper",
+    ]);
     expect(names(done(crew(), 'transit-records', 'job-razor'))).toEqual([
       'The Dogfather',
       'Quiet at Saint Agnes',
+      "The Dogfather's Bookkeeper",
     ]);
   });
 });

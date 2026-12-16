@@ -8,6 +8,8 @@ export const QuestStateSchema = z.strictObject({
   status: z.enum(['active', 'ready', 'done', 'failed']),
   step: z.int().min(0),
   acceptedDay: z.int().min(0),
+  /** Failed for good, in a game whose failed quests can otherwise be taken again. */
+  lost: z.literal(true).optional(),
 });
 export type QuestState = z.infer<typeof QuestStateSchema>;
 

@@ -57,7 +57,7 @@ test('drives through the highway bends, raises dust and marks the stop on a phon
 test('hands the screen to an encounter without replaying the drive afterwards', async ({
   page,
 }) => {
-  await rollOut(page, 'rig-286');
+  await rollOut(page, 'rig-824');
   await drive(page, '10,12');
   const chase = page.getByRole('region', { name: 'Chase' });
   await expect(chase).toBeVisible();
