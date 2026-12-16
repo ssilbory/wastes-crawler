@@ -14,8 +14,8 @@ const BAND_NAME: Record<Band, string> = {
   extreme: 'Extreme',
 };
 
-/** Chips from full to the fewest letters (battle.css, `data-density`). */
-const DENSITIES = ['full', 'compact', 'slim', 'token', 'tiny'];
+/** Chips from full to the fewest letters (battle-density.css, `data-density`). */
+const DENSITIES = ['full', 'compact', 'slim', 'name', 'token', 'tiny'];
 
 /** Draws the chips as full as lets every one of them show, whoever joins the fight. */
 function pack(field: HTMLElement) {

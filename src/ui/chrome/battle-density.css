@@ -18,13 +18,19 @@
   }
 }
 
-:is([data-density='compact'], [data-density='slim'], [data-density='token'], [data-density='tiny'])
+:is(
+    [data-density='compact'],
+    [data-density='slim'],
+    [data-density='name'],
+    [data-density='token'],
+    [data-density='tiny']
+  )
   :is(.bf-tags, .bf-status, .bf-owner) {
   display: none;
 }
 
 /* Slim and smaller: the bands run on, each chip as wide as it needs, and foes out of the fight go. */
-:is([data-density='slim'], [data-density='token'], [data-density='tiny']) {
+:is([data-density='slim'], [data-density='name'], [data-density='token'], [data-density='tiny']) {
   & .bf-side {
     padding: 2px 4px 4px;
   }
@@ -67,6 +73,43 @@
   }
 }
 
+/* Names over their hit points, the side's heading in the run with them. */
+[data-density='name'] {
+  & .bf-side {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 3px;
+    align-items: center;
+  }
+
+  & .bf-bands {
+    display: contents;
+  }
+
+  & .bf-side h2 {
+    flex: none;
+    margin: 0;
+    font-size: 0.7rem;
+    border: 0;
+  }
+
+  & .bf-chip {
+    flex: 1 1 5rem;
+    grid-template-areas: 'name' 'hp';
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 9rem;
+  }
+}
+
+/* The numbers give way to the bar, but are still read out. */
+:is([data-density='name'], [data-density='token'], [data-density='tiny']) .bf-nums {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 :is([data-density='token'], [data-density='tiny']) {
   & .bf-side {
     display: flex;
@@ -104,8 +147,7 @@
     font-size: 0.75rem;
   }
 
-  /* Still read out. */
-  & :is(.bf-name, .bf-nums) {
+  & .bf-name {
     position: absolute;
     width: 1px;
     height: 1px;
