@@ -99,10 +99,13 @@ export function buildAceMod(
     `${driver.name} builds ${offer.mod.name} onto the rig for free: ${offer.days} days, $${offer.dollars} of rent.`,
   );
   for (let i = 0; i < offer.days; i++) passDay(ctx, w, rng);
-  if (turnedBefore(w, driver, `${offer.mod.name} was done`)) {
+  const finisher = builder(w, offer.mod);
+  if (!finisher) {
+    turnedBefore(w, driver, `${offer.mod.name} was done`);
     takeAceOff(ctx, w);
     return null;
   }
+  w.rig.ace = { mod: id, driver: finisher.id };
   addLog(w, `Day ${w.day}. ${offer.mod.name} is done.`);
   return null;
 }

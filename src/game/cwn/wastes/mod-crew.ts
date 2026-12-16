@@ -48,9 +48,15 @@ export function crewProblem(w: WastesWorld, needs: ModNeeds, crew: ModCrew): str
   return pack(w).components < components ? `needs ${components} special components` : null;
 }
 
-/** Says, after a build's days, that no one left can finish it; true if so. */
-export function unfinished(w: WastesWorld, needs: ModNeeds, name: string): boolean {
-  if (present(w).some((o) => canBuildMod(modTech(o), needs))) return false;
+/** Says, after a build's days, that none of those who began it can finish it; true if so. */
+export function unfinished(
+  w: WastesWorld,
+  began: readonly Operator[],
+  needs: ModNeeds,
+  name: string,
+): boolean {
+  const ids = began.map((o) => o.id);
+  if (w.crew.some((o) => ids.includes(o.id) && canBuildMod(modTech(o), needs))) return false;
   addLog(w, `Day ${w.day}. No one is left who can finish ${name}.`);
   return true;
 }

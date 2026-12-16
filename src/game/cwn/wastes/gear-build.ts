@@ -186,13 +186,14 @@ export function buildGearMod(
   if (free) w.cyberdocMods = [...w.cyberdocMods, place.owner];
   const on = `${gear.owner}'s ${gear.target.item.name}`;
   addLog(w, `The crew builds ${offer.mod.name} into ${on}: ${offer.days} days, $${dollars}.`);
+  const began = present(w);
   passDays(ctx, w, rng, offer.days);
   const now = gearAt(ctx, w, place);
   if (!now) {
     addLog(w, `Day ${w.day}. ${gear.owner} is gone, and the work with them.`);
     return null;
   }
-  if (unfinished(w, offer.mod.needs, offer.mod.name)) return null;
+  if (unfinished(w, began, offer.mod.needs, offer.mod.name)) return null;
   refit(ctx, w, place, [...now.target.mods, { id, seq: nextSeq(w), paid }]);
   addLog(w, `Day ${w.day}. ${offer.mod.name} is done.`);
   return null;

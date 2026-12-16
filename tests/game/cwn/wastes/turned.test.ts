@@ -10,12 +10,12 @@ import { leaveRig } from '../../../../src/game/cwn/wastes/leave.ts';
 import { identify, study } from '../../../../src/game/cwn/wastes/magic-items.ts';
 import { ritualSummon } from '../../../../src/game/cwn/wastes/spirits.ts';
 import { strainSlack } from '../../../../src/game/cwn/wastes/strain.ts';
-import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
+import { newWastesWorld, workingMods } from '../../../../src/game/cwn/wastes/world.ts';
 import { mage, summoner } from '../mage-fixture.ts';
 import { operator } from './helpers.ts';
 import { drone, gearOf } from './mod-helpers.ts';
-import { dice } from './split-helpers.ts';
-import { townCtx } from './town.ts';
+import { away, dice } from './split-helpers.ts';
+import { townContent, townCtx } from './town.ts';
 
 // The Infected turn once past their maximum Strain (Sam's call, 8f2), perhaps partway through this.
 
@@ -29,6 +29,18 @@ function turning(first: Operator, ...rest: Operator[]): WastesWorld {
   w.strain = { [first.id]: strainSlack(townCtx, w, first) };
   return w;
 }
+
+/** The town's map, with foes at a rig parked outside it every night. */
+const raided = {
+  ...townCtx,
+  content: {
+    ...townContent,
+    maps: townContent.maps.map((m) => ({
+      ...m,
+      encounterOdds: { road: 1, ordinary: 1, dangerous: 1 },
+    })),
+  },
+};
 
 const wolf = { id: 'wolf', name: 'Wolf', form: 'physical-form-i', powers: ['violent-will'] };
 const scribe = () => mage({ id: 'a', name: 'a' });
@@ -211,5 +223,45 @@ describe('a mod whose builder turns', () => {
     expect(buildAceMod(townCtx, w, id, 'scrap', dice())).toBeNull();
     expect(w.rig.ace).toBeUndefined();
     expect(left(w)).toMatch(/^a turned before .+ was done\.$/);
+  });
+
+  it('is finished as the free one of another Ace Driver who can', () => {
+    const ace = (id: string) => tech(id, { foci: [{ id: 'ace-driver', level: 2 }] });
+    const w = turning(ace('a'), operator('c'), ace('b'));
+    const id = aceOffers(townCtx, w).find((o) => !o.problem)?.mod.id ?? '';
+    expect(buildAceMod(townCtx, w, id, 'scrap', dice())).toBeNull();
+    expect(w.crew.map((o) => o.id)).toEqual(['c', 'b']);
+    expect([w.rig.ace, workingMods(w).includes(id)]).toEqual([{ mod: id, driver: 'b' }, true]);
+    expect(left(w)).toMatch(/is done\.$/);
+  });
+});
+
+describe('a walking party’s drone mod, with foes at the rig by the time it is due', () => {
+  const tech = (id: string) => operator(id, { skills: { fix: 3, drive: 3 } });
+  /** What b's drone has in the end, the mod asked for, and the last of the log. */
+  const build = (sick: string[], a: Operator, c: Operator) => {
+    const w = turning(a, operator('b', { skills: {}, drones: [drone()] }), c);
+    w.infected = sick;
+    w.position = { col: 3, row: 2 };
+    expect(leaveRig(raided, w, { stay: ['c'] })).toBeNull();
+    w.position = { col: 3, row: 1 };
+    Object.assign(away(w).finds, { scrap: 100_000, components: 20 });
+    const gear = gearOf(w, 'b', 'drone');
+    const id = gearOffers(raided, w, gear).find((o) => !o.problem)?.mod.id ?? '';
+    expect(buildGearMod(raided, w, gear.place, id, 'scrap', dice())).toBeNull();
+    expect(w.encounter?.group).toBe('rig');
+    return { mods: gearOf(w, 'b', 'drone').target.mods.map((m) => m.id), id, log: w.log.at(-1) };
+  };
+
+  it('is finished by the party’s tech', () => {
+    const { mods, id, log } = build([], tech('a'), operator('c', { skills: {} }));
+    expect(mods).toEqual([id]);
+    expect(log).toMatch(/is done\.$/);
+  });
+
+  it('is not finished by a tech at the rig once the party’s own turns', () => {
+    const { mods, log } = build(['a'], tech('a'), tech('c'));
+    expect(mods).toEqual([]);
+    expect(log).toMatch(/No one is left who can finish/);
   });
 });

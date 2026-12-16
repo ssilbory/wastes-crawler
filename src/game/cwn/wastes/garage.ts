@@ -138,8 +138,9 @@ export function buildMod(
     w,
     `The crew rents the garage and builds ${offer.mod.name} onto the rig: ${offer.days} days, $${offer.dollars}.`,
   );
+  const began = w.crew;
   for (let i = 0; i < offer.days; i++) passDay(ctx, w, rng);
-  if (unfinished(w, { fix: offer.mod.fix, drive: offer.mod.drive }, offer.mod.name)) {
+  if (unfinished(w, began, { fix: offer.mod.fix, drive: offer.mod.drive }, offer.mod.name)) {
     takeOff(ctx, w, w.rig.mods.lastIndexOf(id));
     return null;
   }
