@@ -14,7 +14,7 @@ import { newWastesWorld, workingMods } from '../../../../src/game/cwn/wastes/wor
 import { mage, summoner } from '../mage-fixture.ts';
 import { operator } from './helpers.ts';
 import { drone, gearOf } from './mod-helpers.ts';
-import { away, dice } from './split-helpers.ts';
+import { away, calm, dice, fightTo, splitCrew, thugs } from './split-helpers.ts';
 import { townContent, townCtx } from './town.ts';
 
 // The Infected turn once past their maximum Strain (Sam's call, 8f2), perhaps partway through this.
@@ -263,5 +263,15 @@ describe('a walking party’s drone mod, with foes at the rig by the time it is 
     const { mods, log } = build(['a'], tech('a'), tech('c'));
     expect(mods).toEqual([]);
     expect(log).toMatch(/No one is left who can finish/);
+  });
+});
+
+describe('the last of those at the rig turning as they go for a beaten party', () => {
+  it('loses the game, with no one to bring it in', () => {
+    const w = splitCrew(['c']);
+    Object.assign(w, { infected: ['c'], strain: { c: 99 }, encounter: thugs() });
+    fightTo(calm, w, 'enemy', { a: 'down', b: 'down' });
+    expect([w.crew.map((o) => o.id), w.over, w.day]).toEqual([['a', 'b'], true, 2]);
+    expect(w.log.at(-1)).toBe('The crew is lost in the wastes.');
   });
 });

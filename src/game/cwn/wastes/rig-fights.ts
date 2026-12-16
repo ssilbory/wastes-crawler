@@ -44,8 +44,8 @@ export function beaten(
 }
 
 /**
- * What a split crew has waiting once no encounter stands: first the fight at the rig, then the day
- * it takes those there to bring a beaten party in, if any are left to do it.
+ * What a split crew has waiting once no encounter stands: the fight at the rig, or its robbery if no
+ * one is left there; then the day it takes those there to bring a beaten party in, if any can.
  */
 export function nextFight(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
   if (fightAtRig(w)) return;
@@ -57,13 +57,13 @@ export function nextFight(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
     rob(ctx, w, away);
   }
   if (!away.beaten) return;
-  if (rigCrew(w).length === 0) {
-    lost(w);
-    return;
+  if (rigCrew(w).length > 0) {
+    addLog(w, 'Those at the rig spend the day bringing the beaten party in.');
+    passDay(ctx, w, rng, { rest: false });
   }
-  addLog(w, 'Those at the rig spend the day bringing the beaten party in.');
-  passDay(ctx, w, rng, { rest: false });
-  if (!w.over && w.away === away) playFromRig(w, away);
+  if (w.over || w.away !== away) return;
+  if (rigCrew(w).length === 0) lost(w);
+  else playFromRig(w, away);
 }
 
 /** Waits out days where the crew is; a fight left waiting at a parked rig comes after them. */
