@@ -27,6 +27,8 @@ test.beforeAll(async () => {
 });
 
 test.beforeEach(async ({ page }) => {
+  // A fresh document, which has the touch events that `hasTouch` turns on.
+  await page.goto('about:blank');
   await page.setContent(`<style>${files.get('pieces.css')}${STYLE}</style>`);
   await page.addScriptTag({ type: 'module', content: files.get('pieces.js') ?? '' });
   await expect(page.getByRole('listbox', { name: 'Stock' })).toBeVisible();
@@ -115,6 +117,40 @@ test('keeps focus on Next through the last page', async ({ page }) => {
   await expect(page.getByText(`${pages} of ${pages}`)).toBeVisible();
   await expect(next).toHaveAttribute('aria-disabled', 'true');
   await expect(next).toBeFocused();
+});
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true });
+
+  test('turns a page by a sideways swipe, which picks no row', async ({ page }) => {
+    /** Drags over the list from one point to others; says whether the tap that follows is stopped. */
+    const drag = (on: string, dx: number, dy: number, fingers = 1) =>
+      page.evaluate(
+        ([selector, x, y, count]) => {
+          const el = document.querySelector(selector) as Element;
+          const touch = (name: string, at: object[], changed: object[]) => {
+            const e = new Event(name, { bubbles: true, cancelable: true });
+            Object.assign(e, { touches: at, changedTouches: changed });
+            return !el.dispatchEvent(e);
+          };
+          const from = { clientX: 200, clientY: 200 };
+          touch('touchstart', Array(count).fill(from), [from]);
+          return touch('touchend', [], [{ clientX: 200 + x, clientY: 200 + y }]);
+        },
+        [on, dx, dy, fingers] as const,
+      );
+    const at = (n: number) => expect(page.getByText(new RegExp(`^${n} of `))).toBeVisible();
+    expect(await drag('.pager-row', -120, 15)).toBe(true);
+    await at(2);
+    expect(await drag('.pager-row', 120, 15)).toBe(true);
+    await at(1);
+    // Short, steep, or with two fingers, or begun in the filter box, it turns nothing.
+    expect(await drag('.pager-row', -20, 0)).toBe(false);
+    expect(await drag('.pager-row', -80, 90)).toBe(false);
+    expect(await drag('.pager-row', -120, 0, 2)).toBe(false);
+    expect(await drag('.pager-filter input', -120, 0)).toBe(false);
+    await at(1);
+  });
 });
 
 test('filters, and says when nothing matches', async ({ page }) => {

@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
-import { deckOf, linkOf } from '../../game/cwn/hacking.ts';
+import { linkOf } from '../../game/cwn/hacking.ts';
 import {
   buyProgram,
   programs,
@@ -9,29 +9,28 @@ import {
   writtenCount,
   type Program,
 } from '../../game/cwn/wastes/codesmith.ts';
-import { priceHere, siteHere } from '../../game/cwn/wastes/sites.ts';
 import { buyRemoteLink, sellPaydata } from '../../game/cwn/wastes/paydata.ts';
+import { priceHere, siteHere } from '../../game/cwn/wastes/sites.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { hackRows } from '../../render/kit-rows.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { Select } from '../builder/Field.tsx';
-import { dollars } from './data.ts';
 import { cueDone } from '../sound.ts';
+import { dollars } from './data.ts';
+import { KeptPanels } from './KeptPanels.tsx';
+import { ListDetail, lines } from './ListDetail.tsx';
+import { PaySelect } from './PaySelect.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
-/** One operator's link, Access, the way to their inventory, and what they can buy or write. */
-function Hacker(props: {
-  ctx: WastesContext;
-  world: WastesWorld;
-  o: Operator;
-  play: Play;
-  onCharacter: (id: string) => void;
-}) {
+const LINKS = { 'cranial-jack': 'Cranial Jack', 'vr-crown': 'VR crown (-1)' } as const;
+
+/** One operator's link, and the programs they can buy or write. */
+function Hacker(props: { ctx: WastesContext; world: WastesWorld; o: Operator; play: Play }) {
   const { ctx, world, o, play } = props;
   const all = programs(ctx);
   const [pick, setPick] = useState(all[0]?.id ?? '');
   const [pay, setPay] = useState<'scrap' | 'bullets'>('scrap');
-  const deck = deckOf(ctx.data, o);
   const codesmith = siteHere(ctx, world)?.services.codesmith === true;
   const link = linkOf(o);
   const price = (p: Program) => {
@@ -39,46 +38,35 @@ function Hacker(props: {
     return codesmith ? ` · ${dollars(priceHere(ctx, world, p.cost))}` : '';
   };
   return (
-    <div role="group" aria-label={`${o.name}'s deck`}>
-      <h3>
-        {o.name}: {deck ? deck.name : 'no deck'}
-      </h3>
-      <p class="hint">
-        Access {world.access[o.id] ?? 0} today ·{' '}
-        {link === 'cranial-jack'
-          ? 'Cranial Jack'
-          : link === 'vr-crown'
-            ? 'VR crown (-1)'
-            : 'no way to jack in'}
-        {' · '}
-        {writtenCount(o)} of {writeRoom(o)} written programs kept up
+    <>
+      <p>
+        {link ? LINKS[link] : 'no way to jack in'} · {writtenCount(o)} of {writeRoom(o)} written
+        programs kept up
       </p>
+      <Select
+        label="Program"
+        value={pick}
+        placeholder={false}
+        options={all.map((p) => ({ value: p.id, label: `${p.name} (${p.kind})${price(p)}` }))}
+        onChange={setPick}
+      />
+      <p class="hint">{all.find((p) => p.id === pick)?.text}</p>
       <div class="actions">
-        <Select
-          label="Program"
-          value={pick}
-          options={all.map((p) => ({
-            value: p.id,
-            label: `${p.name} (${p.kind})${price(p)}`,
-          }))}
-          onChange={setPick}
-        />
         {codesmith && (
           <>
-            <select
-              aria-label="Pay the codesmith in"
-              value={pay}
-              onChange={(e) => setPay((e.target as HTMLSelectElement).value as 'scrap' | 'bullets')}
-            >
-              <option value="scrap">scrap</option>
-              <option value="bullets">bullets</option>
-            </select>
             <button
               type="button"
               onClick={() => play((w) => cueDone(buyProgram(ctx, w, o.id, pick, pay), 'coin'))}
             >
               Buy
             </button>
+            <PaySelect
+              label="in"
+              name="Pay the codesmith in"
+              pays={['scrap', 'bullets']}
+              value={pay}
+              onChange={setPay}
+            />
           </>
         )}
         {(o.skills.program ?? -1) >= 1 && (
@@ -89,15 +77,8 @@ function Hacker(props: {
             Write it ({7 - (o.skills.program as number)} days)
           </button>
         )}
-        <button
-          type="button"
-          aria-label={`Open ${o.name}'s inventory`}
-          onClick={() => props.onCharacter(o.id)}
-        >
-          Inventory
-        </button>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -110,70 +91,67 @@ export function HackingPanel(props: {
 }) {
   const { ctx, world, play } = props;
   const codesmith = siteHere(ctx, world)?.services.codesmith === true;
-  const hackers = world.crew.filter(
-    (o) => codesmith || o.programs.length > 0 || o.inventory.some((i) => i.kind === 'deck'),
-  );
-  if (hackers.length === 0 && world.stash.paydata.length === 0) return null;
-  const site = siteHere(ctx, world);
+  const rows = hackRows(ctx, world);
   return (
-    <section class="sheet" aria-label="Hacking">
-      <h2>Hacking{codesmith ? ': codesmith here' : ''}</h2>
-      <p class="hint">
-        {world.stash.remoteLinks} remote link kits in the rig. Manage decks and move programs in
-        each operator’s inventory.
-      </p>
-      {codesmith && (
-        <button
-          type="button"
-          onClick={() => play((w) => cueDone(buyRemoteLink(ctx, w, 'scrap'), 'coin'))}
-        >
-          Buy a remote link kit ({dollars(priceHere(ctx, world, ctx.networks.rules.remoteLinkCost))}
-          , scrap)
-        </button>
-      )}
-      {world.stash.paydata.length > 0 && (
-        <ul aria-label="Paydata">
-          {world.stash.paydata.map((p, i) => (
-            <li key={i}>
-              Paydata from {p.site}, worth {dollars(p.value)}{' '}
-              {site?.services.trade && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => play((w) => sellPaydata(ctx, w, i, 'scrap'))}
-                  >
-                    Sell for scrap
-                  </button>{' '}
-                  <button
-                    type="button"
-                    onClick={() => play((w) => sellPaydata(ctx, w, i, 'bullets'))}
-                  >
-                    Sell for bullets
-                  </button>
-                </>
-              )}
-              {site?.services.credits && (
-                <button
-                  type="button"
-                  onClick={() => play((w) => sellPaydata(ctx, w, i, 'credits'))}
-                >
-                  Sell for credits
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      {hackers.map((o) => (
-        <Hacker
-          key={o.id}
-          ctx={ctx}
-          world={world}
-          o={o}
-          play={play}
-          onCharacter={props.onCharacter}
-        />
-      ))}
+    <section class="panel wastes-panel" aria-label="Hacking">
+      <h2 class="sr-only">Hacking{codesmith ? ': codesmith here' : ''}</h2>
+      <div class="wastes-panel-head">
+        <span>{world.stash.remoteLinks} remote link kits in the rig</span>
+        {codesmith && (
+          <button
+            type="button"
+            class="secondary"
+            onClick={() => play((w) => cueDone(buyRemoteLink(ctx, w, 'scrap'), 'coin'))}
+          >
+            Buy a remote link kit (
+            {dollars(priceHere(ctx, world, ctx.networks.rules.remoteLinkCost))}, scrap)
+          </button>
+        )}
+      </div>
+      <ListDetail
+        label="Hackers and paydata"
+        items={rows}
+        note="Manage decks and move programs in each operator’s inventory."
+        text={(row) => (
+          <>
+            <KeptPanels
+              keys={rows.flatMap((r) => (r.is.kind === 'crew' ? [r.key] : []))}
+              shown={row.is.kind === 'crew' ? row.key : null}
+              panel={(key) => {
+                const is = rows.find((r) => r.key === key)?.is;
+                return (
+                  is?.kind === 'crew' && (
+                    <Hacker ctx={ctx} world={world} o={is.operator} play={play} />
+                  )
+                );
+              }}
+            />
+            {lines(row.text)}
+          </>
+        )}
+        actions={({ is }) => {
+          if (is.kind === 'paydata')
+            return is.takes.map((pay) => (
+              <button
+                key={pay}
+                type="button"
+                onClick={() => play((w) => sellPaydata(ctx, w, is.at, pay))}
+              >
+                Sell for {pay}
+              </button>
+            ));
+          return (
+            <button
+              type="button"
+              class="secondary"
+              aria-label={`Open ${is.operator.name}'s inventory`}
+              onClick={() => props.onCharacter(is.operator.id)}
+            >
+              Inventory
+            </button>
+          );
+        }}
+      />
     </section>
   );
 }

@@ -1,28 +1,25 @@
-import { useMemo, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
-import { buyRoadMap, roadMapOffer, roadMapPrice } from '../../game/cwn/wastes/road-maps.ts';
-import { busy, siteHere } from '../../game/cwn/wastes/sites.ts';
-import type { Payment } from '../../game/cwn/wastes/travel.ts';
-import { rigDesign, type WastesContext } from '../../game/cwn/wastes/world.ts';
-import { rigCar } from '../../render/chase-view.ts';
-import { WastesTownScene } from './WastesTownScene.tsx';
-import { servicesOf } from '../../render/wastes-info.ts';
+import { docHere } from '../../game/cwn/wastes/doc.ts';
+import { siteHere } from '../../game/cwn/wastes/sites.ts';
+import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { townTabs, type TownTab } from '../../render/campaign-view.ts';
 import type { Rng } from '../../rules/rng.ts';
-import { dollars } from './data.ts';
-import { JobBoard } from './JobBoard.tsx';
 import { DocPanel } from './DocPanel.tsx';
+import { onPhone, useFightLayout } from './fight-layout.ts';
+import { JobBoard } from './JobBoard.tsx';
 import { RecruitPanel } from './RecruitPanel.tsx';
+import { TownServices } from './TownServices.tsx';
 import { TradePanel } from './TradePanel.tsx';
-import { RoadLog } from './RoadLog.tsx';
-import { FuelBarter } from './FuelBarter.tsx';
-import { FuelPurchase } from './FuelPurchase.tsx';
-import { cueDone } from '../sound.ts';
+import { WastesPage } from './WastesPage.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
 /**
- * A town or gate the rig is at (Sam's call, phase 9b): fuel, the trade post, the street doc, and
- * operators from the roster joining the crew.
+ * A town or gate the rig is at (Sam's call, phase 9b): the town, its fuel, and its road map to one
+ * side, or in a tab of their own on a phone, and jobs, the trade post, the street doc, and
+ * operators from the roster in tabs.
  */
 export function TownScreen(props: {
   ctx: WastesContext;
@@ -31,96 +28,34 @@ export function TownScreen(props: {
   message: string | null;
   operators: readonly Operator[];
   onCharacter: (id: string) => void;
+  onCreate: (() => void) | null;
 }) {
-  const { ctx, world, play } = props;
-  const [pay, setPay] = useState<Payment>('bullets');
-  const mapPrice = roadMapPrice(ctx, world);
-  const explored = Object.values(world.explored).reduce((n, hexes) => n + hexes.length, 0);
-  // The world mutates in place: key on what roadMapOffer reads (explored hexes only grow).
-  const roadMap = useMemo(
-    () => (mapPrice === null ? null : roadMapOffer(ctx, world)),
-    [
-      ctx,
-      mapPrice === null,
-      busy(world),
-      world.map,
-      world.position.col,
-      world.position.row,
-      world.ladder.beaten.length,
-      explored,
-    ],
-  );
+  const { ctx, world, play, operators } = props;
+  const phone = onPhone(useFightLayout());
+  const [tab, setTab] = useState<TownTab>('town');
   const here = siteHere(ctx, world);
   if (!here) return null;
-  const design = rigDesign(ctx, world);
-  const mapPayments: Payment[] = here.services.credits
-    ? ['bullets', 'scrap', 'credits']
-    : ['bullets', 'scrap'];
+  const doc = docHere(ctx, world);
+  const parts = { ctx, world, play };
+  const town = <TownServices {...parts} here={here} />;
+  const panels: Record<TownTab, () => ComponentChildren> = {
+    town: () => town,
+    jobs: () => <JobBoard {...parts} />,
+    trade: () => <TradePanel {...parts} onCharacter={props.onCharacter} />,
+    doc: () => doc && <DocPanel {...parts} doc={doc} />,
+    recruit: () => <RecruitPanel {...parts} operators={operators} onCreate={props.onCreate} />,
+  };
+  const tabs = townTabs(ctx, world, operators.length);
   return (
-    <section class="wastes-pages" aria-label="Town services" tabIndex={0}>
-      <section class="sheet" aria-label={here.name}>
-        <h2 class="wastes-town-heading">
-          <WastesTownScene
-            site={here}
-            map={world.map}
-            art={rigCar(ctx, design).art}
-            ram={design.fittings.includes('ram-plate')}
-          />
-          <span>{here.name}</span>
-        </h2>
-        <p class="hint">{servicesOf(here).join(' · ') || 'Nothing for sale here.'}</p>
-        {here.services.workshop && (
-          <p class="hint">
-            Build and strip the rig's mods on the Crew and rig page while you're here.
-          </p>
-        )}
-        {here.services.fuel && (
-          <FuelPurchase
-            ctx={ctx}
-            world={world}
-            credits={here.services.credits}
-            payment={pay}
-            onPayment={setPay}
-            play={play}
-          />
-        )}
-        <FuelBarter ctx={ctx} world={world} play={play} />
-        {roadMap && mapPrice !== null && (
-          <div role="group" aria-label="Road map">
-            <h3>Road map to {roadMap.destination.name}</h3>
-            <div class="actions">
-              {mapPayments.map((payment) => (
-                <button
-                  type="button"
-                  key={payment}
-                  onClick={() =>
-                    play((w) =>
-                      cueDone(buyRoadMap(ctx, w, roadMap.destination.id, payment), 'coin'),
-                    )
-                  }
-                >
-                  Buy for{' '}
-                  {payment === 'credits'
-                    ? `${dollars(mapPrice)} credits`
-                    : `${Math.ceil(mapPrice / ctx.content.currency[payment === 'bullets' ? 'bullet' : 'scrap'])} ${payment}`}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-        {props.message && (
-          <p class="error" role="alert">
-            {props.message}
-          </p>
-        )}
-      </section>
-      <JobBoard ctx={ctx} world={world} play={play} />
-      {here.services.trade && (
-        <TradePanel ctx={ctx} world={world} play={play} onCharacter={props.onCharacter} />
-      )}
-      <DocPanel ctx={ctx} world={world} play={play} />
-      <RecruitPanel ctx={ctx} world={world} operators={props.operators} play={play} />
-      <RoadLog world={world} lines={6} />
-    </section>
+    <WastesPage
+      label="Town services"
+      side={!phone && town}
+      tabs={phone ? [{ key: 'town', label: 'Town', due: null }, ...tabs] : tabs}
+      tab={tab}
+      onTab={setTab}
+      panel={(key) => panels[key]()}
+      world={world}
+      message={props.message}
+    />
   );
 }

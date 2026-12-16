@@ -1,0 +1,174 @@
+// What the Chrome Wastes town and crew pages have to show: the tabs each has and which have
+// something waiting, the crew's rows, and the status bar's crew and vehicles. Pure.
+import type { Operator, Passenger, WastesWorld } from '../data/schemas/cwn/index.ts';
+import { isGraced } from '../game/cwn/graced.ts';
+import { cannotHandIn, jobBoard, jobGiversHere } from '../game/cwn/jobs/board.ts';
+import { isMage } from '../game/cwn/magic.ts';
+import { isSummoner } from '../game/cwn/summoning.ts';
+import { frailtyPhysicians } from '../game/cwn/wastes/clinic.ts';
+import { docHere } from '../game/cwn/wastes/doc.ts';
+import { crewGear } from '../game/cwn/wastes/modded-gear.ts';
+import { siteHere } from '../game/cwn/wastes/sites.ts';
+import { rigStats, type WastesContext } from '../game/cwn/wastes/world.ts';
+import { hasLevelChoices } from './level-progress.ts';
+import { upkeepView } from './mod-view.ts';
+import { passengerNote } from './passenger-view.ts';
+
+export type TownTab = 'town' | 'jobs' | 'trade' | 'doc' | 'recruit';
+export type CrewTab = 'crew' | 'magic' | 'hacking' | 'rig' | 'garage' | 'drones' | 'upkeep';
+
+export interface PageTab<K extends string> {
+  key: K;
+  label: string;
+  /** What waits there, for the dot on the tab; null for nothing. */
+  due: string | null;
+}
+
+/** The tabs of the town page: only what's on offer here. */
+export function townTabs(ctx: WastesContext, w: WastesWorld, joiners: number): PageTab<TownTab>[] {
+  const tabs: PageTab<TownTab>[] = [];
+  const givers = jobGiversHere(ctx, w);
+  const payable = givers.some((g) =>
+    jobBoard(ctx, w, g.id).some((job) => cannotHandIn(ctx, w, job.id) === null),
+  );
+  const sick = w.infected.length > 0 || w.frail.some((f) => !f.tried);
+  if (givers.length > 0)
+    tabs.push({ key: 'jobs', label: 'Jobs', due: payable ? 'pay to collect' : null });
+  if (siteHere(ctx, w)?.services.trade) tabs.push({ key: 'trade', label: 'Trade', due: null });
+  if (docHere(ctx, w))
+    tabs.push({ key: 'doc', label: 'Doc', due: sick ? 'someone to treat' : null });
+  if (joiners > 0) tabs.push({ key: 'recruit', label: 'Recruit', due: null });
+  return tabs;
+}
+
+export const strainedOf = (w: WastesWorld): Operator[] =>
+  w.crew.filter((o) => (w.strain[o.id] ?? 0) > 0 || w.infected.includes(o.id));
+
+/** Who the Magic tab is about: whoever casts, calls spirits, has arts, or is strained. */
+export const magicCrew = (w: WastesWorld): Operator[] => {
+  const strained = strainedOf(w);
+  return w.crew.filter((o) => isMage(o) || isSummoner(o) || isGraced(o) || strained.includes(o));
+};
+
+/** Who the Hacking tab is about: anyone with a deck or programs, and everyone at a codesmith. */
+export const hackCrew = (ctx: WastesContext, w: WastesWorld): Operator[] => {
+  const codesmith = siteHere(ctx, w)?.services.codesmith === true;
+  return w.crew.filter(
+    (o) => codesmith || o.programs.length > 0 || o.inventory.some((i) => i.kind === 'deck'),
+  );
+};
+
+/** The tabs of the crew page: only those with something in them. */
+export function crewTabs(ctx: WastesContext, w: WastesWorld): PageTab<CrewTab>[] {
+  const { magic, grimoires, paydata } = w.stash;
+  const services = siteHere(ctx, w)?.services;
+  const { rows } = upkeepView(ctx, w);
+  const tabs: PageTab<CrewTab>[] = [
+    {
+      key: 'crew',
+      label: 'Crew',
+      due: w.crew.some(hasLevelChoices)
+        ? 'level ups'
+        : w.frail.some((f) => !f.tried) && frailtyPhysicians(w).length > 0
+          ? 'someone to treat'
+          : null,
+    },
+  ];
+  if (magicCrew(w).length + magic.length + grimoires.length > 0)
+    tabs.push({
+      key: 'magic',
+      label: 'Magic',
+      due: magic.some((m) => !m.identified) ? 'something to identify' : null,
+    });
+  if (hackCrew(ctx, w).length + paydata.length > 0)
+    tabs.push({
+      key: 'hacking',
+      label: 'Hacking',
+      due: paydata.length > 0 && (services?.trade || services?.credits) ? 'paydata to sell' : null,
+    });
+  tabs.push({ key: 'rig', label: 'Rig', due: null }, { key: 'garage', label: 'Garage', due: null });
+  if (crewGear(ctx, w).some((g) => g.target.kind === 'drone'))
+    tabs.push({ key: 'drones', label: 'Drones', due: null });
+  if (rows.length > 0)
+    tabs.push({
+      key: 'upkeep',
+      label: 'Upkeep',
+      due: rows.some((r) => r.bad) ? 'a mod without upkeep' : null,
+    });
+  return tabs;
+}
+
+/** "3 skill points, 1 Focus pick": what an operator has to spend. */
+export const toSpend = (o: Operator) =>
+  `${o.skillPoints} skill points${o.pendingFoci > 0 ? `, ${o.pendingFoci} Focus pick` : ''}${o.pendingEdges > 0 ? ', an Edge pick' : ''}`;
+
+const ails = (w: WastesWorld, id: string) => [
+  ...(w.frail.some((f) => f.id === id) ? ['Frail'] : []),
+  ...(w.infected.includes(id) ? ['Infected'] : []),
+];
+
+/** A row of the Crew tab. */
+export type CrewRow = { key: string; name: string; line: string } & (
+  { kind: 'operator'; operator: Operator } | { kind: 'passenger'; passenger: Passenger }
+);
+
+/** Everyone in the rig: the crew, then who rides along. */
+export function crewRows(ctx: WastesContext, w: WastesWorld): CrewRow[] {
+  return [
+    ...w.crew.map((o): CrewRow => {
+      const parts = [
+        `${o.name}, level ${o.level}`,
+        `${o.hp}/${o.maxHp} HP`,
+        ...ails(w, o.id),
+        ...(hasLevelChoices(o) ? [toSpend(o)] : []),
+      ];
+      return { key: o.id, name: o.name, line: parts.join(' · '), kind: 'operator', operator: o };
+    }),
+    ...w.passengers.map((p): CrewRow => {
+      const note = passengerNote(ctx, p);
+      return {
+        key: `passenger-${p.id}`,
+        name: note.name,
+        line: `${note.name}, passenger · ${note.hp}/${note.maxHp} HP`,
+        kind: 'passenger',
+        passenger: p,
+      };
+    }),
+  ];
+}
+
+/** One of the crew on the status bar: "Rook 5/9 Frail". */
+export interface HudMember {
+  id: string;
+  text: string;
+  /** Below half their hit points, Frail, or Infected. */
+  hurt: boolean;
+}
+
+export const hudCrew = (w: WastesWorld): HudMember[] =>
+  w.crew.map((o) => {
+    const ill = ails(w, o.id);
+    return {
+      id: o.id,
+      text: [`${o.name} ${o.hp}/${o.maxHp}`, ...ill].join(' '),
+      hurt: o.hp < o.maxHp / 2 || ill.length > 0,
+    };
+  });
+
+/** "Crew 6, 2 hurt": the button in the place of names that don't fit. */
+export function crewSummary(crew: readonly HudMember[]): string {
+  const hurt = crew.filter((m) => m.hurt).length;
+  return `Crew ${crew.length}${hurt > 0 ? `, ${hurt} hurt` : ''}`;
+}
+
+/** The crew's vehicles on the status bar, each with its hit points and where it is. */
+export const hudVehicles = (ctx: WastesContext, w: WastesWorld) => {
+  const maxHp = rigStats(ctx, w).hp;
+  return [
+    {
+      id: 'rig',
+      text: `Rig ${w.rig.hp}/${maxHp}${w.away ? ', parked' : ''}`,
+      hurt: w.rig.hp < maxHp / 2,
+    },
+  ];
+};

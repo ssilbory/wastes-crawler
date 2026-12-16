@@ -169,8 +169,7 @@ test.describe('on a phone', () => {
     });
     await page.reload();
     await page.getByRole('button', { name: 'Crew and rig' }).tap();
-    const levels = page.getByRole('group', { name: 'Rook levels up' });
-    await levels.getByRole('button', { name: 'Spend points and picks' }).tap();
+    await page.getByRole('button', { name: 'Spend points and picks' }).tap();
     const dialog = page.getByRole('dialog', { name: 'Level up: Rook' });
     const skill = dialog.getByRole('combobox', { name: 'Skill', exact: true });
     await skill.selectOption('fix');

@@ -10,6 +10,7 @@ import type { GearLine } from '../game/cwn/wastes/modded-gear.ts';
 import { upkeepPlan, type UpkeepMod } from '../game/cwn/wastes/mod-upkeep.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { ITEM_FAILS_AFTER_DAYS } from '../rules/cwn/mods.ts';
+import { dollars } from './money-text.ts';
 
 const LISTS = {
   weapon: 'weapon-mods',
@@ -41,7 +42,7 @@ const days = (n: number) => `${n} day${n === 1 ? '' : 's'}`;
 export function offerText(kind: GearKind, o: GearOffer): string {
   return [
     needsText(o.mod.needs),
-    `$${o.dollars.toLocaleString('en-US')}`,
+    dollars(o.dollars),
     `${o.components} components`,
     atCamp(kind) ? `${o.days} nights, half with a helper` : `${days(o.days)}, rent included`,
   ].join(' · ');

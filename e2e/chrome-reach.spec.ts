@@ -161,4 +161,7 @@ test('keeps the screen tabs in view with a crew of sixteen on a small phone', as
   const tabs = page.getByRole('navigation', { name: 'Screens' });
   await tabs.getByRole('button', { name: 'Gate Nine' }).click();
   await expect(tabs.getByRole('button', { name: 'Map' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: 'Crew 16', exact: true })).toBeInViewport({
+    ratio: 1,
+  });
 });

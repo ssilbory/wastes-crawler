@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openTab, pickRow } from './campaign-saves.ts';
 import { hereAction } from './chrome-wastes-world.ts';
 
 test.use({ viewport: { width: 320, height: 568 } });
@@ -55,7 +56,9 @@ test('loads, unloads and drops programs at the rig without a memory stick', asyn
   });
   await page.reload();
   await page.getByRole('button', { name: 'Crew and rig' }).click();
-  await page.getByRole('button', { name: "Open Jin Park's inventory" }).click();
+  await openTab(page, 'Hacking');
+  const jinRow = await pickRow(page, /^Jin Park/);
+  await jinRow.getByRole('button', { name: "Open Jin Park's inventory" }).click();
   const inventory = page.getByRole('region', { name: 'Inventory' });
   const storage = inventory.getByRole('region', { name: 'Program storage' });
   const deck = storage.getByRole('group', { name: /Loaded on/ });
@@ -158,6 +161,7 @@ test('frees space for the transit records in the crawl with a full starter deck'
 }) => {
   await start(page);
   await hereAction(page, 'Visit Gate Nine');
+  await openTab(page, 'Jobs');
   await page.getByRole('button', { name: 'Accept contract' }).click();
   await page.getByRole('button', { name: 'Map', exact: true }).click();
   await page.locator('[data-hex="12,7"]').click();
@@ -238,6 +242,7 @@ test('frees space for the transit records in the crawl with a full starter deck'
   });
   await page.reload();
   await hereAction(page, 'Visit Gate Nine');
+  await openTab(page, 'Jobs');
   await page.getByRole('button', { name: /Deliver datafile/ }).click();
   await button('Map').click();
   await button("Open Jin Park's character sheet").click();

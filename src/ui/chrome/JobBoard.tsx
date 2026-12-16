@@ -17,6 +17,7 @@ import { jobNote, jobPay, lockedLast, lockReason } from '../../render/job-view.t
 import type { Rng } from '../../rules/rng.ts';
 import { cueDone } from '../sound.ts';
 import { dollars } from './data.ts';
+import { Pages } from '../Pages.tsx';
 
 interface Props {
   ctx: WastesContext;
@@ -94,7 +95,7 @@ function Taken(props: Props & { job: Job }) {
             {dollars(priceHere(ctx, world, ctx.networks.rules.remoteLinkCost))} credits)
           </button>
           <p class="hint">
-            Visit Hacking under Crew and rig for programs or to pay for a kit in scrap.
+            The Hacking tab under Crew and rig sells programs, and takes scrap for a kit.
           </p>
         </>
       )}
@@ -110,24 +111,26 @@ export function JobBoard(props: Props) {
       {jobGiversHere(ctx, world).map((g) => {
         const jobs = lockedLast(ctx, world, jobBoard(ctx, world, g.id));
         return (
-          <section key={g.id} class="sheet" aria-label={`Jobs from ${g.name}`}>
-            <h2>Jobs: {g.name}</h2>
-            <p class="hint">{g.text}</p>
-            {jobs.length === 0 && <p>No more work for the crew here.</p>}
-            <ul class="job-list">
-              {jobs.map((job) => (
-                <li key={job.id}>
-                  <div role="group" aria-label={job.name}>
-                    <h3>{job.name}</h3>
-                    {jobTaken(ctx, world, job) ? (
-                      <Taken {...props} job={job} />
-                    ) : (
-                      <Offer {...props} job={job} />
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
+          <section key={g.id} class="panel wastes-panel" aria-label={`Jobs from ${g.name}`}>
+            <Pages label={`Jobs: ${g.name}`}>
+              <h2>Jobs: {g.name}</h2>
+              <p class="hint">{g.text}</p>
+              {jobs.length === 0 && <p>No more work for the crew here.</p>}
+              <ul class="job-list">
+                {jobs.map((job) => (
+                  <li key={job.id}>
+                    <div role="group" aria-label={job.name}>
+                      <h3>{job.name}</h3>
+                      {jobTaken(ctx, world, job) ? (
+                        <Taken {...props} job={job} />
+                      ) : (
+                        <Offer {...props} job={job} />
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Pages>
           </section>
         );
       })}

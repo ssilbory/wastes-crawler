@@ -1,17 +1,17 @@
+import type { JSX } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { crewTabs, type CrewTab } from '../../render/campaign-view.ts';
 import type { Rng } from '../../rules/rng.ts';
-import { FrailtyPanel } from './FrailtyPanel.tsx';
+import { CrewList } from './CrewList.tsx';
 import { DroneMods } from './DroneMods.tsx';
 import { GaragePanel } from './GaragePanel.tsx';
-import { RigSheet } from './RigSheet.tsx';
 import { HackingPanel } from './HackingPanel.tsx';
-import { LevelUpPanel } from './LadderPanels.tsx';
-import { PassengersPanel } from './PassengersPanel.tsx';
 import { MagicPanel } from './MagicPanel.tsx';
-import { TreasurePanel } from './TreasurePanel.tsx';
-import { RoadLog } from './RoadLog.tsx';
+import { RigSheet } from './RigSheet.tsx';
 import { UpkeepPanel } from './UpkeepPanel.tsx';
+import { WastesPage } from './WastesPage.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -22,26 +22,33 @@ export function CrewScreen(props: {
   play: Play;
   message: string | null;
   onCharacter: (id: string) => void;
+  /** An operator whose level ups to open on. */
+  show: { key: string } | null;
 }) {
-  const { ctx, world, play } = props;
+  const { ctx, world, play, onCharacter, show } = props;
+  const [tab, setTab] = useState<CrewTab>('crew');
+  useEffect(() => {
+    if (show) setTab('crew');
+  }, [show]);
+  const parts = { ctx, world, play };
+  const panels: Record<CrewTab, () => JSX.Element> = {
+    crew: () => <CrewList {...parts} onCharacter={onCharacter} show={show} />,
+    magic: () => <MagicPanel {...parts} />,
+    hacking: () => <HackingPanel {...parts} onCharacter={onCharacter} />,
+    rig: () => <RigSheet ctx={ctx} world={world} />,
+    garage: () => <GaragePanel {...parts} />,
+    drones: () => <DroneMods {...parts} />,
+    upkeep: () => <UpkeepPanel ctx={ctx} world={world} />,
+  };
   return (
-    <section class="wastes-pages" aria-label="Crew and rig" tabIndex={0}>
-      {props.message && (
-        <p class="error" role="alert">
-          {props.message}
-        </p>
-      )}
-      <LevelUpPanel ctx={ctx} world={world} play={play} onCharacter={props.onCharacter} />
-      <PassengersPanel ctx={ctx} world={world} play={play} />
-      <FrailtyPanel ctx={ctx} world={world} play={play} />
-      <MagicPanel ctx={ctx} world={world} play={play} />
-      <TreasurePanel ctx={ctx} world={world} play={play} />
-      <HackingPanel ctx={ctx} world={world} play={play} onCharacter={props.onCharacter} />
-      <RigSheet ctx={ctx} world={world} />
-      <GaragePanel ctx={ctx} world={world} play={play} />
-      <DroneMods ctx={ctx} world={world} play={play} />
-      <UpkeepPanel ctx={ctx} world={world} />
-      <RoadLog world={world} lines={6} />
-    </section>
+    <WastesPage
+      label="Crew and rig"
+      tabs={crewTabs(ctx, world)}
+      tab={tab}
+      onTab={setTab}
+      panel={(key) => panels[key]()}
+      world={world}
+      message={props.message}
+    />
   );
 }

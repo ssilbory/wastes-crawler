@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openTab } from './campaign-saves.ts';
 import { expectRoadLog, hereAction, makeCamp, ROSTER } from './chrome-wastes-world.ts';
 
 // Chrome Wastes on the road: driving, road maps, encounters, and chases.
@@ -312,11 +313,13 @@ test('travels to Rustwater in one go, camping on the way, and visits it', async 
     .getByRole('dialog', { name: 'Here' })
     .getByRole('button', { name: 'Visit Rustwater' })
     .click();
+  await openTab(page, 'Trade');
   const trade = page.getByRole('region', { name: 'Trade post' });
   await trade.getByRole('button', { name: 'Characters', exact: true }).click();
   const characters = page.getByRole('dialog', { name: 'Characters' });
   await expect(characters.getByRole('heading', { name: 'Rook', exact: true })).toBeVisible();
   await characters.getByRole('button', { name: 'Close', exact: true }).click();
+  await openTab(page, 'Doc');
   await expect(page.getByRole('region', { name: 'Street doc' })).toContainText('Doc Okafor');
   await page
     .getByRole('navigation', { name: 'Screens' })

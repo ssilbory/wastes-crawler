@@ -1,21 +1,27 @@
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { columnCount, pageForKey, pageScrolledTo, samePlace } from '../render/pages.ts';
+import {
+  columnCount,
+  pageForKey,
+  pageForSwipe,
+  pageScrolledTo,
+  samePlace,
+} from '../render/pages.ts';
 import { PageNav } from './PageNav.tsx';
+import { TYPING, useSwipe } from './use-swipe.ts';
 import './pages.css';
 
-/** Controls that use the page keys themselves. */
-const TYPING = 'input, select, textarea';
-
 /**
- * Text cut into pages that fit the space there is, turned with Prev and Next or PageUp, PageDown,
- * Home, and End. The text is laid in columns as wide as the box, one shown at a time, so all of it
- * stays on the page for a screen reader or the browser's own search. `foot` shares the row with
- * the page buttons. The parent needs a height limit: a grid row, or a flex column.
+ * Text cut into pages that fit the space there is, turned with Prev and Next, a swipe, or PageUp,
+ * PageDown, Home, and End. The text is laid in columns as wide as the box, one shown at a time, so
+ * all of it stays on the page for a screen reader or the browser's own search. `foot` shares the
+ * row with the page buttons. The parent needs a height limit: a grid row, or a flex column.
  */
 export function Pages(props: {
   label: string;
   foot?: ComponentChildren;
+  /** What the text is about: a change goes back to the first page. */
+  of?: string | undefined;
   children: ComponentChildren;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -42,8 +48,21 @@ export function Pages(props: {
     const observer = new ResizeObserver(measure);
     // The ruler changes with the font and the text size, which can recut the pages on their own.
     for (const el of [box.current, ruler.current]) if (el) observer.observe(el);
-    return () => observer.disconnect();
+    // A form in the text can change its own length without this component drawing again.
+    const changes = new MutationObserver(measure);
+    if (text.current)
+      changes.observe(text.current, {
+        attributes: true,
+        characterData: true,
+        childList: true,
+        subtree: true,
+      });
+    return () => {
+      observer.disconnect();
+      changes.disconnect();
+    };
   }, []);
+  useLayoutEffect(() => setAt((old) => (old.page === 0 ? old : { ...old, page: 0 })), [props.of]);
   useLayoutEffect(() => {
     if (box.current) box.current.scrollLeft = at.page * at.step;
   }, [at]);
@@ -66,8 +85,13 @@ export function Pages(props: {
       box.current?.focus({ preventScroll: true });
     turn(to);
   };
+  const swipe = useSwipe((drag) => {
+    const to = pageForSwipe(drag, at.page, at.count);
+    if (to !== null) turn(to);
+    return to !== null;
+  });
   return (
-    <div class="pages" onKeyDown={onKeyDown}>
+    <div class="pages" onKeyDown={onKeyDown} {...swipe}>
       <div
         ref={box}
         class="pages-box"

@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import type { Operator } from '../../data/schemas/cwn/index.ts';
-import { crewLabel } from './level-progress.ts';
+import { crewLabel, hasLevelChoices } from '../../render/level-progress.ts';
 
 export type WastesScreen = 'map' | 'town' | 'crew';
 
@@ -11,8 +11,10 @@ export function WastesTabs(props: {
   town: string | null;
   onCreateOperator: (() => void) | null;
   onScreen: (s: WastesScreen) => void;
+  /** Level ups show as a dot, to save room. */
+  compact?: boolean;
 }) {
-  const tab = (s: WastesScreen, label: string) => (
+  const tab = (s: WastesScreen, label: ComponentChildren) => (
     <button type="button" aria-pressed={props.screen === s} onClick={() => props.onScreen(s)}>
       {label}
     </button>
@@ -20,7 +22,18 @@ export function WastesTabs(props: {
   return (
     <nav class="actions hud-tabs" aria-label="Screens">
       {tab('map', 'Map')}
-      {tab('crew', crewLabel(props.crew))}
+      {tab(
+        'crew',
+        props.compact && props.crew.some(hasLevelChoices) ? (
+          <>
+            Crew and rig
+            <span class="due-dot" aria-hidden="true" />
+            <span class="sr-only"> · Level ups</span>
+          </>
+        ) : (
+          crewLabel(props.crew)
+        ),
+      )}
       {props.town && tab('town', props.town)}
       {props.onCreateOperator && (
         <button type="button" onClick={props.onCreateOperator}>

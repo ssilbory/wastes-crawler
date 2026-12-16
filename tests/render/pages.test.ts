@@ -3,10 +3,13 @@ import {
   columnCount,
   pageCount,
   pageForKey,
+  pageForSwipe,
   pageOf,
   pageScrolledTo,
   pageSize,
+  paneShape,
   placeOf,
+  rowColumns,
   samePlace,
 } from '../../src/render/pages.ts';
 
@@ -60,6 +63,28 @@ describe('pageForKey', () => {
   });
 });
 
+describe('pageForSwipe', () => {
+  const drag = { dx: -80, dy: 0, fingers: 1, held: false };
+
+  it('turns on to the left and back to the right, and stops at the ends', () => {
+    expect(pageForSwipe(drag, 0, 3)).toBe(1);
+    expect(pageForSwipe({ ...drag, dx: 80 }, 1, 3)).toBe(0);
+    expect(pageForSwipe(drag, 2, 3)).toBe(2);
+    expect(pageForSwipe({ ...drag, dx: 80 }, 0, 3)).toBe(0);
+  });
+
+  it('turns none for a short drag or one that is mostly up or down', () => {
+    expect(pageForSwipe({ ...drag, dx: -47 }, 0, 3)).toBeNull();
+    expect(pageForSwipe({ ...drag, dy: 41 }, 0, 3)).toBeNull();
+    expect(pageForSwipe({ ...drag, dy: -40 }, 0, 3)).toBe(1);
+  });
+
+  it('leaves two fingers, and what uses drags itself, alone', () => {
+    expect(pageForSwipe({ ...drag, fingers: 2 }, 0, 3)).toBeNull();
+    expect(pageForSwipe({ ...drag, held: true }, 0, 3)).toBeNull();
+  });
+});
+
 describe('placeOf', () => {
   it('follows an item by its key, whatever comes or goes before it', () => {
     expect(placeOf(['a', 'b', 'c'], 'c', 0)).toBe(2);
@@ -78,8 +103,16 @@ describe('text pages', () => {
   it('counts the columns text runs to', () => {
     expect(columnCount(300, 300, 12)).toBe(1);
     expect(columnCount(924, 300, 12)).toBe(3);
+    expect(columnCount(925.5, 300.4, 12)).toBe(3);
     expect(columnCount(0, 300, 12)).toBe(1);
     expect(columnCount(300, 0, 12)).toBe(1);
+  });
+
+  it('counts a page begun, with several columns to each', () => {
+    // Two columns of 144 and then three of 92 to a box of 300.
+    expect(columnCount(300, 300, 12)).toBe(1);
+    expect(columnCount(3 * 144 + 2 * 12, 300, 12)).toBe(2);
+    expect(columnCount(4 * 92 + 3 * 12, 300, 12)).toBe(2);
   });
 
   it('turns to the page the browser scrolled towards, however little it scrolled', () => {
@@ -98,5 +131,21 @@ describe('text pages', () => {
     expect(samePlace(2, 4, 8)).toBe(4);
     expect(samePlace(3, 4, 2)).toBe(1);
     expect(samePlace(0, 1, 5)).toBe(0);
+  });
+});
+
+describe('a list and the picked row', () => {
+  it('stand side by side, one over the other, or one at a time in a small box', () => {
+    expect(paneShape(870, 440, 16)).toBe('beside');
+    expect(paneShape(812, 175, 16)).toBe('one');
+    expect(paneShape(350, 500, 16)).toBe('over');
+    expect(paneShape(290, 280, 16)).toBe('one');
+    expect(paneShape(560, 300, 20)).toBe('one');
+  });
+
+  it('gives a list alone in a wide, low box two columns', () => {
+    expect(rowColumns('one', 812, 16)).toBe(2);
+    expect(rowColumns('one', 290, 16)).toBe(1);
+    expect(rowColumns('beside', 870, 16)).toBe(1);
   });
 });

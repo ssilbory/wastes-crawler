@@ -11,6 +11,7 @@ import {
   type WastesContext,
 } from '../../game/cwn/wastes/world.ts';
 import { lowFuelWarning } from '../../render/wastes-info.ts';
+import { Pages } from '../Pages.tsx';
 
 /** The rig in full (Sam's call, phase 9c): its chassis, numbers, fittings, guns, mods, and fuel. */
 export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
@@ -34,70 +35,74 @@ export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
     </>
   );
   return (
-    <section class="sheet" aria-label="The rig">
-      <h2>
-        {ctx.rules.vehicles.rig.name}: {chassis}
-      </h2>
-      <dl class="rig-stats">
-        {row('Hit points', `${w.rig.hp}/${s.hp}${disabled ? ` (disabled: ${recovery})` : ''}`)}
-        {row('Speed', String(s.speed))}
-        {row('AC', String(s.ac))}
-        {row('Armor', String(s.armor))}
-        {row('Trauma Target', String(s.traumaTarget))}
-        {row(
-          'Hurt by',
-          s.immunity === 'none'
-            ? 'anything'
-            : s.immunity === 'heavy-only'
-              ? 'heavy weapons only'
-              : 'anti-tank weapons only',
-        )}
-        {row('Crew', String(s.crew))}
-        {row('Power', `${s.powerUsed}/${s.power}`)}
-        {row('Mass', `${s.massUsed}/${s.mass}`)}
-        {row(
-          'Fuel',
-          `${w.rig.fuel.toFixed(1)}/${fittedTank(ctx, w)} in the tank (${tankDays} day${tankDays === 1 ? '' : 's'} of driving), ${w.rig.spare.toFixed(1)} in jerrycans`,
-        )}
-      </dl>
-      {warning && <p class="hud-warn">{warning}</p>}
-      <h3>Fittings</h3>
-      <ul>
-        {d.fittings.length === 0 && <li>None</li>}
-        {d.fittings.map((id, i) => (
-          <li key={`${id}-${i}`} title={fitting(id)?.text}>
-            {fitting(id)?.name ?? id}
-          </li>
-        ))}
-      </ul>
-      <h3>
-        Guns ({d.weapons.length} of {s.hardpoints} mounts)
-      </h3>
-      <ul>
-        {d.weapons.length === 0 && <li>None</li>}
-        {d.weapons.map((id, i) => (
-          <li key={`${id}-${i}`}>{gun(id)}</li>
-        ))}
-      </ul>
-      <h3>Mods</h3>
-      <ul>
-        {fittedMods(w).length === 0 && <li>None yet: build them at a garage, below.</li>}
-        {modSlots(w).map(({ id, factory, days }, i) => (
-          <li key={`${id}-${i}`}>
-            {mod(id)}
-            {factory ? ' (factory-fitted, no upkeep)' : ''}
-            {days ? ` (not working: ${days} days without upkeep)` : ''}
-          </li>
-        ))}
-        {w.rig.ace && (
-          <li>
-            {mod(w.rig.ace.mod)}{' '}
-            {w.crew.some((o) => o.id === w.rig.ace?.driver)
-              ? '(an Ace Driver’s free mod, no upkeep)'
-              : '(not working: its Ace Driver is gone)'}
-          </li>
-        )}
-      </ul>
+    <section class="panel wastes-panel rig-sheet" aria-label="The rig">
+      <Pages label="Rig sheet">
+        <h2>
+          {ctx.rules.vehicles.rig.name}: {chassis}
+        </h2>
+        <dl class="rig-stats">
+          {row('Hit points', `${w.rig.hp}/${s.hp}${disabled ? ` (disabled: ${recovery})` : ''}`)}
+          {row('Speed', String(s.speed))}
+          {row('AC', String(s.ac))}
+          {row('Armor', String(s.armor))}
+          {row('Trauma Target', String(s.traumaTarget))}
+          {row(
+            'Hurt by',
+            s.immunity === 'none'
+              ? 'anything'
+              : s.immunity === 'heavy-only'
+                ? 'heavy weapons only'
+                : 'anti-tank weapons only',
+          )}
+          {row('Crew', String(s.crew))}
+          {row('Power', `${s.powerUsed}/${s.power}`)}
+          {row('Mass', `${s.massUsed}/${s.mass}`)}
+          {row(
+            'Fuel',
+            `${w.rig.fuel.toFixed(1)}/${fittedTank(ctx, w)} in the tank (${tankDays} day${tankDays === 1 ? '' : 's'} of driving), ${w.rig.spare.toFixed(1)} in jerrycans`,
+          )}
+        </dl>
+        {warning && <p class="hud-warn">{warning}</p>}
+        <h3>Fittings</h3>
+        <ul>
+          {d.fittings.length === 0 && <li>None</li>}
+          {d.fittings.map((id, i) => (
+            <li key={`${id}-${i}`} title={fitting(id)?.text}>
+              {fitting(id)?.name ?? id}
+            </li>
+          ))}
+        </ul>
+        <h3>
+          Guns ({d.weapons.length} of {s.hardpoints} mounts)
+        </h3>
+        <ul>
+          {d.weapons.length === 0 && <li>None</li>}
+          {d.weapons.map((id, i) => (
+            <li key={`${id}-${i}`}>{gun(id)}</li>
+          ))}
+        </ul>
+        <h3>Mods</h3>
+        <ul>
+          {fittedMods(w).length === 0 && (
+            <li>None yet: build them at a garage, on the Garage tab.</li>
+          )}
+          {modSlots(w).map(({ id, factory, days }, i) => (
+            <li key={`${id}-${i}`}>
+              {mod(id)}
+              {factory ? ' (factory-fitted, no upkeep)' : ''}
+              {days ? ` (not working: ${days} days without upkeep)` : ''}
+            </li>
+          ))}
+          {w.rig.ace && (
+            <li>
+              {mod(w.rig.ace.mod)}{' '}
+              {w.crew.some((o) => o.id === w.rig.ace?.driver)
+                ? '(an Ace Driver’s free mod, no upkeep)'
+                : '(not working: its Ace Driver is gone)'}
+            </li>
+          )}
+        </ul>
+      </Pages>
     </section>
   );
 }

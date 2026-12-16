@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { STILL_SCROLLS } from './no-scroll-allow.ts';
+import { walkCampaign } from './no-scroll-campaign.ts';
 import { FIGHT_WALKS } from './no-scroll-fights.ts';
 import { walkNetwork } from './no-scroll-net.ts';
 import { expectNoScroll, expectNoScrollPaged } from './no-scroll.ts';
@@ -64,6 +65,8 @@ const WALKS: Record<string, (page: Page) => Promise<void>> = {
     await walkTopics(page, 'about');
   },
   ...FIGHT_WALKS,
+  // One campaign for the town and crew pages.
+  'chrome-town': walkCampaign,
   'chrome-network': (page) => walkNetwork(page),
   'chrome-help': async (page) => {
     await open(page, 'title');
@@ -168,7 +171,7 @@ for (const { name, width, height, large, phone } of SIZES)
 test('lists the screens left to convert in order, and none that is done', () => {
   const left = Object.keys(STILL_SCROLLS);
   expect(left).toEqual([...left].sort());
-  const done = [...Object.keys(WALKS), 'intro', 'journal'];
+  const done = [...Object.keys(WALKS), 'chrome-crew', 'intro', 'journal'];
   expect(left.filter((id) => done.includes(id))).toEqual([]);
 });
 

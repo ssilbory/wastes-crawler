@@ -11,7 +11,7 @@ import { seatFree } from '../../game/cwn/wastes/passengers.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { PopOut } from '../world/PopOut.tsx';
-import { PassengerEntry } from './PassengersPanel.tsx';
+import { PassengerEntry } from './PassengerEntry.tsx';
 
 /**
  * A captive freed with every seat taken (docs/rules-adaptation.md, Chrome Wastes: Rescues): put a

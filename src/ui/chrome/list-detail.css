@@ -1,0 +1,110 @@
+/* A paged list and the picked row in full (ListDetail.tsx), side by side, one over the other, or
+   one at a time. The shares are set, so a long description never changes how many rows fit. */
+.list-detail {
+  display: grid;
+  flex: 1 1 0;
+  grid-template: minmax(0, 1fr) / minmax(0, 3fr) minmax(0, 2fr);
+  gap: 10px 14px;
+  min-height: 0;
+}
+
+.list-detail.over {
+  grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 6px;
+}
+
+.list-detail.one {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+:is(.list-detail-list, .list-detail-pane):not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.list-detail-pane {
+  padding: 6px;
+  background: var(--panel-sunk);
+  border: 1px solid var(--line);
+
+  & h3 {
+    margin-top: 0;
+  }
+
+  & p {
+    margin: 4px 0;
+  }
+
+  & .pages-foot {
+    padding-top: 6px;
+  }
+
+  & .pages-foot .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+  }
+
+  /* With one page the buttons take the row. */
+  & .page-nav.single {
+    display: none;
+  }
+}
+
+.list-detail .pager-rows {
+  background: none;
+}
+
+/* Short of height: the filter shares a row with Prev and Next. */
+@media (max-width: 760px), (max-height: 600px) {
+  .list-detail .pager {
+    display: grid;
+    grid-template:
+      'filter nav' auto
+      'rows rows' minmax(0, 1fr) / minmax(0, 1fr) auto;
+  }
+
+  .list-detail .pager-filter {
+    grid-area: filter;
+
+    & > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    & > input::placeholder {
+      color: var(--muted);
+    }
+  }
+
+  .list-detail .pager-rows {
+    grid-area: rows;
+  }
+
+  .list-detail .pager > .page-nav {
+    grid-area: nav;
+  }
+
+  .list-detail .pager-empty {
+    grid-area: rows;
+  }
+
+  .list-detail .pager > .page-nav.single {
+    display: none;
+  }
+
+  .list-detail-pane {
+    padding: 4px;
+  }
+
+  .list-detail-pane .pages-foot {
+    gap: 4px 8px;
+    padding-top: 4px;
+  }
+}

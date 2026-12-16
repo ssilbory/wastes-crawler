@@ -1,0 +1,139 @@
+/* The status bar over the Chrome town and crew pages (WastesHud.tsx): one row, or on a phone held
+   upright, three. */
+.wastes-hud {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px 8px;
+  min-height: 46px;
+  padding: 4px 8px 4px 54px;
+  background: linear-gradient(180deg, var(--panel-raised), var(--panel));
+  border: 2px solid var(--bevel-lo);
+  box-shadow: var(--bevel-out);
+
+  & h1 {
+    margin: 0 6px 0 0;
+    font-family: var(--font-title);
+    font-size: 1.5rem;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+}
+
+.hud-stats,
+.hud-crew-names {
+  display: flex;
+  gap: 4px;
+}
+
+.hud-chip {
+  padding: 1px 6px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  background: var(--panel-sunk);
+  border: 1px solid var(--bevel-lo);
+}
+
+.hud-crew {
+  position: relative;
+  flex: 1 1 0;
+  min-width: max-content;
+}
+
+.hud-crew:has(> .hud-crew-names) {
+  min-width: 0;
+}
+
+.hud-crew-copy {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.hud-crew-copy > .hud-crew-names {
+  width: max-content;
+}
+
+.wastes-hud .hud-tabs {
+  flex: none;
+  flex-wrap: nowrap;
+  margin: 0;
+
+  & button {
+    white-space: nowrap;
+  }
+}
+
+/* Short of room: the numbers in small type under the title, with the way out beside them. */
+.wastes-hud.compact {
+  display: grid;
+  grid-template:
+    'title crew nav' auto
+    'stats crew nav' auto / minmax(0, 1fr) auto auto;
+  gap: 0 8px;
+  padding: 2px 6px 2px 50px;
+
+  & h1 {
+    grid-area: title;
+    align-self: end;
+    margin: 0;
+    overflow: hidden;
+    font-size: 1.1rem;
+    text-overflow: ellipsis;
+  }
+
+  & .hud-stats {
+    flex-wrap: wrap;
+    grid-area: stats;
+    gap: 0 9px;
+  }
+
+  & .hud-stats .hud-chip {
+    padding: 0;
+    font-size: 0.75rem;
+    background: none;
+    border: 0;
+  }
+
+  & .hud-crew {
+    grid-area: crew;
+  }
+
+  & .hud-tabs {
+    grid-area: nav;
+    gap: 5px;
+  }
+
+  & .hud-tabs button {
+    padding: 5px 8px;
+  }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .wastes-hud.compact {
+    grid-template:
+      'title crew' auto
+      'stats stats' auto
+      'nav nav' auto / minmax(0, 1fr) auto;
+    gap: 2px 6px;
+    padding: 2px 6px 4px;
+
+    & h1 {
+      align-self: center;
+      padding-left: 46px;
+    }
+
+    & .hud-tabs {
+      margin: 0;
+    }
+
+    & .hud-tabs button {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding-inline: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}

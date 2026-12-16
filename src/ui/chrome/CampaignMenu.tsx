@@ -9,7 +9,7 @@ import { JobJournal } from './JobJournal.tsx';
 import { KnownFoesPanel } from './KnownFoesPanel.tsx';
 import { LeadsPanel } from './LadderPanels.tsx';
 import { LevelUpPrompt } from './LevelUpDialog.tsx';
-import { crewLabel } from './level-progress.ts';
+import { crewLabel } from '../../render/level-progress.ts';
 import { RoadLog } from './RoadLog.tsx';
 import type { WastesScreen } from './WastesReadouts.tsx';
 

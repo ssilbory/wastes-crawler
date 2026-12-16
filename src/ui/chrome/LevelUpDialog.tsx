@@ -18,7 +18,7 @@ import { usePressHint } from '../hint.tsx';
 import { play as playSound } from '../sound.ts';
 import { SheetDialog } from '../world/SheetDialog.tsx';
 import { attributeHelp } from './data.ts';
-import { hasLevelChoices } from './level-progress.ts';
+import { hasLevelChoices } from '../../render/level-progress.ts';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 

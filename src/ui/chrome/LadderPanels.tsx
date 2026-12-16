@@ -1,7 +1,4 @@
-import { hasLevelChoices, levelProgress } from './level-progress.ts';
-import { LevelUpDialog } from './LevelUpDialog.tsx';
-import { useState } from 'preact/hooks';
-import type { Ladder, Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
+import type { Ladder, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { nextRung, rungOf, seeEnding } from '../../game/cwn/crawl/ladder.ts';
 import { jobOf } from '../../game/cwn/jobs/content.ts';
 import { ladderOf } from '../../game/cwn/wastes/setting.ts';
@@ -62,68 +59,6 @@ export function LeadsPanel(props: {
             <li key={id}>{rungOf(ctx, id).intel}</li>
           ))}
         </ol>
-      )}
-    </section>
-  );
-}
-
-/** "3 skill points, 1 Focus pick": what an operator has to spend. */
-const toSpend = (o: Operator) =>
-  `${o.skillPoints} skill points${o.pendingFoci > 0 ? `, ${o.pendingFoci} Focus pick` : ''}${o.pendingEdges > 0 ? ', an Edge pick' : ''}`;
-
-/** Level-ups waiting at the rig (CWN 2.7.1). */
-export function LevelUpPanel(props: {
-  ctx: WastesContext;
-  world: WastesWorld;
-  play: Play;
-  onCharacter: (id: string) => void;
-}) {
-  const [open, setOpen] = useState<string | null>(null);
-  const { crew } = props.world;
-  const ready = crew.filter(hasLevelChoices);
-  const { xp } = props.ctx.ladder;
-  return (
-    <section class="sheet crew-levels" id="crew-levels" tabIndex={-1} aria-label="Level ups">
-      <h2>Crew and level ups</h2>
-      <ul class="crew-sheets">
-        {crew.map((o) => (
-          <li key={o.id}>
-            <button type="button" onClick={() => props.onCharacter(o.id)}>
-              {o.name} · Sheet and inventory
-            </button>
-            <span>{levelProgress(o)}</span>
-          </li>
-        ))}
-      </ul>
-      <p class="hint">
-        Levels apply automatically. Each operator earns {xp.clearedSite} XP for clearing a crawl
-        site and {xp.boss} XP for beating a boss. Road fights give no XP.
-      </p>
-      {ready.length === 0 && <p>No points or picks to spend.</p>}
-      {ready.map((o) => (
-        <div
-          key={o.id}
-          id={`crew-level-${o.id}`}
-          tabIndex={-1}
-          role="group"
-          aria-label={`${o.name} levels up`}
-        >
-          <h3>
-            {o.name}, level {o.level}: {toSpend(o)}
-          </h3>
-          <button type="button" onClick={() => setOpen(o.id)}>
-            Spend points and picks
-          </button>
-        </div>
-      ))}
-      {open && (
-        <LevelUpDialog
-          ctx={props.ctx}
-          world={props.world}
-          id={open}
-          play={props.play}
-          onClose={() => setOpen(null)}
-        />
       )}
     </section>
   );

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openTab, pickRow } from './campaign-saves.ts';
 import { expectRoadLog, hereAction, ROSTER } from './chrome-wastes-world.ts';
 import { inWindow, openWindow } from './windows.ts';
 
@@ -31,7 +32,7 @@ async function editWorld(page: Page, patch: string) {
 }
 
 const job = (page: Page, name: string) => page.getByRole('group', { name, exact: true });
-const passengers = (page: Page) => page.getByRole('region', { name: 'Passengers' });
+const passengers = (page: Page) => page.getByRole('option', { name: /, passenger · / });
 const crewPage = (page: Page) => page.getByRole('button', { name: 'Crew and rig' }).click();
 
 const MARKET = `w.position = { col: 20, row: 4 };
@@ -44,13 +45,13 @@ test('an escort rides with the crew and is delivered for pay', async ({ page }) 
   await page.setViewportSize({ width: 390, height: 740 });
   await rollOut(page, 'escort', MARKET);
   await hereAction(page, 'Visit Sawtooth Market');
+  await openTab(page, 'Jobs');
   await job(page, MIDWIFE).getByRole('button', { name: 'Accept contract' }).click();
   await crewPage(page);
-  await expect(passengers(page)).toContainText('Amparo Reyes · HP 5/5');
-  await expect(passengers(page)).toContainText(
-    'Escorted to Cul-de-Sac Seven · The Dead Suburbs (8,7)',
-  );
-  await expect(passengers(page)).toContainText('2 of the rig’s 6 seats are taken.');
+  const amparo = await pickRow(page, /^Amparo Reyes, passenger/);
+  await expect(amparo).toContainText('HP 5/5');
+  await expect(amparo).toContainText('Escorted to Cul-de-Sac Seven · The Dead Suburbs (8,7)');
+  await expect(amparo).toContainText('2 of the rig’s 6 seats are taken.');
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
   ).toBeLessThanOrEqual(0);
@@ -66,9 +67,11 @@ test('an escort rides with the crew and is delivered for pay', async ({ page }) 
   await page.getByRole('button', { name: 'Travel there' }).click();
   await expectRoadLog(page, 'Return to June Abara in Cul-de-Sac Seven for the reward.');
   await hereAction(page, 'Visit Cul-de-Sac Seven');
+  await openTab(page, 'Jobs');
   await job(page, MIDWIFE).getByRole('button', { name: 'Collect the pay' }).click();
   await expectRoadLog(page, `June Abara pays for ${MIDWIFE}: 200 bullets, 40 scrap.`);
   await crewPage(page);
+  await expect(page.getByRole('option', { name: /^Rook/ })).toBeVisible();
   await expect(passengers(page)).toHaveCount(0);
 });
 
@@ -80,10 +83,9 @@ test('a full rig takes no escort, and one put off fails the job', async ({ page 
   await hereAction(page, 'Visit Sawtooth Market');
   await job(page, MIDWIFE).getByRole('button', { name: 'Accept contract' }).click();
   await crewPage(page);
-  await passengers(page).getByRole('button', { name: 'Put off: Amparo Reyes' }).click();
-  await passengers(page)
-    .getByRole('button', { name: `Put them off, and fail ${MIDWIFE} for good` })
-    .click();
+  const amparo = await pickRow(page, /^Amparo Reyes, passenger/);
+  await amparo.getByRole('button', { name: 'Put off: Amparo Reyes' }).click();
+  await amparo.getByRole('button', { name: `Put them off, and fail ${MIDWIFE} for good` }).click();
   await expect(passengers(page)).toHaveCount(0);
   await expectRoadLog(page, `${MIDWIFE} has failed: Amparo Reyes was put off the rig.`);
 });

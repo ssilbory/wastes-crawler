@@ -87,10 +87,16 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   const [, redraw] = useState(0);
   const [cyber, setCyber] = useState(false);
   const [characterId, setCharacterId] = useState<string | null>(null);
+  const [leveling, setLeveling] = useState<{ key: string } | null>(null);
   const closeCharacter = useCallback(() => setCharacterId(null), []);
   const onScreen = (s: WastesScreen) => {
     setMessage(null);
+    setLeveling(null);
     setScreen(s);
+  };
+  const showLevels = (key: string) => {
+    onScreen('crew');
+    setLeveling({ key });
   };
   const course = useCourse(world?.map, () => onScreen('map'));
 
@@ -174,7 +180,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
       world={world}
       play={play}
       onClose={closeCharacter}
-      onCrew={canNavigate ? () => onScreen('crew') : null}
+      onCrew={canNavigate ? showLevels : null}
     />
   );
   const campaign = (view: JSX.Element) => (
@@ -242,14 +248,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
       {creatingOperator && props.renderOperatorBuilder(() => setCreatingOperator(false))}
       <div hidden={creatingOperator} class={`wastes-screen wastes-screen-${shown}`}>
         {shown !== 'map' && (
-          <WastesHud
-            ctx={ctx}
-            world={world}
-            screen={shown}
-            town={town}
-            onCreateOperator={onCreate}
-            onScreen={onScreen}
-          />
+          <WastesHud ctx={ctx} world={world} screen={shown} town={town} onScreen={onScreen} />
         )}
         {shown === 'map' && (
           <WastesMapScreen
@@ -282,6 +281,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
             message={message}
             operators={props.operators}
             onCharacter={setCharacterId}
+            onCreate={onCreate}
           />
         )}
         {shown === 'crew' && (
@@ -291,6 +291,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
             play={play}
             message={message}
             onCharacter={setCharacterId}
+            show={leveling}
           />
         )}
       </div>

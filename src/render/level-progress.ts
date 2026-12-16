@@ -1,5 +1,5 @@
-import type { Operator } from '../../data/schemas/cwn/index.ts';
-import { FAST_XP } from '../../rules/cwn/advancement.ts';
+import type { Operator } from '../data/schemas/cwn/index.ts';
+import { FAST_XP } from '../rules/cwn/advancement.ts';
 
 /** The same pending choices drive the menu cue and the controls at the rig. */
 export function hasLevelChoices(o: Operator): boolean {
