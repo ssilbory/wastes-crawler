@@ -104,7 +104,7 @@ test('reaches Run, Fight, and the orders on a landscape phone', async ({ page })
   await page.setViewportSize({ width: 844, height: 390 });
   await seed(page, [ROOK]);
   // A fixed seed: three gang members on motorcycles wait at 10,12, and all three catch the rig.
-  await page.goto('/#/chrome/wastes/seed/rig-63');
+  await page.goto('/#/chrome/wastes/seed/rig-2275');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
   await page.locator('[data-hex="10,12"]').click();
