@@ -21,6 +21,23 @@ export function siphonUnits(tankUnits: number, percent: number): number {
   return Math.floor((tankUnits * percent) / 100);
 }
 
+/** What a parked rig holds that thieves want. */
+export type RigStores = Record<'spare' | 'tank' | 'bullets' | 'scrap', number>;
+
+/**
+ * What thieves take from a parked rig (docs/rules-adaptation.md, Chrome Wastes: Rig nights), by
+ * percents: whole bullets and scrap, rounded down.
+ */
+export function thievesTake(held: RigStores, percents: RigStores): RigStores {
+  const share = (k: keyof RigStores) => (held[k] * percents[k]) / 100;
+  return {
+    spare: share('spare'),
+    tank: share('tank'),
+    bullets: Math.floor(share('bullets')),
+    scrap: Math.floor(share('scrap')),
+  };
+}
+
 /** 1 in N on entering a hex. */
 export function encounterCheck(rng: Rng, odds: number): boolean {
   return rollDie(rng, odds) === 1;

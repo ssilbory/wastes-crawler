@@ -1,103 +1,37 @@
-// Encounters in the Chrome Wastes (Sam's calls, docs/rules-adaptation.md, Chrome Wastes:
-// Encounters): a check on entering a hex, a reaction roll (CWN 5.1.0), and the fight with what
-// it leaves behind.
+// The fight with an encounter met in the Chrome Wastes (meetings.ts), and what it leaves behind
+// (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Encounters).
 import type {
-  Machine,
-  Npc,
   WastesEncounter,
   WastesRoadLine,
   WastesWorld,
-  Creature,
   VehicleSize,
 } from '../../../data/schemas/cwn/index.ts';
-import { cwnReaction } from '../../../rules/cwn/core.ts';
-import { encounterCheck, siphonUnits, weightedPick } from '../../../rules/cwn/wastes.ts';
+import { siphonUnits } from '../../../rules/cwn/wastes.ts';
 import { roll, rollDie } from '../../../rules/dice.ts';
-import type { Hex } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { startBattle } from '../combat/round.ts';
 import type { Battle } from '../combat/types.ts';
-import { operatorSheet } from '../sheet.ts';
 import { vehicleStats } from '../vehicles.ts';
 import { bringBackCrew } from './aftermath.ts';
 import { freeCaptive, heldBy } from './captives.ts';
 import { bringBackPassengers } from './parting.ts';
 import { syncJobs } from '../jobs/progress.ts';
-import { viewOf } from './map.ts';
 import { storeFuel } from './fuel.ts';
-import { encounterKey, noteBeaten, noteMet } from './known-foes.ts';
+import { encounterKey, noteBeaten } from './known-foes.ts';
+import { gain, onFoot, pack } from './party.ts';
+import { tableOf } from './meetings.ts';
+import { beaten, fightAtRig, nextFight } from './rig-fights.ts';
 import { crewSide, footFoes, passengerSide, riders } from './road-fight.ts';
 import { addLog, type WastesContext } from './world.ts';
 
-const tableOf = (ctx: WastesContext, w: WastesWorld) => viewOf(ctx.content, w.map).map.encounters;
-
-/** The encounter check for a hex: -1 for none, else the table line met. */
-export function rollEncounter(ctx: WastesContext, w: WastesWorld, h: Hex, rng: Rng): number {
-  const view = viewOf(ctx.content, w.map);
-  if (!encounterCheck(rng, view.map.encounterOdds[view.danger(h)])) return -1;
-  return pickEncounter(ctx, w, rng);
-}
-
-/** A line of the map's table, by weight. */
-export function pickEncounter(ctx: WastesContext, w: WastesWorld, rng: Rng): number {
-  // Mage foes and the like walk the wastes only in games with magic on.
-  return weightedPick(
-    rng,
-    tableOf(ctx, w).map((e) => (e.magic && !w.magic ? 0 : e.weight)),
-  );
-}
-
-export function foeName(ctx: WastesContext, e: Pick<WastesEncounter, 'kind' | 'id'>): string {
-  if (e.kind === 'creature')
-    return (ctx.content.creatures.find((c) => c.id === e.id) as Creature).name;
-  return e.kind === 'npc'
-    ? (ctx.data.npcs.find((n) => n.id === e.id) as Npc).name
-    : (ctx.content.machines.find((m) => m.id === e.id) as Machine).name;
-}
-
-/** Machines and mindless creatures never parley: no reaction roll. */
-function mindless(ctx: WastesContext, e: WastesEncounter): boolean {
-  if (e.kind === 'machine') return true;
-  return e.kind === 'creature' && ctx.content.creatures.some((c) => c.id === e.id && c.mindless);
-}
-
-/** Meets a table line: how many, and whether they mean harm (machines and ambushers do). */
-export function meet(
-  ctx: WastesContext,
-  w: WastesWorld,
-  entry: number,
-  scouted: boolean,
-  rng: Rng,
-  ambush?: 'spotted' | 'surprised',
-): void {
-  const e = tableOf(ctx, w)[entry] as WastesEncounter;
-  const count = typeof e.count === 'number' ? e.count : Math.max(1, roll(rng, e.count).total);
-  const cha = Math.max(...w.crew.map((o) => operatorSheet(ctx.data, ctx.rules, o).modifiers.cha));
-  const reaction = ambush || mindless(ctx, e) ? null : cwnReaction(rng, cha).reaction;
-  const hostile = reaction === null || reaction === 'violent' || reaction === 'hostile';
-  w.encounter = { entry, count, hostile, scouted, caught: false, ...(ambush && { ambush }) };
-  noteMet(w, [encounterKey(e)]);
-  const name = `${count} × ${foeName(ctx, e)}`;
-  if (ambush)
-    addLog(
-      w,
-      ambush === 'spotted'
-        ? `The crew spots ${name} creeping up on the camp.`
-        : `${name} hit the camp in the night.`,
-    );
-  else
-    addLog(
-      w,
-      `${name}${scouted ? ', seen coming,' : ''} ${hostile ? 'move to attack' : `watch the rig pass (${reaction})`}.`,
-    );
-}
-
-/** Drives on past foes who don't mean harm. */
+/** Drives or walks on past foes who don't mean harm. */
 export function passBy(w: WastesWorld): string | null {
   if (!w.encounter) return 'there is no one here';
-  if (w.encounter.hostile) return 'they won’t let the rig pass';
+  const { away } = w;
+  if (w.encounter.hostile) return `they won’t let the ${away ? 'party' : 'rig'} pass`;
   w.encounter = null;
-  addLog(w, 'The rig drives on.');
+  addLog(w, away ? 'The party walks on.' : 'The rig drives on.');
+  fightAtRig(w);
   return null;
 }
 
@@ -114,7 +48,7 @@ export function beginFight(ctx: WastesContext, w: WastesWorld, rng: Rng, fromRig
   const foes = e.ride ? riders(ctx, e, e.ride, enc.count, band) : footFoes(ctx, e, enc.count, band);
   // 2.4.2.2 (Sam's call, Camp): foes who hit the camp unseen find the crew in the rig, if it runs.
   const surprised = enc.ambush === 'surprised';
-  const mounted = w.rig.hp > 0 && (Boolean(e.ride) || fromRig || surprised);
+  const mounted = w.rig.hp > 0 && !onFoot(w) && (Boolean(e.ride) || fromRig || surprised);
   const b = startBattle(
     rng,
     [...crewSide(ctx, w, band, mounted), ...passengerSide(ctx, w, band, mounted), ...foes],
@@ -132,7 +66,7 @@ function salvage(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng): void 
   );
   const found = wrecks.filter(() => rollDie(rng, ctx.content.salvage.componentOdds) === 1).length;
   if (found === 0) return;
-  w.stash.components += found;
+  pack(w).components += found;
   addLog(w, `The crew strips ${found} special component${found > 1 ? 's' : ''} from the wrecks.`);
 }
 
@@ -180,7 +114,7 @@ function siphonRides(ctx: WastesContext, w: WastesWorld, b: Battle, e: WastesEnc
   return storeFuel(ctx, w, left * each, 'spare');
 }
 
-/** What beaten foes leave, into the stash and the rig's spare fuel. */
+/** What beaten foes leave, into the stash and the spare fuel, or what the party carries. */
 export function haul(
   ctx: WastesContext,
   w: WastesWorld,
@@ -196,22 +130,25 @@ export function haul(
     scrap += e.scrap ? roll(rng, e.scrap).total : 0;
     fuel += e.fuel ? Math.max(0, roll(rng, e.fuel).total) : 0;
   }
-  w.stash.bullets += bullets;
-  w.stash.scrap += scrap;
+  gain(w, 'bullets', bullets);
+  gain(w, 'scrap', scrap);
   return { bullets, scrap, fuel: storeFuel(ctx, w, fuel, 'spare') };
 }
 
 /**
  * Brings a finished fight back to the world (aftermath.ts). Beaten foes leave bullets, scrap,
- * and fuel, and free whoever they held. A beaten crew ends the game.
+ * and fuel, and free whoever they held. A beaten crew ends the game, but a split one may go on
+ * (rig-night.ts).
  */
 export function endFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng): void {
-  const e = tableOf(ctx, w)[
-    (w.encounter as NonNullable<WastesWorld['encounter']>).entry
-  ] as WastesRoadLine;
+  const { away } = w;
+  const enc = w.encounter as NonNullable<WastesWorld['encounter']>;
+  const foot = onFoot(w);
+  const e = tableOf(ctx, w)[enc.entry] as WastesRoadLine;
   bringBackCrew(w, b, rng);
   bringBackPassengers(ctx, w, b, rng);
-  if (b.winner === 'party' && !b.escaped && !w.over) {
+  // A party all dead left play, and the loot, to those at the rig (losses.ts).
+  if (b.winner === 'party' && !b.escaped && !w.over && w.away === away) {
     noteBeaten(w, [encounterKey(e)]);
     spoils(ctx, w, b, e, rng);
     salvage(ctx, w, b, rng);
@@ -220,9 +157,7 @@ export function endFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng
     // The fight may have been on their doorstep.
     syncJobs(ctx, w, rng);
   }
-  w.encounter = null;
-  if (!w.over && b.winner === 'enemy' && !b.escaped) {
-    w.over = true;
-    addLog(w, 'The crew is lost in the wastes.');
-  }
+  if (w.encounter === enc) w.encounter = null;
+  if (b.winner === 'enemy' && !b.escaped) beaten(ctx, w, away, foot);
+  nextFight(ctx, w, rng);
 }

@@ -8,6 +8,7 @@ import {
   takeJob,
 } from '../../game/cwn/jobs/board.ts';
 import { heldAt, stepOf } from '../../game/cwn/jobs/content.ts';
+import { pack } from '../../game/cwn/wastes/party.ts';
 import { buyRemoteLink } from '../../game/cwn/wastes/paydata.ts';
 import { priceHere } from '../../game/cwn/wastes/sites.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
@@ -26,7 +27,8 @@ interface Props {
 function handInLabel({ ctx, world }: Props, job: Job): string {
   const o = stepOf(ctx.jobs, world, job.id);
   if (o?.kind !== 'fetch') return 'Collect the pay';
-  const file = world.stash.paydata[heldAt(world, job.id, o)];
+  const goods = pack(world);
+  const file = goods.paydata[heldAt(goods, job.id, o)];
   return job.reward.fileValue && file
     ? `Deliver datafile for ${dollars(file.value)}`
     : 'Hand it over';

@@ -2,7 +2,7 @@
 // Physical save after a fight for the bitten; the Infected recover no System Strain and take 2
 // more every shift; Heal Injury, a street doc, or an elixir cures it; past their maximum Strain,
 // they turn and are lost.
-import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import type { Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { cwnSave } from '../../../rules/cwn/core.ts';
 import { INFECTION_STRAIN, shiftsBetween } from '../../../rules/cwn/infection.ts';
 import type { Rng } from '../../../rules/rng.ts';
@@ -33,6 +33,13 @@ function turn(ctx: WastesContext, w: WastesWorld): void {
     addLog(w, `${o.name} succumbs to the infection and turns.`);
   }
   afterLoss(w);
+}
+
+/** Says that the operator an action was for turned before its end; true if they did. */
+export function turnedBefore(w: WastesWorld, o: Operator, end: string): boolean {
+  if (w.crew.some((x) => x.id === o.id)) return false;
+  addLog(w, `${o.name} turned before ${end}.`);
+  return true;
 }
 
 /** The infection worsens for each shift that ends as the day goes from one step count to another. */

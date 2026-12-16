@@ -2,16 +2,18 @@
 // Sam's calls in docs/rules-adaptation.md (Chrome Wastes magic items): found in loot, rarer near the
 // city, and only in games with magic on; grimoires teach a spell over four shifts of study; a
 // linked mage recharges a wand with a point of the day's Effort.
-import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import type { Finds, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { roll } from '../../../rules/dice.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { isMage, learnableSpells } from '../magic.ts';
 import { isSummoner } from '../summoning.ts';
 import { isGraced } from '../graced.ts';
 import { itemOf } from './links.ts';
-import { cureInfection, passSteps } from './infection.ts';
+import { without } from './losses.ts';
+import { cureInfection, passSteps, turnedBefore } from './infection.ts';
 import { effortLeft, strainRoom } from './magic.ts';
 import { summonEffortLeft } from './spirits.ts';
+import { member, elsewhere, pack, packs, present } from './party.ts';
 import { addLog, replaceOperator, type WastesContext } from './world.ts';
 
 type Held = WastesWorld['stash']['magic'][number];
@@ -30,9 +32,11 @@ export function itemLabel(ctx: WastesContext, m: Held): string {
   return m.identified ? item.name : `an unknown ${KIND_NAMES[item.kind]}`;
 }
 
-/** A fresh uid for the stash: so many past the highest. */
+/** A fresh uid for a magic item or grimoire: one past the crew's highest. */
 function nextUid(w: WastesWorld, prefix: string): string {
-  const all = [...w.stash.magic, ...w.stash.grimoires].map((m) => Number(m.uid.split('-').at(-1)));
+  const all = packs(w)
+    .flatMap((p) => [...p.magic, ...p.grimoires])
+    .map((m) => Number(m.uid.split('-').at(-1)));
   return `${prefix}-${Math.max(0, ...all) + 1}`;
 }
 
@@ -46,13 +50,15 @@ export function stow(ctx: WastesContext, w: WastesWorld, id: string, identified:
     linked: null,
     charges: item?.kind === 'wand' ? item.charges : null,
   };
-  w.stash.magic = [...w.stash.magic, held];
+  const goods = pack(w);
+  goods.magic = [...goods.magic, held];
   return held;
 }
 
 /** Puts a grimoire of this spell in the stash. */
 export function stowGrimoire(w: WastesWorld, spell: string): void {
-  w.stash.grimoires = [...w.stash.grimoires, { uid: nextUid(w, 'grimoire'), spell, studied: {} }];
+  const goods = pack(w);
+  goods.grimoires = [...goods.grimoires, { uid: nextUid(w, 'grimoire'), spell, studied: {} }];
 }
 
 /** The loot roll's odds here: the richest row the map's markup reaches. */
@@ -76,8 +82,11 @@ export function findMagic(ctx: WastesContext, w: WastesWorld, rng: Rng): string 
   return itemLabel(ctx, stow(ctx, w, item.id, false));
 }
 
-const member = (w: WastesWorld, id: string) => w.crew.find((o) => o.id === id);
-const held = (w: WastesWorld, uid: string) => w.stash.magic.find((m) => m.uid === uid);
+const held = (w: WastesWorld, uid: string) => pack(w).magic.find((m) => m.uid === uid);
+/** Changes one of the magic items the group has. */
+const change = (goods: Finds, m: Held, to: Partial<Held>) => {
+  goods.magic = goods.magic.map((x) => (x === m ? { ...x, ...to } : x));
+};
 const magical = (o: { edges: readonly string[] }) => isMage(o) || isSummoner(o) || isGraced(o);
 const trained = (o: { skills: Readonly<Record<string, number>> }) =>
   (o.skills.cast ?? -1) >= 0 || (o.skills.summon ?? -1) >= 0;
@@ -103,9 +112,11 @@ export function identify(
   const steps = ctx.rules.magic.treasure.identifySteps;
   const why = timeProblem(ctx, w, steps);
   if (why) return why;
+  const goods = pack(w);
   passSteps(ctx, w, steps);
+  if (turnedBefore(w, o, 'the study was done')) return null;
   const before = itemLabel(ctx, m);
-  w.stash.magic = w.stash.magic.map((x) => (x === m ? { ...x, identified: true } : x));
+  change(goods, m, { identified: true });
   addLog(w, `${o.name} studies ${before}: it’s ${itemLabel(ctx, { ...m, identified: true })}.`);
   return null;
 }
@@ -124,10 +135,10 @@ export function link(ctx: WastesContext, w: WastesWorld, who: string, uid: strin
   if (!m.identified) return 'identify it first';
   if (m.linked === who) return `it’s already linked to ${o.name}`;
   if (w.crawl || w.encounter) return 'not now';
-  if (!w.crew.some((x) => magical(x) || trained(x)))
+  if (!present(w).some((x) => magical(x) || trained(x)))
     return 'no one in the crew knows how to link it';
   if (strainRoom(ctx, w, o) < 1) return `${o.name} can't bear more System Strain`;
-  w.stash.magic = w.stash.magic.map((x) => (x === m ? { ...x, linked: who } : x));
+  change(pack(w), m, { linked: who });
   // The Effort committed now comes off today's too.
   if (isMage(o)) w.effort = { ...w.effort, [who]: Math.max(0, effortLeft(ctx, w, o) - 1) };
   else if (isSummoner(o))
@@ -141,7 +152,7 @@ export function unlink(ctx: WastesContext, w: WastesWorld, uid: string): string 
   const m = held(w, uid);
   if (!m?.linked) return 'it isn’t linked';
   const o = member(w, m.linked);
-  w.stash.magic = w.stash.magic.map((x) => (x === m ? { ...x, linked: null } : x));
+  change(pack(w), m, { linked: null });
   addLog(w, `${o?.name ?? 'Its owner'} unravels the link with ${itemLabel(ctx, m)}.`);
   return null;
 }
@@ -157,7 +168,7 @@ export function recharge(ctx: WastesContext, w: WastesWorld, uid: string): strin
   const left = effortLeft(ctx, w, o);
   if (left < 1) return `${o.name} has no Effort left today`;
   w.effort = { ...w.effort, [o.id]: left - 1 };
-  w.stash.magic = w.stash.magic.map((x) => (x === m ? { ...x, charges: (x.charges ?? 0) + 1 } : x));
+  change(pack(w), m, { charges: (m.charges ?? 0) + 1 });
   addLog(w, `${o.name} pours Effort into ${item.name}.`);
   return null;
 }
@@ -174,7 +185,7 @@ export function drink(
   const item = m && itemOf(ctx, m.item);
   const o = member(w, who);
   if (!m || item?.kind !== 'elixir') return 'no such elixir';
-  if (!o) return 'no such operator';
+  if (!o) return elsewhere(w, who) ?? 'no such operator';
   if (w.encounter) return 'not now';
   const healed = item.heal ? Math.max(0, roll(rng, item.heal).total) : 0;
   replaceOperator(w, who, (x) => ({ ...x, hp: Math.min(x.maxHp, x.hp + healed) }));
@@ -185,7 +196,8 @@ export function drink(
       Object.entries({ ...w.strain, [who]: rest }).filter(([, s]) => s > 0),
     );
   }
-  w.stash.magic = w.stash.magic.filter((x) => x !== m);
+  const goods = pack(w);
+  goods.magic = goods.magic.filter((x) => x !== m);
   // Any elixir burns out a zombie infection (Sam's call, 8f2).
   cureInfection(w, who, itemLabel(ctx, m));
   addLog(
@@ -198,7 +210,8 @@ export function drink(
 /** Sam's call: a shift of study on a grimoire; enough shifts teach the mage its spell. */
 export function study(ctx: WastesContext, w: WastesWorld, who: string, uid: string): string | null {
   const o = member(w, who);
-  const g = w.stash.grimoires.find((x) => x.uid === uid);
+  const goods = pack(w);
+  const g = goods.grimoires.find((x) => x.uid === uid);
   if (!o || !g) return 'no such grimoire';
   if (!isMage(o)) return `${o.name} isn't a Spellcaster`;
   if (o.spells.includes(g.spell)) return `${o.name} already knows it`;
@@ -206,17 +219,19 @@ export function study(ctx: WastesContext, w: WastesWorld, who: string, uid: stri
   const why = timeProblem(ctx, w, t.stepsPerShift);
   if (why) return why;
   passSteps(ctx, w, t.stepsPerShift);
+  if (turnedBefore(w, o, 'the shift’s study was done')) return null;
   const done = (g.studied[who] ?? 0) + 1;
   const name = ctx.data.spells.find((s) => s.id === g.spell)?.name ?? g.spell;
   if (done < t.shifts) {
-    w.stash.grimoires = w.stash.grimoires.map((x) =>
-      x === g ? { ...x, studied: { ...x.studied, [who]: done } } : x,
+    goods.grimoires = goods.grimoires.map((x) =>
+      x.uid === uid ? { ...x, studied: { ...x.studied, [who]: done } } : x,
     );
     addLog(w, `${o.name} studies the grimoire of ${name} (${done} of ${t.shifts}).`);
     return null;
   }
-  const studied = Object.fromEntries(Object.entries(g.studied).filter(([k]) => k !== who));
-  w.stash.grimoires = w.stash.grimoires.map((x) => (x === g ? { ...x, studied } : x));
+  goods.grimoires = goods.grimoires.map((x) =>
+    x.uid === uid ? { ...x, studied: without(x.studied, who) } : x,
+  );
   replaceOperator(w, who, (x) => ({ ...x, spells: [...x.spells, g.spell] }));
   addLog(w, `${o.name} learns ${name} from the grimoire.`);
   return null;

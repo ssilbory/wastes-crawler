@@ -17,9 +17,10 @@ import { docHere, surgery } from './doc.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
 import { DAY_SPENT } from './travel.ts';
-import { passDay } from './day.ts';
+import { passDays } from './rig-fights.ts';
 import { operatorSheet } from '../sheet.ts';
-import { cureInfection, passSteps } from './infection.ts';
+import { cureInfection, passSteps, turnedBefore } from './infection.ts';
+import { elsewhere, present } from './party.ts';
 import { addLog, replaceOperator, type WastesContext } from './world.ts';
 
 const opIn = (w: WastesWorld, id: string) => w.crew.find((o) => o.id === id);
@@ -38,7 +39,7 @@ export function treatFrailty(
   operatorId: string,
   pay: Payment,
 ): string | null {
-  const why = busy(w);
+  const why = busy(w) ?? elsewhere(w, operatorId);
   if (why) return why;
   const doc = docHere(ctx, w);
   if (!doc) return 'there’s no street doc here';
@@ -73,7 +74,7 @@ function resolveFrailty(
 }
 
 export function frailtyPhysicians(w: WastesWorld): Operator[] {
-  return w.crew.filter(
+  return present(w).filter(
     (o) =>
       o.skills.heal !== undefined &&
       o.foci.some((f) => f.id === 'healer' || f.id === 'cyberdoc') &&
@@ -89,7 +90,7 @@ export function treatCrewFrailty(
   physicianId: string,
   patientId: string,
 ): string | null {
-  const why = busy(w);
+  const why = busy(w) ?? elsewhere(w, patientId);
   if (why) return why;
   const physician = frailtyPhysicians(w).find((o) => o.id === physicianId);
   if (!physician) return 'treatment needs a Healer or Cyberdoc with a medical kit';
@@ -125,7 +126,7 @@ export function treatInfection(
   operatorId: string,
   pay: Payment,
 ): string | null {
-  const why = busy(w);
+  const why = busy(w) ?? elsewhere(w, operatorId);
   if (why) return why;
   const doc = docHere(ctx, w);
   if (!doc) return 'there’s no street doc here';
@@ -144,18 +145,23 @@ export function treatInfection(
 export function bedRest(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
   const why = busy(w);
   if (why) return why;
-  if (w.frail.length === 0) return 'no one is Frail';
+  const resting = new Set(present(w).map((o) => o.id));
+  if (!w.frail.some((f) => resting.has(f.id))) return 'no one is Frail';
   if (siteHere(ctx, w)?.kind !== 'settlement') return 'rest up in a settlement';
-  const medic = w.crew.some(
+  const medic = present(w).some(
     (o) =>
       o.skills.heal !== undefined &&
       !w.frail.some((f) => f.id === o.id) &&
       o.inventory.some((i) => i.kind === 'gear' && MEDKITS.includes(i.id)),
   );
   if (!docHere(ctx, w) && !medic) return 'bed rest needs a doc, or a medic with a medkit';
-  for (let i = 0; i < BED_REST_DAYS; i++) passDay(ctx, w, rng);
-  addLog(w, `Day ${w.day}. A week of bed rest cures the crew's Frailty.`);
-  w.frail = [];
+  passDays(ctx, w, rng, BED_REST_DAYS);
+  if (!w.frail.some((f) => resting.has(f.id))) {
+    addLog(w, `Day ${w.day}. No one Frail is left to cure.`);
+    return null;
+  }
+  addLog(w, `Day ${w.day}. A week of bed rest cures the ${w.away ? 'party' : 'crew'}'s Frailty.`);
+  w.frail = w.frail.filter((f) => !resting.has(f.id));
   return null;
 }
 
@@ -170,7 +176,7 @@ export function therapy(
   operatorId: string,
   pay: Payment,
 ): string | null {
-  const why = busy(w);
+  const why = busy(w) ?? elsewhere(w, operatorId);
   if (why) return why;
   if (!docHere(ctx, w)) return 'there’s no clinic here';
   const o = opIn(w, operatorId);
@@ -188,7 +194,8 @@ export function therapy(
   const fee = priceHere(ctx, w, THERAPY_WEEK_COST);
   const unpaid = paymentProblem(siteHere(ctx, w) as WastesSite, pay) ?? payFor(ctx, w, fee, pay);
   if (unpaid) return unpaid;
-  for (let i = 0; i < THERAPY_DAYS; i++) passDay(ctx, w, rng);
+  passDays(ctx, w, rng, THERAPY_DAYS);
+  if (turnedBefore(w, o, 'the week of therapy was over')) return null;
   const after = opIn(w, operatorId) as Operator;
   update(w, { ...after, alienation: after.alienation - 1 });
   addLog(w, `Day ${w.day}. A week of therapy eases ${o.name}'s Alienation.`);

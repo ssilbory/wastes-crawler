@@ -43,13 +43,13 @@ describe('a Chrome Wastes save slot', () => {
 
   it('brings a first-version save up to date with no known foes or level-ups', () => {
     const w = world();
-    const old: Partial<typeof w> = { ...w, version: 1 as unknown as 5 };
+    const old: Partial<typeof w> = { ...w, version: 1 as unknown as 6 };
     delete old.foes;
     delete old.levelUps;
     expect(readWastesSlot(JSON.stringify(old))).toEqual({ kind: 'world', world: w });
     expect(migrateWastesWorld(null)).toBeNull();
-    const now = { version: 5, passengers: [], freedCaptive: null };
-    expect(migrateWastesWorld({ version: 5 })).toEqual({ version: 5 });
+    const now = { version: 6, passengers: [], freedCaptive: null, away: null };
+    expect(migrateWastesWorld({ version: 6 })).toEqual({ version: 6 });
     expect(migrateWastesWorld({ version: 3 })).toEqual(now);
   });
 

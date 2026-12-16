@@ -18,6 +18,7 @@ import {
 } from './modded-gear.ts';
 import type { Payment } from './money.ts';
 import { busy } from './sites.ts';
+import { elsewhere, pack } from './party.ts';
 import { addLog, type WastesContext } from './world.ts';
 
 /** A project under way, with its mod and the weapon or armor it goes on. */
@@ -97,7 +98,7 @@ export function startProject(
   if (offer.problem) return offer.problem;
   const unpaid = payForMod(ctx, w, offer.dollars, pay);
   if (unpaid) return unpaid;
-  w.stash.components -= offer.components;
+  pack(w).components -= offer.components;
   const serial = splitUnit(w, place);
   w.modProjects = [...w.modProjects, { serial, mod: id, left: offer.days, paid: offer.components }];
   addLog(
@@ -118,8 +119,10 @@ export function cancelProject(ctx: WastesContext, w: WastesWorld, serial: string
   if (why) return why;
   const p = openProjects(ctx, w).find((x) => x.project.serial === serial);
   if (!p) return 'no such project';
+  const gone = elsewhere(w, p.gear.place.owner);
+  if (gone) return gone;
   const back = stripRefund(p.project.paid);
-  w.stash.components += back;
+  pack(w).components += back;
   close(w, serial);
   rejoinStack(w, serial);
   addLog(

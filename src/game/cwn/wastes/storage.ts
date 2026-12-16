@@ -5,6 +5,7 @@ import type { Operator, OperatorItem, WastesWorld } from '../../../data/schemas/
 import type { Rng } from '../../../rules/rng.ts';
 import { spend } from '../crawl/hazards.ts';
 import { deckOf, fileSlots, loadPrograms } from '../hacking.ts';
+import { elsewhere, onFoot } from './party.ts';
 import { replaceOperator, type WastesContext } from './world.ts';
 
 export const RELOAD_MINUTES = 15;
@@ -23,8 +24,12 @@ export function transferBlock(w: WastesWorld, id: string): string | null {
   if (w.encounter || w.crawl?.fight) return 'Finish the encounter first.';
   if (w.net?.hacker === id) return 'Jack out before transferring gear or programs.';
   if (w.crawl?.hacker?.id === id) return 'Return to the crew first.';
-  return null;
+  const gone = elsewhere(w, id);
+  return gone && `${gone}.`;
 }
+
+/** Whether the rig, and the program library in it, is in reach. */
+export const atRig = (w: WastesWorld): boolean => !w.crawl && !onFoot(w);
 
 export type ProgramPlace = 'stick' | 'deck' | 'rig';
 
@@ -58,8 +63,8 @@ export function moveCode(
   if (!o?.programs.some((p) => p.id === id)) return 'No such program.';
   const from = placeOf(ctx, o, id);
   if (from === destination) return ALREADY[destination];
-  if (w.crawl && from === 'rig') return 'That program is back at the rig.';
-  if (w.crawl && destination === 'rig') return 'Return to the rig first.';
+  if (!atRig(w) && from === 'rig') return 'That program is back at the rig.';
+  if (!atRig(w) && destination === 'rig') return 'Return to the rig first.';
   if (destination === 'deck') {
     const result = loadPrograms(ctx.data, o, [...o.loaded, id], fileSlots(w, o));
     if (!result.ok) return result.reason;

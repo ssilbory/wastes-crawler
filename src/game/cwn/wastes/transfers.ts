@@ -3,7 +3,7 @@
 import type { Operator, OperatorItem, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { spend } from '../crawl/hazards.ts';
-import { transferBlock, stickInUse, RELOAD_MINUTES, onDeck } from './storage.ts';
+import { atRig, transferBlock, stickInUse, RELOAD_MINUTES, onDeck } from './storage.ts';
 import { deckOf, fileSlots, loadPrograms } from '../hacking.ts';
 import { takeOne } from './inventory.ts';
 import { writeRoom, writtenCount } from './codesmith.ts';
@@ -24,7 +24,7 @@ function moveProgram(
   const program = from.programs.find((p) => p.id === id);
   if (!program) return 'No such program.';
   const onStick = from.onStick.includes(id);
-  if (w.crawl && !onStick && !onDeck(ctx, from, id)) return 'That program is back at the rig.';
+  if (!atRig(w) && !onStick && !onDeck(ctx, from, id)) return 'That program is back at the rig.';
   if (to.programs.some((p) => p.id === id)) return `${to.name} already owns that program.`;
   if (!deckOf(ctx.data, to)) return `${to.name} needs a deck in use.`;
   if (program.from === 'written' && writtenCount(to) >= writeRoom(to))

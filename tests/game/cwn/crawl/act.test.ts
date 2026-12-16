@@ -8,7 +8,8 @@ import {
   endCrawlFight,
   sentryCombatant,
 } from '../../../../src/game/cwn/crawl/fight.ts';
-import { groupSize, harm } from '../../../../src/game/cwn/crawl/hazards.ts';
+import { groupSize } from '../../../../src/game/cwn/wastes/meetings.ts';
+import { harm } from '../../../../src/game/cwn/crawl/hazards.ts';
 import { here } from '../../../../src/game/cwn/crawl/levels.ts';
 import { enterSite, stepCrew, takeStairs, turnCrew } from '../../../../src/game/cwn/crawl/walk.ts';
 import { createRng } from '../../../../src/rules/rng.ts';

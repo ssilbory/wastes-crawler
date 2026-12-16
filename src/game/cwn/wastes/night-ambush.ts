@@ -5,10 +5,10 @@ import type { CampPlan, WastesEncounter, WastesWorld } from '../../../data/schem
 import { cwnPcWinsOpposed } from '../../../rules/cwn/core.ts';
 import { rollDice } from '../../../rules/dice.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { canWork, jobCheck } from './camp-plan.ts';
-import { rollEncounter } from './encounters.ts';
+import { canWork, jobCheck } from './camp-checks.ts';
+import { foeSkill, rollEncounter } from './meetings.ts';
 import { viewOf } from './map.ts';
-import { foeSkill } from './road.ts';
+import { party } from './party.ts';
 import { siteHere } from './sites.ts';
 import type { WastesContext } from './world.ts';
 
@@ -23,7 +23,7 @@ const mindless = (ctx: WastesContext, e: WastesEncounter): boolean =>
 
 /** 1.6.1 Alert: an operator who can't be surprised wakes the crew. */
 const alert = (w: WastesWorld): boolean =>
-  w.crew.some((o) => canWork(o) && o.foci.some((f) => f.id === 'alert'));
+  party(w).some((o) => canWork(o) && o.foci.some((f) => f.id === 'alert'));
 
 /** Whether any watcher's Wis/Notice beats the foes' one 2d6 + skill modifier roll; PCs win ties (2.3.4). */
 function watchSpots(
@@ -33,7 +33,7 @@ function watchSpots(
   plan: CampPlan,
   e: WastesEncounter,
 ): boolean {
-  const watchers = w.crew.filter((o) => plan[o.id] === 'watch' && canWork(o));
+  const watchers = party(w).filter((o) => plan[o.id] === 'watch' && canWork(o));
   if (watchers.length === 0) return false;
   const sneak =
     e.kind === 'machine'

@@ -9,7 +9,7 @@ import { planFor } from './camp-plan.ts';
 import { camp, DAY_SPENT, driveTo } from './travel.ts';
 import { addLog, rigDaily, type WastesContext } from './world.ts';
 
-/** How many nights the rig will camp on one journey before it waits for the player. */
+/** How many nights the crew will camp on one journey before it waits for the player. */
 export const MAX_NIGHTS = 14;
 export const LOW_FUEL = 'fuel is running low: refuel before travelling on';
 
@@ -30,15 +30,16 @@ export function travelTo(
   maxNights = MAX_NIGHTS,
   trail?: Hex[],
 ): string | null {
-  if (there(w, to)) return 'the rig is already there';
+  const { away } = w;
+  if (there(w, to)) return `the ${away ? 'party' : 'rig'} is already there`;
   for (let nights = 0; ; nights++) {
     const why = driveTo(ctx, w, to, rng, trail);
     if (why !== DAY_SPENT) return why;
     if (nights >= maxNights) return `still on the road after ${maxNights} nights: travel on`;
     // The day ran out on the open road, so nothing stands in the way of camping.
     camp(ctx, w, rng, planFor(ctx, w));
-    if (w.over || w.encounter) return null;
-    if (fuelLeft(w) < rigDaily(ctx, w)) {
+    if (w.over || w.encounter || w.away !== away) return null;
+    if (!away && fuelLeft(w) < rigDaily(ctx, w)) {
       addLog(w, 'The rig stops: the fuel won’t last another day’s driving.');
       return LOW_FUEL;
     }

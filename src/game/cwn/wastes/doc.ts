@@ -18,7 +18,9 @@ import { careKey, livingStrain } from './care.ts';
 import { stockRng } from './market.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
-import { passDay } from './day.ts';
+import { turnedBefore } from './infection.ts';
+import { passDays } from './rig-fights.ts';
+import { gain, elsewhere, pack } from './party.ts';
 import { addLog, replaceOperator, type WastesContext } from './world.ts';
 import { raceCyber, racePrice } from '../race.ts';
 
@@ -117,13 +119,14 @@ export function install(
   syndromes: readonly string[],
   pay: Payment,
 ): string | null {
-  const why = busy(w);
+  const why = busy(w) ?? elsewhere(w, operatorId);
   if (why) return why;
   const doc = docHere(ctx, w);
   if (!doc) return 'there’s no street doc here';
   const o = opIn(w, operatorId);
   if (!o) return 'no such operator';
-  const at = w.stash.implants.findIndex((i) => i.id === id);
+  const goods = pack(w);
+  const at = goods.implants.findIndex((i) => i.id === id);
   if (carried ? at < 0 : !cyberShelf(ctx, w).some((s) => s.id === id))
     return carried ? 'the crew carries no such implant' : 'that isn’t on the shelf';
   const problem = installProblem(ctx, w, o, id, syndromes);
@@ -132,13 +135,13 @@ export function install(
   const unpaid =
     paymentProblem(siteHere(ctx, w) as WastesSite, pay) ?? payFor(ctx, w, q.price + q.fee, pay);
   if (unpaid) return unpaid;
-  if (carried) w.stash.implants = w.stash.implants.filter((_, i) => i !== at);
+  if (carried) goods.implants = goods.implants.filter((_, i) => i !== at);
   const s = system(ctx, id);
   const result = surgeryResult(surgery(rng, doc, carried ? 0 : NEW_CYBER_BONUS), q.difficulty);
   const patient = opIn(w, operatorId) as Operator;
   if (result === 'failure') {
     update(w, { ...patient, hp: 1 });
-    w.stash.implants = [...w.stash.implants, { id }];
+    goods.implants = [...goods.implants, { id }];
     addLog(w, `${doc.name}'s surgery on ${o.name} fails; the ${s.name} comes back out, used.`);
   } else {
     const roll = result === 'complication' ? rollComplication(rng) : null;
@@ -181,7 +184,8 @@ export function install(
         : `${doc.name} puts ${s.name} into ${o.name}.`,
     );
   }
-  for (let i = 0; i < q.days; i++) passDay(ctx, w, rng);
+  passDays(ctx, w, rng, q.days);
+  if (turnedBefore(w, o, 'they were back on their feet')) return null;
   if (q.days > 0) addLog(w, `Day ${w.day}. ${o.name} is back on their feet.`);
   return null;
 }
@@ -198,7 +202,7 @@ export function removeCyber(
   id: string,
   pay: Payment,
 ): string | null {
-  const why = busy(w);
+  const why = busy(w) ?? elsewhere(w, operatorId);
   if (why) return why;
   const doc = docHere(ctx, w);
   if (!doc) return 'there’s no street doc here';
@@ -214,7 +218,8 @@ export function removeCyber(
     Object.entries(w.cyberCare).filter(([k]) => k !== careKey(o.id, id)),
   );
   const intact = surgery(rng, doc, 0) >= q.difficulty;
-  if (intact) w.stash.implants = [...w.stash.implants, { id }];
+  const goods = pack(w);
+  if (intact) goods.implants = [...goods.implants, { id }];
   addLog(
     w,
     `${doc.name} takes the ${system(ctx, id).name} out of ${o.name}${intact ? ' intact' : ', ruined'}.`,
@@ -232,12 +237,13 @@ export function sellImplant(
   const why = busy(w);
   if (why) return why;
   if (!docHere(ctx, w)) return 'there’s no street doc here';
-  const at = w.stash.implants.findIndex((i) => i.id === id);
+  const goods = pack(w);
+  const at = goods.implants.findIndex((i) => i.id === id);
   if (at < 0) return 'the crew carries no such implant';
   const dollars = sellPrice(system(ctx, id).cost, ctx.content.market.sellPercent);
   const got = Math.floor(dollars / ctx.content.currency[take === 'bullets' ? 'bullet' : 'scrap']);
-  w.stash.implants = w.stash.implants.filter((_, i) => i !== at);
-  w.stash[take] += got;
+  goods.implants = goods.implants.filter((_, i) => i !== at);
+  gain(w, take, got);
   addLog(w, `The doc buys the ${system(ctx, id).name} for ${got} ${take}.`);
   return null;
 }

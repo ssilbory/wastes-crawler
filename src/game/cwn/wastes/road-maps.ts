@@ -4,6 +4,7 @@ import { hexKey, type Hex } from '../../../rules/hex.ts';
 import { route, viewOf } from './map.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
+import { paceOf } from './travel.ts';
 import { addLog, type WastesContext } from './world.ts';
 
 interface ChartedRoute {
@@ -21,7 +22,7 @@ interface RoadMap {
 export function roadMapOffer(ctx: WastesContext, w: WastesWorld): RoadMap | null {
   const seller = siteHere(ctx, w);
   if (busy(w) || !seller || seller.kind === 'crawl') return null;
-  const travel = ctx.content.travel;
+  const travel = paceOf(ctx, w);
   const current = viewOf(ctx.content, w.map);
   const steps = (view: ReturnType<typeof viewOf>, path: Hex[]) =>
     path.reduce((total, h) => total + hexSteps(view.danger(h) === 'road', travel), 0);

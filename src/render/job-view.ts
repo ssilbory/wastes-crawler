@@ -8,6 +8,7 @@ import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
 import { courseTo, placeText } from './passenger-view.ts';
 import { captiveOf, homeOf } from '../game/cwn/wastes/captives.ts';
+import { packs } from '../game/cwn/wastes/party.ts';
 import { passengerFor } from '../game/cwn/wastes/passengers.ts';
 
 /** What a job pays, and when it is more than a trip back to its payer. */
@@ -88,7 +89,7 @@ export function jobNote(ctx: WastesContext, w: WastesWorld, id: string): JobNote
     return st.status === 'done'
       ? note('Completed', job.completion)
       : note('Done: collect the pay', `${payerOf(ctx.jobs, job).name} has the pay.`);
-  return o.kind === 'fetch' && heldAt(w, id, o) >= 0
+  return o.kind === 'fetch' && packs(w).some((p) => heldAt(p, id, o) >= 0)
     ? note('Ready to deliver', o.back)
     : note('In progress', o.text);
 }
@@ -98,7 +99,9 @@ export function dropWarning(w: WastesWorld, id: string): string {
   if (w.quests[id]?.status === 'ready') return 'Abandon it, and the pay it has earned';
   const escort = passengerFor(w, 'escort', id);
   if (escort) return `Abandon it, and put ${escort.name} off`;
-  return w.stash.cargo.some((c) => c.job === id) ? 'Abandon it, and its cargo' : 'Abandon this job';
+  return packs(w).some((p) => p.cargo.some((c) => c.job === id))
+    ? 'Abandon it, and its cargo'
+    : 'Abandon this job';
 }
 
 /** Every job taken and not given up: those under way first, then those done. */

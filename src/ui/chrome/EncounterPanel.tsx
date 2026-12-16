@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
-import { foeName, passBy } from '../../game/cwn/wastes/encounters.ts';
+import { foeName } from '../../game/cwn/wastes/meetings.ts';
+import { passBy } from '../../game/cwn/wastes/encounters.ts';
 import { heldBy } from '../../game/cwn/wastes/captives.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
 import { fightWays } from '../../game/cwn/wastes/threat.ts';

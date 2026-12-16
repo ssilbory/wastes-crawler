@@ -1,15 +1,8 @@
 // Getting away on the road (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Road fights):
-// running from foes in vehicles (vendor/cwn-srd/ 2.6.2 Vehicle Chases), driving off from foes on
-// foot under a parting volley, and mending the rig at camp (3.9.1, and the Disabled call).
-import type { WastesEncounter, WastesWorld, Creature } from '../../../data/schemas/cwn/index.ts';
-import {
-  canRepairVehicle,
-  catchesUp,
-  chaseRoll,
-  fieldFix,
-  repairCost,
-  repairPerDay,
-} from '../../../rules/cwn/vehicles.ts';
+// running from foes in vehicles (vendor/cwn-srd/ 2.6.2 Vehicle Chases), and driving off from foes
+// on foot under a parting volley.
+import type { WastesEncounter, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import { catchesUp, chaseRoll } from '../../../rules/cwn/vehicles.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { bestAttack } from '../combat/ai.ts';
 import { attack, isUp } from '../combat/attack.ts';
@@ -19,7 +12,9 @@ import { vehicleStats } from '../vehicles.ts';
 import { bringBackCrew } from './aftermath.ts';
 import { bringBackPassengers } from './parting.ts';
 import { viewOf } from './map.ts';
-import { siteHere } from './sites.ts';
+import { onFoot, present } from './party.ts';
+import { foeSkill } from './meetings.ts';
+import { beaten, nextFight } from './rig-fights.ts';
 import { crewSide, footFoes, passengerSide } from './road-fight.ts';
 import { addLog, rigStats, type WastesContext } from './world.ts';
 
@@ -33,15 +28,11 @@ function stuck(w: WastesWorld): string | null {
   if (w.over) return 'the game is over';
   if (!w.encounter) return 'there is no one here';
   if (!w.encounter.hostile) return 'they mean no harm: drive on';
+  if (onFoot(w)) return 'the rig is parked out of reach: fight on foot';
   if (w.encounter.caught) return 'they have the rig: fight';
   if (w.encounter.ambush === 'surprised') return 'they have the camp: fight';
   return w.rig.hp > 0 ? null : 'the rig is disabled';
 }
-
-/** A foe driver's skill: an SRD NPC's, or a creature's line's (8g). */
-export const foeSkill = (ctx: WastesContext, e: { id: string }): number =>
-  ctx.data.npcs.find((n) => n.id === e.id)?.skill ??
-  (ctx.content.creatures.find((c) => c.id === e.id) as Creature).line.skill;
 
 /** A chase's dice (2.6.2), for the chase screen: who drove, the pace, and each pursuer's roll. */
 export interface ChaseResult {
@@ -77,6 +68,7 @@ export function chase(ctx: WastesContext, w: WastesWorld, rng: Rng): ChaseResult
   if (caught === 0) {
     w.encounter = null;
     addLog(w, `${at.name} floors it, and the rig leaves them behind.`);
+    nextFight(ctx, w, rng);
     return result;
   }
   enc.count = caught;
@@ -119,60 +111,15 @@ export function driveOff(ctx: WastesContext, w: WastesWorld, rng: Rng): string |
   if (isUp(b.combatants[0] as Combatant)) {
     w.encounter = null;
     addLog(w, 'The rig drives off.');
+    nextFight(ctx, w, rng);
+  } else if (present(w).length === 0) {
+    // No one at a parked rig lived to fight on.
+    w.encounter = null;
+    beaten(ctx, w, w.away, false);
+    nextFight(ctx, w, rng);
   } else {
     enc.caught = true;
     addLog(w, 'The rig is stopped, and the crew must fight on foot.');
   }
   return null;
-}
-
-/** Whether the crew includes an Ace Driver or Roamer, who scrounge parts for free (3.9.1). */
-const scrounger = (w: WastesWorld) =>
-  w.crew.some((o) => o.foci.some((f) => f.id === 'ace-driver' || f.id === 'roamer'));
-
-/** A Tool Rack or a workshop can get a disabled rig running (Chrome Wastes: Field fix). */
-export const canFieldFix = (ctx: WastesContext, w: WastesWorld): boolean =>
-  rigStats(ctx, w).services.includes('tool-rack') || siteHere(ctx, w)?.services.workshop != null;
-
-/** A night's camp job on the rig (Sam's call, Camp): repair times this, and a field fix anywhere. */
-export interface RigWork {
-  times: number;
-  fieldFix: boolean;
-}
-
-/**
- * A day at camp spent on the rig. Disabled: a day's work with a Tool Rack or at a workshop
- * brings it to 1 HP. Otherwise the best technician mends 1 + Fix + Drive HP (3.9.1), paying
- * $200 an HP in scrap unless a scrounger is aboard.
- */
-export function repairRig(
-  ctx: WastesContext,
-  w: WastesWorld,
-  work: RigWork = { times: 1, fieldFix: false },
-): void {
-  const stats = rigStats(ctx, w);
-  if (w.rig.hp === 0) {
-    if (!work.fieldFix && !canFieldFix(ctx, w)) return;
-    w.rig.hp = fieldFix(w.rig.hp);
-    addLog(w, 'The crew spends the day getting the rig running again.');
-    return;
-  }
-  const skill = (o: WastesWorld['crew'][number], id: string) => o.skills[id] ?? null;
-  const techs = w.crew.filter((o) => canRepairVehicle(skill(o, 'fix'), skill(o, 'drive')));
-  const rate = Math.max(0, ...techs.map((o) => repairPerDay(skill(o, 'fix'), skill(o, 'drive'))));
-  let hp = Math.min(stats.hp - w.rig.hp, rate * work.times);
-  if (hp <= 0) return;
-  let paid = 0;
-  if (!scrounger(w)) {
-    const per = Math.ceil(repairCost(1, false) / ctx.content.currency.scrap);
-    hp = Math.min(hp, Math.floor(w.stash.scrap / per));
-    paid = hp * per;
-    w.stash.scrap -= paid;
-  }
-  if (hp === 0) {
-    addLog(w, 'The rig needs scrap for parts.');
-    return;
-  }
-  w.rig.hp += hp;
-  addLog(w, `The crew mends ${hp} HP of the rig${paid > 0 ? ` with ${paid} scrap` : ''}.`);
 }

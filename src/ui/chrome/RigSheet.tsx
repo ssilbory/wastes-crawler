@@ -1,5 +1,5 @@
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
-import { canFieldFix } from '../../game/cwn/wastes/road.ts';
+import { canFieldFix } from '../../game/cwn/wastes/repairs.ts';
 import { fittingsOf } from '../../game/cwn/vehicles.ts';
 import { modsOf } from '../../game/cwn/vehicle-mods.ts';
 import { modSlots } from '../../game/cwn/wastes/upkeep.ts';

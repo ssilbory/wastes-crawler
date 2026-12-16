@@ -10,6 +10,7 @@ import { learnableSpells } from '../magic.ts';
 import { stockRng } from './market.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
+import { gain, pack } from './party.ts';
 import { addLog, type WastesContext } from './world.ts';
 
 const GRIMOIRE = 'grimoire:';
@@ -64,7 +65,7 @@ export function buyMagic(
 
 /** What a magic item or grimoire fetches: the usual share of its house price, unknown or not. */
 export function magicWorth(ctx: WastesContext, uid: string, w: WastesWorld): number {
-  const m = w.stash.magic.find((x) => x.uid === uid);
+  const m = pack(w).magic.find((x) => x.uid === uid);
   const t = ctx.rules.magic.treasure;
   const price = m ? (itemOf(ctx, m.item)?.price ?? 0) : t.grimoire.price;
   return sellPrice(price, ctx.content.market.sellPercent);
@@ -81,16 +82,17 @@ export function sellMagic(
   if (why) return why;
   const site = siteHere(ctx, w);
   if (!site?.services.trade) return 'there’s no trade post here';
-  const m = w.stash.magic.find((x) => x.uid === uid);
-  const g = w.stash.grimoires.find((x) => x.uid === uid);
+  const goods = pack(w);
+  const m = goods.magic.find((x) => x.uid === uid);
+  const g = goods.grimoires.find((x) => x.uid === uid);
   if (!m && !g) return 'the crew doesn’t have that';
   if (m?.linked) return 'unlink it first';
   const got = Math.floor(
     magicWorth(ctx, uid, w) / ctx.content.currency[take === 'bullets' ? 'bullet' : 'scrap'],
   );
-  w.stash.magic = w.stash.magic.filter((x) => x !== m);
-  w.stash.grimoires = w.stash.grimoires.filter((x) => x !== g);
-  w.stash[take] += got;
+  goods.magic = goods.magic.filter((x) => x !== m);
+  goods.grimoires = goods.grimoires.filter((x) => x !== g);
+  gain(w, take, got);
   const name = m ? itemLabel(ctx, m) : 'a grimoire';
   addLog(w, `The crew sells ${name} at ${site.name} for ${got} ${take}.`);
   return null;

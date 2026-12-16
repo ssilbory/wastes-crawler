@@ -22,6 +22,7 @@ import { effortMaxOf, isMage } from '../magic.ts';
 import { isSummoner, summonEffortMaxOf } from '../summoning.ts';
 import { operatorSheet } from '../sheet.ts';
 import { around, viewOf } from './map.ts';
+import { rigCrew } from './party.ts';
 import { checkRig, chipIn } from './rig-design.ts';
 
 /** Everything the wastes read. */
@@ -57,12 +58,13 @@ export const fittedMods = (w: WastesWorld): string[] => [...w.rig.mods, ...aceMo
 /**
  * The rig's mods that work (vendor/cwn-srd/ 2.8.3): factory mods, the rest unless their id is
  * backlogged, and Ace Driver 2's free one while its driver is in the crew. The backlog names
- * built mods only, so a factory copy of a backlogged id still works.
+ * built mods only, so a factory copy of a backlogged id still works. With the crew split, the
+ * driver must be with the rig.
  */
 export function workingMods(w: WastesWorld): string[] {
   const factory = factorySlots(w);
   const built = w.rig.mods.filter((m, i) => factory.has(i) || !(m in w.rig.backlog));
-  return w.crew.some((o) => o.id === w.rig.ace?.driver) ? [...built, ...aceMod(w)] : built;
+  return rigCrew(w).some((o) => o.id === w.rig.ace?.driver) ? [...built, ...aceMod(w)] : built;
 }
 
 export type RigDesign = { model: string; fittings: string[]; weapons: string[] };
@@ -95,10 +97,10 @@ export function rigTank(ctx: WastesContext, w?: WastesWorld, mods?: string[]): n
 export const fittedTank = (ctx: WastesContext, w: WastesWorld): number =>
   rigTank(ctx, w, fittedMods(w));
 
-/** How far the crew sees from the rig, in hexes (Sam's call, Sight). */
+/** How far the crew sees, in hexes (Sam's call, Sight). */
 export const SIGHT = 2;
 
-/** Marks the hexes around the rig seen. */
+/** Marks the hexes around the party seen. */
 export function explore(world: WastesWorld, ctx: WastesContext): void {
   const view = viewOf(ctx.content, world.map);
   const seen = new Set(world.explored[world.map] ?? []);
@@ -277,6 +279,7 @@ export function newWastesWorld(
     scouted: {},
     dronesFlown: [],
     encounter: null,
+    away: null,
     foes: {},
     levelUps: {},
     log: [],

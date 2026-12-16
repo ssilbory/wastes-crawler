@@ -2,17 +2,18 @@
 // rig, or killed in a fight. Either ends an escort's job for good, and a captive's rescue.
 import type { Passenger, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import type { Battle, Combatant } from '../combat/types.ts';
+import type { Battle } from '../combat/types.ts';
 import { loseEscort } from '../jobs/progress.ts';
 import { tendDying } from './aftermath.ts';
 import { takeFreed } from './captives.ts';
+import { needsRig } from './party.ts';
 import { removePassenger, seatFree } from './passengers.ts';
 import { busy } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
 
 /** Puts a passenger off the rig where it stands. */
 export function putOff(ctx: WastesContext, w: WastesWorld, id: string): string | null {
-  const why = busy(w);
+  const why = busy(w) ?? needsRig(w);
   if (why) return why;
   const p = w.passengers.find((x) => x.id === id);
   if (!p) return 'no one by that name is aboard';
@@ -47,8 +48,9 @@ export function bringBackPassengers(ctx: WastesContext, w: WastesWorld, b: Battl
   const fought = b.combatants.filter((c) => c.kind === 'passenger');
   tendDying(w, b, fought, rng);
   for (const p of w.passengers) {
-    // Every passenger is in every fight at the rig.
-    const c = fought.find((x) => x.id === p.id) as Combatant;
+    const c = fought.find((x) => x.id === p.id);
+    // A party on foot fights without them; they're in every fight at the rig.
+    if (!c) continue;
     if (c.status === 'dead') killed(ctx, w, p);
     else p.hp = c.status === 'up' || c.status === 'fled' ? c.hp : 1;
   }

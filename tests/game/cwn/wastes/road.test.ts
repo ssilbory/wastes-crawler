@@ -3,7 +3,8 @@ import type { WastesContent, WastesEncounter } from '../../../../src/data/schema
 import { autoResolve } from '../../../../src/game/cwn/combat/ai.ts';
 import { beginFight, endFight } from '../../../../src/game/cwn/wastes/encounters.ts';
 import { crewSide, riders } from '../../../../src/game/cwn/wastes/road-fight.ts';
-import { chase, driveOff, repairRig, run } from '../../../../src/game/cwn/wastes/road.ts';
+import { repairRig } from '../../../../src/game/cwn/wastes/repairs.ts';
+import { chase, driveOff, run } from '../../../../src/game/cwn/wastes/road.ts';
 import { camp, step } from '../../../../src/game/cwn/wastes/travel.ts';
 import { newWastesWorld, type WastesContext } from '../../../../src/game/cwn/wastes/world.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
