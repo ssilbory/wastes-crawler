@@ -11,7 +11,7 @@ import { addLog, type WastesContext } from './world.ts';
 /** The fight at the rig comes up once the party has none; true if there was one. */
 export function fightAtRig(w: WastesWorld): boolean {
   const { away } = w;
-  if (w.over || w.encounter || !away?.rigEncounter) return false;
+  if (w.over || w.encounter || !away?.rigEncounter || rigCrew(w).length === 0) return false;
   w.encounter = away.rigEncounter;
   away.rigEncounter = null;
   addLog(w, 'Those who stayed with the rig face the foes there.');
@@ -50,7 +50,13 @@ export function beaten(
 export function nextFight(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
   if (fightAtRig(w)) return;
   const { away } = w;
-  if (w.over || w.encounter || !away?.beaten) return;
+  if (w.over || w.encounter || !away) return;
+  // Those who would have faced them turned first.
+  if (away.rigEncounter) {
+    away.rigEncounter = null;
+    rob(ctx, w, away);
+  }
+  if (!away.beaten) return;
   if (rigCrew(w).length === 0) {
     lost(w);
     return;

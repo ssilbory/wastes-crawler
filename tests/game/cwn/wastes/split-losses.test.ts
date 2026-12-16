@@ -4,6 +4,7 @@ import { harm } from '../../../../src/game/cwn/crawl/hazards.ts';
 import { enterSite, leaveSite } from '../../../../src/game/cwn/crawl/walk.ts';
 import { jackIn, tiedToJack } from '../../../../src/game/cwn/net/session.ts';
 import { passDay } from '../../../../src/game/cwn/wastes/day.ts';
+import { passDays } from '../../../../src/game/cwn/wastes/rig-fights.ts';
 import { leaveRig } from '../../../../src/game/cwn/wastes/leave.ts';
 import { afterLoss, loseOperator } from '../../../../src/game/cwn/wastes/losses.ts';
 import { spendNight } from '../../../../src/game/cwn/wastes/night.ts';
@@ -206,6 +207,15 @@ describe('a party lost to infection', () => {
     Object.assign(w, { infected: ['c'], strain: { c: 99 } });
     passDay(calm, w, dice());
     expect([ids(w), away(w).stayed, away(w).nights]).toEqual([['a', 'b'], [], 1]);
+  });
+
+  it('leaves the rig to the foes there when no one is left to face them', () => {
+    const w = splitCrew(['c']);
+    Object.assign(w, { infected: ['c'], strain: { c: 99 } });
+    away(w).rigEncounter = thugs('rig');
+    passDays(calm, w, dice(), 1);
+    expect([ids(w), w.encounter, away(w).rigEncounter]).toEqual([['a', 'b'], null, null]);
+    expect([away(w).lastNight?.event, w.rig.spare]).toEqual(['robbed', 0]);
   });
 });
 
