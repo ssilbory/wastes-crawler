@@ -420,7 +420,7 @@
   }
 
   /* A character sheet popup takes nearly the whole screen (builder.css). */
-  .sheet-popup {
+  .sheet-dialog.sheet-popup {
     inset: 8px;
   }
 
