@@ -9,10 +9,10 @@ import { buySupplies, sell } from '../../../../src/game/cwn/wastes/market.ts';
 import { cancelProject, startProject } from '../../../../src/game/cwn/wastes/mod-projects.ts';
 import { upkeepPlan } from '../../../../src/game/cwn/wastes/mod-upkeep.ts';
 import { payFor, payFromStash } from '../../../../src/game/cwn/wastes/money.ts';
-import { ritualSummon } from '../../../../src/game/cwn/wastes/spirits.ts';
+import { callSpirit, dispelSpirit, ritualSummon } from '../../../../src/game/cwn/wastes/spirits.ts';
 import { atRig, transferBlock } from '../../../../src/game/cwn/wastes/storage.ts';
 import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
-import { graced } from '../mage-fixture.ts';
+import { graced, summoner } from '../mage-fixture.ts';
 import { operator, tinyCtx } from './helpers.ts';
 import { gearOf, inTown, modded, shop, tech } from './mod-helpers.ts';
 import { away, calm, dice, splitCrew } from './split-helpers.ts';
@@ -88,6 +88,32 @@ describe('work that needs the rig, or someone who isn’t there', () => {
     expect(learnArt(tinyCtx, w, 'g', 'spiritbane')).toBe('Gil is with the rig');
     expect(darkenArts(tinyCtx, w, 'g', ['brazen-thews'])).toBe('Gil is with the rig');
     expect(w.crew[0]?.arts).toEqual(arts);
+  });
+
+  it('neither calls nor dispels the spirit of a summoner with the other group', () => {
+    const wolf = { id: 'wolf', name: 'Wolf', form: 'physical-form-i', powers: ['violent-will'] };
+    const sum = summoner({ id: 's', name: 'Sal', level: 3, designs: [wolf] });
+    const w = newWastesWorld(tinyCtx, [sum, operator('a')], dice(), true);
+    expect(ritualSummon(tinyCtx, w, 's', 'wolf')).toBeNull();
+    leaveRig(tinyCtx, w, { stay: ['s'] });
+    expect(callSpirit(w, 'spirit-1', false)).toBe('Sal is with the rig');
+    expect(dispelSpirit(w, 'spirit-1')).toBe('Sal is with the rig');
+    expect(w.spirits).toMatchObject([{ id: 'spirit-1', called: true }]);
+  });
+
+  it('claims no cure when the party on bed rest turns', () => {
+    const rest = (stay: string[]) => {
+      const w = inTown([operator('a'), operator('b')]);
+      w.frail = ['a', 'b'].map((id) => ({ id, tried: false }));
+      w.infected = ['a', 'b'].filter((id) => !stay.includes(id));
+      leaveRig(townCtx, w, { stay });
+      expect(bedRest(townCtx, w, dice())).toBeNull();
+      expect(w.log.join()).not.toContain('bed rest');
+      return w;
+    };
+    const w = rest(['b']);
+    expect([w.away, w.over, w.frail]).toEqual([null, false, [{ id: 'b', tried: false }]]);
+    expect(rest([]).over).toBe(true);
   });
 
   it('cures only those on bed rest', () => {

@@ -102,6 +102,8 @@ export function ritualSummon(
 export function dispelSpirit(w: WastesWorld, id: string): string | null {
   const s = w.spirits.find((x) => x.id === id);
   if (!s) return 'no such spirit';
+  const gone = elsewhere(w, s.summoner);
+  if (gone) return gone;
   w.spirits = w.spirits.filter((x) => x.id !== id);
   addLog(w, `The ${s.design.name} spirit is dispelled.`);
   return null;
@@ -111,6 +113,8 @@ export function dispelSpirit(w: WastesWorld, id: string): string | null {
 export function callSpirit(w: WastesWorld, id: string, called: boolean): string | null {
   const s = w.spirits.find((x) => x.id === id);
   if (!s) return 'no such spirit';
+  const gone = elsewhere(w, s.summoner);
+  if (gone) return gone;
   w.spirits = w.spirits.map((x) => (x.id === id ? { ...x, called } : x));
   addLog(w, `The ${s.design.name} spirit is ${called ? 'called' : 'dismissed'}.`);
   return null;
