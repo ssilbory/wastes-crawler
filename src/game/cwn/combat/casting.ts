@@ -7,6 +7,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { isUp, living } from './harm.ts';
 import { addStrain, canStrain, forceStrain } from './spell-state.ts';
 import { applySpell, immunityOf } from './spell-effects.ts';
+import { biostabilize } from './gear-actions.ts';
 import type { Battle, Combatant, MageKit, PreparedSpell } from './types.ts';
 
 export type CastAction =
@@ -124,6 +125,7 @@ function overcastFallout(b: Battle, rng: Rng, c: Combatant, mage: MageKit, day: 
     c.status = 'mortal';
     c.mortalRounds = 0;
     c.fellRound = b.round;
+    biostabilize(b, rng, c);
     return;
   }
   if (!forceStrain(b, c, r.strain)) return;

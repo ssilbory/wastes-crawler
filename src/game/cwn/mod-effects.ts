@@ -2,12 +2,16 @@
 // vendor/cwn-srd/ 2.8.3, 3.3.4, 3.4.5, 3.6.6, 3.8.2). A lapsed mod's bonus is off while the item
 // works; a mod a week unkept stops the item.
 import type {
+  ArmorModRule,
   CwnData,
   CyberModRule,
   FittedMod,
   ModRules,
   Operator,
+  OperatorItem,
+  WeaponModRule,
 } from '../../data/schemas/cwn/index.ts';
+import type { Biomonitor, HeatCells, ShockBurst } from './combat/gear-kit.ts';
 import { capModBonus, ITEM_FAILS_AFTER_DAYS, MOD_FAILS_AFTER_DAYS } from '../../rules/cwn/mods.ts';
 
 /** 2.8.3: a day without upkeep and the mod stops working. */
@@ -28,6 +32,8 @@ function working<R extends { id: string }>(
 const sum = <R>(rs: readonly R[], f: (r: R) => number | undefined) =>
   rs.reduce((n, r) => n + (f(r) ?? 0), 0);
 
+const usesOf = (mods: readonly FittedMod[] = [], id: string) => mods.find((m) => m.id === id)?.used;
+
 /** The cyber systems that still work, by id: those no week-lapsed mod has stopped. */
 export const workingCyber = (o: Pick<Operator, 'cyber'>): string[] =>
   o.cyber.filter((c) => !stopped(c.mods)).map((c) => c.id);
@@ -41,8 +47,9 @@ export interface WeaponModEffects {
   magazineTimes: number;
   vsMachines: boolean;
   stun: boolean;
-  /** Combat actions the mods name (Shock Burst, Thermal Charge); nothing plays them yet. */
-  actions: string[];
+  /** Shock Burst and Thermal Charge, as the fight begins. */
+  shockBurst: ShockBurst | null;
+  heat: HeatCells | null;
 }
 
 /**
@@ -62,6 +69,7 @@ export function weaponModEffects(
   const hit = targeting + sum(rs, (r) => r.hit);
   const damage = sum(rs, (r) => r.damage);
   const toxin = sum(rs, (r) => r.toxin);
+  const burst = rs.find((r) => r.shockBurst)?.shockBurst;
   return {
     hit: cap(hit),
     damage: cap(damage),
@@ -70,7 +78,32 @@ export function weaponModEffects(
     magazineTimes: rs.reduce((n, r) => n * (r.magazineTimes ?? 1), 1),
     vsMachines: rs.some((r) => r.vsMachines),
     stun: rs.some((r) => r.stun),
-    actions: rs.flatMap((r) => (r.action ? [r.action] : [])),
+    shockBurst: burst ? { ...burst, state: 'ready' } : null,
+    heat: heatCells(rs, mods, damage, toxin, cap),
+  };
+}
+
+/** Thermal Charge: its damage counts under the cap with the other mods', toxins last (3.4.5). */
+function heatCells(
+  rs: readonly WeaponModRule[],
+  mods: readonly FittedMod[] | undefined,
+  damage: number,
+  toxin: number,
+  cap: (n: number) => number,
+): HeatCells | null {
+  const rule = rs.find((r) => r.thermalCharge);
+  if (!rule?.thermalCharge) return null;
+  const { fights, restMinutes, shock, damage: heat } = rule.thermalCharge;
+  const used = usesOf(mods, rule.id);
+  return {
+    mod: rule.id,
+    damage: cap(damage + heat) - cap(damage),
+    shock,
+    toxin: cap(damage + heat + toxin) - cap(damage + heat),
+    fights: fights - (used?.times ?? 0),
+    wait: used?.minutes ?? 0,
+    lit: false,
+    rest: restMinutes,
   };
 }
 
@@ -80,7 +113,18 @@ export interface ArmorModEffects {
   traumaTarget: number;
   /** A mod a week unkept: the armor gives no AC (2.8.3). */
   stopped: boolean;
+  /** Biostabilizing with its try left; null without it, or while the suit recalibrates. */
+  biomonitor: Biomonitor | null;
 }
+
+/** Whether an item is the suit an operator wears. */
+export const isWorn = (o: Pick<Operator, 'worn' | 'wornSerial'>, i: OperatorItem): boolean =>
+  i.kind === 'armor' && i.id === o.worn && i.serial === o.wornSerial;
+
+/** The mods on the suit an operator wears. */
+export const wornMods = (
+  o: Pick<Operator, 'inventory' | 'worn' | 'wornSerial'>,
+): FittedMod[] | undefined => o.inventory.find((i) => isWorn(o, i))?.mods;
 
 export function armorModEffects(rules: ModRules, mods?: readonly FittedMod[]): ArmorModEffects {
   const rs = working(rules.armor, mods);
@@ -89,7 +133,16 @@ export function armorModEffects(rules: ModRules, mods?: readonly FittedMod[]): A
     soak: sum(rs, (r) => r.soak),
     traumaTarget: sum(rs, (r) => r.traumaTarget),
     stopped: stopped(mods),
+    biomonitor: biomonitor(rs, mods),
   };
+}
+
+/** Biostabilizing on a working suit that has had its hour since the last try (3.3.4). */
+function biomonitor(rs: readonly ArmorModRule[], mods?: readonly FittedMod[]): Biomonitor | null {
+  const rule = rs.find((r) => r.biostabilize);
+  if (!rule?.biostabilize || stopped(mods) || usesOf(mods, rule.id)) return null;
+  const { bonus, difficulty, restMinutes } = rule.biostabilize;
+  return { mod: rule.id, bonus, difficulty, tried: false, rest: restMinutes };
 }
 
 export interface DroneModEffects {

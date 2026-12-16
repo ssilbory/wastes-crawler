@@ -1,10 +1,7 @@
 import { z } from 'zod';
-import { IdSchema } from '../common.ts';
+import { DiceSchema, IdSchema } from '../common.ts';
 
-/**
- * What a played weapon mod does (3.4.5). Combat actions (Shock Burst, Thermal Charge) are named
- * here for a later fight-engine change; nothing plays them yet, so they can't be built.
- */
+/** What a played weapon mod does (3.4.5). */
 export const WeaponModRuleSchema = z.strictObject({
   id: IdSchema,
   /** The weapon categories it fits; any carried weapon when missing. */
@@ -25,14 +22,21 @@ export const WeaponModRuleSchema = z.strictObject({
   vsMachines: z.literal(true).optional(),
   /** Stun Rounds: half range, no Trauma Die, and non-lethal. */
   stun: z.literal(true).optional(),
-  action: z.enum(['shock-burst', 'thermal-charge']).optional(),
+  /** Shock Burst: once a fight, damage on the next attack's hit and Shock added to it. */
+  shockBurst: z.strictObject({ damage: DiceSchema, shock: z.int().min(1) }).optional(),
+  /** Thermal Charge: what the lit cells add for a fight, and how many fights before their rest. */
+  thermalCharge: z
+    .strictObject({
+      damage: z.int().min(1),
+      shock: z.int().min(1),
+      fights: z.int().min(1),
+      restMinutes: z.int().min(1),
+    })
+    .optional(),
 });
 export type WeaponModRule = z.infer<typeof WeaponModRuleSchema>;
 
-/**
- * What a played armor mod does (3.3.4). Biostabilizing is a combat action nothing plays yet, so
- * it can't be built.
- */
+/** What a played armor mod does (3.3.4). */
 export const ArmorModRuleSchema = z.strictObject({
   id: IdSchema,
   /** A mod that goes on only after this one (Trauma Dampers after Absorption Pads). */
@@ -40,7 +44,14 @@ export const ArmorModRuleSchema = z.strictObject({
   ac: z.int().optional(),
   soak: z.int().min(1).optional(),
   traumaTarget: z.int().min(1).optional(),
-  action: z.enum(['biostabilizing']).optional(),
+  /** Biostabilizing: 2d6 and the bonus against the difficulty, once before its rest. */
+  biostabilize: z
+    .strictObject({
+      bonus: z.int(),
+      difficulty: z.int().min(1),
+      restMinutes: z.int().min(1),
+    })
+    .optional(),
 });
 export type ArmorModRule = z.infer<typeof ArmorModRuleSchema>;
 

@@ -8,6 +8,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import type { Battle, Combatant } from '../combat/types.ts';
 import { RIG } from './road-fight.ts';
 import { artCheck } from '../combat/arts.ts';
+import { modsAfterFight } from './mod-charges.ts';
 import { magicAfterFight } from './magic.ts';
 import { wandsAfterFight } from './magic-gear.ts';
 import { spiritsAfterFight } from './spirits.ts';
@@ -75,7 +76,7 @@ export function bringBackCrew(w: WastesWorld, b: Battle, rng: Rng): void {
     // Knocked out by overcasting, they keep their hit points (6.1.3.3).
     const out = c.status === 'down' && c.spell.outUntil !== null;
     const hp = c.status === 'up' || c.status === 'fled' || out ? c.hp : 1;
-    return [{ ...o, hp, drones }];
+    return [{ ...modsAfterFight(o, c), hp, drones }];
   });
   spiritsAfterFight(w, b);
   for (const id of dead) loseOperator(w, id);

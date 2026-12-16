@@ -6,6 +6,7 @@ import { cwnSave } from '../../../rules/cwn/core.ts';
 import { rollMajorInjury } from '../../../rules/cwn/injury.ts';
 import { crashOutcome, wreckDamage } from '../../../rules/cwn/vehicles.ts';
 import type { Rng } from '../../../rules/rng.ts';
+import { biostabilize } from './gear-actions.ts';
 import type { Battle, Combatant, Side } from './types.ts';
 
 export const isUp = (c: Combatant) => c.status === 'up';
@@ -116,6 +117,7 @@ function fall(
       c.status = 'mortal';
       c.fellRound = b.round;
       b.log.push(`${c.name} is mortally wounded${with_}.`);
+      biostabilize(b, rng, c);
     }
   }
 }

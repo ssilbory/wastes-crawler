@@ -11,8 +11,11 @@ import { roll } from '../../../rules/dice.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { MEDKITS } from '../combat/setup.ts';
 import { operatorSheet } from '../sheet.ts';
+import { triesDrugs } from '../combat/gear-actions.ts';
+import { armorModEffects, wornMods } from '../mod-effects.ts';
 import { artSkillBonus, hasArt } from '../graced.ts';
 import { addLog, replaceOperator, type WastesContext } from '../wastes/world.ts';
+import { restMods, suitTried } from '../wastes/mod-charges.ts';
 import { groupSize } from '../wastes/meetings.ts';
 import { afterLoss, loseOperator } from '../wastes/losses.ts';
 import { crawlSite, walkers, type Crawl } from './levels.ts';
@@ -23,6 +26,7 @@ export function spend(ctx: WastesContext, w: WastesWorld, rng: Rng, minutes: num
   const crawl = w.crawl as Crawl;
   const due = checksDue(crawl.minutes, crawl.minutes + minutes, ctx.crawl.rules.checkEveryMinutes);
   crawl.minutes += minutes;
+  restMods(w, minutes);
   for (let i = 0; i < due; i++) wanderCheck(ctx, w, rng);
 }
 
@@ -76,6 +80,18 @@ export function harm(
     w.frail = [...w.frail, { id, tried: false }];
     addLog(w, `${o.name} goes down, and their flesh knits. ${o.name} is Frail.`);
     return;
+  }
+  // 3.3.4 Biostabilizing: the suit's one try comes before the medic's.
+  const suit = frail ? null : armorModEffects(ctx.rules.mods, wornMods(o)).biomonitor;
+  if (suit) {
+    const works = triesDrugs(rng, suit);
+    replaceOperator(w, id, (x) => suitTried(works ? { ...x, hp: 1 } : x, suit));
+    if (works) {
+      w.frail = [...w.frail, { id, tried: false }];
+      addLog(w, `${o.name} goes down, and their suit stabilizes them. ${o.name} is Frail.`);
+      return;
+    }
+    addLog(w, `${o.name} goes down, and their suit’s trauma drugs do nothing.`);
   }
   const saved =
     !frail &&

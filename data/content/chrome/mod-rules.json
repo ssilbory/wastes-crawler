@@ -15,14 +15,24 @@
       "shock": 1
     },
     { "id": "savage-impact", "fits": ["melee"], "damage": 1, "shock": 1 },
-    { "id": "shock-burst", "action": "shock-burst" },
+    {
+      "id": "shock-burst",
+      "shockBurst": { "damage": { "count": 2, "sides": 6, "modifier": 0 }, "shock": 2 }
+    },
     { "id": "stun-rounds", "fits": ["firearm"], "damage": -2, "stun": true },
-    { "id": "thermal-charge", "fits": ["melee"], "action": "thermal-charge" }
+    {
+      "id": "thermal-charge",
+      "fits": ["melee"],
+      "thermalCharge": { "damage": 2, "shock": 2, "fights": 2, "restMinutes": 60 }
+    }
   ],
   "armor": [
     { "id": "absorption-pads", "soak": 5 },
     { "id": "active-response", "traumaTarget": 1 },
-    { "id": "biostabilizing", "action": "biostabilizing" },
+    {
+      "id": "biostabilizing",
+      "biostabilize": { "bonus": 2, "difficulty": 8, "restMinutes": 60 }
+    },
     { "id": "customized", "ac": 1 },
     { "id": "trauma-dampers", "requires": "absorption-pads", "soak": 5 }
   ],
