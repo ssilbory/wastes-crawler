@@ -158,6 +158,8 @@ test('stretches the overland map on its world axes and offers intermediate zoom 
   page,
 }) => {
   await page.goto('/#/settings');
+  const display = page.getByRole('tab', { name: 'Display' });
+  await display.click();
   const wide = page.getByRole('checkbox', { name: 'Wide overland maps' });
   const fine = page.getByRole('checkbox', { name: 'Finer map zoom steps' });
   await expect(wide).not.toBeChecked();
@@ -165,6 +167,7 @@ test('stretches the overland map on its world axes and offers intermediate zoom 
   await wide.check();
   await fine.check();
   await page.reload();
+  await display.click();
   await expect(wide).toBeChecked();
   await expect(fine).toBeChecked();
 

@@ -1,6 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useRef } from 'preact/hooks';
-import { useDialog } from '../dialog.ts';
+import { Popup } from '../Popup.tsx';
 
 /**
  * A card that pops out over the view beneath it, which dims, for things that need an answer before
@@ -17,20 +16,15 @@ export function PopOut(props: {
   onEscape?: () => void;
   children: ComponentChildren;
 }) {
-  const card = useRef<HTMLDivElement>(null);
-  useDialog({ box: card, trap: true, onEscape: props.onEscape });
   return (
-    <div class={props.docked ? 'pop-out encounter-dock' : 'pop-out'}>
-      <div
-        ref={card}
-        class="pop-out-card"
-        role="dialog"
-        aria-label={props.label}
-        aria-modal={props.modal ? 'true' : undefined}
-        tabIndex={-1}
-      >
-        {props.children}
-      </div>
-    </div>
+    <Popup
+      size="card"
+      label={props.label}
+      docked={props.docked}
+      modal={props.modal}
+      onClose={props.onEscape}
+    >
+      {props.children}
+    </Popup>
   );
 }

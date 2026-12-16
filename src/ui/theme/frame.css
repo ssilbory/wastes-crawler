@@ -1,0 +1,159 @@
+/* A screen that never scrolls: a title row, a stage that takes the rest of the window, and an
+   optional footer row. What doesn't fit the stage is cut into pages (Pages.tsx, Pager.tsx), put
+   behind a tab, or is a log in a window of its own (LogWindow.tsx). */
+.screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  height: 100dvh;
+  padding: 8px max(10px, calc((100% - 1180px) / 2)) 14px;
+  overflow: hidden;
+}
+
+/* One card in the middle of the window: the title, the intro, and the ending. Not a grid, where
+   WebKit sets the card too low. */
+.screen.centered {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.screen-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 44rem;
+  max-height: 100%;
+  padding: 28px 36px;
+  line-height: 1.65;
+  font-size: 1.05rem;
+  background: linear-gradient(180deg, var(--panel-raised), var(--panel));
+  border: 2px solid var(--bevel-lo);
+  border-radius: var(--radius-panel);
+  box-shadow:
+    var(--bevel-out),
+    0 10px 40px rgb(0 0 0 / 60%);
+}
+
+.screen-card h1 {
+  flex: none;
+  margin-bottom: 1rem;
+  font-size: 3rem;
+  text-align: center;
+}
+
+/* The card reaches the window's edge here, so its first line clears the ☰ menu button. */
+@media (max-width: 760px), (max-height: 600px) {
+  .screen-card {
+    padding: 8px 14px 10px;
+    line-height: 1.5;
+  }
+
+  .screen-card > :first-child {
+    min-height: 42px;
+    padding-left: 44px;
+  }
+
+  .screen-card h1 {
+    margin-bottom: 6px;
+    font-size: 2rem;
+  }
+}
+
+/* Clears the ☰ menu button. */
+.screen-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 46px;
+  padding: 4px 8px 4px 54px;
+  background: linear-gradient(180deg, var(--panel-raised), var(--panel));
+  border: 2px solid var(--bevel-lo);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--bevel-out);
+}
+
+/* Wide windows center the frame well clear of the menu button. */
+@media (min-width: 1310px) {
+  .screen-head {
+    padding-left: 12px;
+  }
+}
+
+/* Clipped a few pixels out, past the panels' frames and shadows. */
+.screen-stage {
+  min-width: 0;
+  min-height: 0;
+  margin: -6px;
+  padding: 6px;
+  overflow: hidden;
+}
+
+.screen-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Tabs that turn into a select when they don't fit (tabs.tsx). */
+.tabs-fit {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tabs-fit .tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.tabs-fit .tabs button {
+  white-space: nowrap;
+}
+
+.tabs-copy {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.tabs-copy > .tabs {
+  width: max-content;
+}
+
+.tabs-fit > select {
+  width: 100%;
+}
+
+/* Topics (TopicScreen.tsx): the tabs down the left, the topic beside them. mobile.css puts them in
+   a row above it. */
+.topics {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, 48rem);
+  justify-content: center;
+  gap: 14px;
+}
+
+.topics .tabs-fit {
+  width: 12.5rem;
+}
+
+.topics .tabs-fit .tabs {
+  flex-direction: column;
+}
+
+.topics .tabs-fit .tabs button {
+  text-align: left;
+}
+
+.topic {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  max-height: 100%;
+}

@@ -40,13 +40,18 @@ export function useDialog(opts: {
   }, [box, focus, returnTo, onEscape, trap]);
 }
 
+/** Not all can take focus: the ⓘ buttons are hidden with a mouse, and the page buttons with one page. */
+const isTabStop = (el: HTMLElement) =>
+  el.tabIndex >= 0 &&
+  el.getClientRects().length > 0 &&
+  getComputedStyle(el).visibility === 'visible' &&
+  !el.matches(':disabled') &&
+  !el.closest('[inert]');
+
 /** Keeps Tab and Shift+Tab cycling inside the dialog, away from the page it covers. */
 function trapTab(e: KeyboardEvent, box: HTMLElement | null): void {
   if (!box) return;
-  // Only what can take focus: the ⓘ buttons are hidden with a mouse.
-  const items = [...box.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-    (el) => el.getClientRects().length > 0 && !el.hasAttribute('disabled'),
-  );
+  const items = [...box.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(isTabStop);
   const first = items[0];
   const last = items.at(-1);
   if (!first || !last) return;
