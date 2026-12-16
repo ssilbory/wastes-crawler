@@ -174,6 +174,8 @@ test('selects nodes and moves through the relay server without crossing a closed
   await page.setViewportSize({ width: 320, height: 568 });
   await expect(map).toHaveScreenshot('relay-compact.png');
   await page.setViewportSize({ width: 1280, height: 720 });
+  // The wide layout draws the map anew, which would drop the focus.
+  await expect(page.locator('.net-screen.net-stacked')).toBeVisible();
   await server.focus();
   await page.keyboard.press('Enter');
   await expect(server).toHaveAttribute('aria-pressed', 'true');
