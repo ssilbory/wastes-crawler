@@ -1,6 +1,7 @@
 // What the full Chrome crawl map marks on the squares the crew has seen: stairs, places to jack in
 // (Sam's calls, docs/rules-adaptation.md: Networks, Remote links, Left behind), devices, loot not
 // yet taken, spotted traps, and locked doors.
+import { levelReach } from '../data/level-reach.ts';
 import { featureKey, lockKey, stairsAt, type Here } from '../game/cwn/crawl/levels.ts';
 import { cellKey, type Cell } from '../rules/grid.ts';
 import {
@@ -38,11 +39,16 @@ export const MAP_KEY: Record<KeyKind, KeyEntry> = {
 };
 const ORDER = Object.keys(MAP_KEY) as KeyKind[];
 
-export const seenSquares = (h: Here): Cell[] =>
-  (h.crawl.seen[h.crawl.level] ?? []).map((key) => {
-    const [x, y] = key.split(',').map(Number) as [number, number];
-    return { x, y };
-  });
+/** The squares the crew has seen, less any solid rock a save has down as seen. */
+export const seenSquares = (h: Here): Cell[] => {
+  const reach = levelReach(h.map, [h.crawl.at]);
+  return (h.crawl.seen[h.crawl.level] ?? [])
+    .filter((key) => reach.has(key))
+    .map((key) => {
+      const [x, y] = key.split(',').map(Number) as [number, number];
+      return { x, y };
+    });
+};
 
 /** The stairs on the seen squares. */
 export const seenStairs = (h: Here): (Cell & { kind: StairKind })[] =>
@@ -54,7 +60,7 @@ export const seenStairs = (h: Here): (Cell & { kind: StairKind })[] =>
 /** What lies on each seen square: unfinished features, and the crew's jack-in points. */
 export function squareMarks(h: Here): SquareMark<MarkKind>[] {
   const { level, hacker, link } = h.crawl;
-  const seen = new Set(h.crawl.seen[level] ?? []);
+  const seen = new Set(seenSquares(h).map(cellKey));
   const found: (Cell & { kind: MarkKind })[] = [];
   if (hacker?.level === level) found.push({ ...hacker.at, kind: 'hacker' });
   if (link?.level === level) found.push({ ...link.at, kind: 'link' });

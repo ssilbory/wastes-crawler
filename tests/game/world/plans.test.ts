@@ -118,7 +118,7 @@ describe('suggested plans', () => {
     const evening = suggestPlan(w, data);
     expect(evening).toEqual({
       kind: 'camp',
-      activities: { 'm-0': 'make-camp', 'm-1': 'firewood', 'm-2': 'watch', 'm-3': 'sleep' },
+      activities: { 'm-0': 'make-camp', 'm-1': 'sleep', 'm-2': 'watch', 'm-3': 'sleep' },
     });
     w.camp = 'made';
     expect(suggestPlan(w, data)).toMatchObject({ activities: { 'm-0': 'sleep' } });
@@ -127,7 +127,7 @@ describe('suggested plans', () => {
     w.quarter = 3;
     expect(suggestPlan(w, data)).toEqual({
       kind: 'camp',
-      activities: { 'm-0': 'sleep', 'm-1': 'rest', 'm-2': 'sleep', 'm-3': 'watch' },
+      activities: { 'm-0': 'sleep', 'm-1': 'forage', 'm-2': 'sleep', 'm-3': 'watch' },
     });
   });
 
@@ -211,6 +211,12 @@ describe('suggested plans', () => {
     member(w, 'Grukk').slept = true;
     w.quarter = 3;
     expect(suggestPlan(w, data)).toMatchObject({ activities: { 'm-1': 'watch', 'm-2': 'craft' } });
+    // With the rations out, the crafter looks for food, unless someone else is up to.
+    w.rations = 0;
+    expect(suggestPlan(w, data)).toMatchObject({ activities: { 'm-1': 'watch', 'm-2': 'forage' } });
+    member(w, 'Snag').slept = true;
+    expect(suggestPlan(w, data)).toMatchObject({ activities: { 'm-0': 'forage', 'm-2': 'craft' } });
+    member(w, 'Snag').slept = false;
     // A lone crafter still keeps watch.
     member(w, 'Grukk').slept = false;
     expect(suggestPlan(w, data)).toMatchObject({ activities: { 'm-2': 'watch' } });
@@ -223,7 +229,9 @@ describe('suggested plans', () => {
     w.quarter = 2;
     crafting(w, member(w, 'Snag'));
     member(w, 'Snag').slept = true;
-    expect(suggestPlan(w, data)).toMatchObject({ activities: { 'm-0': 'craft' } });
+    member(w, 'Grukk').slept = true;
+    expect(suggestPlan(w, data)).toMatchObject({ activities: { 'm-0': 'craft', 'm-1': 'forage' } });
+    member(w, 'Grukk').slept = false;
     // Sleep still comes first.
     member(w, 'Snag').slept = false;
     w.quarter = 3;
@@ -234,6 +242,49 @@ describe('suggested plans', () => {
     expect(suggestPlan(w, data)).toMatchObject({ activities: { 'm-0': 'craft' } });
     w.projects = [];
     expect(suggestPlan(w, data)).toMatchObject({ activities: { 'm-0': 'forage' } });
+  });
+
+  it('sends a crafter for food only with the rations out and everyone crafting', () => {
+    const w = world();
+    w.position = { col: 5, row: 9 };
+    for (const m of w.members) crafting(w, m);
+    const jobs = () => {
+      const plan = suggestPlan(w, data);
+      return plan.kind === 'camp' ? Object.values(plan.activities).sort() : [];
+    };
+    expect(jobs()).toEqual(['craft', 'craft', 'craft', 'craft']);
+    w.rations = 0;
+    expect(suggestPlan(w, data)).toEqual({
+      kind: 'camp',
+      activities: { 'm-0': 'forage', 'm-1': 'craft', 'm-2': 'craft', 'm-3': 'craft' },
+    });
+    Object.assign(w, { camp: 'made', quarter: 3 });
+    for (const m of w.members) m.slept = true;
+    expect(jobs()).toEqual(['craft', 'craft', 'forage', 'watch']);
+    w.rations = 6;
+    expect(jobs()).toEqual(['craft', 'craft', 'craft', 'watch']);
+  });
+
+  it('always has someone awake look for food once the watch is kept', () => {
+    const w = world();
+    Object.assign(w, { position: { col: 5, row: 9 }, camp: 'made' });
+    for (const m of w.members) crafting(w, m);
+    const builds = w.projects;
+    const jobs = (rations: World['rations']) => {
+      w.rations = rations;
+      const plan = suggestPlan(w, data);
+      return plan.kind === 'camp' ? Object.values(plan.activities) : [];
+    };
+    for (let n = 0; n < 4 * 16 * 16; n++) {
+      w.quarter = n % 4;
+      w.members.forEach((m, i) => (m.slept = ((n >> (2 + i)) & 1) === 1));
+      w.projects = builds.filter((_, i) => ((n >> (6 + i)) & 1) === 1);
+      const fed = jobs(6);
+      expect(!fed.includes('rest') || fed.includes('forage'), `case ${n}`).toBe(true);
+      const out = jobs(0);
+      const idle = out.includes('rest') || out.includes('craft');
+      expect(!idle || out.includes('forage'), `case ${n}, rations out`).toBe(true);
+    }
   });
 
   it('takes half a day off the build for each camp quarter spent crafting', () => {

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { minimapFeatures, minimapWindow } from '../../src/render/automap-mini.ts';
-import { MAP_CELL, type Automap } from '../../src/render/automap-view.ts';
-import { automapWindow } from '../../src/render/automap-window.ts';
+import { minimapFeatures } from '../../src/render/automap-mini.ts';
+import type { Automap } from '../../src/render/automap-view.ts';
 
 const cell = (x: number, y: number, kind: Automap['cells'][number]['kind']) => ({
   key: `${x},${y}`,
@@ -53,45 +52,14 @@ describe('minimap features', () => {
     expect(shown.locks).toEqual(full.locks);
   });
 
-  it('keeps located vaults and hoards but not the boss', () => {
-    expect(minimapFeatures(full).located.map((m) => m.what)).toEqual(['vault', 'hoard']);
+  it('keeps the boss, vaults, hoards, guards, and sensed magic the full map draws', () => {
+    const shown = minimapFeatures(full);
+    expect(shown.located).toEqual(full.located);
+    expect(shown.groups).toEqual(full.groups);
+    expect(shown.sensed).toEqual(full.sensed);
   });
 
-  it('leaves out groups, furniture, and sensed magic', () => {
-    expect(Object.keys(minimapFeatures(full)).sort()).toEqual([
-      'cells',
-      'located',
-      'locks',
-      'marks',
-    ]);
-  });
-
-  it('shows nothing on a level with nothing found', () => {
-    const empty: Automap = { ...full, cells: [], located: [], marks: [], locks: [] };
-    expect(minimapFeatures(empty)).toEqual({ cells: [], located: [], marks: [], locks: [] });
-  });
-});
-
-describe('minimap window', () => {
-  /** A 30-square level seen only where the party stands, with a boss located 7 squares west. */
-  const big: Automap = {
-    ...full,
-    width: 30 * MAP_CELL,
-    height: 30 * MAP_CELL,
-    cells: [cell(15, 15, 'floor')],
-    located: [{ key: '8,15', x: 8, y: 15, what: 'boss' }],
-  };
-  const at = { x: 15, y: 15 };
-  const squares = (r: { x: number; y: number; width: number; height: number }) =>
-    [r.x, r.y, r.width, r.height].map((n) => n / MAP_CELL);
-
-  it('leaves out a located boss it does not draw, which the full map frames', () => {
-    expect(squares(automapWindow(big, at))).toEqual([7, 12, 10, 7]);
-    expect(squares(minimapWindow(big, at))).toEqual([12, 12, 7, 7]);
-  });
-
-  it('frames the vaults and hoards it draws, as the full map does', () => {
-    const vault: Automap = { ...big, located: [{ key: '8,15', x: 8, y: 15, what: 'vault' }] };
-    expect(squares(minimapWindow(vault, at))).toEqual([7, 12, 10, 7]);
+  it('leaves out furniture', () => {
+    expect(minimapFeatures(full).furniture).toEqual([]);
   });
 });
