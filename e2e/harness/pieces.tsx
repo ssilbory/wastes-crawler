@@ -4,14 +4,17 @@ import { useRef, useState } from 'preact/hooks';
 import '../../src/ui/theme/theme.css';
 import '../../src/ui/theme/controls.css';
 import '../../src/ui/world/popups.css';
+import '../../src/ui/theme/frame.css';
 import { LogWindow } from '../../src/ui/LogWindow.tsx';
 import { Pager, type PagerHandle } from '../../src/ui/Pager.tsx';
 import { Popup } from '../../src/ui/Popup.tsx';
+import { Tabs } from '../../src/ui/tabs.tsx';
 
 export interface Harness {
   remove(...keys: string[]): void;
   show(key: string): void;
   log(line: string): void;
+  ask(): void;
 }
 
 const ITEMS = Array.from({ length: 40 }, (_, i) => `Item ${i + 1}`);
@@ -21,11 +24,13 @@ function Pieces() {
   const [picked, setPicked] = useState<string | null>(null);
   const [lines, setLines] = useState(ITEMS);
   const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
   const pager = useRef<PagerHandle>(null) as RefObject<PagerHandle>;
   (globalThis as unknown as { harness: Harness }).harness = {
     remove: (...keys) => setItems((old) => old.filter((i) => !keys.includes(i))),
     show: (key) => pager.current?.show(key, true),
     log: (line) => setLines((old) => [...old, line]),
+    ask: () => setAsking(true),
   };
   const list = (
     <Pager
@@ -61,6 +66,23 @@ function Pieces() {
           footer={<button type="button">Buy</button>}
         >
           {list}
+        </Popup>
+      )}
+      {asking && (
+        // Tabs first and a pager of one page last: both hold buttons that can't take focus.
+        <Popup size="card" label="Short list" modal onClose={() => setAsking(false)}>
+          <Tabs
+            id="short"
+            label="Kinds"
+            tabs={[
+              { key: 'food', label: 'Food' },
+              { key: 'fuel', label: 'Fuel' },
+            ]}
+            selected="food"
+            onSelect={() => undefined}
+            fallback="select"
+          />
+          <Pager label="Short" items={['Bread', 'Salt']} keyOf={(i) => i} row={(i) => i} rows={2} />
         </Popup>
       )}
     </main>

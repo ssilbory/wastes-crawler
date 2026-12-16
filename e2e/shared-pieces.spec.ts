@@ -156,3 +156,15 @@ test('keeps focus where it is in a popup as its pages turn, and gives it back', 
   await expect(popup).toHaveCount(0);
   await expect(opener).toBeFocused();
 });
+
+test('keeps Tab in a popup that starts and ends with buttons it hides', async ({ page }) => {
+  await tell(page, 'ask');
+  const popup = page.getByRole('dialog', { name: 'Short list' });
+  const first = popup.getByRole('tab', { name: 'Food' });
+  const last = popup.getByRole('listitem').filter({ hasText: 'Bread' });
+  await first.focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(last).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(first).toBeFocused();
+});
