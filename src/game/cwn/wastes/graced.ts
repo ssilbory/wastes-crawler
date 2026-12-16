@@ -4,6 +4,7 @@
 import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import type { Result } from '../advance.ts';
 import { buyArt, setDarkArts } from '../graced.ts';
+import { elsewhere, member } from './party.ts';
 import { addLog, replaceOperator, type WastesContext } from './world.ts';
 
 function apply(w: WastesWorld, id: string, r: Result, line: string): string | null {
@@ -21,8 +22,8 @@ export function learnArt(
   art: string,
   skill: string | null = null,
 ): string | null {
-  const o = w.crew.find((x) => x.id === id);
-  if (!o) return 'no such operator';
+  const o = member(w, id);
+  if (!o) return elsewhere(w, id) ?? 'no such operator';
   const name = ctx.data['graced-arts'].find((a) => a.id === art)?.name ?? art;
   return apply(w, id, buyArt(ctx.data, ctx.rules, o, art, skill), `${o.name} masters ${name}.`);
 }
@@ -34,8 +35,8 @@ export function darkenArts(
   id: string,
   dark: readonly string[],
 ): string | null {
-  const o = w.crew.find((x) => x.id === id);
-  if (!o) return 'no such operator';
+  const o = member(w, id);
+  if (!o) return elsewhere(w, id) ?? 'no such operator';
   return apply(
     w,
     id,

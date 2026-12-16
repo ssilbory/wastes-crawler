@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { OperatorItem } from '../../../../src/data/schemas/cwn/index.ts';
-import { bedRest } from '../../../../src/game/cwn/wastes/clinic.ts';
+import { bedRest, treatFrailty } from '../../../../src/game/cwn/wastes/clinic.ts';
 import { removeMod } from '../../../../src/game/cwn/wastes/garage.ts';
+import { darkenArts, learnArt } from '../../../../src/game/cwn/wastes/graced.ts';
 import { leaveRig } from '../../../../src/game/cwn/wastes/leave.ts';
 import { castHealInjury, castMendMachine } from '../../../../src/game/cwn/wastes/magic.ts';
 import { buySupplies, sell } from '../../../../src/game/cwn/wastes/market.ts';
@@ -10,6 +11,8 @@ import { upkeepPlan } from '../../../../src/game/cwn/wastes/mod-upkeep.ts';
 import { payFor, payFromStash } from '../../../../src/game/cwn/wastes/money.ts';
 import { ritualSummon } from '../../../../src/game/cwn/wastes/spirits.ts';
 import { atRig, transferBlock } from '../../../../src/game/cwn/wastes/storage.ts';
+import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
+import { graced } from '../mage-fixture.ts';
 import { operator, tinyCtx } from './helpers.ts';
 import { gearOf, inTown, modded, shop, tech } from './mod-helpers.ts';
 import { away, calm, dice, splitCrew } from './split-helpers.ts';
@@ -66,6 +69,25 @@ describe('work that needs the rig, or someone who isn’t there', () => {
       null,
       false,
     ]);
+  });
+
+  it('treats no one’s Frailty from afar, and takes no pay for it', () => {
+    const w = inTown([operator('a'), operator('b')]);
+    w.frail = [{ id: 'b', tried: false }];
+    leaveRig(townCtx, w, { stay: ['b'] });
+    away(w).finds.scrap = 100_000;
+    expect(treatFrailty(townCtx, w, dice(), 'b', 'scrap')).toBe('b is with the rig');
+    expect([away(w).finds.scrap, w.frail]).toEqual([100_000, [{ id: 'b', tried: false }]]);
+  });
+
+  it('leaves the arts of a Graced with the other group alone', () => {
+    const gil = graced(['brazen-thews'], { id: 'g', name: 'Gil', level: 3 });
+    const w = newWastesWorld(tinyCtx, [gil, operator('a')], dice(), true);
+    const arts = w.crew[0]?.arts;
+    leaveRig(tinyCtx, w, { stay: ['g'] });
+    expect(learnArt(tinyCtx, w, 'g', 'spiritbane')).toBe('Gil is with the rig');
+    expect(darkenArts(tinyCtx, w, 'g', ['brazen-thews'])).toBe('Gil is with the rig');
+    expect(w.crew[0]?.arts).toEqual(arts);
   });
 
   it('cures only those on bed rest', () => {

@@ -39,7 +39,7 @@ export function treatFrailty(
   operatorId: string,
   pay: Payment,
 ): string | null {
-  const why = busy(w);
+  const why = busy(w) ?? elsewhere(w, operatorId);
   if (why) return why;
   const doc = docHere(ctx, w);
   if (!doc) return 'there’s no street doc here';
