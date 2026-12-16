@@ -1,17 +1,28 @@
-/* The title screen: the intro's parchment card with the ways to start stacked down it. */
+/* The title screen: the card with the ways to start stacked down it, the links two to a row. */
 .title-card h1 {
   font-family: var(--font-title);
 }
 
+.title-card > p {
+  margin: 0;
+}
+
+.title-card > [role='alert'] {
+  margin-top: 8px;
+}
+
 .title-actions {
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
   margin: 1.2rem 0;
 }
 
-.title-actions button,
-.title-actions .confirm,
-.title-actions .title-link {
+.title-actions > :is(button, .confirm) {
+  grid-column: 1 / -1;
+}
+
+.title-actions > button {
   width: 100%;
 }
 
@@ -25,7 +36,6 @@
 
 .title-actions .confirm button {
   flex: 1 1 auto;
-  width: auto;
 }
 
 .title-sub {
@@ -48,10 +58,74 @@
   color: var(--muted);
 }
 
+/* Short on room: one line under each way to start, and none under the links. */
+@media (max-width: 760px), (max-height: 600px) {
+  .title-actions {
+    gap: 8px 12px;
+    margin: 10px 0 4px;
+  }
+
+  .title-actions > button {
+    padding: 6px 10px;
+    font-size: 1rem;
+  }
+
+  .title-actions .title-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .title-link .title-sub,
+  .title-card > .hint:has(+ [role='alert']) {
+    display: none;
+  }
+
+  .title-card > [role='alert'] {
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+}
+
+/* A phone on its side: the game and its name on the left, the ways to start on the right. */
+@media (min-width: 640px) and (max-height: 600px) {
+  .screen-card.title-card {
+    display: grid;
+    grid-template-rows: repeat(4, auto) 1fr;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 0 24px;
+    max-width: 56rem;
+  }
+
+  .title-card > .title-actions {
+    grid-row: 1 / -1;
+    grid-column: 2;
+    align-content: center;
+  }
+
+  .title-card > .title-more {
+    grid-row: -2;
+    align-self: end;
+  }
+}
+
+@media (pointer: coarse) {
+  .title-link,
+  .title-more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+  }
+}
+
 /* The Fantasy / Chrome Wastes switch above the title: the chosen game is lit, not the first. */
 .mode-switch {
+  flex-wrap: nowrap;
   justify-content: center;
+  margin-bottom: 8px;
 }
+
 .actions.mode-switch > button:first-child,
 .actions.mode-switch > button:first-child:hover:not(:disabled) {
   color: var(--ink);
