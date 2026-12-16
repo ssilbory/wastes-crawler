@@ -19,8 +19,8 @@ const go = (hash: string) => {
 export function TitleApp() {
   const mode = useMode();
   return (
-    <div class="arena intro">
-      <main class="intro-text title-card">
+    <div class="screen centered">
+      <main class="screen-card title-card">
         <div class="actions mode-switch" role="group" aria-label="Game">
           <button
             type="button"

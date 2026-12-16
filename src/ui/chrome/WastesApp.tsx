@@ -7,7 +7,6 @@ import { dropLostJobs, showTargets } from '../../game/cwn/jobs/progress.ts';
 import { dropLostCaptives } from '../../game/cwn/wastes/captives.ts';
 import { dropLostProjects } from '../../game/cwn/wastes/mod-projects.ts';
 import { beginFight, endFight } from '../../game/cwn/wastes/encounters.ts';
-import type { Hex } from '../../rules/hex.ts';
 import { rngFromState, type Rng } from '../../rules/rng.ts';
 import '../world/hex-map.css';
 import '../world/map-tip.css';
@@ -31,6 +30,7 @@ import { WastesHud } from './WastesHud.tsx';
 import { WastesTabs, type WastesScreen } from './WastesReadouts.tsx';
 import { WastesMapScreen } from './WastesMapScreen.tsx';
 import { wastesCtx } from './data.ts';
+import { useCourse } from './use-course.ts';
 import type { Slot } from '../storage.ts';
 import {
   loadWastesSlot,
@@ -83,13 +83,16 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   const [battle, setBattle] = useState<Battle | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [screen, setScreen] = useState<WastesScreen>('map');
-  // The hex picked on a map, kept while the crew looks at other screens.
-  const [dest, setDest] = useState<{ map: string; hex: Hex } | null>(null);
   const fightRng = useRef<Rng | null>(null);
   const [, redraw] = useState(0);
   const [cyber, setCyber] = useState(false);
   const [characterId, setCharacterId] = useState<string | null>(null);
   const closeCharacter = useCallback(() => setCharacterId(null), []);
+  const onScreen = (s: WastesScreen) => {
+    setMessage(null);
+    setScreen(s);
+  };
+  const course = useCourse(world?.map, () => onScreen('map'));
 
   /** Runs a world action with the world's own dice, then saves. */
   const play = (fn: (w: WastesWorld, rng: Rng) => string | null, dice?: Rng) => {
@@ -150,18 +153,8 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   const here = siteHere(ctx, world);
   const town = here && here.kind !== 'crawl' && !world.encounter && !world.over ? here.name : null;
   const shown = town ? screen : screen === 'town' ? 'map' : screen;
-  const ladder =
-    won(ctx, world) && !world.ladder.ended && !world.over ? ladderOf(ctx, world) : null;
-  const ending = ladder?.ending ?? null;
-  const onScreen = (s: WastesScreen) => {
-    setMessage(null);
-    setScreen(s);
-  };
-  const pick = (hex: Hex) => setDest({ map: world.map, hex });
-  const onCourse = (to: Hex) => {
-    pick(to);
-    onScreen('map');
-  };
+  const finished = won(ctx, world) && !world.ladder.ended && !world.over;
+  const ending = finished ? ladderOf(ctx, world).ending : null;
   const onCreate = world.over || world.encounter ? null : () => setCreatingOperator(true);
   const character = world.crew.find((o) => o.id === characterId);
   const canNavigate = !battle && !ending && !world.crawl && !creatingOperator;
@@ -171,7 +164,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
       town={town}
       play={canNavigate ? play : null}
       onScreen={canNavigate ? onScreen : null}
-      onCourse={canNavigate ? onCourse : null}
+      onCourse={canNavigate ? course.follow : null}
       onCreate={canNavigate ? onCreate : null}
     />
   );
@@ -184,15 +177,13 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
       onCrew={canNavigate ? () => onScreen('crew') : null}
     />
   );
-  function campaign(view: JSX.Element) {
-    return (
-      <>
-        {menu}
-        {view}
-        {sheet}
-      </>
-    );
-  }
+  const campaign = (view: JSX.Element) => (
+    <>
+      {menu}
+      {view}
+      {sheet}
+    </>
+  );
 
   if (battle && battleRng) {
     return campaign(
@@ -276,8 +267,8 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
                 onScreen={onScreen}
               />
             }
-            dest={dest?.map === world.map ? dest.hex : null}
-            onPick={pick}
+            dest={course.dest}
+            onPick={course.pick}
             onFight={(fromRig) => startFight((w, rng) => beginFight(ctx, w, rng, fromRig))}
             onCharacter={setCharacterId}
             onTown={town ? () => setScreen('town') : null}

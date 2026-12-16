@@ -1,0 +1,84 @@
+/* A sheet over the whole screen (Popup.tsx): the keys, the full journal, a character. */
+.sheet-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  /* Over the notices too (.toasts): it owns the keyboard while open. */
+  z-index: 50;
+  background: rgb(0 0 0 / 60%);
+}
+
+.sheet-dialog {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  left: 16px;
+  max-height: calc(100% - 32px);
+  max-width: 900px;
+  margin: 0 auto;
+  box-shadow:
+    var(--bevel-out),
+    0 6px 24px rgb(0 0 0 / 60%);
+}
+
+.sheet-dialog.scrolls {
+  overflow-y: auto;
+}
+
+/* Cut into pages or holding a log: the bar and the footer stay, and the body takes what is left. */
+.sheet-dialog.paged,
+.sheet-dialog.paged > .popup-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sheet-dialog.paged > .popup-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  /* Room inside the clip for a control's frame and focus ring. */
+  margin: 0 -5px -5px;
+  padding: 8px 5px 5px;
+}
+
+/* A pager needs a height that doesn't depend on its rows, so its sheet is always full height. */
+.sheet-dialog.paged:where(:has(.pager)) {
+  height: calc(100% - 32px);
+}
+
+.sheet-dialog.paged:where(:has(.pager)) > .popup-body {
+  flex: 1 1 auto;
+}
+
+/* It fills a phone's window, either way up. */
+@media (max-width: 760px), (max-height: 600px) {
+  .sheet-dialog.paged {
+    inset: 0;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+  }
+
+  .sheet-dialog.paged > .popup-body {
+    flex: 1 1 auto;
+  }
+}
+
+/* Buttons at the foot of either kind. */
+.popup-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+}
+
+.sheet-dialog-bar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+}
+
+.sheet-dialog-bar > button {
+  margin-left: auto;
+}
