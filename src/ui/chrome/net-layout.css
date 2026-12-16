@@ -1,0 +1,117 @@
+/* The network screen (net-screen.css) in a short window and on a phone, by fight-layout.ts. */
+
+/* A short window has the programs in a tab, with the title and the numbers in one row. */
+.net-split .net-stats,
+.net-side .net-stats {
+  flex: 1 1 0;
+}
+:is(.net-split, .net-side, .net-tall) .net-run h2 {
+  display: none;
+}
+.net-split h1 {
+  font-size: 1.6rem;
+}
+
+/* A phone: the log behind a button, and held upright, the map in a tab of its own. */
+:is(.net-tall, .net-side) {
+  gap: 6px 8px;
+  padding: 8px;
+
+  & .net-header {
+    gap: 2px 8px;
+    padding: 0 0 4px;
+  }
+
+  & h1 {
+    flex: 1 1 0;
+    gap: 0 10px;
+    align-content: center;
+    min-height: 46px;
+    padding-left: 48px;
+    font-size: 1.3rem;
+  }
+
+  & h1 span {
+    font-size: 1.05rem;
+  }
+
+  & .net-stats {
+    gap: 0 9px;
+    font-size: 0.8rem;
+  }
+
+  & .net-tools {
+    gap: 6px;
+  }
+
+  & .net-tools section:not(.net-map) {
+    padding: 6px 8px;
+  }
+
+  & :is(.net-fields, .net-actions) {
+    gap: 6px;
+  }
+
+  & .net-actions {
+    margin-top: 6px;
+  }
+
+  & .net-fields .field {
+    gap: 0;
+    font-size: 0.8rem;
+  }
+
+  & .net-actions button {
+    padding: 4px 6px;
+    font-size: 0.88rem;
+    line-height: 1.1;
+  }
+
+  & .net-outcome {
+    font-size: 0.88rem;
+    line-height: 1.25;
+  }
+}
+.net-tall {
+  grid-template:
+    'head' auto
+    'tools' minmax(0, 1fr) / minmax(0, 1fr);
+}
+.net-side {
+  grid-template:
+    'head head' auto
+    'map tools' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+
+  & h1 {
+    flex: 0 1 auto;
+    min-height: 40px;
+  }
+
+  & .net-header > button {
+    order: 1;
+  }
+
+  & .net-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  & .net-fields .field:last-child {
+    grid-column: auto;
+  }
+
+  & .net-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  & .net-actions button:first-child:nth-last-child(odd) {
+    grid-column: auto;
+  }
+}
+
+/* The last line of the log, which is behind its button. */
+.net-latest {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

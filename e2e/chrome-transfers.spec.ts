@@ -181,6 +181,7 @@ test('frees space for the transit records in the crawl with a full starter deck'
     await button('To cyberspace').click();
     await button('Server').click();
     await button('Move here').click();
+    await page.getByRole('tab', { name: 'Run', exact: true }).click();
     await button('End round').click();
   };
   await connect(true);
@@ -193,6 +194,7 @@ test('frees space for the transit records in the crawl with a full starter deck'
   await button('Close').click();
   await button('Jack in').click();
   await button('To cyberspace').click();
+  await page.getByRole('tab', { name: 'Run', exact: true }).click();
   await button('Copy a datafile').click();
   await expect(page.getByRole('alert')).toContainText('Jack out');
   await button('Jack out').click();
@@ -206,7 +208,7 @@ test('frees space for the transit records in the crawl with a full starter deck'
   await page.reload();
   await connect(false);
   await button('Copy a datafile').click();
-  await expect(page.getByRole('region', { name: 'Net log' })).toContainText('copies a datafile');
+  await expect(page.locator('.net-latest')).toContainText('copies a datafile');
   await button('Jack out').click();
   await button("Open Jin Park's character sheet").click();
   await expect(storage).toContainText('Finish the encounter first');
