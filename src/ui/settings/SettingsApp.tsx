@@ -33,9 +33,15 @@ export function SettingsApp() {
       setSettings(rebind(s, listening.action, listening.slot, e.key));
       setListening(null);
     };
+    // A press anywhere gives up too: it may turn the waiting button out of sight.
+    const giveUp = () => setListening(null);
     // Heard first, so a key that turns the page is bound instead.
     window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
+    window.addEventListener('pointerdown', giveUp, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('pointerdown', giveUp, true);
+    };
   }, [listening, s]);
   const topics: readonly [Topic, ...Topic[]] = [
     {

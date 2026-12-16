@@ -58,6 +58,12 @@ test('remaps keys, sizes text, and keeps settings across a reload', async ({ pag
   await page.keyboard.up('Shift');
   await page.keyboard.press('Escape');
   await expect(back).toHaveText(before as string);
+  // So does leaving for another topic: the next key is that topic's.
+  await back.click();
+  await page.getByRole('tab', { name: 'Display' }).click();
+  await page.keyboard.press('x');
+  await page.getByRole('tab', { name: 'Keys' }).click();
+  await expect(back).toHaveText(before as string);
   await page.getByRole('tab', { name: 'Display' }).click();
   await page.getByRole('combobox', { name: 'Text size' }).selectOption('large');
   await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
