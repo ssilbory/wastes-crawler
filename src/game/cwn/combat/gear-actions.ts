@@ -46,7 +46,7 @@ export function gearAct(b: Battle, actor: Combatant, a: GearAction): void {
   b.log.push(`${actor.name} lights the heat cells in ${weapon.name}.`);
 }
 
-/** An armed Shock Burst goes with the attack, hit or miss: what it adds to damage and Shock. */
+/** An armed Shock Burst goes with the attack: damage added to a hit, or Shock to a miss. */
 export function discharge(
   b: Battle,
   rng: Rng,
@@ -59,10 +59,10 @@ export function discharge(
   burst.state = 'spent';
   const damage = hit ? roll(rng, burst.damage).total : 0;
   b.log.push(`${attacker.name}'s Shock Burst goes off${hit ? ` for ${damage} more` : ''}.`);
-  return { damage, shock: burst.shock };
+  return { damage, shock: hit ? 0 : burst.shock };
 }
 
-/** 3.3.4: the suit's drugs against the wound, its one try used up. */
+/** 3.3.4: the suit's drugs against the wound; the caller counts the try. */
 export function triesDrugs(rng: Rng, suit: Pick<Biomonitor, 'bonus' | 'difficulty'>): boolean {
   return cwnSkillCheck(rng, 0, suit.bonus, suit.difficulty).success;
 }
@@ -70,7 +70,7 @@ export function triesDrugs(rng: Rng, suit: Pick<Biomonitor, 'bonus' | 'difficult
 /** The suit of someone who has just fallen Mortally Wounded stabilizes them, if it can. */
 export function biostabilize(b: Battle, rng: Rng, c: Combatant): void {
   const suit = c.biomonitor;
-  if (!suit || suit.tried) return;
+  if (!suit || suit.tried || c.frail) return;
   suit.tried = true;
   const saved = triesDrugs(rng, suit);
   if (saved) c.status = 'stable';

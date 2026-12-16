@@ -148,7 +148,7 @@ export function commandsFor(b: Battle, c: Combatant, t: Combatant | undefined): 
       if (w.heat)
         add(
           'Attack',
-          `Thermal Charge: +${w.heat.damage} damage, +${w.heat.shock} Shock this fight`,
+          `Thermal Charge: ${w.heat.damage ? `+${w.heat.damage} damage, ` : ''}+${w.heat.shock} Shock this fight`,
           {
             kind: 'thermal-charge',
             actor: c.id,

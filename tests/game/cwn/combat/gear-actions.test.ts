@@ -95,11 +95,11 @@ describe('Shock Burst (3.4.5)', () => {
     expect(w.shockBurst.state).toBe('spent');
   });
 
-  it('counts in the Shock a hit never does less than', () => {
+  it('adds no Shock to a hit, even one the target soaks', () => {
     const { a, w, t } = armed(knife({ shockBurst: burst('armed') }));
     t.soak = 20;
     attack(battle([a, t]), s([19, 1, 1, 1, 1]), a, w, t);
-    expect(t.hp).toBe(37);
+    expect(t.hp).toBe(39);
   });
 
   it('adds nothing to a gun’s miss', () => {

@@ -259,6 +259,16 @@ describe('the mods’ On Turn orders (CWN 3.4.5)', () => {
     expect(after.map((x) => x.why)).toEqual(['already armed', 'already lit']);
   });
 
+  it('leave out damage the mods’ cap has no room for', () => {
+    const full = blade();
+    if (full.heat) full.heat.damage = 0;
+    const a = fighter('a', { weapons: [full] });
+    const t = foe('t');
+    expect(labels(commandsFor(battle([a, t]), a, t))).toContain(
+      'Thermal Charge: +2 Shock this fight',
+    );
+  });
+
   it('show for a passenger’s blade, which can’t strike from a vehicle', () => {
     const rig = fighter('rig', { kind: 'vehicle', weapons: [] });
     const [d, g] = [fighter('d', { weapons: [blade()] }), fighter('g', { weapons: [blade()] })];

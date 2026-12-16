@@ -182,9 +182,12 @@ describe('overcasting (6.1.3.3)', () => {
 
   it('leaves a mage in a Biostabilizing suit its one try (3.3.4)', () => {
     const biomonitor = { mod: 'm', bonus: 2, difficulty: 8, tried: false, rest: 60 };
-    const { b, m } = setup({ biomonitor });
+    const { b, m } = setup({ biomonitor: { ...biomonitor } });
     act(b, s([1, 1, 1, 1, 4, 3, 3]), cast('blast', 'g', { overcast: true }));
     expect(m).toMatchObject({ status: 'stable', biomonitor: { tried: true } });
+    const frail = setup({ biomonitor: { ...biomonitor }, frail: true });
+    act(frail.b, s([1, 1, 1, 1, 4]), cast('blast', 'g', { overcast: true }));
+    expect(frail.m).toMatchObject({ status: 'mortal', biomonitor: { tried: false } });
   });
 
   it('can knock the mage out for a minute, or for the fight past their Strain', () => {
