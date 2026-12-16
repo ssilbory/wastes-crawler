@@ -1,7 +1,7 @@
 // What the crew sees inside a Chrome crawl site: notes on its square and the one ahead, and the
 // target readout (foes, a locked door, a spotted trap, or the edge ahead).
 import { fightGroups, liveAt, lockKey, type Here } from '../game/cwn/crawl/levels.ts';
-import { foeName } from '../game/cwn/wastes/encounters.ts';
+import { foeName } from '../game/cwn/wastes/meetings.ts';
 import { findRung } from '../game/cwn/wastes/setting.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { ahead } from '../rules/grid.ts';

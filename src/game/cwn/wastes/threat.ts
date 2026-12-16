@@ -9,6 +9,7 @@ import { answerRoadExit, roadExit } from '../combat/driving.ts';
 import type { Status } from '../combat/types.ts';
 import { beginFight } from './encounters.ts';
 import { viewOf } from './map.ts';
+import { onFoot } from './party.ts';
 import type { WastesContext } from './world.ts';
 
 /** On foot or from the rig, when the encounter panel offers both; else its one fight. */
@@ -28,6 +29,7 @@ const DOWN: ReadonlySet<Status> = new Set(['mortal', 'stable', 'down', 'dead']);
 /** The parts of the world a fight reads: beginFight, the crew it lines up, and the foes' table. */
 export const FIGHT_FIELDS = [
   'access',
+  'away',
   'crew',
   'effort',
   'encounter',
@@ -45,8 +47,11 @@ export const FIGHT_FIELDS = [
 
 type FightInputs = Pick<WastesWorld, (typeof FIGHT_FIELDS)[number]>;
 
+/** The split counts only while there is one, so a crew together weighs as it always has. */
 const fightInputs = (w: WastesWorld): FightInputs =>
-  Object.fromEntries(FIGHT_FIELDS.map((f) => [f, w[f]])) as FightInputs;
+  Object.fromEntries(
+    FIGHT_FIELDS.filter((f) => f !== 'away' || w.away).map((f) => [f, w[f]]),
+  ) as FightInputs;
 
 /**
  * What the trials depend on, to weigh again only when it changes; null without an encounter. Of
@@ -55,7 +60,13 @@ const fightInputs = (w: WastesWorld): FightInputs =>
 export function threatKey(w: WastesWorld): string | null {
   const enc = w.encounter;
   if (!enc) return null;
-  const encounter = [enc.entry, enc.count, enc.scouted, ...(enc.ambush ? [enc.ambush] : [])];
+  const encounter = [
+    enc.entry,
+    enc.count,
+    enc.scouted,
+    ...(enc.ambush ? [enc.ambush] : []),
+    ...(enc.group ? [enc.group] : []),
+  ];
   return JSON.stringify({ ...fightInputs(w), encounter });
 }
 
@@ -71,7 +82,9 @@ export function fightWays(ctx: WastesContext, w: WastesWorld): FightWay[] {
   const enc = w.encounter;
   if (!enc) return [];
   const line = viewOf(ctx.content, w.map).map.encounters[enc.entry] as WastesEncounter;
-  return !line.ride && w.rig.hp > 0 && enc.ambush !== 'surprised' ? ['foot', 'rig'] : ['only'];
+  return !line.ride && w.rig.hp > 0 && !onFoot(w) && enc.ambush !== 'surprised'
+    ? ['foot', 'rig']
+    : ['only'];
 }
 
 /** Trial fights under way: a copy of what they read, each way's tally, and how many have run. */

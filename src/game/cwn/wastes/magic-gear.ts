@@ -7,13 +7,14 @@ import { ferocious, magicWeaponLine } from '../combat/weapon-lines.ts';
 import { hasTrait } from '../race.ts';
 import { operatorSheet } from '../sheet.ts';
 import { wearing } from './inventory.ts';
-import { itemOf, wardOf } from './links.ts';
+import { itemOf, linkedTo, wardOf } from './links.ts';
+import { pack } from './party.ts';
 import type { WastesContext } from './world.ts';
 
 /** Puts the operator's linked weapons, armor, wards, and wands on their combatant. */
 export function equipMagic(ctx: WastesContext, w: WastesWorld, o: Operator, op: Combatant): void {
   const sheet = operatorSheet(ctx.data, ctx.rules, o);
-  for (const m of w.stash.magic.filter((x) => x.linked === o.id)) {
+  for (const m of linkedTo(w, o.id)) {
     const item = itemOf(ctx, m.item);
     if (item?.kind === 'weapon') {
       const line = magicWeaponLine(
@@ -63,10 +64,11 @@ function wandOf(
   };
 }
 
-/** After a fight, the wands' charges go back to the stash. */
+/** After a fight, the wands' charges go back to what the group holds. */
 export function wandsAfterFight(w: WastesWorld, fighters: readonly Combatant[]): void {
   const left = new Map(fighters.flatMap((c) => c.wands.map((x) => [x.uid, x.charges] as const)));
-  w.stash.magic = w.stash.magic.map((m) =>
+  const held = pack(w);
+  held.magic = held.magic.map((m) =>
     left.has(m.uid) ? { ...m, charges: left.get(m.uid) as number } : m,
   );
 }

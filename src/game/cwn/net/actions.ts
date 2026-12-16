@@ -5,6 +5,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { deckOf, fileSlots } from '../hacking.ts';
 import type { SiteState } from '../crawl/levels.ts';
 import { showTargets } from '../jobs/progress.ts';
+import { pack } from '../wastes/party.ts';
 import type { WastesContext } from '../wastes/world.ts';
 import { sessionNodes } from './apply.ts';
 import { activeDefenders, attackHacker, hackerOf } from './defenders.ts';
@@ -57,7 +58,8 @@ export function copyFile(ctx: WastesContext, w: WastesWorld): string | null {
     return 'the deck’s Memory is full';
   s.move = true;
   state.files = { ...state.files, [s.level]: { ...files, taken: files.taken + 1 } };
-  w.stash.paydata = [...w.stash.paydata, { site: s.site, value: net.paydata.value, holder: o.id }];
+  const goods = pack(w);
+  goods.paydata = [...goods.paydata, { site: s.site, value: net.paydata.value, holder: o.id }];
   // A job may now lead back to whoever sent for it.
   showTargets(ctx, w);
   s.log.push(`${o.name} copies a datafile: paydata worth $${net.paydata.value}.`);

@@ -23,6 +23,7 @@ import { modCrew, needsText } from './mod-crew.ts';
 import { payFor, type Payment } from './money.ts';
 import { seatsProblem } from './passengers.ts';
 import { busy, paymentProblem, siteHere } from './sites.ts';
+import { needsRig } from './party.ts';
 import { addLog, fittedTank, rigStats, type WastesContext } from './world.ts';
 
 export interface AceOffer {
@@ -75,7 +76,7 @@ export function buildAceMod(
   pay: Payment,
   rng: Rng,
 ): string | null {
-  const why = busy(w);
+  const why = busy(w) ?? needsRig(w);
   if (why) return why;
   const offer = aceOffers(ctx, w).find((o) => o.mod.id === id);
   if (!offer) return 'no such mod';
@@ -97,7 +98,7 @@ export function buildAceMod(
 
 /** Why the free mod can't be stripped off now, or null. */
 export function aceStripProblem(ctx: WastesContext, w: WastesWorld): string | null {
-  const why = busy(w);
+  const why = busy(w) ?? needsRig(w);
   if (why) return why;
   if (!w.rig.ace) return 'the rig has no such mod';
   const needed = neededBy(ctx, w.rig.ace.mod, w.rig.mods);

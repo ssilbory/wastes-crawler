@@ -6,6 +6,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { gainXp } from '../advance.ts';
 import { seatFree } from './passengers.ts';
 import { busy, siteHere } from './sites.ts';
+import { needsRig } from './party.ts';
 import { addLog, crewTracks, poolBullets, rigStats, type WastesContext } from './world.ts';
 
 /** The crew's average level, rounded down, less one; never below 1 or the operator's own level. */
@@ -16,7 +17,7 @@ export function joinLevel(w: WastesWorld, o: Operator): number {
 
 /** Why this operator can't join the crew now, or null. */
 export function joinProblem(ctx: WastesContext, w: WastesWorld, o: Operator): string | null {
-  const why = busy(w);
+  const why = busy(w) ?? needsRig(w);
   if (why) return why;
   const here = siteHere(ctx, w);
   if (!here || here.kind === 'crawl') return 'operators join at a settlement or a gate';

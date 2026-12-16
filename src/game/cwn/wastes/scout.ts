@@ -1,13 +1,14 @@
 // Scouting ahead with a flying drone (Sam's call, docs/rules-adaptation.md, Chrome Wastes: Drone
-// scouting): an hour's battery (3.8.0) once a day, a look at every hex around the rig. What waits
+// scouting): an hour's battery (3.8.0) once a day, a look at every hex around the crew. What waits
 // in each is rolled now and kept for the day.
 import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { neighbors, hexKey } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { droneStats } from '../drones.ts';
 import { droneModEffects } from '../mod-effects.ts';
-import { foeName, rollEncounter } from './encounters.ts';
+import { foeName, rollEncounter } from './meetings.ts';
 import { viewOf } from './map.ts';
+import { present } from './party.ts';
 import { addLog, explore, type WastesContext } from './world.ts';
 
 /** The drones an operator could send up now: flying, whole, not flown today, with a pilot. */
@@ -15,7 +16,7 @@ export function scouts(
   ctx: WastesContext,
   w: WastesWorld,
 ): { operator: string; drone: number; name: string }[] {
-  return w.crew.flatMap((o) =>
+  return present(w).flatMap((o) =>
     o.skills.drive === undefined
       ? []
       : o.drones.flatMap((d, i) => {

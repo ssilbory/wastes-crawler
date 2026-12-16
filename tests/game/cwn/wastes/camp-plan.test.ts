@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import type { Operator } from '../../../../src/data/schemas/cwn/index.ts';
 import {
   canWork,
-  confirmPlan,
   hasMedkit,
   jobBonus,
   jobCheck,
   jobDifficulty,
+} from '../../../../src/game/cwn/wastes/camp-checks.ts';
+import {
+  confirmPlan,
   patients,
   planFor,
   sanitizePlan,

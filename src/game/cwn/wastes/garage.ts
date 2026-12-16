@@ -18,6 +18,7 @@ import { passDay } from './day.ts';
 import { seatsProblem } from './passengers.ts';
 import { crewProblem, modCrew, savedText } from './mod-crew.ts';
 import { nextSeq } from './modded-gear.ts';
+import { needsRig } from './party.ts';
 import {
   addLog,
   factorySlots,
@@ -54,6 +55,7 @@ const base = (ctx: WastesContext, w: WastesWorld) =>
  */
 export function modOffers(ctx: WastesContext, w: WastesWorld): ModOffer[] {
   const garage = garageHere(ctx, w);
+  const parked = needsRig(w);
   return modsOf(ctx.data, ctx.rules.vehicles).map((mod) => {
     const needs = { fix: mod.fix, drive: mod.drive };
     const crew = modCrew(w, needs, {
@@ -64,7 +66,7 @@ export function modOffers(ctx: WastesContext, w: WastesWorld): ModOffer[] {
     const days = modBuildDays(needs, crew.assistant, true);
     const dollars = bill.dollars + (garage?.rentPerDay ?? 0) * days;
     const problem = garage
-      ? (crewProblem(w, needs, crew) ?? fitProblem(ctx, w, [...fittedMods(w), mod.id]))
+      ? (parked ?? crewProblem(w, needs, crew) ?? fitProblem(ctx, w, [...fittedMods(w), mod.id]))
       : 'there’s no garage here';
     return { mod, dollars, components: bill.components, days, problem };
   });
@@ -131,6 +133,8 @@ export function buildMod(
 export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: Rng): string | null {
   if (w.over) return 'the game is over';
   if (w.encounter) return 'deal with the encounter first';
+  const parked = needsRig(w);
+  if (parked) return parked;
   const at = w.rig.mods.lastIndexOf(id);
   if (at < 0) return 'the rig has no such mod';
   const rest = w.rig.mods.filter((_, i) => i !== at);

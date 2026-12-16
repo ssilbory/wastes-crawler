@@ -2,6 +2,7 @@
 import type { Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { canBuildMod, modBill, type ModBill, type ModNeeds } from '../../../rules/cwn/mods.ts';
 import { modTech } from '../gear-mods.ts';
+import { pack, present } from './party.ts';
 
 export interface ModCrew {
   /** Those with every skill the mod needs. */
@@ -13,10 +14,11 @@ export interface ModCrew {
 }
 
 export function modCrew(w: WastesWorld, needs: ModNeeds, price: ModBill): ModCrew {
-  const techs = w.crew.filter((o) => canBuildMod(modTech(o), needs));
+  const crew = present(w);
+  const techs = crew.filter((o) => canBuildMod(modTech(o), needs));
   return {
     techs,
-    assistant: techs.length > 0 && w.crew.filter((o) => o.skills.fix !== undefined).length > 1,
+    assistant: techs.length > 0 && crew.filter((o) => o.skills.fix !== undefined).length > 1,
     bill: modBill(price, Math.max(0, ...techs.map((o) => modTech(o).tinker))),
   };
 }
@@ -42,7 +44,7 @@ export const needsText = (n: ModNeeds): string =>
 export function crewProblem(w: WastesWorld, needs: ModNeeds, crew: ModCrew): string | null {
   if (crew.techs.length === 0) return `needs a tech with ${needsText(needs)}`;
   const { components } = crew.bill;
-  return w.stash.components < components ? `needs ${components} special components` : null;
+  return pack(w).components < components ? `needs ${components} special components` : null;
 }
 
 /** ", saving 2 special components": what stripping or calling off a mod gives back, in words. */

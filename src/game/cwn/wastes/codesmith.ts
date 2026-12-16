@@ -12,8 +12,9 @@ import { WRITE_MIN_PROGRAM, writeCapacity, writeDays } from '../../../rules/cwn/
 import type { Rng } from '../../../rules/rng.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
-import { passDay } from './day.ts';
-import { transferBlock } from './storage.ts';
+import { passDays } from './rig-fights.ts';
+import { atRig, transferBlock } from './storage.ts';
+import { elsewhere } from './party.ts';
 import { addLog, replaceOperator, type WastesContext } from './world.ts';
 
 export type Program = (ProgramVerb | ProgramSubject) & { kind: 'verb' | 'subject' };
@@ -39,7 +40,7 @@ export function buyProgram(
   id: string,
   pay: Payment,
 ): string | null {
-  const why = busy(w);
+  const why = busy(w) ?? elsewhere(w, operatorId);
   if (why) return why;
   const site = siteHere(ctx, w);
   if (!site?.services.codesmith) return 'there’s no codesmith here';
@@ -81,7 +82,7 @@ export function writeProgram(
   operatorId: string,
   id: string,
 ): string | null {
-  const why = busy(w);
+  const why = busy(w) ?? elsewhere(w, operatorId);
   if (why) return why;
   const o = opIn(w, operatorId);
   const program = programs(ctx).find((p) => p.id === id);
@@ -93,7 +94,7 @@ export function writeProgram(
     return `${o.name} can keep up only ${writeRoom(o)} written programs`;
   const days = writeDays(skill);
   addLog(w, `${o.name} sits down to write ${program.name}: ${days} days.`);
-  for (let i = 0; i < days; i++) passDay(ctx, w, rng);
+  passDays(ctx, w, rng, days);
   const writer = opIn(w, operatorId) as Operator;
   update(w, {
     ...writer,
@@ -105,7 +106,7 @@ export function writeProgram(
 
 /** Drops a program at the rig: written code abandoned must be written again from scratch (4.3.2). */
 export function dropProgram(w: WastesWorld, operatorId: string, id: string): string | null {
-  const stop = transferBlock(w, operatorId) ?? (w.crawl ? 'Return to the rig first.' : null);
+  const stop = transferBlock(w, operatorId) ?? (atRig(w) ? null : 'Return to the rig first.');
   if (stop) return stop;
   const o = opIn(w, operatorId);
   if (!o?.programs.some((p) => p.id === id)) return 'they don’t have that program';

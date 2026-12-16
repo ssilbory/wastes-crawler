@@ -8,6 +8,7 @@ import type { Result } from './advance.ts';
 import { workingCyber } from './mod-effects.ts';
 import type { ChromeRules } from './evaluate.ts';
 import { operatorSheet } from './sheet.ts';
+import { packs } from './wastes/party.ts';
 
 export const VR_CROWN = 'vr-crown-cheap';
 
@@ -40,7 +41,7 @@ export function accessOf(data: CwnData, rules: ChromeRules, o: Operator): number
 
 /** 3.7.0: a copied file also occupies one unit of Memory. */
 export function fileSlots(w: WastesWorld, o: Operator): number {
-  return w.stash.paydata.filter((p) => p.holder === o.id).length;
+  return packs(w).flatMap((p) => p.paydata.filter((d) => d.holder === o.id)).length;
 }
 
 /** Puts a carried deck in use; what's loaded is trimmed to its Memory. */

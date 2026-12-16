@@ -22,7 +22,7 @@ import {
   type PlayedMod,
 } from '../gear-mods.ts';
 import { droneModEffects } from '../mod-effects.ts';
-import { passDay } from './day.ts';
+import { passDays } from './rig-fights.ts';
 import { docHere } from './doc.ts';
 import { garageHere } from './garage.ts';
 import { crewProblem, modCrew, savedText } from './mod-crew.ts';
@@ -36,6 +36,7 @@ import {
 } from './modded-gear.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, siteHere } from './sites.ts';
+import { elsewhere, onFoot, pack, present } from './party.ts';
 import { addLog, replaceOperator, rigStats, type WastesContext } from './world.ts';
 
 /** A camp night's work is a quarter of a build day (Sam's call). */
@@ -55,7 +56,7 @@ export const atCamp = (kind: GearKind): boolean => kind === 'weapon' || kind ===
 export function rentHere(ctx: WastesContext, w: WastesWorld, kind: GearKind): number | null {
   if (kind === 'drone') return garageHere(ctx, w)?.rentPerDay ?? null;
   if (kind === 'cyber') return docHere(ctx, w)?.rentPerDay ?? null;
-  return w.rig.hp > 0 && rigStats(ctx, w).services.includes('tool-rack') ? 0 : null;
+  return w.rig.hp > 0 && !onFoot(w) && rigStats(ctx, w).services.includes('tool-rack') ? 0 : null;
 }
 
 export interface GearOffer {
@@ -73,7 +74,7 @@ export interface GearOffer {
 
 /** The cyberdoc who could build the patient's one free mod, if it's this one (1.6.1). */
 const freeBuilder = (w: WastesWorld, patient: string, needs: ModNeeds): Operator | undefined =>
-  w.crew.find((o) =>
+  present(w).find((o) =>
     cyberdocFreeMod(
       focusLevel(o, 'cyberdoc'),
       w.cyberdocMods.includes(patient),
@@ -169,7 +170,7 @@ export function buildGearMod(
   rng: Rng,
   free = false,
 ): string | null {
-  const why = busy(w);
+  const why = busy(w) ?? elsewhere(w, place.owner);
   if (why) return why;
   if (atCamp(place.kind)) return 'weapons and armor are worked on at camp';
   const gear = gearAt(ctx, w, place);
@@ -181,11 +182,11 @@ export function buildGearMod(
   const paid = free ? 0 : offer.components;
   const unpaid = payForMod(ctx, w, dollars, pay);
   if (unpaid) return unpaid;
-  w.stash.components -= paid;
+  pack(w).components -= paid;
   if (free) w.cyberdocMods = [...w.cyberdocMods, place.owner];
   const on = `${gear.owner}'s ${gear.target.item.name}`;
   addLog(w, `The crew builds ${offer.mod.name} into ${on}: ${offer.days} days, $${dollars}.`);
-  for (let i = 0; i < offer.days; i++) passDay(ctx, w, rng);
+  passDays(ctx, w, rng, offer.days);
   const now = gearAt(ctx, w, place);
   if (!now) {
     addLog(w, `Day ${w.day}. ${gear.owner} is gone, and the work with them.`);
@@ -203,7 +204,7 @@ export function stripProblem(
   place: GearPlace,
   id: string,
 ): string | null {
-  const why = busy(w);
+  const why = busy(w) ?? elsewhere(w, place.owner);
   if (why) return why;
   const gear = gearAt(ctx, w, place);
   if (!gear?.target.mods.some((m) => m.id === id)) return 'it has no such mod';
@@ -242,11 +243,11 @@ export function stripGearMod(
   );
   if (serial) rejoinStack(w, serial);
   const back = stripRefund(fitted.paid ?? played?.components ?? 0);
-  w.stash.components += back;
+  pack(w).components += back;
   addLog(
     w,
     `The crew spends the day stripping ${played?.name ?? id} off ${owner}'s ${target.item.name}${savedText(back)}.`,
   );
-  passDay(ctx, w, rng);
+  passDays(ctx, w, rng, 1);
   return null;
 }

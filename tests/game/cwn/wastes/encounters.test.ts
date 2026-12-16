@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { autoResolve } from '../../../../src/game/cwn/combat/ai.ts';
-import {
-  beginFight,
-  endFight,
-  foeName,
-  haul,
-  meet,
-  passBy,
-  rollEncounter,
-} from '../../../../src/game/cwn/wastes/encounters.ts';
+import { foeName, meet, rollEncounter } from '../../../../src/game/cwn/wastes/meetings.ts';
+import { beginFight, endFight, haul, passBy } from '../../../../src/game/cwn/wastes/encounters.ts';
 import { scout, scouts } from '../../../../src/game/cwn/wastes/scout.ts';
 import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
 import { wastesCells, wastesPixels } from '../../../../src/render/wastes-view.ts';

@@ -2,13 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { WastesEncounter } from '../../../../src/data/schemas/cwn/index.ts';
 import { treatInfection } from '../../../../src/game/cwn/wastes/clinic.ts';
 import { creatureProblems, foeKnown } from '../../../../src/data/cwn-check.ts';
-import {
-  beginFight,
-  endFight,
-  foeName,
-  meet,
-  rollEncounter,
-} from '../../../../src/game/cwn/wastes/encounters.ts';
+import { foeName, meet, rollEncounter } from '../../../../src/game/cwn/wastes/meetings.ts';
+import { beginFight, endFight } from '../../../../src/game/cwn/wastes/encounters.ts';
 import {
   catchInfections,
   cureInfection,

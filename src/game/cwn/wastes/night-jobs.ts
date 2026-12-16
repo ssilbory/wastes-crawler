@@ -6,11 +6,13 @@ import { siteHere } from './sites.ts';
 import { failedBy, scavengeFind } from '../../../rules/cwn/camp.ts';
 import { cwnFirstAid } from '../../../rules/cwn/injury.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { canWork, hasMedkit, jobCheck, jobDifficulty, patients } from './camp-plan.ts';
-import { pickEncounter } from './encounters.ts';
+import { canWork, hasMedkit, jobCheck, jobDifficulty } from './camp-checks.ts';
+import { patients } from './camp-plan.ts';
+import { pickEncounter } from './meetings.ts';
 import { storeFuel } from './fuel.ts';
 import { modNight } from './mod-projects.ts';
-import type { RigWork } from './road.ts';
+import { gain, party } from './party.ts';
+import type { RigWork } from './repairs.ts';
 import { addLog, replaceOperator, type WastesContext } from './world.ts';
 
 /** What the night's work leaves for the morning: the rig work, and an encounter drawn. */
@@ -20,7 +22,7 @@ export interface NightWork {
 }
 
 const workers = (w: WastesWorld, plan: CampPlan, job: CampJob): Operator[] =>
-  w.crew.filter((o) => plan[o.id] === job && canWork(o));
+  party(w).filter((o) => plan[o.id] === job && canWork(o));
 
 /** Any success on the rig doubles the night's repair and field-fixes a wrecked rig (3.9.1). */
 function rigJob(ctx: WastesContext, w: WastesWorld, rng: Rng, plan: CampPlan, dc: number) {
@@ -46,7 +48,7 @@ function scavengeJob(ctx: WastesContext, w: WastesWorld, rng: Rng, plan: CampPla
     const found = scavengeFind(rng, score, dc, ctx.content.camp);
     const at = `${o.name} scavenges (${score} vs ${dc})`;
     if (found.scrap > 0) {
-      w.stash.scrap += found.scrap;
+      gain(w, 'scrap', found.scrap);
       const fuel = storeFuel(ctx, w, found.fuel, 'fuel');
       addLog(w, `${at}: ${found.scrap} scrap${fuel > 0 ? ` and ${fuel} fuel` : ''}.`);
     } else if (!safe && encounter === null && failedBy(score, dc) >= ctx.content.camp.failBy) {

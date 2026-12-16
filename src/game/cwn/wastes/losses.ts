@@ -1,7 +1,8 @@
 // An operator lost, spirits too (docs/rules-adaptation.md, Chrome Wastes).
 // Spirits: vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt 6.2.3, gone when the summoner dies.
-import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import type { Away, Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { livePicks } from './mod-crew.ts';
+import { packs, party } from './party.ts';
 import { addLog } from './world.ts';
 
 const without = <T>(r: Record<string, T>, id: string): Record<string, T> =>
@@ -23,11 +24,12 @@ export function loseOperator(w: WastesWorld, id: string): void {
   w.cyberCare = withoutTheirs(w.cyberCare, id);
   w.spellUses = withoutTheirs(w.spellUses, id);
   w.dronesFlown = w.dronesFlown.filter((d) => !d.startsWith(`${id}:`));
-  w.stash.grimoires = w.stash.grimoires.map((g) => ({ ...g, studied: without(g.studied, id) }));
-  w.stash.paydata = w.stash.paydata.map((p) =>
-    p.holder === id ? { site: p.site, value: p.value } : p,
-  );
-  w.stash.magic = w.stash.magic.map((m) => (m.linked === id ? { ...m, linked: null } : m));
+  for (const p of packs(w)) {
+    p.grimoires = p.grimoires.map((g) => ({ ...g, studied: without(g.studied, id) }));
+    p.paydata = p.paydata.map((d) => (d.holder === id ? { site: d.site, value: d.value } : d));
+    p.magic = p.magic.map((m) => (m.linked === id ? { ...m, linked: null } : m));
+  }
+  if (w.away) w.away.stayed = w.away.stayed.filter((x) => x !== id);
   w.spirits = w.spirits.filter((s) => s.summoner !== id);
   // Mod work on their gear goes with it; work on someone else's waits for another tech.
   const serials = w.crew.flatMap((o) => o.inventory.map((i) => i.serial));
@@ -38,7 +40,31 @@ export function loseOperator(w: WastesWorld, id: string): void {
   if (w.crawl?.hacker?.id === id) w.crawl.hacker = null;
 }
 
-/** After a loss: true when no one is left; a lone hacker left behind becomes the crew there. */
+/**
+ * The party is dead or carried home, and play goes on from the rig, with any foes there. What the
+ * party carried is lost, but for the survivors' linked items and the files on their decks.
+ */
+export function playFromRig(w: WastesWorld, away: Away): void {
+  const { finds } = away;
+  w.stash.magic = [...w.stash.magic, ...finds.magic.filter((m) => m.linked !== null)];
+  w.stash.paydata = [...w.stash.paydata, ...finds.paydata.filter((d) => d.holder !== undefined)];
+  w.away = null;
+  w.crawl = null;
+  w.net = null;
+  w.position = { ...away.rigAt };
+  w.encounter = away.rigEncounter;
+  delete w.encounter?.group;
+  const cargo = finds.cargo.map((c) => c.item).join(' and ');
+  addLog(
+    w,
+    `What the party carried is lost${cargo && `, with ${cargo}`}. Play goes on at the rig.`,
+  );
+}
+
+/**
+ * After a loss: true when no one is left. A party with no one left hands play to those at the rig,
+ * and a lone hacker left behind becomes the party there.
+ */
 export function afterLoss(w: WastesWorld): boolean {
   if (w.crew.length === 0) {
     w.over = true;
@@ -46,10 +72,16 @@ export function afterLoss(w: WastesWorld): boolean {
     addLog(w, 'The crew is lost in the wastes.');
     return true;
   }
+  const walking = party(w);
+  if (w.away && walking.length === 0) {
+    playFromRig(w, w.away);
+    return false;
+  }
   const left = w.crawl?.hacker;
-  if (w.crawl && left && w.crew.every((o) => o.id === left.id)) {
+  if (w.crawl && left && walking.every((o) => o.id === left.id)) {
     Object.assign(w.crawl, { level: left.level, at: { ...left.at }, hacker: null });
-    addLog(w, `${(w.crew[0] as WastesWorld['crew'][number]).name} is all that’s left of the crew.`);
+    const { name } = walking[0] as Operator;
+    addLog(w, `${name} is all that’s left of the ${w.away ? 'party' : 'crew'}.`);
   }
   return false;
 }
