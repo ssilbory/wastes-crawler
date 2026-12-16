@@ -61,7 +61,8 @@ export interface Automap {
   furniture: { key: string; x: number; y: number; kind: Furniture['kind'] }[];
   /**
    * Groups standing on cells the party has seen (Sam's ask): a captive's guards, a garrison, a
-   * hoard's guards, a quest's guardians, until they are beaten or gone.
+   * hoard's guards, a quest's guardians, until they are beaten or gone. A square Query the Skull
+   * has marked keeps that mark alone.
    */
   groups: { key: string; x: number; y: number; title: string }[];
   /** Glyphs on seen squares: the stairs, known armed traps, and unopened chests. */
@@ -119,7 +120,8 @@ export function automap(w: World, data: GameData, size = MAP_CELL): Automap | nu
   const occupants = occupantsOf(w, data);
   const located = locatedMarks(w, data);
   const named = locatedStairs(w, data);
-  const marks = automapMarks(cells, occupants, new Set(located.map((m) => m.key)), named);
+  const told = new Set(located.map((m) => m.key));
+  const marks = automapMarks(cells, occupants, told, named);
   const locks = automapLocks(w, data, cells);
   return {
     width: map.width * size,
@@ -137,7 +139,7 @@ export function automap(w: World, data: GameData, size = MAP_CELL): Automap | nu
     key: automapKey(marks, locks),
     party: arrow(s.at.x, s.at.y, s.facing, size),
     groups: [...occupants]
-      .filter(([key, o]) => o.figures.length > 0 && seen.has(key))
+      .filter(([key, o]) => o.figures.length > 0 && seen.has(key) && !told.has(key))
       .map(([key, o]) => {
         const [x, y] = key.split(',').map(Number) as [number, number];
         return { key, x, y, title: o.title };

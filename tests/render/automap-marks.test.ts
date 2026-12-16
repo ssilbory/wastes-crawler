@@ -98,6 +98,12 @@ describe('automap marks', () => {
     const guarded = seeing('harrowmere', 'hm-tower-6', ['0,0', '3,2']);
     expect(marks(guarded)).toEqual([]);
     expect(automap(guarded, data)?.groups).toHaveLength(1);
+    // Once the dead have said what waits there, their mark stands alone.
+    const key = automap(guarded, data)?.groups[0]?.key as string;
+    const s = state(guarded);
+    s.located[s.level] = { [key]: 'boss' };
+    expect(automap(guarded, data)?.groups).toEqual([]);
+    expect(automap(guarded, data)?.located).toMatchObject([{ key, what: 'boss' }]);
   });
 
   it('marks a locked door once, from either side, until it is opened', () => {
