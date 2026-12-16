@@ -56,6 +56,12 @@ describe('putting a passenger off', () => {
 });
 
 describe('passengers after a fight', () => {
+  it('come to on 1 HP when only knocked out (CWN 2.5.6)', () => {
+    const w = escorting();
+    won(w, { status: 'down', hp: 0 });
+    expect(w.passengers).toMatchObject([{ name: 'Amparo Reyes', hp: 1 }]);
+  });
+
   it('keep their wounds, and come to on 1 HP from worse (CWN 2.5.1)', () => {
     const w = escorting();
     won(w, { hp: 3 });
