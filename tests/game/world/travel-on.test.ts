@@ -53,7 +53,8 @@ describe('travelOn', () => {
       m.character = { ...m.character, skills };
     }
     // A quarter at a time, so a mishap at camp doesn't end the first day early.
-    while (w.day === 0) travelOn(w, quiet, 1);
+    for (let i = 0; i < 4; i++) travelOn(w, quiet, 1);
+    expect(w.day).toBe(1);
     expect(w.log.filter((l) => / (forages food|finds nothing)\.$/.test(l))).toHaveLength(1);
   });
 

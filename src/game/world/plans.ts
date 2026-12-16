@@ -84,8 +84,8 @@ export function suggestPlan(w: World, data: GameData, prefer?: QuarterPlan['kind
     return { kind: 'camp', activities };
   }
   // Evening: one makes camp, one keeps watch, the rest sleep. Night: whoever is still awake sleeps,
-  // and someone already rested takes the watch. A crafter watches only if no one else can. Those
-  // with Survival who have slept go for food rather than rest, and crafters craft (Sam's call).
+  // and someone already rested takes the watch. A crafter watches only if no one else can
+  // (Sam's call).
   const watch = (list: Member[]) =>
     bestAt(data, others(list, ...crafters), 'notice', ['wis']) ??
     bestAt(data, list, 'notice', ['wis']);
