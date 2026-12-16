@@ -241,7 +241,7 @@ describe('gathering firewood (SRD 2.12.5)', () => {
     expect(camp(town, data, { [member(town, 'Snag').id]: 'firewood' }).extraChecks).toBe(0);
   });
 
-  it('is in the evening plan outdoors whenever no wood is packed and no camp is made', () => {
+  it('is in the evening plan on a cold night with no wood packed and no camp made', () => {
     const w = outAt();
     w.quarter = 2;
     const gatherers = () =>
@@ -254,10 +254,13 @@ describe('gathering firewood (SRD 2.12.5)', () => {
     member(w, 'Snag').character.inventory.pop();
     w.camp = 'made';
     expect(gatherers()).toHaveLength(0);
-    // A mild night still wants wood, since a fire lets the party rest if the camp fails.
     w.camp = 'none';
-    w.position = PLAINS;
     expect(gatherers()).toHaveLength(1);
+    // On a mild night everyone free sleeps, to look for food later (Sam's call).
+    const cold = w.position;
+    w.position = PLAINS;
+    expect(gatherers()).toHaveLength(0);
+    w.position = cold;
     w.dungeon = {} as World['dungeon'];
     expect(gatherers()).toHaveLength(0);
   });
