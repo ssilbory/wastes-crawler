@@ -5,6 +5,7 @@ import { scout, scouts } from '../../game/cwn/wastes/scout.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
 import { takeExit, type Payment } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import type { Hex } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { PopOut } from '../world/PopOut.tsx';
 import { Terrain } from './WastesTerrain.tsx';
@@ -49,8 +50,9 @@ function Legend(props: { ctx: WastesContext; world: WastesWorld }) {
       <p class="hint">
         Cyan brackets mark your rig. Twin towers mark a gate, a water tower marks a settlement and a
         down arrow marks a crawl site. Look for a gold drop over a wreck to siphon fuel. Highways
-        have yellow center lines. Follow the dashed outlines to your destination. Dark hexes are
-        unexplored. Drag to pan, and use − and + (or Ctrl and the wheel) to zoom.
+        have yellow center lines. Follow the dashed outlines to your destination. A dotted green
+        outline marks a settlement with new work for you. Dark hexes are unexplored. Drag to pan,
+        and use − and + (or Ctrl and the wheel) to zoom.
       </p>
     </section>
   );
@@ -124,6 +126,8 @@ export function WastesMapPopups(props: {
   pay: Payment;
   onPay: (p: Payment) => void;
   onClose: () => void;
+  /** Picks a hex to drive to. */
+  onCourse: ((to: Hex) => void) | null;
   onTown: (() => void) | null;
 }) {
   const { ctx, world, open, onClose } = props;
@@ -132,7 +136,7 @@ export function WastesMapPopups(props: {
     onClose();
     props.play(fn);
   };
-  const onTown = props.onTown;
+  const { onCourse, onTown } = props;
   return (
     <PopOut label={TITLES[open]} modal onEscape={onClose}>
       <div class="exploration-popup">
@@ -153,7 +157,19 @@ export function WastesMapPopups(props: {
           />
         )}
         {open === 'camp' && <CampPlanPanel ctx={ctx} world={world} act={act} play={props.play} />}
-        {open === 'leads' && <LeadsPanel ctx={ctx} world={world} />}
+        {open === 'leads' && (
+          <LeadsPanel
+            ctx={ctx}
+            world={world}
+            onCourse={
+              onCourse &&
+              ((to) => {
+                onClose();
+                onCourse(to);
+              })
+            }
+          />
+        )}
         {open === 'legend' && <Legend ctx={ctx} world={world} />}
         {open === 'log' && <RoadLog world={world} lines={20} />}
         <button type="button" onClick={onClose}>

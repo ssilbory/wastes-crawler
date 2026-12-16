@@ -29,6 +29,8 @@ export interface HexCell {
   questName: string | null;
   /** The type of work at this hex, for a game mode with a different name for quest steps. */
   questLabel?: string;
+  /** Work to be found at a settlement here, shown even under fog, on a Chrome Wastes map. */
+  work?: string | null;
   /** A dungeon entrance's name, once the hex is known or a rumor has told of it. */
   dungeon: string | null;
   /** A road off the map, once the hex is known (Phase 12). */

@@ -53,12 +53,18 @@ export function CampaignMenu(props: {
       if (id === 'slots') location.hash = '#/chrome/wastes';
     },
   );
+  const onCourse =
+    props.onCourse &&
+    ((to: Hex) => {
+      close();
+      props.onCourse?.(to);
+    });
   return (
     <>
       {panel && (
         <SheetDialog title={panel} onClose={close}>
           {panel === 'Leads' ? (
-            <LeadsPanel ctx={wastesCtx} world={props.world} />
+            <LeadsPanel ctx={wastesCtx} world={props.world} onCourse={onCourse} />
           ) : panel === 'Known foes' ? (
             <KnownFoesPanel ctx={wastesCtx} world={props.world} />
           ) : panel === 'Contracts' ? (
@@ -67,13 +73,7 @@ export function CampaignMenu(props: {
                 ctx={wastesCtx}
                 world={props.world}
                 play={props.play}
-                onCourse={
-                  props.onCourse &&
-                  ((to) => {
-                    close();
-                    props.onCourse?.(to);
-                  })
-                }
+                onCourse={onCourse}
               />
             </section>
           ) : (

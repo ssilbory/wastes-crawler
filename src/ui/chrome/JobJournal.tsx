@@ -23,7 +23,11 @@ export function JobEntry(props: { note: JobNote }) {
 }
 
 /** Points the map at where something in the journal leads, if that is elsewhere on this map. */
-function SetCourse(props: { name: string; to: Hex | null; onCourse: ((to: Hex) => void) | null }) {
+export function SetCourse(props: {
+  name: string;
+  to: Hex | null;
+  onCourse: ((to: Hex) => void) | null;
+}) {
   const { to, onCourse } = props;
   if (!to || !onCourse) return null;
   return (

@@ -48,10 +48,14 @@ export function wastesHexInfo(
   w: WastesWorld,
   h: Hex,
   preview?: readonly Hex[] | null,
+  /** The settlements here to find the next jobs in (next-jobs.ts). */
+  work: ReadonlyMap<string, string> = new Map(),
 ): HexInfo {
   const view = viewOf(ctx.content, w.map);
   const key = hexKey(h);
   const here = key === hexKey(w.position);
+  const offer = work.get(key);
+  const offers = offer ? [offer] : [];
   const where = here
     ? ['The rig is here.']
     : [
@@ -61,10 +65,13 @@ export function wastesHexInfo(
           preview === undefined ? route(view, w.position, h, ctx.content.travel) : preview,
         ),
       ];
-  if (!(w.explored[w.map] ?? []).includes(key))
-    return { title: 'Unexplored', lines: [...where, 'No one in the crew has seen this land.'] };
-  const terrain = view.terrain(h);
   const site = siteAt(ctx, w, h);
+  if (!(w.explored[w.map] ?? []).includes(key))
+    return {
+      title: offer && site ? site.name : 'Unexplored',
+      lines: [...where, ...offers, 'No one in the crew has seen this land.'],
+    };
+  const terrain = view.terrain(h);
   const exit = view.exit(h);
   const scouted = w.scouted[key];
   const entry = scouted === undefined || scouted < 0 ? null : view.map.encounters[scouted];
@@ -72,6 +79,7 @@ export function wastesHexInfo(
     title: site?.name ?? terrain.name,
     lines: [
       ...where,
+      ...offers,
       terrain.passable
         ? `${terrain.name} · ${DANGER[view.danger(h)]}`
         : `${terrain.name}: impassable`,
