@@ -55,6 +55,22 @@ describe('the next jobs on the map', () => {
     );
   });
 
+  it('never name a site the ladder still hides', () => {
+    const content = structuredClone(ctx.content);
+    const w = done(crew(), 'transit-records');
+    const site = content.maps
+      .find((m) => m.id === w.map)
+      ?.sites.find((s) => s.id === 'rustwater') as { hiddenUntil?: string };
+    site.hiddenUntil = 'razor';
+    const named = () =>
+      wastesCells(w, content, [], null, 18, new Map(), nextPlaces(ctx, w)).find(
+        (c) => c.key === '14,12',
+      )?.site;
+    expect(named()).toBeNull();
+    w.ladder.beaten = ['razor'];
+    expect(named()).toBe('Rustwater');
+  });
+
   it('name an unexplored settlement and nothing else in the fog', () => {
     const w = done(crew(), 'transit-records');
     const explored = structuredClone(w.explored);

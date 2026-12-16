@@ -43,7 +43,7 @@ export function wastesCells(
       const found = view.site(h);
       const hidden =
         found?.hiddenUntil !== undefined && !w.ladder.beaten.includes(found.hiddenUntil);
-      const site = (known && !hidden) || offer ? (found?.name ?? null) : null;
+      const site = (known || offer) && !hidden ? (found?.name ?? null) : null;
       const { x, y } = hexCenter(h, size);
       cells.push({
         key,
