@@ -73,8 +73,9 @@ export function BattleOrders(props: {
   const phone = onPhone(layout);
   const has = (key: OrdersTab) => tabs.some((t) => t.key === key);
   const aims = !phone || tab === 'combat' || tab === 'hack';
+  // The weapon in hand first, then whatever else the default can be given with.
   const defaults = c.kind === 'operator' && (
-    <DefaultOrder actor={c.id} commands={props.commands} onAct={onAct} />
+    <DefaultOrder actor={c.id} commands={[...props.orders, ...props.commands]} onAct={onAct} />
   );
   const buttons = (shows: (x: Command) => boolean) => (
     <OrderButtons

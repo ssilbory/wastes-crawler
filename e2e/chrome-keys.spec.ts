@@ -93,9 +93,15 @@ test('picks a weapon with Up and Down, then gives its orders from 1', async ({ p
   const orders = page.getByRole('region', { name: "Rook's orders" });
   const held = orders.getByRole('group', { name: 'Weapon' }).getByRole('button', { pressed: true });
   await expect(held).toHaveText('Rifle');
+  const useDefault = orders.getByRole('button', { name: /^Use default/ });
+  // A rifle can't fire in melee, so the default falls to a weapon that can attack.
+  await expect(useDefault).toContainText('Knife');
   await page.keyboard.press('ArrowDown');
   await expect(held).toHaveText('Knife');
+  await expect(useDefault).toContainText('Knife');
   await page.keyboard.press('ArrowDown');
+  await expect(held).toHaveText(/Unarmed/);
+  await expect(useDefault).toContainText('Unarmed');
   await page.keyboard.press('ArrowDown');
   await expect(held).toHaveText('Rifle');
   await page.keyboard.press('ArrowUp');

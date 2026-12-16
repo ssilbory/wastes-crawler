@@ -122,6 +122,13 @@ describe('the strip for a box', () => {
     expect(low.scale).toBeLessThan(STRIP_MIN);
     expect(low.strip.height * low.scale).toBeCloseTo(90);
   });
+
+  it('draws the whole road when the box has no height to fit', () => {
+    const [party, enemy] = sides(crowd());
+    const { strip, scale } = fitStrip(party, enemy, { width: 360, height: 0 });
+    expect(scale).toBe(1);
+    expect(strip.width).toBe(STRIP_WIDTH);
+  });
 });
 
 describe('a place on the road', () => {

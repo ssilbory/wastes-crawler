@@ -106,7 +106,7 @@ export function fitStrip(
   box: { width: number; height: number } | null,
 ): { strip: Strip; scale: number } {
   const whole = roadStrip(party, enemy);
-  if (!box) return { strip: whole, scale: 1 };
+  if (!box || box.height <= 0) return { strip: whole, scale: 1 };
   const across = box.width / STRIP_WIDTH;
   const scale = Math.min(across >= STRIP_MIN ? across : 1, box.height / whole.height);
   if (scale >= STRIP_MIN) return { strip: whole, scale };
