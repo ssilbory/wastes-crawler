@@ -32,6 +32,8 @@ export function PickRow(props: {
     setFits(pageSize(el.clientWidth, parseFloat(getComputedStyle(least).minWidth), gap));
   };
   useLayoutEffect(measure);
+  // Read before this render takes the button in focus off the row.
+  const focused = line.current?.contains(document.activeElement) ?? false;
   useLayoutEffect(() => {
     const observer = new ResizeObserver(measure);
     if (line.current) observer.observe(line.current);
@@ -40,6 +42,9 @@ export function PickRow(props: {
   const keys = items.map((i) => i.key);
   const at = picked === null ? 0 : keys.indexOf(picked);
   const first = pageOf(at, fits) * fits;
+  useLayoutEffect(() => {
+    if (focused) line.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+  }, [picked, first]);
   const arrow = (by: -1 | 1) => (
     <button
       type="button"

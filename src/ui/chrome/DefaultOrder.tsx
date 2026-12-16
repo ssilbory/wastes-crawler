@@ -68,9 +68,12 @@ export function DefaultOrder(props: {
       <button
         type="button"
         disabled={!command}
+        title={command?.label}
         onClick={() => command && props.onAct(command.action)}
       >
-        Use default{command ? ` · ${command.label}` : ' · unavailable'}
+        <span class="default-name">
+          Use default{command ? ` · ${command.label}` : ' · unavailable'}
+        </span>
       </button>
     </div>
   );

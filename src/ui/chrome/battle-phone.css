@@ -30,10 +30,6 @@
   grid-area: orders;
 }
 
-:is(.battle-tall, .battle-side).battle-idle > .battle-note {
-  display: none;
-}
-
 :is(.battle-tall, .battle-side) {
   & .battle-bar {
     gap: 4px;
@@ -62,9 +58,17 @@
     line-height: 1.1;
   }
 
+  /* Two lines kept for it, so the field's height never changes. */
   & .battle-note {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    align-self: start;
     max-width: none;
+    min-height: 2lh;
     font-size: 0.8rem;
+    line-height: 1.2;
+    white-space: normal;
   }
 
   /* The name over what they have left to do. */
@@ -179,10 +183,13 @@
   & .order-form > :is(.hint, .check) {
     font-size: 0.78rem;
     line-height: 1.2;
+    grid-column: 1 / -1;
   }
 
-  & .order-form > :is(.hint, .check) {
-    grid-column: 1 / -1;
+  /* The last choice stands beside the button it is for. */
+  & .order-form > .check:has(+ button) {
+    grid-column: auto;
+    align-self: center;
   }
 
   /* Its choices say what the select is. */
@@ -198,6 +205,14 @@
 
   & .default-order select {
     font-size: 0.85rem;
+  }
+
+  & .default-name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 0.78rem;
   }
 }
 

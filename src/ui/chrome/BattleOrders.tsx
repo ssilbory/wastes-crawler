@@ -62,15 +62,15 @@ export function BattleOrders(props: {
   /** The numbered orders with that weapon (ordersFor). */
   orders: readonly Command[];
   onPatient: (id: string) => void;
+  /** Their tabs (tabsOf), and the one that shows. */
+  tabs: readonly { key: OrdersTab; label: string }[];
   tab: OrdersTab;
   onTab: (t: OrdersTab) => void;
   onTarget: (id: string) => void;
   onAct: (a: Action) => void;
 }) {
-  const { battle: b, actor: c, layout, onAct } = props;
+  const { battle: b, actor: c, layout, tabs, tab, onAct } = props;
   const phone = onPhone(layout);
-  const tabs = tabsOf(b, c, layout);
-  const tab = tabs.some((t) => t.key === props.tab) ? props.tab : 'combat';
   const has = (key: OrdersTab) => tabs.some((t) => t.key === key);
   const aims = !phone || tab === 'combat' || tab === 'hack';
   const defaults = c.kind === 'operator' && (

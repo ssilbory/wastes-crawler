@@ -78,11 +78,6 @@ export function SpellOrders(props: {
               onChange={(v) => setOrder(v as 'attack-ally' | 'flee')}
             />
           )}
-          {t && (
-            <button type="button" onClick={() => props.onAct(cast(t.id))}>
-              Cast
-            </button>
-          )}
           {DAY_CHOICE[spell] && (
             <label class="check">
               <input type="checkbox" checked={day} onChange={() => setDay(!day)} />
@@ -93,6 +88,11 @@ export function SpellOrders(props: {
             <input type="checkbox" checked={overcast} onChange={() => setOvercast(!overcast)} />
             Overcast: no Effort, but a roll on the overcasting table
           </label>
+          {t && (
+            <button type="button" onClick={() => props.onAct(cast(t.id))}>
+              Cast
+            </button>
+          )}
           {why && <p class="hint">{why}</p>}
         </>
       )}

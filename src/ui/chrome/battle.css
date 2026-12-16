@@ -29,7 +29,12 @@
     'bar turn' auto
     'field orders' minmax(0, 1fr)
     'log orders' 4.2rem
-    'log note' 1.5rem / minmax(0, 47fr) minmax(0, 53fr);
+    'log note' minmax(1.5rem, auto) / minmax(0, 47fr) minmax(0, 53fr);
+}
+
+/* The log takes the height it is given, and never asks for more. */
+.battle-split > .log-window {
+  contain: size;
 }
 
 .battle-bar {
@@ -57,6 +62,13 @@
 
 .battle-note:not(.error) {
   color: var(--muted);
+}
+
+/* Why an order was refused is never cut short. */
+.battle-screen > .battle-note.error {
+  display: block;
+  overflow: visible;
+  white-space: normal;
 }
 
 .battle-field {

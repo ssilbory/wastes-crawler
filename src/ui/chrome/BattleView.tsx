@@ -23,8 +23,9 @@ import { getSettings } from '../settings-store.ts';
 import { BattleField } from './BattleField.tsx';
 import { cwn } from './data.ts';
 import { RoadStrip } from './RoadStrip.tsx';
-import { BattleOrders, targets, type OrdersTab } from './BattleOrders.tsx';
+import { BattleOrders, tabsOf, targets, type OrdersTab } from './BattleOrders.tsx';
 import { BattleBar } from './BattleBar.tsx';
+import { BattleNote } from './BattleNote.tsx';
 import { onPhone, useFightLayout } from './fight-layout.ts';
 import { PickRow, stepFrom } from './PickRow.tsx';
 import { LogWindow } from '../LogWindow.tsx';
@@ -81,7 +82,10 @@ export function BattleView(props: {
   const weapon = inHand(weapons, actorId ? held[actorId] : null);
   const orders = ordersFor(commands, weapon, patient);
   const takeUp = (key: string) => actorId && setHeld({ ...held, [actorId]: key });
-  const shownTab = tab.actor === actorId ? tab.tab : 'combat';
+  const tabs = current ? tabsOf(battle, current, layout) : [];
+  // An order can take its own tab away: the last machine hacked, the last of a spell's Haste.
+  const kept = tabs.some((t) => t.key === tab.tab) && tab.actor === actorId;
+  const shownTab = kept ? tab.tab : 'combat';
   const road = battle.combatants.some((c) => c.kind === 'vehicle');
 
   /** Runs a step of the fight, then shows what it did to everyone's hit points. */
@@ -149,6 +153,7 @@ export function BattleView(props: {
     }
     // The tabs and a log in focus use the arrow keys themselves.
     if (el?.closest('[role="tab"], [role="log"]')) return;
+    if ('weapon' in does && (shownTab !== 'combat' || weapons.length < 2)) return;
     e.preventDefault();
     if ('flip' in does) {
       setPicked(
@@ -187,7 +192,6 @@ export function BattleView(props: {
   const phone = onPhone(layout);
   // With no orders to give, a phone has room for the log.
   const idle = !current && !exit;
-  const note = message ?? (phone ? (battle.log.at(-1) ?? '') : null);
   return (
     <main class={`battle-screen battle-${layout}${idle ? ' battle-idle' : ''}`}>
       <BattleBar
@@ -223,18 +227,7 @@ export function BattleView(props: {
           />
         </div>
       )}
-      {note !== null && (
-        <p
-          class={message ? 'battle-note error' : 'battle-note'}
-          role={message ? 'alert' : undefined}
-          title={note}
-        >
-          {note}
-        </p>
-      )}
-      {live && note === null && (
-        <p class="battle-note turn-keys">Keys: 1–9, 0 orders · ↑ ↓ weapon · ← → crew</p>
-      )}
+      <BattleNote message={message} lines={lines} phone={phone} live={live} idle={idle} />
       {road ? (
         <RoadStrip {...field} floats={fx} stamp={stamp} />
       ) : (
@@ -266,6 +259,7 @@ export function BattleView(props: {
           onWeapon={takeUp}
           orders={orders}
           onPatient={setPatient}
+          tabs={tabs}
           tab={shownTab}
           onTab={(t) => setTab({ actor: actorId, tab: t })}
           onTarget={setTarget}
@@ -273,7 +267,7 @@ export function BattleView(props: {
         />
       )}
       {(!phone || idle) && (
-        <LogWindow label="Fight log" lines={lines} newest="bottom" rows={3} fill />
+        <LogWindow label="Fight log" lines={lines} newest="bottom" rows={3} fill live={!phone} />
       )}
     </main>
   );
