@@ -97,18 +97,25 @@ async function endTurns(page: Page, turns: number) {
     await button(page, 'End turn').click();
 }
 
-async function onFoot(page: Page, check: Check) {
-  await fightOnFoot(page, TWELVE, [
+const crowdedFight = (page: Page) =>
+  fightOnFoot(page, TWELVE, [
     ['gang-member', '10'],
     ['gang-drone-pilot', '4'],
     ['vicious-guard-dog', '4'],
   ]);
+
+async function onFoot(page: Page, check: Check) {
+  await crowdedFight(page);
   await check(page, 'a crowded fight');
   await act(page, 'Maxine Vandergelt');
   await walkTabs(page, 'a crowded fight, every kind of order', check);
   await act(page, 'Armory');
   expect(await pickBusiest(page)).toBeGreaterThan(2);
   await check(page, 'a crowded fight, many weapons');
+}
+
+async function roundsIn(page: Page, check: Check) {
+  await crowdedFight(page);
   await endTurns(page, 3);
   await check(page, 'a crowded fight, rounds in');
   await pickDying(page);
@@ -189,6 +196,7 @@ async function leaving(page: Page, check: Check) {
 /** `check` runs at each state: the fit check, unless something else wants the same walk. */
 export const FIGHT_WALKS: Record<string, (page: Page, check?: Check) => Promise<void>> = {
   'chrome-fight': async (page, check = expectNoScroll) => onFoot(page, check),
+  'chrome-fight, rounds in': async (page, check = expectNoScroll) => roundsIn(page, check),
   'chrome-fight, hackers': async (page, check = expectNoScroll) => hackers(page, check),
   'chrome-fight, reinforced': async (page, check = expectNoScroll) => reinforced(page, check),
   'chrome-road-fight': async (page, check = expectNoScroll) => onTheRoad(page, check),
