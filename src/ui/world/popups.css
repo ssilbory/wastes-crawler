@@ -216,15 +216,10 @@
   gap: 8px 16px;
 }
 
-.full-log {
-  margin: 8px 0 0;
-  padding-left: 0;
-  list-style: none;
-}
-
-.full-log li {
-  padding: 2px 0;
-  border-bottom: 1px solid rgb(255 255 255 / 8%);
+.log-tools .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 /* The lock popup's picture of a chest, a vault door, or a locked door (LockArt.tsx). */
