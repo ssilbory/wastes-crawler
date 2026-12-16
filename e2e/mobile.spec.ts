@@ -21,6 +21,8 @@ async function fitsWidth(page: Page) {
       .filter((el) => !el.closest('.map-wrap'))
       // The bar's readouts scroll sideways in their own row; the row itself is checked.
       .filter((el) => !el.parentElement?.closest('.bar-status'))
+      // Later pages of text wait off to the side, as does the unseen copy that measures tabs.
+      .filter((el) => !el.parentElement?.closest('.pages-box, .tabs-copy'))
       .filter((el) => el.getBoundingClientRect().right > innerWidth + 1)
       .map((el) => `${el.tagName}.${el.getAttribute('class') ?? ''}`),
   );
@@ -69,18 +71,25 @@ test.describe('on a phone', () => {
     await page.getByRole('button', { name: 'Menu' }).click();
     await page.getByRole('link', { name: 'About' }).click();
     await expect(page.getByRole('heading', { name: 'About', level: 1 })).toBeVisible();
+    // Too many topics for a row of tabs on a phone.
+    const topic = page.getByRole('combobox', { name: 'About topics' });
+    await topic.selectOption('Phone or offline');
     await expect(page.getByRole('region', { name: 'Play anywhere' })).toContainText(
       'Add to Home Screen',
     );
+    await topic.selectOption('Why this game');
     await expect(page.getByRole('region', { name: 'Why this game' })).toContainText(
       "The Bard's Tale",
     );
+    await topic.selectOption('If you like it');
     await expect(page.getByRole('region', { name: 'If you like this game' })).toContainText(
       'Forbidden Lands',
     );
+    await topic.selectOption('Credits');
     await expect(page.getByRole('region', { name: 'Credits' })).toContainText(
       'Worlds Without Number',
     );
+    await topic.selectOption('Software');
     await expect(page.getByRole('region', { name: 'Software' })).toContainText('OFL-1.1');
     await fitsWidth(page);
   });
@@ -91,9 +100,10 @@ test.describe('on a phone', () => {
     await page.getByRole('link', { name: 'Help' }).click();
     await expect(page.getByRole('heading', { name: 'Help', level: 1 })).toBeVisible();
     await expect(page.getByText('It is designed that way')).toBeVisible();
-    await page.getByText('Controls', { exact: true }).click();
+    const topic = page.getByRole('combobox', { name: 'Help topics' });
+    await topic.selectOption('Dungeons');
     await expect(page.getByRole('row', { name: 'Forward W or ↑' })).toBeVisible();
-    await page.getByText('Gameplay', { exact: true }).click();
+    await topic.selectOption('Strain');
     await expect(page.getByRole('heading', { name: 'Strain (stress)' })).toBeVisible();
     await fitsWidth(page);
   });

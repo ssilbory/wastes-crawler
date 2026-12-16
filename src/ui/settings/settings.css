@@ -1,16 +1,24 @@
-.settings {
-  max-width: 48rem;
-  margin: 1rem auto;
-  padding: 0 1rem;
+.settings section > label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 10px 0;
 }
 
 .settings table td {
-  padding: 0.2rem 0.5rem;
+  padding: 4px 0 4px 8px;
+  white-space: nowrap;
+}
+
+.settings table button {
+  padding: 5px 10px;
 }
 
 .settings table th {
+  padding-right: 8px;
+  font-weight: 400;
   text-align: left;
-  padding-right: 1rem;
 }
 
 html[data-text-size='small'] {

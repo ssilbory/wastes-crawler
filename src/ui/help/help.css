@@ -1,33 +1,5 @@
-/* Help: the About page's column, with sections that fold, so a phone can skim the headings. */
-.help details.panel > summary {
-  cursor: pointer;
-  list-style: none;
-}
-
-.help details.panel > summary::-webkit-details-marker {
-  display: none;
-}
-
-.help details.panel > summary h2 {
-  display: inline;
-  margin: 0;
-}
-
-.help details.panel > summary::before {
-  content: '▸ ';
-  color: var(--gold);
-}
-
-.help details.panel[open] > summary::before {
-  content: '▾ ';
-}
-
-.help details.panel[open] > summary {
-  margin-bottom: 8px;
-}
-
-.help h3 {
-  margin: 14px 0 4px;
+.help h2 + p {
+  margin-top: 0;
 }
 
 .help ul {
@@ -39,6 +11,12 @@
   margin-top: 4px;
 }
 
+.help :is(ul, p) + h2 {
+  margin-top: 18px;
+}
+
 .help .keys th {
-  color: var(--ink);
+  padding: 2px 1rem 2px 0;
+  font-weight: 400;
+  text-align: left;
 }

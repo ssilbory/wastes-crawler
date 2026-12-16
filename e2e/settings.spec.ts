@@ -58,8 +58,10 @@ test('remaps keys, sizes text, and keeps settings across a reload', async ({ pag
   await page.keyboard.up('Shift');
   await page.keyboard.press('Escape');
   await expect(back).toHaveText(before as string);
+  await page.getByRole('tab', { name: 'Display' }).click();
   await page.getByRole('combobox', { name: 'Text size' }).selectOption('large');
   await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
+  await page.getByRole('tab', { name: 'Sound' }).click();
   await page.getByRole('checkbox', { name: 'Sound on' }).check();
   await page.getByRole('button', { name: 'Test' }).click();
   await page.screenshot({ path: testInfo.outputPath('settings.png'), fullPage: true });
@@ -81,6 +83,7 @@ test('remaps keys, sizes text, and keeps settings across a reload', async ({ pag
 
 test('plays out auto-resolve a round at a time at a slower speed', async ({ page }) => {
   await page.goto('/#/settings');
+  await page.getByRole('tab', { name: 'Display' }).click();
   await page.getByRole('combobox', { name: 'Auto-resolve speed' }).selectOption('fast');
   await intoBarrow(page);
   await page.evaluate((key) => {
@@ -116,6 +119,7 @@ test('uses both map graphics options in Chrome Wastes', async ({ page }) => {
     localStorage.setItem('wastes-crawler.chrome.operators', roster);
   }, ROSTER);
   await page.goto('/#/settings');
+  await page.getByRole('tab', { name: 'Display' }).click();
   await page.getByRole('combobox', { name: 'Graphics' }).selectOption('vector');
   await page.getByRole('checkbox', { name: 'Wide overland maps' }).check();
   await page.getByRole('checkbox', { name: 'Finer map zoom steps' }).check();
