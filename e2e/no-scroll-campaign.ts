@@ -1,34 +1,39 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { editWorld, openHeavyCampaign, openTab, pickRow, toScreen } from './campaign-saves.ts';
 import { expectNoScroll } from './no-scroll.ts';
+import { openWindow } from './windows.ts';
 
 const CREW_TABS = ['Crew', 'Magic', 'Hacking', 'Rig', 'Garage', 'Drones', 'Upkeep'];
 /** Rows whose detail is a form or a long text; every tab's first row is checked besides. */
 const ROWS: Record<string, string | RegExp> = {
   Crew: /^Captured water hauler/,
+  Magic: /^Mara Vale/,
   Garage: /^Build: an Ace Driver/,
   Doc: /^Mod Jin Park/,
 };
 
-/** Every tab of the page open: its list, its first row, and the row that has the most to show. */
+/** A list, its first row, and the row that has the most to show. */
+async function walkList(page: Page, within: Page | Locator, where: string, row?: string | RegExp) {
+  await expectNoScroll(page, where);
+  const back = within.getByRole('button', { name: 'Back to the list' });
+  const alone = (await within.locator('.list-detail.one:visible').count()) > 0;
+  if (alone) {
+    await within.locator('.list-detail:visible').getByRole('option').first().click();
+    await expectNoScroll(page, `${where}, its first row`);
+    await back.click();
+  }
+  if (!row) return;
+  await pickRow(page, row, within);
+  await expectNoScroll(page, `${where}, ${String(row)}`);
+  if (alone) await back.click();
+}
+
 async function walkTabs(page: Page, tabs: readonly string[]) {
   for (const tab of tabs) {
     await openTab(page, tab);
     if (tab === 'Doc')
       await page.getByRole('combobox', { name: 'Patient' }).selectOption({ label: 'Jin Park' });
-    await expectNoScroll(page, `${tab} tab`);
-    const back = page.getByRole('button', { name: 'Back to the list' });
-    const alone = (await page.locator('.list-detail.one:visible').count()) > 0;
-    if (alone) {
-      await page.locator('.list-detail:visible').getByRole('option').first().click();
-      await expectNoScroll(page, `${tab} tab, its first row`);
-      await back.click();
-    }
-    const row = ROWS[tab];
-    if (!row) continue;
-    await pickRow(page, row);
-    await expectNoScroll(page, `${tab} tab, ${String(row)}`);
-    if (alone) await back.click();
+    await walkList(page, page, `${tab} tab`, ROWS[tab]);
   }
 }
 
@@ -56,4 +61,32 @@ export async function walkCampaign(page: Page): Promise<void> {
   await editWorld(page, 'w.crew.length = 6; w.enlisted.length = 6;');
   await toScreen(page, /^Crew and rig/);
   await expectNoScroll(page, 'the crew page with six');
+}
+
+/** The sheets of a hacker with a full pack and of a caster with twelve spirits. */
+const SHEETS: [string, string[]][] = [
+  ['Jin Park', ['Sheet', 'Gear', 'Cyber', 'Deck', 'Give']],
+  ['Mara Vale', ['Magic']],
+];
+
+/** An operator's sheet tab by tab, and the ☰ menu's windows. */
+export async function walkWindows(page: Page): Promise<void> {
+  await openHeavyCampaign(page, 16);
+  await toScreen(page, /^Crew and rig/);
+  for (const [who, tabs] of SHEETS) {
+    const row = await pickRow(page, new RegExp(`^${who}`));
+    await row.getByRole('button', { name: `${who} · Sheet and inventory` }).click();
+    const sheet = page.getByRole('dialog', { name: 'Characters' });
+    for (const tab of tabs) {
+      await openTab(page, tab, sheet);
+      if (tab === 'Sheet') await expectNoScroll(page, `${who}, ${tab} tab`);
+      else await walkList(page, sheet, `${who}, ${tab} tab`);
+    }
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+  }
+  for (const name of ['Leads', 'Contracts', 'Known foes']) {
+    await walkList(page, await openWindow(page, name), `the ${name} window`);
+    await page.keyboard.press('Escape');
+  }
 }

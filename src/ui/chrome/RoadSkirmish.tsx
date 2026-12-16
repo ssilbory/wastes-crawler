@@ -57,38 +57,44 @@ export function RoadSkirmish(props: {
   if (chase) {
     const { w, result } = chase;
     return (
-      <ChaseScreen scene={chase.scene} result={result}>
-        <div class="actions">
-          {result === null && (
-            <button type="button" class="create" onClick={() => fight(w, groups, band)}>
-              Fight
-            </button>
-          )}
-          {result === null && (
-            <button
-              type="button"
-              onClick={() => {
-                const ran = roadSkirmishChase(ctx, w, groups, rng);
-                if (ran.caught.length === 0) playSound('win');
-                setChase({ ...chase, ...ran });
-              }}
-            >
-              Run
-            </button>
-          )}
-          {result !== null && chase.caught.length > 0 && (
-            <button type="button" class="create" onClick={() => fight(w, chase.caught, 'close')}>
-              Fight
-            </button>
-          )}
-          {result !== null && chase.caught.length === 0 && <p role="status">The rig gets away.</p>}
-          {result !== null && chase.caught.length === 0 && (
-            <button type="button" onClick={() => setChase(null)}>
-              New skirmish
-            </button>
-          )}
-        </div>
-      </ChaseScreen>
+      <ChaseScreen
+        scene={chase.scene}
+        result={result}
+        foot={
+          <div class="actions">
+            {result === null && (
+              <button type="button" class="create" onClick={() => fight(w, groups, band)}>
+                Fight
+              </button>
+            )}
+            {result === null && (
+              <button
+                type="button"
+                onClick={() => {
+                  const ran = roadSkirmishChase(ctx, w, groups, rng);
+                  if (ran.caught.length === 0) playSound('win');
+                  setChase({ ...chase, ...ran });
+                }}
+              >
+                Run
+              </button>
+            )}
+            {result !== null && chase.caught.length > 0 && (
+              <button type="button" class="create" onClick={() => fight(w, chase.caught, 'close')}>
+                Fight
+              </button>
+            )}
+            {result !== null && chase.caught.length === 0 && (
+              <p role="status">The rig gets away.</p>
+            )}
+            {result !== null && chase.caught.length === 0 && (
+              <button type="button" onClick={() => setChase(null)}>
+                New skirmish
+              </button>
+            )}
+          </div>
+        }
+      />
     );
   }
 

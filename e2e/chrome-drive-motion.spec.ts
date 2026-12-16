@@ -62,7 +62,7 @@ test('hands the screen to an encounter without replaying the drive afterwards', 
   const chase = page.getByRole('region', { name: 'Chase' });
   await expect(chase).toBeVisible();
   await page.getByRole('group', { name: 'Encounter' }).getByRole('button', { name: 'Run' }).click();
-  await chase.getByRole('button', { name: 'Drive on' }).click();
+  await page.getByRole('button', { name: 'Drive on' }).click();
   await expect(page.locator('[data-mark] .chart-rig')).toBeVisible();
   await expect(page.locator('.drive-motion')).toHaveCount(0);
 });

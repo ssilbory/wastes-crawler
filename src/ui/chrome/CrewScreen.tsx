@@ -12,6 +12,7 @@ import { MagicPanel } from './MagicPanel.tsx';
 import { RigSheet } from './RigSheet.tsx';
 import { UpkeepPanel } from './UpkeepPanel.tsx';
 import { WastesPage } from './WastesPage.tsx';
+import type { OpenSheet } from './CharacterDialog.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -21,7 +22,7 @@ export function CrewScreen(props: {
   world: WastesWorld;
   play: Play;
   message: string | null;
-  onCharacter: (id: string) => void;
+  onCharacter: OpenSheet;
   /** An operator whose level ups to open on. */
   show: { key: string } | null;
 }) {

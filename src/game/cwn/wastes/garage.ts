@@ -148,13 +148,8 @@ export function buildMod(
   return null;
 }
 
-/**
- * Strips a mod off the rig: a day's work (2.8.2) at a garage or with the rig's Tool Rack, which
- * serves as a makeshift workshop (3.9.2), giving back half the special components paid for it,
- * rounded up, and none for a factory mod (Sam's call). A tier the next one needs stays until
- * that one goes.
- */
-export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: Rng): string | null {
+/** Why this mod can't be stripped off now, or null. */
+export function stripProblem(ctx: WastesContext, w: WastesWorld, id: string): string | null {
   const why = busy(w) ?? needsRig(w);
   if (why) return why;
   const at = w.rig.mods.lastIndexOf(id);
@@ -168,7 +163,19 @@ export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: R
   const tools = vehicleStats(ctx.data, ctx.rules.vehicles, rigDesign(ctx, w)).services.includes(
     'tool-rack',
   );
-  if (!garageHere(ctx, w) && !tools) return 'it takes a garage or a Tool Rack';
+  return garageHere(ctx, w) || tools ? null : 'it takes a garage or a Tool Rack';
+}
+
+/**
+ * Strips a mod off the rig: a day's work (2.8.2) at a garage or with the rig's Tool Rack, which
+ * serves as a makeshift workshop (3.9.2), giving back half the special components paid for it,
+ * rounded up, and none for a factory mod (Sam's call). A tier the next one needs stays until
+ * that one goes.
+ */
+export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: Rng): string | null {
+  const why = stripProblem(ctx, w, id);
+  if (why) return why;
+  const at = w.rig.mods.lastIndexOf(id);
   const back = factorySlots(w).has(at) ? 0 : stripRefund(paidAt(ctx, w, at));
   takeOff(ctx, w, at);
   const mod = modsOf(ctx.data, ctx.rules.vehicles).find((m) => m.id === id);

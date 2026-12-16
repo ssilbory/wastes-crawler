@@ -94,6 +94,18 @@ export function goodsText(ctx: WastesContext, kind: Kind, id: string): string[] 
   return g.description ? [load(g.encumbrance), g.description] : [load(g.encumbrance)];
 }
 
+const named = (ctx: WastesContext, kind: Kind): readonly { id: string; name: string }[] => {
+  const { weapons, armor, gear, cyberdecks } = ctx.data;
+  return { weapon: weapons, armor, gear: [...gear, memoryStick], deck: cyberdecks }[kind];
+};
+
+/** An item's name, with its mods after it. */
+export function itemName(ctx: WastesContext, item: Pick<OperatorItem, 'kind' | 'id' | 'mods'>) {
+  const { kind, id, mods } = item;
+  const fitted = kind === 'weapon' || kind === 'armor' ? modSuffix(ctx.data, kind, mods) : '';
+  return (find(named(ctx, kind), id)?.name ?? id) + fitted;
+}
+
 const WARDS = {
   physical: 'Physical saves',
   evasion: 'Evasion saves',
@@ -162,13 +174,6 @@ export function shelfRows(ctx: WastesContext, w: WastesWorld): ShelfRow[] {
 
 /** Everything the crew could sell here: their packs, then the magic no one is linked to. */
 export function sellRows(ctx: WastesContext, w: WastesWorld): SellRow[] {
-  const { weapons, armor, gear, cyberdecks } = ctx.data;
-  const lists: Record<Kind, readonly { id: string; name: string }[]> = {
-    weapon: weapons,
-    armor,
-    gear: [...gear, memoryStick],
-    deck: cyberdecks,
-  };
   const magic = (uid: string, name: string, text: string[]): SellRow => ({
     key: uid,
     owner: null,
@@ -180,16 +185,16 @@ export function sellRows(ctx: WastesContext, w: WastesWorld): SellRow[] {
   });
   const seen = new Map<string, number>();
   const packs = w.crew.flatMap((o) =>
-    o.inventory.map(({ kind, id, serial, quantity, mods }): SellRow => {
+    o.inventory.map((item): SellRow => {
+      const { kind, id, serial, quantity } = item;
       // Two lines of one pack can be the same thing.
       const key = [o.id, kind, id, serial ?? ''].join(':');
       const copy = seen.get(key) ?? 0;
       seen.set(key, copy + 1);
-      const fitted = kind === 'weapon' || kind === 'armor' ? modSuffix(ctx.data, kind, mods) : '';
       return {
         key: `${key}#${copy}`,
         owner: { id: o.id, name: o.name },
-        name: (find(lists[kind], id)?.name ?? id) + fitted,
+        name: itemName(ctx, item),
         quantity,
         price: worth(ctx, kind, id),
         text: goodsText(ctx, kind, id),

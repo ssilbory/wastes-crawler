@@ -345,17 +345,17 @@ test('builds a mod onto the rig at the Gate Nine garage', async ({ page }) => {
   const seating = await pickRow(page, /^Build: Extra Seating/);
   await expect(seating).toContainText('4 days · $2,750');
   await seating.getByRole('button', { name: 'Build' }).click();
-  await expect(page.getByRole('heading', { name: 'The City Edge: day 5' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Day 5');
   await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
     'Day 5. Extra Seating is done.',
   );
   const strip = async (mod: RegExp) =>
     (await pickRow(page, mod)).getByRole('button', { name: 'Strip it' }).click();
   await strip(/^On the rig: Extra Seating/);
-  await expect(page.getByRole('heading', { name: 'The City Edge: day 6' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Day 6');
   await strip(/^On the rig: Supplementary Tanks/);
   await expect(mods.getByRole('option', { name: /^On the rig/ })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'The City Edge: day 7' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Day 7');
   await openTab(page, 'Rig');
   await expect(sheet).toBeVisible();
   await expect(sheet).not.toContainText('factory-fitted');

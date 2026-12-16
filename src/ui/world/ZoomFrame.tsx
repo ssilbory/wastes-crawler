@@ -90,6 +90,7 @@ export function ZoomFrame(props: {
     <div class="zoom-frame">
       <div
         ref={scroller}
+        data-scrolls={zoom === 1 ? undefined : 'map'}
         class={`${props.class} zoom-scroll ${zoom === 1 ? 'fit' : 'zoomed'}${props.pan ? ' pannable' : ''}${panning ? ' panning' : ''}`}
         onWheel={onWheel}
         {...handlers}

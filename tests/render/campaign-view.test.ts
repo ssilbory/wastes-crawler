@@ -12,6 +12,7 @@ import {
   hudVehicles,
   magicCrew,
   strainedOf,
+  stripFits,
   toSpend,
   townTabs,
 } from '../../src/render/campaign-view.ts';
@@ -183,5 +184,17 @@ describe('the crew’s rows and the status bar', () => {
       text: expect.stringMatching(/^Rig 1\/\d+, parked$/) as string,
       hurt: true,
     });
+  });
+});
+
+describe('the crew strip', () => {
+  it('shows a card each only while they fit a fifth of the window', () => {
+    const desk = { width: 1260, window: 720, rem: 15, phone: false };
+    expect(stripFits(8, desk)).toBe(true);
+    expect(stripFits(40, desk)).toBe(false);
+    const phone = { width: 380, window: 844, rem: 15, phone: true };
+    expect(stripFits(6, phone)).toBe(true);
+    expect(stripFits(16, phone)).toBe(false);
+    expect(stripFits(1, { width: 10, window: 100, rem: 19, phone: true })).toBe(true);
   });
 });

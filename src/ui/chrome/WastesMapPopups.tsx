@@ -7,26 +7,18 @@ import { takeExit, type Payment } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Hex } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
-import { PopOut } from '../world/PopOut.tsx';
+import { PagedCard } from './PagedCard.tsx';
 import { Terrain } from './WastesTerrain.tsx';
-import { LeadsPanel } from './LadderPanels.tsx';
-import { RoadLog } from './RoadLog.tsx';
+import { lines } from './ListDetail.tsx';
 import { FuelBarter } from './FuelBarter.tsx';
 import { FuelPurchase } from './FuelPurchase.tsx';
 import { FreedPrompt } from './FreedPrompt.tsx';
-import { CampPlanPanel } from './CampPlanPanel.tsx';
+import { CampPopup } from './CampPopup.tsx';
+import { CampaignWindowPopup } from './CampaignWindows.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
-export type MapPopup = 'here' | 'camp' | 'leads' | 'legend' | 'log';
-
-const TITLES: Record<MapPopup, string> = {
-  here: 'Here',
-  camp: 'Camp',
-  leads: 'Leads',
-  legend: 'Legend',
-  log: 'Road log',
-};
+export type MapPopup = 'here' | 'camp' | 'leads' | 'legend' | 'log' | 'hex';
 
 /** The terrains on this map, with their swatches, and what the map's marks mean. */
 function Legend(props: { ctx: WastesContext; world: WastesWorld }) {
@@ -34,8 +26,7 @@ function Legend(props: { ctx: WastesContext; world: WastesWorld }) {
   const glyphs = new Set(view.map.terrain.join(''));
   const terrains = props.ctx.content.terrains.filter((t) => glyphs.has(t.glyph));
   return (
-    <section class="sheet wastes-legend" aria-label="Legend">
-      <h2>Legend</h2>
+    <div class="wastes-legend">
       <ul>
         {terrains.map((t) => (
           <li key={t.glyph}>
@@ -54,7 +45,7 @@ function Legend(props: { ctx: WastesContext; world: WastesWorld }) {
         outline marks a settlement with new work for you. Dark hexes are unexplored. Drag to pan,
         and use − and + (or Ctrl and the wheel) to zoom.
       </p>
-    </section>
+    </div>
   );
 }
 
@@ -71,8 +62,7 @@ function HereActions(props: {
   const here = siteHere(ctx, world);
   const exit = viewOf(ctx.content, world.map).exit(world.position);
   return (
-    <section class="sheet" aria-label="Here">
-      <h2>Here</h2>
+    <>
       <div class="actions">
         {props.onTown && here && (
           <button type="button" onClick={props.onTown}>
@@ -110,72 +100,86 @@ function HereActions(props: {
         />
       )}
       <FuelBarter ctx={ctx} world={world} play={act} />
-    </section>
+    </>
   );
 }
 
-/**
- * The map's popups, one at a time: what can be done here, the camp plan, the leads, the legend,
- * and the road log. An action here closes the popup before it plays.
- */
-export function WastesMapPopups(props: {
+interface PopupProps {
   ctx: WastesContext;
   world: WastesWorld;
   open: MapPopup | null;
   play: Play;
-  pay: Payment;
-  onPay: (p: Payment) => void;
   onClose: () => void;
-  /** Picks a hex to drive to. */
-  onCourse: ((to: Hex) => void) | null;
-  onTown: (() => void) | null;
-}) {
-  const { ctx, world, open, onClose } = props;
-  if (!open) return <FreedPrompt ctx={ctx} world={world} play={props.play} />;
-  const act = (fn: Parameters<Play>[0]) => {
-    onClose();
-    props.play(fn);
-  };
-  const { onCourse, onTown } = props;
+}
+
+/** The map's popups that cover the window: the camp, the leads, and the road log. */
+export function WastesMapWindows(
+  props: PopupProps & {
+    /** Picks a hex to drive to. */
+    onCourse: ((to: Hex) => void) | null;
+  },
+) {
+  const { world, open, onClose } = props;
+  if (open === 'camp') return <CampPopup {...props} />;
+  if (open === 'leads' || open === 'log')
+    return (
+      <CampaignWindowPopup
+        window={open === 'leads' ? 'Leads' : 'Road log'}
+        world={world}
+        onClose={onClose}
+        onCourse={props.onCourse}
+      />
+    );
+  return null;
+}
+
+/**
+ * The cards over the map, one at a time: what can be done here, the legend, and the rest of what's
+ * known of a hex, or a freed captive to answer. An action here closes the card first.
+ */
+export function WastesMapCards(
+  props: PopupProps & {
+    pay: Payment;
+    onPay: (p: Payment) => void;
+    onTown: (() => void) | null;
+    /** The picked hex in words. */
+    hex: { title: string; lines: readonly string[] };
+  },
+) {
+  const { ctx, world, open, play, onClose, onTown } = props;
+  if (!open) return <FreedPrompt ctx={ctx} world={world} play={play} />;
+  if (open === 'legend')
+    return (
+      <PagedCard label="Legend" onClose={onClose}>
+        <Legend ctx={ctx} world={world} />
+      </PagedCard>
+    );
+  if (open === 'hex')
+    return (
+      <PagedCard label={props.hex.title} onClose={onClose}>
+        {lines(props.hex.lines)}
+      </PagedCard>
+    );
+  if (open !== 'here') return null;
   return (
-    <PopOut label={TITLES[open]} modal onEscape={onClose}>
-      <div class="exploration-popup">
-        {open === 'here' && (
-          <HereActions
-            ctx={ctx}
-            world={world}
-            act={act}
-            pay={props.pay}
-            onPay={props.onPay}
-            onTown={
-              onTown &&
-              (() => {
-                onClose();
-                onTown();
-              })
-            }
-          />
-        )}
-        {open === 'camp' && <CampPlanPanel ctx={ctx} world={world} act={act} play={props.play} />}
-        {open === 'leads' && (
-          <LeadsPanel
-            ctx={ctx}
-            world={world}
-            onCourse={
-              onCourse &&
-              ((to) => {
-                onClose();
-                onCourse(to);
-              })
-            }
-          />
-        )}
-        {open === 'legend' && <Legend ctx={ctx} world={world} />}
-        {open === 'log' && <RoadLog world={world} lines={20} />}
-        <button type="button" onClick={onClose}>
-          Close
-        </button>
-      </div>
-    </PopOut>
+    <PagedCard label="Here" onClose={onClose}>
+      <HereActions
+        ctx={ctx}
+        world={world}
+        act={(fn) => {
+          onClose();
+          play(fn);
+        }}
+        pay={props.pay}
+        onPay={props.onPay}
+        onTown={
+          onTown &&
+          (() => {
+            onClose();
+            onTown();
+          })
+        }
+      />
+    </PagedCard>
   );
 }

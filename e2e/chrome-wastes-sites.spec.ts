@@ -98,7 +98,6 @@ test('goes into the Old Transit Hub and back out to the rig', async ({ page }, t
   await page.getByRole('button', { name: 'Expand crawl map' }).click();
   const map = page.getByRole('dialog', { name: 'Crawl map' });
   await expect(map.getByRole('img', { name: 'Crawl map' })).toBeVisible();
-  await expect(map).toContainText('The way out to the rig.');
   await expect(map.locator('.map-key')).toHaveText('⇧ way out to the rig');
   await expect(map.locator('.map-legend')).toContainText('meters');
   await expect(map.getByRole('img', { name: 'Crawl map' })).toHaveScreenshot(
@@ -138,7 +137,8 @@ test('goes into the Old Transit Hub and back out to the rig', async ({ page }, t
   await page.mouse.click(point.x, point.y);
   await expect(map).toHaveCount(0);
   await expect.poll(async () => (await crew()).at).toEqual(ahead);
-  await expect(toRig).not.toHaveClass('create');
+  // On a phone it stands beside the moves only at the way out; elsewhere it is under Actions.
+  await expect(toRig).toHaveCount(0);
   await page.getByRole('button', { name: 'Turn right' }).click();
   await expect(view).toHaveScreenshot('old-transit-hub-side-corridor.png', snapshot);
   await page.getByRole('button', { name: 'Turn left' }).click();
@@ -192,13 +192,13 @@ test('follows the leads up the ladder to the ending, and levels up', async ({ pa
   await page.goto('/#/chrome/wastes/seed/road-1');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
-  const readLeads = async (text: string) => {
+  const readLeads = async (row: RegExp, text: string) => {
     await page.getByRole('button', { name: 'Leads', exact: true }).click();
     const leads = page.getByRole('dialog', { name: 'Leads' });
-    await expect(leads.getByRole('region', { name: 'Leads' })).toContainText(text);
+    await expect(await pickRow(page, row, leads)).toContainText(text);
     await leads.getByRole('button', { name: 'Close', exact: true }).click();
   };
-  await readLeads('Razor Kane, at The Chop Shop (The City Edge)');
+  await readLeads(/^Razor Kane · at /, 'At The Chop Shop, The City Edge.');
   // Skip the climb: every rung beaten, and a level not yet seen, with skill points to spend.
   await page.evaluate(() => {
     const key = 'wastes-crawler.chrome.world';
@@ -227,7 +227,7 @@ test('follows the leads up the ladder to the ending, and levels up', async ({ pa
   await expect(brings).toContainText('2 skill points to spend.');
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(dialog).toHaveCount(0);
-  await readLeads('The Warden is dead.');
+  await readLeads(/^The hunt/, 'The Warden is dead.');
   await page.getByRole('button', { name: 'Crew and rig · Level ups' }).click();
   const crew = page.getByRole('region', { name: 'The crew', exact: true });
   const row = crew.getByRole('option', { name: /^Rook, level 2/ });
@@ -282,10 +282,10 @@ test('loads programs into a deck and writes a new one', async ({ page }) => {
   const open = deck.getByRole('button', { name: "Open Rook's inventory" });
   await open.click();
   const sheet = page.getByRole('dialog', { name: 'Characters' });
-  const loaded = sheet.getByRole('group', { name: 'Loaded on Scrap Deck' });
-  await expect(loaded).toContainText('Stun');
+  await expect(sheet.getByRole('option', { name: /^Stun · .*on the deck/ })).toHaveCount(1);
+  await pickRow(page, /^Avatar/, sheet);
   await sheet.getByRole('button', { name: 'Load Avatar' }).click();
-  await expect(loaded).toContainText('Avatar');
+  await expect(sheet.getByRole('option', { name: /^Avatar · .*on the deck/ })).toHaveCount(1);
   await sheet.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(open).toBeFocused();
   await deck.getByRole('combobox', { name: 'Program' }).selectOption('camera');
@@ -298,9 +298,9 @@ test('loads programs into a deck and writes a new one', async ({ page }) => {
     'Camera (subject) · owned',
   );
   await open.click();
-  await expect(sheet.getByRole('group', { name: 'Rig library' })).toContainText(
-    'Camera subject · written',
-  );
+  await expect(
+    sheet.getByRole('option', { name: 'Camera · subject · written · in the rig library' }),
+  ).toHaveCount(1);
 });
 
 test('delivering the transit records opens the Gate Nine codesmith on later visits', async ({
@@ -322,7 +322,7 @@ test('delivering the transit records opens the Gate Nine codesmith on later visi
   const kit = contract.getByRole('button', { name: /Buy a remote link kit/ });
   await expect(kit).toHaveCount(0);
   await inWindow(page, 'Contracts', async (journal) => {
-    await expect(journal).toHaveText('No contracts accepted.');
+    await expect(journal).toContainText('No contracts accepted.');
   });
   await contract.getByRole('button', { name: 'Accept contract' }).click();
   await screens.getByRole('button', { name: 'Map', exact: true }).click();

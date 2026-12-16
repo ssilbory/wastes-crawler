@@ -20,6 +20,7 @@ import { dollars } from './data.ts';
 import { KeptPanels } from './KeptPanels.tsx';
 import { ListDetail, lines } from './ListDetail.tsx';
 import { PaySelect } from './PaySelect.tsx';
+import type { OpenSheet } from './CharacterDialog.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -87,7 +88,7 @@ export function HackingPanel(props: {
   ctx: WastesContext;
   world: WastesWorld;
   play: Play;
-  onCharacter: (id: string) => void;
+  onCharacter: OpenSheet;
 }) {
   const { ctx, world, play } = props;
   const codesmith = siteHere(ctx, world)?.services.codesmith === true;
@@ -145,7 +146,7 @@ export function HackingPanel(props: {
               type="button"
               class="secondary"
               aria-label={`Open ${is.operator.name}'s inventory`}
-              onClick={() => props.onCharacter(is.operator.id)}
+              onClick={() => props.onCharacter(is.operator.id, 'deck')}
             >
               Inventory
             </button>

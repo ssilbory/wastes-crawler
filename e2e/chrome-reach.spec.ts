@@ -126,16 +126,21 @@ test('reaches Run, Fight, and the orders on a landscape phone', async ({ page })
   await page.getByRole('button', { name: 'Drive today only' }).click();
   const chase = page.getByRole('region', { name: 'Chase' });
   await expect(chase).toContainText(/the crew wins \d+%/);
-  await wheelAndClick(page, chase, chase.getByRole('button', { name: 'Run' }));
+  // The orders stand under the road, where the map's actions were.
+  const orders = page.getByRole('group', { name: 'Encounter' });
+  await expect(orders.getByRole('button', { name: 'Fight' })).toBeInViewport({ ratio: 1 });
+  await expect(orders.getByRole('button', { name: 'Run' })).toBeInViewport({ ratio: 1 });
+  await orders.getByRole('button', { name: 'Run' }).click();
   await expect(chase).toContainText('have the rig.');
-  await wheelAndClick(page, chase, chase.getByRole('button', { name: 'Fight' }));
+  await expect(orders.getByRole('button', { name: 'Fight' })).toBeInViewport({ ratio: 1 });
+  await orders.getByRole('button', { name: 'Fight' }).click();
   await expectFightInView(page, page.getByRole('group', { name: 'The road' }));
-  const orders = page.getByRole('region', { name: "Rook's orders" });
-  await orders.getByRole('tab', { name: 'Move', exact: true }).click();
-  const bail = orders.getByRole('button', { name: 'Bail out of The Rig' });
+  const turn = page.getByRole('region', { name: "Rook's orders" });
+  await turn.getByRole('tab', { name: 'Move', exact: true }).click();
+  const bail = turn.getByRole('button', { name: 'Bail out of The Rig' });
   await expect(bail).toBeInViewport({ ratio: 1 });
   await bail.click();
-  await expect(orders).toContainText('Move spent');
+  await expect(turn).toContainText('Move spent');
 });
 
 test('keeps the screen tabs in view with a crew of sixteen on a small phone', async ({ page }) => {

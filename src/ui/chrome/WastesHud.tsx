@@ -4,9 +4,8 @@ import { viewOf } from '../../game/cwn/wastes/map.ts';
 import { fittedTank, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import { crewSummary, hudCrew, hudVehicles, type HudMember } from '../../render/campaign-view.ts';
 import { useMedia } from '../media.ts';
-import { Pager } from '../Pager.tsx';
-import { Popup } from '../Popup.tsx';
 import { useSettings } from '../settings-store.ts';
+import { CrewPopup } from './CrewPopup.tsx';
 import { dollars } from './data.ts';
 import { WastesTabs, type WastesScreen } from './WastesReadouts.tsx';
 import './wastes-hud.css';
@@ -72,14 +71,14 @@ export function WastesHud(props: {
   const [listing, setListing] = useState(false);
   const per = ctx.content.travel.stepsPerDay;
   const crew = hudCrew(w);
+  const { map } = viewOf(ctx.content, w.map);
   const large = useSettings().textSize === 'large';
   const compact = useMedia(`(max-width: ${large ? 1500 : 1150}px)`);
   return (
     <section class={compact ? 'wastes-hud compact' : 'wastes-hud'} aria-label="Status">
-      <h1>
-        {viewOf(ctx.content, w.map).map.name}: day {w.day}
-      </h1>
+      <h1 title={map.name}>{map.name}</h1>
       <div class="hud-stats">
+        <span class="hud-chip hud-day">Day {w.day}</span>
         <span class="hud-chip" title="Eighths of the day left for driving">
           {per - w.steps}/{per} day left
         </span>
@@ -101,16 +100,7 @@ export function WastesHud(props: {
         onScreen={props.onScreen}
         compact
       />
-      {listing && (
-        <Popup size="screen" label="Crew" title="Crew" onClose={() => setListing(false)}>
-          <Pager
-            label="The crew’s hit points"
-            items={crew}
-            keyOf={(m) => m.id}
-            row={(m) => <span class={m.hurt ? 'hud-warn' : undefined}>{m.text}</span>}
-          />
-        </Popup>
-      )}
+      {listing && <CrewPopup world={w} onClose={() => setListing(false)} />}
     </section>
   );
 }

@@ -3,7 +3,7 @@
  * the screen, adds its walk to no-scroll.spec.ts, and takes its line out. `stopgap` names the
  * scrolling rules added only so nothing was out of reach meanwhile, to be deleted with it.
  *
- * 3 Chrome campaign. 4 fantasy town, party screens, and windows.
+ * 4 fantasy town, party screens, and windows.
  * 5 fantasy fights. 6 setup and editors in both games.
  *
  * One entry to a line, in order, so that pull requests side by side merge cleanly.
@@ -18,19 +18,10 @@ export const STILL_SCROLLS: Readonly<Record<string, { pr: number; stopgap?: read
     'characters-list': { pr: 6 },
     'characters-screen': { pr: 4 },
     'chrome-builder': { pr: 6 },
-    'chrome-camp-plan': { pr: 3 },
-    'chrome-chase': { pr: 3, stopgap: ['.wastes-exploration .chase-screen .actions'] },
-    'chrome-crawl': { pr: 3, stopgap: ['.wastes-exploration .exploration-party'] },
-    'chrome-ending': { pr: 3, stopgap: ['.builder.chrome-list'] },
-    'chrome-level-up': { pr: 3 },
-    'chrome-map': { pr: 3, stopgap: ['.wastes-exploration .exploration-party'] },
-    'chrome-map-popups': { pr: 3 },
     'chrome-new-campaign': { pr: 6 },
-    'chrome-operator-sheet': { pr: 3 },
     'chrome-operators': { pr: 6, stopgap: ['.builder.chrome-list'] },
     'chrome-save-slots': { pr: 6 },
     'chrome-skirmish-setup': { pr: 6, stopgap: ['.builder.chrome-list'] },
-    'chrome-windows': { pr: 3 },
     dungeon: { pr: 4 },
     'fantasy-popups': { pr: 4 },
     'fight-overland': { pr: 5 },

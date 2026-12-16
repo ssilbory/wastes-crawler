@@ -36,7 +36,7 @@ export function WastesTabs(props: {
       )}
       {props.town && tab('town', props.town)}
       {props.onCreateOperator && (
-        <button type="button" onClick={props.onCreateOperator}>
+        <button type="button" class="tab-create" onClick={props.onCreateOperator}>
           Character creation
         </button>
       )}
@@ -48,7 +48,8 @@ export function WastesTabs(props: {
 export function Readouts(props: {
   heading: ComponentChildren;
   location: ComponentChildren;
-  target: ComponentChildren;
+  /** Cut off past two lines, and shown in full on hover. */
+  target: string;
   status: ComponentChildren;
   tabs?: ComponentChildren;
 }) {
@@ -61,7 +62,7 @@ export function Readouts(props: {
       </div>
       <div class="readout-target">
         <small>Target</small>
-        <strong>{props.target}</strong>
+        <strong title={props.target}>{props.target}</strong>
       </div>
       <div class="readout-status">
         <small>Status</small>

@@ -12,6 +12,7 @@ import {
 } from '../../game/cwn/wastes/world.ts';
 import { lowFuelWarning } from '../../render/wastes-info.ts';
 import { Pages } from '../Pages.tsx';
+import './rig-forms.css';
 
 /** The rig in full (Sam's call, phase 9c): its chassis, numbers, fittings, guns, mods, and fuel. */
 export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {

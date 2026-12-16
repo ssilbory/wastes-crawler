@@ -105,7 +105,7 @@ test('a freed captive with no seat takes another’s, and goes home', async ({ p
   await freed.getByRole('button', { name: 'Leave them here' }).click();
   await expect(freed).toHaveCount(0);
   await inWindow(page, 'Contracts', async (journal) => {
-    const entry = journal.getByRole('listitem').filter({ hasText: 'Captured water hauler' });
+    const entry = await pickRow(page, /^Captured water hauler/, journal);
     await expect(entry).toContainText('Sawtooth Market · The City Edge (20,4)');
     await expect(entry).toContainText('60 bullets, 10 scrap');
   });

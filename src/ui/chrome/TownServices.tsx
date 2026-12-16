@@ -13,6 +13,7 @@ import { cueDone } from '../sound.ts';
 import { FuelBarter } from './FuelBarter.tsx';
 import { FuelPurchase } from './FuelPurchase.tsx';
 import { WastesTownScene } from './WastesTownScene.tsx';
+import './town-heading.css';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 

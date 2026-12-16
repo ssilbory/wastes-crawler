@@ -3,8 +3,8 @@ import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import type { PageTab } from '../../render/campaign-view.ts';
 import { LogWindow } from '../LogWindow.tsx';
-import { Popup } from '../Popup.tsx';
 import { Tabs, panelProps } from '../tabs.tsx';
+import { CampaignWindowPopup } from './CampaignWindows.tsx';
 import { onPhone, useFightLayout } from './fight-layout.ts';
 import { KeptPanels } from './KeptPanels.tsx';
 import './wastes-page.css';
@@ -33,8 +33,6 @@ export function WastesPage<K extends string>(props: {
       label="Road log"
       newest="bottom"
       rows={4}
-      fill={phone}
-      live={!phone}
       lines={world.log.map((text, key) => ({ key, text }))}
     />
   );
@@ -89,9 +87,7 @@ export function WastesPage<K extends string>(props: {
         {!phone && log}
       </div>
       {reading && (
-        <Popup size="screen" label="Road log" title="Road log" onClose={() => setReading(false)}>
-          {log}
-        </Popup>
+        <CampaignWindowPopup window="Road log" world={world} onClose={() => setReading(false)} />
       )}
     </section>
   );

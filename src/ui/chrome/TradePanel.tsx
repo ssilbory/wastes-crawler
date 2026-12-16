@@ -18,6 +18,7 @@ import { dollars } from './data.ts';
 import { KeptPanels } from './KeptPanels.tsx';
 import { ListDetail, lines } from './ListDetail.tsx';
 import { PaySelect } from './PaySelect.tsx';
+import type { OpenSheet } from './CharacterDialog.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 type Side = 'buy' | 'sell';
@@ -27,7 +28,7 @@ export function TradePanel(props: {
   ctx: WastesContext;
   world: WastesWorld;
   play: Play;
-  onCharacter: (id: string) => void;
+  onCharacter: OpenSheet;
 }) {
   const { ctx, world, play } = props;
   const [side, setSide] = useState<Side>('buy');
@@ -53,7 +54,7 @@ export function TradePanel(props: {
     );
   const sheet = (id: string | null) =>
     id && (
-      <button type="button" class="secondary" onClick={() => props.onCharacter(id)}>
+      <button type="button" class="secondary" onClick={() => props.onCharacter(id, 'gear')}>
         Characters
       </button>
     );

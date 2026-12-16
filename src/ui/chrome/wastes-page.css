@@ -121,20 +121,29 @@ button[aria-pressed='true'] .due-dot {
   background: currentcolor;
 }
 
-.wastes-page .job-list {
+.pages-text .job-list {
   display: block;
 }
 
-/* A job's pay stays with its button, and its name with its pitch. */
-.wastes-page .job-list p {
+/* A job, or any card, stays whole: only one longer than a page is cut. */
+.pages-text :is(.job-list > li, [role='group']) {
   break-inside: avoid;
 }
 
-.wastes-page .job-list .hint:has(+ button) {
+.pages-text .job-list :is(h3, p) {
+  margin-block: 4px;
+}
+
+/* Where a long one is cut, its pay stays with its button. */
+.pages-text .job-list p {
+  break-inside: avoid;
+}
+
+.pages-text .job-list .hint:has(+ button) {
   break-after: avoid;
 }
 
-.wastes-page .job-list > li + li {
+.pages-text .job-list > li + li {
   margin-top: 12px;
 }
 
@@ -147,7 +156,7 @@ button[aria-pressed='true'] .due-dot {
 }
 
 /* Grids don't break across columns everywhere, so a form cut into pages is blocks. */
-.wastes-page .pages-text .mod-bench {
+:is(.wastes-page, .wastes-popup, .paged-card) .pages-text .mod-bench {
   display: block;
 
   & > * + * {
@@ -156,22 +165,66 @@ button[aria-pressed='true'] .due-dot {
 }
 
 /* Without a frame, which a page would cut through. */
-.wastes-page .pages-text fieldset {
+:is(.wastes-page, .wastes-popup, .paged-card) .pages-text fieldset {
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-.wastes-page .pages-text select {
+:is(.wastes-page, .wastes-popup, .paged-card) .pages-text select {
   max-width: 100%;
 }
 
-.wastes-page .pages-text .actions {
+:is(.wastes-page, .wastes-popup, .paged-card) .pages-text .actions {
+  align-items: end;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin: 8px 0;
+}
+
+.camp-jobs,
+.camp-projects {
+  display: block;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.camp-jobs > label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.camp-projects > li {
+  break-inside: avoid;
+  padding: 4px 0;
+}
+
+/* Two columns where there's room, or a phone on its side would show two jobs to a page. */
+.camp-popup .pages {
+  --page-columns: auto 20rem;
+}
+
+.wastes-popup > .popup-body {
+  gap: 8px;
+}
+
+.wastes-popup .tabs-fit {
+  flex: none;
+}
+
+.wastes-popup .wastes-panel {
+  padding: 0;
+}
+
+.wastes-popup > .popup-body > .error {
+  flex: none;
+  margin: 0;
 }
 
 @media (max-width: 760px), (max-height: 500px) {

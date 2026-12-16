@@ -21,7 +21,8 @@ const NAMES = [
   ...['Tomas Oyelaran', 'Priya Ramanathan', 'Kestrel', 'Bo', 'Anneliese Marchetti', 'Old Yusuf'],
 ];
 
-/** At Last Stop, which sells everything: a full crew, hurt and leveling, with over 80 items. */
+/** At Last Stop, which sells everything: a full crew, hurt and leveling, with over 80 items. Jin's
+ *  pack is long, and the fifth of the crew, Mara, is a summoner with twelve spirits. */
 const HEAVY = `
   const base = w.crew[0];
   const [maxine, armory, names, count] = more;
@@ -36,11 +37,20 @@ const HEAVY = `
   w.crew[2].foci = [{ id: 'healer', level: 1 }, { id: 'ace-driver', level: 2 }];
   w.crew[2].inventory.push({ kind: 'gear', id: 'kit-medkit', quantity: 2 },
     { kind: 'weapon', id: 'combat-rifle', quantity: 1, serial: 'combat-rifle-1', mods: [{ id: 'customized', days: 9, seq: 2 }] });
+  w.crew[1].inventory.push(...w.crew[2].inventory.filter((i) => i.kind === 'weapon').slice(0, 14).map((i) => ({ kind: 'weapon', id: i.id, quantity: 1 })));
   w.crew[3].hp = 3;
+  Object.assign(w.crew[4], {
+    magic: true, edges: ['summoner', 'on-target'], skills: { summon: 3 },
+    designs: Array.from({ length: 12 }, (_, i) => ({
+      id: 'spirit-' + i, name: 'Streets after midnight ' + (i + 1), form: 'spirit-form-iii',
+      powers: ['misty-form', 'mislead', 'ghostly-presence'].slice(0, 1 + (i % 3)),
+    })),
+  });
   w.frail = [{ id: w.crew[3].id, tried: false }, { id: w.crew[4].id, tried: true }];
   w.infected = [w.crew[5].id];
   w.strain = { [w.crew[0].id]: 2, [w.crew[5].id]: 4 };
   w.magic = true;
+  w.day = 197;
   w.map = 'deep-wastes';
   w.position = { col: 16, row: 12 };
   w.enlisted = w.crew.map((o) => o.id);
@@ -58,6 +68,11 @@ const HEAVY = `
   });
   w.rig.mods = ['augmented-armor', 'reinforced-chassis', 'supplementary-tanks'];
   w.rig.backlog = { 'reinforced-chassis': 4 };
+  for (const [i, id] of ['transit-records', 'job-razor', 'heap-regulator', 'cargo-suburbs', 'job-dogfather', 'saint-agnes-clear', 'job-halvorsen', 'cargo-deep', 'job-rattlesnake', 'silo-logs'].entries())
+    w.quests[id] = i < 7 ? { status: 'done', step: 1, acceptedDay: 1 } : { status: 'active', step: 0, acceptedDay: 190 };
+  w.ladder.beaten = ['razor', 'dogfather', 'halvorsen'];
+  for (const [i, id] of ['gang-member', 'veteran-gang-gunman', 'veteran-gang-bruiser', 'vicious-guard-dog', 'rage-zombie', 'unaffiliated-street-thug', 'petty-mage', 'master-wizard', 'legendary-hired-killer', 'basic-corp-guard-or-city-cop', 'veteran-corp-guard-city-cop-or-swat-team', 'gang-lieutenant-or-minor-boss'].entries())
+    w.foes['npc:' + id] = { met: 20 + i, beaten: i % 4 };
   w.log = Array.from({ length: 200 }, (_, i) =>
     'Day ' + (i + 1) + '. Wilhelmina Strand trades the last of the jerrycans to a convoy on the salt road for 40 bullets.');
 `;
@@ -82,9 +97,12 @@ export async function toScreen(page: Page, name: RegExp): Promise<void> {
   await page.getByRole('navigation', { name: 'Windows' }).getByRole('button', { name }).click();
 }
 
-/** Opens one of a page's tabs, whether they show as a row or as a select. */
-export async function openTab(page: Page, name: string): Promise<void> {
-  const head = page.locator('.wastes-page-head');
+/** Opens a tab of the page, or of `head`, whether they show as a row or as a select. */
+export async function openTab(
+  page: Page,
+  name: string,
+  head: Locator = page.locator('.wastes-page-head'),
+): Promise<void> {
   await expect(head.locator('.tabs-copy button').first()).toBeAttached();
   const select = head.locator('.tabs-fit > select');
   if (!(await select.count())) {
@@ -99,17 +117,30 @@ export async function openTab(page: Page, name: string): Promise<void> {
   await select.selectOption(value);
 }
 
+/** Opens an operator's sheet from the map's, the crawl's, or a page's crew, at one of its tabs. */
+export async function openSheet(page: Page, who: string, tab?: string): Promise<Locator> {
+  await page.getByRole('button', { name: `Open ${who}'s character sheet` }).click();
+  const sheet = page.getByRole('dialog', { name: 'Characters' });
+  if (tab) await openTab(page, tab, sheet);
+  return sheet;
+}
+
 /** Picks a row of the list showing, turning pages to reach it, and gives its detail. */
-export async function pickRow(page: Page, name: string | RegExp): Promise<Locator> {
-  await expect(page.locator('.list-detail:visible')).toBeVisible();
-  const back = page.getByRole('button', { name: 'Back to the list' });
+export async function pickRow(
+  page: Page,
+  name: string | RegExp,
+  within: Page | Locator = page,
+): Promise<Locator> {
+  const list = within.locator('.list-detail:visible');
+  await expect(list).toBeVisible();
+  const back = within.getByRole('button', { name: 'Back to the list' });
   if (await back.isVisible()) await back.click();
-  const row = page.locator('.list-detail:visible').getByRole('option', { name });
-  const next = page.locator('.list-detail:visible .pager').getByRole('button', { name: 'Next' });
-  const prev = page.locator('.list-detail:visible .pager').getByRole('button', { name: 'Prev' });
+  const row = list.getByRole('option', { name });
+  const next = list.locator('.pager').getByRole('button', { name: 'Next' });
+  const prev = list.locator('.pager').getByRole('button', { name: 'Prev' });
   for (const way of [next, prev])
     while (!(await row.count()) && (await way.getAttribute('aria-disabled')) === 'false')
       await way.click();
   await row.first().click();
-  return page.locator('.list-detail-pane:visible');
+  return within.locator('.list-detail-pane:visible');
 }

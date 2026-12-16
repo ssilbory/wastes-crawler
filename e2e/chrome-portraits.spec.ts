@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
+import { openTab, pickRow } from './campaign-saves.ts';
 
 const pixels = (canvas: Locator) => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
 
@@ -23,7 +24,11 @@ test('keeps faces consistent across the crew strip, gear changes and a reload', 
   await open.click();
   expect(await pixels(portrait)).toBe(original);
   await expect(heading).toHaveScreenshot('mara-desktop.png');
+  const sheet = page.getByRole('dialog', { name: 'Characters' });
+  await openTab(page, 'Gear', sheet);
+  await pickRow(page, /Street Leathers · Worn/, sheet);
   await page.getByRole('button', { name: /Take off Street Leathers/i }).click();
+  await openTab(page, 'Sheet', sheet);
   const changed = await pixels(portrait);
   expect(changed).not.toBe(original);
   await page.getByRole('button', { name: 'Close', exact: true }).click();

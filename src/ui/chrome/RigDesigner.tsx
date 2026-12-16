@@ -5,6 +5,7 @@ import { fittingsOf } from '../../game/cwn/vehicles.ts';
 import { Select } from '../builder/Field.tsx';
 import { dollars } from './data.ts';
 import { vehicleLine } from './VehiclesStep.tsx';
+import './rig-forms.css';
 
 /**
  * Building the rig for a new game (Sam's calls, phase 9c): a ground chassis, its fittings (3.9.2)

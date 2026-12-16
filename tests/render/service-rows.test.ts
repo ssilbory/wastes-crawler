@@ -107,6 +107,16 @@ describe('what a garage can do', () => {
     expect(garageRows(tinyCtx, w).every((r) => r.does.kind === 'strip')).toBe(true);
   });
 
+  it('says why a mod can’t be stripped off now', () => {
+    const w = shop([tech('a', 3)]);
+    w.rig.mods = ['engine-1', 'engine-2'];
+    const problems = () =>
+      garageRows(tinyCtx, w).flatMap((r) => (r.does.kind === 'strip' ? [r.does.problem] : []));
+    expect(problems()).toEqual(['remove Engine II first', null]);
+    w.encounter = { entry: 0, count: 1, hostile: true, scouted: false, caught: false };
+    expect(problems()).toEqual(Array(2).fill('deal with the encounter first'));
+  });
+
   it('gives an Ace Driver’s free mod a row to pick one, and one once it’s on', () => {
     const ace = tech('a', 1, { foci: [{ id: 'ace-driver', level: 2 }], skills: { drive: 1 } });
     const w = shop([ace]);

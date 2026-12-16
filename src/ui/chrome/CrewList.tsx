@@ -11,6 +11,7 @@ import type { Rng } from '../../rules/rng.ts';
 import { ConfirmButton } from '../confirm.tsx';
 import { LevelUpDialog } from './LevelUpDialog.tsx';
 import { ListDetail } from './ListDetail.tsx';
+import type { OpenSheet } from './CharacterDialog.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -19,7 +20,7 @@ export function CrewList(props: {
   ctx: WastesContext;
   world: WastesWorld;
   play: Play;
-  onCharacter: (id: string) => void;
+  onCharacter: OpenSheet;
   /** An operator to pick, and focus, on coming here. */
   show: { key: string } | null;
 }) {

@@ -14,9 +14,9 @@ export interface PagerHandle {
 /**
  * A long list shown a page at a time: as many one-line rows as fit its box, with Prev and Next,
  * or a swipe on a touch screen. The rows are one Tab stop; the arrow keys move within the page, and
- * PageUp, PageDown, Home, and End turn it. With `onSelect`, a row is picked by a click, Enter, or Space. A list of more than
- * two pages gets a filter box if `filter` says what to search. Number keys are the screen's to
- * handle; `onPage` is the row's place on the page, for their hints.
+ * PageUp, PageDown, Home, and End turn it. With `onSelect`, a row is picked by a click, Enter, or
+ * Space. A list of more than two pages gets a filter box if `filter` says what to search. Number
+ * keys are the screen's to handle; `onPage` is the row's place on the page, for their hints.
  */
 export function Pager<T>(props: {
   label: string;

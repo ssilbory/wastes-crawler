@@ -13,6 +13,7 @@ import { RecruitPanel } from './RecruitPanel.tsx';
 import { TownServices } from './TownServices.tsx';
 import { TradePanel } from './TradePanel.tsx';
 import { WastesPage } from './WastesPage.tsx';
+import type { OpenSheet } from './CharacterDialog.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -27,7 +28,7 @@ export function TownScreen(props: {
   play: Play;
   message: string | null;
   operators: readonly Operator[];
-  onCharacter: (id: string) => void;
+  onCharacter: OpenSheet;
   onCreate: (() => void) | null;
 }) {
   const { ctx, world, play, operators } = props;

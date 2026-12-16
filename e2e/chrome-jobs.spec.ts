@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openTab } from './campaign-saves.ts';
+import { openTab, pickRow } from './campaign-saves.ts';
 import { expectRoadLog, hereAction, ROSTER } from './chrome-wastes-world.ts';
 import { inWindow, openWindow } from './windows.ts';
 
@@ -72,9 +72,9 @@ test('a boss job pays in the field and opens the next', async ({ page }) => {
   await page.getByRole('button', { name: 'Back to the crawl' }).click();
   await expectRoadLog(page, 'Dez Marchetti pays for Razor Kane: 400 bullets, 60 scrap.');
   await inWindow(page, 'Contracts', async (journal) => {
-    const razor = journal.getByRole('listitem').filter({ hasText: 'Razor Kane' });
+    const razor = await pickRow(page, /^Razor Kane/, journal);
     await expect(razor).toContainText('Completed');
-    await expect(razor.getByRole('button')).toHaveCount(0);
+    await expect(razor.getByRole('button', { name: /course|Abandon/ })).toHaveCount(0);
   });
 
   await editWorld(page, "w.crawl = null; w.map = 'dead-suburbs'; w.position = { col: 8, row: 7 };");
@@ -112,6 +112,7 @@ test('the first job done, the next is named, listed in Leads, and marked', async
   const course = { name: 'Set course for Razor Kane' };
   await page.getByRole('button', { name: 'Leads', exact: true }).click();
   const leads = page.getByRole('dialog', { name: 'Leads' });
+  await pickRow(page, /^Razor Kane · Not taken yet/, leads);
   await expect(leads).toContainText('See Dez Marchetti about it.');
   await expect(leads).toContainText('Rustwater · The City Edge (14,12)');
   await leads.getByRole('button', course).click();
@@ -124,7 +125,9 @@ test('the first job done, the next is named, listed in Leads, and marked', async
   // The menu's Leads sets the same course from another page.
   await page.locator('[data-hex="3,12"]').click();
   await hereAction(page, 'Visit Gate Nine');
-  await (await openWindow(page, 'Leads')).getByRole('button', course).click();
+  const again = await openWindow(page, 'Leads');
+  await pickRow(page, /^Razor Kane · Not taken yet/, again);
+  await again.getByRole('button', course).click();
   await expect(page.locator('.hex.destination')).toHaveAttribute('data-hex', '14,12');
 });
 
@@ -213,9 +216,10 @@ test('an abandoned job can be taken again', async ({ page }) => {
   await accept(page, 'Transit records').click();
   await expect(accept(page, 'Transit records')).toHaveCount(0);
   await inWindow(page, 'Contracts', async (journal) => {
+    await pickRow(page, /^Transit records/, journal);
     await journal.getByRole('button', { name: 'Abandon Transit records' }).click();
     await journal.getByRole('button', { name: 'Abandon this job' }).click();
-    await expect(journal).toHaveText('No contracts accepted.');
+    await expect(journal).toContainText('No contracts accepted.');
   });
   await page.reload();
   await hereAction(page, 'Visit Gate Nine');
@@ -256,7 +260,7 @@ test('a save loads without a job or mod work the game no longer has', async ({ p
   await expectRoadLog(page, 'A job no one has work for any more is dropped.');
   await expectRoadLog(page, 'Mod work that can’t be finished is called off.');
   await inWindow(page, 'Contracts', async (journal) => {
-    await expect(journal.getByRole('listitem')).toHaveCount(1);
+    await expect(journal.getByRole('option')).toHaveCount(1);
   });
 });
 
@@ -270,7 +274,7 @@ test('abandoning a job ready to collect warns of its pay', async ({ page }) => {
     await expect(journal).toContainText('Done: collect the pay');
     await journal.getByRole('button', { name: /^Abandon/ }).click();
     await journal.getByRole('button', { name: 'Abandon it, and the pay it has earned' }).click();
-    await expect(journal).toHaveText('No contracts accepted.');
+    await expect(journal).toContainText('No contracts accepted.');
   });
 });
 
@@ -296,7 +300,9 @@ const HERO = `Object.assign(w.crew[0], { hp: 5000, maxHp: 5000, level: 10, xp: 9
 test('a magic game’s first job beats its boss, pays, and opens the next site', async ({ page }) => {
   await rollOut(page, 'job-magic', true);
   await inWindow(page, 'Leads', async (leads) => {
-    await expect(leads).toContainText('The Doorman, at The Arcology Annex (The Blighted Edge)');
+    await expect(await pickRow(page, 'The Doorman · at The Arcology Annex', leads)).toContainText(
+      'At The Arcology Annex, The Blighted Edge.',
+    );
   });
   await hereAction(page, 'Visit Last Haven');
   await expect(page.getByRole('region', { name: 'Jobs from Ines Calloway' })).toBeVisible();
@@ -319,7 +325,9 @@ test('a magic game’s first job beats its boss, pays, and opens the next site',
 
   await driveTo(page, 'w.position = { col: 16, row: 6 };');
   await inWindow(page, 'Leads', async (leads) => {
-    await expect(leads).toContainText('Sister Marrow, at The Charnel Mall (The Blighted Edge)');
+    await expect(await pickRow(page, 'Sister Marrow · at The Charnel Mall', leads)).toContainText(
+      'At The Charnel Mall, The Blighted Edge.',
+    );
   });
   await hereAction(page, 'Visit Mirefold');
   await accept(page, 'Sister Marrow').click();
@@ -349,6 +357,8 @@ test('the dragon’s death ends the magic game’s ladder', async ({ page }) => 
   await expectRoadLog(page, 'Keeper Ilse Dunmore pays for Cinderjaw: 2500 bullets, 400 scrap.');
   await editWorld(page, 'w.crawl = null;');
   await inWindow(page, 'Leads', async (leads) => {
-    await expect(leads).toContainText('Cinderjaw is dead. The wastes are yours to roam.');
+    await expect(await pickRow(page, /^The hunt/, leads)).toContainText(
+      'Cinderjaw is dead. The wastes are yours to roam.',
+    );
   });
 });

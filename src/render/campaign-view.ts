@@ -161,6 +161,25 @@ export function crewSummary(crew: readonly HudMember[]): string {
   return `Crew ${crew.length}${hurt > 0 ? `, ${hurt} hurt` : ''}`;
 }
 
+/** A card of the crew strip: its least width in rem, its height, and the gap between two, in px. */
+const CARD = { wide: 10, high: 34, gap: 6 };
+const PHONE_CARD = { wide: 7, high: 56, gap: 6 };
+const STRIP_SHARE = 0.22;
+
+/** Whether a card for each of the crew fits the strip along the bottom, a fifth of the window. */
+export function stripFits(
+  crew: number,
+  strip: { width: number; window: number; rem: number; phone: boolean },
+): boolean {
+  const card = strip.phone ? PHONE_CARD : CARD;
+  const across = Math.max(
+    1,
+    Math.floor((strip.width + card.gap) / (card.wide * strip.rem + card.gap)),
+  );
+  const rows = Math.max(1, Math.floor((strip.window * STRIP_SHARE) / (card.high + card.gap)));
+  return crew <= across * rows;
+}
+
 /** The crew's vehicles on the status bar, each with its hit points and where it is. */
 export const hudVehicles = (ctx: WastesContext, w: WastesWorld) => {
   const maxHp = rigStats(ctx, w).hp;

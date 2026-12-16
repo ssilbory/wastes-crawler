@@ -4,7 +4,7 @@ import type { Cyberware, Operator, WastesWorld } from '../data/schemas/cwn/index
 import { modsOf } from '../game/cwn/vehicle-mods.ts';
 import { aceOffers, aceStripProblem } from '../game/cwn/wastes/ace-mod.ts';
 import { cyberShelf, quote } from '../game/cwn/wastes/doc.ts';
-import { garageHere, modOffers } from '../game/cwn/wastes/garage.ts';
+import { garageHere, modOffers, stripProblem } from '../game/cwn/wastes/garage.ts';
 import { crewGear } from '../game/cwn/wastes/modded-gear.ts';
 import { keptUp, modSlots } from '../game/cwn/wastes/upkeep.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
@@ -23,6 +23,12 @@ export type DocRow = Row<
   | { kind: 'infection' | 'frailty' | 'rest' | 'therapy' | 'mods' }
   | { kind: 'remove' | 'install' | 'carried'; id: string; system: string }
 >;
+
+/** A system's Strain and how well it's hidden, then what it does. */
+export function cyberText(ctx: WastesContext, id: string): string[] {
+  const s = ctx.data.cyberware.find((x) => x.id === id);
+  return s ? [`System Strain ${s.strain} · seen by ${s.concealment}`, s.description] : [];
+}
 
 /** What the doc here can do for a patient, the most pressing first. */
 export function docRows(ctx: WastesContext, w: WastesWorld, patient: Operator): DocRow[] {
@@ -61,10 +67,6 @@ export function docRows(ctx: WastesContext, w: WastesWorld, patient: Operator): 
     ),
   );
   const system = (id: string) => ctx.data.cyberware.find((s) => s.id === id);
-  const about = (id: string) => {
-    const s = system(id);
-    return s ? [`System Strain ${s.strain} · seen by ${s.concealment}`, s.description] : [];
-  };
   for (const c of patient.cyber) {
     const name = system(c.id)?.name ?? c.id;
     const fitted = modSuffix(ctx.data, 'cyber', c.mods);
@@ -76,7 +78,7 @@ export function docRows(ctx: WastesContext, w: WastesWorld, patient: Operator): 
       text: [
         ...(broken ? ['Malfunctioning.'] : []),
         ...(c.complication ? [`Complication: ${c.complication}.`] : []),
-        ...about(c.id),
+        ...cyberText(ctx, c.id),
       ],
       does: { kind: 'remove', id: c.id, system: name },
     });
@@ -103,7 +105,7 @@ export function docRows(ctx: WastesContext, w: WastesWorld, patient: Operator): 
       key,
       name,
       line: `${kind === 'carried' ? 'Carried' : 'Install'}: ${name} · ${dollars(price + fee)}`,
-      text: [`${cost} · difficulty ${difficulty} · ${days} days`, ...about(id)],
+      text: [`${cost} · difficulty ${difficulty} · ${days} days`, ...cyberText(ctx, id)],
       does: { kind, id, system: name },
     };
   };
@@ -141,7 +143,7 @@ export function garageRows(ctx: WastesContext, w: WastesWorld): GarageRow[] {
       name,
       line: `On the rig: ${name} · ${state}`,
       text: [state, mod(id)?.text ?? ''],
-      does: { kind: 'strip', id, problem: null },
+      does: { kind: 'strip', id, problem: stripProblem(ctx, w, id) },
     };
   });
   const ace = w.rig.ace;

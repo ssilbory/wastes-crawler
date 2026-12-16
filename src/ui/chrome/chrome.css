@@ -123,15 +123,6 @@
   font-weight: 600;
   background: var(--accent);
 }
-.hex-info {
-  margin: 0 0 6px;
-  padding-left: 1.1rem;
-}
-.wastes-log {
-  margin: 0;
-  padding-left: 1.4rem;
-  font-size: 0.9rem;
-}
 .wastes-legend ul {
   list-style: none;
   margin: 4px 0;
@@ -185,120 +176,6 @@
   border-top: 1px solid var(--line);
 }
 
-/* The rig's sheet: its numbers in two columns (phase 9c). */
-.rig-stats {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 2px 12px;
-  margin: 0 0 8px;
-}
-.rig-stats dt {
-  color: var(--muted);
-}
-.rig-stats dd {
-  margin: 0;
-}
-.rig-designer {
-  max-width: 44rem;
-}
-/* Each fitting's −, count, and + in fixed columns, so they line up down the list. */
-.rig-fitting {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 2.4rem 2.5rem 2.4rem;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 0;
-}
-.rig-fitting > button {
-  padding-left: 0;
-  padding-right: 0;
-}
-.rig-count {
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-/* The chase screen (phase 9d): a road scrolling left under the rig and its pursuers. */
-.chase-screen {
-  min-height: 0;
-  overflow-y: auto;
-  margin: 0;
-  max-width: none;
-}
-.chase-strip {
-  display: block;
-  width: 100%;
-  max-height: 55dvh;
-  background: #1c1914;
-  border: 2px solid var(--bevel-lo);
-}
-.chase-sky {
-  fill: #3a2c22;
-}
-.chase-ground {
-  fill: #5b4a33;
-}
-.chase-road {
-  fill: #2b2a28;
-}
-.chase-dashes {
-  stroke: #d8c27a;
-  stroke-width: 3;
-  stroke-dasharray: 26 22;
-  animation: chase-scroll 0.6s linear infinite;
-}
-.chase-posts {
-  stroke: #8a7a5c;
-  stroke-width: 10;
-  stroke-dasharray: 3 117;
-  animation: chase-scroll-posts 1.4s linear infinite;
-}
-@keyframes chase-scroll {
-  to {
-    stroke-dashoffset: 48;
-  }
-}
-@keyframes chase-scroll-posts {
-  to {
-    stroke-dashoffset: 120;
-  }
-}
-.chase-car {
-  transition:
-    transform 1.4s ease-out,
-    opacity 1.4s ease-out;
-}
-.chase-car text {
-  fill: #e8d8b0;
-  font-size: 13px;
-  text-anchor: middle;
-}
-.chase-lost {
-  opacity: 0.35;
-}
-.chase-car .chase-roll {
-  font-weight: 600;
-}
-.chase-lines {
-  margin: 6px 0;
-  padding-left: 1.2rem;
-}
-@media (prefers-reduced-motion: reduce) {
-  .chase-dashes,
-  .chase-posts {
-    animation: none;
-  }
-  .chase-car {
-    transition: none;
-  }
-}
-
-/* A road skirmish's foe vehicles: who, how many, and aboard, side by side. */
-.road-foes-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-  gap: 0 12px;
-}
 .builder.chrome-list main:has(.chase-screen) {
   max-width: 64rem;
 }
@@ -340,41 +217,4 @@
   .chrome-builder .wizard-body > .sheet {
     position: static;
   }
-}
-
-.wastes-town-heading {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: #292833;
-  color: #ffe6b6;
-}
-
-.wastes-town-heading:has(.town-panorama) {
-  container-type: inline-size;
-}
-
-@media (max-height: 500px) {
-  .wastes-town-heading:has(.town-panorama) {
-    max-width: 20rem;
-  }
-}
-
-.wastes-town-heading:has(.town-panorama) span {
-  font-size: clamp(1.1rem, 6.25cqi, 1.45rem);
-}
-
-.wastes-town-heading span {
-  position: relative;
-  padding-inline: 0.3em;
-  background: #292833;
-}
-
-.wastes-town-scene {
-  position: absolute;
-  inset: 0 0 0 auto;
-  height: 100%;
-  width: auto;
-  max-width: 68%;
-  pointer-events: none;
 }

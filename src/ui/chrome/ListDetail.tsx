@@ -22,6 +22,8 @@ export function ListDetail<T extends Row>(props: {
   items: readonly T[];
   text: (item: T) => ComponentChildren;
   actions?: (item: T) => ComponentChildren;
+  /** A row's one line, when it has more than words. */
+  row?: (item: T) => ComponentChildren;
   /** Said of every row alike, after its text. */
   note?: ComponentChildren;
   empty?: ComponentChildren;
@@ -75,6 +77,21 @@ export function ListDetail<T extends Row>(props: {
     else if (single && picked) pager.current?.show(picked.key, true);
   });
 
+  // Read before this render is drawn: a button that it removes or disables takes the focus with it.
+  const held = pane.current?.contains(document.activeElement) ?? false;
+  const before = useRef<string | undefined>(undefined);
+  useLayoutEffect(() => {
+    const same = before.current === picked?.key;
+    before.current = picked?.key;
+    const on = document.activeElement;
+    if (!held || (on && on !== document.body && !on.matches(':disabled'))) return;
+    const next =
+      same && pane.current?.querySelector<HTMLElement>('.list-detail-actions button:enabled');
+    if (next) next.focus();
+    else if (picked) pager.current?.show(picked.key, true);
+    else box.current?.querySelector<HTMLElement>('.pager')?.focus();
+  });
+
   const back = (
     <button
       type="button"
@@ -92,7 +109,7 @@ export function ListDetail<T extends Row>(props: {
           label={props.label}
           items={items}
           keyOf={(i) => i.key}
-          row={(i) => i.line}
+          row={props.row ?? ((i) => i.line)}
           filter={(i) => i.line}
           columns={fit.columns}
           selected={picked?.key}
@@ -117,7 +134,7 @@ export function ListDetail<T extends Row>(props: {
             of={picked.key}
             foot={
               (props.actions || single) && (
-                <div class="actions">
+                <div class="actions list-detail-actions">
                   {props.actions?.(picked)}
                   {single && back}
                 </div>

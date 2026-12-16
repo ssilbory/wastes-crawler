@@ -1,0 +1,39 @@
+/* The rig's sheet: its numbers in two columns (phase 9c). */
+.rig-stats {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 12px;
+  margin: 0 0 8px;
+}
+.rig-stats dt {
+  color: var(--muted);
+}
+.rig-stats dd {
+  margin: 0;
+}
+.rig-designer {
+  max-width: 44rem;
+}
+/* Each fitting's −, count, and + in fixed columns, so they line up down the list. */
+.rig-fitting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.4rem 2.5rem 2.4rem;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+.rig-fitting > button {
+  padding-left: 0;
+  padding-right: 0;
+}
+.rig-count {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A road skirmish's foe vehicles: who, how many, and aboard, side by side. */
+.road-foes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 0 12px;
+}
