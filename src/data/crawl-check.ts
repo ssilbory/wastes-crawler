@@ -1,7 +1,8 @@
 // Problems with data/content/chrome/crawl.json and the crawl sites on the wastes' maps: levels
 // that don't parse or don't connect, stairs that lead nowhere, locks without their `l` edges, and
 // names of foes, traps, sentries, and goods that don't exist.
-import { parseLevelMap, type LevelMap } from './dungeon-map.ts';
+import { parseLevelMap } from './dungeon-map.ts';
+import { cellsOf, reachable } from './level-reach.ts';
 import type {
   CrawlContent,
   CrawlLevel,
@@ -10,35 +11,7 @@ import type {
   WastesContent,
   WastesEncounter,
 } from './schemas/cwn/index.ts';
-import type { Cell, Facing } from './schemas/index.ts';
 import { foeKnown } from './cwn-check.ts';
-
-const STEP: Record<Facing, [number, number]> = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };
-const FACINGS: Facing[] = ['n', 'e', 's', 'w'];
-
-const cellsOf = (m: LevelMap): Cell[] =>
-  Array.from({ length: m.width * m.height }, (_, i) => ({
-    x: i % m.width,
-    y: Math.floor(i / m.width),
-  }));
-
-/** The cells reachable from a start through anything but walls (locked doors open in time). */
-export function reachable(m: LevelMap, from: Cell): Set<string> {
-  const seen = new Set([`${from.x},${from.y}`]);
-  const queue = [from];
-  for (let c = queue.shift(); c; c = queue.shift()) {
-    for (const f of FACINGS) {
-      const [dx, dy] = STEP[f];
-      const next = { x: c.x + dx, y: c.y + dy };
-      const key = `${next.x},${next.y}`;
-      if (m.edge(c, f) !== 'wall' && m.inBounds(next) && !seen.has(key)) {
-        seen.add(key);
-        queue.push(next);
-      }
-    }
-  }
-  return seen;
-}
 
 /** Problems with one level, which is the `index`th of `count` (the first leads out by its `<`). */
 export function crawlLevelProblems(
@@ -58,7 +31,7 @@ export function crawlLevelProblems(
   if (downs.length !== (index < count - 1 ? 1 : 0))
     problems.push(`${where}: needs ${index < count - 1 ? 'one way down (>)' : 'no way down'}`);
   const start = ups[0];
-  if (start && reachable(m, start).size !== cells.length)
+  if (start && reachable(m, [start]).size !== cells.length)
     problems.push(`${where}: not every square can be reached`);
   for (const f of level.features) {
     if (!m.inBounds(f.at))
