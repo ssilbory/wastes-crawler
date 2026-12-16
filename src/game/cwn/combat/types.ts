@@ -12,6 +12,7 @@ import type {
 import type { Dice } from '../../../data/schemas/index.ts';
 import type { Band } from '../../../rules/cwn/bands.ts';
 import type { BattleEvent } from './events.ts';
+import type { Biomonitor, HeatCells, ShockBurst } from './gear-kit.ts';
 import type { GracedKit, ReflexKit } from './graced-kit.ts';
 import type { WandKit } from './item-kit.ts';
 import type { MoraleChecks } from './morale.ts';
@@ -59,6 +60,9 @@ export interface CombatWeapon {
   quickReload: boolean;
   /** Integral Toxins (3.4.5): damage and Shock added against all but drones and machines. */
   toxin?: { damage: number; shock: number };
+  /** Shock Burst, and Thermal Charge's cells (3.4.5). */
+  shockBurst?: ShockBurst;
+  heat?: HeatCells;
 }
 
 export type Status =
@@ -279,6 +283,8 @@ export interface Combatant {
   /** A Graced's arts (6.3.1.1), and Enhanced Reflexes or Alacrity (3.6.7.7). */
   graced: GracedKit | null;
   reflexes: ReflexKit | null;
+  /** Biostabilizing on the suit they wear (3.3.4). */
+  biomonitor?: Biomonitor | null;
   /** Linked wands (6.4.3). */
   wands: WandKit[];
   /** A zombie's ways (8f2). */

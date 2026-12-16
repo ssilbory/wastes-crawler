@@ -1,13 +1,14 @@
 // The orders open to one operator in a Chrome Wastes fight, as a numbered menu (Sam's ask,
 // 2026-11-29, after the fantasy fight's command menu): attacks with each weapon at the target,
 // driving stunts (Driving for range), mounted guns, moves, defense, first aid, and drones. Each
-// says why it can't be taken now, if it can't (vendor/cwn-srd/ 2.4.3, 2.4.4, 2.4.8, 3.8.4).
+// says why it can't be taken now, if it can't (vendor/cwn-srd/ 2.4.3, 2.4.4, 2.4.8, 3.4.5, 3.8.4).
 import { chargeable, whyNot, type Action } from '../game/cwn/combat/actions.ts';
 import { aim, isUp } from '../game/cwn/combat/attack.ts';
 import { canRunOver } from '../game/cwn/combat/road-actions.ts';
 import { ROAD_BANDS } from '../game/cwn/combat/driving.ts';
 import { hasWorkingVehicle } from '../game/cwn/combat/harm.ts';
 import type { Battle, Combatant, CombatWeapon } from '../game/cwn/combat/types.ts';
+import { diceText } from './bestiary-view.ts';
 
 /** The keys for the first ten commands: 1 to 9, then 0. */
 export const ORDER_KEYS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
@@ -18,6 +19,8 @@ export type CommandGroup = 'Attack' | 'Drive' | 'Gun' | 'Move' | 'Defend' | 'Aid
 export interface Weapon {
   key: string;
   name: string;
+  /** What its mods have going: "Lit, armed". */
+  state?: string;
 }
 
 export interface Command {
@@ -36,6 +39,18 @@ export function oddsOf(b: Battle, c: Combatant, w: CombatWeapon, t: Combatant): 
   if (!sighted.ok) return null;
   const n = (w.mounted ? c.gunnery : w.hit) + sighted.modifier;
   return `d20 ${n >= 0 ? '+' : ''}${n}`;
+}
+
+/** A weapon's mods at work: its heat cells lit, its Shock Burst armed. */
+function stateOf(w: CombatWeapon): string {
+  const on = [w.heat?.lit && 'lit', w.shockBurst?.state === 'armed' && 'armed'];
+  const text = on.filter(Boolean).join(', ');
+  return text.slice(0, 1).toUpperCase() + text.slice(1);
+}
+
+/** What a weapon's Shock Burst does to its next attack: "next hit +2d6, miss +2 Shock". */
+function burstText({ damage, shock }: NonNullable<CombatWeapon['shockBurst']>, w: CombatWeapon) {
+  return `next hit +${diceText(damage)}${w.melee && w.shock ? `, miss +${shock} Shock` : ''}`;
 }
 
 /** The dying on an operator's side, for first aid. */
@@ -105,9 +120,8 @@ export function commandsFor(b: Battle, c: Combatant, t: Combatant | undefined): 
   }
   if (!c.driving) {
     c.weapons.forEach((w, weapon) => {
-      if (vehicle && w.melee) return;
-      held = { key: `own:${w.id}`, name: w.name };
-      if (t) {
+      held = { key: `own:${w.id}`, name: w.name, state: stateOf(w) };
+      if (t && !(vehicle && w.melee)) {
         add('Attack', `${w.name}${at(w, t)}`, {
           kind: 'attack',
           actor: c.id,
@@ -125,6 +139,22 @@ export function commandsFor(b: Battle, c: Combatant, t: Combatant | undefined): 
         if (w.melee && !vehicle && chargeable(t))
           add('Attack', `Charge: ${w.name}`, { kind: 'charge', actor: c.id, weapon, target: t.id });
       }
+      if (w.shockBurst)
+        add('Attack', `Shock Burst: ${burstText(w.shockBurst, w)}`, {
+          kind: 'shock-burst',
+          actor: c.id,
+          weapon,
+        });
+      if (w.heat)
+        add(
+          'Attack',
+          `Thermal Charge: ${w.heat.damage ? `+${w.heat.damage} damage, ` : ''}+${w.heat.shock} Shock this fight`,
+          {
+            kind: 'thermal-charge',
+            actor: c.id,
+            weapon,
+          },
+        );
       if (w.magazine !== null && !vehicle)
         add('Gun', `Reload ${w.name}`, { kind: 'reload', actor: c.id, weapon });
     });
@@ -165,7 +195,7 @@ export function commandsFor(b: Battle, c: Combatant, t: Combatant | undefined): 
   return out;
 }
 
-/** The weapons these orders are given with, in order; two of one name are numbered. */
+/** The weapons these orders are given with, in order: two of a name are numbered, then any state. */
 export function weaponsOf(commands: readonly Command[]): Weapon[] {
   const all = new Map<string, Weapon>();
   for (const { weapon } of commands) if (weapon) all.set(weapon.key, weapon);
@@ -173,7 +203,8 @@ export function weaponsOf(commands: readonly Command[]): Weapon[] {
   return list.map((w, i) => {
     const same = list.filter((x) => x.name === w.name);
     const nth = list.slice(0, i).filter((x) => x.name === w.name).length + 1;
-    return same.length > 1 ? { ...w, name: `${w.name} ${nth}` } : w;
+    const name = same.length > 1 ? `${w.name} ${nth}` : w.name;
+    return { key: w.key, name: w.state ? `${w.state}: ${name}` : name };
   });
 }
 

@@ -7,6 +7,7 @@ import { cwnSave } from '../../../rules/cwn/core.ts';
 import { INFECTION_STRAIN, shiftsBetween } from '../../../rules/cwn/infection.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import type { Battle } from '../combat/types.ts';
+import { restMods } from './mod-charges.ts';
 import { strainSlack } from './strain.ts';
 import { addLog, type WastesContext } from './world.ts';
 import { afterLoss, loseOperator } from './losses.ts';
@@ -51,10 +52,16 @@ export function worsen(ctx: WastesContext, w: WastesWorld, from: number, to: num
   turn(ctx, w);
 }
 
-/** Spends steps of the day, the infection worsening as shifts end. */
-export function passSteps(ctx: WastesContext, w: WastesWorld, steps: number): void {
+/** Spends steps of the day: used mods rest, and the infection worsens as shifts end. */
+export function passSteps(
+  ctx: WastesContext,
+  w: WastesWorld,
+  steps: number,
+  restMinutes = steps * ctx.crawl.rules.minutesPerEighth,
+): void {
   const from = w.steps;
   w.steps += steps;
+  restMods(w, restMinutes);
   worsen(ctx, w, from, w.steps);
 }
 

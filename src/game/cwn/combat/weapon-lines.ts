@@ -86,6 +86,8 @@ function withMods(l: CombatWeapon, fx: WeaponModEffects): CombatWeapon {
     vsMachines: l.vsMachines || fx.vsMachines,
   };
   if (fx.toxin.damage > 0 || fx.toxin.shock > 0) out.toxin = fx.toxin;
+  if (fx.shockBurst) out.shockBurst = fx.shockBurst;
+  if (fx.heat) out.heat = fx.heat;
   if (!fx.stun || !l.range) return out;
   return {
     ...out,

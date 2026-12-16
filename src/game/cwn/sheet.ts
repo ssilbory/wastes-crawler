@@ -15,7 +15,7 @@ import {
   type ArtState,
 } from './graced.ts';
 import type { ChromeRules } from './evaluate.ts';
-import { armorModEffects, droneModEffects, workingCyber } from './mod-effects.ts';
+import { armorModEffects, droneModEffects, workingCyber, wornMods } from './mod-effects.ts';
 import { operatorNumbers, type OperatorNumbers } from './numbers.ts';
 import { raceCyber, raceRangedAc } from './race.ts';
 import { vehicleStats, type VehicleStats } from './vehicles.ts';
@@ -82,11 +82,7 @@ export function operatorSheet(data: CwnData, rules: ChromeRules, o: Operator): O
     edges: o.edges,
     foci: o.foci,
     worn: o.worn,
-    armorMods: armorModEffects(
-      rules.mods,
-      o.inventory.find((i) => i.kind === 'armor' && i.id === o.worn && i.serial === o.wornSerial)
-        ?.mods,
-    ),
+    armorMods: armorModEffects(rules.mods, wornMods(o)),
     rangedAcBonus: raceRangedAc(rules, o.background),
     cyber: {
       baseAc: Math.max(cyber.baseAc ?? 0, skin.baseAc ?? 0) || null,

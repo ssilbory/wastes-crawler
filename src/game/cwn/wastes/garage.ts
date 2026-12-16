@@ -13,7 +13,7 @@ import { vehicleStats } from '../vehicles.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { viewOf } from './map.ts';
 import { payFor, type Payment } from './money.ts';
-import { paymentProblem, siteHere } from './sites.ts';
+import { busy, paymentProblem, siteHere } from './sites.ts';
 import { passDay } from './day.ts';
 import { seatsProblem } from './passengers.ts';
 import { crewProblem, modCrew, savedText, unfinished } from './mod-crew.ts';
@@ -155,10 +155,8 @@ export function buildMod(
  * that one goes.
  */
 export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: Rng): string | null {
-  if (w.over) return 'the game is over';
-  if (w.encounter) return 'deal with the encounter first';
-  const parked = needsRig(w);
-  if (parked) return parked;
+  const why = busy(w) ?? needsRig(w);
+  if (why) return why;
   const at = w.rig.mods.lastIndexOf(id);
   if (at < 0) return 'the rig has no such mod';
   const rest = w.rig.mods.filter((_, i) => i !== at);

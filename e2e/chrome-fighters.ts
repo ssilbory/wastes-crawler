@@ -10,7 +10,7 @@ const drone = (model: string, hp: number, weapons: string[] = []) => ({
   focusGear: false,
 });
 
-const PLAIN = {
+export const PLAIN = {
   version: 10,
   goal: 'Get a car',
   level: 3,
@@ -111,12 +111,24 @@ export const MAXINE = {
   drones: [drone('pitbull', 15, ['combat-rifle']), drone('roach', 8)],
 };
 
-/** One with a gun rack: eighteen weapons and their fists. */
+/** A sword with both of the mods that give orders (CWN 3.4.5). */
+export const HOT_SWORD = {
+  ...line('weapon', 'sword'),
+  serial: 'hot-1',
+  mods: [{ id: 'shock-burst' }, { id: 'thermal-charge' }],
+};
+
+/** One with a gun rack: nineteen weapons and their fists. */
 export const ARMORY = {
   ...PLAIN,
   id: 'armory',
   name: 'Armory',
-  inventory: [line('armor', 'street-leathers'), ...ARMS.map((id) => line('weapon', id))],
+  inventory: [
+    line('armor', 'street-leathers'),
+    ...ARMS.map((id) => line('weapon', id)),
+    // Its On Turn orders make it the weapon with the most.
+    HOT_SWORD,
+  ],
 };
 
 /** A hacker and no mage, whose only orders are on the Combat tab. */

@@ -24,6 +24,7 @@ import { driverOf, hurt, isUp, living, moving } from './harm.ts';
 import { foresee, spellBonus } from './spell-state.ts';
 import { braveAura, shieldHit } from './spirit-guard.ts';
 import { magicSave, spiritbaneBonus, spiritbaneReroll, withInstinct } from './arts.ts';
+import { discharge } from './gear-actions.ts';
 import { isMagicWeapon } from './weapon-lines.ts';
 import { GHOST_AC, GHOST_HIT, possessed } from './possession.ts';
 import { bite, frenzyPenalty, headShot, zombieDamage } from './zombies.ts';
@@ -154,6 +155,7 @@ export function attack(
   // Spiritbane: a missed spirit is swung at again for a point of Strain (6.3.1.1).
   if (!roll.hit && spiritbaneReroll(b, attacker, target)) roll = swing();
   const bane = spiritbaneBonus(attacker, target);
+  const jolt = discharge(b, rng, attacker, weapon, roll.hit);
   // A natural 20 kills an undead zombie outright (Sam's call, 8f2).
   const hpBefore = target.hp;
   if (roll.hit && headShot(b, rng, roll.natural, target)) {
@@ -164,11 +166,10 @@ export function attack(
   // Integral Toxins: poison can't touch drones and machines (3.4.5).
   const venom = machine ? { damage: 0, shock: 0 } : (weapon.toxin ?? { damage: 0, shock: 0 });
   const shockImmune = target.totalDefense || (weapon.melee && target.ignoresMeleeShock);
+  const shockBonus = weapon.shockBonus + venom.shock + jolt.shock + spell + bane;
   const ctx = () => ({ meleeAc: target.meleeAc, immune: shockImmune, shieldNegates: false });
   if (!roll.hit) {
-    const shock = weapon.melee
-      ? cwnShockDamage(weapon.shock, 0, weapon.shockBonus + venom.shock + spell + bane, ctx())
-      : 0;
+    const shock = weapon.melee ? cwnShockDamage(weapon.shock, 0, shockBonus, ctx()) : 0;
     if (shock > 0 && shockShield(target)) {
       recordBlow(b, 'turned', attacker, target);
       b.log.push(`${attacker.name} misses ${target.name}; their armor shrugs off the Shock.`);
@@ -188,8 +189,9 @@ export function attack(
     {
       dice: weapon.damage,
       attributeModifier: 0,
-      bonus: weapon.damageBonus + venom.damage + (burst ? BURST_BONUS : 0) + spell + bane,
-      shockBonus: weapon.shockBonus + venom.shock + spell + bane,
+      bonus:
+        weapon.damageBonus + venom.damage + jolt.damage + (burst ? BURST_BONUS : 0) + spell + bane,
+      shockBonus,
       trauma: machine && !weapon.vsMachines ? null : weapon.trauma,
       traumaBonus: weapon.traumaBonus,
       traumaTarget: target.traumaTarget,
@@ -261,6 +263,7 @@ function hitVehicle(
     modifier,
     targetAc: ac,
   });
+  const jolt = discharge(b, rng, attacker, weapon, roll.hit);
   if (!roll.hit) {
     recordBlow(b, 'miss', attacker, v);
     b.log.push(`${attacker.name} misses ${v.name} with ${weapon.name}.`);
@@ -272,7 +275,7 @@ function hitVehicle(
       dice: weapon.damage,
       attributeModifier: 0,
       // 3.4.1.1: a burst adds +2 to damage, against vehicles too.
-      bonus: weapon.damageBonus + burstDamage,
+      bonus: weapon.damageBonus + burstDamage + jolt.damage,
       trauma: weapon.vsMachines ? weapon.trauma : null,
       traumaBonus: weapon.traumaBonus,
       traumaTarget: v.traumaTarget,

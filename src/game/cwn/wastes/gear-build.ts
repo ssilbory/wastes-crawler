@@ -12,7 +12,6 @@ import {
 import type { Rng } from '../../../rules/rng.ts';
 import { droneStats } from '../drones.ts';
 import {
-  buildableMods,
   focusLevel,
   listPrice,
   modMisfit,
@@ -91,7 +90,7 @@ export function gearOffers(ctx: WastesContext, w: WastesWorld, gear: GearLine): 
   const { kind, item } = gear.target;
   const rent = rentHere(ctx, w, kind);
   const onBench = w.modProjects.some((p) => p.serial === gear.serial);
-  return buildableMods(ctx.data, ctx.rules.mods, kind).map((mod) => {
+  return playedMods(ctx.data, ctx.rules.mods, kind).map((mod) => {
     // Only a weapon no one carries has no cost, and weapon mods have flat prices.
     const crew = modCrew(w, mod.needs, listPrice(mod, item.cost as number));
     const days = atCamp(kind)
@@ -137,7 +136,7 @@ function wholeHp(ctx: WastesContext, w: WastesWorld, { owner, at }: GearPlace): 
 
 /**
  * Changes a piece of gear's mods, a drone gaining or losing the hit points they give it: never its
- * last one, and a wreck stays a wreck.
+ * last one, and a wreck stays a wreck. On its last, it gains none: refitting can't heal it.
  */
 export function refit(
   ctx: WastesContext,
@@ -152,7 +151,7 @@ export function refit(
   replaceOperator(w, place.owner, (o) => ({
     ...o,
     drones: o.drones.map((d, i) =>
-      i === place.at && d.hp > 0 ? { ...d, hp: Math.max(1, d.hp + gained) } : d,
+      i === place.at && d.hp > 1 ? { ...d, hp: Math.max(1, d.hp + gained) } : d,
     ),
   }));
 }

@@ -12,6 +12,7 @@ import type { ChromeRules } from '../evaluate.ts';
 import type { Combatant, CombatWeapon, SpellState } from './types.ts';
 import { ferocious, operatorWeapons, usable } from './weapon-lines.ts';
 import { hasTrait } from '../race.ts';
+import { armorModEffects, wornMods } from '../mod-effects.ts';
 import { gracedKit, reflexKit } from './graced-setup.ts';
 
 export { operatorWeapons, twoHandedGun, usable } from './weapon-lines.ts';
@@ -147,6 +148,7 @@ export function operatorCombatant(
     mage: mageKit(data, rules, o, sheet.modifiers, n.attackBonus),
     graced,
     reflexes: reflexKit(rules, o, lit),
+    biomonitor: armorModEffects(rules.mods, wornMods(o)).biomonitor,
     // Outside the wastes there's no Strain carried over: only the cyber's (2.5.2).
     strain: { taken: 0, room: Math.max(0, sheet.cyber.strainMax - sheet.cyber.strain) },
     gunnery: n.attackBonus + sheet.modifiers.dex + (o.skills.shoot ?? CWN_UNTRAINED_ATTACK),
