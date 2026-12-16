@@ -22,11 +22,14 @@ export function DocPanel(props: {
 }) {
   const { ctx, world, play, doc } = props;
   const [patientId, setPatient] = useState(world.crew[0]?.id ?? '');
-  const [syndrome, setSyndrome] = useState('');
+  const [choice, setChoice] = useState({ patient: '', syndrome: '' });
   const patient = world.crew.find((o) => o.id === patientId) ?? world.crew[0];
   if (!patient) return null;
   const { id } = patient;
   const pay = 'scrap';
+  // Chosen for one patient, until they have it.
+  const syndrome =
+    choice.patient === id && !patient.syndromes.includes(choice.syndrome) ? choice.syndrome : '';
   const taken = syndrome ? [syndrome] : [];
   const button = (label: string, name: string, fn: Parameters<Play>[0]) => (
     <button type="button" aria-label={name} onClick={() => play(fn)}>
@@ -69,7 +72,7 @@ export function DocPanel(props: {
       <select
         aria-label="Chrome syndrome"
         value={syndrome}
-        onChange={(e) => setSyndrome(e.currentTarget.value)}
+        onChange={(e) => setChoice({ patient: id, syndrome: e.currentTarget.value })}
       >
         <option value="">none</option>
         {ctx.data['chrome-syndromes']

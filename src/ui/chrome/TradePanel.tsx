@@ -33,8 +33,8 @@ export function TradePanel(props: {
   const { ctx, world, play } = props;
   const [side, setSide] = useState<Side>('buy');
   const [pay, setPay] = useState<'bullets' | 'scrap'>('scrap');
-  const [buyer, setBuyer] = useState(world.crew[0]?.id ?? '');
-  const owner = world.crew.some((o) => o.id === buyer) ? buyer : null;
+  const [picked, setBuyer] = useState('');
+  const buyer = (world.crew.find((o) => o.id === picked) ?? world.crew[0])?.id ?? '';
   const purchase = ({ buys }: ShelfRow) =>
     play((w) =>
       cueDone(
@@ -52,7 +52,7 @@ export function TradePanel(props: {
         ? sellMagic(ctx, w, sells.magic, pay)
         : sell(ctx, w, from?.id ?? '', sells.kind, sells.id, pay, sells.serial),
     );
-  const sheet = (id: string | null) =>
+  const sheet = (id: string) =>
     id && (
       <button type="button" class="secondary" onClick={() => props.onCharacter(id, 'gear')}>
         Characters
@@ -80,7 +80,7 @@ export function TradePanel(props: {
             <button type="button" aria-label={`Buy ${g.name}`} onClick={() => purchase(g)}>
               Buy
             </button>
-            {sheet(owner)}
+            {sheet(buyer)}
           </>
         )}
       />
@@ -109,7 +109,7 @@ export function TradePanel(props: {
             >
               Sell
             </button>
-            {sheet(g.owner?.id ?? owner)}
+            {sheet(g.owner?.id ?? buyer)}
           </>
         )}
       />

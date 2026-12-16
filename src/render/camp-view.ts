@@ -26,6 +26,8 @@ export interface CampOption {
   /** The mod job's project, by its serial. */
   project?: string;
   label: string;
+  /** The label's check and odds on their own, for where the label is cut off. */
+  check?: string;
 }
 
 export interface CampRow {
@@ -55,20 +57,21 @@ const ATTRIBUTE: Record<'int' | 'dex' | 'wis', string> = { int: 'Int', dex: 'Dex
 const signed = (n: number) => (n < 0 ? `${n}` : `+${n}`);
 
 /** "Work on the rig · Int/Fix +1, 58%"; the watch is opposed, so it has no odds. */
-function optionLabel(
+function jobOption(
   ctx: WastesContext,
   o: WastesWorld['crew'][number],
   job: Exclude<CampJob, 'mod'>,
   dc: number,
-): string {
-  if (job === 'sleep') return JOB_NAMES.sleep;
-  const check = JOB_CHECKS[job];
-  const skill = check.skill.charAt(0).toUpperCase() + check.skill.slice(1);
-  const attrs = check.attributes.map((a) => ATTRIBUTE[a]).join(' or ');
+): CampOption {
+  if (job === 'sleep') return { job, label: JOB_NAMES.sleep };
+  const uses = JOB_CHECKS[job];
+  const skill = uses.skill.charAt(0).toUpperCase() + uses.skill.slice(1);
+  const attrs = uses.attributes.map((a) => ATTRIBUTE[a]).join(' or ');
   const bonus = jobBonus(ctx, o, job);
   const odds = job === 'watch' ? '' : `, ${Math.round(checkChance(bonus, dc) * 100)}%`;
   const kit = job === 'patch' && !hasMedkit(o) ? ' (no medkit)' : '';
-  return `${JOB_NAMES[job]} · ${attrs}/${skill} ${signed(bonus)}${odds}${kit}`;
+  const check = `${attrs}/${skill} ${signed(bonus)}${odds}${kit}`;
+  return { job, label: `${JOB_NAMES[job]} · ${check}`, check };
 }
 
 /** An option for each mod under way, to build it or, short of the skills, to help (2.8.2). */
@@ -98,7 +101,7 @@ export function campView(ctx: WastesContext, w: WastesWorld): CampView {
       name: o.name,
       canWork: up,
       options: (up ? jobs : (['sleep'] as const)).flatMap((job) =>
-        job === 'mod' ? modOptions(o, open) : [{ job, label: optionLabel(ctx, o, job, dc) }],
+        job === 'mod' ? modOptions(o, open) : [jobOption(ctx, o, job, dc)],
       ),
     };
   });

@@ -70,7 +70,7 @@
   display: grid;
   grid-template:
     'title crew nav' auto
-    'stats crew nav' auto / minmax(0, 1fr) auto auto;
+    'stats crew nav' auto / minmax(0, 20rem) minmax(9.5rem, 1fr) auto;
   gap: 0 8px;
   padding: 2px 6px 2px 50px;
 
@@ -96,8 +96,12 @@
     border: 0;
   }
 
+  /* Its width is the bar's to give, so the names can come back when there is room again. */
   & .hud-crew {
+    display: flex;
     grid-area: crew;
+    justify-content: flex-end;
+    min-width: 0;
   }
 
   & .hud-tabs {
@@ -115,7 +119,7 @@
     grid-template:
       'title crew' auto
       'stats stats' auto
-      'nav nav' auto / minmax(0, 1fr) auto;
+      'nav nav' auto / minmax(0, auto) minmax(9.5rem, 1fr);
     gap: 2px 6px;
     padding: 2px 6px 4px;
 

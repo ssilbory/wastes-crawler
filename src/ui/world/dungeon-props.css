@@ -179,8 +179,7 @@
   margin: 4px 0 0;
 }
 
-.encounter-dock .pop-out-card > .panel,
-.encounter-dock .crawl-encounter {
+.encounter-dock .pop-out-card > .panel {
   padding: 6px 10px;
   border: 1px solid var(--accent);
   box-shadow: var(--bevel-out);
@@ -189,13 +188,4 @@
 .encounter-dock .encounter p,
 .encounter-dock .pop-out-card .actions {
   margin: 3px 0;
-}
-
-.encounter-dock .crawl-encounter {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-}
-
-.encounter-dock .crawl-encounter p {
-  margin: 0;
 }

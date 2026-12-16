@@ -20,10 +20,18 @@ describe('the camp panel', () => {
       canWork: true,
       options: [
         { job: 'sleep', label: 'Sleep' },
-        { job: 'watch', label: 'Keep watch · Wis/Notice +1' },
-        { job: 'rig', label: 'Work on the rig · Int/Fix -1, 28%' },
-        { job: 'scavenge', label: 'Scavenge nearby · Wis/Survive -1, 28%' },
-        { job: 'patch', label: 'Patch up the crew · Int or Dex/Heal -1, 28% (no medkit)' },
+        { job: 'watch', label: 'Keep watch · Wis/Notice +1', check: 'Wis/Notice +1' },
+        { job: 'rig', label: 'Work on the rig · Int/Fix -1, 28%', check: 'Int/Fix -1, 28%' },
+        {
+          job: 'scavenge',
+          label: 'Scavenge nearby · Wis/Survive -1, 28%',
+          check: 'Wis/Survive -1, 28%',
+        },
+        {
+          job: 'patch',
+          label: 'Patch up the crew · Int or Dex/Heal -1, 28% (no medkit)',
+          check: 'Int or Dex/Heal -1, 28% (no medkit)',
+        },
       ],
     });
     expect(view.rows[1]?.options.at(-1)?.label).toBe('Patch up the crew · Int or Dex/Heal +1, 58%');

@@ -41,7 +41,8 @@ export function ListDetail<T extends Row>(props: {
   const pane = useRef<HTMLDivElement>(null);
   const pager = useRef<PagerHandle>(null);
   const keys = items.map((i) => i.key);
-  const picked = items[placeOf(keys, pick.key, pick.at)];
+  const at = placeOf(keys, pick.key, pick.at);
+  const picked = items[at];
   const single = fit.shape === 'one';
   const open = single && opened !== null && opened === picked?.key;
   const choose = (key: string) => setPick({ key, at: keys.indexOf(key) });
@@ -68,6 +69,12 @@ export function ListDetail<T extends Row>(props: {
     choose(show.key);
     pager.current?.show(show.key, true);
   }, [show]);
+  // Keeps the place current, for when the picked row goes.
+  useLayoutEffect(() => {
+    const key = picked?.key ?? null;
+    if (pick.at !== at || pick.key !== key) setPick({ key, at });
+    if (opened !== null && opened !== key) setOpened(null);
+  });
   // Opening and closing a row hides what had the focus; a row that went closes itself.
   const was = useRef(open);
   useLayoutEffect(() => {
@@ -153,4 +160,4 @@ export function ListDetail<T extends Row>(props: {
 
 /** A row's lines of text, a paragraph each. */
 export const lines = (text: readonly string[]) =>
-  text.filter(Boolean).map((line) => <p key={line}>{line}</p>);
+  text.filter(Boolean).map((line, i) => <p key={i}>{line}</p>);

@@ -80,7 +80,13 @@ export function CampPopup(props: {
         <div class="camp-jobs">
           {view.rows.map((r) => (
             <label key={r.id}>
-              <span>{r.name}</span>
+              <span>
+                {r.name}
+                {/* The select says it too, but a phone cuts that off. */}
+                <small class="camp-check" aria-hidden="true">
+                  {r.options.find((o) => o.job === chosen(r))?.check}
+                </small>
+              </span>
               <select
                 disabled={!r.canWork}
                 value={chosen(r)}

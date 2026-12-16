@@ -205,9 +205,24 @@ button[aria-pressed='true'] .due-dot {
   padding: 4px 0;
 }
 
-/* Two columns where there's room, or a phone on its side would show two jobs to a page. */
-.camp-popup .pages {
-  --page-columns: auto 20rem;
+.camp-check {
+  display: none;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* A phone has no room for a job's check in its select. */
+@media (max-width: 760px), (max-height: 600px) {
+  .camp-check {
+    display: block;
+  }
+}
+
+/* Two columns on a phone on its side, which would else show two jobs to a page. */
+@media (max-height: 600px) {
+  .camp-popup .pages {
+    --page-columns: auto 20rem;
+  }
 }
 
 .wastes-popup > .popup-body {

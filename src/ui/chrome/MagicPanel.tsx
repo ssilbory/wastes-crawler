@@ -54,7 +54,8 @@ function Caster(props: Props & { o: Operator }) {
  * rules-adaptation.md, Chrome Wastes magic items): identifying, linking, recharging, and study.
  */
 export function MagicPanel({ ctx, world, play }: Props) {
-  const [who, setWho] = useState(world.crew[0]?.id ?? '');
+  const [picked, setWho] = useState('');
+  const who = (world.crew.find((o) => o.id === picked) ?? world.crew[0])?.id ?? '';
   const holds = world.stash.magic.length + world.stash.grimoires.length > 0;
   const rows = magicRows(ctx, world, who);
   const casters = rows.flatMap((r) => (r.is.kind === 'crew' ? [r.key] : []));

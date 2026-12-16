@@ -9,11 +9,18 @@ export function NoteBox(props: {
   onMore: () => void;
 }) {
   const list = useRef<HTMLUListElement>(null);
+  const more = useRef<HTMLButtonElement>(null);
   const [over, setOver] = useState(false);
   useLayoutEffect(() => {
     const el = list.current;
     if (!el) return;
-    const measure = () => setOver(el.scrollHeight > el.clientHeight + 1);
+    // Measured with More out of the way, as it narrows the lines beside it.
+    const measure = () => {
+      const button = more.current;
+      if (button) button.style.position = 'absolute';
+      setOver(el.scrollHeight > el.clientHeight + 1);
+      if (button) button.style.position = '';
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
@@ -23,12 +30,13 @@ export function NoteBox(props: {
     <section class={`note-box ${props.class}`} aria-label={props.label}>
       {props.heading && <h2>{props.heading}</h2>}
       <ul ref={list}>
-        {props.lines.map((l) => (
-          <li key={l}>{l}</li>
+        {props.lines.map((l, i) => (
+          <li key={i}>{l}</li>
         ))}
       </ul>
       {over && (
         <button
+          ref={more}
           type="button"
           class="secondary"
           aria-haspopup="dialog"
