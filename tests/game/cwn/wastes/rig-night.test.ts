@@ -6,6 +6,7 @@ import { passBy } from '../../../../src/game/cwn/wastes/encounters.ts';
 import { spendNight } from '../../../../src/game/cwn/wastes/night.ts';
 import { passDays } from '../../../../src/game/cwn/wastes/rig-fights.ts';
 import { driveOff, run } from '../../../../src/game/cwn/wastes/road.ts';
+import { scriptedThen } from '../../../helpers/scripted-rng.ts';
 import {
   away,
   calm,
@@ -149,13 +150,12 @@ describe('a night at the parked rig', () => {
     const riders = withOdds(1, { encounters: [{ ...line, ride }] });
     const r = splitCrew(['c']);
     away(r).beaten = true;
-    for (let i = 0; i < 40 && away(r).beaten && r.away; i++) {
-      r.encounter = thugs('rig');
-      run(riders, r, dice(`run-${i}`));
-      if (!r.away) break;
-    }
-    // Once they get away, they bring the beaten party in.
-    expect(r.away).toBeNull();
+    r.encounter = thugs('rig');
+    // The driver rolls 12, and each of the two vans 2.
+    expect(run(riders, r, scriptedThen([6, 6, 1, 1, 1, 1], dice()))).toBeNull();
+    expect(r.log).toContain('c floors it, and the rig leaves them behind.');
+    // Away from them, they bring the beaten party in.
+    expect([r.away, r.day]).toEqual([null, 2]);
   });
 });
 
