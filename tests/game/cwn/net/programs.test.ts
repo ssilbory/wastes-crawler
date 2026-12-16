@@ -9,7 +9,7 @@ import { runProgram } from '../../../../src/game/cwn/net/programs.ts';
 import { jackIn } from '../../../../src/game/cwn/net/session.ts';
 import { operatorSheet } from '../../../../src/game/cwn/sheet.ts';
 import { nth } from '../combat/helpers.ts';
-import { lead } from '../crawl/helpers.ts';
+import { lead, testSite } from '../crawl/helpers.ts';
 import { hacker, inside, LOADED, netCtx, s } from './helpers.ts';
 
 const ctx = netCtx();
@@ -110,6 +110,18 @@ describe('running programs (CWN 4.2.1, 4.3)', () => {
     expect(run(w, 'lock', 'barrier', 'server')).toBeNull();
     expect(sealedLevel(w, 'test-site', 0)).toBe(true);
     expect(net(w).log.at(-1)).toBe('The level is sealed: nothing wanders in.');
+  });
+
+  it('maps no solid rock on analyzing a level', () => {
+    const top = nth(testSite.levels, 0);
+    // A column of sealed squares on the level's right.
+    const rows = ['+-+-+-+-+-+', '|<    l | |', '+ + + + +-+', '|     |>| |', '+-+-+-+-+-+'];
+    const site = { ...testSite, levels: [{ ...top, rows }, nth(testSite.levels, 1)] };
+    const rocky = { ...ctx, crawl: { ...ctx.crawl, sites: [site] } };
+    const w = atServer(rocky);
+    expect(runProgram(rocky, w, s(), 'analyze', 'datafile', 'server', 'main')).toBeNull();
+    const seen = (w.crawl as NonNullable<typeof w.crawl>).seen['0'] as string[];
+    expect([...seen].sort()).toEqual(['0,0', '0,1', '1,0', '1,1', '2,0', '2,1', '3,0', '3,1']);
   });
 
   it('opens a barrier, moves past it, and unlocks a safe for looting', () => {
