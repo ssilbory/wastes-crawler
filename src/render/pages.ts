@@ -15,6 +15,12 @@ export const pageCount = (n: number, size: number) => Math.max(1, Math.ceil(n / 
 /** The page that holds an item. */
 export const pageOf = (index: number, size: number) => Math.floor(Math.max(0, index) / size);
 
+/** Where an item is now: by its key, or where it last was once it is gone. */
+export function placeOf(keys: readonly string[], key: string | null, last: number): number {
+  const at = key === null ? -1 : keys.indexOf(key);
+  return at >= 0 ? at : Math.max(0, Math.min(last, keys.length - 1));
+}
+
 /** The page a key turns to, or null for a key that turns none. */
 export function pageForKey(key: string, page: number, count: number): number | null {
   if (key === 'PageUp') return Math.max(0, page - 1);

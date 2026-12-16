@@ -11,7 +11,9 @@ import { Popup } from '../../src/ui/Popup.tsx';
 import { Tabs } from '../../src/ui/tabs.tsx';
 
 export interface Harness {
+  add(...keys: string[]): void;
   remove(...keys: string[]): void;
+  pick(key: string): void;
   show(key: string): void;
   log(line: string): void;
   ask(): void;
@@ -27,6 +29,8 @@ function Pieces() {
   const [asking, setAsking] = useState(false);
   const pager = useRef<PagerHandle>(null) as RefObject<PagerHandle>;
   (globalThis as unknown as { harness: Harness }).harness = {
+    add: (...keys) => setItems((old) => [...keys, ...old]),
+    pick: setPicked,
     remove: (...keys) => setItems((old) => old.filter((i) => !keys.includes(i))),
     show: (key) => pager.current?.show(key, true),
     log: (line) => setLines((old) => [...old, line]),

@@ -168,3 +168,33 @@ test('keeps Tab in a popup that starts and ends with buttons it hides', async ({
   await page.keyboard.press('Tab');
   await expect(first).toBeFocused();
 });
+
+test('turns to the picked row when it opens and when the pick changes, and not otherwise', async ({
+  page,
+}) => {
+  await tell(page, 'pick', 'Item 25');
+  await expect(row(page, 'Item 25')).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('button', { name: 'Prev' }).click();
+  await expect(row(page, 'Item 25')).toHaveCount(0);
+  await tell(page, 'log', 'Something else changes');
+  await expect(row(page, 'Item 25')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Full log' }).click();
+  await expect(page.getByRole('dialog', { name: 'Stock list' })).toBeVisible();
+  await expect(row(page, 'Item 25')).toBeVisible();
+});
+
+test('keeps its place when items come and go before the page', async ({ page }) => {
+  const size = await rows(page).count();
+  const middle = `Item ${Math.ceil(size * 1.5)}`;
+  const at = (n: number) => page.getByText(new RegExp(`^${n} of `));
+  await page.getByRole('button', { name: 'Next' }).click();
+  await tell(page, 'remove', 'Item 1');
+  await expect(row(page, `Item ${size + 2}`)).toBeVisible();
+  await expect(at(2)).toBeVisible();
+  await tell(page, 'add', ...Array.from({ length: size * 2 }, (_, i) => `New ${i}`));
+  await expect(at(4)).toBeVisible();
+  await expect(row(page, middle)).toBeVisible();
+  // With the item it followed gone, it stays at the same place in the list.
+  await tell(page, 'remove', middle);
+  await expect(at(4)).toBeVisible();
+});

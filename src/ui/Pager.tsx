@@ -1,6 +1,6 @@
 import type { ComponentChildren, RefObject } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { pageCount, pageForKey, pageOf } from '../render/pages.ts';
+import { pageCount, pageForKey, pageOf, placeOf } from '../render/pages.ts';
 import { PageNav } from './PageNav.tsx';
 import { usePageSize } from './use-page-size.ts';
 import './pages.css';
@@ -38,8 +38,15 @@ export function Pager<T>(props: {
   const list = useRef<HTMLUListElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const [text, setText] = useState('');
-  /** The page shown is the one holding item `at`, so a new page size keeps it in view. */
-  const [view, setView] = useState<{ at: number; stop: string | null }>({ at: 0, stop: null });
+  /**
+   * The page shown is the one holding item `key`, last seen at `at`, so it stays in view when the
+   * page size changes or items come and go before it. `stop` is the row the player is on.
+   */
+  const [view, setView] = useState<{ at: number; key: string | null; stop: string | null }>({
+    at: 0,
+    key: null,
+    stop: null,
+  });
   const wantFocus = useRef(false);
   const size = usePageSize(list, { max: props.maxRows, fixed: props.rows });
 
@@ -47,10 +54,12 @@ export function Pager<T>(props: {
   const found =
     filter && needle ? items.filter((i) => filter(i).toLowerCase().includes(needle)) : items;
   const count = pageCount(found.length, size);
-  const page = Math.min(pageOf(view.at, size), count - 1);
+  const order = found.map(keyOf);
+  const at = placeOf(order, view.key, view.at);
+  const page = pageOf(at, size);
   const first = page * size;
   const shown = found.slice(first, first + size);
-  const keys = shown.map(keyOf);
+  const keys = order.slice(first, first + size);
   const stop = [view.stop, selected].find((k) => k && keys.includes(k)) ?? keys[0];
 
   const rowsOf = () => [...(list.current?.querySelectorAll<HTMLElement>('.pager-row') ?? [])];
@@ -72,21 +81,33 @@ export function Pager<T>(props: {
     }
   });
 
-  const go = (at: number, focus: boolean) => {
-    const item = found[at];
+  const keyAt = (i: number) => order[i] ?? null;
+  const go = (to: number, focus: boolean) => {
     wantFocus.current = focus;
-    setView({ at, stop: item === undefined ? null : keyOf(item) });
+    setView({ at: to, key: keyAt(to), stop: keyAt(to) });
+  };
+  /** Follows the middle row, so one item more or less before the page doesn't turn it. */
+  const turn = (to: number) => {
+    const middle = Math.floor((to * size + Math.min(to * size + size, order.length) - 1) / 2);
+    setView({ at: middle, key: keyAt(middle), stop: null });
   };
   const show = (key: string, focus = false) => {
-    const at = items.findIndex((i) => keyOf(i) === key);
-    if (at < 0) return;
+    const to = items.findIndex((i) => keyOf(i) === key);
+    if (to < 0) return;
     setText('');
     wantFocus.current = focus;
-    setView({ at, stop: key });
+    setView({ at: to, key, stop: key });
   };
   useLayoutEffect(() => {
     if (handle) handle.current = { show };
+    // Keeps the place current, for when the item it follows goes.
+    if (view.at !== at || view.key !== keyAt(at)) setView({ ...view, at, key: keyAt(at) });
   });
+  // Only a new pick turns the page: the player may have turned away from the old one.
+  useLayoutEffect(() => {
+    const to = selected ? order.indexOf(selected) : -1;
+    if (to >= 0) go(to, pageOf(to, size) !== page && focused() >= 0);
+  }, [selected]);
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -101,7 +122,8 @@ export function Pager<T>(props: {
       // Home and End belong to the text in the filter box.
       if (to === null || (e.target === search.current && !e.key.startsWith('Page'))) return;
       const place = e.key === 'Home' ? 0 : e.key === 'End' ? size : on;
-      go(Math.min(to * size + Math.max(0, place), found.length - 1), on >= 0);
+      if (on < 0) turn(to);
+      else go(Math.min(to * size + place, found.length - 1), true);
     }
     e.preventDefault();
   };
@@ -117,7 +139,7 @@ export function Pager<T>(props: {
             value={text}
             onInput={(e) => {
               setText(e.currentTarget.value);
-              setView({ at: 0, stop: null });
+              setView({ at: 0, key: null, stop: null });
             }}
           />
         </label>
@@ -154,12 +176,7 @@ export function Pager<T>(props: {
         })}
       </ul>
       {found.length === 0 && <p class="pager-empty">{needle ? 'Nothing matches.' : props.empty}</p>}
-      <PageNav
-        label={label}
-        page={page}
-        count={count}
-        onPage={(to) => setView({ at: to * size, stop: null })}
-      />
+      <PageNav label={label} page={page} count={count} onPage={turn} />
     </div>
   );
 }

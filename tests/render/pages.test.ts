@@ -6,6 +6,7 @@ import {
   pageOf,
   pageScrolledTo,
   pageSize,
+  placeOf,
   samePlace,
 } from '../../src/render/pages.ts';
 
@@ -56,6 +57,20 @@ describe('pageForKey', () => {
 
   it('leaves other keys alone', () => {
     expect(pageForKey('ArrowDown', 0, 3)).toBeNull();
+  });
+});
+
+describe('placeOf', () => {
+  it('follows an item by its key, whatever comes or goes before it', () => {
+    expect(placeOf(['a', 'b', 'c'], 'c', 0)).toBe(2);
+    expect(placeOf(['x', 'y', 'a'], 'a', 0)).toBe(2);
+  });
+
+  it('stays where the item last was once it is gone, or with none to follow', () => {
+    expect(placeOf(['a', 'c'], 'b', 1)).toBe(1);
+    expect(placeOf(['a', 'b'], null, 1)).toBe(1);
+    expect(placeOf(['a', 'b'], 'c', 2)).toBe(1);
+    expect(placeOf([], 'a', 3)).toBe(0);
   });
 });
 
