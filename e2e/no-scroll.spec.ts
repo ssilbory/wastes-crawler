@@ -184,6 +184,13 @@ test('turns the pages of Help by keys, and shows a control on another page', asy
   await expect(first).toBeInViewport({ ratio: 1 });
   await expect(page.getByText(/^1 of /)).toBeVisible();
 
+  // Turned away from a control by a key, the page takes the focus.
+  await page.keyboard.press('PageDown');
+  await expect(page.getByText(/^2 of /)).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Keys', exact: true })).toBeFocused();
+  await page.keyboard.press('PageUp');
+  await expect(first).toBeInViewport({ ratio: 1 });
+
   // A key that turns pages can still be bound, and then turns none.
   await first.click();
   await page.keyboard.press('PageDown');

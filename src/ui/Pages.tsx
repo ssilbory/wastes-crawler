@@ -61,6 +61,9 @@ export function Pages(props: {
     const to = pageForKey(e.key, at.page, at.count);
     if (to === null) return;
     e.preventDefault();
+    // A control in the text would keep the focus while out of sight on the page left behind.
+    if (to !== at.page && text.current?.contains(document.activeElement))
+      box.current?.focus({ preventScroll: true });
     turn(to);
   };
   return (
