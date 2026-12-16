@@ -49,7 +49,8 @@ export function bringBackCrew(w: WastesWorld, b: Battle, rng: Rng): void {
   // Operators always carry a count of spare rounds; only foes have none.
   const spare = ops.reduce((s, c) => s + (c.spareRounds as number), 0);
   const used = ops.reduce((s, c) => s + emptied(c), rig ? emptied(rig) : 0);
-  w.stash.bullets = Math.max(0, spare - used);
+  // With no operator in it, the fight never drew on the stash, so there's no count to bring back.
+  if (ops.length > 0) w.stash.bullets = Math.max(0, spare - used);
   if (rig) w.rig.hp = Math.max(0, rig.hp);
   // Access spent hacking in the fight is gone for the day (4.1.3).
   w.access = { ...w.access, ...b.access };

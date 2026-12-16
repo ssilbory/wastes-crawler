@@ -1,6 +1,7 @@
 // A Chrome Wastes fight on screen (Sam's ask, 2026-11-29): each side laid out by range band
 // (docs/rules-adaptation.md, Chrome Wastes: Range bands), vehicles with their riders aboard
 // (vendor/cwn-srd/ 2.4.8), everyone's hit points, and who in the crew still has actions.
+import { hired } from '../game/cwn/combat/harm.ts';
 import type { Battle, Combatant, Side } from '../game/cwn/combat/types.ts';
 import { BANDS, type Band } from '../rules/cwn/bands.ts';
 import { chaseArt, type ChaseArt } from './chase-art.ts';
@@ -106,6 +107,7 @@ export function chipOf(b: Battle, c: Combatant, sizes: VehicleSizes): FieldChip 
     status: STATUS[c.status],
     tags: [
       ...(c.kind === 'passenger' ? ['passenger'] : []),
+      ...(hired(c) ? ['hired'] : []),
       ...(c.driving ? ['driving'] : []),
       ...(c.cover ? ['cover'] : []),
       ...(c.totalDefense ? ['defending'] : []),

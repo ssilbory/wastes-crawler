@@ -8,12 +8,8 @@ import {
   playSide,
   toPartyTurn,
 } from '../../../../src/game/cwn/combat/ai.ts';
-import {
-  checkMorale,
-  checkWinner,
-  endTurn,
-  startBattle,
-} from '../../../../src/game/cwn/combat/round.ts';
+import { checkMorale } from '../../../../src/game/cwn/combat/morale.ts';
+import { checkWinner, endTurn, startBattle } from '../../../../src/game/cwn/combat/round.ts';
 import { hurt } from '../../../../src/game/cwn/combat/harm.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { scriptedRng } from '../../../helpers/scripted-rng.ts';
