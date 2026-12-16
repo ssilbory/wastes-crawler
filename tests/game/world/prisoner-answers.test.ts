@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { reachHere } from '../../../src/game/dungeon/reach.ts';
 import { levelOf } from '../../../src/game/dungeon/levels.ts';
 import { prisonerAnswer, prisonerQuestions } from '../../../src/game/world/prisoner-answers.ts';
 import { knownHexes, regionMap } from '../../../src/game/world/region.ts';
@@ -27,10 +28,10 @@ describe('what the surrendered tell', () => {
     expect(prisonerQuestions(world())).toEqual(['land', 'town', 'dungeon']);
   });
 
-  it('gives the layout of the whole level', () => {
+  it('gives every passage of the level, and none of its solid rock', () => {
     const w = waterworks();
     expect(prisonerAnswer(w, data, 'map')).toBe('They recall every passage of this level.');
-    expect(state(w).seen[LEVEL]?.length).toBeGreaterThan(10);
+    expect(new Set(state(w).seen[LEVEL])).toEqual(reachHere(w, data));
   });
 
   it('names one vault or hoard at a time, the nearest not yet marked, until none is left', () => {

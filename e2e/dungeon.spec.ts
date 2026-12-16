@@ -376,7 +376,11 @@ test('shows a held captive among their guards, and a quest item, in the cells ah
   await page.keyboard.press('a');
   await page.keyboard.press('d');
   await page.getByRole('button', { name: 'Expand dungeon map' }).click();
-  await expect(page.locator('.automap .group title')).toContainText('held by guards');
+  // On the minimap and the full map alike.
+  await expect(page.locator('.automap .group title')).toContainText([
+    'held by guards',
+    'held by guards',
+  ]);
   await page.getByRole('button', { name: 'Close map' }).click();
   await expect(view).toHaveScreenshot('barrow-captive.png');
   await edit(
