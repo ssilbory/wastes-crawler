@@ -1,11 +1,12 @@
 // Choosing where to go, and a sensible default plan for each quarter so a player can pass time in
 // one click: hike by day toward a destination; make camp in the evening and sleep in shifts with
 // someone always on watch (docs/rules-adaptation.md, Overland travel). A crafter with work and
-// tools crafts every camp shift they don't sleep, and is spared the watch (Sam's call).
+// tools crafts every camp shift they don't sleep, and is spared the watch; with the rations out they
+// look for food if no one else is free to (Sam's calls).
 import { hexKey, type Hex } from '../../rules/hex.ts';
 import type { GameData } from '../character/context.ts';
 import { campProject } from './crafting.ts';
-import { carriesFirewood } from './firewood.ts';
+import { carriesFirewood, harshHere } from './firewood.ts';
 import { alive, bestAt, checkBonus } from './members.ts';
 import { firstGuide } from './npcs.ts';
 import { hexesToAvoid } from './groves.ts';
@@ -74,17 +75,17 @@ export function suggestPlan(w: World, data: GameData, prefer?: QuarterPlan['kind
   }
   const crafters = party.filter((m) => campProject(w, data, m));
   const free = others(party, ...crafters);
+  const starving = w.rations === 0;
   if (w.quarter < 2) {
-    for (const m of party) set(m, 'rest');
-    const forager = bestAt(data, free, 'survive', ['wis']);
+    for (const m of party) set(m, crafters.includes(m) ? 'craft' : 'rest');
+    const forager = bestAt(data, free.length === 0 && starving ? party : free, 'survive', ['wis']);
     set(forager, 'forage');
     set(bestAt(data, others(free, forager), 'survive', ['wis']), 'hunt');
-    for (const m of crafters) set(m, 'craft');
     return { kind: 'camp', activities };
   }
   // Evening: one makes camp, one keeps watch, the rest sleep. Night: whoever is still awake sleeps,
-  // and someone already rested takes the watch. A crafter watches only if no one else can. Those
-  // with Survival who have slept go for food rather than rest, and crafters craft (Sam's call).
+  // and someone already rested takes the watch. A crafter watches only if no one else can
+  // (Sam's call).
   const watch = (list: Member[]) =>
     bestAt(data, others(list, ...crafters), 'notice', ['wis']) ??
     bestAt(data, list, 'notice', ['wis']);
@@ -95,10 +96,10 @@ export function suggestPlan(w: World, data: GameData, prefer?: QuarterPlan['kind
     const leaderOnWatch = w.camp === 'made' && free.length === 1 && free[0] === leader;
     const watcher = leaderOnWatch ? leader : (watch(others(party, leader)) ?? leader);
     set(watcher, 'watch');
-    // Outdoors with no wood packed, someone looks for some in case the camp fails (Sam's call),
-    // unless the land is treeless (Water and fuel).
+    // On a cold night with no wood packed, someone looks for some in case the camp fails (Sam's
+    // call), unless the land is treeless (Water and fuel).
     const wood = !regionMap(data, w.region).terrainAt(w.position).treeless;
-    if (!w.dungeon && wood && w.camp !== 'made' && !carriesFirewood(w, data))
+    if (harshHere(w, data) && wood && w.camp !== 'made' && !carriesFirewood(w, data))
       set(bestAt(data, others(free, leader, watcher), 'survive', ['wis']), 'firewood');
   } else {
     // Spare working crafters first, then those who could gather food.
@@ -106,8 +107,17 @@ export function suggestPlan(w: World, data: GameData, prefer?: QuarterPlan['kind
     const plain = rested.filter((m) => !crafters.includes(m) && !survivor(m));
     set(watch(plain.length > 0 ? plain : rested), 'watch');
   }
-  const hunters = free.filter((m) => m.slept && activities[m.id] === 'rest' && survivor(m));
-  const forager = bestAt(data, hunters, 'survive', ['wis']);
+  // Someone awake goes for food: a survivor if there is one, and a crafter only with the rations
+  // out and no one else free (Sam's calls).
+  const awake = party.filter((m) => activities[m.id] === 'rest');
+  const spare = others(awake, ...crafters);
+  const hunters = spare.filter(survivor);
+  const forager = bestAt(
+    data,
+    [hunters, spare, starving ? awake : []].find((list) => list.length > 0) ?? [],
+    'survive',
+    ['wis'],
+  );
   set(forager, 'forage');
   set(bestAt(data, others(hunters, forager), 'survive', ['wis']), 'hunt');
   for (const m of crafters) if (activities[m.id] === 'rest') set(m, 'craft');

@@ -68,18 +68,17 @@ export function Automap(props: {
         .map((l) => (
           <line key={l.key} class={l.kind} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />
         ))}
-      {!mini &&
-        map.sensed.map((c) => (
-          <circle
-            key={c.key}
-            class="sensed"
-            cx={(c.x + 0.5) * MAP_CELL}
-            cy={(c.y + 0.5) * MAP_CELL}
-            r={MAP_CELL * 0.25}
-          >
-            <title>A working of magic</title>
-          </circle>
-        ))}
+      {shown.sensed.map((c) => (
+        <circle
+          key={c.key}
+          class="sensed"
+          cx={(c.x + 0.5) * MAP_CELL}
+          cy={(c.y + 0.5) * MAP_CELL}
+          r={MAP_CELL * 0.25}
+        >
+          <title>A working of magic</title>
+        </circle>
+      ))}
       {shown.located.map((m) => (
         <svg
           key={m.key}
@@ -94,43 +93,41 @@ export function Automap(props: {
           <path d={LOCATED_ART[m.what].d} fill-rule="evenodd" />
         </svg>
       ))}
-      {!mini &&
-        map.furniture.map((f) => (
-          <svg
-            key={f.key}
-            class={`furniture ${f.kind}`}
-            x={f.x * MAP_CELL + 2}
-            y={f.y * MAP_CELL + 2}
-            width={MAP_CELL - 4}
-            height={MAP_CELL - 4}
-            viewBox="0 0 48 48"
-          >
-            <title>{f.kind}</title>
-            {furnitureParts(f.kind).map((p, i) => (
-              <path
-                key={i}
-                class={p.kind}
-                d={p.d}
-                stroke-width={p.kind === 'fill' ? undefined : p.width}
-              />
-            ))}
-          </svg>
-        ))}
-      {!mini &&
-        map.groups.map((g) => (
-          <svg
-            key={g.key}
-            class="group"
-            x={g.x * MAP_CELL + 2}
-            y={g.y * MAP_CELL + 2}
-            width={MAP_CELL - 4}
-            height={MAP_CELL - 4}
-            viewBox="0 0 12 12"
-          >
-            <title>{g.title}</title>
-            <path d={GROUP_ART} />
-          </svg>
-        ))}
+      {shown.furniture.map((f) => (
+        <svg
+          key={f.key}
+          class={`furniture ${f.kind}`}
+          x={f.x * MAP_CELL + 2}
+          y={f.y * MAP_CELL + 2}
+          width={MAP_CELL - 4}
+          height={MAP_CELL - 4}
+          viewBox="0 0 48 48"
+        >
+          <title>{f.kind}</title>
+          {furnitureParts(f.kind).map((p, i) => (
+            <path
+              key={i}
+              class={p.kind}
+              d={p.d}
+              stroke-width={p.kind === 'fill' ? undefined : p.width}
+            />
+          ))}
+        </svg>
+      ))}
+      {shown.groups.map((g) => (
+        <svg
+          key={g.key}
+          class="group"
+          x={g.x * MAP_CELL + 2}
+          y={g.y * MAP_CELL + 2}
+          width={MAP_CELL - 4}
+          height={MAP_CELL - 4}
+          viewBox="0 0 12 12"
+        >
+          <title>{g.title}</title>
+          <path d={GROUP_ART} />
+        </svg>
+      ))}
       <LockBars locks={shown.locks} size={MAP_CELL} title={AUTOMAP_KEY.lock.title} />
       <MapMarks marks={shown.marks} table={AUTOMAP_KEY} size={MAP_CELL} at={props.at} />
       <polygon class="party" points={map.party} />

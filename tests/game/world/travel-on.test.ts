@@ -45,6 +45,19 @@ describe('travelOn', () => {
     expect(w.destination).toBeNull();
   });
 
+  it('looks for food each night the party stops, with no one who has Survive up', () => {
+    const { w } = heading(20);
+    for (const m of w.members) {
+      const skills = { ...m.character.skills };
+      delete skills.survive;
+      m.character = { ...m.character, skills };
+    }
+    // A quarter at a time, so a mishap at camp doesn't end the first day early.
+    for (let i = 0; i < 4; i++) travelOn(w, quiet, 1);
+    expect(w.day).toBe(1);
+    expect(w.log.filter((l) => / (forages food|finds nothing)\.$/.test(l))).toHaveLength(1);
+  });
+
   it("won't travel over a pending encounter", () => {
     const { w } = heading(4);
     w.encounter = encounter([['thug-or-militia']]);
