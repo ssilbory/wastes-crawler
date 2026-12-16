@@ -20,6 +20,7 @@ import {
 } from './automap-marks.ts';
 import type { Furniture } from '../data/schemas/index.ts';
 import { levelOf } from '../game/dungeon/levels.ts';
+import { reachHere } from '../game/dungeon/reach.ts';
 import { locatedMarks } from '../game/world/skull-locate.ts';
 import { locatedStairs } from '../game/world/skull-stairs.ts';
 import { occupantsOf } from './dungeon-occupants.ts';
@@ -103,9 +104,11 @@ export function automap(w: World, data: GameData, size = MAP_CELL): Automap | nu
   const s = w.dungeon;
   if (!s) return null;
   const { level, map } = levelOf(data, s.dungeon, s.level);
-  const seen = new Set(s.seen[s.level] ?? []);
+  // Older saves have solid rock down as seen wherever a whole level was revealed.
+  const reach = reachHere(w, data);
+  const seen = new Set((s.seen[s.level] ?? []).filter((key) => reach.has(key)));
   const out = new Set(level.links.filter((l) => 'surface' in l.to).map((l) => cellKey(l.at)));
-  const cells: AutomapCell[] = (s.seen[s.level] ?? []).map((key) => {
+  const cells: AutomapCell[] = [...seen].map((key) => {
     const [x, y] = key.split(',').map(Number) as [number, number];
     const cell = map.cell({ x, y });
     // Traps show while known and armed; secret doors once found (knownEdges).

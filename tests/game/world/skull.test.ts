@@ -38,7 +38,11 @@ describe('Query the Skull', () => {
     const s = state(w);
     s.traps['barrow-upper'] = { '9,9': 'disarmed' };
     expect(queryTheSkull(w, data, m.id, ['map', 'traps', 'secrets'])).toEqual({ ok: true });
-    expect(s.seen['barrow-upper']).toHaveLength(100);
+    // The other 43 squares of the level are solid rock no passage reaches; 5,2 is one.
+    expect(s.seen['barrow-upper']).toHaveLength(57);
+    expect(s.seen['barrow-upper']).not.toContain('5,2');
+    // Past the secret door at 4,1.
+    expect(s.seen['barrow-upper']).toContain('4,0');
     expect(s.traps['barrow-upper']).toEqual({ '9,9': 'disarmed', '4,6': 'noticed' });
     expect(s.found['barrow-upper']).toEqual(['4,1,w']);
     expect(m.spellsCast).toBe(1);
@@ -57,7 +61,7 @@ describe('Query the Skull', () => {
     const m = necromancer(w);
     leaveCorpses(w, data, [['thug-or-militia']]);
     expect(queryTheSkull(w, data, m.id, ['map'])).toEqual({ ok: true });
-    expect(state(w).seen['barrow-lower']).toHaveLength(64);
+    expect(state(w).seen['barrow-lower']).toHaveLength(40);
   });
 
   it('leaves a disarmed trap disarmed and a found door found', () => {

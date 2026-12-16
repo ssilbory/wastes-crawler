@@ -5,9 +5,11 @@
 // its boss, vault, hoards, or stairs lie (one of those four a casting, skull-locate.ts and
 // skull-stairs.ts); above ground, the lay of the land around. The spell may not be cast twice on
 // the same corpses.
-import { cellKey, FACINGS, type Cell } from '../../rules/grid.ts';
+import { cellsOf } from '../../data/level-reach.ts';
+import { cellKey, FACINGS } from '../../rules/grid.ts';
 import { distance, hexKey } from '../../rules/hex.ts';
 import type { GameData } from '../character/context.ts';
+import { reachHere } from '../dungeon/reach.ts';
 import { edgeKey } from '../dungeon/secrets.ts';
 import { cannotCast, castLevel, spendCast } from './casting.ts';
 import { note } from './members.ts';
@@ -42,19 +44,10 @@ export function cannotQuery(w: World, m: Member): string | null {
   return null;
 }
 
-function cells(w: World, data: GameData): { level: string; all: Cell[] } {
-  const s = w.dungeon as NonNullable<World['dungeon']>;
-  const { map } = levelOf(data, s.dungeon, s.level);
-  const all: Cell[] = [];
-  for (let y = 0; y < map.height; y++) for (let x = 0; x < map.width; x++) all.push({ x, y });
-  return { level: s.level, all };
-}
-
 const answers: Record<SkullQuestion, (w: World, data: GameData) => string> = {
   map: (w, data) => {
     const s = w.dungeon as NonNullable<World['dungeon']>;
-    const { level, all } = cells(w, data);
-    s.seen[level] = [...new Set([...(s.seen[level] ?? []), ...all.map(cellKey)])];
+    s.seen[s.level] = [...new Set([...(s.seen[s.level] ?? []), ...reachHere(w, data)])];
     return 'The dead recall every passage of this level.';
   },
   traps: (w, data) => {
@@ -71,7 +64,7 @@ const answers: Record<SkullQuestion, (w: World, data: GameData) => string> = {
     const s = w.dungeon as NonNullable<World['dungeon']>;
     const { map } = levelOf(data, s.dungeon, s.level);
     const found = new Set(s.found[s.level] ?? []);
-    for (const c of cells(w, data).all)
+    for (const c of cellsOf(map))
       for (const side of FACINGS) if (map.edge(c, side) === 'secret') found.add(edgeKey(c, side));
     s.found[s.level] = [...found];
     return 'The dead tell of every hidden door on this level.';
