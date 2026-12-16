@@ -23,7 +23,7 @@ export function WandOrders(props: {
   const targets = b.combatants.filter((x) => wandWhyNot(b, c, fire(x.id)) === null);
   const t = targets.find((x) => x.id === target) ?? targets[0];
   return (
-    <div role="group" aria-label="Wands">
+    <div class="order-form" role="group" aria-label="Wands">
       <Select
         label="Wand"
         value={wand}
@@ -40,13 +40,11 @@ export function WandOrders(props: {
       ) : (
         <p class="hint">{wandWhyNot(b, c, fire(c.id))}</p>
       )}
-      <div class="actions">
-        {t && (
-          <button type="button" onClick={() => props.onAct(fire(t.id))}>
-            Fire wand
-          </button>
-        )}
-      </div>
+      {t && (
+        <button type="button" onClick={() => props.onAct(fire(t.id))}>
+          Fire wand
+        </button>
+      )}
     </div>
   );
 }

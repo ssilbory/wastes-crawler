@@ -1,9 +1,11 @@
 import type { ComponentChildren } from 'preact';
-import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import './net-map.css';
 import { NET_ICONS } from '../../render/net-icons.ts';
 import type { MapNode } from '../../render/net-map.ts';
 import type { NetEffect } from '../../render/net-fx.ts';
+import { Pager } from '../Pager.tsx';
+import { Popup } from '../Popup.tsx';
 import { NetPulse } from './NetPulse.tsx';
 
 function Barrier({ node, breach }: { node: MapNode; breach: boolean }) {
@@ -112,6 +114,7 @@ export function NetMap({
   const current = nodes.find((n) => n.here);
   const breach = effect?.kind === 'breach' && nodes.find((n) => n.key === effect.node);
   const selected = nodes.find((n) => n.key === target);
+  const [listing, setListing] = useState(false);
   const board = useRef<HTMLDivElement>(null);
   const previous = useRef(current?.key);
   useLayoutEffect(() => {
@@ -126,6 +129,9 @@ export function NetMap({
       <div class="net-map-head">
         <h2>Nodes · L{level + 1}</h2>
         <span>▶ {current?.name}</span>
+        <button type="button" onClick={() => setListing(true)}>
+          Node list ({nodes.length})
+        </button>
       </div>
       <div ref={board} class="net-board" style={{ '--rows': Math.max(2, rows) }}>
         <svg class="net-traces" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -198,20 +204,21 @@ export function NetMap({
       <div role="status" aria-label="Move result" class="net-result">
         {moveResult}
       </div>
-      <details>
-        <summary>Node list ({nodes.length})</summary>
-        <ul>
-          {nodes.map((n) => (
-            <li key={n.key}>
-              <button type="button" aria-pressed={n.key === target} onClick={() => select(n.key)}>
-                {n.here && '▶ '}
-                {n.name}
-              </button>
-              {detail(n)}
-            </li>
-          ))}
-        </ul>
-      </details>
+      {listing && (
+        <Popup size="screen" label="Nodes" title="Nodes" onClose={() => setListing(false)}>
+          <Pager
+            label="Nodes"
+            items={nodes}
+            keyOf={(n) => n.key}
+            row={(n) => `${n.here ? '▶ ' : ''}${n.name}${detail(n)}`}
+            selected={target}
+            onSelect={(key) => {
+              select(key);
+              setListing(false);
+            }}
+          />
+        </Popup>
+      )}
     </section>
   );
 }

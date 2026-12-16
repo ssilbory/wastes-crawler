@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { STILL_SCROLLS } from './no-scroll-allow.ts';
+import { FIGHT_WALKS } from './no-scroll-fights.ts';
+import { walkNetwork } from './no-scroll-net.ts';
 import { expectNoScroll, expectNoScrollPaged } from './no-scroll.ts';
 
 // No screen scrolls as a page (Sam's rule): only a log does, in a window of its own. Each size is a
@@ -15,6 +17,7 @@ const SIZES = [
   { name: 'a 390x844 phone', width: 390, height: 844, phone: true },
   { name: 'a 320x568 phone', width: 320, height: 568, phone: true },
   { name: 'a 320x568 phone in large text', width: 320, height: 568, phone: true, large: true },
+  { name: 'a 667x375 phone', width: 667, height: 375, phone: true },
   { name: 'an 844x390 phone', width: 844, height: 390, phone: true },
   { name: 'an 844x390 phone in large text', width: 844, height: 390, phone: true, large: true },
 ];
@@ -60,6 +63,8 @@ const WALKS: Record<string, (page: Page) => Promise<void>> = {
     await open(page, 'about');
     await walkTopics(page, 'about');
   },
+  ...FIGHT_WALKS,
+  'chrome-network': (page) => walkNetwork(page),
   'chrome-help': async (page) => {
     await open(page, 'title');
     await page.getByRole('button', { name: 'Chrome Wastes', exact: true }).click();

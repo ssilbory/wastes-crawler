@@ -117,12 +117,13 @@ test('drives, fights in a crawl, returns to town and carries the campaign to ano
   await fight.tap();
   await menu.tap();
   await windows.getByRole('button', { name: 'Road log' }).tap();
-  const fightLog = page.getByRole('region', { name: 'Fight log' });
-  const before = await fightLog.innerText();
+  const latest = page.locator('.battle-note');
+  const before = await latest.innerText();
   await page.keyboard.press('1');
-  await expect(fightLog).toHaveText(before, { useInnerText: true });
+  await expect(latest).toHaveText(before, { useInnerText: true });
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
+  await page.getByRole('group', { name: 'Weapon' }).getByRole('button', { name: 'Knife' }).tap();
   await page.locator('button.cmd:enabled').first().tap();
   const finish = page.getByRole('button', { name: 'Auto-resolve' });
   if (await finish.isVisible()) await finish.tap();

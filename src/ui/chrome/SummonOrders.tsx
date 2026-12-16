@@ -4,6 +4,7 @@ import { isUp } from '../../game/cwn/combat/attack.ts';
 import { costNow, formIn, summonWhyNot } from '../../game/cwn/combat/spirits.ts';
 import type { Battle, Combatant } from '../../game/cwn/combat/types.ts';
 import { Select } from '../builder/Field.tsx';
+import { ActOn } from './ActOn.tsx';
 
 /**
  * A summoner's spirits in a fight (CWN 6.2.3.2, 6.2.4; docs/rules-adaptation.md, Chrome Wastes
@@ -30,7 +31,7 @@ export function SummonOrders(props: {
   const summon: Action | null = d ? { kind: 'summon', actor: c.id, design: d.id } : null;
   const why = summon ? summonWhyNot(b, c, summon as Extract<Action, { kind: 'summon' }>) : null;
   return (
-    <div role="group" aria-label="Spirits">
+    <div class="order-form" role="group" aria-label="Spirits">
       <p class="hint">
         Summoner Effort {kit.effort} left · spirits' hit dice {kit.hitDice} of {kit.level}
       </p>
@@ -47,32 +48,24 @@ export function SummonOrders(props: {
           onChange={setDesign}
         />
       )}
+      {summon && !why && (
+        <button type="button" onClick={() => props.onAct(summon)}>
+          Summon
+        </button>
+      )}
       {why && <p class="hint">{why}</p>}
-      <div class="actions">
-        {summon && !why && (
-          <button type="button" onClick={() => props.onAct(summon)}>
-            Summon
-          </button>
-        )}
-        {foes.map((s) => (
-          <button
-            type="button"
-            key={s.id}
-            onClick={() => props.onAct({ kind: 'banish', actor: c.id, spirit: s.id })}
-          >
-            Banish {s.name}
-          </button>
-        ))}
-        {mine.map((s) => (
-          <button
-            type="button"
-            key={s.id}
-            onClick={() => props.onAct({ kind: 'dispel-spirit', actor: c.id, spirit: s.id })}
-          >
-            Dispel {s.name}
-          </button>
-        ))}
-      </div>
+      <ActOn
+        label="Their spirits"
+        items={foes}
+        order={(name) => `Banish ${name}`}
+        onAct={(spirit) => props.onAct({ kind: 'banish', actor: c.id, spirit })}
+      />
+      <ActOn
+        label="Your spirits"
+        items={mine}
+        order={(name) => `Dispel ${name}`}
+        onAct={(spirit) => props.onAct({ kind: 'dispel-spirit', actor: c.id, spirit })}
+      />
     </div>
   );
 }

@@ -47,7 +47,7 @@ export function SpellOrders(props: {
   const t = targets.find((x) => x.id === target) ?? targets[0];
   const why = t ? null : castWhyNot(b, c, cast(b.combatants[0]?.id ?? ''));
   return (
-    <div role="group" aria-label="Spells">
+    <div class="order-form" role="group" aria-label="Spells">
       {mage && mage.prepared.length > 0 && (
         <>
           <p class="hint">
@@ -88,21 +88,19 @@ export function SpellOrders(props: {
             <input type="checkbox" checked={overcast} onChange={() => setOvercast(!overcast)} />
             Overcast: no Effort, but a roll on the overcasting table
           </label>
+          {t && (
+            <button type="button" onClick={() => props.onAct(cast(t.id))}>
+              Cast
+            </button>
+          )}
           {why && <p class="hint">{why}</p>}
         </>
       )}
-      <div class="actions">
-        {t && (
-          <button type="button" onClick={() => props.onAct(cast(t.id))}>
-            Cast
-          </button>
-        )}
-        {hasted && (
-          <button type="button" onClick={() => props.onAct(hasten)}>
-            Hasted extra action
-          </button>
-        )}
-      </div>
+      {hasted && (
+        <button type="button" onClick={() => props.onAct(hasten)}>
+          Hasted extra action
+        </button>
+      )}
     </div>
   );
 }

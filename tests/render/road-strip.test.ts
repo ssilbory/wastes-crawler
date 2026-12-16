@@ -3,6 +3,7 @@ import { fieldSide } from '../../src/render/cwn-field.ts';
 import type { Float } from '../../src/render/fight-fx.ts';
 import {
   chipBox,
+  CLOSE_LETTERS,
   FLOAT_LINE,
   FLOAT_ROOM,
   FLOAT_TOP,
@@ -52,6 +53,19 @@ describe('the road strip', () => {
       [x - 48, 104],
     ]);
     expect(s.height).toBe(104 + 66 + 8 + 14);
+  });
+
+  it('names each band over its spot, and cuts names shorter once units stand side by side', () => {
+    const one = battle([fighter('a')]);
+    const s = roadStrip(fieldSide(one, 'party', sizes), fieldSide(one, 'enemy', sizes));
+    expect(s.bands).toContainEqual({ text: 'Melee', x: STRIP_WIDTH / 2 });
+    expect(s.bands).toContainEqual({ text: 'Far ›', x: STRIP_X.party.far });
+    expect(s.bands).toContainEqual({ text: '‹ Far', x: STRIP_X.enemy.far });
+    expect(s.letters).toEqual({ name: 24, rider: 16 });
+    const b = battle([foe('x'), foe('y'), foe('z')]);
+    expect(roadStrip(fieldSide(b, 'party', sizes), fieldSide(b, 'enemy', sizes)).letters).toEqual(
+      CLOSE_LETTERS,
+    );
   });
 
   it('is at least one vehicle tall when empty', () => {
@@ -120,6 +134,20 @@ describe('the road strip’s flashes and floating numbers', () => {
       },
     ]);
     expect(unitFx({ ...walker, floatSide: 'left' }, floats)).toEqual([]);
+  });
+});
+
+describe('riders in columns', () => {
+  it('puts their numbers outside the last column', () => {
+    const rig = fighter('rig', { kind: 'vehicle', model: 'car', band: 'far' });
+    const crew = ['a', 'c', 'd'].map((id) => fighter(id));
+    board(rig, crew);
+    const unit = fieldSide(battle([rig, ...crew]), 'party', sizes).far[0];
+    if (!unit) throw new Error('no unit');
+    const floats = new Map([['d', [{ text: '-1', kind: 'hit' as const }]]]);
+    const [fx] = unitFx({ ...unit, rows: 2, floatSide: 'left' }, floats);
+    expect(fx?.box).toEqual(riderBox(unit.chip, 2, 3, 2));
+    expect(fx?.floats[0]?.x).toBe(-FLOAT_X - 50);
   });
 });
 

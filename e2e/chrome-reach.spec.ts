@@ -1,7 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ROSTER } from './chrome-wastes-world.ts';
 
-// Every control on a screen taller than the window can be brought into view with the wheel.
+// Every control can be reached: a fight fits the window, and the screens taller than it scroll with
+// the wheel.
 const ROOK = JSON.parse(ROSTER).operators[0];
 const GUNS = ['light-pistol', 'heavy-pistol', 'rifle', 'combat-rifle', 'submachine-gun', 'shotgun'];
 const BLADES = ['knife', 'club', 'spear', 'sword', 'big-sword', 'advanced-knife', 'advanced-sword'];
@@ -42,12 +43,15 @@ async function wheelAndClick(page: Page, over: Locator, control: Locator) {
   if (at) await page.mouse.click(at.x, at.y);
 }
 
-/** The field, the crew, End turn, and the log all show, whatever the orders' height. */
+/** The field, the crew, End turn, and the log, or its button, all show, whatever the orders. */
 async function expectFightInView(page: Page, field: Locator) {
   await expect(page.getByRole('button', { name: 'End turn' })).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('group', { name: 'Acting' })).toBeInViewport({ ratio: 1 });
   await expect(field).toBeInViewport();
-  await expect(page.getByRole('region', { name: 'Fight log' })).toBeInViewport({ ratio: 1 });
+  const log = page.getByRole('region', { name: 'Fight log' });
+  await expect(log.or(page.getByRole('button', { name: 'Log', exact: true }))).toBeInViewport({
+    ratio: 1,
+  });
 }
 
 test('reaches the last of twelve operators and the end of a sheet', async ({ page }) => {
@@ -84,7 +88,7 @@ test('reaches Roll out in a road practice fight as it opens', async ({ page }) =
   await expect(page.getByRole('region', { name: 'Chase' })).toBeVisible();
 });
 
-test('reaches the last order of an operator with many weapons', async ({ page }) => {
+test('picks the last of many weapons and keeps it in hand', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   const weapons = [...GUNS, ...BLADES].map((id) => ({ kind: 'weapon', id, quantity: 1 }));
   await seed(page, [{ ...ROOK, inventory: [ROOK.inventory[0], ...weapons] }]);
@@ -95,8 +99,19 @@ test('reaches the last order of an operator with many weapons', async ({ page })
   const field = page.getByRole('region', { name: 'Your crew' });
   await expectFightInView(page, field);
   const orders = page.getByRole('region', { name: "Rook's orders" });
-  await wheelAndClick(page, orders, orders.getByRole('button', { name: /^Unarmed Attack/ }));
+  const row = orders.getByRole('group', { name: 'Weapon' });
+  await expect(row.getByRole('button', { name: 'Light Pistol' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  // One before the first is the last.
+  await orders.getByRole('button', { name: 'Previous weapon' }).click();
+  const fists = row.getByRole('button', { name: 'Unarmed Attack' });
+  await expect(fists).toHaveAttribute('aria-pressed', 'true');
+  await expectFightInView(page, field);
+  await orders.getByRole('group', { name: 'Attack' }).getByRole('button').first().click();
   await expect(orders).toContainText('Main spent');
+  await expect(fists).toHaveAttribute('aria-pressed', 'true');
   await expectFightInView(page, field);
 });
 
@@ -116,7 +131,10 @@ test('reaches Run, Fight, and the orders on a landscape phone', async ({ page })
   await wheelAndClick(page, chase, chase.getByRole('button', { name: 'Fight' }));
   await expectFightInView(page, page.getByRole('group', { name: 'The road' }));
   const orders = page.getByRole('region', { name: "Rook's orders" });
-  await wheelAndClick(page, orders, orders.getByRole('button', { name: 'Bail out of The Rig' }));
+  await orders.getByRole('tab', { name: 'Move', exact: true }).click();
+  const bail = orders.getByRole('button', { name: 'Bail out of The Rig' });
+  await expect(bail).toBeInViewport({ ratio: 1 });
+  await bail.click();
   await expect(orders).toContainText('Move spent');
 });
 

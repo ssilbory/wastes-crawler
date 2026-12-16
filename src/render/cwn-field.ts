@@ -133,6 +133,11 @@ export function fieldSide(b: Battle, side: Side, sizes: VehicleSizes): FieldSide
   return out;
 }
 
+/** How many of a side are out of the fight. */
+export const outOf = (side: FieldSide): number =>
+  BANDS.flatMap((band) => side[band].flatMap((u) => [u.chip, ...u.riders])).filter((c) => c.out)
+    .length;
+
 /** An operator of the crew who can still act, and what they have left this turn. */
 export interface Actor {
   id: string;

@@ -1,6 +1,5 @@
 import { devices, expect, test, type Page } from '@playwright/test';
 import { createRng } from '../src/rules/rng.ts';
-import { swipeUp } from './touch.ts';
 import { hereAction, makeCamp, ROSTER } from './chrome-wastes-world.ts';
 
 async function start(page: Page) {
@@ -71,16 +70,18 @@ test.describe('Cyberspace on a phone', () => {
       localStorage.setItem(key, JSON.stringify(world));
     });
     await jackIn(page, { x: 3, y: 0 });
+    await page.getByRole('tab', { name: 'Defenders' }).tap();
     const panel = page.getByRole('region', { name: 'Defenders' });
     const dog = panel.getByRole('button', { name: /Veteran Tech/ });
     await expect(panel.getByRole('button')).toHaveCount(2);
     await expect(panel.getByRole('button', { name: /Siren/ })).toContainText('HP 5/8');
     await dog.tap();
     await expect(dog).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('combobox', { name: 'Target' })).toHaveValue('watchdog');
-    await expect(page.locator('.net-node[aria-current]')).toHaveAccessibleName(/Camera at 3,0/);
     await expect(panel).toHaveScreenshot('relay-defenders-phone.png', { scale: 'css' });
-    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.getByRole('tab', { name: 'Run', exact: true }).tap();
+    await expect(page.getByRole('combobox', { name: 'Target' })).toHaveValue('watchdog');
+    await page.getByRole('tab', { name: 'Map' }).tap();
+    await expect(page.locator('.net-node[aria-current]')).toHaveAccessibleName(/Camera at 3,0/);
   });
 
   test('jacks into the Old Transit Hub’s network at a safe and runs a program', async ({
@@ -103,31 +104,24 @@ test.describe('Cyberspace on a phone', () => {
       '▶ Safe at 2,6',
     );
     const map = page.getByRole('region', { name: 'Network nodes' });
-    expect(
-      await page.locator('.net-screen').evaluate((el) => el.scrollWidth <= el.clientWidth),
-    ).toBe(true);
     await expect(map).toHaveScreenshot('transit-network-phone.png', { scale: 'css' });
     await map.getByRole('button', { name: 'Server', exact: true }).tap();
-    await expect(page.getByRole('combobox', { name: 'Target' })).toHaveValue('server');
     await expect(map.locator('[aria-current]')).toHaveAccessibleName(/Safe at 2,6/);
-    await map.locator('[aria-current]').tap();
+    await page.getByRole('tab', { name: 'Run', exact: true }).tap();
+    await expect(page.getByRole('combobox', { name: 'Target' })).toHaveValue('server');
     const jackOut = page.getByRole('button', { name: 'Jack out' });
-    await expect(jackOut).not.toBeInViewport();
-    await expect(async () => {
-      await swipeUp(page, 150, 525);
-      await expect(jackOut).toBeInViewport({ ratio: 1, timeout: 300 });
-    }).toPass({ timeout: 5000 });
+    await expect(jackOut).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole('button', { name: 'Back to the crew' })).toBeInViewport({
       ratio: 1,
     });
     await page.getByRole('combobox', { name: 'Target' }).selectOption({ label: 'Safe at 2,6' });
-    const run = page.getByRole('button', { name: 'Run (Main)' });
-    await run.evaluate((el) => el.scrollIntoView({ block: 'end' }));
-    await expect(jackOut).not.toBeInViewport();
-    await run.tap();
-    await expect(page.getByRole('region', { name: 'Net log' })).toContainText(
-      /The safe at 2,6 is unlocked\.|Unlock Door fails against the network's security\./,
-    );
+    await page.getByRole('button', { name: 'Run (Main)' }).tap();
+    const outcome =
+      /The safe at 2,6 is unlocked\.|Unlock Door fails against the network's security\./;
+    await expect(page.getByRole('status', { name: 'Action result' })).toHaveText(outcome);
+    await page.getByRole('button', { name: 'Log', exact: true }).tap();
+    await expect(page.getByRole('region', { name: 'Net log' })).toContainText(outcome);
+    await page.getByRole('button', { name: 'Close' }).tap();
     await expect(page.getByRole('status', { name: 'Action result' })).toBeInViewport({ ratio: 1 });
     await page.getByRole('button', { name: 'End round' }).click();
     await expect(
@@ -209,8 +203,10 @@ test('selects nodes and moves through the relay server without crossing a closed
   await move.click();
   await expect(map.getByRole('alert')).toHaveText('a barrier blocks the way');
   await expect(current).toHaveAccessibleName(/Server/);
-  await map.locator('summary').click();
-  await map.locator('details').getByRole('button', { name: 'Camera at 3,0' }).click();
+  await map.getByRole('button', { name: /^Node list/ }).click();
+  const list = page.getByRole('dialog', { name: 'Nodes' });
+  await list.getByRole('option', { name: /Camera at 3,0/ }).click();
+  await expect(list).toHaveCount(0);
   await expect(target).toHaveValue('0:3,0:camera');
   await expect(map.getByRole('alert')).toHaveCount(0);
 });

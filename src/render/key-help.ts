@@ -71,9 +71,12 @@ export function crawlKeys(settings: Pick<Settings, 'keys'>): KeyRow[] {
   ];
 }
 
-/** What a key does in a Chrome fight (BattleView.tsx): flip through the crew, or give an order. */
-export function chromeFightKey(key: string): { flip: -1 | 1 } | { order: number } | null {
+/** What a key does in a Chrome fight (BattleView.tsx): next of the crew, next weapon, or an order. */
+export function chromeFightKey(
+  key: string,
+): { flip: -1 | 1 } | { weapon: -1 | 1 } | { order: number } | null {
   if (key === 'ArrowLeft' || key === 'ArrowRight') return { flip: key === 'ArrowLeft' ? -1 : 1 };
+  if (key === 'ArrowUp' || key === 'ArrowDown') return { weapon: key === 'ArrowUp' ? -1 : 1 };
   const order = ORDER_KEYS.indexOf(key);
   return order >= 0 ? { order } : null;
 }
@@ -82,8 +85,9 @@ export function chromeFightKey(key: string): { flip: -1 | 1 } | { order: number 
 export const CHROME_FIGHT_KEYS: readonly KeyRow[] = [
   {
     keys: [`${ORDER_KEYS[0]} to ${ORDER_KEYS[8]}`, ...ORDER_KEYS.slice(9)].join(', '),
-    does: 'Give that numbered order on the Combat tab',
+    does: 'Give that numbered order: the picked weapon first, then moves and defense',
   },
+  { keys: 'Up and Down arrows', does: 'Pick the previous or next weapon' },
   { keys: 'Left and Right arrows', does: 'Flip to the previous or next of the crew' },
   HELP,
 ];

@@ -1,0 +1,117 @@
+/* A road fight (RoadStrip.tsx): the chase strip's road, the vehicles on it by range band. Too long
+   for its box, it drags sideways; its bar is hidden, as it would take the road's height. */
+.battle-field.road {
+  display: grid;
+  align-content: center;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  background: #5b4a33;
+  box-shadow: inset 0 0 0 2px var(--bevel-lo);
+}
+.battle-field.road.pans {
+  cursor: grab;
+}
+.battle-field.road.panning {
+  cursor: grabbing;
+  user-select: none;
+}
+.road-strip {
+  display: block;
+  width: 100%;
+}
+.rs-unit {
+  transition: transform 0.9s ease-out;
+}
+.rs-unit text {
+  fill: #e8d8b0;
+  font-size: 12px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #1c1914;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.road-strip .chase-dashes {
+  opacity: 0.45;
+}
+.rs-unit .rs-name {
+  font-weight: 700;
+  font-size: 13px;
+}
+.rs-band {
+  fill: #e8d8b0;
+  font-weight: 600;
+  font-size: 12px;
+  text-anchor: middle;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.rs-hit {
+  fill: transparent;
+}
+.rs-pick[role='button'] {
+  cursor: pointer;
+}
+.rs-pick[role='button']:hover .rs-hit,
+.rs-pick:focus-visible .rs-hit {
+  fill: rgba(255, 255, 255, 0.07);
+}
+.rs-pick:focus-visible {
+  outline: none;
+}
+.rs-acting .rs-hit {
+  fill: rgba(217, 130, 43, 0.22);
+  stroke: var(--accent, #d9822b);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.rs-rider.rs-acting text {
+  fill: var(--accent, #d9822b);
+  font-weight: 800;
+}
+.rs-target .rs-hit {
+  fill: rgba(224, 80, 60, 0.18);
+  stroke: #e0503c;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.rs-body {
+  fill: #9a8f80;
+  stroke: #1c1914;
+  stroke-width: 1.5;
+}
+.rs-party .rs-body {
+  fill: var(--accent, #d9822b);
+}
+.rs-enemy .rs-body {
+  fill: #c84a3a;
+}
+.rs-out {
+  opacity: 0.4;
+}
+.rs-hp-back {
+  fill: #151413;
+}
+.rs-hp-ok {
+  fill: #7fae5a;
+}
+.rs-hp-hurt {
+  fill: #d8b43a;
+}
+.rs-hp-low {
+  fill: #d0503c;
+}
+/* The fight's flash and floating numbers (fight-fx.css) on the road, sized to its text. */
+.road-strip .float {
+  font-size: 17px;
+}
+.road-strip .float.miss,
+.road-strip .float.turned {
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rs-unit {
+    transition: none;
+  }
+}
