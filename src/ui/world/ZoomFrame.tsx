@@ -1,7 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import {
-  dragScroll,
   fitZoom,
   FINE_ZOOMS,
   refocus,
@@ -11,6 +10,7 @@ import {
   type MapBounds,
   type ScrollBox,
 } from '../../render/map-zoom.ts';
+import { usePan } from '../use-pan.ts';
 
 const boxOf = (el: HTMLElement): ScrollBox => ({
   left: el.scrollLeft,
@@ -48,10 +48,7 @@ export function ZoomFrame(props: {
   const pending = useRef<{ before: ScrollBox; focus: { x: number; y: number }; centre: boolean }>(
     null,
   );
-  const drag = useRef<{ id: number; x: number; y: number; left: number; top: number }>(null);
-  const [panning, setPanning] = useState(false);
-  // Set when a drag ends, so the click the release makes picks no hex.
-  const dragged = useRef(false);
+  const { panning, handlers } = usePan(scroller, Boolean(props.pan) && zoom > 1);
   const zoomTo = (next: number, at?: { x: number; y: number }, centre = at === undefined) => {
     const el = scroller.current;
     if (!el || next === zoom) return;
@@ -88,42 +85,6 @@ export function ZoomFrame(props: {
       y: (el.scrollTop + e.clientY - r.top) / el.scrollHeight,
     });
   };
-  const onPointerDown = (e: PointerEvent) => {
-    const el = scroller.current;
-    dragged.current = false;
-    if (!props.pan || zoom === 1 || !el || e.button !== 0 || e.pointerType === 'touch') return;
-    drag.current = {
-      id: e.pointerId,
-      x: e.clientX,
-      y: e.clientY,
-      left: el.scrollLeft,
-      top: el.scrollTop,
-    };
-  };
-  const onPointerMove = (e: PointerEvent) => {
-    const el = scroller.current;
-    const d = drag.current;
-    if (!el || !d || e.pointerId !== d.id) return;
-    const to = dragScroll(d, { x: e.clientX, y: e.clientY }, panning);
-    if (!to) return;
-    if (!panning) {
-      setPanning(true);
-      el.setPointerCapture(e.pointerId);
-    }
-    el.scrollLeft = to.left;
-    el.scrollTop = to.top;
-  };
-  const endDrag = () => {
-    dragged.current = panning;
-    drag.current = null;
-    setPanning(false);
-  };
-  const onClickCapture = (e: MouseEvent) => {
-    if (!dragged.current) return;
-    dragged.current = false;
-    e.stopPropagation();
-    e.preventDefault();
-  };
   const max = levels.at(-1);
   return (
     <div class="zoom-frame">
@@ -131,11 +92,7 @@ export function ZoomFrame(props: {
         ref={scroller}
         class={`${props.class} zoom-scroll ${zoom === 1 ? 'fit' : 'zoomed'}${props.pan ? ' pannable' : ''}${panning ? ' panning' : ''}`}
         onWheel={onWheel}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onClickCapture={onClickCapture}
+        {...handlers}
       >
         <div class="zoom-content" style={zoom === 1 ? undefined : { width: `${zoom * 100}%` }}>
           {props.children}
