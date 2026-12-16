@@ -1,0 +1,176 @@
+/* Pages in place of scrolling: text in columns (Pages.tsx), rows of a list (Pager.tsx), and the
+   Prev and Next row under both (PageNav.tsx). */
+.pages {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* A grid row, not a flex item: only a row's height cuts the text into columns. */
+.pages-box {
+  position: relative;
+  display: grid;
+  flex: 0 1 auto;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pages-box:focus-visible {
+  outline-offset: -2px;
+}
+
+/* One column fills the box; the rest run off to the right, a box's width apart: the gap is twice
+   the margin. The margin leaves room for a button's frame and focus ring. */
+.pages-text {
+  min-width: 0;
+  min-height: 0;
+  margin: 0 6px;
+  padding: 4px 0;
+  columns: 1;
+  column-gap: 12px;
+  column-fill: auto;
+  overflow-wrap: break-word;
+}
+
+.pages-text > :first-child,
+.pages-text > section > :first-child {
+  margin-top: 0;
+}
+
+.pages-text :is(h2, h3, dt, p:has(+ ul), p:has(+ table)) {
+  break-after: avoid;
+}
+
+.pages-text :is(tr, label, button, dd) {
+  break-inside: avoid;
+}
+
+.pages-ruler {
+  position: absolute;
+  width: 10ch;
+  height: 1lh;
+  visibility: hidden;
+}
+
+.pages-end {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.pages-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 6px;
+  padding-top: 10px;
+}
+
+.page-nav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-nav.single {
+  visibility: hidden;
+}
+
+.page-nav span {
+  min-width: 5ch;
+  text-align: center;
+  color: var(--muted);
+}
+
+.page-nav button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* A paged list: rows of one height, as many as fit. */
+.pager {
+  --pager-row: 2.1rem;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.pager-filter {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.pager-filter input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pager-rows {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  row-gap: 2px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+/* As tall as a full page, so a short last page doesn't move the buttons. */
+.pager-rows.fixed {
+  flex: none;
+  height: calc(var(--pager-rows) * (var(--pager-row) + 2px));
+}
+
+.pager-row {
+  flex: none;
+  height: var(--pager-row);
+  padding: 0 8px;
+  overflow: hidden;
+  line-height: var(--pager-row);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--panel-sunk);
+}
+
+.pager-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.pager-row[role='option'] {
+  cursor: pointer;
+}
+
+.pager-row[role='option']:hover {
+  background: var(--panel-raised);
+}
+
+.pager-row[aria-selected='true'] {
+  box-shadow: inset 4px 0 0 var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, var(--panel-sunk));
+}
+
+.pager-empty {
+  margin: 0;
+}
+
+@media (pointer: coarse) {
+  .pager {
+    --pager-row: max(44px, 2.1rem);
+  }
+}
