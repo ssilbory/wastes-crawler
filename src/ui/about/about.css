@@ -13,16 +13,17 @@
 }
 
 .about table {
+  --row-columns: minmax(5.5rem, 2fr) minmax(0, 3fr) minmax(0, 2fr);
   overflow-wrap: anywhere;
 }
 
 .about table th {
   text-align: left;
   font-weight: 400;
-  padding-right: 1rem;
+  padding-right: 0.5rem;
 }
 
 .about table td {
-  padding: 0.15rem 0.6rem;
+  padding: 0.15rem 0.3rem;
   color: var(--muted);
 }

@@ -49,6 +49,18 @@
   break-inside: avoid;
 }
 
+/* Firefox never splits a table across columns, so here a table is blocks, broken between its rows.
+   Each row lays out its own cells: give it columns of set widths for them to line up. */
+.pages-text :is(table, tbody) {
+  display: block;
+}
+
+.pages-text tr {
+  display: grid;
+  grid-template-columns: var(--row-columns, 1fr 1fr);
+  align-items: center;
+}
+
 .pages-ruler {
   position: absolute;
   width: 10ch;

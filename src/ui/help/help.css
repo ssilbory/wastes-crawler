@@ -15,6 +15,11 @@
   margin-top: 18px;
 }
 
+.help .keys {
+  --row-columns: minmax(0, 3fr) minmax(0, 4fr);
+  max-width: 26rem;
+}
+
 .help .keys th {
   padding: 2px 1rem 2px 0;
   font-weight: 400;
