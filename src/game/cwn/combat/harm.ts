@@ -10,6 +10,9 @@ import type { Battle, Combatant, Side } from './types.ts';
 
 export const isUp = (c: Combatant) => c.status === 'up';
 
+/** An NPC fighting for the crew: the game plays them, not the player (Sam's call). */
+export const hired = (c: Combatant) => c.side === 'party' && c.kind === 'npc';
+
 /** Creatures save; machines don't. */
 export const living = (c: Combatant) =>
   c.kind === 'npc' || c.kind === 'operator' || c.kind === 'passenger';
