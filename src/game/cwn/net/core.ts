@@ -6,7 +6,7 @@ import type { CrawlFeature, SiteNetwork, WastesWorld } from '../../../data/schem
 import { ALERTS_TO_TRIGGER, securityDifficulty } from '../../../rules/cwn/cyberspace.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { takeLoot } from '../crawl/act.ts';
-import { groupSize } from '../crawl/hazards.ts';
+import { groupSize } from '../wastes/meetings.ts';
 import { beatBoss, bossFight, checkCleared, rungOf } from '../crawl/ladder.ts';
 import { featureKey, here, type Crawl, type SiteState } from '../crawl/levels.ts';
 import { syncJobs } from '../jobs/progress.ts';

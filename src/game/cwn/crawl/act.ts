@@ -17,6 +17,7 @@ import { artSkillBonus } from '../graced.ts';
 import { findJobItems } from '../jobs/progress.ts';
 import { findMagic } from '../wastes/magic-items.ts';
 import { storeFuel } from '../wastes/fuel.ts';
+import { gain, pack } from '../wastes/party.ts';
 import { addLog, replaceOperator, type WastesContext } from '../wastes/world.ts';
 import { spend, springTrap, wanderCheck } from './hazards.ts';
 import { unlockedDevice } from '../net/effects.ts';
@@ -24,7 +25,7 @@ import { featureKey, here, liveAt, lockKey, walkers, type Here } from './levels.
 
 const dice = (rng: Rng, d: CrawlLoot['bullets']) => (d ? Math.max(0, roll(rng, d).total) : 0);
 
-/** Rolls a cache's or safe's loot into the rig's stash and the lead's pack. */
+/** Rolls a cache's or safe's loot into the stash, or what a party carries, and the lead's pack. */
 export function takeLoot(ctx: WastesContext, w: WastesWorld, rng: Rng, loot: CrawlLoot): void {
   const got = {
     bullets: dice(rng, loot.bullets),
@@ -32,9 +33,10 @@ export function takeLoot(ctx: WastesContext, w: WastesWorld, rng: Rng, loot: Cra
     components: dice(rng, loot.components),
     fuel: dice(rng, loot.fuel),
   };
-  w.stash.bullets += got.bullets;
-  w.stash.scrap += got.scrap;
-  w.stash.components += got.components;
+  const goods = pack(w);
+  gain(w, 'bullets', got.bullets);
+  gain(w, 'scrap', got.scrap);
+  goods.components += got.components;
   got.fuel = storeFuel(ctx, w, got.fuel, 'spare');
   const lead = walkers(w)[0] as Operator;
   const items = loot.items.filter((i) => rng.int(1, i.odds) === 1);
@@ -47,7 +49,7 @@ export function takeLoot(ctx: WastesContext, w: WastesWorld, rng: Rng, loot: Cra
   }
   replaceOperator(w, lead.id, (o) => ({ ...o, inventory }));
   const implants = loot.implants.filter((i) => rng.int(1, i.odds) === 1).map((i) => ({ id: i.id }));
-  w.stash.implants = [...w.stash.implants, ...implants];
+  goods.implants = [...goods.implants, ...implants];
   // Sam's call: magic turns up in loot, in games with magic on.
   const magic = findMagic(ctx, w, rng);
   const things = [

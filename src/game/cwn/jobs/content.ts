@@ -1,6 +1,7 @@
 // Looking up the authored jobs (data/content/chrome/jobs.json), and what finished ones opened.
 // Content checks (src/data/jobs-check.ts) keep every giver, site, and rung real.
 import type {
+  Finds,
   Job,
   JobGiver,
   JobObjective,
@@ -39,15 +40,15 @@ export const stepOf = (jobs: JobsContent, w: WastesWorld, id: string): JobObject
   return st?.status === 'active' ? jobOf(jobs, id).objectives[st.step] : undefined;
 };
 
-/** Where in the rig what a fetch step sends for is, or -1: among its datafiles or its cargo. */
+/** Where in the stash, or a party's finds, what a fetch step sends for is, or -1: among the datafiles or the cargo. */
 export function heldAt(
-  w: WastesWorld,
+  goods: Pick<Finds, 'paydata' | 'cargo'>,
   job: string,
   o: Extract<JobObjective, { kind: 'fetch' }>,
 ): number {
   return o.item === null
-    ? w.stash.paydata.findIndex((p) => p.site === o.site)
-    : w.stash.cargo.findIndex((c) => c.job === job && c.item === o.item);
+    ? goods.paydata.findIndex((p) => p.site === o.site)
+    : goods.cargo.findIndex((c) => c.job === job && c.item === o.item);
 }
 
 /** Whether a finished job opened a codesmith at a settlement, for this game alone. */

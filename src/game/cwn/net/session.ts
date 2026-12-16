@@ -8,6 +8,7 @@ import { remotePenalty } from '../../../rules/cwn/cyberspace.ts';
 import { linkPenalty, WIRELESS_PENALTY } from '../../../rules/cwn/hacking.ts';
 import { cellKey } from '../../../rules/grid.ts';
 import { deckOf, linkOf } from '../hacking.ts';
+import { pack, party } from '../wastes/party.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
 import { here, inSight, liveAt, lockKey, type Crawl } from '../crawl/levels.ts';
 import { networkOf, nodesOf, SERVER, type NetNode } from './graph.ts';
@@ -57,7 +58,7 @@ export function jackIn(
   if (w.net) return 'someone is already jacked in';
   const net = networkOf(ctx, crawl.site);
   if (!net) return 'this site has no network';
-  const o = w.crew.find((x) => x.id === operatorId);
+  const o = party(w).find((x) => x.id === operatorId);
   if (!o || crawl.hacker?.id === operatorId) return 'they aren’t with the crew';
   const deck = deckOf(ctx.data, o);
   if (!deck) return `${o.name} has no deck in use`;
@@ -67,10 +68,10 @@ export function jackIn(
     : cableNode(ctx, w);
   if (!node)
     return opts.wireless ? 'that device is out of reach' : 'there’s nothing to jack into here';
-  if (opts.remote && (opts.wireless || w.stash.remoteLinks < 1))
+  if (opts.remote && (opts.wireless || pack(w).remoteLinks < 1))
     return 'a remote link needs a cable and a kit';
   if (opts.remote) {
-    w.stash.remoteLinks -= 1;
+    pack(w).remoteLinks -= 1;
     crawl.link = { level: crawl.level, at: { ...crawl.at } };
   }
   w.net = {
@@ -114,9 +115,10 @@ export function hackerPenalty(w: WastesWorld, s: NetSession, o: Operator): numbe
 /** Why the crew can't step away: a hacker jacked in by cable or wireless with no one else to go. */
 export function tiedToJack(w: WastesWorld): string | null {
   const s = w.net;
-  if (!s || s.via === 'remote' || w.crawl?.hacker || w.crew.some((o) => o.id !== s.hacker))
+  const here = party(w);
+  if (!s || s.via === 'remote' || w.crawl?.hacker || here.some((o) => o.id !== s.hacker))
     return null;
-  return `${(w.crew[0] as Operator).name} is jacked in: jack out first`;
+  return `${(here[0] as Operator).name} is jacked in: jack out first`;
 }
 
 /** Before the crew steps away: a hacker jacked in by cable or wireless stays behind. */
@@ -147,7 +149,7 @@ export function pickUpLink(w: WastesWorld): string | null {
     return 'there’s no remote link here';
   if (w.net?.via === 'remote') jackOut(w);
   crawl.link = null;
-  w.stash.remoteLinks += 1;
+  pack(w).remoteLinks += 1;
   addLog(w, 'The crew picks the remote link back up.');
   return null;
 }

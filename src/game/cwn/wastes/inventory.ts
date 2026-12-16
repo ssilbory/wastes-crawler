@@ -3,6 +3,7 @@
 import type { Operator, OperatorItem, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { useDeck, fileSlots } from '../hacking.ts';
 import { busy } from './sites.ts';
+import { elsewhere } from './party.ts';
 import type { WastesContext } from './world.ts';
 
 /** The operator in this armor, by id and, for a modded suit, its serial; null for none. */
@@ -22,7 +23,7 @@ export function equip(
   id: string | null,
   serial?: string,
 ): string | null {
-  const stop = busy(w);
+  const stop = busy(w) ?? elsewhere(w, operatorId);
   if (stop) return stop;
   const o = w.crew.find((member) => member.id === operatorId);
   if (!o) return 'no such operator';

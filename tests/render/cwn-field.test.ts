@@ -6,6 +6,7 @@ import {
   fieldSide,
   hpOf,
   nextActor,
+  outOf,
   whoActs,
 } from '../../src/render/cwn-field.ts';
 import { FIELD_ART } from '../../src/render/field-art.ts';
@@ -67,6 +68,11 @@ describe('the field', () => {
     expect(enemy.close.map((u) => [u.chip.id, u.chip.art, u.chip.health])).toEqual([
       ['lost', 'drone', 0],
     ]);
+  });
+
+  it('counts those out of the fight, riders too', () => {
+    expect(outOf(fieldSide(b, 'enemy', sizes))).toBe(1);
+    expect(outOf(fieldSide(b, 'party', sizes))).toBe(0);
   });
 
   it('reads hit points, status, and notes', () => {

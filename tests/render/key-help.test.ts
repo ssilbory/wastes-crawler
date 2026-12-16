@@ -67,6 +67,7 @@ describe('Chrome key help', () => {
     expect(ORDER_KEYS).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']);
     expect(CHROME_FIGHT_KEYS.map((r) => r.keys)).toEqual([
       '1 to 9, 0',
+      'Up and Down arrows',
       'Left and Right arrows',
       '?',
     ]);
@@ -76,12 +77,17 @@ describe('Chrome key help', () => {
     const printable = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i));
     const named = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', 'Backspace'];
     const answered = [...printable, ...named].filter((k) => chromeFightKey(k) !== null);
-    expect(answered.sort()).toEqual([...ORDER_KEYS, 'ArrowLeft', 'ArrowRight'].sort());
+    expect(answered.sort()).toEqual(
+      [...ORDER_KEYS, 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].sort(),
+    );
     ORDER_KEYS.forEach((k, order) => expect(chromeFightKey(k)).toEqual({ order }));
     expect(chromeFightKey('ArrowLeft')).toEqual({ flip: -1 });
     expect(chromeFightKey('ArrowRight')).toEqual({ flip: 1 });
-    const [orders, flips] = CHROME_FIGHT_KEYS;
+    expect(chromeFightKey('ArrowUp')).toEqual({ weapon: -1 });
+    expect(chromeFightKey('ArrowDown')).toEqual({ weapon: 1 });
+    const [orders, weapons, flips] = CHROME_FIGHT_KEYS;
     expect(orders?.does).toMatch(/numbered order/);
+    expect(weapons?.does).toBe('Pick the previous or next weapon');
     expect(flips?.does).toBe('Flip to the previous or next of the crew');
   });
 });

@@ -1,0 +1,28 @@
+// A fighter's name cut to the room there is for it in a crowded Chrome Wastes fight. The number at
+// its end stays, as it is all that tells one of a gang from the next, and whose drone it is goes
+// first. Pure.
+
+/** "Jin Park's Roach" as "Jin Park's " and "Roach"; "Gang Member 12" as "Gang Member" and "12". */
+export function nameParts(name: string): { owner: string; stem: string; no: string } {
+  const owner = /^.+['’]s /.exec(name)?.[0] ?? '';
+  const rest = name.slice(owner.length);
+  const no = /(?<=\s)\d+$/.exec(rest)?.[0] ?? '';
+  return { owner, stem: rest.slice(0, rest.length - no.length).trimEnd(), no };
+}
+
+/** A name in at most `max` characters, such as "Legenda… 12". */
+export function shorten(name: string, max: number): string {
+  if (name.length <= max) return name;
+  const { stem, no } = nameParts(name);
+  const end = no && ` ${no}`;
+  if (stem.length + end.length <= max) return stem + end;
+  return `${stem.slice(0, Math.max(1, max - 1 - end.length)).trimEnd()}…${end}`;
+}
+
+/** A few letters for the smallest chip: "GM12" for Gang Member 12, "Mara" for Mara Vale. */
+export function token(name: string): string {
+  const { stem, no } = nameParts(name);
+  const words = stem.split(/\s+/);
+  const initials = no !== '' && words.length > 1;
+  return (initials ? words.map((w) => w.slice(0, 1)).join('') : stem.slice(0, 4).trim()) + no;
+}

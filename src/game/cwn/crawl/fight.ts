@@ -23,6 +23,7 @@ import { crewSide, footFoes } from '../wastes/road-fight.ts';
 import { crawlFightKeys, noteBeaten, noteMet } from '../wastes/known-foes.ts';
 import { takeLoot } from './act.ts';
 import { beatBoss, checkCleared, rungOf } from './ladder.ts';
+import { beaten, nextFight } from '../wastes/rig-fights.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
 import { featureKey, fightGroups, here, walkers, type Crawl, type SiteState } from './levels.ts';
 import { jackOut } from '../net/session.ts';
@@ -154,7 +155,8 @@ export function endCrawlFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng
   const crawl = w.crawl as Crawl;
   const fight = crawl.fight as NonNullable<Crawl['fight']>;
   bringBackCrew(w, b, rng);
-  if (w.over) return;
+  // A party all dead left play to those at the rig (losses.ts).
+  if (w.over || !w.crawl) return;
   crawl.fight = null;
   if (b.winner === 'party') {
     if (!b.escaped) noteBeaten(w, crawlFightKeys(ctx, fight));
@@ -180,8 +182,8 @@ export function endCrawlFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng
   // Walkers who all died leave a hacker who sat the fight out, and play goes on (afterLoss).
   const fought = w.crew.some((o) => b.combatants.some((c) => c.id === o.id));
   if (b.winner === 'enemy' && fought) {
-    w.over = true;
     w.crawl = null;
-    addLog(w, 'The crew is lost in the wastes.');
+    beaten(ctx, w, w.away, true);
+    nextFight(ctx, w, rng);
   }
 }

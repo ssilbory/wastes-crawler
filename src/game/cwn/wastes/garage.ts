@@ -16,8 +16,9 @@ import { payFor, type Payment } from './money.ts';
 import { paymentProblem, siteHere } from './sites.ts';
 import { passDay } from './day.ts';
 import { seatsProblem } from './passengers.ts';
-import { crewProblem, modCrew, savedText } from './mod-crew.ts';
+import { crewProblem, modCrew, savedText, unfinished } from './mod-crew.ts';
 import { nextSeq } from './modded-gear.ts';
+import { needsRig } from './party.ts';
 import {
   addLog,
   factorySlots,
@@ -54,6 +55,7 @@ const base = (ctx: WastesContext, w: WastesWorld) =>
  */
 export function modOffers(ctx: WastesContext, w: WastesWorld): ModOffer[] {
   const garage = garageHere(ctx, w);
+  const parked = needsRig(w);
   return modsOf(ctx.data, ctx.rules.vehicles).map((mod) => {
     const needs = { fix: mod.fix, drive: mod.drive };
     const crew = modCrew(w, needs, {
@@ -64,7 +66,7 @@ export function modOffers(ctx: WastesContext, w: WastesWorld): ModOffer[] {
     const days = modBuildDays(needs, crew.assistant, true);
     const dollars = bill.dollars + (garage?.rentPerDay ?? 0) * days;
     const problem = garage
-      ? (crewProblem(w, needs, crew) ?? fitProblem(ctx, w, [...fittedMods(w), mod.id]))
+      ? (parked ?? crewProblem(w, needs, crew) ?? fitProblem(ctx, w, [...fittedMods(w), mod.id]))
       : 'there’s no garage here';
     return { mod, dollars, components: bill.components, days, problem };
   });
@@ -92,6 +94,25 @@ function paidAt(ctx: WastesContext, w: WastesWorld, slot: number): number {
   );
 }
 
+/** Takes the mod in this slot off the rig, with all that's kept about it. */
+function takeOff(ctx: WastesContext, w: WastesWorld, at: number): void {
+  const id = w.rig.mods[at] as string;
+  const factory = factorySlots(w).has(at);
+  if (w.rig.paid) w.rig.paid = w.rig.paid.filter((_, i) => i !== at);
+  if (w.rig.seq) w.rig.seq = w.rig.seq.filter((_, i) => i !== at);
+  w.rig.mods = w.rig.mods.filter((_, i) => i !== at);
+  // A stripped factory mod is gone for good; one built again later needs upkeep.
+  const drop = factory ? w.rig.factory.lastIndexOf(id) : -1;
+  w.rig.factory = w.rig.factory.filter((_, i) => i !== drop);
+  const kept = factorySlots(w);
+  const built = w.rig.mods.some((m, i) => m === id && !kept.has(i));
+  w.rig.backlog = Object.fromEntries(
+    Object.entries(w.rig.backlog).filter(([k]) => k !== id || built),
+  );
+  // Fuel past a smaller tank is lost.
+  w.rig.fuel = Math.min(w.rig.fuel, fittedTank(ctx, w));
+}
+
 /** Builds a mod onto the rig: pays, spends the components, and lays the rig up for the days. */
 export function buildMod(
   ctx: WastesContext,
@@ -117,7 +138,12 @@ export function buildMod(
     w,
     `The crew rents the garage and builds ${offer.mod.name} onto the rig: ${offer.days} days, $${offer.dollars}.`,
   );
+  const began = w.crew;
   for (let i = 0; i < offer.days; i++) passDay(ctx, w, rng);
+  if (unfinished(w, began, { fix: offer.mod.fix, drive: offer.mod.drive }, offer.mod.name)) {
+    takeOff(ctx, w, w.rig.mods.lastIndexOf(id));
+    return null;
+  }
   addLog(w, `Day ${w.day}. ${offer.mod.name} is done.`);
   return null;
 }
@@ -131,6 +157,8 @@ export function buildMod(
 export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: Rng): string | null {
   if (w.over) return 'the game is over';
   if (w.encounter) return 'deal with the encounter first';
+  const parked = needsRig(w);
+  if (parked) return parked;
   const at = w.rig.mods.lastIndexOf(id);
   if (at < 0) return 'the rig has no such mod';
   const rest = w.rig.mods.filter((_, i) => i !== at);
@@ -143,21 +171,8 @@ export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: R
     'tool-rack',
   );
   if (!garageHere(ctx, w) && !tools) return 'it takes a garage or a Tool Rack';
-  const factory = factorySlots(w).has(at);
-  const back = factory ? 0 : stripRefund(paidAt(ctx, w, at));
-  if (w.rig.paid) w.rig.paid = w.rig.paid.filter((_, i) => i !== at);
-  if (w.rig.seq) w.rig.seq = w.rig.seq.filter((_, i) => i !== at);
-  w.rig.mods = rest;
-  // A stripped factory mod is gone for good; one built again later needs upkeep.
-  const drop = factory ? w.rig.factory.lastIndexOf(id) : -1;
-  w.rig.factory = w.rig.factory.filter((_, i) => i !== drop);
-  const kept = factorySlots(w);
-  const built = rest.some((m, i) => m === id && !kept.has(i));
-  w.rig.backlog = Object.fromEntries(
-    Object.entries(w.rig.backlog).filter(([k]) => k !== id || built),
-  );
-  // Fuel past a smaller tank is lost.
-  w.rig.fuel = Math.min(w.rig.fuel, fittedTank(ctx, w));
+  const back = factorySlots(w).has(at) ? 0 : stripRefund(paidAt(ctx, w, at));
+  takeOff(ctx, w, at);
   const mod = modsOf(ctx.data, ctx.rules.vehicles).find((m) => m.id === id);
   w.stash.components += back;
   addLog(w, `The crew spends the day stripping ${mod?.name ?? id} off the rig${savedText(back)}.`);

@@ -14,6 +14,7 @@ import { award, revealed } from '../crawl/ladder.ts';
 import { bringHome, captiveOf, homeOf } from '../wastes/captives.ts';
 import { addPassenger, passengerFor, removePassenger } from '../wastes/passengers.ts';
 import { findRung } from '../wastes/setting.ts';
+import { gain, pack, packs, present } from '../wastes/party.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
 import { chart, heldAt, jobOf, payerOf, placeOf, stepOf, type JobPlace } from './content.ts';
 import { nextLines } from './next.ts';
@@ -24,11 +25,10 @@ type Pay = (w: WastesWorld, job: Job) => void;
 /** For what never pays: looking at a job, dropping one, or a datafile whose price is its pay. */
 export const noPay: Pay = () => {};
 
-/** Takes one thing carried for a job out of the rig, or everything for it. */
+/** Takes one thing carried for a job from the crew, or everything for it. */
 function unload(w: WastesWorld, job: string, item?: string): void {
-  w.stash.cargo = w.stash.cargo.filter(
-    (c) => c.job !== job || (item !== undefined && c.item !== item),
-  );
+  for (const p of packs(w))
+    p.cargo = p.cargo.filter((c) => c.job !== job || (item !== undefined && c.item !== item));
 }
 
 /** Lets a job's escort out of the rig, if they are aboard. */
@@ -77,18 +77,19 @@ export const jobHost = (ctx: WastesContext, pay: Pay): QuestHost<WastesWorld, Jo
         npc: escort.npc,
       });
     for (const o of job.objectives)
-      if (o.kind === 'deliver') w.stash.cargo.push({ job: job.id, item: o.item });
+      if (o.kind === 'deliver') pack(w).cargo.push({ job: job.id, item: o.item });
     return null;
   },
 });
 
-/** Pays a job's bullets and scrap into the rig, its credits to the lead, and its experience. */
+/** Pays a job's bullets and scrap to the group there, its credits to their lead, and its experience. */
 export function payJob(ctx: WastesContext, rng: Rng): Pay {
   return (w, job) => {
     const { bullets, scrap, credits, xp } = job.reward;
-    w.stash.bullets += bullets;
-    w.stash.scrap += scrap;
-    w.crew = w.crew.map((o, i) => (i === 0 ? { ...o, cash: o.cash + credits } : o));
+    gain(w, 'bullets', bullets);
+    gain(w, 'scrap', scrap);
+    const lead = present(w)[0];
+    w.crew = w.crew.map((o) => (o === lead ? { ...o, cash: o.cash + credits } : o));
     const parts = [`${bullets} bullets`, `${scrap} scrap`];
     if (credits > 0) parts.push(`$${credits} in credits`);
     addLog(w, `${payerOf(ctx.jobs, job).name} pays for ${job.name}: ${parts.join(', ')}.`);
@@ -113,7 +114,7 @@ export function jobPlace(ctx: WastesContext, w: WastesWorld, id: string): JobPla
   const status = w.quests[id]?.status;
   if (status !== 'active' && status !== 'ready') return null;
   const o = stepOf(ctx.jobs, w, id);
-  const back = !o || (o.kind === 'fetch' && heldAt(w, id, o) >= 0);
+  const back = !o || (o.kind === 'fetch' && packs(w).some((p) => heldAt(p, id, o) >= 0));
   return shown(ctx, w, back ? payerOf(ctx.jobs, jobOf(ctx.jobs, id)).site : siteOf(ctx, o));
 }
 
@@ -151,7 +152,7 @@ export function showTargets(ctx: WastesContext, w: WastesWorld): void {
 export function syncJobs(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
   const host = jobHost(ctx, payJob(ctx, rng));
   for (const id of Object.keys(w.quests))
-    for (let o = stepOf(ctx.jobs, w, id); o && met(ctx, w, o); o = stepOf(ctx.jobs, w, id)) {
+    for (let o = stepOf(ctx.jobs, w, id); o && met(ctx, w, id, o); o = stepOf(ctx.jobs, w, id)) {
       if (o.kind === 'deliver') unload(w, id, o.item);
       if (o.kind === 'escort') letOut(w, id);
       advance(host, w, id);
@@ -164,9 +165,9 @@ export function syncJobs(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
 export function findJobItems(ctx: WastesContext, w: WastesWorld, site: string): void {
   for (const id of Object.keys(w.quests)) {
     const o = stepOf(ctx.jobs, w, id);
-    if (o?.kind !== 'fetch' || o.site !== site || o.item === null || heldAt(w, id, o) >= 0)
-      continue;
-    w.stash.cargo.push({ job: id, item: o.item });
+    if (o?.kind !== 'fetch' || o.site !== site || o.item === null) continue;
+    if (packs(w).some((p) => heldAt(p, id, o) >= 0)) continue;
+    pack(w).cargo.push({ job: id, item: o.item });
     addLog(w, `The crew finds ${o.item}.`);
   }
   showTargets(ctx, w);

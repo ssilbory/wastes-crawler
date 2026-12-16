@@ -8,9 +8,10 @@ import type { Battle, Combatant, SummonKit } from '../combat/types.ts';
 import { spiritCombatant } from '../combat/spirits.ts';
 import { formOf, formProblem, isSummoner, summonEffortMaxOf, summonOf } from '../summoning.ts';
 import { operatorSheet } from '../sheet.ts';
+import { elsewhere } from './party.ts';
 import { addLog, type WastesContext } from './world.ts';
 import { linksOf } from './links.ts';
-import { passSteps } from './infection.ts';
+import { passSteps, turnedBefore } from './infection.ts';
 import { isMage } from '../magic.ts';
 
 type Spirit = WastesWorld['spirits'][number];
@@ -68,6 +69,8 @@ export function ritualSummon(
   designId: string,
 ): string | null {
   if (w.over || w.encounter || w.crawl) return 'not now';
+  const gone = elsewhere(w, summonerId);
+  if (gone) return gone;
   const o = w.crew.find((x) => x.id === summonerId);
   const design = o?.designs.find((d) => d.id === designId);
   if (!o || !design) return 'no such design';
@@ -80,6 +83,7 @@ export function ritualSummon(
   const left = summonEffortLeft(ctx, w, o);
   if (left < cost) return `${o.name} needs ${cost} Summoner Effort and has ${left}`;
   passSteps(ctx, w, 1);
+  if (turnedBefore(w, o, 'the ritual was done')) return null;
   w.summonEffort = { ...w.summonEffort, [o.id]: left - cost };
   const n = Math.max(0, ...w.spirits.map((s) => Number(s.id.split('-').at(-1)))) + 1;
   const spirit: Spirit = {
@@ -99,6 +103,8 @@ export function ritualSummon(
 export function dispelSpirit(w: WastesWorld, id: string): string | null {
   const s = w.spirits.find((x) => x.id === id);
   if (!s) return 'no such spirit';
+  const gone = elsewhere(w, s.summoner);
+  if (gone) return gone;
   w.spirits = w.spirits.filter((x) => x.id !== id);
   addLog(w, `The ${s.design.name} spirit is dispelled.`);
   return null;
@@ -108,6 +114,8 @@ export function dispelSpirit(w: WastesWorld, id: string): string | null {
 export function callSpirit(w: WastesWorld, id: string, called: boolean): string | null {
   const s = w.spirits.find((x) => x.id === id);
   if (!s) return 'no such spirit';
+  const gone = elsewhere(w, s.summoner);
+  if (gone) return gone;
   w.spirits = w.spirits.map((x) => (x.id === id ? { ...x, called } : x));
   addLog(w, `The ${s.design.name} spirit is ${called ? 'called' : 'dismissed'}.`);
   return null;

@@ -13,13 +13,10 @@ import { MEDKITS } from '../combat/setup.ts';
 import { operatorSheet } from '../sheet.ts';
 import { artSkillBonus, hasArt } from '../graced.ts';
 import { addLog, replaceOperator, type WastesContext } from '../wastes/world.ts';
+import { groupSize } from '../wastes/meetings.ts';
 import { afterLoss, loseOperator } from '../wastes/losses.ts';
 import { crawlSite, walkers, type Crawl } from './levels.ts';
 import { sealedLevel } from '../net/effects.ts';
-
-/** How many of a group: a fixed number or dice, at least one. */
-export const groupSize = (rng: Rng, e: WastesEncounter): number =>
-  typeof e.count === 'number' ? e.count : Math.max(1, roll(rng, e.count).total);
 
 /** Mission time passes; each wandering-foe check that falls due may bring the site's wanderers. */
 export function spend(ctx: WastesContext, w: WastesWorld, rng: Rng, minutes: number): void {

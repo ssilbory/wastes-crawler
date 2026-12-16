@@ -15,9 +15,9 @@ import { startBattle } from '../combat/round.ts';
 import { BULLETS } from '../combat/setup.ts';
 import type { Battle, Combatant } from '../combat/types.ts';
 import { vehicleStats } from '../vehicles.ts';
-import { foeName } from './encounters.ts';
+import { foeName, foeSkill } from './meetings.ts';
 import { crewSide, riders } from './road-fight.ts';
-import { foeSkill, type ChaseResult } from './road.ts';
+import { type ChaseResult } from './road.ts';
 import { newWastesWorld, rigStats, rigTank, type RigDesign, type WastesContext } from './world.ts';
 
 /** One group of foe vehicles: who rides, in what, and how many vehicles. */

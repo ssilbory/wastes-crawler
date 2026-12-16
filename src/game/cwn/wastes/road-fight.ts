@@ -21,6 +21,7 @@ import { effortLeft, strainRoom, usesOf } from './magic.ts';
 import { spiritsToFight } from './spirits.ts';
 import { creatureGroup } from '../combat/creatures.ts';
 import { possess } from '../combat/possession.ts';
+import { ammo, onFoot, present } from './party.ts';
 import { statLine } from './passengers.ts';
 import { equipMagic } from './magic-gear.ts';
 import { rigDesign, rigStats, type WastesContext } from './world.ts';
@@ -32,7 +33,7 @@ export const RIG = 'rig';
 export const driveScore = (c: Combatant) => (c.skills.drive ?? -1) + c.dexModifier;
 
 /**
- * The crew and their working drones, with the rig's bullets shared out. In the rig, if it runs,
+ * The group being played and their working drones, with their bullets shared out. In the rig, if it runs,
  * the best driver at the wheel; the drones fly alongside.
  */
 export function crewSide(
@@ -43,10 +44,12 @@ export function crewSide(
 ): Combatant[] {
   const combatants: Combatant[] = [];
   const ops: Combatant[] = [];
-  const share = Math.floor(w.stash.bullets / w.crew.length);
-  w.crew.forEach((o, i) => {
+  const crew = present(w);
+  const { bullets } = ammo(w);
+  const share = Math.floor(bullets / crew.length);
+  crew.forEach((o, i) => {
     const op = operatorCombatant(ctx.data, ctx.rules, o, band);
-    op.spareRounds = share + (i === 0 ? w.stash.bullets - share * w.crew.length : 0);
+    op.spareRounds = share + (i === 0 ? bullets - share * crew.length : 0);
     op.frail = w.frail.some((f) => f.id === o.id);
     if (op.mage) {
       op.mage.dayEffort = effortLeft(ctx, w, o);
@@ -90,14 +93,17 @@ export function crewSide(
   return combatants;
 }
 
-/** The passengers (combat/foes.ts), in the rig's seats if it's in the fight, else with the crew. */
+/**
+ * The passengers (combat/foes.ts), in the rig's seats if it's in the fight, else with the crew.
+ * They stay with a parked rig, out of a party's fights.
+ */
 export function passengerSide(
   ctx: WastesContext,
   w: WastesWorld,
   band: Band,
   inRig: boolean,
 ): Combatant[] {
-  return w.passengers.map((p) => ({
+  return (onFoot(w) ? [] : w.passengers).map((p) => ({
     ...passengerCombatant(ctx.data, statLine(ctx, p), p, band),
     aboard: inRig && w.rig.hp > 0 ? RIG : null,
   }));

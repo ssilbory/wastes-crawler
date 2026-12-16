@@ -3,34 +3,44 @@
   --avatar: #bdff76;
   --trace: #276276;
   --line: #204351;
-  scroll-padding-top: 60px;
   --amber: #ffc366;
   --muted: #a2bfcb;
   --ink: #def2f5;
   --panel-sunk: #071621;
   --focus: #fff79e;
+  display: grid;
+  grid-template:
+    'head head' auto
+    'map tools' minmax(0, 1fr)
+    'log tools' auto / minmax(0, 1.8fr) minmax(320px, 1fr);
+  gap: 10px 12px;
   height: 100dvh;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  padding: 10px;
+  padding: 10px max(10px, calc((100% - 1190px) / 2));
+  overflow: hidden;
   background: radial-gradient(ellipse at top, #0b2432, transparent 70%), #040b13;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
-.net-console {
-  max-width: 1190px;
-  margin: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr);
-  gap: 12px;
-  align-items: start;
+.net-screen > * {
+  min-width: 0;
+  min-height: 0;
 }
-.net-header,
-.net-log {
-  grid-column: 1/-1;
+.net-map {
+  grid-area: map;
+}
+.net-screen > .log-window {
+  grid-area: log;
+  padding: 8px;
+  font-size: 0.9rem;
+  color: var(--muted);
 }
 .net-header {
-  padding: 0 0 8px 54px;
+  grid-area: head;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 0 0 6px 54px;
   border-bottom: 2px solid var(--trace);
 }
 .net-screen h1,
@@ -56,9 +66,9 @@
 .net-stats {
   display: flex;
   flex-wrap: wrap;
+  flex: 1 1 100%;
   gap: 2px 14px;
   font-size: 0.92rem;
-  margin-top: 6px;
   color: var(--muted);
 }
 .net-stats strong {
@@ -76,30 +86,59 @@
     0 4px #030910;
 }
 .net-tools {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  min-width: 0;
+  grid-area: tools;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
-.net-tools section,
-.net-log {
-  padding: 12px;
+.net-tools > * {
+  flex: none;
+}
+.net-tools > .net-panel {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.net-tools > .net-panel:has(.net-map, .pager) {
+  flex: 1 1 0;
+}
+.net-panel > :is(.net-map, .net-running) {
+  flex: 1 1 0;
+}
+.net-tools section:not(.net-map) {
+  padding: 10px 12px;
+}
+.net-tools h2 {
+  margin-bottom: 6px;
+}
+.net-running {
+  display: grid;
+  grid-template: 'title end' auto 'list list' minmax(0, 1fr) / 1fr auto;
+  gap: 6px;
+  min-height: 0;
+}
+.net-running > .pager {
+  grid-area: list;
+  min-height: 0;
+}
+.net-running > button {
+  grid-area: end;
+}
+.net-outcome {
+  min-height: 1.5em;
+}
+.net-tools .tabs-fit .tabs {
+  gap: 6px;
+}
+.net-tools .tabs button {
+  flex: 1 1 auto;
 }
 .net-screen :is(ol, ul, p) {
   margin: 0;
 }
-.net-screen :is(ol, ul) {
-  padding-left: 20px;
-}
-.net-screen li::marker {
-  color: var(--signal);
-}
 .net-screen .error {
   color: #ff9785;
-  margin-top: 10px;
-}
-.net-log {
-  color: var(--muted);
 }
 .net-fields,
 .net-actions {
@@ -122,7 +161,7 @@
   grid-column: 1/-1;
 }
 .net-actions {
-  margin-top: 12px;
+  margin-top: 10px;
 }
 .net-screen button:not(.net-node, .net-defenders button) {
   color: #d8f9fa;
@@ -137,6 +176,7 @@
   background: #245068;
 }
 .net-screen .net-actions button:first-child,
+.net-screen .tabs button[aria-selected='true'],
 .net-screen .net-pick button {
   background: var(--signal);
   color: #041623;
@@ -146,6 +186,7 @@
     0 2px #010911;
 }
 .net-screen .net-actions button:first-child:hover,
+.net-screen .tabs button[aria-selected='true']:hover,
 .net-screen .net-pick button:hover {
   background: #a1fff9;
 }
@@ -212,35 +253,4 @@
   background: #124657;
   border-color: var(--signal);
   box-shadow: inset 3px 0 var(--signal);
-}
-@media (max-width: 760px) {
-  .net-screen {
-    padding: 8px;
-  }
-  .net-console {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-  .net-header {
-    padding-left: 0;
-  }
-  .net-screen h1 {
-    padding-left: 54px;
-    min-height: 48px;
-    font-size: 1.65rem;
-  }
-  .net-screen h1 span {
-    font-size: 1.25rem;
-  }
-  .net-stats {
-    font-size: 0.845rem;
-    gap: 1px 9px;
-  }
-  .net-tools section,
-  .net-log {
-    padding: 9px;
-  }
-  .net-actions button {
-    font-size: 0.92rem;
-  }
 }

@@ -159,6 +159,8 @@ export const MachineSchema = z.strictObject({
 });
 export type Machine = z.infer<typeof MachineSchema>;
 
+const PercentSchema = z.int().min(0).max(100);
+
 /** The Chrome Wastes world's authored content (data/content/chrome/wastes.json). */
 export const WastesContentSchema = z.strictObject({
   terrains: z.array(WastesTerrainSchema).min(1),
@@ -228,6 +230,13 @@ export const WastesContentSchema = z.strictObject({
   magicByDefault: z.boolean(),
   /** A night's job checks at camp (Sam's call, Camp). */
   camp: CampContentSchema,
+  /** What thieves take from a parked rig with no one in it: percents of each. */
+  thieves: z.strictObject({
+    spare: PercentSchema,
+    tank: PercentSchema,
+    bullets: PercentSchema,
+    scrap: PercentSchema,
+  }),
   /** The encounter panel's threat readout (Sam's call, Threat readout). */
   threat: z.strictObject({
     /** Trial fights per way of fighting: enough that the odds hold steady. */

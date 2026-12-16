@@ -1,0 +1,219 @@
+/* The field of a Chrome fight on foot (BattleField.tsx): each side by range band. The chips go
+   from full to compact, slim, and a few letters each until everyone fits. */
+.battle-field {
+  overflow: hidden;
+}
+
+.battle-field:not(.road) {
+  container-type: inline-size;
+}
+
+.bf {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+@container (max-width: 600px) {
+  .bf {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
+.bf-side {
+  min-width: 0;
+  padding: 4px 6px 6px;
+  background: #1c1914;
+  border: 2px solid var(--bevel-lo);
+}
+
+.bf-side h2 {
+  margin: 0 0 2px;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+}
+
+/* Bands with someone in them share the width; an empty one keeps only its name. */
+.bf-bands {
+  display: flex;
+  gap: 4px;
+}
+
+.bf-band {
+  display: grid;
+  flex: var(--units) 1 9rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+  padding: 2px 3px;
+  background: repeating-linear-gradient(90deg, #262219 0 2px, transparent 2px 22px);
+}
+
+.bf-band:not(:has(.bf-unit)) {
+  flex: 0 0 3.2rem;
+}
+
+.bf-band-melee {
+  background-color: #2c1f17;
+}
+
+.bf-band h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.06em;
+  opacity: 0.6;
+}
+
+.bf-unit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bf-carrier {
+  padding: 2px;
+  background: #241f18;
+  border: 1px solid #5b4a33;
+}
+
+.bf-riders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.5rem), 1fr));
+  gap: 2px;
+}
+
+.bf .bf-chip {
+  position: relative;
+  display: grid;
+  grid-template-areas: 'art name' 'art hp' 'art nums' 'tags tags';
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 5px;
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+  padding: 3px 5px;
+  font-size: 0.78rem;
+  line-height: 1.15;
+  color: inherit;
+  text-align: left;
+  background: #2f2a22;
+  box-shadow: inset 0 0 0 1px #4a4134;
+}
+
+.bf button.bf-chip:hover {
+  background: #3b342a;
+}
+
+.bf .bf-chip.bf-acting {
+  background: #3d2f1e;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.bf .bf-chip.bf-target {
+  background: #3a221d;
+  box-shadow: inset 0 0 0 2px #e0503c;
+}
+
+.bf .bf-chip.bf-out {
+  opacity: 0.45;
+}
+
+.bf-art {
+  grid-area: art;
+  width: 26px;
+  height: 26px;
+}
+
+.bf-art-vehicle {
+  width: 46px;
+}
+
+.bf-body {
+  fill: #9a8f80;
+}
+
+.bf-party .bf-body {
+  fill: var(--accent);
+}
+
+.bf-enemy .bf-body {
+  fill: #c84a3a;
+}
+
+/* A long name loses its end, never the number that tells one of a gang from the next. */
+.bf-name {
+  display: flex;
+  grid-area: name;
+  font-weight: 700;
+  white-space: pre;
+}
+
+.bf-owner,
+.bf-stem {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bf-owner {
+  flex: 0 1000 auto;
+}
+
+.bf-token {
+  display: none;
+  grid-area: name;
+  font-weight: 700;
+}
+
+.bf-hp {
+  grid-area: hp;
+  height: 5px;
+  background: #151413;
+}
+
+.bf-hp > span {
+  display: block;
+  height: 100%;
+}
+
+.bf-hp-ok {
+  background: #7fae5a;
+}
+
+.bf-hp-hurt {
+  background: #d8b43a;
+}
+
+.bf-hp-low {
+  background: #d0503c;
+}
+
+.bf-nums {
+  grid-area: nums;
+  opacity: 0.85;
+}
+
+.bf-tags {
+  display: -webkit-box;
+  grid-area: tags;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+/* The fight's flash and floating numbers (fight-fx.css), sized down to fit a chip. */
+.bf .float {
+  font-size: 1.15rem;
+}
+
+.bf .float.miss,
+.bf .float.turned {
+  font-size: 0.95rem;
+}

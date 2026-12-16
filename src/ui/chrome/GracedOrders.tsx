@@ -34,7 +34,7 @@ export function GracedOrders(props: {
     );
   };
   return (
-    <div role="group" aria-label="Arts">
+    <div class="order-form" role="group" aria-label="Arts">
       {kit?.instinct != null && (
         <p class="hint">Martial Instinct: {instinctLeft(c)} bonus rolls left today</p>
       )}
@@ -46,16 +46,14 @@ export function GracedOrders(props: {
           onChange={setBlade}
         />
       )}
-      <div class="actions">
-        {c.reflexes &&
-          button(
-            `Reflexes (${c.reflexes.uses} left)`,
-            reflexes as Extract<Action, { kind: 'reflexes' }>,
-          )}
-        {kit &&
-          kit.blades.length > 0 &&
-          button('Conjure', conjure as Extract<Action, { kind: 'conjure' }>)}
-      </div>
+      {kit &&
+        kit.blades.length > 0 &&
+        button('Conjure', conjure as Extract<Action, { kind: 'conjure' }>)}
+      {c.reflexes &&
+        button(
+          `Reflexes (${c.reflexes.uses} left)`,
+          reflexes as Extract<Action, { kind: 'reflexes' }>,
+        )}
     </div>
   );
 }

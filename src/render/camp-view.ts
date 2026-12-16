@@ -2,13 +2,13 @@
 // each operator's jobs with the check and the odds of each, and what the night holds. Pure.
 import type { CampJob, WastesWorld } from '../data/schemas/cwn/index.ts';
 import {
-  CAMP_JOBS,
   canWork,
   hasMedkit,
   JOB_CHECKS,
   jobBonus,
   jobDifficulty,
-} from '../game/cwn/wastes/camp-plan.ts';
+} from '../game/cwn/wastes/camp-checks.ts';
+import { campJobs } from '../game/cwn/wastes/camp-plan.ts';
 import { lostRest } from '../game/cwn/wastes/day.ts';
 import {
   canHelp,
@@ -16,6 +16,7 @@ import {
   openProjects,
   type OpenProject,
 } from '../game/cwn/wastes/mod-projects.ts';
+import { present } from '../game/cwn/wastes/party.ts';
 import { siteHere } from '../game/cwn/wastes/sites.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { checkChance } from '../rules/cwn/camp.ts';
@@ -88,20 +89,22 @@ export const projectText = (p: OpenProject): string =>
 export function campView(ctx: WastesContext, w: WastesWorld): CampView {
   const dc = jobDifficulty(ctx, w);
   const open = openProjects(ctx, w);
-  const rows = w.crew.map((o): CampRow => {
+  const here = present(w);
+  const jobs = campJobs(w);
+  const rows = here.map((o): CampRow => {
     const up = canWork(o);
     return {
       id: o.id,
       name: o.name,
       canWork: up,
-      options: (up ? CAMP_JOBS : (['sleep'] as const)).flatMap((job) =>
+      options: (up ? jobs : (['sleep'] as const)).flatMap((job) =>
         job === 'mod' ? modOptions(o, open) : [{ job, label: optionLabel(ctx, o, job, dc) }],
       ),
     };
   });
-  const lost = lostRest(w);
+  const lost = lostRest(ctx, w);
   const site = siteHere(ctx, w);
-  const alert = w.crew.find((o) => canWork(o) && o.foci.some((f) => f.id === 'alert'));
+  const alert = here.find((o) => canWork(o) && o.foci.some((f) => f.id === 'alert'));
   return {
     rows,
     notes: [

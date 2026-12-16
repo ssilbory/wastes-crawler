@@ -20,8 +20,9 @@ const CHROME: readonly [Topic, ...Topic[]] = [
           left today. Check your fuel before setting out and make camp when you need another day.
         </p>
         <p>
-          At a ruin, enter the site and use the crawl controls to explore. In a fight, choose an
-          order for the active operator. Return to the entrance and tap Back to the rig to leave.
+          At a ruin, enter the site and use the crawl controls to explore. In a fight, pick the
+          active operator’s weapon, then choose an order. Return to the entrance and tap Back to the
+          rig to leave.
         </p>
         <p>
           People in the settlements offer jobs: take one from its giver on the town page. Open the

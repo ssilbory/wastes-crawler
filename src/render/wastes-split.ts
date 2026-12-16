@@ -1,0 +1,165 @@
+// A split Chrome Wastes crew in words (docs/rules-adaptation.md, Chrome Wastes: Leaving the rig):
+// what leaving the rig offers and costs, where it is parked, who is where, and its last night. Pure.
+import type { WastesEncounter, WastesWorld } from '../data/schemas/cwn/index.ts';
+import { foeName } from '../game/cwn/wastes/meetings.ts';
+import { evenShare, leaveProblem, rejoinProblem, type Leaving } from '../game/cwn/wastes/leave.ts';
+import { route, viewOf } from '../game/cwn/wastes/map.ts';
+import { onFoot, party, rigCrew, rigHex } from '../game/cwn/wastes/party.ts';
+import { siteAt } from '../game/cwn/wastes/sites.ts';
+import { paceOf } from '../game/cwn/wastes/travel.ts';
+import { fittedTank, rigStats, type WastesContext } from '../game/cwn/wastes/world.ts';
+import { hexKey, type Hex } from '../rules/hex.ts';
+
+/** Tenths are enough to read fuel by. */
+const tenths = (n: number): string => `${Math.round(n * 10) / 10}`;
+
+export interface LeaveView {
+  /** Why the crew can't leave this way, or null. */
+  problem: string | null;
+  going: string[];
+  staying: string[];
+  /** Bullets to take: an even share for each who goes, and the most there are. */
+  bullets: { share: number; most: number };
+  /** The most fuel there is to take from the jerrycans. */
+  fuel: number;
+  notes: string[];
+}
+
+/** 1 in how many nights foes come where the rig is, or null where none do. */
+function nightOdds(ctx: WastesContext, w: WastesWorld, at: Hex): number | null {
+  if (siteAt(ctx, w, at)) return null;
+  const view = viewOf(ctx.content, w.map);
+  return view.map.encounterOdds[view.danger(at)];
+}
+
+/** What leaving the rig here would mean, for a choice of who stays and what the party takes. */
+export function leaveView(ctx: WastesContext, w: WastesWorld, leaving: Leaving): LeaveView {
+  const names = (stays: boolean) =>
+    w.crew.filter((o) => leaving.stay.includes(o.id) === stays).map((o) => o.name);
+  const staying = names(true);
+  const { footSteps, stepsPerDay } = ctx.content.travel;
+  const odds = nightOdds(ctx, w, w.position);
+  const { spare, tank, bullets, scrap } = ctx.content.thieves;
+  const risk =
+    staying.length > 0
+      ? 'and those who stay must fight them.'
+      : `and with no one in it thieves take ${spare}% of the spare fuel, ${tank}% of the tank, ${bullets}% of the bullets, and ${scrap}% of the scrap. They never take the rig.`;
+  return {
+    problem: leaveProblem(w, leaving),
+    going: names(false),
+    staying,
+    bullets: { share: evenShare(w, leaving.stay), most: w.stash.bullets },
+    fuel: w.rig.spare,
+    notes: [
+      `On foot a hex takes ${footSteps} eighths of a day, ${Math.floor(stepsPerDay / footSteps)} hexes a day, and burns no fuel.`,
+      'A party on foot fights on foot, and rests only in a settlement or at a gate.',
+      odds === null
+        ? 'The rig is safe parked here.'
+        : `Foes come at the rig 1 night in ${odds} here, ${risk}`,
+      ...(w.passengers.length > 0
+        ? [`${w.passengers.map((p) => p.name).join(', ')} will wait with the rig.`]
+        : []),
+    ],
+  };
+}
+
+export interface ParkedRig {
+  at: Hex;
+  /** "Saltlick (4,7)", or only the hex. */
+  where: string;
+  /** Hexes and days' walk from the party, or null with no way there. */
+  walk: { hexes: number; days: number } | null;
+  hp: number;
+  maxHp: number;
+  fuel: number;
+  tank: number;
+  spare: number;
+  nights: number;
+  /** 1 in how many nights foes come at it, or null where none do. */
+  odds: number | null;
+  /** Why the party can't get back in now, or null. */
+  problem: string | null;
+}
+
+/** The parked rig, or null while the crew is with it. */
+export function parkedRig(ctx: WastesContext, w: WastesWorld): ParkedRig | null {
+  if (!w.away) return null;
+  const at = rigHex(w);
+  const pace = paceOf(ctx, w);
+  const way = route(viewOf(ctx.content, w.map), w.position, at, pace);
+  const name = siteAt(ctx, w, at)?.name;
+  return {
+    at,
+    where: name ? `${name} (${hexKey(at)})` : hexKey(at),
+    walk: way && {
+      hexes: way.length,
+      days: (way.length * pace.footSteps) / pace.stepsPerDay,
+    },
+    hp: w.rig.hp,
+    maxHp: rigStats(ctx, w).hp,
+    fuel: w.rig.fuel,
+    tank: fittedTank(ctx, w),
+    spare: w.rig.spare,
+    nights: w.away.nights,
+    odds: nightOdds(ctx, w, at),
+    problem: rejoinProblem(w),
+  };
+}
+
+export interface GroupView {
+  id: 'party' | 'rig';
+  /** Operators and, at the rig, passengers. */
+  people: { id: string; name: string; hp: number; maxHp: number | null }[];
+  bullets: number;
+  scrap: number;
+  fuel: number;
+  /** Whether the player acts with this group now. */
+  playing: boolean;
+}
+
+/** Who is where and what each group has, or none while the crew is together. */
+export function groupsView(ctx: WastesContext, w: WastesWorld): GroupView[] {
+  const { away } = w;
+  if (!away) return [];
+  const line = (o: WastesWorld['crew'][number]) => ({
+    id: o.id,
+    name: o.name,
+    hp: o.hp,
+    maxHp: o.maxHp,
+  });
+  return [
+    {
+      id: 'party',
+      people: party(w).map(line),
+      bullets: away.bullets,
+      scrap: away.finds.scrap,
+      fuel: away.fuel,
+      playing: onFoot(w),
+    },
+    {
+      id: 'rig',
+      people: [
+        ...rigCrew(w).map(line),
+        ...w.passengers.map((p) => ({ id: p.id, name: p.name, hp: p.hp, maxHp: null })),
+      ],
+      bullets: w.stash.bullets,
+      scrap: w.stash.scrap,
+      fuel: w.rig.fuel + w.rig.spare,
+      playing: !onFoot(w),
+    },
+  ];
+}
+
+/** What happened at the parked rig overnight, or null before its first night. */
+export function rigNightText(ctx: WastesContext, w: WastesWorld): string | null {
+  const last = w.away?.lastNight;
+  if (!last) return null;
+  if (last.event === 'robbed')
+    return `Thieves took ${tenths(last.fuel)} fuel, ${last.bullets} bullets, and ${last.scrap} scrap from the rig.`;
+  if (last.entry === null)
+    return w.away?.lostRest && rigCrew(w).length > 0
+      ? 'Nothing came at the rig, but no one there rested.'
+      : 'A quiet night at the rig.';
+  const foe = viewOf(ctx.content, w.map).map.encounters[last.entry] as WastesEncounter;
+  return `${foeName(ctx, foe)} came at the rig in the night.`;
+}

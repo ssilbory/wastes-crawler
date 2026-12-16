@@ -12,6 +12,7 @@ import { cureInfection } from './infection.ts';
 import { morningSpirits } from './spirits.ts';
 import { addLog, replaceOperator, type WastesContext } from './world.ts';
 import { linksOf } from './links.ts';
+import { member, needsRig, elsewhere } from './party.ts';
 
 /** The mage's full Effort. */
 export function effortMax(ctx: WastesContext, o: Operator): number {
@@ -36,12 +37,16 @@ export function fullEffort(ctx: WastesContext, w: WastesWorld): Record<string, n
 }
 
 /** Each morning: Effort back (6.1.1), a point of Strain eased after rest (2.5.2), uses gone. */
-export function morningMagic(ctx: WastesContext, w: WastesWorld, rest = true): void {
+export function morningMagic(
+  ctx: WastesContext,
+  w: WastesWorld,
+  rested: (id: string) => boolean = () => true,
+): void {
   w.effort = fullEffort(ctx, w);
   // An infection stops Strain easing (Sam's call, 8f2).
   w.strain = Object.fromEntries(
     Object.entries(w.strain)
-      .map(([id, s]) => [id, w.infected.includes(id) || !rest ? s : s - 1] as const)
+      .map(([id, s]) => [id, w.infected.includes(id) || !rested(id) ? s : s - 1] as const)
       .filter(([, s]) => s > 0),
   );
   w.spellUses = {};
@@ -79,8 +84,6 @@ export function magicAfterFight(
   }
 }
 
-const member = (w: WastesWorld, id: string) => w.crew.find((o) => o.id === id);
-
 /** Sam's call: prepared spells change whenever none of the mage's Effort is committed. */
 export function prepare(
   ctx: WastesContext,
@@ -89,7 +92,7 @@ export function prepare(
   spells: readonly string[],
 ): string | null {
   const o = member(w, id);
-  if (!o) return 'no such operator';
+  if (!o) return elsewhere(w, id) ?? 'no such operator';
   if (effortLeft(ctx, w, o) < effortCap(ctx, w, o))
     return `${o.name} has Effort committed: wait for morning`;
   const r = prepareSpells(o, spells);
@@ -111,7 +114,9 @@ export function castMendMachine(
   max: number,
 ): string | null {
   const caster = member(w, casterId);
-  if (!caster) return 'no such operator';
+  if (!caster) return elsewhere(w, casterId) ?? 'no such operator';
+  const parked = needsRig(w);
+  if (parked) return parked;
   if (!caster.prepared.includes('mend-machine'))
     return `${caster.name} hasn't prepared Mend Machine`;
   if (effortLeft(ctx, w, caster) < 1) return `${caster.name} has no Effort left today`;
@@ -139,7 +144,8 @@ export function castHealInjury(
 ): string | null {
   const caster = member(w, casterId);
   const target = member(w, targetId);
-  if (!caster || !target) return 'no such operator';
+  if (!caster || !target)
+    return elsewhere(w, casterId) ?? elsewhere(w, targetId) ?? 'no such operator';
   if (!caster.prepared.includes('heal-injury')) return `${caster.name} hasn't prepared Heal Injury`;
   if (effortLeft(ctx, w, caster) < 1) return `${caster.name} has no Effort left today`;
   if (strainRoom(ctx, w, target) < 1) return `${target.name} can't bear more System Strain`;

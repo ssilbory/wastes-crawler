@@ -12,6 +12,7 @@ import type {
 import type { Cell, Facing } from '../../../data/schemas/index.ts';
 import { restockEpoch } from '../../../rules/cwn/crawl.ts';
 import { ahead, FACINGS } from '../../../rules/grid.ts';
+import { party } from '../wastes/party.ts';
 import type { WastesContext } from '../wastes/world.ts';
 import { generateLevels } from './generate.ts';
 
@@ -38,9 +39,9 @@ export const emptyNet = (): SiteState['net'] => ({
   sealed: [],
 });
 
-/** Those walking the site: everyone but a hacker left behind, jacked in. */
+/** Those walking the site: the party, but for a hacker left behind, jacked in. */
 export const walkers = (w: WastesWorld): WastesWorld['crew'] =>
-  w.crew.filter((o) => o.id !== w.crawl?.hacker?.id);
+  party(w).filter((o) => o.id !== w.crawl?.hacker?.id);
 
 export const crawlSite = (ctx: WastesContext, id: string): CrawlSite =>
   ctx.crawl.sites.find((s) => s.id === id) as CrawlSite;

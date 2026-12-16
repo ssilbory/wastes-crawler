@@ -2,9 +2,11 @@
 // rig first, then the land, a site and its services, a highway off the map, a wreck, and what a
 // scout saw.
 import type { WastesSite, WastesWorld } from '../data/schemas/cwn/index.ts';
-import { foeName } from '../game/cwn/wastes/encounters.ts';
+import { foeName } from '../game/cwn/wastes/meetings.ts';
 import { route, viewOf } from '../game/cwn/wastes/map.ts';
+import { rigHex } from '../game/cwn/wastes/party.ts';
 import { siteAt } from '../game/cwn/wastes/sites.ts';
+import { paceOf } from '../game/cwn/wastes/travel.ts';
 import { rigDaily, type WastesContext } from '../game/cwn/wastes/world.ts';
 import { wreckAt } from '../game/cwn/wastes/wrecks.ts';
 import { lowFuel } from '../game/cwn/wastes/low-fuel.ts';
@@ -32,15 +34,18 @@ export function servicesOf(site: WastesSite): string[] {
   ];
 }
 
-/** The drive there from the rig: hexes, eighths of the day, days, and fuel. */
+/** The way there: hexes, eighths of the day, days, and, driving, fuel. */
 function drive(ctx: WastesContext, w: WastesWorld, path: readonly Hex[] | null): string {
   const view = viewOf(ctx.content, w.map);
   if (!path) return 'No way there from here.';
-  const t = ctx.content.travel;
+  const t = paceOf(ctx, w);
   const steps = path.reduce((n, x) => n + hexSteps(view.danger(x) === 'road', t), 0);
   const fuel = fuelForSteps(rigDaily(ctx, w), steps, t.stepsPerDay);
   const days = steps / t.stepsPerDay;
-  return `${path.length} hex${path.length === 1 ? '' : 'es'} away: ${steps} eighths of driving (${days.toFixed(1)} days), about ${fuel.toFixed(1)} fuel.`;
+  const away = `${path.length} hex${path.length === 1 ? '' : 'es'} away: ${steps} eighths of`;
+  return w.away
+    ? `${away} walking (${days.toFixed(1)} days).`
+    : `${away} driving (${days.toFixed(1)} days), about ${fuel.toFixed(1)} fuel.`;
 }
 
 export function wastesHexInfo(
@@ -57,14 +62,9 @@ export function wastesHexInfo(
   const offer = work.get(key);
   const offers = offer ? [offer] : [];
   const where = here
-    ? ['The rig is here.']
-    : [
-        drive(
-          ctx,
-          w,
-          preview === undefined ? route(view, w.position, h, ctx.content.travel) : preview,
-        ),
-      ];
+    ? [w.away ? 'The party is here.' : 'The rig is here.']
+    : [drive(ctx, w, preview === undefined ? route(view, w.position, h, paceOf(ctx, w)) : preview)];
+  if (w.away && key === hexKey(rigHex(w))) where.push('The rig is parked here.');
   const site = siteAt(ctx, w, h);
   if (!(w.explored[w.map] ?? []).includes(key))
     return {

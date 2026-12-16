@@ -103,6 +103,8 @@ textarea {
 
 select {
   appearance: none;
+  /* WebKit counts the words a narrow select cuts off as overflow of every box around it. */
+  overflow: hidden;
   padding-right: 26px;
   cursor: pointer;
   /* A small pixel arrow. */

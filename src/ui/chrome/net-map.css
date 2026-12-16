@@ -1,10 +1,20 @@
+.net-map {
+  display: flex;
+  flex-direction: column;
+}
+.net-map > :not(.net-board) {
+  flex: none;
+}
 .net-map-head,
 .net-pick {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
+  padding: 6px 12px;
   gap: 8px;
+}
+.net-map-head > button {
+  margin-left: auto;
 }
 .net-map-head h2 {
   margin: 0;
@@ -16,10 +26,14 @@
   color: var(--avatar);
   font: 1.25rem/1 var(--font-term);
 }
+/* The nodes shrink to fit as many rows as there are: the icon goes to half size, then goes, and
+   then where the node is stands beside what it is. */
 .net-board {
-  --pitch: 132px;
+  --pitch: calc(100cqh / var(--rows));
   position: relative;
-  height: max(344px, calc(var(--rows) * var(--pitch)));
+  flex: 1 1 0;
+  min-height: 0;
+  container-type: size;
   background:
     radial-gradient(circle, #12465970, transparent 44%),
     radial-gradient(#225363 1px, transparent 1px) center / 20px 20px,
@@ -85,10 +99,13 @@
   position: absolute;
   translate: -50% -50%;
   width: min(24%, 116px);
-  height: 96px;
-  display: grid;
+  height: min(96px, var(--pitch) - 12px);
+  min-height: 0;
+  display: flex;
+  flex-flow: column wrap;
+  gap: 0 5px;
   place-content: center;
-  justify-items: center;
+  align-items: center;
   padding: 0;
   background: linear-gradient(150deg, #12354a, #081927 75%);
   color: var(--ink);
@@ -101,6 +118,7 @@
 }
 .net-node svg {
   width: 44px;
+  height: clamp(0px, round(down, var(--pitch) - 58px, 22px), 44px);
   shape-rendering: crispEdges;
   filter: drop-shadow(0 2px 0 #010709);
 }
@@ -109,7 +127,7 @@
   font-size: 1.1rem;
 }
 .net-board .net-node.server {
-  height: 112px;
+  height: min(112px, 100cqh - 24px);
   background: linear-gradient(#195061, #0b2331);
   color: var(--signal);
   box-shadow:
@@ -120,6 +138,7 @@
 }
 .net-node.server svg {
   width: 64px;
+  height: min(64px, 100cqh - 60px);
 }
 .net-board .net-node:hover,
 .net-board .net-node:focus-visible {
@@ -194,62 +213,64 @@
 .net-pick button {
   flex: none;
 }
-.net-map details {
-  border-top: 1px solid var(--trace);
-  padding: 0 12px;
-  color: var(--muted);
-}
-.net-map summary {
-  line-height: 44px;
-  cursor: pointer;
-}
-.net-map details li {
-  margin-bottom: 8px;
-}
-.net-map details button[aria-pressed='true'] {
-  outline: 2px solid var(--signal);
-}
-@media (max-width: 760px) {
-  .net-board {
-    --pitch: 100px;
-    height: max(216px, calc(var(--rows) * var(--pitch)));
-  }
-  .net-board .net-node {
-    height: 75px;
+:is(.net-tall, .net-side) {
+  & .net-board .net-node {
     font-size: 1.05rem;
   }
-  .net-node svg {
+
+  & .net-node svg {
     width: 32px;
+    height: clamp(0px, round(down, var(--pitch) - 50px, 16px), 32px);
   }
-  .net-node small,
-  .net-avatar {
+
+  & .net-node small {
     font-size: 1rem;
   }
-  .net-board .net-node.server {
-    height: 84px;
+
+  & .net-avatar {
+    top: -10px;
+    font-size: 14px;
+    line-height: 1;
   }
-  .net-node.server svg {
+
+  & .net-board .net-node.server {
+    height: min(84px, 100cqh - 24px);
+  }
+
+  & .net-node.server svg {
     width: 44px;
+    height: 44px;
   }
-  .net-lock {
+
+  & .net-lock {
     width: 16px;
     height: 16px;
   }
-  .net-map-head,
-  .net-pick {
-    padding: 6px 8px;
+
+  & .net-map-head,
+  & .net-pick {
+    min-height: 0;
+    padding: 4px 8px;
+    font-size: 0.88rem;
   }
-  .net-pick {
-    font-size: 0.92rem;
-  }
-  .net-board::before,
-  .net-board::after {
+
+  & .net-board::before,
+  & .net-board::after {
     inset: 3px;
   }
-  .net-map-head h2 {
-    font-size: 1.2rem;
-  }
-  .net-map-head span {
+
+  & .net-map-head h2 {
     font-size: 1.1rem;
+  }
+
+  & .net-map-head span {
+    font-size: 1.05rem;
+  }
+}
+
+/* Held sideways there is no room over the map for more than the list's button. */
+.net-side .net-map-head {
+  & h2 {
+    display: none;
   }
 }

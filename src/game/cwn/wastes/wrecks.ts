@@ -4,7 +4,7 @@ import type { WastesContent, WastesWorld } from '../../../data/schemas/cwn/index
 import { roll, rollDie } from '../../../rules/dice.ts';
 import { hexKey, type Hex } from '../../../rules/hex.ts';
 import { createRng, type Rng } from '../../../rules/rng.ts';
-import { meet, pickEncounter } from './encounters.ts';
+import { meet, pickEncounter } from './meetings.ts';
 import { fuelSpace, storeFuel } from './fuel.ts';
 import { viewOf } from './map.ts';
 import { busy } from './sites.ts';
