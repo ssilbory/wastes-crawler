@@ -13,6 +13,7 @@ import { hasTrait } from '../race.ts';
 import { VITALITY_HEALING } from '../../../rules/cwn/graced.ts';
 import { upkeep } from './upkeep.ts';
 import { restPassengers } from './passengers.ts';
+import { faceRigFoes } from './losses.ts';
 import { onFoot, withRig } from './party.ts';
 import { rigNight } from './rig-night.ts';
 import { siteHere } from './sites.ts';
@@ -56,6 +57,7 @@ export function passDay(
   rng: Rng,
   options: DayOptions = {},
 ): void {
+  const { away } = w;
   const rest = options.rest ?? lostRest(ctx, w) === null;
   // The night's shifts worsen an infection too (Sam's call, 8f2).
   worsen(ctx, w, w.steps, ctx.content.travel.stepsPerDay);
@@ -63,8 +65,10 @@ export function passDay(
   w.day += 1;
   w.steps = 0;
   // A parked rig has a night of its own, and those with it rest or don't by it.
-  const rigRest = w.away ? rigNight(ctx, w, w.away, rng) : rest;
-  const rested = (id: string) => (w.away && withRig(w, id) ? rigRest : rest);
+  const rigRest = away ? rigNight(ctx, w, away, rng) : rest;
+  // With the party lost as the night began, those at the rig are all there is.
+  if (away && !w.away) faceRigFoes(w, away);
+  const rested = (id: string) => (away && withRig(w, id) ? rigRest : rest);
   // 2.5.3: the Frail don't heal naturally; Refulgent Vitality heals twice as much (6.3.1.1).
   w.crew = w.crew.map((o) => {
     if (!rested(o.id) || w.frail.some((f) => f.id === o.id)) return o;

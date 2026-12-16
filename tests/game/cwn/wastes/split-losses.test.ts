@@ -15,7 +15,7 @@ import { atSite, lead } from '../crawl/helpers.ts';
 import { hacker, netCtx } from '../net/helpers.ts';
 import { operator } from './helpers.ts';
 import { withCaptive } from './passenger-helpers.ts';
-import { away, calm, dice, fightTo, splitCrew, thugs } from './split-helpers.ts';
+import { away, calm, dice, fightTo, rough, splitCrew, thugs } from './split-helpers.ts';
 
 const ids = (w: WastesWorld) => w.crew.map((o) => o.id);
 
@@ -176,6 +176,29 @@ describe('a party lost to infection', () => {
     if (out.crawl) out.crawl.minutes = 600;
     expect(leaveSite(netCtx(), out)).toBeNull();
     expect([ids(out), out.away, out.crawl]).toEqual([['c'], null, null]);
+  });
+
+  it('leaves those at the rig their own night, and their own rest', () => {
+    const tired = () => {
+      const w = sick();
+      w.crew = w.crew.map((o) => ({ ...o, hp: 2 }));
+      w.strain = { ...w.strain, c: 2 };
+      return w;
+    };
+    const c = (w: WastesWorld) => [w.crew.map((o) => [o.id, o.hp]), w.strain.c];
+    const quiet = tired();
+    expect(spendNight(calm, quiet, dice(), null)).toBeNull();
+    expect([c(quiet), quiet.encounter, quiet.away]).toEqual([[[['c', 3]], 1], null, null]);
+    const raided = tired();
+    expect(spendNight(rough, raided, dice(), null)).toBeNull();
+    expect([c(raided), raided.away]).toEqual([[[['c', 2]], 2], null]);
+    expect(raided.encounter).toMatchObject({ entry: 0, count: 2, hostile: true });
+    expect(raided.encounter).not.toHaveProperty('group');
+    expect(raided.log.at(-1)).toContain('come at the parked rig in the night.');
+    const waiting = tired();
+    away(waiting).rigEncounter = thugs('rig');
+    passDay(rough, waiting, dice());
+    expect([c(waiting), waiting.encounter]).toEqual([[[['c', 2]], 2], thugs()]);
   });
 
   it('does not stop the rig’s night when only those there are lost', () => {

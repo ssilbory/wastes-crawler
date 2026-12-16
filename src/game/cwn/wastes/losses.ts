@@ -40,6 +40,12 @@ export function loseOperator(w: WastesWorld, id: string): void {
   if (w.crawl?.hacker?.id === id) w.crawl.hacker = null;
 }
 
+/** Foes at the rig become the encounter of the crew there, once it is the only group. */
+export function faceRigFoes(w: WastesWorld, away: Away): void {
+  w.encounter = away.rigEncounter;
+  delete w.encounter?.group;
+}
+
 /**
  * The party is dead or carried home, and play goes on from the rig, with any foes there. What the
  * party carried is lost, but for the survivors' linked items and the files on their decks.
@@ -52,8 +58,7 @@ export function playFromRig(w: WastesWorld, away: Away): void {
   w.crawl = null;
   w.net = null;
   w.position = { ...away.rigAt };
-  w.encounter = away.rigEncounter;
-  delete w.encounter?.group;
+  faceRigFoes(w, away);
   const cargo = finds.cargo.map((c) => c.item).join(' and ');
   addLog(
     w,
