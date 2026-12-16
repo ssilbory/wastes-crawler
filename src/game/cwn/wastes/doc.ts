@@ -18,6 +18,7 @@ import { careKey, livingStrain } from './care.ts';
 import { stockRng } from './market.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
+import { turnedBefore } from './infection.ts';
 import { passDays } from './rig-fights.ts';
 import { gain, elsewhere, pack } from './party.ts';
 import { addLog, replaceOperator, type WastesContext } from './world.ts';
@@ -184,6 +185,7 @@ export function install(
     );
   }
   passDays(ctx, w, rng, q.days);
+  if (turnedBefore(w, o, 'they were back on their feet')) return null;
   if (q.days > 0) addLog(w, `Day ${w.day}. ${o.name} is back on their feet.`);
   return null;
 }

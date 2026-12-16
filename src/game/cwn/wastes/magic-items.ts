@@ -9,7 +9,8 @@ import { isMage, learnableSpells } from '../magic.ts';
 import { isSummoner } from '../summoning.ts';
 import { isGraced } from '../graced.ts';
 import { itemOf } from './links.ts';
-import { cureInfection, passSteps } from './infection.ts';
+import { without } from './losses.ts';
+import { cureInfection, passSteps, turnedBefore } from './infection.ts';
 import { effortLeft, strainRoom } from './magic.ts';
 import { summonEffortLeft } from './spirits.ts';
 import { member, elsewhere, pack, packs, present } from './party.ts';
@@ -113,6 +114,7 @@ export function identify(
   if (why) return why;
   const goods = pack(w);
   passSteps(ctx, w, steps);
+  if (turnedBefore(w, o, 'the study was done')) return null;
   const before = itemLabel(ctx, m);
   change(goods, m, { identified: true });
   addLog(w, `${o.name} studies ${before}: it’s ${itemLabel(ctx, { ...m, identified: true })}.`);
@@ -217,17 +219,19 @@ export function study(ctx: WastesContext, w: WastesWorld, who: string, uid: stri
   const why = timeProblem(ctx, w, t.stepsPerShift);
   if (why) return why;
   passSteps(ctx, w, t.stepsPerShift);
+  if (turnedBefore(w, o, 'the shift’s study was done')) return null;
   const done = (g.studied[who] ?? 0) + 1;
   const name = ctx.data.spells.find((s) => s.id === g.spell)?.name ?? g.spell;
   if (done < t.shifts) {
     goods.grimoires = goods.grimoires.map((x) =>
-      x === g ? { ...x, studied: { ...x.studied, [who]: done } } : x,
+      x.uid === uid ? { ...x, studied: { ...x.studied, [who]: done } } : x,
     );
     addLog(w, `${o.name} studies the grimoire of ${name} (${done} of ${t.shifts}).`);
     return null;
   }
-  const studied = Object.fromEntries(Object.entries(g.studied).filter(([k]) => k !== who));
-  goods.grimoires = goods.grimoires.map((x) => (x === g ? { ...x, studied } : x));
+  goods.grimoires = goods.grimoires.map((x) =>
+    x.uid === uid ? { ...x, studied: without(x.studied, who) } : x,
+  );
   replaceOperator(w, who, (x) => ({ ...x, spells: [...x.spells, g.spell] }));
   addLog(w, `${o.name} learns ${name} from the grimoire.`);
   return null;

@@ -25,7 +25,7 @@ import { droneModEffects } from '../mod-effects.ts';
 import { passDays } from './rig-fights.ts';
 import { docHere } from './doc.ts';
 import { garageHere } from './garage.ts';
-import { crewProblem, modCrew, savedText } from './mod-crew.ts';
+import { crewProblem, modCrew, savedText, unfinished } from './mod-crew.ts';
 import {
   gearAt,
   nextSeq,
@@ -192,6 +192,7 @@ export function buildGearMod(
     addLog(w, `Day ${w.day}. ${gear.owner} is gone, and the work with them.`);
     return null;
   }
+  if (unfinished(w, offer.mod.needs, offer.mod.name)) return null;
   refit(ctx, w, place, [...now.target.mods, { id, seq: nextSeq(w), paid }]);
   addLog(w, `Day ${w.day}. ${offer.mod.name} is done.`);
   return null;

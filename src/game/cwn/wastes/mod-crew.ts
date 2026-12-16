@@ -3,6 +3,7 @@ import type { Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { canBuildMod, modBill, type ModBill, type ModNeeds } from '../../../rules/cwn/mods.ts';
 import { modTech } from '../gear-mods.ts';
 import { pack, present } from './party.ts';
+import { addLog } from './world.ts';
 
 export interface ModCrew {
   /** Those with every skill the mod needs. */
@@ -45,6 +46,13 @@ export function crewProblem(w: WastesWorld, needs: ModNeeds, crew: ModCrew): str
   if (crew.techs.length === 0) return `needs a tech with ${needsText(needs)}`;
   const { components } = crew.bill;
   return pack(w).components < components ? `needs ${components} special components` : null;
+}
+
+/** Says, after a build's days, that no one left can finish it; true if so. */
+export function unfinished(w: WastesWorld, needs: ModNeeds, name: string): boolean {
+  if (present(w).some((o) => canBuildMod(modTech(o), needs))) return false;
+  addLog(w, `Day ${w.day}. No one is left who can finish ${name}.`);
+  return true;
 }
 
 /** ", saving 2 special components": what stripping or calling off a mod gives back, in words. */

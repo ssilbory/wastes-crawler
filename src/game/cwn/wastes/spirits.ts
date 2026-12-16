@@ -11,7 +11,7 @@ import { operatorSheet } from '../sheet.ts';
 import { elsewhere } from './party.ts';
 import { addLog, type WastesContext } from './world.ts';
 import { linksOf } from './links.ts';
-import { passSteps } from './infection.ts';
+import { passSteps, turnedBefore } from './infection.ts';
 import { isMage } from '../magic.ts';
 
 type Spirit = WastesWorld['spirits'][number];
@@ -83,6 +83,7 @@ export function ritualSummon(
   const left = summonEffortLeft(ctx, w, o);
   if (left < cost) return `${o.name} needs ${cost} Summoner Effort and has ${left}`;
   passSteps(ctx, w, 1);
+  if (turnedBefore(w, o, 'the ritual was done')) return null;
   w.summonEffort = { ...w.summonEffort, [o.id]: left - cost };
   const n = Math.max(0, ...w.spirits.map((s) => Number(s.id.split('-').at(-1)))) + 1;
   const spirit: Spirit = {

@@ -19,7 +19,7 @@ import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
 import { DAY_SPENT } from './travel.ts';
 import { passDays } from './rig-fights.ts';
 import { operatorSheet } from '../sheet.ts';
-import { cureInfection, passSteps } from './infection.ts';
+import { cureInfection, passSteps, turnedBefore } from './infection.ts';
 import { elsewhere, present } from './party.ts';
 import { addLog, replaceOperator, type WastesContext } from './world.ts';
 
@@ -145,7 +145,6 @@ export function treatInfection(
 export function bedRest(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
   const why = busy(w);
   if (why) return why;
-  const { away } = w;
   const resting = new Set(present(w).map((o) => o.id));
   if (!w.frail.some((f) => resting.has(f.id))) return 'no one is Frail';
   if (siteHere(ctx, w)?.kind !== 'settlement') return 'rest up in a settlement';
@@ -157,8 +156,10 @@ export function bedRest(ctx: WastesContext, w: WastesWorld, rng: Rng): string | 
   );
   if (!docHere(ctx, w) && !medic) return 'bed rest needs a doc, or a medic with a medkit';
   passDays(ctx, w, rng, BED_REST_DAYS);
-  // The party on bed rest turned, so no one was cured.
-  if (away && (w.over || w.away !== away)) return null;
+  if (!w.frail.some((f) => resting.has(f.id))) {
+    addLog(w, `Day ${w.day}. No one Frail is left to cure.`);
+    return null;
+  }
   addLog(w, `Day ${w.day}. A week of bed rest cures the ${w.away ? 'party' : 'crew'}'s Frailty.`);
   w.frail = w.frail.filter((f) => !resting.has(f.id));
   return null;
@@ -194,6 +195,7 @@ export function therapy(
   const unpaid = paymentProblem(siteHere(ctx, w) as WastesSite, pay) ?? payFor(ctx, w, fee, pay);
   if (unpaid) return unpaid;
   passDays(ctx, w, rng, THERAPY_DAYS);
+  if (turnedBefore(w, o, 'the week of therapy was over')) return null;
   const after = opIn(w, operatorId) as Operator;
   update(w, { ...after, alienation: after.alienation - 1 });
   addLog(w, `Day ${w.day}. A week of therapy eases ${o.name}'s Alienation.`);

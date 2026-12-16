@@ -5,7 +5,7 @@ import { livePicks } from './mod-crew.ts';
 import { packs, party } from './party.ts';
 import { addLog } from './world.ts';
 
-const without = <T>(r: Record<string, T>, id: string): Record<string, T> =>
+export const without = <T>(r: Record<string, T>, id: string): Record<string, T> =>
   Object.fromEntries(Object.entries(r).filter(([k]) => k !== id));
 /** Drops the "operator:thing" keys kept for this operator. */
 const withoutTheirs = <T>(r: Record<string, T>, id: string): Record<string, T> =>

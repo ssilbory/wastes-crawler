@@ -18,6 +18,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { focusLevel, modTech } from '../gear-mods.ts';
 import { modsOf } from '../vehicle-mods.ts';
 import { passDay } from './day.ts';
+import { turnedBefore } from './infection.ts';
 import { fitProblem, garageHere, neededBy } from './garage.ts';
 import { modCrew, needsText } from './mod-crew.ts';
 import { payFor, type Payment } from './money.ts';
@@ -68,6 +69,12 @@ export function aceOffers(ctx: WastesContext, w: WastesWorld): AceOffer[] {
     });
 }
 
+/** Takes the free mod off the rig; fuel past a smaller tank is lost. */
+function takeAceOff(ctx: WastesContext, w: WastesWorld): void {
+  delete w.rig.ace;
+  w.rig.fuel = Math.min(w.rig.fuel, fittedTank(ctx, w));
+}
+
 /** Builds the free mod onto the rig in place of any before it, and waits out the days. */
 export function buildAceMod(
   ctx: WastesContext,
@@ -92,6 +99,10 @@ export function buildAceMod(
     `${driver.name} builds ${offer.mod.name} onto the rig for free: ${offer.days} days, $${offer.dollars} of rent.`,
   );
   for (let i = 0; i < offer.days; i++) passDay(ctx, w, rng);
+  if (turnedBefore(w, driver, `${offer.mod.name} was done`)) {
+    takeAceOff(ctx, w);
+    return null;
+  }
   addLog(w, `Day ${w.day}. ${offer.mod.name} is done.`);
   return null;
 }
@@ -114,8 +125,7 @@ export function stripAceMod(ctx: WastesContext, w: WastesWorld, rng: Rng): strin
   const why = aceStripProblem(ctx, w);
   if (why) return why;
   const { mod } = w.rig.ace as AceMod;
-  delete w.rig.ace;
-  w.rig.fuel = Math.min(w.rig.fuel, fittedTank(ctx, w));
+  takeAceOff(ctx, w);
   addLog(w, `The crew spends the day stripping ${modName(ctx, mod)} off the rig.`);
   passDay(ctx, w, rng);
   return null;

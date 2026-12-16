@@ -108,7 +108,7 @@ describe('work that needs the rig, or someone who isn’t there', () => {
       w.infected = ['a', 'b'].filter((id) => !stay.includes(id));
       leaveRig(townCtx, w, { stay });
       expect(bedRest(townCtx, w, dice())).toBeNull();
-      expect(w.log.join()).not.toContain('bed rest');
+      expect(w.log.join()).not.toContain('cures');
       return w;
     };
     const w = rest(['b']);

@@ -12,6 +12,7 @@ import { WRITE_MIN_PROGRAM, writeCapacity, writeDays } from '../../../rules/cwn/
 import type { Rng } from '../../../rules/rng.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
+import { turnedBefore } from './infection.ts';
 import { passDays } from './rig-fights.ts';
 import { atRig, transferBlock } from './storage.ts';
 import { elsewhere } from './party.ts';
@@ -95,6 +96,7 @@ export function writeProgram(
   const days = writeDays(skill);
   addLog(w, `${o.name} sits down to write ${program.name}: ${days} days.`);
   passDays(ctx, w, rng, days);
+  if (turnedBefore(w, o, `${program.name} was written`)) return null;
   const writer = opIn(w, operatorId) as Operator;
   update(w, {
     ...writer,
