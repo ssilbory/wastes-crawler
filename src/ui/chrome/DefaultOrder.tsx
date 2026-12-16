@@ -26,7 +26,7 @@ function load(actor: string): Preset {
 /** An explicit single order, chosen from the same legal commands as the combat menu. */
 export function DefaultOrder(props: {
   actor: string;
-  commands: Command[];
+  commands: readonly Command[];
   onAct: (action: Action) => void;
 }) {
   const [preset, setPreset] = useState(() => load(props.actor));
@@ -42,7 +42,7 @@ export function DefaultOrder(props: {
     return action.kind === preset;
   });
   return (
-    <div class="cmd-group">
+    <div class="cmd-group default-order">
       <label class="field">
         Default order
         <select

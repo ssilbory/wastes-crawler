@@ -11,13 +11,19 @@ export const STRIP_X: Record<'party' | 'enemy', Record<Band, number>> = {
   party: { melee: 535, close: 625, far: 775, extreme: 925 },
   enemy: { melee: 465, close: 375, far: 225, extreme: 75 },
 };
-const TOP = 30;
-const BOTTOM = 14;
-const GAP = 8;
+export const TOP = 30;
+export const BOTTOM = 14;
+export const GAP = 8;
 /** A vehicle's height before its riders, each rider's line, and someone on foot. */
-const VEHICLE = 82;
-const RIDER = 15;
+export const VEHICLE = 82;
+export const RIDER = 15;
 const PERSON = 66;
+/** Half the width of a vehicle or someone on foot, and from one column of riders to the next. */
+const HALF = 48;
+export const RIDER_WIDE = 100;
+
+/** The longest names for units side by side with no gap. */
+export const CLOSE_LETTERS = { name: 14, rider: 8 };
 
 /** Which side of a unit its floating numbers go. */
 export type FloatSide = 'left' | 'right';
@@ -28,16 +34,43 @@ export interface StripUnit {
   x: number;
   y: number;
   floatSide: FloatSide;
+  /** Riders in each of their columns; all in one, if not given. */
+  rows?: number;
 }
 
 export interface Strip {
   width: number;
   height: number;
   units: StripUnit[];
+  /** The range bands' names along the top. */
+  bands: { text: string; x: number }[];
+  /** The longest names that don't run into the next unit's. */
+  letters: { name: number; rider: number };
 }
 
-const heightOf = (u: Pick<FieldUnit, 'chip' | 'riders'>) =>
-  u.chip.vehicle ? VEHICLE + u.riders.length * RIDER : PERSON;
+type Carried = Pick<FieldUnit, 'chip' | 'riders'> & { rows?: number };
+
+export const heightOf = (u: Carried) =>
+  u.chip.vehicle ? VEHICLE + Math.min(u.riders.length, u.rows ?? Infinity) * RIDER : PERSON;
+
+/** How many columns a vehicle's riders take. */
+export const riderColumns = (riders: number, rows = riders) =>
+  Math.max(1, Math.ceil(riders / Math.max(1, rows)));
+
+const BAND_NAME: Record<Band, string> = {
+  melee: 'Melee',
+  close: 'Close',
+  far: 'Far',
+  extreme: 'Extreme',
+};
+
+/** A band's name, pointing away from the melee on its side. */
+export const bandName = (side: 'party' | 'enemy', band: Band): string =>
+  band === 'melee'
+    ? BAND_NAME.melee
+    : side === 'party'
+      ? `${BAND_NAME[band]} ›`
+      : `‹ ${BAND_NAME[band]}`;
 
 /** Two columns this far either side of the band's spot, once a band holds three or more. */
 const STAGGER = 48;
@@ -51,9 +84,14 @@ export const FLOAT_ROOM = 90;
  * Away from the other side (the crew right, the foes left), or outward from the other column,
  * unless that runs off the road's end.
  */
-function floatSide(side: 'party' | 'enemy', x: number, col: number | null): FloatSide {
+export function floatSide(
+  side: 'party' | 'enemy',
+  x: number,
+  col: number | null,
+  width = STRIP_WIDTH,
+): FloatSide {
   const want = col === null ? (side === 'party' ? 'right' : 'left') : col ? 'right' : 'left';
-  if (want === 'right' && x + FLOAT_X + FLOAT_ROOM > STRIP_WIDTH) return 'left';
+  if (want === 'right' && x + FLOAT_X + FLOAT_ROOM > width) return 'left';
   if (want === 'left' && x - FLOAT_X - FLOAT_ROOM < 0) return 'right';
   return want;
 }
@@ -65,6 +103,7 @@ function floatSide(side: 'party' | 'enemy', x: number, col: number | null): Floa
 export function roadStrip(party: FieldSide, enemy: FieldSide): Strip {
   const units: StripUnit[] = [];
   let tallest = TOP;
+  let crowded = false;
   for (const [side, list] of [
     ['party', party],
     ['enemy', enemy],
@@ -72,6 +111,7 @@ export function roadStrip(party: FieldSide, enemy: FieldSide): Strip {
     for (const band of BANDS) {
       const group = list[band];
       const zig = group.length > 2;
+      crowded ||= zig;
       const bottoms = [TOP, TOP];
       group.forEach((u, i) => {
         const col = zig ? i % 2 : 0;
@@ -88,7 +128,21 @@ export function roadStrip(party: FieldSide, enemy: FieldSide): Strip {
       });
     }
   }
-  return { width: STRIP_WIDTH, height: Math.max(tallest, TOP + VEHICLE) + BOTTOM, units };
+  return {
+    width: STRIP_WIDTH,
+    height: Math.max(tallest, TOP + VEHICLE) + BOTTOM,
+    units,
+    bands: [
+      { text: BAND_NAME.melee, x: STRIP_WIDTH / 2 },
+      ...(['party', 'enemy'] as const).flatMap((side) =>
+        (['close', 'far', 'extreme'] as const).map((band) => ({
+          text: bandName(side, band),
+          x: STRIP_X[side][band],
+        })),
+      ),
+    ],
+    letters: crowded ? CLOSE_LETTERS : { name: 24, rider: 16 },
+  };
 }
 
 /** Where a unit's vehicle or figure stands, down from the unit's top. */
@@ -103,17 +157,17 @@ export interface Box {
 
 /** The box around a unit's vehicle or figure, relative to the unit. */
 export const chipBox = (chip: FieldChip): Box => ({
-  x: -48,
+  x: -HALF,
   y: 0,
-  width: 96,
+  width: 2 * HALF,
   height: unitBase(chip) + 12,
 });
 
-/** The line of a vehicle's `i`th rider, relative to the unit. */
-export const riderBox = (chip: FieldChip, i: number): Box => ({
-  x: -48,
-  y: unitBase(chip) + 25 + i * RIDER,
-  width: 96,
+/** The line of a vehicle's `i`th of `riders`, `rows` to a column, relative to the unit. */
+export const riderBox = (chip: FieldChip, i: number, riders = i + 1, rows = riders): Box => ({
+  x: -HALF + (Math.floor(i / rows) - (riderColumns(riders, rows) - 1) / 2) * RIDER_WIDE,
+  y: unitBase(chip) + 25 + (i % rows) * RIDER,
+  width: 2 * HALF,
   height: 14,
 });
 
@@ -153,13 +207,13 @@ function trim(lists: readonly (readonly Float[])[], room: number): Float[][] {
  * side, each as near its own line as the column allows, kept within the unit's height.
  */
 export function unitFx(
-  unit: Pick<StripUnit, 'chip' | 'riders' | 'floatSide'>,
+  unit: Pick<StripUnit, 'chip' | 'riders' | 'floatSide' | 'rows'>,
   floats: ReadonlyMap<string, readonly Float[]>,
 ): StripFx[] {
   const spots = [
     { id: unit.chip.id, box: chipBox(unit.chip), y: 26 },
     ...unit.riders.map((r, i) => {
-      const box = riderBox(unit.chip, i);
+      const box = riderBox(unit.chip, i, unit.riders.length, unit.rows);
       return { id: r.id, box, y: box.y + 11 };
     }),
   ].flatMap((s) => {
@@ -181,6 +235,7 @@ export function unitFx(
   last = bottom + FLOAT_LINE;
   for (const c of [...column].reverse()) last = c.y = Math.min(c.y, last - FLOAT_LINE);
   const right = unit.floatSide === 'right';
+  const out = FLOAT_X + ((riderColumns(unit.riders.length, unit.rows) - 1) * RIDER_WIDE) / 2;
   return spots.map(({ id, box, hit }, i) => ({
     id,
     flash: hit,
@@ -189,7 +244,7 @@ export function unitFx(
       .filter((c) => c.i === i)
       .map(({ f, delay, y }) => ({
         ...f,
-        x: right ? FLOAT_X : -FLOAT_X,
+        x: right ? out : -out,
         y,
         anchor: right ? ('start' as const) : ('end' as const),
         delay,

@@ -1,72 +1,19 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { ChaseArt } from '../../render/chase-art.ts';
-import { RoadWake, VehicleArt } from './VehicleArt.tsx';
 import type { FieldChip, FieldSide } from '../../render/cwn-field.ts';
-import { FIELD_ART, FIELD_TRIM } from '../../render/field-art.ts';
 import type { Float } from '../../render/fight-fx.ts';
-import {
-  chipBox,
-  riderBox,
-  roadStrip,
-  STRIP_X,
-  unitBase,
-  unitFx,
-  type StripFx,
-} from '../../render/road-strip.ts';
-import type { Band } from '../../rules/cwn/bands.ts';
+import { fitStrip } from '../../render/road-fit.ts';
+import { unitFx } from '../../render/road-strip.ts';
+import { usePan } from '../use-pan.ts';
+import { RoadFx, RoadUnit } from './RoadUnit.tsx';
 
-const BAND_NAME: Record<Band, string> = {
-  melee: 'Melee',
-  close: 'Close',
-  far: 'Far',
-  extreme: 'Extreme',
-};
-
-/** Something on the strip that can be clicked, and reached with the keyboard. */
-function pickable(chip: FieldChip, onPick: ((c: FieldChip) => void) | null, selected: boolean) {
-  if (!onPick) return {};
-  return {
-    role: 'button' as const,
-    tabIndex: 0,
-    'aria-label': chip.detail,
-    'aria-pressed': selected,
-    onClick: () => onPick(chip),
-    onKeyDown: (e: KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        onPick(chip);
-      }
-    },
-  };
-}
-
-const hpLevel = (health: number) => (health > 0.5 ? 'ok' : health > 0.25 ? 'hurt' : 'low');
-
-/** One combatant's flash and numbers, as BattleField shows them (fight-fx.css). */
-function Fx(props: { fx: StripFx }) {
-  const { box, floats } = props.fx;
-  return (
-    <g class={`fx fx-svg ${props.fx.flash}`} aria-hidden="true">
-      <rect class="fx-box" x={box.x} y={box.y} width={box.width} height={box.height} />
-      {floats.map((f, i) => (
-        <text
-          key={i}
-          class={`float ${f.kind}`}
-          x={f.x}
-          y={f.y}
-          style={{ animationDelay: `${f.delay}s`, textAnchor: f.anchor }}
-        >
-          {f.text}
-        </text>
-      ))}
-    </g>
-  );
-}
+/** Pixels from the edge of the box within which a unit counts as out of view. */
+const EDGE = 52;
 
 /**
  * A road fight drawn as the chase strip (Sam's ask, 2026-11-29): the vehicles by range band on
  * the road, the crew in front, riders listed under their vehicle. Click a vehicle or someone on
- * foot to aim at it, or one of the crew to give them orders.
+ * foot to aim at it, or one of the crew to give them orders. Where the road can't be drawn whole
+ * at a readable size it drags sideways like the zoomed map, starting at the rig.
  */
 export function RoadStrip(props: {
   party: FieldSide;
@@ -79,9 +26,35 @@ export function RoadStrip(props: {
   canPick: (c: FieldChip) => boolean;
   onPick: (c: FieldChip) => void;
 }) {
-  const strip = roadStrip(props.party, props.enemy);
-  const { width, height } = strip;
+  const box = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
+  const [room, setRoom] = useState<{ width: number; height: number } | null>(null);
+  const { strip, scale } = fitStrip(props.party, props.enemy, room);
+  const { height } = strip;
+  // A strip drawn narrower than its box gets more road at both ends.
+  const width = Math.max(strip.width, room ? room.width / scale : 0);
+  const left = (strip.width - width) / 2;
+  const pans = room !== null && width * scale > room.width + 1;
+  const { panning, handlers } = usePan(box, pans);
+
+  const measure = () => {
+    const el = box.current;
+    const road = svg.current;
+    if (!el || !road || el.clientWidth === 0) return;
+    // The box grows with the road up to what the screen can spare: a road too tall finds out.
+    const drawn = road.style.height;
+    road.style.height = '200vh';
+    const next = { width: el.clientWidth, height: el.clientHeight };
+    road.style.height = drawn;
+    setRoom((old) => (old?.width === next.width && old.height === next.height ? old : next));
+  };
+  useLayoutEffect(measure);
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(measure);
+    if (box.current) observer.observe(box.current);
+    return () => observer.disconnect();
+  }, []);
+
   const previousX = useRef(new Map<string, number>());
   const [braking, setBraking] = useState<ReadonlySet<string>>(new Set());
   useLayoutEffect(() => {
@@ -93,137 +66,84 @@ export function RoadStrip(props: {
     previousX.current = new Map(strip.units.map(({ chip, x }) => [chip.id, x]));
     setBraking(movement);
   }, [props.stamp]);
+
+  /** Where a combatant, or the vehicle they ride in, is drawn across the strip. */
+  const placeOf = (id: string | null) => {
+    const unit = strip.units.find((u) => u.chip.id === id || u.riders.some((r) => r.id === id));
+    return unit ? (unit.x - left) * scale : null;
+  };
+  const rig = strip.units.find(({ chip }) => chip.side === 'party' && chip.vehicle && !chip.out);
   useLayoutEffect(() => {
-    const field = svg.current?.parentElement;
-    if (!field || !svg.current || field.scrollWidth <= field.clientWidth) return;
-    const selected = props.target ?? props.actor;
-    const unit = strip.units.find(
-      ({ chip, riders }) => chip.id === selected || riders.some((r) => r.id === selected),
-    );
-    if (!unit) return;
-    const x = (unit.x / width) * svg.current.clientWidth;
-    if (x < field.scrollLeft + 52 || x > field.scrollLeft + field.clientWidth - 52)
-      field.scrollLeft = x - field.clientWidth / 2;
-  }, [props.actor, props.target, props.stamp]);
+    const x = placeOf(rig?.chip.id ?? props.actor);
+    if (box.current && x !== null) box.current.scrollLeft = x - box.current.clientWidth / 2;
+  }, [pans, strip.width, scale]);
+  const aimed = useRef(props.target);
+  useLayoutEffect(() => {
+    const el = box.current;
+    const x = placeOf(props.target);
+    const picked = aimed.current !== props.target;
+    aimed.current = props.target;
+    if (!el || x === null || !picked) return;
+    if (x < el.scrollLeft + EDGE || x > el.scrollLeft + el.clientWidth - EDGE)
+      el.scrollLeft = x - el.clientWidth / 2;
+  }, [props.target]);
+
   const state = (id: string) =>
     id === props.actor ? ' rs-acting' : id === props.target ? ' rs-target' : '';
-  const pick = (c: FieldChip) => (props.canPick(c) ? props.onPick : null);
   return (
-    <svg
-      ref={svg}
-      class="road-strip"
-      viewBox={`0 0 ${width} ${height}`}
-      role="group"
-      aria-label="The road"
+    <div
+      ref={box}
+      class={`battle-field road${pans ? ' pans' : ''}${panning ? ' panning' : ''}`}
+      data-scrolls="map"
+      {...handlers}
     >
-      <rect class="chase-ground" x={0} y={0} width={width} height={height} />
-      <rect class="chase-road" x={0} y={14} width={width} height={height - 22} />
-      <line class="chase-dashes" x1={0} x2={width} y1={height / 2 + 4} y2={height / 2 + 4} />
-      <text class="rs-band" x={width / 2} y={11}>
-        Melee
-      </text>
-      {(['party', 'enemy'] as const).flatMap((side) =>
-        (['close', 'far', 'extreme'] as const).map((band) => (
-          <text key={`${side}-${band}`} class="rs-band" x={STRIP_X[side][band]} y={11}>
-            {side === 'party' ? '' : '‹ '}
-            {BAND_NAME[band]}
-            {side === 'party' ? ' ›' : ''}
+      <svg
+        ref={svg}
+        class="road-strip"
+        viewBox={`${left} 0 ${width} ${height}`}
+        style={room ? { width: `${width * scale}px`, height: `${height * scale}px` } : undefined}
+        role="group"
+        aria-label="The road"
+      >
+        <rect class="chase-ground" x={left} y={0} width={width} height={height} />
+        <rect class="chase-road" x={left} y={14} width={width} height={height - 22} />
+        <line
+          class="chase-dashes"
+          x1={left}
+          x2={left + width}
+          y1={height / 2 + 4}
+          y2={height / 2 + 4}
+        />
+        {strip.bands.map(({ text, x }) => (
+          <text key={text} class="rs-band" x={x} y={11}>
+            {text}
           </text>
-        )),
-      )}
-      {strip.units.map(({ chip, riders, x, y }) => {
-        const art = chip.vehicle ? (chip.art as ChaseArt) : null;
-        const base = unitBase(chip);
-        const box = chipBox(chip);
-        return (
+        ))}
+        {strip.units.map((unit) => (
+          <RoadUnit
+            key={unit.chip.id}
+            unit={unit}
+            letters={strip.letters}
+            braking={braking.has(unit.chip.id)}
+            stamp={props.stamp}
+            state={state}
+            pick={(c) => (props.canPick(c) ? props.onPick : null)}
+          />
+        ))}
+        {/* Drawn after every unit, so no neighbour's art covers a number. */}
+        {strip.units.map((unit) => (
           <g
-            key={chip.id}
-            class={`rs-unit rs-${chip.side}${chip.out ? ' rs-out' : ''}`}
-            style={{ transform: `translate(${x}px, ${y}px)` }}
+            key={unit.chip.id}
+            class={`rs-unit rs-${unit.chip.side}`}
+            style={{ transform: `translate(${unit.x}px, ${unit.y}px)` }}
           >
-            {art && !chip.out && (
-              <g transform={`translate(0 ${base})`}>
-                <RoadWake key={props.stamp} art={art} braking={braking.has(chip.id)} />
-              </g>
-            )}
-            <g
-              class={`rs-pick${state(chip.id)}`}
-              {...pickable(chip, pick(chip), Boolean(state(chip.id)))}
-            >
-              <title>{chip.detail}</title>
-              <rect class="rs-hit" x={box.x} y={box.y} width={box.width} height={box.height} />
-              <text class="rs-name" y={10}>
-                {chip.name}
-              </text>
-              {art ? (
-                <g transform={`translate(0 ${base})`}>
-                  <VehicleArt art={art} />
-                </g>
-              ) : (
-                <g transform={`translate(-17 ${base - 32}) scale(1.4)`}>
-                  <path class="rs-body" d={FIELD_ART[chip.art as keyof typeof FIELD_ART]} />
-                  <path class="figure-trim" d={FIELD_TRIM[chip.art as keyof typeof FIELD_ART]} />
-                </g>
-              )}
-              {state(chip.id) && (
-                <path
-                  class="rs-brackets"
-                  d={`M-43 20v-6h7M43 20v-6h-7M-43 ${base}v6h7M43 ${base}v6h-7`}
-                />
-              )}
-              <rect class="rs-hp-back" x={-36} y={base + 4} width={72} height={5} />
-              <rect
-                class={`rs-hp rs-hp-${hpLevel(chip.health)}`}
-                x={-36}
-                y={base + 4}
-                width={72 * chip.health}
-                height={5}
-              />
-              <text class="rs-nums" y={base + 20}>
-                {chip.hp}/{chip.maxHp}
-                {chip.status ? ` ${chip.status}` : ''}
-              </text>
-            </g>
-            {riders.map((r, i) => {
-              const line = riderBox(chip, i);
-              return (
-                <g
-                  key={r.id}
-                  class={`rs-pick rs-rider${r.out ? ' rs-out' : ''}${state(r.id)}`}
-                  {...pickable(r, pick(r), Boolean(state(r.id)))}
-                >
-                  <title>{r.detail}</title>
-                  <rect
-                    class="rs-hit"
-                    x={line.x}
-                    y={line.y}
-                    width={line.width}
-                    height={line.height}
-                  />
-                  <text y={line.y + 11}>
-                    {r.tags.includes('driving') ? '⊙ ' : ''}
-                    {r.name} {r.hp}/{r.maxHp}
-                    {r.status ? ` ${r.status}` : ''}
-                  </text>
-                </g>
-              );
-            })}
+            {unitFx(unit, props.floats).map((fx) => (
+              // Keyed by the step, so each step plays its flash and numbers afresh.
+              <RoadFx key={`${fx.id}-${props.stamp}`} fx={fx} />
+            ))}
           </g>
-        );
-      })}
-      {/* Drawn after every unit, so no neighbour's art covers a number. */}
-      {strip.units.map(({ chip, riders, x, y, floatSide }) => (
-        <g
-          key={chip.id}
-          class={`rs-unit rs-${chip.side}`}
-          style={{ transform: `translate(${x}px, ${y}px)` }}
-        >
-          {unitFx({ chip, riders, floatSide }, props.floats).map((fx) => (
-            // Keyed by the step, so each step plays its flash and numbers afresh.
-            <Fx key={`${fx.id}-${props.stamp}`} fx={fx} />
-          ))}
-        </g>
-      ))}
-    </svg>
+        ))}
+      </svg>
+    </div>
   );
 }

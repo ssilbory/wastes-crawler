@@ -1,0 +1,137 @@
+/* The chips of battle-field.css in a crowded fight, smaller by steps (BattleField.tsx). */
+
+/* Compact: two lines each, with no notes. */
+[data-density='compact'] {
+  & .bf-band {
+    gap: 3px;
+  }
+
+  & .bf-chip {
+    grid-template-areas: 'art name nums' 'art hp hp';
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 2px 4px;
+  }
+
+  & .bf-art {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+:is([data-density='compact'], [data-density='slim'], [data-density='token'], [data-density='tiny'])
+  :is(.bf-tags, .bf-status, .bf-owner) {
+  display: none;
+}
+
+/* Slim and smaller: the bands run on, each chip as wide as it needs, and foes out of the fight go. */
+:is([data-density='slim'], [data-density='token'], [data-density='tiny']) {
+  & .bf-side {
+    padding: 2px 4px 4px;
+  }
+
+  & .bf-bands {
+    flex-wrap: wrap;
+    gap: 3px;
+    align-content: start;
+  }
+
+  & :is(.bf-band, .bf-unit, .bf-riders) {
+    display: contents;
+  }
+
+  & .bf-band:not(:has(.bf-chip:not(.bf-enemy.bf-out), .fx)) {
+    display: none;
+  }
+
+  & .bf-band h3 {
+    align-self: center;
+  }
+
+  & .bf-art,
+  & .bf-enemy.bf-out:not(:has(.fx)) {
+    display: none;
+  }
+
+  & .bf-chip {
+    flex: 1 1 6.4rem;
+    grid-template-areas: 'name nums' 'hp hp';
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: auto;
+    max-width: 11rem;
+    padding: 1px 4px 2px;
+    font-size: 0.74rem;
+  }
+
+  & .bf-hp {
+    height: 4px;
+  }
+}
+
+:is([data-density='token'], [data-density='tiny']) {
+  & .bf-side {
+    display: flex;
+    gap: 6px;
+  }
+
+  & .bf-side h2 {
+    flex: none;
+    width: 3.2rem;
+    margin: 0;
+    font-size: 0.7rem;
+    border: 0;
+  }
+
+  & .bf-bands {
+    gap: 2px;
+  }
+
+  & .bf-chip {
+    flex: 0 1 auto;
+    grid-template-areas: 'name' 'hp';
+    grid-template-columns: minmax(2.2rem, auto);
+    padding: 1px 3px 2px;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  & .bf-token {
+    display: block;
+  }
+
+  & .float,
+  & .float.miss,
+  & .float.turned {
+    font-size: 0.75rem;
+  }
+
+  /* Still read out. */
+  & :is(.bf-name, .bf-nums) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* No smaller than this, and no larger in large text: every target has to show. */
+[data-density='tiny'] {
+  & .bf-chip {
+    grid-template-columns: minmax(28px, auto);
+    padding: 1px 2px 2px;
+    font-size: 10px;
+  }
+
+  & .bf-side {
+    display: block;
+    padding: 2px;
+  }
+
+  & .bf-side h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

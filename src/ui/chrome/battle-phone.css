@@ -1,0 +1,210 @@
+/* A Chrome fight on a phone (fight-layout.ts). Held upright, the field takes what the orders leave
+   it, so its height never changes with the tab; held sideways, it stands beside them. */
+.battle-tall {
+  grid-template:
+    'bar' auto
+    'turn' auto
+    'field' minmax(0, 1fr)
+    'note' auto
+    'orders' 290px / minmax(0, 1fr);
+  gap: 4px;
+  padding: 8px 8px 6px;
+}
+
+.battle-side {
+  grid-template:
+    'bar turn' auto
+    'field orders' minmax(0, 1fr)
+    'note orders' auto / minmax(0, 46fr) minmax(0, 54fr);
+  gap: 4px 6px;
+  padding: 6px 8px;
+}
+
+.battle-side.battle-idle {
+  grid-template:
+    'bar bar' auto
+    'field orders' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+}
+
+:is(.battle-tall, .battle-side).battle-idle > .log-window {
+  grid-area: orders;
+}
+
+:is(.battle-tall, .battle-side).battle-idle > .battle-note {
+  display: none;
+}
+
+:is(.battle-tall, .battle-side) {
+  & .battle-bar {
+    gap: 4px;
+    min-height: 0;
+    padding: 0 0 0 46px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  & .battle-bar h1 {
+    flex: 1 1 0;
+    font-size: 1.15rem;
+    line-height: 1;
+    white-space: normal;
+  }
+
+  & .battle-bar .actions {
+    gap: 4px;
+  }
+
+  & .battle-bar button {
+    max-width: 4.6rem;
+    padding: 2px 6px;
+    font-size: 0.85rem;
+    line-height: 1.1;
+  }
+
+  & .battle-note {
+    max-width: none;
+    font-size: 0.8rem;
+  }
+
+  /* The name over what they have left to do. */
+  & .pick-line > button {
+    flex-direction: column;
+    gap: 0;
+    align-items: center;
+    min-width: 5.4rem;
+    padding: 2px 4px;
+    font-size: 0.85rem;
+    line-height: 1.15;
+  }
+
+  & .pick-name {
+    max-width: 100%;
+  }
+
+  & .acting-pips {
+    font-size: 0.66rem;
+  }
+
+  & .pick-arrow {
+    padding: 2px 6px;
+  }
+
+  & .sheet {
+    padding: 3px 5px;
+  }
+
+  & .battle-orders,
+  & .cmd-panel {
+    gap: 4px;
+  }
+
+  /* The turn row says whose orders these are and what they have left. */
+  & .orders-head h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  & .orders-head.no-aim {
+    display: contents;
+  }
+
+  & .orders-head .field {
+    flex: 1 1 auto;
+    margin: 0;
+  }
+
+  & .orders-head select {
+    flex: 1 1 0;
+    max-width: none;
+  }
+
+  & .orders-tabs {
+    gap: 4px;
+  }
+
+  & .orders-tabs button {
+    flex: 1 1 auto;
+    padding: 2px 8px;
+  }
+
+  /* Two columns, filled in order, with no headings. */
+  & .cmd-groups {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  & .cmd-group {
+    display: contents;
+  }
+
+  & .cmd-group h3 {
+    display: none;
+  }
+
+  & :is(.cmd-group, .order-form) button {
+    padding: 2px 6px;
+    font-size: 0.85rem;
+    line-height: 1.1;
+  }
+
+  & .cmd-group .field {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  & .cmd-group select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  & .order-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  & .order-form .field {
+    min-width: 0;
+    font-size: 0.8rem;
+  }
+
+  & .order-form > :is(.hint, .check) {
+    font-size: 0.78rem;
+    line-height: 1.2;
+  }
+
+  & .order-form > :is(.hint, .check) {
+    grid-column: 1 / -1;
+  }
+
+  /* Its choices say what the select is. */
+  & .default-order {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+  }
+
+  & .default-order .field {
+    font-size: 0;
+  }
+
+  & .default-order select {
+    font-size: 0.85rem;
+  }
+}
+
+.battle-side .battle-bar h1 {
+  font-size: 1rem;
+}
+
+.battle-tall .battle-bar h1 {
+  font-size: min(1.15rem, 4.3vw);
+}

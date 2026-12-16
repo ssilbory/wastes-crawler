@@ -327,7 +327,7 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('button', { name: 'Roll out' })).toBeInViewport();
   });
 
-  test('swipes to Chrome skirmish orders on a short phone screen', async ({ page }) => {
+  test('has Chrome skirmish orders in view on a short phone screen', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 560 });
     await page.addInitScript(
       (roster) => localStorage.setItem('wastes-crawler.chrome.operators', roster),
@@ -338,11 +338,7 @@ test.describe('on a phone', () => {
     await page.getByRole('button', { name: 'Fight', exact: true }).tap();
     const orders = page.getByRole('region', { name: "Rook's orders" });
     const rifle = orders.getByRole('button', { name: /^Rifle / });
-    await expect(rifle).not.toBeInViewport({ ratio: 1 });
-    await expect(async () => {
-      await swipeUp(page, 150, 515);
-      await expect(rifle).toBeInViewport({ ratio: 1, timeout: 250 });
-    }).toPass({ timeout: 5000 });
+    await expect(rifle).toBeInViewport({ ratio: 1 });
     await rifle.tap();
     await expect(page.getByRole('region', { name: 'Your crew' })).toContainText('Rifle 5/6');
   });

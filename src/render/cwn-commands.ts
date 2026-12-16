@@ -14,12 +14,20 @@ export const ORDER_KEYS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7',
 
 export type CommandGroup = 'Attack' | 'Drive' | 'Gun' | 'Move' | 'Defend' | 'Aid' | 'Drone';
 
+/** What an order is given with: a weapon, the wheel, a mounted gun, or a drone. */
+export interface Weapon {
+  key: string;
+  name: string;
+}
+
 export interface Command {
   group: CommandGroup;
   label: string;
   action: Action;
   /** Why it can't be taken now, or null. */
   why: string | null;
+  /** The weapon to pick before this order shows; null for one that needs none. */
+  weapon: Weapon | null;
 }
 
 /** The d20 roll to hit the target, as "d20 +3", or null if it can't be aimed. */
@@ -30,16 +38,22 @@ export function oddsOf(b: Battle, c: Combatant, w: CombatWeapon, t: Combatant): 
   return `d20 ${n >= 0 ? '+' : ''}${n}`;
 }
 
+/** The dying on an operator's side, for first aid. */
+export const dyingOf = (b: Battle, c: Combatant) =>
+  b.combatants.filter((x) => x.side === c.side && x.status === 'mortal');
+
 export function commandsFor(b: Battle, c: Combatant, t: Combatant | undefined): Command[] {
   const out: Command[] = [];
+  let held: Weapon | null = null;
   const add = (group: CommandGroup, label: string, action: Action) =>
-    out.push({ group, label, action, why: whyNot(b, action) });
+    out.push({ group, label, action, why: whyNot(b, action), weapon: held });
   const at = (w: CombatWeapon, target: Combatant) => {
     const odds = oddsOf(b, c, w, target);
     return odds ? ` (${odds})` : '';
   };
   const vehicle = b.combatants.find((v) => v.id === c.aboard && isUp(v));
   if (vehicle && c.driving) {
+    held = { key: 'wheel', name: 'The wheel' };
     if (t) {
       const opposed = hasWorkingVehicle(b, t.side);
       if (opposed) {
@@ -78,6 +92,7 @@ export function commandsFor(b: Battle, c: Combatant, t: Combatant | undefined): 
     }
   } else if (vehicle) {
     vehicle.weapons.forEach((g, mount) => {
+      held = { key: `mount:${mount}`, name: `Mounted ${g.name}` };
       if (t)
         add('Gun', `Fire mounted ${g.name}${at(g, t)}`, {
           kind: 'fire-mount',
@@ -91,6 +106,7 @@ export function commandsFor(b: Battle, c: Combatant, t: Combatant | undefined): 
   if (!c.driving) {
     c.weapons.forEach((w, weapon) => {
       if (vehicle && w.melee) return;
+      held = { key: `own:${w.id}`, name: w.name };
       if (t) {
         add('Attack', `${w.name}${at(w, t)}`, {
           kind: 'attack',
@@ -113,6 +129,7 @@ export function commandsFor(b: Battle, c: Combatant, t: Combatant | undefined): 
         add('Gun', `Reload ${w.name}`, { kind: 'reload', actor: c.id, weapon });
     });
   }
+  held = null;
   if (vehicle) add('Move', `Bail out of ${vehicle.name}`, { kind: 'bail-out', actor: c.id });
   else {
     add('Move', 'Move in', { kind: 'move', actor: c.id, toward: true });
@@ -121,9 +138,10 @@ export function commandsFor(b: Battle, c: Combatant, t: Combatant | undefined): 
     add('Defend', 'Take cover', { kind: 'cover', actor: c.id });
     add('Defend', 'Total defense', { kind: 'total-defense', actor: c.id });
   }
-  for (const d of b.combatants.filter((x) => x.side === c.side && x.status === 'mortal'))
+  for (const d of dyingOf(b, c))
     add('Aid', `Stabilize ${d.name}`, { kind: 'first-aid', actor: c.id, target: d.id });
   for (const d of b.combatants.filter((x) => x.pilot === c.id && isUp(x))) {
+    held = { key: `drone:${d.id}`, name: d.name };
     if (t)
       add('Drone', `${d.name}: attack`, {
         kind: 'drone-attack',
@@ -145,4 +163,37 @@ export function commandsFor(b: Battle, c: Combatant, t: Combatant | undefined): 
     });
   }
   return out;
+}
+
+/** The weapons these orders are given with, in order; two of one name are numbered. */
+export function weaponsOf(commands: readonly Command[]): Weapon[] {
+  const all = new Map<string, Weapon>();
+  for (const { weapon } of commands) if (weapon) all.set(weapon.key, weapon);
+  const list = [...all.values()];
+  return list.map((w, i) => {
+    const same = list.filter((x) => x.name === w.name);
+    const nth = list.slice(0, i).filter((x) => x.name === w.name).length + 1;
+    return same.length > 1 ? { ...w, name: `${w.name} ${nth}` } : w;
+  });
+}
+
+/** The weapon in hand: the one picked, while there is one; else the first. */
+export const inHand = (weapons: readonly Weapon[], picked: string | null | undefined) =>
+  (weapons.find((w) => w.key === picked) ?? weapons[0])?.key ?? null;
+
+/**
+ * The numbered orders with one weapon picked: that weapon's, then every order that needs none,
+ * with first aid for one of the dying at a time. Never more than the number keys can give.
+ */
+export function ordersFor(
+  commands: readonly Command[],
+  weapon: string | null,
+  patient: string | null = null,
+): Command[] {
+  const aid = commands.filter((x) => x.action.kind === 'first-aid');
+  const helped = aid.find((x) => (x.action as { target: string }).target === patient) ?? aid[0];
+  return [
+    ...commands.filter((x) => x.weapon?.key === weapon),
+    ...commands.filter((x) => !x.weapon && (x === helped || !aid.includes(x))),
+  ];
 }

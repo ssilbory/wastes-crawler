@@ -1,0 +1,287 @@
+/* A Chrome fight (BattleView.tsx), laid out to fit the window in one of the ways of
+   fight-layout.ts. The field shrinks to what the rest leaves it, and only the log scrolls. */
+.battle-screen {
+  display: grid;
+  gap: 6px;
+  height: 100dvh;
+  padding: 8px max(10px, calc((100% - 84rem) / 2)) 10px;
+  overflow: hidden;
+}
+
+.battle-screen > * {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+
+.battle-stacked,
+.battle-split.battle-idle {
+  grid-template:
+    'bar bar' auto
+    'turn note' auto
+    'field field' minmax(0, auto)
+    'orders orders' auto
+    'log log' minmax(4.6rem, 1fr) / minmax(0, 1fr) auto;
+}
+
+.battle-split {
+  grid-template:
+    'bar turn' auto
+    'field orders' minmax(0, 1fr)
+    'log orders' 4.2rem
+    'log note' 1.5rem / minmax(0, 47fr) minmax(0, 53fr);
+}
+
+.battle-bar {
+  grid-area: bar;
+}
+
+.battle-screen:not(:has(> .turn-row)) > .battle-bar {
+  grid-column: 1 / -1;
+}
+
+.turn-row {
+  grid-area: turn;
+  align-self: center;
+}
+
+.battle-note {
+  grid-area: note;
+  align-self: center;
+  max-width: 46vw;
+  overflow: hidden;
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.battle-note:not(.error) {
+  color: var(--muted);
+}
+
+.battle-field {
+  grid-area: field;
+}
+
+.battle-orders,
+.battle-exit {
+  grid-area: orders;
+}
+
+.battle-screen > .log-window {
+  grid-area: log;
+  font-size: 0.85rem;
+}
+
+.battle-bar {
+  flex-wrap: nowrap;
+}
+
+.battle-bar h1 {
+  overflow: hidden;
+  font-size: 1.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.battle-split .battle-bar h1 {
+  font-size: 1.15rem;
+  line-height: 1;
+  white-space: normal;
+}
+
+.battle-bar [role='status'] {
+  margin: 0;
+  font-weight: 700;
+}
+
+.battle-bar .actions {
+  flex: none;
+  margin: 0 0 0 auto;
+}
+
+/* One line of buttons with one picked (PickRow.tsx): the crew, and an operator's weapons. The
+   least width decides how many show. */
+.pick-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(var(--picks) * 16rem + 6rem);
+}
+
+.pick-row .pick-line {
+  flex: 1 1 0;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+}
+
+.pick-line > button {
+  display: flex;
+  flex: 1 1 0;
+  gap: 6px;
+  align-items: baseline;
+  justify-content: center;
+  min-width: 9.6rem;
+  padding: 5px 8px;
+}
+
+.pick-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pick-arrow {
+  flex: none;
+  padding: 5px 8px;
+}
+
+.pick-count {
+  flex: none;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.acting-pips {
+  flex: none;
+  font-size: 0.68rem;
+}
+
+.pip-off {
+  opacity: 0.3;
+  text-decoration: line-through;
+}
+
+.battle-screen .sheet {
+  position: static;
+  max-width: none;
+  padding: 6px 12px 8px;
+}
+
+.battle-orders {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.orders-head {
+  display: flex;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.orders-head h2 {
+  overflow: hidden;
+  margin: 0;
+  font-size: 1.1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.battle-split .orders-head h2 {
+  font-size: 0.9rem;
+}
+
+/* The label beside its select, to keep to one line. */
+.orders-head .field {
+  flex: 0 1 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 0 0 auto;
+}
+
+.orders-head select {
+  min-width: 0;
+  max-width: 20rem;
+}
+
+.cmd-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Each kind of order is a column of full-width buttons, the columns sharing the width. */
+.cmd-groups {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px 12px;
+  align-items: start;
+}
+
+.battle-split .cmd-groups {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cmd-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cmd-group h3 {
+  margin: 0;
+  font-size: 0.72rem;
+  opacity: 0.6;
+}
+
+.cmd-group .field {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+button.cmd,
+.default-order button {
+  width: 100%;
+  padding: 4px 8px;
+  font-size: 0.95rem;
+  text-align: left;
+}
+
+.default-order select {
+  width: 100%;
+}
+
+button.cmd kbd {
+  margin-right: 5px;
+  padding: 0 4px;
+  font-size: 0.68rem;
+  border: 1px solid currentcolor;
+  opacity: 0.7;
+}
+
+/* Hacking, spells, wands, spirits, and arts: what to use, on whom, and the button, in a row. */
+.order-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 4px 10px;
+}
+
+.order-form .field {
+  flex: 0 1 16rem;
+  min-width: 8rem;
+  margin: 0;
+}
+
+.order-form > :is(.hint, .check) {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.battle-exit p {
+  margin: 0;
+}
+
+/* A screen with no keyboard has no use for the keys. */
+@media (hover: none) {
+  .battle-screen :is(.turn-keys, .key-help-toggle, kbd) {
+    display: none;
+  }
+}

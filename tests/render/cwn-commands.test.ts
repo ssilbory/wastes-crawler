@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { board } from '../../src/game/cwn/combat/vehicles.ts';
-import { commandsFor, oddsOf } from '../../src/render/cwn-commands.ts';
+import {
+  commandsFor,
+  dyingOf,
+  inHand,
+  oddsOf,
+  ORDER_KEYS,
+  ordersFor,
+  weaponsOf,
+} from '../../src/render/cwn-commands.ts';
 import { battle, fighter, foe, knife, weapon } from '../game/cwn/combat/helpers.ts';
 
 // The numbered orders menu (Sam's ask, 2026-11-29).
@@ -130,6 +138,79 @@ describe('orders aboard', () => {
     const { b, g, v } = road();
     v.status = 'destroyed';
     expect(labels(commandsFor(b, g, undefined))).toContain('Move in');
+  });
+});
+
+describe('the weapon first, then the orders', () => {
+  const gunner = () =>
+    fighter('a', {
+      weapons: [weapon({ burst: true }), knife(), weapon({ id: 'mod:1' })],
+    });
+
+  it('lists each weapon once, then the drones, numbering two of one name', () => {
+    const a = gunner();
+    const b = battle([a, fighter('d', { kind: 'drone', pilot: 'a', name: 'Bee' }), foe('t')]);
+    expect(weaponsOf(commandsFor(b, a, b.combatants[2]))).toEqual([
+      { key: 'own:heavy-pistol', name: 'Heavy Pistol 1' },
+      { key: 'own:knife', name: 'Knife' },
+      { key: 'own:mod:1', name: 'Heavy Pistol 2' },
+      { key: 'drone:d', name: 'Bee' },
+    ]);
+  });
+
+  it('keeps the one picked, and starts with the first', () => {
+    const a = gunner();
+    const weapons = weaponsOf(commandsFor(battle([a]), a, foe('t')));
+    expect(inHand(weapons, 'own:knife')).toBe('own:knife');
+    expect(inHand(weapons, undefined)).toBe('own:heavy-pistol');
+    expect(inHand(weapons, 'own:gone')).toBe('own:heavy-pistol');
+    expect(inHand([], null)).toBeNull();
+  });
+
+  it('numbers that weapon’s orders from 1: attack, burst, reload, then the moves', () => {
+    const a = gunner();
+    const t = foe('t');
+    const all = commandsFor(battle([a, t]), a, t);
+    const moves = ['Move in', 'Move back', 'Fighting withdrawal', 'Take cover', 'Total defense'];
+    expect(labels(ordersFor(all, 'own:heavy-pistol'))).toEqual([
+      'Heavy Pistol (d20 +1)',
+      'Burst: Heavy Pistol',
+      'Reload Heavy Pistol',
+      ...moves,
+    ]);
+    expect(labels(ordersFor(all, 'own:knife'))).toEqual(['Knife', 'Charge: Knife', ...moves]);
+    expect(labels(ordersFor(all, null))).toEqual(moves);
+  });
+
+  it('offers first aid for one of the dying at a time, so the number keys reach it all', () => {
+    const a = gunner();
+    const dying = ['Kit', 'Vex'].map((name) => fighter(name, { name, status: 'mortal' }));
+    const t = foe('t');
+    const b = battle([a, ...dying, foe('x', { status: 'mortal' }), t]);
+    expect(dyingOf(b, a).map((d) => d.id)).toEqual(['Kit', 'Vex']);
+    const aid = (patient: string | null) =>
+      ordersFor(commandsFor(b, a, t), 'own:heavy-pistol', patient).filter((x) => x.group === 'Aid');
+    expect(labels(aid(null))).toEqual(['Stabilize Kit']);
+    expect(labels(aid('Vex'))).toEqual(['Stabilize Vex']);
+    expect(labels(aid('gone'))).toEqual(['Stabilize Kit']);
+    const most = ordersFor(commandsFor(b, a, t), 'own:heavy-pistol');
+    expect(most.length).toBeLessThanOrEqual(ORDER_KEYS.length);
+  });
+
+  it('takes the wheel, a mounted gun, or their own as a weapon aboard', () => {
+    const rig = fighter('rig', {
+      kind: 'vehicle',
+      weapons: [weapon({ mounted: true, name: 'Autocannon' })],
+    });
+    const [d, g] = [fighter('d'), fighter('g')];
+    board(rig, [d, g]);
+    const car = foe('car', { kind: 'vehicle' });
+    const b = battle([rig, d, g, car]);
+    expect(weaponsOf(commandsFor(b, d, car)).map((w) => w.name)).toEqual(['The wheel']);
+    expect(weaponsOf(commandsFor(b, g, car)).map((w) => w.name)).toEqual([
+      'Mounted Autocannon',
+      'Heavy Pistol',
+    ]);
   });
 });
 

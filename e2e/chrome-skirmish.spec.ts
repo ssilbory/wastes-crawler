@@ -192,13 +192,22 @@ test('keeps targets and range labels readable on a phone', async ({ page }) => {
   const road = page.getByRole('group', { name: 'The road' });
   const field = page.locator('.battle-field');
   expect(await field.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  // It starts at the rig, and drags along the road.
+  await expect(road.locator('.rs-name', { hasText: 'The Rig' })).toBeInViewport({ ratio: 1 });
+  const box = await field.boundingBox();
+  if (!box) throw new Error('no road');
+  const before = await field.evaluate((el) => el.scrollLeft);
+  await page.mouse.move(box.x + 40, box.y + box.height - 30);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 240, box.y + box.height - 30, { steps: 4 });
+  await page.mouse.up();
+  expect(await field.evaluate((el) => el.scrollLeft)).toBeLessThan(before - 150);
   const aim = page.getByRole('combobox', { name: 'Target' });
   await aim.selectOption({ label: 'Motorcycle 1 (far)' });
   await field.evaluate((el) => {
     el.scrollLeft = el.scrollWidth;
   });
   await aim.selectOption({ label: 'Motorcycle 2 (far)' });
-  await field.scrollIntoViewIfNeeded();
   const target = road.getByRole('button', { name: /^Motorcycle 2 · far/ });
   await expect(target).toHaveAttribute('aria-pressed', 'true');
   await expect(target.locator('.rs-brackets')).toBeInViewport();

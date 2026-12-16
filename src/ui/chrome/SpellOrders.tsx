@@ -47,7 +47,7 @@ export function SpellOrders(props: {
   const t = targets.find((x) => x.id === target) ?? targets[0];
   const why = t ? null : castWhyNot(b, c, cast(b.combatants[0]?.id ?? ''));
   return (
-    <div role="group" aria-label="Spells">
+    <div class="order-form" role="group" aria-label="Spells">
       {mage && mage.prepared.length > 0 && (
         <>
           <p class="hint">
@@ -78,6 +78,11 @@ export function SpellOrders(props: {
               onChange={(v) => setOrder(v as 'attack-ally' | 'flee')}
             />
           )}
+          {t && (
+            <button type="button" onClick={() => props.onAct(cast(t.id))}>
+              Cast
+            </button>
+          )}
           {DAY_CHOICE[spell] && (
             <label class="check">
               <input type="checkbox" checked={day} onChange={() => setDay(!day)} />
@@ -91,18 +96,11 @@ export function SpellOrders(props: {
           {why && <p class="hint">{why}</p>}
         </>
       )}
-      <div class="actions">
-        {t && (
-          <button type="button" onClick={() => props.onAct(cast(t.id))}>
-            Cast
-          </button>
-        )}
-        {hasted && (
-          <button type="button" onClick={() => props.onAct(hasten)}>
-            Hasted extra action
-          </button>
-        )}
-      </div>
+      {hasted && (
+        <button type="button" onClick={() => props.onAct(hasten)}>
+          Hasted extra action
+        </button>
+      )}
     </div>
   );
 }
