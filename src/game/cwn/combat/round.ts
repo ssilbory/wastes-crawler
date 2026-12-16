@@ -1,15 +1,16 @@
 // The flow of a Chrome Wastes fight (vendor/cwn-srd/ 2.4.1 sequence, 2.4.2 side initiative,
-// 2.5.1 dying, 5.2.0 and 5.2.1 Morale), with its foes and autonomous drones played by ai.ts.
+// 2.5.1 dying), with its foes and autonomous drones played by ai.ts.
 import { rollDie } from '../../../rules/dice.ts';
-import { cwnBreaks, cwnMoraleRoll } from '../../../rules/cwn/core.ts';
 import { CWN_MORTAL_ROUNDS } from '../../../rules/cwn/injury.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { isUp } from './attack.ts';
-import { flee } from './harm.ts';
+import { hired } from './harm.ts';
 import { endPrograms } from './hacking.ts';
 import { endSpellRound, startSpellTurn } from './conditions.ts';
+import { freshChecks } from './morale.ts';
 import { releaseSpirits } from './spirits.ts';
 import type { Battle, Combatant, Side } from './types.ts';
+import { bringWaves, readPlan, runnerLeaves, waveComing, type BattlePlan } from './waves.ts';
 
 /** 2.4.2: 1d8 plus the operators' best Dex modifier, even below 0; twice with Alert (1.6.1). */
 function sideInitiative(rng: Rng, members: readonly Combatant[], side: Side): number {
@@ -35,10 +36,13 @@ function rollInitiative(rng: Rng, combatants: Combatant[]): { first: Side; log: 
 
 export function startBattle(
   rng: Rng,
-  combatants: Combatant[],
+  fighters: Combatant[],
   footSide?: Side,
   surprised?: Side,
+  plan: BattlePlan = {},
 ): Battle {
+  const { opening, later } = readPlan(plan);
+  const combatants = [...fighters, ...opening];
   // Road fights against the rig give the side on foot initiative (Sam's call, changes 2.4.2).
   const { first, log } = footSide
     ? { first: footSide, log: 'The side on foot wins initiative.' }
@@ -57,51 +61,39 @@ export function startBattle(
       : [log],
     ...(free && { surprise: { first, log } }),
     events: [],
-    moraleChecked: { firstDeath: false, halfDown: false },
+    moraleChecked: freshChecks(),
     winner: null,
     programs: [],
     access: {},
     warden: null,
     sabotaged: [],
+    ...later,
   };
   beginTurn(b, b.first);
   return b;
 }
 
-const gone = (c: Combatant) => !isUp(c);
-
-/** 5.2.1: a foe group checks Morale on its first death and when more than half are down. */
-export function checkMorale(b: Battle, rng: Rng): void {
-  const foes = b.combatants.filter((c) => c.side === 'enemy' && c.morale !== null);
-  // Sam's call (Machines): a destroyed machine counts as a death.
-  const dead = foes.some(
-    (c) => c.status === 'dead' || (c.kind === 'machine' && c.status === 'destroyed'),
-  );
-  const half = foes.filter(gone).length * 2 > foes.length;
-  const trigger = (dead && !b.moraleChecked.firstDeath) || (half && !b.moraleChecked.halfDown);
-  if (dead) b.moraleChecked.firstDeath = true;
-  if (half) b.moraleChecked.halfDown = true;
-  if (!trigger) return;
-  const roll = cwnMoraleRoll(rng);
-  b.log.push(`The foes check their morale (${roll}).`);
-  for (const c of foes.filter(isUp)) {
-    if (cwnBreaks(roll, c.morale as number))
-      b.log.push(flee(c) ? `${c.name} breaks and runs.` : `${c.name} won’t run.`);
-  }
+/** Who keeps a side in the fight; the crew's hired NPCs do only if no operator began it. */
+function fighters(b: Battle, side: Side): Combatant[] {
+  const own = b.combatants.filter((c) => c.side === side);
+  if (side === 'enemy') return own.filter((c) => c.kind !== 'vehicle');
+  const ops = own.filter((c) => c.kind === 'operator');
+  return ops.length > 0 ? ops : own.filter(hired);
 }
 
 /**
- * A side has lost when none of its fighters (operators, or foes) can fight on. Spirits whose
- * summoner is gone fade first, so they can't hold up the end.
+ * A side has lost when none of its fighters can fight on; the foes, only once no more are coming.
+ * Spirits whose summoner is gone fade first, so they can't hold up the end.
  */
 export function checkWinner(b: Battle): void {
   releaseSpirits(b);
-  const fighters = (side: Side) =>
-    b.combatants.filter(
-      (c) => c.side === side && (side === 'enemy' ? c.kind !== 'vehicle' : c.kind === 'operator'),
-    );
-  if (!fighters('enemy').some(isUp)) b.winner = 'party';
-  else if (!fighters('party').some(isUp)) b.winner = 'enemy';
+  const standing = fighters(b, 'enemy').some(isUp);
+  if (!standing && !waveComing(b)) b.winner = 'party';
+  else if (!fighters(b, 'party').some(isUp)) b.winner = 'enemy';
+  else if (waveComing(b)) {
+    if (!standing && !b.lull) b.log.push('No foe is left standing, but more are on the way.');
+    b.lull = !standing;
+  }
   if (b.winner === 'party') b.log.push('The foes are beaten.');
   // With the rig away (Driving for range), the fight ends once no one is left behind.
   else if (b.winner) b.log.push(b.escaped ? 'The crew gets away.' : 'The party falls.');
@@ -139,8 +131,12 @@ export function beginTurn(b: Battle, side: Side): void {
   }
 }
 
-/** 2.5.1: the Mortally Wounded die at the end of the sixth round after the one they fell in. */
+/**
+ * The round ends: the Mortally Wounded die at the end of the sixth after the one they fell in
+ * (2.5.1), spells run out, and if the fight goes on the next round begins with any wave due.
+ */
 function endRound(b: Battle): void {
+  runnerLeaves(b);
   for (const c of b.combatants) {
     c.charging = false;
     c.shockIgnoredThisRound = false;
@@ -156,6 +152,8 @@ function endRound(b: Battle): void {
   // Glitch runs out (4.3.4); so do spells, and the overcast wake (6.1.3.3, 6.1.3.5).
   endPrograms(b);
   endSpellRound(b);
+  checkWinner(b);
+  if (!b.winner) bringWaves(b);
 }
 
 /** Ends the acting side's turn: the other side acts, or the round ends. */
@@ -165,7 +163,6 @@ export function endTurn(b: Battle): void {
     const { first, log } = b.surprise;
     delete b.surprise;
     endRound(b);
-    checkWinner(b);
     if (b.winner) return;
     b.first = first;
     b.log.push(log);
@@ -173,9 +170,6 @@ export function endTurn(b: Battle): void {
     return;
   }
   const other: Side = b.turn === 'party' ? 'enemy' : 'party';
-  if (b.turn !== b.first) {
-    endRound(b);
-    checkWinner(b);
-  }
+  if (b.turn !== b.first) endRound(b);
   if (!b.winner) beginTurn(b, b.turn === b.first ? other : b.first);
 }

@@ -12,6 +12,7 @@ import { living } from './harm.ts';
 import type { Action } from './actions.ts';
 import type { Battle, Combatant, CombatWeapon, SpiritTraits } from './types.ts';
 import { magicSave } from './arts.ts';
+import { betweenWaves } from './waves.ts';
 
 /** The rest of the fight, for spirit Curses. */
 const FIGHT = 9999;
@@ -109,6 +110,7 @@ function spiritTurn(b: Battle, rng: Rng, c: Combatant): void {
     attack(b, rng, c, c.weapons[shot.weapon] as CombatWeapon, target);
     return;
   }
+  if (betweenWaves(b, c)) return;
   if (c.weapons.length > 0 && c.band !== 'melee' && !c.spell.snared) {
     c.band = step(c.band, true);
     b.log.push(`${c.name} closes to ${c.band} range.`);
