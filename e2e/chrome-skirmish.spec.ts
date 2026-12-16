@@ -217,3 +217,29 @@ test('keeps targets and range labels readable on a phone', async ({ page }) => {
   expect(band?.height).toBeGreaterThanOrEqual(10);
   await expect(field).toHaveScreenshot('road-fight-phone.png', { threshold: 0.05 });
 });
+
+test('keeps to where the player dragged the road as the window changes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await startRoadFight(page);
+  const road = page.getByRole('group', { name: 'The road' });
+  const box = await page.locator('.battle-field').boundingBox();
+  if (!box) throw new Error('no road');
+  for (const to of [240, 340]) {
+    await page.mouse.move(box.x + 40, box.y + box.height - 30);
+    await page.mouse.down();
+    await page.mouse.move(box.x + to, box.y + box.height - 30, { steps: 4 });
+    await page.mouse.up();
+  }
+  const bike = road.locator('.rs-name', { hasText: 'Motorcycle 1' });
+  await expect(bike).toBeInViewport({ ratio: 1 });
+  const place = (await bike.boundingBox())?.x ?? NaN;
+  for (const size of [
+    { width: 390, height: 600 },
+    { width: 360, height: 600 },
+    { width: 390, height: 760 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect(bike).toBeInViewport({ ratio: 1 });
+  }
+  expect(Math.abs(((await bike.boundingBox())?.x ?? NaN) - place)).toBeLessThan(10);
+});

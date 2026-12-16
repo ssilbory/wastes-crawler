@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { FieldChip, FieldSide } from '../../render/cwn-field.ts';
 import type { Float } from '../../render/fight-fx.ts';
-import { fitStrip } from '../../render/road-fit.ts';
-import { unitFx } from '../../render/road-strip.ts';
+import { fitStrip, placeAt, xOf, type Place } from '../../render/road-fit.ts';
+import { unitFx, type Strip } from '../../render/road-strip.ts';
 import { usePan } from '../use-pan.ts';
 import { RoadFx, RoadUnit } from './RoadUnit.tsx';
 
@@ -73,10 +73,23 @@ export function RoadStrip(props: {
     return unit ? (unit.x - left) * scale : null;
   };
   const rig = strip.units.find(({ chip }) => chip.side === 'party' && chip.vehicle && !chip.out);
+  // Read while the road is still as it was last drawn.
+  const scrolled = box.current?.scrollLeft ?? 0;
+  const drawn = useRef<{ strip: Strip; scale: number; width: number }>(null);
+  const place = useRef<Place>(null);
   useLayoutEffect(() => {
-    const x = placeOf(rig?.chip.id ?? props.actor);
-    if (box.current && x !== null) box.current.scrollLeft = x - box.current.clientWidth / 2;
-  }, [pans, strip.width, scale]);
+    const el = box.current;
+    const was = drawn.current;
+    const now = pans ? { strip, scale, width: room.width } : null;
+    drawn.current = now;
+    if (was?.strip.width === now?.strip.width && was?.scale === scale && was.width === now?.width)
+      return;
+    if (was) place.current = placeAt(was.strip, (scrolled + was.width / 2) / was.scale);
+    if (!el || !now) return;
+    const kept = place.current && xOf(strip, place.current);
+    const x = kept === null ? placeOf(rig?.chip.id ?? props.actor) : kept * scale;
+    if (x !== null) el.scrollLeft = x - now.width / 2;
+  });
   const aimed = useRef(props.target);
   useLayoutEffect(() => {
     const el = box.current;

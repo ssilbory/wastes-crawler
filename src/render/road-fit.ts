@@ -113,3 +113,22 @@ export function fitStrip(
   const strip = packedStrip(party, enemy, box.height / STRIP_MIN);
   return { strip, scale: Math.min(STRIP_MIN, box.height / strip.height) };
 }
+
+/** A place along the road, kept by the unit nearest it as the strip is drawn afresh. */
+export interface Place {
+  id: string | null;
+  /** How far past that unit, or along the strip if there was none. */
+  past: number;
+}
+
+export function placeAt(strip: Strip, x: number): Place {
+  const [near] = [...strip.units].sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
+  return near ? { id: near.chip.id, past: x - near.x } : { id: null, past: x };
+}
+
+/** Where that place is now; null if its unit has left the road. */
+export function xOf(strip: Strip, place: Place): number | null {
+  if (place.id === null) return place.past;
+  const unit = strip.units.find((u) => u.chip.id === place.id);
+  return unit ? unit.x + place.past : null;
+}

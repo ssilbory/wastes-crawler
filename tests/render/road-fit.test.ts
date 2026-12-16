@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { board } from '../../src/game/cwn/combat/vehicles.ts';
 import type { Combatant } from '../../src/game/cwn/combat/types.ts';
 import { fieldSide } from '../../src/render/cwn-field.ts';
-import { fitStrip, packedStrip, STRIP_MIN } from '../../src/render/road-fit.ts';
+import { fitStrip, packedStrip, placeAt, STRIP_MIN, xOf } from '../../src/render/road-fit.ts';
 import {
   CLOSE_LETTERS,
   heightOf,
@@ -121,5 +121,22 @@ describe('the strip for a box', () => {
     const low = fitStrip(party, enemy, { width: 360, height: 90 });
     expect(low.scale).toBeLessThan(STRIP_MIN);
     expect(low.strip.height * low.scale).toBeCloseTo(90);
+  });
+});
+
+describe('a place on the road', () => {
+  it('keeps to the unit nearest it as the strip is drawn afresh', () => {
+    const before = packedStrip(...sides(crowd()), 300);
+    const after = packedStrip(...sides(crowd()), 200);
+    const rig = (s: Strip) => s.units.find((u) => u.chip.id === 'rig')?.x ?? NaN;
+    expect(rig(after)).not.toBe(rig(before));
+    expect(xOf(after, placeAt(before, rig(before) + 7))).toBe(rig(after) + 7);
+  });
+
+  it('is lost with its unit, and a bare road keeps the distance along it', () => {
+    const road = packedStrip(...sides([fighter('a'), foe('x')]), 300);
+    const bare = packedStrip(...sides([]), 300);
+    expect(xOf(bare, placeAt(road, 10))).toBeNull();
+    expect(xOf(road, placeAt(bare, 10))).toBe(10);
   });
 });
