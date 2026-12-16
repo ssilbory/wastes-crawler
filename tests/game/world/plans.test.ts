@@ -285,7 +285,8 @@ describe('suggested plans', () => {
       const idle = out.includes('rest') || out.includes('craft');
       expect(!idle || out.includes('forage'), `case ${n}, rations out`).toBe(true);
     }
-  });
+    // Two plans for each of 1,024 cases: over the usual 5 seconds on a slow machine.
+  }, 30_000);
 
   it('takes half a day off the build for each camp quarter spent crafting', () => {
     const w = world();
