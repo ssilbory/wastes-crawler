@@ -11,10 +11,12 @@
   overflow: hidden;
 }
 
-/* One card in the middle of the window: the title, the intro, and the ending. */
+/* One card in the middle of the window: the title, the intro, and the ending. Not a grid, where
+   WebKit sets the card too low. */
 .screen.centered {
-  grid-template-rows: minmax(0, 1fr);
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .screen-card {
