@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { WastesSite } from '../../src/data/schemas/cwn/index.ts';
 import { servicesOf, wastesHexInfo } from '../../src/render/wastes-info.ts';
+import { leaveRig } from '../../src/game/cwn/wastes/leave.ts';
 import { newWastesWorld } from '../../src/game/cwn/wastes/world.ts';
 import { hexKey } from '../../src/rules/hex.ts';
 import { createRng } from '../../src/rules/rng.ts';
@@ -35,6 +36,19 @@ describe('hex info', () => {
     const target = { col: 3, row: 1 };
     const preview = [{ col: 2, row: 1 }, target];
     expect(wastesHexInfo(tinyCtx, w, target, preview)).toEqual(wastesHexInfo(tinyCtx, w, target));
+  });
+
+  it('tells a party on foot where it and the rig are, and the walk', () => {
+    const w = fresh();
+    expect(leaveRig(tinyCtx, w, { stay: [] })).toBeNull();
+    const line = (col: number) => wastesHexInfo(tinyCtx, w, { col, row: 1 }).lines.slice(0, 2);
+    expect(line(1)).toEqual(['The party is here.', 'The rig is parked here.']);
+    expect(line(3)[0]).toBe('2 hexes away: 8 eighths of walking (1.0 days).');
+    w.position = { col: 2, row: 1 };
+    expect(line(1)).toEqual([
+      '1 hex away: 4 eighths of walking (0.5 days).',
+      'The rig is parked here.',
+    ]);
   });
 
   it('marks impassable land, exits, danger, and what a scout saw', () => {

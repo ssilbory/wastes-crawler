@@ -11,8 +11,9 @@ import type { Rng } from '../../../rules/rng.ts';
 import { gainXp } from '../advance.ts';
 import { noteLevelUps } from '../wastes/level-ups.ts';
 import { findRung, ladderOf } from '../wastes/setting.ts';
+import { present } from '../wastes/party.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
-import { groupSize } from './hazards.ts';
+import { groupSize } from '../wastes/meetings.ts';
 import { featureKey, levelsOf, siteState, type Crawl } from './levels.ts';
 import { crawlSite } from './levels.ts';
 
@@ -30,12 +31,13 @@ export const nextRung = (ctx: WastesContext, w: WastesWorld): LadderRung | null 
 /** Whether the whole ladder has fallen. */
 export const won = (ctx: WastesContext, w: WastesWorld): boolean => nextRung(ctx, w) === null;
 
-/** Experience for the whole crew, and any levels it brings. */
+/** Experience for the whole crew, or the group there to earn it, and any levels it brings. */
 export function award(ctx: WastesContext, w: WastesWorld, xp: number, rng: Rng, why: string): void {
   const crew = w.crew;
+  const earners = present(w);
   const before = new Map(crew.map((o) => [o.id, o.level]));
-  w.crew = crew.map((o) => gainXp(ctx.data, ctx.rules, o, xp, rng));
-  addLog(w, `The crew earns ${xp} experience for ${why}.`);
+  w.crew = crew.map((o) => (earners.includes(o) ? gainXp(ctx.data, ctx.rules, o, xp, rng) : o));
+  addLog(w, `The ${w.away ? 'party' : 'crew'} earns ${xp} experience for ${why}.`);
   for (const o of w.crew)
     if (o.level > (before.get(o.id) as number)) addLog(w, `${o.name} reaches level ${o.level}!`);
   noteLevelUps(w, crew);

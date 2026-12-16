@@ -3,6 +3,7 @@
 import type { Job, JobGiver, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import * as core from '../../quests/core.ts';
+import { needsRig, pack } from '../wastes/party.ts';
 import { sellPaydata } from '../wastes/paydata.ts';
 import { busy, siteHere } from '../wastes/sites.ts';
 import type { WastesContext } from '../wastes/world.ts';
@@ -57,14 +58,17 @@ export function takeJob(ctx: WastesContext, w: WastesWorld, rng: Rng, id: string
   return null;
 }
 
-/** Why a job can't be handed in here and now, or null; a fetch only needs its goods in the rig. */
+/** Why a job can't be handed in here and now, or null; a fetch only needs its goods with them. */
 export function cannotHandIn(ctx: WastesContext, w: WastesWorld, id: string): string | null {
   const job = jobOf(ctx.jobs, id);
   const why = unmet(ctx, w, payerOf(ctx.jobs, job));
   if (why) return why;
   const o = stepOf(ctx.jobs, w, id);
-  const due = w.quests[id]?.status === 'ready' || (o?.kind === 'fetch' && heldAt(w, id, o) >= 0);
-  return due ? null : `${job.name} isn’t finished`;
+  const due =
+    w.quests[id]?.status === 'ready' || (o?.kind === 'fetch' && heldAt(pack(w), id, o) >= 0);
+  if (due) return null;
+  const rides = o?.kind === 'deliver' || o?.kind === 'escort';
+  return (rides ? needsRig(w) : null) ?? `${job.name} isn’t finished`;
 }
 
 /** Hands a job in to its payer, with what it sent for, and collects the pay. */
@@ -79,10 +83,11 @@ export function handInJob(ctx: WastesContext, w: WastesWorld, rng: Rng, id: stri
     settleJob(w, job, pay);
     return null;
   }
-  const at = heldAt(w, id, o);
+  const goods = pack(w);
+  const at = heldAt(goods, id, o);
   if (job.reward.fileValue) return sellPaydata(ctx, w, at, 'credits');
-  if (o.item === null) w.stash.paydata = w.stash.paydata.filter((_, i) => i !== at);
-  else w.stash.cargo = w.stash.cargo.filter((_, i) => i !== at);
+  if (o.item === null) goods.paydata = goods.paydata.filter((_, i) => i !== at);
+  else goods.cargo = goods.cargo.filter((_, i) => i !== at);
   core.advance(jobHost(ctx, pay), w, id);
   syncJobs(ctx, w, rng);
   return null;

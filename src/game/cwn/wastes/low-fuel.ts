@@ -4,6 +4,7 @@ import type { WastesSite, WastesWorld } from '../../../data/schemas/cwn/index.ts
 import { fuelForSteps } from '../../../rules/cwn/wastes.ts';
 import { hexKey } from '../../../rules/hex.ts';
 import { stepsFrom, viewOf } from './map.ts';
+import { onFoot } from './party.ts';
 import { siteAt } from './sites.ts';
 import { rigDaily, type WastesContext } from './world.ts';
 
@@ -36,8 +37,9 @@ export function nearestPump(ctx: WastesContext, w: WastesWorld): PumpReach | nul
   return { site: best.site, need, carried: w.rig.fuel + w.rig.spare };
 }
 
-/** The nearest pump, when the tank and the jerrycans won't carry the rig there. */
+/** The nearest pump, when the tank and the jerrycans won't carry the rig there; never on foot. */
 export function lowFuel(ctx: WastesContext, w: WastesWorld): PumpReach | null {
+  if (onFoot(w)) return null;
   const pump = nearestPump(ctx, w);
   return pump && pump.carried + 1e-9 < pump.need ? pump : null;
 }

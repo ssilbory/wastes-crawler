@@ -1,7 +1,7 @@
 // Bartering for fuel (Sam's call, docs/rules-adaptation.md, Chrome Wastes: Fuel): every trade post
 // trades a little fuel for scrap each day, pump or not, dearer than a pump's price.
 import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
-import { fuelPrice, fuelSpace, storeFuel } from './fuel.ts';
+import { fuelPrice, fuelSpace, noRoomForFuel, storeFuel } from './fuel.ts';
 import { payFor } from './money.ts';
 import { busy, siteHere } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
@@ -45,7 +45,7 @@ export function barterFuel(ctx: WastesContext, w: WastesWorld, units: number): s
   if (!site) return 'no one here trades fuel';
   if (!Number.isFinite(units) || units <= 0) return 'enter a positive amount of fuel';
   const room = fuelSpace(ctx, w);
-  if (room.fuel + room.spare <= 1e-9) return 'the tank and the jerrycans are full';
+  if (room.fuel + room.spare <= 1e-9) return noRoomForFuel(w);
   const left = barterLeft(ctx, w) as number;
   if (left <= 1e-9) return 'they won’t trade more fuel today';
   if (units > left + 1e-9) return `they’ll trade ${shownUnits(left)} units at most`;

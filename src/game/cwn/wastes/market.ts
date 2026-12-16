@@ -19,6 +19,7 @@ import { createRng, type Rng } from '../../../rules/rng.ts';
 import { BULLETS } from '../combat/setup.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
+import { gain, elsewhere, pack } from './party.ts';
 import { addLog, replaceOperator, type WastesContext } from './world.ts';
 
 export type Goods = { kind: OperatorItem['kind']; id: string; name: string; price: number };
@@ -108,13 +109,12 @@ export function buy(
   operatorId: string,
   pay: Payment,
 ): string | null {
-  const why = busy(w);
+  const why = busy(w) ?? elsewhere(w, operatorId);
   if (why) return why;
   const site = siteHere(ctx, w) as WastesSite;
   const goods = stockHere(ctx, w).find((g) => g.kind === kind && g.id === id);
   if (!goods) return 'that isn’t on the shelf';
-  const op = opIn(w, operatorId);
-  if (!op) return 'no such operator';
+  if (!opIn(w, operatorId)) return 'no such operator';
   const unpaid = paymentProblem(site, pay) ?? payFor(ctx, w, goods.price, pay);
   if (unpaid) return unpaid;
   const buyer = opIn(w, operatorId) as Operator;
@@ -151,7 +151,7 @@ export function sell(
   take: 'bullets' | 'scrap',
   serial?: string,
 ): string | null {
-  const why = busy(w);
+  const why = busy(w) ?? elsewhere(w, operatorId);
   if (why) return why;
   const site = siteHere(ctx, w);
   if (!site?.services.trade) return 'there’s no trade post here';
@@ -164,7 +164,7 @@ export function sell(
   const got = Math.floor(dollars / ctx.content.currency[take === 'bullets' ? 'bullet' : 'scrap']);
   if (got === 0) return 'that’s worth nothing here';
   replaceOperator(w, operatorId, takeOne(op, item));
-  w.stash[take] += got;
+  gain(w, take, got);
   addLog(w, `${op.name} sells ${id} at ${site.name} for ${got} ${take}.`);
   return null;
 }
@@ -185,7 +185,7 @@ export function buySupplies(
   const price = priceHere(ctx, w, dollars);
   const unpaid = paymentProblem(site, pay) ?? payFor(ctx, w, price, pay);
   if (unpaid) return unpaid;
-  w.stash.supplies += dollars;
+  pack(w).supplies += dollars;
   addLog(w, `The crew buys $${dollars} of cyber supplies for $${price} in ${pay}.`);
   return null;
 }

@@ -3,7 +3,9 @@ import { IdSchema } from '../common.ts';
 import { QuestStateSchema } from '../quest-core.ts';
 import { OperatorSchema, SpiritDesignSchema } from './operator.ts';
 import { NetSessionSchema, NetStateSchema } from './wastes-net.ts';
+import { AwaySchema, EncounterSchema } from './wastes-away.ts';
 import { WastesEncounterSchema } from './wastes-content.ts';
+import { StashSchema } from './wastes-stash.ts';
 import { CampPlanSchema } from './wastes-camp.ts';
 import { PassengerSchema } from './passengers.ts';
 import { AceModSchema, modWorkFields } from './wastes-mods.ts';
@@ -11,7 +13,7 @@ import { AceModSchema, modWorkFields } from './wastes-mods.ts';
 const CellSchema = z.strictObject({ x: z.int().min(0), y: z.int().min(0) });
 
 /** The save's shape; src/game/cwn/wastes/save.ts brings older saves up to it. */
-export const WASTES_SCHEMA_VERSION = 5;
+export const WASTES_SCHEMA_VERSION = 6;
 
 /** A Chrome Wastes game in progress, as saved. Operators are the world's own copies. */
 export const WastesWorldSchema = z.strictObject({
@@ -61,49 +63,7 @@ export const WastesWorldSchema = z.strictObject({
     ace: AceModSchema.optional(),
   }),
   /** The party's bullets and scrap, kept in the rig. */
-  stash: z.strictObject({
-    bullets: z.int().min(0),
-    scrap: z.int().min(0),
-    /** Special components for mods (2.8.2). */
-    components: z.int().min(0).default(0),
-    /** Dollars' worth of cyber maintenance supplies (3.6.1.2, 3.6.4). */
-    supplies: z.int().min(0).default(0),
-    /** Remote link kits (Sam's call): a jack point a hacker can walk away from. */
-    remoteLinks: z.int().min(0).default(0),
-    /** Paydata copied out of networks (4.2.6 Copy File); its holder is unset once they are lost. */
-    paydata: z
-      .array(z.strictObject({ site: IdSchema, value: z.int().min(0), holder: IdSchema.optional() }))
-      .default([]),
-    /** What's carried for jobs, by the job it is for: cargo loaded on taking it, or an item found. */
-    cargo: z.array(z.strictObject({ job: IdSchema, item: z.string().min(1) })).default([]),
-    /** Cyber out of a body, kept to sell or reinstall: used, so no new-cyber bonus (3.6.1). */
-    implants: z.array(z.strictObject({ id: IdSchema })).default([]),
-    /**
-     * Magic items found or bought (Sam's calls, Chrome Wastes magic items): known once identified
-     * (6.4.1), linked to one operator at most (6.4.2), and a wand's charges left.
-     */
-    magic: z
-      .array(
-        z.strictObject({
-          uid: IdSchema,
-          item: IdSchema,
-          identified: z.boolean(),
-          linked: IdSchema.nullable(),
-          charges: z.int().min(0).nullable(),
-        }),
-      )
-      .default([]),
-    /** Grimoires, each one spell, and the shifts each mage has studied it (Sam's call). */
-    grimoires: z
-      .array(
-        z.strictObject({
-          uid: IdSchema,
-          spell: IdSchema,
-          studied: z.record(IdSchema, z.int().min(1)),
-        }),
-      )
-      .default([]),
-  }),
+  stash: StashSchema,
   /** Seeds each site's weekly stock. */
   stockSeed: z.int().default(0),
   /** Operators who came back from Mortal Injury and are Frail (2.5.1), and whether a physician has had their one try at curing it. */
@@ -233,19 +193,9 @@ export const WastesWorldSchema = z.strictObject({
   /** Drones flown today, as "operator:index". */
   dronesFlown: z.array(z.string()),
   /** An encounter waiting to be fought or passed by. */
-  encounter: z
-    .strictObject({
-      entry: z.int().min(0),
-      count: z.int().min(1),
-      hostile: z.boolean(),
-      /** Seen coming by a scout: the fight opens at far range. */
-      scouted: z.boolean(),
-      /** Pursuers who caught the rig, or foes who stopped it: no more running. */
-      caught: z.boolean().default(false),
-      /** Foes who came at the camp in the night: seen by the watch, or not (Sam's call, Camp). */
-      ambush: z.enum(['spotted', 'surprised']).optional(),
-    })
-    .nullable(),
+  encounter: EncounterSchema.nullable(),
+  /** The crew split, some on foot and the rig parked; null with everyone at the rig. */
+  away: AwaySchema.nullable().default(null),
   /** Each kind of foe the crew has met ("kind:id"), and how many fights met and won against it. */
   foes: z.record(z.string(), z.strictObject({ met: z.int().min(0), beaten: z.int().min(0) })),
   /** Operators with new levels not yet shown: their level and maximum hit points before them. */

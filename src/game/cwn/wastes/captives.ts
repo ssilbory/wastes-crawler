@@ -6,6 +6,7 @@ import { hexKey } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { award } from '../crawl/ladder.ts';
 import { chart, placeOf, type JobPlace } from '../jobs/content.ts';
+import { needsRig, onFoot } from './party.ts';
 import { addPassenger, passengerFor, removePassenger, seatFree } from './passengers.ts';
 import { addLog, type WastesContext } from './world.ts';
 
@@ -35,7 +36,8 @@ function join(ctx: WastesContext, w: WastesWorld, c: Captive): void {
   const home = homeOf(ctx, c);
   addPassenger(ctx, w, { kind: 'captive', source: c.id, name, npc: c.npc });
   chart(w, home);
-  addLog(w, `${name} is free and rides with the crew to ${home.site.name}.`);
+  const how = onFoot(w) ? 'heads for the rig, to ride' : 'rides with the crew';
+  addLog(w, `${name} is free and ${how} to ${home.site.name}.`);
 }
 
 /** Frees a captive into a seat, or to wait on one; whoever waited before goes their own way. */
@@ -45,8 +47,10 @@ export function freeCaptive(ctx: WastesContext, w: WastesWorld, c: Captive): voi
     join(ctx, w, c);
     return;
   }
-  w.freedCaptive = c.id;
-  addLog(w, `${captiveName(c)} is free, but the rig has no seat for them.`);
+  const full = `${captiveName(c)} is free, but the rig has no seat for them`;
+  // A party on foot has no one to put off, so they don't wait.
+  if (!onFoot(w)) w.freedCaptive = c.id;
+  addLog(w, `${full}${onFoot(w) ? ': they go their own way' : ''}.`);
 }
 
 /** The freed captive waiting on a seat, or null. */
@@ -57,6 +61,8 @@ export const freedWaiting = (ctx: WastesContext, w: WastesWorld): Captive | null
 export function takeFreed(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
   const c = freedWaiting(ctx, w);
   if (!c) return 'no one is waiting';
+  const parked = needsRig(w);
+  if (parked) return parked;
   if (!seatFree(ctx, w)) return 'the rig has no seat free';
   w.freedCaptive = null;
   join(ctx, w, c);
@@ -72,8 +78,9 @@ export function partWithFreed(ctx: WastesContext, w: WastesWorld): void {
   addLog(w, `${captiveName(c)} thanks the crew and goes their own way.`);
 }
 
-/** Captives whose home the rig stands at get out, and their people pay. */
+/** Captives whose home the crew's rig stands at get out, and their people pay. */
 export function bringHome(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
+  if (w.away) return;
   for (const p of w.passengers.filter((x) => x.kind === 'captive')) {
     const c = captiveOf(ctx, p.source);
     const { map, site } = homeOf(ctx, c);

@@ -1,7 +1,7 @@
 // Who keeps up which mods (vendor/cwn-srd/ 2.8.3 Maintaining Mods, 1.6.1 Tinker): the rig's and
 // the crew's gear mods share the techs, the newest going without when there are too many (Sam's
 // calls, docs/rules-adaptation.md, Chrome Wastes: Gear mods, Mod upkeep).
-import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import type { Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import {
   canBuildMod,
   maintenanceScore,
@@ -13,6 +13,7 @@ import { modTech, playedMods } from '../gear-mods.ts';
 import { operatorSheet } from '../sheet.ts';
 import { modsOf } from '../vehicle-mods.ts';
 import { crewGear, type GearPlace } from './modded-gear.ts';
+import { party, rigCrew, withRig } from './party.ts';
 import { factorySlots, type WastesContext } from './world.ts';
 
 /** A mod that needs upkeep: one built onto the rig, or fitted to the crew's gear. */
@@ -100,16 +101,16 @@ function makeRoom(m: UpkeepMod, keepers: readonly Keeper[], tried: Set<Keeper>):
 }
 
 /**
- * Tonight's upkeep: each mod, oldest first, goes to the least-capable tech who could build it, so
+ * One group's upkeep: each mod, oldest first, goes to the least-capable tech who could build it, so
  * specialists stay free, swapping mods between techs to fit one more. A rig with no gear mods
  * aboard keeps its own order: the first such tech in the crew with room.
  */
-export function upkeepPlan(
+function keepUp(
   ctx: WastesContext,
-  w: WastesWorld,
-): { mods: UpkeepMod[]; techs: UpkeepTech[] } {
-  const mods = needingUpkeep(ctx, w);
-  const keepers = w.crew.map((o): Keeper => {
+  crew: readonly Operator[],
+  mods: readonly UpkeepMod[],
+): UpkeepTech[] {
+  const keepers = crew.map((o): Keeper => {
     const { int, con } = operatorSheet(ctx.data, ctx.rules, o).modifiers;
     const skills = modTech(o);
     const capacity = maintenanceScore(int, con, skills.fix, skills.tinker);
@@ -129,9 +130,32 @@ export function upkeepPlan(
     to?.held.push(m);
   }
   for (const k of keepers) for (const m of k.held) m.tech = k.id;
-  const techs = keepers.flatMap((k, i) => {
-    const { id, name } = w.crew[i] as WastesWorld['crew'][number];
+  return keepers.flatMap((k, i) => {
+    const { id, name } = crew[i] as Operator;
     return k.skills.fix === null ? [] : [{ id, name, capacity: k.capacity, used: k.held.length }];
   });
-  return { mods, techs };
+}
+
+/**
+ * Tonight's upkeep, and the techs who do it. With the crew split, the rig's mods are kept up by
+ * those with it, and each group's gear by its own techs.
+ */
+export function upkeepPlan(
+  ctx: WastesContext,
+  w: WastesWorld,
+): { mods: UpkeepMod[]; techs: UpkeepTech[] } {
+  const mods = needingUpkeep(ctx, w);
+  if (!w.away) return { mods, techs: keepUp(ctx, w.crew, mods) };
+  const atRig = (m: UpkeepMod) => m.place === null || withRig(w, m.place.owner);
+  return {
+    mods,
+    techs: [
+      ...keepUp(ctx, rigCrew(w), mods.filter(atRig)),
+      ...keepUp(
+        ctx,
+        party(w),
+        mods.filter((m) => !atRig(m)),
+      ),
+    ],
+  };
 }

@@ -11,6 +11,7 @@ import { monthlyMaintenance, rollComplication } from '../../../rules/cwn/cyber.t
 import type { Rng } from '../../../rules/rng.ts';
 import { needsNoUpkeep } from '../mod-effects.ts';
 import { payFromStash } from './money.ts';
+import { party, rigCrew } from './party.ts';
 import { addLog, type WastesContext } from './world.ts';
 
 export const careKey = (operatorId: string, systemId: string) => `${operatorId}:${systemId}`;
@@ -44,10 +45,17 @@ export function payLiving(ctx: WastesContext, w: WastesWorld): void {
  */
 export function maintainCyber(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
   const care: WastesWorld['cyberCare'] = {};
-  const best = (id: string) => Math.max(-1, ...w.crew.map((o) => o.skills[id] ?? -1));
-  const skill = Math.max(best('fix'), best('heal'));
-  for (const o of w.crew) {
-    for (const c of o.cyber) {
+  // With the crew split, each group sees to its own with the supplies it has.
+  const groups = w.away
+    ? [
+        { crew: rigCrew(w), goods: w.stash },
+        { crew: party(w), goods: w.away.finds },
+      ]
+    : [{ crew: w.crew, goods: w.stash }];
+  for (const { crew, goods } of groups) {
+    const best = (id: string) => Math.max(-1, ...crew.map((o) => o.skills[id] ?? -1));
+    const skill = Math.max(best('fix'), best('heal'));
+    for (const [o, c] of crew.flatMap((x) => x.cyber.map((y) => [x, y] as const))) {
       const key = careKey(o.id, c.id);
       // Low Maintenance: no monthly upkeep while the mod works (3.6.6), once any fault is mended.
       if (needsNoUpkeep(ctx.rules.mods, c.mods) && !w.cyberCare[key]?.malfunction) continue;
@@ -58,8 +66,8 @@ export function maintainCyber(ctx: WastesContext, w: WastesWorld, rng: Rng): voi
       if (w.day < entry.due) continue;
       const cost = monthlyMaintenance(system.cost);
       const able = skill >= (c.complication === 'complicated' ? 1 : 0);
-      if (able && w.stash.supplies >= cost) {
-        w.stash.supplies -= cost;
+      if (able && goods.supplies >= cost) {
+        goods.supplies -= cost;
         care[key] = { due: w.day + interval, malfunction: null };
         if (entry.malfunction) addLog(w, `${o.name}'s ${system.name} works again.`);
       } else if (!entry.malfunction) {

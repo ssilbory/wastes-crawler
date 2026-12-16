@@ -99,6 +99,8 @@ export * from './jobs.ts';
 export * from './passengers.ts';
 export * from './vehicle-rules.ts';
 export * from './wastes.ts';
+export * from './wastes-away.ts';
+export * from './wastes-stash.ts';
 export * from './wastes-net.ts';
 export * from './wastes-content.ts';
 export * from './wastes-camp.ts';

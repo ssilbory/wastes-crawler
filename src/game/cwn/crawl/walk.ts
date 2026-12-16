@@ -13,7 +13,8 @@ import { raceNotice } from '../race.ts';
 import { passSteps } from '../wastes/infection.ts';
 import { siteHere } from '../wastes/sites.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
-import { groupSize, spend, springTrap } from './hazards.ts';
+import { groupSize } from '../wastes/meetings.ts';
+import { spend, springTrap } from './hazards.ts';
 import { bossFight, rungOf } from './ladder.ts';
 import { deviceQuiet } from '../net/effects.ts';
 import { leaveHackerBehind, leaveNetwork, rejoinHacker, tiedToJack } from '../net/session.ts';
@@ -87,7 +88,8 @@ export function enterSite(ctx: WastesContext, w: WastesWorld): string | null {
     fight: null,
   };
   look(here(ctx, w));
-  addLog(w, `The crew leaves the rig at the entrance and goes into ${site.name}.`);
+  const from = w.away ? 'The party' : 'The crew leaves the rig at the entrance and';
+  addLog(w, `${from} goes into ${site.name}.`);
   return null;
 }
 
@@ -98,10 +100,11 @@ export function leaveSite(ctx: WastesContext, w: WastesWorld): string | null {
   const h = here(ctx, w);
   if (stairsAt(h, h.crawl.at) !== 'out') return 'the way out is the first level’s stairs up';
   const eighths = eighthsFor(h.crawl.minutes, ctx.crawl.rules.minutesPerEighth);
+  const { away } = w;
   leaveNetwork(w);
   w.crawl = null;
   passSteps(ctx, w, Math.min(ctx.content.travel.stepsPerDay - w.steps, eighths));
-  if (w.over) return null;
+  if (w.over || w.away !== away) return null;
   addLog(w, `The crew comes back out of ${h.site.name} after ${h.crawl.minutes} minutes.`);
   return null;
 }

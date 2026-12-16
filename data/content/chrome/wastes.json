@@ -1824,5 +1824,6 @@
     "fuel": 0.5,
     "failBy": 3,
     "machineSneak": 8
-  }
+  },
+  "thieves": { "spare": 100, "tank": 50, "bullets": 50, "scrap": 50 }
 }

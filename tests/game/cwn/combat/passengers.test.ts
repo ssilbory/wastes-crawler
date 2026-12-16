@@ -1,19 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { whyNot } from '../../../../src/game/cwn/combat/actions.ts';
+import { act, whyNot } from '../../../../src/game/cwn/combat/actions.ts';
 import { autoResolve, playSide } from '../../../../src/game/cwn/combat/ai.ts';
-import { foesOf } from '../../../../src/game/cwn/combat/attack.ts';
+import { attack, foesOf } from '../../../../src/game/cwn/combat/attack.ts';
 import { passengerCombatant } from '../../../../src/game/cwn/combat/foes.ts';
 import { hurt, living } from '../../../../src/game/cwn/combat/harm.ts';
 import { beginTurn, checkWinner } from '../../../../src/game/cwn/combat/round.ts';
 import { bestAttack, bestMount, bestPrey } from '../../../../src/game/cwn/combat/targeting.ts';
-import type { Combatant } from '../../../../src/game/cwn/combat/types.ts';
+import type { Combatant, MageKit } from '../../../../src/game/cwn/combat/types.ts';
 import type { Npc } from '../../../../src/data/schemas/cwn/index.ts';
 import { actorsOf, chipOf } from '../../../../src/render/cwn-field.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { cwn } from '../fixture.ts';
-import { scriptedRng } from '../../../helpers/scripted-rng.ts';
+import { scriptedRng, scriptedThen } from '../../../helpers/scripted-rng.ts';
 import { THUG } from '../wastes/passenger-helpers.ts';
 import { battle, fighter, knife, nth, weapon } from './helpers.ts';
+import { caster } from './spell-helpers.ts';
 
 const thug = cwn.npcs.find((n) => n.id === THUG) as Npc;
 const rider = (patch: Partial<Combatant> = {}): Combatant => ({
@@ -62,6 +63,41 @@ describe('a passenger in a fight (Sam’s call, Passengers)', () => {
     hurt(b, scriptedRng([]), p, 3, false);
     expect(p.status).toBe('mortal');
     expect(b.log).toEqual(['Pat is mortally wounded.']);
+  });
+
+  it('can be stabilized in the fight with first aid (CWN 2.5.1)', () => {
+    const p = rider({ status: 'mortal', hp: 0 });
+    const b = battle([fighter('a', { skills: { heal: 1 } }), p, foe()]);
+    const aid = { kind: 'first-aid', actor: 'a', target: 'p' } as const;
+    expect(whyNot(b, aid)).toBeNull();
+    act(b, scriptedRng([6, 6]), aid);
+    expect(p.status).toBe('stable');
+    expect(b.log).toContain('a stabilizes Pat.');
+  });
+
+  it('is only knocked out by a non-lethal blow (CWN 2.5.6)', () => {
+    const p = rider();
+    const b = battle([fighter('a'), p, foe()]);
+    hurt(b, scriptedRng([]), p, 3, true);
+    expect([p.status, p.hp]).toEqual(['down', 0]);
+    expect(b.log).toEqual(['Pat is knocked out.']);
+  });
+
+  it('saves against a Disrupt as any creature does (CWN 6.1.3.5)', () => {
+    const fist = knife({ id: 'unarmed-attack', hit: 0, shock: null, trauma: null });
+    const punch = (save: number) => {
+      const p = rider({ band: 'melee', hp: 40, maxHp: 40 });
+      const m = caster(['disrupt'], { side: 'enemy', band: 'melee', weapons: [fist] });
+      (m.mage as MageKit).disrupt = 2;
+      const b = battle([fighter('a'), p, m]);
+      attack(b, scriptedThen([20, 1, save, 8, 8], createRng('punch')), m, fist, p);
+      return { log: b.log, hp: p.hp };
+    };
+    const saved = punch(20);
+    const failed = punch(1);
+    expect(saved.log).toContain('Pat shrugs off the Disrupt.');
+    expect(failed.log).toContain('The Disrupt tears into Pat for 16 more.');
+    expect(saved.hp - failed.hp).toBe(16);
   });
 
   it('doesn’t keep the crew in the fight', () => {
