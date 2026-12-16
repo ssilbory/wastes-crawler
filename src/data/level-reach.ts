@@ -33,7 +33,7 @@ export function reachable(m: LevelMap, from: readonly Cell[]): Set<string> {
 
 const fromStairs = new WeakMap<LevelMap, ReadonlySet<string>>();
 
-/** The squares reached from the stairs, worked out once a map, and from any of `also`. */
+/** The squares reached from the stairs, kept for each parsed map, and from any of `also`. */
 export function levelReach(m: LevelMap, also: readonly Cell[] = []): ReadonlySet<string> {
   let base = fromStairs.get(m);
   if (!base) {
