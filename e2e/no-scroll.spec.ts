@@ -14,7 +14,9 @@ const SIZES = [
   { name: '1024x576', width: 1024, height: 576 },
   { name: 'a 390x844 phone', width: 390, height: 844, phone: true },
   { name: 'a 320x568 phone', width: 320, height: 568, phone: true },
+  { name: 'a 320x568 phone in large text', width: 320, height: 568, phone: true, large: true },
   { name: 'an 844x390 phone', width: 844, height: 390, phone: true },
+  { name: 'an 844x390 phone in large text', width: 844, height: 390, phone: true, large: true },
 ];
 
 const WORLD = 'wastes-crawler.world';
@@ -141,7 +143,8 @@ for (const { name, width, height, large, phone } of SIZES)
     test.use({
       viewport: { width, height },
       hasTouch: !!phone,
-      isMobile: !!phone,
+      // Firefox has no mobile mode in Playwright; its size and touch still apply.
+      isMobile: ({ browserName }, use) => use(!!phone && browserName !== 'firefox'),
       contextOptions: { reducedMotion: 'reduce' },
     });
     test.beforeEach(async ({ page }) => {

@@ -19,7 +19,7 @@ Snapshot: 2026-10-26, about 1,120 tracked files.
 | `vite.config.ts`                        | Vite build (relative base for GitHub Pages, Preact JSX via Oxc, the service worker plugin) and Vitest config (100% coverage on rules, game, render) |
 | `tsconfig.json`, `eslint.config.js`     | TypeScript and ESLint config                                                                                                                        |
 | `.prettierrc.json`, `.prettierignore`   | Formatting                                                                                                                                          |
-| `playwright.config.ts`                  | E2E config for `e2e/`                                                                                                                               |
+| `playwright.config.ts`                  | E2E config for `e2e/`: Chromium, and Firefox and WebKit for the layout specs                                                                        |
 | `Dockerfile`, `.dockerignore`           | Two-stage build: pnpm build, then serve `dist/` from unprivileged nginx on 8080                                                                     |
 | `docker/`                               | nginx config for the image: `default.conf` (caching, SPA fallback) and `security-headers.conf` (CSP and other headers on every location)            |
 | `.github/workflows/ci.yml`              | CI: typecheck, lint, format:check, test:coverage, srd:check, license:check, build, sim, e2e, then GitHub Pages deploy                               |
@@ -201,7 +201,7 @@ About 265 `*.test.ts` files mirroring `src/`: `tests/rules/`, `tests/game/` (wit
 
 ## e2e/ (Playwright)
 
-One `*.spec.ts` per player-facing feature (builder, wizard, dungeon, town, quests, magic, mounts, factions, persistence, endgame, mobile (phone layout, install, offline), and others), `wizard.ts`, `windows.ts`, `barrow.ts` (a party at the Old Barrow, and autosave edits), `chrome-wastes-world.ts` helpers, and screenshot baselines in each `*.spec.ts-snapshots/`. `no-scroll.ts` checks that nothing but a log scrolls and that every control can be clicked; `no-scroll.spec.ts` walks the converted screens with it at eight window sizes, and `no-scroll-allow.ts` lists the screens still to convert. `harness/` is a page of the shared pieces for `shared-pieces.spec.ts`.
+One `*.spec.ts` per player-facing feature (builder, wizard, dungeon, town, quests, magic, mounts, factions, persistence, endgame, mobile (phone layout, install, offline), and others), `wizard.ts`, `windows.ts`, `barrow.ts` (a party at the Old Barrow, and autosave edits), `chrome-wastes-world.ts` helpers, and screenshot baselines in each `*.spec.ts-snapshots/`. `no-scroll.ts` checks that nothing but a log scrolls and that every control can be clicked; `no-scroll.spec.ts` walks the converted screens with it at ten window sizes, and `no-scroll-allow.ts` lists the screens still to convert. `harness/` is a page of the shared pieces for `shared-pieces.spec.ts`. Every spec runs in Chromium; `no-scroll.spec.ts` and `shared-pieces.spec.ts` run in Firefox and WebKit too.
 
 ## tools/ (dev-only scripts, run with tsx)
 
