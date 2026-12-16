@@ -44,6 +44,16 @@ const rows = (page: Page) => page.getByRole('listbox', { name: 'Stock' }).getByR
 const row = (page: Page, name: string) =>
   page.getByRole('option', { name: new RegExp(`\\. ${name}$`) });
 
+/** Sets a style and asks for a frame: WebKit can put off telling a ResizeObserver until the next. */
+const restyle = (page: Page, selector: string, name: 'height' | 'fontSize', value: string) =>
+  page.locator(selector).evaluate(
+    (el: HTMLElement, [k, v]) => {
+      el.style[k] = v;
+      return new Promise((done) => requestAnimationFrame(done));
+    },
+    [name, value] as const,
+  );
+
 /** No row is cut off at the foot of the list, and another would not have fitted. */
 async function expectFull(page: Page) {
   const room = await page.getByRole('listbox', { name: 'Stock' }).evaluate((list) => {
@@ -57,11 +67,11 @@ async function expectFull(page: Page) {
 test('fits whole rows to the box, and again when the box or the text changes', async ({ page }) => {
   await expectFull(page);
   const before = await rows(page).count();
-  await page.locator('#column').evaluate((el) => (el.style.height = '420px'));
+  await restyle(page, '#column', 'height', '420px');
   await expect.poll(() => rows(page).count()).toBeGreaterThan(before);
   await expectFull(page);
   const tall = await rows(page).count();
-  await page.locator('html').evaluate((el) => (el.style.fontSize = '24px'));
+  await restyle(page, 'html', 'fontSize', '24px');
   await expect.poll(() => rows(page).count()).toBeLessThan(tall);
   await expectFull(page);
 });
@@ -71,7 +81,7 @@ test('keeps the picked row in view when the page size changes', async ({ page })
   await page.getByRole('button', { name: 'Next' }).click();
   await row(page, `Item ${size + 3}`).click();
   await expect(page.getByText(`Picked: Item ${size + 3}`)).toBeVisible();
-  await page.locator('#column').evaluate((el) => (el.style.height = '200px'));
+  await restyle(page, '#column', 'height', '200px');
   await expect.poll(() => rows(page).count()).toBeLessThan(size);
   await expect(row(page, `Item ${size + 3}`)).toHaveAttribute('aria-selected', 'true');
 });

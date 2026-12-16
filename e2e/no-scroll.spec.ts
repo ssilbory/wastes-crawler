@@ -63,6 +63,8 @@ const WALKS: Record<string, (page: Page) => Promise<void>> = {
   'chrome-help': async (page) => {
     await open(page, 'title');
     await page.getByRole('button', { name: 'Chrome Wastes', exact: true }).click();
+    // The Help link moves down as the Chrome title loads in above it.
+    await expect(page.getByRole('heading', { name: 'Chrome Wastes', exact: true })).toBeVisible();
     await page.getByRole('link', { name: 'Help' }).click();
     await expect(page.getByRole('heading', { name: 'Chrome Wastes Help' })).toBeVisible();
     await walkTopics(page, 'chrome-help');
