@@ -15,6 +15,11 @@
   flex: none;
 }
 
+/* A pinned sheet taller than the window would keep its end under the next one. */
+.builder.chrome-list:not(.wastes-slots, .wastes-setup, .battle-screen) > main > .sheet {
+  position: static;
+}
+
 .chrome-tabs {
   display: flex;
   flex-wrap: wrap;

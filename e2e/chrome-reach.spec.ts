@@ -63,6 +63,16 @@ test('reaches the last of twelve operators and the end of a sheet', async ({ pag
   await expect(page.getByRole('region', { name: 'The rig' })).toBeInViewport({ ratio: 1 });
 });
 
+test('shows the last line of a sheet taller than the window', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 576 });
+  const inventory = [...GUNS, ...BLADES].map((id) => ({ kind: 'weapon', id, quantity: 1 }));
+  await seed(page, [{ ...ROOK, inventory: [ROOK.inventory[0], ...inventory] }]);
+  await page.goto('/#/chrome/sheet/rook');
+  const sheet = page.getByRole('region', { name: 'Operator sheet' });
+  expect((await sheet.boundingBox())?.height).toBeGreaterThan(576);
+  await wheelAndClick(page, page.getByRole('main'), sheet.locator(':scope > p').last());
+});
+
 test('reaches Roll out in a road practice fight as it opens', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await seed(page, twelve);
