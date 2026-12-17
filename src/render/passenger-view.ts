@@ -1,8 +1,9 @@
-// The rig's passengers in words (docs/rules-adaptation.md, Chrome Wastes: Passengers, Rescues):
-// where each is bound, what putting them off costs, and the captives in the journal.
+// The rig's passengers in words (docs/rules-adaptation.md, Chrome Wastes: Passengers, Rescues, Hired
+// guards): where each is bound, what putting them off costs, and the captives in the journal.
 import type { JobObjective, Passenger, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { jobOf, placeOf, type JobPlace } from '../game/cwn/jobs/content.ts';
 import { captiveOf, homeOf } from '../game/cwn/wastes/captives.ts';
+import { guardType } from '../game/cwn/wastes/guards.ts';
 import { statLine } from '../game/cwn/wastes/passengers.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
@@ -22,7 +23,7 @@ export interface PassengerNote {
   name: string;
   hp: number;
   maxHp: number;
-  /** "Escorted to Saltlick · The Deep Wastes (24,12)". */
+  /** "Escorted to Saltlick · The Deep Wastes (24,12)", or a guard's job and wage. */
   bound: string;
   /** What the button that puts them off says it does. */
   warning: string;
@@ -40,6 +41,11 @@ export function passengerNote(ctx: WastesContext, p: Passenger): PassengerNote {
     bound,
     warning,
   });
+  if (p.kind === 'guard')
+    return note(
+      `${guardType(ctx, p).name}, $${p.wage} a day`,
+      'Dismiss them, with nothing back for today’s wage',
+    );
   if (p.kind === 'captive')
     return note(
       `Rescued, bound for ${placeText(homeOf(ctx, captiveOf(ctx, p.source)))}`,

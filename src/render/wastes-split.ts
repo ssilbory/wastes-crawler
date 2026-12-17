@@ -1,10 +1,18 @@
 // A split Chrome Wastes crew in words (docs/rules-adaptation.md, Chrome Wastes: Leaving the rig):
 // what leaving the rig offers and costs, where it is parked, who is where, and its last night. Pure.
-import type { WastesEncounter, WastesWorld } from '../data/schemas/cwn/index.ts';
+import type { RigNight, WastesEncounter, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { foeName } from '../game/cwn/wastes/meetings.ts';
 import { evenShare, leaveProblem, rejoinProblem, type Leaving } from '../game/cwn/wastes/leave.ts';
 import { route, viewOf } from '../game/cwn/wastes/map.ts';
-import { onFoot, party, rigCrew, rigHex } from '../game/cwn/wastes/party.ts';
+import {
+  guardsOf,
+  onFoot,
+  party,
+  rigCrew,
+  rigHex,
+  rigManned,
+  ridesWithRig,
+} from '../game/cwn/wastes/party.ts';
 import { siteAt } from '../game/cwn/wastes/sites.ts';
 import { paceOf } from '../game/cwn/wastes/travel.ts';
 import { fittedTank, rigStats, type WastesContext } from '../game/cwn/wastes/world.ts';
@@ -35,8 +43,11 @@ function nightOdds(ctx: WastesContext, w: WastesWorld, at: Hex): number | null {
 /** What leaving the rig here would mean, for a choice of who stays and what the party takes. */
 export function leaveView(ctx: WastesContext, w: WastesWorld, leaving: Leaving): LeaveView {
   const names = (stays: boolean) =>
-    w.crew.filter((o) => leaving.stay.includes(o.id) === stays).map((o) => o.name);
+    [...w.crew, ...guardsOf(w)]
+      .filter((o) => leaving.stay.includes(o.id) === stays)
+      .map((o) => o.name);
   const staying = names(true);
+  const waiting = w.passengers.filter((p) => p.kind !== 'guard').map((p) => p.name);
   const { footSteps, stepsPerDay } = ctx.content.travel;
   const odds = nightOdds(ctx, w, w.position);
   const { spare, tank, bullets, scrap } = ctx.content.thieves;
@@ -56,9 +67,7 @@ export function leaveView(ctx: WastesContext, w: WastesWorld, leaving: Leaving):
       odds === null
         ? 'The rig is safe parked here.'
         : `Foes come at the rig 1 night in ${odds} here, ${risk}`,
-      ...(w.passengers.length > 0
-        ? [`${w.passengers.map((p) => p.name).join(', ')} will wait with the rig.`]
-        : []),
+      ...(waiting.length > 0 ? [`${waiting.join(', ')} will wait with the rig.`] : []),
     ],
   };
 }
@@ -108,7 +117,7 @@ export function parkedRig(ctx: WastesContext, w: WastesWorld): ParkedRig | null 
 
 export interface GroupView {
   id: 'party' | 'rig';
-  /** Operators and, at the rig, passengers. */
+  /** Operators, the guards with them and, at the rig, passengers. */
   people: { id: string; name: string; hp: number; maxHp: number | null }[];
   bullets: number;
   scrap: number;
@@ -127,10 +136,14 @@ export function groupsView(ctx: WastesContext, w: WastesWorld): GroupView[] {
     hp: o.hp,
     maxHp: o.maxHp,
   });
+  const riders = (atRig: boolean) =>
+    w.passengers
+      .filter((p) => ridesWithRig(w, p) === atRig)
+      .map((p) => ({ id: p.id, name: p.name, hp: p.hp, maxHp: null }));
   return [
     {
       id: 'party',
-      people: party(w).map(line),
+      people: [...party(w).map(line), ...riders(false)],
       bullets: away.bullets,
       scrap: away.finds.scrap,
       fuel: away.fuel,
@@ -138,10 +151,7 @@ export function groupsView(ctx: WastesContext, w: WastesWorld): GroupView[] {
     },
     {
       id: 'rig',
-      people: [
-        ...rigCrew(w).map(line),
-        ...w.passengers.map((p) => ({ id: p.id, name: p.name, hp: p.hp, maxHp: null })),
-      ],
+      people: [...rigCrew(w).map(line), ...riders(true)],
       bullets: w.stash.bullets,
       scrap: w.stash.scrap,
       fuel: w.rig.fuel + w.rig.spare,
@@ -150,16 +160,32 @@ export function groupsView(ctx: WastesContext, w: WastesWorld): GroupView[] {
   ];
 }
 
+/** How the guards who were alone at the rig fared: ", and the guards beat them. Dead: Ash Vega." */
+function guardsText({ result, fell, ran }: NonNullable<RigNight['guards']>): string {
+  const how = {
+    won: 'and the guards beat them',
+    lost: 'and beat the guards',
+    stalled: 'and gave up on it',
+  }[result];
+  return [
+    `, ${how}.`,
+    ...(fell.length > 0 ? [`Dead: ${fell.join(', ')}.`] : []),
+    ...(ran.length > 0 ? [`Ran: ${ran.join(', ')}.`] : []),
+  ].join(' ');
+}
+
 /** What happened at the parked rig overnight, or null before its first night. */
 export function rigNightText(ctx: WastesContext, w: WastesWorld): string | null {
   const last = w.away?.lastNight;
   if (!last) return null;
-  if (last.event === 'robbed')
-    return `Thieves took ${tenths(last.fuel)} fuel, ${last.bullets} bullets, and ${last.scrap} scrap from the rig.`;
+  const taken = `Thieves took ${tenths(last.fuel)} fuel, ${last.bullets} bullets, and ${last.scrap} scrap from the rig.`;
+  const robbed = last.event === 'robbed';
+  if (last.entry === null && robbed) return taken;
   if (last.entry === null)
-    return w.away?.lostRest && rigCrew(w).length > 0
+    return w.away?.lostRest && rigManned(w)
       ? 'Nothing came at the rig, but no one there rested.'
       : 'A quiet night at the rig.';
   const foe = viewOf(ctx.content, w.map).map.encounters[last.entry] as WastesEncounter;
-  return `${foeName(ctx, foe)} came at the rig in the night.`;
+  const came = `${foeName(ctx, foe)} came at the rig in the night`;
+  return `${came}${last.guards ? guardsText(last.guards) : '.'}${robbed ? ` ${taken}` : ''}`;
 }

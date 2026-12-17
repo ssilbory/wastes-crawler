@@ -13,7 +13,14 @@ import { beginFight, endFight, passBy } from '../../../../src/game/cwn/wastes/en
 import { makeRoom } from '../../../../src/game/cwn/wastes/parting.ts';
 import { crewLimit } from '../../../../src/game/cwn/wastes/world.ts';
 import { ctx } from './helpers.ts';
-import { crewOf, lineHolding, meetHolders, rng, withCaptive } from './passenger-helpers.ts';
+import {
+  crewOf,
+  lineHolding,
+  meetHolders,
+  rng,
+  sourcesOf,
+  withCaptive,
+} from './passenger-helpers.ts';
 
 const seats = crewLimit(ctx);
 const hauler = captiveOf(ctx, 'water-hauler');
@@ -58,7 +65,7 @@ describe('a captive held on the road (Sam’s call, Rescues)', () => {
     const w = crewOf(2);
     meetHolders(w, 'water-hauler');
     Object.assign(w.encounter as object, { hostile: false });
-    expect(passBy(w)).toBeNull();
+    expect(passBy(ctx, w, rng())).toBeNull();
     expect(w.passengers).toEqual([]);
   });
 
@@ -89,7 +96,7 @@ describe('a captive freed with no seat', () => {
     w.position = { col: 5, row: 5 };
     expect(makeRoom(ctx, w, rng(), 'captive-water-hauler')).toBeNull();
     expect(w.freedCaptive).toBeNull();
-    expect(w.passengers.map((p) => p.source)).toEqual(['rig-mechanic']);
+    expect(sourcesOf(w)).toEqual(['rig-mechanic']);
     expect(w.explored['city-edge']).toContain('14,12');
     expect(makeRoom(ctx, w, rng(), 'nobody')).toBe('no one by that name is aboard');
   });
@@ -101,7 +108,7 @@ describe('a captive freed with no seat', () => {
     expect(makeRoom(ctx, w, rng(), 'captive-rig-mechanic')).toBeNull();
     expect(w.freedCaptive).toBe('gate-clerk');
     expect(makeRoom(ctx, w, rng(), 'captive-water-hauler')).toBeNull();
-    expect(w.passengers.map((p) => p.source)).toEqual(['gate-clerk']);
+    expect(sourcesOf(w)).toEqual(['gate-clerk']);
   });
 
   it('leaves when another is freed into a seat that has come free', () => {
@@ -110,7 +117,7 @@ describe('a captive freed with no seat', () => {
     w.passengers = [];
     freeCaptive(ctx, w, captiveOf(ctx, 'rig-mechanic'));
     expect(w.freedCaptive).toBeNull();
-    expect(w.passengers.map((p) => p.source)).toEqual(['rig-mechanic']);
+    expect(sourcesOf(w)).toEqual(['rig-mechanic']);
   });
 
   it('can be sent on their way, and no one waits after that', () => {
@@ -181,7 +188,7 @@ describe('a captive the content no longer has', () => {
     w.passengers = [...w.passengers, { ...w.passengers[0], id: 'x', source: 'gone' } as never];
     w.freedCaptive = 'gone';
     dropLostCaptives(ctx, w);
-    expect(w.passengers.map((p) => p.source)).toEqual(['water-hauler']);
+    expect(sourcesOf(w)).toEqual(['water-hauler']);
     expect(w.freedCaptive).toBeNull();
     w.freedCaptive = 'gate-clerk';
     dropLostCaptives(ctx, w);

@@ -1,6 +1,7 @@
 // Paying in the wastes (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Money, Currency):
 // bullets and scrap at their worth, or credits from the crew's pockets where credits are taken.
 import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import { dollarValue } from '../../../rules/cwn/wastes.ts';
 import { ammo, gain, onFoot, pack, present } from './party.ts';
 import type { WastesContext } from './world.ts';
 
@@ -33,6 +34,18 @@ export function payFor(
     return `that's ${need} ${pay}, and the ${onFoot(w) ? 'party carries' : 'rig holds'} ${held}`;
   gain(w, pay, -need);
   return null;
+}
+
+/** What both purses are worth in dollars, for the running costs payFromStash pays. */
+export function purseWorth(ctx: WastesContext, w: WastesWorld): number {
+  const { away, stash } = w;
+  return dollarValue(
+    {
+      bullets: stash.bullets + (away?.bullets ?? 0),
+      scrap: stash.scrap + (away?.finds.scrap ?? 0),
+    },
+    ctx.content.currency,
+  );
 }
 
 /**

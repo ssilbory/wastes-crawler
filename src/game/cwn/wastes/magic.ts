@@ -13,6 +13,7 @@ import { morningSpirits } from './spirits.ts';
 import { addLog, replaceOperator, type WastesContext } from './world.ts';
 import { linksOf } from './links.ts';
 import { member, needsRig, elsewhere } from './party.ts';
+import { everyPatient, heal } from './patients.ts';
 
 /** The mage's full Effort. */
 export function effortMax(ctx: WastesContext, o: Operator): number {
@@ -143,12 +144,12 @@ export function castHealInjury(
   targetId: string,
 ): string | null {
   const caster = member(w, casterId);
-  const target = member(w, targetId);
+  const target = everyPatient(ctx, w).find((p) => p.id === targetId);
   if (!caster || !target)
     return elsewhere(w, casterId) ?? elsewhere(w, targetId) ?? 'no such operator';
   if (!caster.prepared.includes('heal-injury')) return `${caster.name} hasn't prepared Heal Injury`;
   if (effortLeft(ctx, w, caster) < 1) return `${caster.name} has no Effort left today`;
-  if (strainRoom(ctx, w, target) < 1) return `${target.name} can't bear more System Strain`;
+  if (target.room < 1) return `${target.name} can't bear more System Strain`;
   const frail = w.frail.some((f) => f.id === targetId);
   const infected = w.infected.includes(targetId);
   if (target.hp >= target.maxHp && !frail && !infected) return `${target.name} isn't hurt`;
@@ -156,11 +157,10 @@ export function castHealInjury(
     roll(rng, { count: healInjuryDice(caster.level), sides: 6, modifier: 0 }).total +
     Math.max(0, caster.skills.heal ?? 0);
   w.effort = { ...w.effort, [casterId]: effortLeft(ctx, w, caster) - 1 };
-  w.strain = { ...w.strain, [targetId]: (w.strain[targetId] ?? 0) + 1 };
   w.frail = w.frail.filter((f) => f.id !== targetId);
   // Heal Injury burns out a zombie infection (Sam's call, 8f2).
   cureInfection(w, targetId, 'Heal Injury');
-  replaceOperator(w, targetId, (o) => ({ ...o, hp: Math.min(o.maxHp, o.hp + healed) }));
+  heal(w, target, healed);
   addLog(
     w,
     `${caster.name} heals ${target.name} for ${healed}${frail ? ', and their Frailty with it' : ''}.`,

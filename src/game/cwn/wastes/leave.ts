@@ -5,12 +5,12 @@ import { hexKey } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { syncJobs } from '../jobs/progress.ts';
 import { partWithFreed } from './captives.ts';
-import { needsRig } from './party.ts';
+import { guardsOf, needsRig } from './party.ts';
 import { busy, siteHere } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
 
 export interface Leaving {
-  /** The operators who stay with the rig, by id; everyone else goes. */
+  /** The operators and guards who stay with the rig, by id; everyone else goes. */
   stay: readonly string[];
   /** Bullets the party takes; an even share for each who goes if not given. */
   bullets?: number;
@@ -32,7 +32,8 @@ export function leaveProblem(
   const why = busy(w);
   if (why) return why;
   if (w.away) return 'the rig is already parked';
-  if (stay.some((id) => !w.crew.some((o) => o.id === id))) return 'no such operator';
+  if (stay.some((id) => ![...w.crew, ...guardsOf(w)].some((x) => x.id === id)))
+    return 'no such operator';
   if (w.crew.every((o) => stay.includes(o.id))) return 'someone has to go';
   if (!Number.isInteger(bullets) || bullets < 0 || bullets > w.stash.bullets)
     return `take from 0 to ${w.stash.bullets} bullets`;
@@ -77,8 +78,11 @@ export function leaveRig(ctx: WastesContext, w: WastesWorld, leaving: Leaving): 
   stash.magic = stash.magic.filter((m) => !going(m.linked));
   w.rig.spare -= fuel;
   w.away = away;
+  w.passengers = w.passengers.map((p) =>
+    p.kind === 'guard' ? { ...p, post: stay.includes(p.id) ? 'rig' : 'party' } : p,
+  );
   const names = (stays: boolean) =>
-    w.crew
+    [...w.crew, ...guardsOf(w)]
       .filter((o) => stay.includes(o.id) === stays)
       .map((o) => o.name)
       .join(', ');

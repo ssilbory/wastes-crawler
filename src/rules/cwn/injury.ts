@@ -75,6 +75,9 @@ export function cwnCanAddStrain(current: number, add: number, constitution: numb
   return current + add <= constitution;
 }
 
+/** 2.5.2: the maximum System Strain of an NPC, who has no Constitution score: an average one. */
+export const NPC_STRAIN_MAX = 10;
+
 /** 2.5.4: 1d6 plus Heal skill, or 1d6-1 with no Heal at all; each use adds 1 System Strain. */
 export function cwnFirstAid(rng: Rng, healSkill: number | null): number {
   return Math.max(0, rollDie(rng, 6) + (healSkill ?? -1));

@@ -7,7 +7,7 @@ import { createRng } from '../../../rules/rng.ts';
 import { autoResolve, toPartyTurn } from '../combat/ai.ts';
 import { answerRoadExit, roadExit } from '../combat/driving.ts';
 import type { Status } from '../combat/types.ts';
-import { beginFight } from './encounters.ts';
+import { beginFight } from './begin-fight.ts';
 import { viewOf } from './map.ts';
 import { onFoot } from './party.ts';
 import type { WastesContext } from './world.ts';

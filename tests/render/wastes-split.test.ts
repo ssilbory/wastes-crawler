@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { passDay } from '../../src/game/cwn/wastes/day.ts';
 import { groupsView, leaveView, parkedRig, rigNightText } from '../../src/render/wastes-split.ts';
+import { withGuard } from '../game/cwn/wastes/guard-helpers.ts';
 import { withCaptive } from '../game/cwn/wastes/passenger-helpers.ts';
 import {
   away,
@@ -103,5 +104,54 @@ describe('the rig’s last night', () => {
     expect(rigNightText(rough, bare)).toBe(
       'Thieves took 14.5 fuel, 45 bullets, and 5 scrap from the rig.',
     );
+  });
+});
+
+describe('guards in the split crew’s words', () => {
+  const guarded = () => withGuard(withGuard(withCaptive(crewOut()), 'g'), 'h');
+
+  it('go or stay by name, where passengers only wait', () => {
+    const view = leaveView(rough, guarded(), { stay: ['h'] });
+    expect([view.going, view.staying]).toEqual([['a', 'b', 'c', 'g'], ['h']]);
+    expect(view.notes.slice(-2)).toEqual([
+      'Foes come at the rig 1 night in 1 here, and those who stay must fight them.',
+      'Captured water hauler will wait with the rig.',
+    ]);
+  });
+
+  it('are listed with the group they are posted to', () => {
+    const w = splitCrew(['c', 'h'], {}, guarded());
+    expect(groupsView(calm, w).map((g) => g.people.map((p) => p.name))).toEqual([
+      ['a', 'b', 'g'],
+      ['c', 'Captured water hauler', 'h'],
+    ]);
+  });
+
+  it('are told of in the night they fought alone', () => {
+    const w = splitCrew(['h'], {}, guarded());
+    const { lastNight: last } = Object.assign(away(w), {
+      lastNight: { event: 'attacked', entry: 0, fuel: 0, bullets: 0, scrap: 0 },
+    });
+    const told = (guards: NonNullable<NonNullable<typeof last>['guards']>, event = 'attacked') => {
+      Object.assign(last as object, { guards, event });
+      return rigNightText(rough, w);
+    };
+    const came = 'Unaffiliated Street Thug came at the rig in the night';
+    expect(told({ result: 'won', fell: [], ran: [] })).toBe(`${came}, and the guards beat them.`);
+    expect(told({ result: 'stalled', fell: [], ran: ['h'] })).toBe(
+      `${came}, and gave up on it. Ran: h.`,
+    );
+    Object.assign(last as object, { fuel: 1.25, bullets: 4, scrap: 2 });
+    expect(told({ result: 'lost', fell: ['g', 'i'], ran: ['h'] }, 'robbed')).toBe(
+      `${came}, and beat the guards. Dead: g, i. Ran: h. Thieves took 1.3 fuel, 4 bullets, and 2 scrap from the rig.`,
+    );
+  });
+
+  it('count as someone at the rig who didn’t rest', () => {
+    const w = splitCrew(['h'], {}, guarded());
+    w.stash.bullets = 500;
+    w.rig.hp = 0;
+    passDay(calm, w, dice());
+    expect(rigNightText(calm, w)).toBe('Nothing came at the rig, but no one there rested.');
   });
 });

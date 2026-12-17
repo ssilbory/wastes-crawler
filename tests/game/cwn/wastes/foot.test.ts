@@ -58,9 +58,9 @@ describe('a party on foot', () => {
     expect(fightWays(rough, w)).toEqual(['only']);
     expect(chase(rough, w, dice())).toBe('the rig is parked out of reach: fight on foot');
     expect(driveOff(rough, w, dice())).toBe('the rig is parked out of reach: fight on foot');
-    expect(passBy(w)).toBe('they won’t let the party pass');
+    expect(passBy(rough, w, dice())).toBe('they won’t let the party pass');
     w.encounter = { ...thugs(), hostile: false };
-    expect(passBy(w)).toBeNull();
+    expect(passBy(rough, w, dice())).toBeNull();
     expect(w.log.at(-1)).toBe('The party walks on.');
   });
 

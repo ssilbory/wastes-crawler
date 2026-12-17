@@ -129,7 +129,7 @@ export function crewRows(ctx: WastesContext, w: WastesWorld): CrewRow[] {
       return {
         key: `passenger-${p.id}`,
         name: note.name,
-        line: `${note.name}, passenger · ${note.hp}/${note.maxHp} HP`,
+        line: `${note.name}, ${p.kind === 'guard' ? 'guard' : 'passenger'} · ${note.hp}/${note.maxHp} HP`,
         kind: 'passenger',
         passenger: p,
       };

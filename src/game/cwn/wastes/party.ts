@@ -1,7 +1,13 @@
 // Who is where while the crew is split (docs/rules-adaptation.md, Chrome Wastes: Leaving the rig):
 // the party on foot, those with the parked rig, and what the group being played holds. Together,
 // everyone is in both groups and the rig's stash is the one purse.
-import type { Finds, Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import type {
+  Finds,
+  Guard,
+  Operator,
+  Passenger,
+  WastesWorld,
+} from '../../../data/schemas/cwn/index.ts';
 import { hexKey } from '../../../rules/hex.ts';
 
 type Split = Pick<WastesWorld, 'away' | 'crew'>;
@@ -27,17 +33,41 @@ export const onFoot = (w: Pick<WastesWorld, 'away' | 'encounter'>): boolean =>
 export const present = (w: Split & Pick<WastesWorld, 'encounter'>): Operator[] =>
   onFoot(w) ? party(w) : rigCrew(w);
 
+type Crewed = Split & Pick<WastesWorld, 'passengers'>;
+
+/** Whether a passenger is with the rig: everyone until the crew splits, then all but some guards. */
+export const ridesWithRig = (w: Pick<WastesWorld, 'away'>, p: Passenger): boolean =>
+  !w.away || p.kind !== 'guard' || p.post === 'rig';
+
+/** Every hired guard. */
+export const guardsOf = (w: Pick<WastesWorld, 'passengers'>): Guard[] =>
+  w.passengers.filter((p) => p.kind === 'guard');
+
+/** The guards on foot with the party, or all of them while the crew is together. */
+export const partyGuards = (w: Crewed): Guard[] =>
+  guardsOf(w).filter((g) => !w.away || !ridesWithRig(w, g));
+
+/** The guards with the rig. */
+export const rigGuards = (w: Crewed): Guard[] => guardsOf(w).filter((g) => ridesWithRig(w, g));
+
+/** The guards with the group being played. */
+export const presentGuards = (w: Crewed & Pick<WastesWorld, 'encounter'>): Guard[] =>
+  onFoot(w) ? partyGuards(w) : rigGuards(w);
+
+/** Whether anyone who can fight is with the rig, an operator or a guard. */
+export const rigManned = (w: Crewed): boolean => rigCrew(w).length + rigGuards(w).length > 0;
+
 /** An operator in the group being played. */
 export const member = (
   w: Split & Pick<WastesWorld, 'encounter'>,
   id: string,
 ): Operator | undefined => present(w).find((o) => o.id === id);
 
-/** Why an operator with the other group can't act with this one, or null. */
-export function elsewhere(w: Split & Pick<WastesWorld, 'encounter'>, id: string): string | null {
-  const o = w.crew.find((x) => x.id === id);
-  if (!o || present(w).includes(o)) return null;
-  return `${o.name} is ${withRig(w, id) ? 'with the rig' : 'away on foot'}`;
+/** Why an operator or a guard with the other group can't act with this one, or null. */
+export function elsewhere(w: Crewed & Pick<WastesWorld, 'encounter'>, id: string): string | null {
+  const other = [...w.crew, ...guardsOf(w)].find((x) => x.id === id);
+  if (!other || [...present(w), ...presentGuards(w)].includes(other)) return null;
+  return `${other.name} is ${onFoot(w) ? 'with the rig' : 'away on foot'}`;
 }
 
 /** Everything but bullets the group being played holds: the rig's stash, or the party's finds. */

@@ -24,6 +24,14 @@ export const RigNightSchema = z.strictObject({
   event: z.enum(['quiet', 'attacked', 'robbed']),
   /** The map's table line that came, or null when none fought. */
   entry: z.int().min(0).nullable(),
+  /** How a fight went for guards alone at the rig: which of them died, and which ran, by name. */
+  guards: z
+    .strictObject({
+      result: z.enum(['won', 'lost', 'stalled']),
+      fell: z.array(z.string()),
+      ran: z.array(z.string()),
+    })
+    .optional(),
   /** What thieves took. */
   fuel: z.number().min(0),
   bullets: z.int().min(0),

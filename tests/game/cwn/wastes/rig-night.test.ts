@@ -84,7 +84,7 @@ describe('a night at the parked rig', () => {
     const past = splitCrew(['c']);
     past.encounter = { ...thugs(), hostile: false };
     away(past).rigEncounter = thugs('rig');
-    expect(passBy(past)).toBeNull();
+    expect(passBy(calm, past, dice())).toBeNull();
     expect(past.encounter).toMatchObject({ group: 'rig' });
   });
 

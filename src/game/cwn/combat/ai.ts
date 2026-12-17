@@ -94,7 +94,8 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
   const dying = b.combatants.find((x) => x.side === c.side && x.status === 'mortal');
   if (dying && c.skills.heal !== undefined)
     tryAct({ kind: 'first-aid', actor: c.id, target: dying.id });
-  if (c.aboard) roadTurn(b, c, tryAct);
+  // Hired NPCs fire their own guns out of the windows, and leave the wheel and the mounts alone.
+  if (c.aboard && !hired(c)) roadTurn(b, c, tryAct);
   // Foe mages and summoners use their magic first (8f3).
   if (c.side === 'enemy') foeMagic(b, c, tryAct);
   for (let i = 0; i < 3 && !c.mainUsed && !b.winner && isUp(c) && !roadExit(b); i++) {
@@ -142,11 +143,20 @@ function autonomousDrones(b: Battle, rng: Rng, start: number): number | undefine
   }
 }
 
+/** Haste's extra action (6.1.3.5) for a hired NPC: another attack, if there is one to make. */
+function hastened(b: Battle, rng: Rng, c: Combatant): void {
+  const shot = bestAttack(b, c);
+  if (!shot || act(b, rng, { kind: 'hasten', actor: c.id }) !== null) return;
+  act(b, rng, shot);
+  settle(b, rng);
+}
+
 /** Hired NPCs act after the operators, whom the player orders. */
 function hiredAct(b: Battle, rng: Rng, start: number): number | undefined {
   for (const [offset, c] of b.combatants.slice(start).entries()) {
     if (b.winner || !hired(c) || !isUp(c)) continue;
     autoTurn(b, rng, c);
+    hastened(b, rng, c);
     if (roadExit(b)) return start + offset + 1;
   }
 }

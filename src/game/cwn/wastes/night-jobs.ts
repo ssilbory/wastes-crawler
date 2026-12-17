@@ -12,8 +12,9 @@ import { pickEncounter } from './meetings.ts';
 import { storeFuel } from './fuel.ts';
 import { modNight } from './mod-projects.ts';
 import { gain, party } from './party.ts';
+import { heal, type Patient } from './patients.ts';
 import type { RigWork } from './repairs.ts';
-import { addLog, replaceOperator, type WastesContext } from './world.ts';
+import { addLog, type WastesContext } from './world.ts';
 
 /** What the night's work leaves for the morning: the rig work, and an encounter drawn. */
 export interface NightWork {
@@ -66,7 +67,7 @@ function patchJob(ctx: WastesContext, w: WastesWorld, rng: Rng, plan: CampPlan, 
       addLog(w, `${o.name} has no medkit to patch anyone up with.`);
       continue;
     }
-    const target = patients(ctx, w).reduce<Operator | null>(
+    const target = patients(ctx, w).reduce<Patient | null>(
       (top, p) => (top && top.maxHp - top.hp >= p.maxHp - p.hp ? top : p),
       null,
     );
@@ -77,8 +78,7 @@ function patchJob(ctx: WastesContext, w: WastesWorld, rng: Rng, plan: CampPlan, 
       continue;
     }
     const healed = Math.min(target.maxHp - target.hp, cwnFirstAid(rng, o.skills.heal ?? null));
-    replaceOperator(w, target.id, (x) => ({ ...x, hp: x.hp + healed }));
-    w.strain[target.id] = (w.strain[target.id] ?? 0) + 1;
+    heal(w, target, healed);
     addLog(w, `${o.name} patches up ${target.name} (${score} vs ${dc}): ${healed} HP.`);
   }
 }

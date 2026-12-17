@@ -119,7 +119,7 @@ export function beginTurn(b: Battle, side: Side): void {
   }
   for (const v of b.combatants.filter((x) => x.side === side && x.kind === 'vehicle' && isUp(x))) {
     const aboard = b.combatants.filter(
-      (x) => x.aboard === v.id && x.kind !== 'passenger' && isUp(x),
+      (x) => x.aboard === v.id && x.kind !== 'passenger' && !hired(x) && isUp(x),
     );
     let driver = aboard.find((x) => x.driving);
     if (!driver && aboard[0]) {

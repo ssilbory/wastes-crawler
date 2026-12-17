@@ -4,7 +4,7 @@
 // passengers can cast, drivers can't.
 import { hasteStrain, overcast } from '../../../rules/cwn/magic.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { isUp, living } from './harm.ts';
+import { hired, isUp, living } from './harm.ts';
 import { addStrain, canStrain, forceStrain } from './spell-state.ts';
 import { applySpell, immunityOf } from './spell-effects.ts';
 import { biostabilize } from './gear-actions.ts';
@@ -69,7 +69,7 @@ export function targetProblem(
     return `${t.name} can't be hit by it again this fight`;
   if (rule.target === 'foe' && (t.side === actor.side || !isUp(t))) return 'cast it at a foe';
   if (rule.target === 'ally') {
-    if (t.side !== actor.side || t.kind !== 'operator') return 'cast it on the crew';
+    if (t.side !== actor.side || (t.kind !== 'operator' && !hired(t))) return 'cast it on the crew';
     if (spell.id === 'triage') {
       if (t.status !== 'mortal') return 'no one dying there';
       return a.day || canStrain(t, 1) ? null : 'too much Strain: commit the day';

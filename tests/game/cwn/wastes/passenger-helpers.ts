@@ -36,3 +36,7 @@ export function meetHolders(w: WastesWorld, captive: string): void {
   w.map = map;
   w.encounter = { entry, count: 2, hostile: true, scouted: false, caught: false };
 }
+
+/** What the passengers aboard belong to, guards aside. */
+export const sourcesOf = (w: WastesWorld): string[] =>
+  w.passengers.flatMap((p) => (p.kind === 'guard' ? [] : [p.source]));

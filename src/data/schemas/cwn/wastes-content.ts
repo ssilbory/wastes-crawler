@@ -4,7 +4,7 @@ import { DiceSchema, IdSchema } from '../common.ts';
 import { VehicleSizeSchema } from './vehicles.ts';
 import { CreatureSchema } from './creatures.ts';
 import { CampContentSchema } from './wastes-camp.ts';
-import { CaptiveSchema } from './passengers.ts';
+import { CaptiveSchema, GuardTypeSchema } from './passengers.ts';
 
 /** A danger the threat readout names: the first whose odds a way of fighting meets. */
 export const ThreatDangerSchema = z.strictObject({
@@ -170,6 +170,9 @@ export const WastesContentSchema = z.strictObject({
   creatures: z.array(CreatureSchema).default([]),
   /** Both worlds' captives, held by lines of the maps' tables. */
   captives: z.array(CaptiveSchema).default([]),
+  /** The guards settlements sell, and the names they go by. */
+  guards: z.array(GuardTypeSchema),
+  guardNames: z.array(z.string().min(1)).min(1),
   /** Where a game in the magical world starts (8f2; data/content/chrome/magic-world.json). */
   magicStart: z
     .strictObject({ map: IdSchema, col: z.int().min(0), row: z.int().min(0) })

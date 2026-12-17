@@ -65,8 +65,10 @@ export function CrewList(props: {
                 HP {note.hp}/{note.maxHp} · {note.bound}
               </p>
               <p class="hint">
-                {aboard(world)} of the rig’s {rigStats(ctx, world).crew} seats are taken. Passengers
-                don’t fight.
+                {aboard(world)} of the rig’s {rigStats(ctx, world).crew} seats are taken.{' '}
+                {row.passenger.kind === 'guard'
+                  ? 'Guards fight alongside the crew.'
+                  : 'Passengers don’t fight.'}
               </p>
             </>
           );
