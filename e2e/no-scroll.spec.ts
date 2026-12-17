@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { STILL_SCROLLS } from './no-scroll-allow.ts';
+import { walkCampaign, walkWindows } from './no-scroll-campaign.ts';
 import { FIGHT_WALKS } from './no-scroll-fights.ts';
 import { walkNetwork } from './no-scroll-net.ts';
+import { walkCrawl, walkMap } from './no-scroll-wastes.ts';
 import { expectNoScroll, expectNoScrollPaged } from './no-scroll.ts';
 
 // No screen scrolls as a page (Sam's rule): only a log does, in a window of its own. Each size is a
@@ -64,6 +66,12 @@ const WALKS: Record<string, (page: Page) => Promise<void>> = {
     await walkTopics(page, 'about');
   },
   ...FIGHT_WALKS,
+  // One campaign for the town and crew pages, and one each for what opens over them, the map with
+  // its popups, and a crawl through to the ending.
+  'chrome-town': walkCampaign,
+  'chrome-windows': walkWindows,
+  'chrome-map': walkMap,
+  'chrome-crawl': walkCrawl,
   'chrome-network': (page) => walkNetwork(page),
   'chrome-help': async (page) => {
     await open(page, 'title');
@@ -168,7 +176,11 @@ for (const { name, width, height, large, phone } of SIZES)
 test('lists the screens left to convert in order, and none that is done', () => {
   const left = Object.keys(STILL_SCROLLS);
   expect(left).toEqual([...left].sort());
-  const done = [...Object.keys(WALKS), 'intro', 'journal'];
+  const done = [
+    ...Object.keys(WALKS),
+    ...['chrome-camp-plan', 'chrome-chase', 'chrome-crew', 'chrome-ending', 'chrome-level-up'],
+    ...['chrome-map-popups', 'chrome-operator-sheet', 'intro', 'journal'],
+  ];
   expect(left.filter((id) => done.includes(id))).toEqual([]);
 });
 

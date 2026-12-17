@@ -1,0 +1,37 @@
+/* A town's name over its skyline (TownServices.tsx). */
+.wastes-town-heading {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #292833;
+  color: #ffe6b6;
+}
+
+.wastes-town-heading:has(.town-panorama) {
+  container-type: inline-size;
+}
+
+@media (max-height: 500px) {
+  .wastes-town-heading:has(.town-panorama) {
+    max-width: 20rem;
+  }
+}
+
+.wastes-town-heading:has(.town-panorama) span {
+  font-size: clamp(1.1rem, 6.25cqi, 1.45rem);
+}
+
+.wastes-town-heading span {
+  position: relative;
+  padding-inline: 0.3em;
+  background: #292833;
+}
+
+.wastes-town-scene {
+  position: absolute;
+  inset: 0 0 0 auto;
+  height: 100%;
+  width: auto;
+  max-width: 68%;
+  pointer-events: none;
+}

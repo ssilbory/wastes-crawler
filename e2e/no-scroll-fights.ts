@@ -11,8 +11,9 @@ const button = (page: Page, name: string | RegExp) =>
 
 async function openSkirmish(page: Page, seed: string, operators: Named) {
   await seedRoster(page, operators);
+  // A new document, as only the address's hash changes otherwise. WebKit can hang on a reload here.
+  await page.goto('about:blank');
   await page.goto(`/#/chrome/skirmish/seed/${seed}`);
-  await page.reload();
 }
 
 const enlist = async (page: Page, operators: Named) => {

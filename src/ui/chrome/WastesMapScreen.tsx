@@ -1,17 +1,11 @@
 import type { ComponentChildren } from 'preact';
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
-import { chase, type ChaseResult } from '../../game/cwn/wastes/road.ts';
 import { route, viewOf } from '../../game/cwn/wastes/map.ts';
 import { scouts } from '../../game/cwn/wastes/scout.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
-import {
-  fittedTank,
-  rigDesign,
-  rigStats,
-  type WastesContext,
-} from '../../game/cwn/wastes/world.ts';
-import { chaseScene, rigCar, type ChaseScene } from '../../render/chase-view.ts';
+import { rigDesign, type WastesContext } from '../../game/cwn/wastes/world.ts';
+import { rigCar } from '../../render/chase-view.ts';
 import { jobTargets } from '../../render/job-view.ts';
 import { nextPlaces } from '../../render/next-jobs.ts';
 import { wastesHexInfo } from '../../render/wastes-info.ts';
@@ -26,16 +20,18 @@ import { PopOut } from '../world/PopOut.tsx';
 import { ZoomFrame } from '../world/ZoomFrame.tsx';
 import { ChaseScreen } from './ChaseScreen.tsx';
 import { CrewStrip } from './CrewStrip.tsx';
-import { dollars } from './data.ts';
-import { EncounterPanel, roadGetaway } from './EncounterPanel.tsx';
+import { EncounterActions, EncounterPanel, EncounterText } from './EncounterPanel.tsx';
+import { NoteBox } from './NoteBox.tsx';
+import { useChase } from './use-chase.ts';
 import { WastesChart, WastesMarkers } from './WastesChart.tsx';
 import { drivingLight, WastesSky } from './WastesSky.tsx';
 import { TerrainDefs } from './WastesTerrain.tsx';
 import { WastesMapActions } from './WastesMapActions.tsx';
 import { LOW_FUEL } from '../../game/cwn/wastes/journey.ts';
 import { fuelExit, NO_FUEL, type Payment } from '../../game/cwn/wastes/travel.ts';
-import { WastesMapPopups, type MapPopup } from './WastesMapPopups.tsx';
-import { Readouts } from './WastesReadouts.tsx';
+import { WastesMapCards, WastesMapWindows, type MapPopup } from './WastesMapPopups.tsx';
+import { WastesMapReadouts } from './WastesMapReadouts.tsx';
+import type { OpenSheet } from './CharacterDialog.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
@@ -50,7 +46,7 @@ export function WastesMapScreen(props: {
   dest: Hex | null;
   onPick: (hex: Hex) => void;
   onFight: (fromRig: boolean) => void;
-  onCharacter: (id: string) => void;
+  onCharacter: OpenSheet;
   onTown: (() => void) | null;
 }) {
   const { ctx, world, dest } = props;
@@ -69,23 +65,13 @@ export function WastesMapScreen(props: {
   const [popup, setPopup] = useState<MapPopup | null>(null);
   const [pay, setPay] = useState<Payment>('bullets');
   const closePopup = useCallback(() => setPopup(null), []);
-  // The last chase's dice, kept on screen until the crew drives on or fights (phase 9d).
-  const [last, setLast] = useState<{ scene: ChaseScene; result: ChaseResult } | null>(null);
+  const chase = useChase(ctx, world, props.play);
+  const { shown } = chase;
   const play: Play = (fn) => {
     endDrive();
-    setLast(null);
+    chase.clear();
     props.play(fn);
   };
-  const scene = chaseScene(ctx, world);
-  const shown = last ?? (scene ? { scene, result: null } : null);
-  const runChase = () =>
-    props.play((w, rng) => {
-      const r = chase(ctx, w, rng);
-      if (typeof r === 'string') return r;
-      if (scene) setLast({ scene, result: r });
-      roadGetaway(w);
-      return null;
-    });
   const view = viewOf(ctx.content, world.map);
   const enc = world.encounter;
   const away = dest !== null && hexKey(dest) !== hexKey(world.position);
@@ -131,7 +117,6 @@ export function WastesMapScreen(props: {
     !!siteHere(ctx, world) || !!view.exit(world.position) || scouts(ctx, world).length > 0;
   const per = ctx.content.travel.stepsPerDay;
   const light = drivingLight(world.steps, per);
-  const rigHp = rigStats(ctx, world).hp;
   const hexes = path ? `${path.length} hex${path.length === 1 ? '' : 'es'}` : 'no route';
   return (
     <div class="world map-screen exploration wastes-exploration">
@@ -139,36 +124,10 @@ export function WastesMapScreen(props: {
       <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
         <TerrainDefs />
       </svg>
-      <Readouts
-        heading={`${view.map.name}: day ${world.day}`}
-        location={
-          <span>
-            {wastesHexInfo(ctx, world, world.position, []).title} ({hexKey(world.position)})
-          </span>
-        }
+      <WastesMapReadouts
+        ctx={ctx}
+        world={world}
         target={away ? `${info.title} · ${hexes}` : 'None'}
-        status={
-          <>
-            <span>
-              <span title="Eighths of the day left for driving">
-                {per - world.steps}/{per} of the day left
-              </span>
-              {' · '}
-              <span title="Fuel in the tank, and in jerrycans">
-                Fuel {world.rig.fuel.toFixed(1)}/{fittedTank(ctx, world)} +{' '}
-                {world.rig.spare.toFixed(1)}
-              </span>
-            </span>
-            <span>
-              <span class={world.rig.hp < rigHp / 2 ? 'hud-warn' : undefined}>
-                Rig {world.rig.hp}/{rigHp}
-              </span>
-              {' · '}
-              {world.stash.bullets} bullets · {world.stash.scrap} scrap ·{' '}
-              {dollars(world.crew.reduce((s, o) => s + o.cash, 0))}
-            </span>
-          </>
-        }
         tabs={props.tabs}
       />
       <div class="world-main">
@@ -176,24 +135,7 @@ export function WastesMapScreen(props: {
           {!shown && <WastesSky light={light} day={world.day} />}
           {shown ? (
             <ChaseScreen scene={shown.scene} result={shown.result}>
-              {enc ? (
-                <EncounterPanel
-                  ctx={ctx}
-                  world={world}
-                  play={play}
-                  onFight={(fromRig) => {
-                    setLast(null);
-                    props.onFight(fromRig);
-                  }}
-                  onRun={runChase}
-                />
-              ) : (
-                <div class="actions">
-                  <button type="button" onClick={() => setLast(null)}>
-                    Drive on
-                  </button>
-                </div>
-              )}
+              <EncounterText ctx={ctx} world={world} />
             </ChaseScreen>
           ) : (
             <ZoomFrame
@@ -227,29 +169,51 @@ export function WastesMapScreen(props: {
               />
             </ZoomFrame>
           )}
-          <section class="wastes-hex-info" aria-label="Hex">
-            <h2>{info.title}</h2>
-            <ul class="hex-info">
-              {info.lines.map((l) => (
-                <li key={l}>{l}</li>
-              ))}
-            </ul>
-          </section>
-          <WastesMapActions
-            onDrive={(path) => {
-              if (!reduced) setTrail(path);
-            }}
-            alternative={
-              alternative ? { label: hexKey(alternative), select: () => pick(alternative) } : null
-            }
-            ctx={ctx}
-            world={world}
-            play={play}
-            to={away && path !== null && !exit?.routeBlocked ? dest : null}
-            busy={busy}
-            somethingHere={somethingHere}
-            onOpen={setPopup}
-          />
+          {!shown && (
+            <NoteBox
+              class="wastes-hex-info"
+              label="Hex"
+              heading={info.title}
+              lines={info.lines}
+              onMore={() => setPopup('hex')}
+            />
+          )}
+          {shown ? (
+            <div class="exploration-actions wastes-actions" role="group" aria-label="Encounter">
+              {enc ? (
+                <EncounterActions
+                  ctx={ctx}
+                  world={world}
+                  play={play}
+                  onFight={(fromRig) => {
+                    chase.clear();
+                    props.onFight(fromRig);
+                  }}
+                  onRun={chase.run}
+                />
+              ) : (
+                <button type="button" class="create" onClick={chase.clear}>
+                  Drive on
+                </button>
+              )}
+            </div>
+          ) : (
+            <WastesMapActions
+              onDrive={(path) => {
+                if (!reduced) setTrail(path);
+              }}
+              alternative={
+                alternative ? { label: hexKey(alternative), select: () => pick(alternative) } : null
+              }
+              ctx={ctx}
+              world={world}
+              play={play}
+              to={away && path !== null && !exit?.routeBlocked ? dest : null}
+              busy={busy}
+              somethingHere={somethingHere}
+              onOpen={setPopup}
+            />
+          )}
           {error ? (
             <p class="exploration-feedback" role="alert">
               {error}
@@ -269,11 +233,7 @@ export function WastesMapScreen(props: {
             )
           )}
           {enc && !shown && !world.over && (
-            <PopOut label="Encounter">
-              <div class="exploration-popup">
-                <EncounterPanel ctx={ctx} world={world} play={play} onFight={props.onFight} />
-              </div>
-            </PopOut>
+            <EncounterPanel ctx={ctx} world={world} play={play} onFight={props.onFight} />
           )}
           {world.over && (
             <PopOut label="Game over">
@@ -284,7 +244,7 @@ export function WastesMapScreen(props: {
               </div>
             </PopOut>
           )}
-          <WastesMapPopups
+          <WastesMapCards
             ctx={ctx}
             world={world}
             open={popup}
@@ -292,12 +252,20 @@ export function WastesMapScreen(props: {
             pay={pay}
             onPay={setPay}
             onClose={closePopup}
-            onCourse={busy ? null : pick}
             onTown={props.onTown}
+            hex={info}
           />
         </div>
       </div>
       <CrewStrip world={world} onCharacter={props.onCharacter} />
+      <WastesMapWindows
+        ctx={ctx}
+        world={world}
+        open={popup}
+        play={play}
+        onClose={closePopup}
+        onCourse={busy ? null : pick}
+      />
     </div>
   );
 }

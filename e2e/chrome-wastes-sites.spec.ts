@@ -1,6 +1,7 @@
 import { checkAtmosphere } from './atmosphere.ts';
 import { checkStreetMotion } from './street-life.ts';
 import { expect, test } from '@playwright/test';
+import { openTab, pickRow } from './campaign-saves.ts';
 import { inWindow } from './windows.ts';
 import { expectRoadLog, hereAction, makeCamp, ROSTER } from './chrome-wastes-world.ts';
 
@@ -30,23 +31,27 @@ test('trades and sees the doc at Rustwater', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 680 });
   await expect(heading).toHaveScreenshot('rustwater-phone.png');
   await expect(page.getByRole('button', { name: 'Fill up' })).toBeInViewport();
+  await openTab(page, 'Trade');
   const trade = page.getByRole('region', { name: 'Trade post' });
   await expect(trade.getByRole('button', { name: /^Buy / }).first()).toBeVisible();
-  await trade.getByRole('button', { name: "Sell Rook's Rifle" }).click();
+  await trade.getByRole('tab', { name: 'Sell', exact: true }).click();
+  await (await pickRow(page, /^Rook: Rifle/)).getByRole('button', { name: /^Sell/ }).click();
   await expect(page.getByRole('region', { name: 'Status' })).toContainText('50 scrap');
-  await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
-    'Rook sells rifle at Rustwater for 50 scrap.',
+  await expectRoadLog(page, 'Rook sells rifle at Rustwater for 50 scrap.');
+  await openTab(page, 'Doc');
+  await expect(page.getByRole('region', { name: 'Street doc' })).toContainText(
+    'Doc Okafor, street doc',
   );
-  const doc = page.getByRole('region', { name: 'Street doc' });
-  await expect(doc).toContainText('Doc Okafor, street doc');
-  await page.screenshot({ path: testInfo.outputPath('rustwater.png'), fullPage: true });
-  await doc
-    .getByRole('button', { name: /^Install / })
-    .first()
-    .click();
+  await page.screenshot({ path: testInfo.outputPath('rustwater.png') });
+  const system = await pickRow(page, /^Install: /);
+  await system.getByRole('button', { name: /^Install / }).click();
   await expect(page.getByRole('alert')).toContainText(
     /scrap, and the rig holds 50|System Strain|Alienation|needs another system/,
   );
+  // The way back to a tab keeps what was picked there.
+  await openTab(page, 'Trade');
+  await expect(trade.getByRole('button', { name: /^Sell Rook's/ })).toBeVisible();
+  await openTab(page, 'Town');
   await expect(page.getByRole('combobox', { name: 'Pay in' }).locator('option')).toHaveText([
     'bullets',
     'scrap',
@@ -93,7 +98,6 @@ test('goes into the Old Transit Hub and back out to the rig', async ({ page }, t
   await page.getByRole('button', { name: 'Expand crawl map' }).click();
   const map = page.getByRole('dialog', { name: 'Crawl map' });
   await expect(map.getByRole('img', { name: 'Crawl map' })).toBeVisible();
-  await expect(map).toContainText('The way out to the rig.');
   await expect(map.locator('.map-key')).toHaveText('⇧ way out to the rig');
   await expect(map.locator('.map-legend')).toContainText('meters');
   await expect(map.getByRole('img', { name: 'Crawl map' })).toHaveScreenshot(
@@ -133,7 +137,8 @@ test('goes into the Old Transit Hub and back out to the rig', async ({ page }, t
   await page.mouse.click(point.x, point.y);
   await expect(map).toHaveCount(0);
   await expect.poll(async () => (await crew()).at).toEqual(ahead);
-  await expect(toRig).not.toHaveClass('create');
+  // On a phone it stands beside the moves only at the way out; elsewhere it is under Actions.
+  await expect(toRig).toHaveCount(0);
   await page.getByRole('button', { name: 'Turn right' }).click();
   await expect(view).toHaveScreenshot('old-transit-hub-side-corridor.png', snapshot);
   await page.getByRole('button', { name: 'Turn left' }).click();
@@ -187,13 +192,13 @@ test('follows the leads up the ladder to the ending, and levels up', async ({ pa
   await page.goto('/#/chrome/wastes/seed/road-1');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
-  const readLeads = async (text: string) => {
+  const readLeads = async (row: RegExp, text: string) => {
     await page.getByRole('button', { name: 'Leads', exact: true }).click();
     const leads = page.getByRole('dialog', { name: 'Leads' });
-    await expect(leads.getByRole('region', { name: 'Leads' })).toContainText(text);
+    await expect(await pickRow(page, row, leads)).toContainText(text);
     await leads.getByRole('button', { name: 'Close', exact: true }).click();
   };
-  await readLeads('Razor Kane, at The Chop Shop (The City Edge)');
+  await readLeads(/^Razor Kane · at /, 'At The Chop Shop, The City Edge.');
   // Skip the climb: every rung beaten, and a level not yet seen, with skill points to spend.
   await page.evaluate(() => {
     const key = 'wastes-crawler.chrome.world';
@@ -222,18 +227,17 @@ test('follows the leads up the ladder to the ending, and levels up', async ({ pa
   await expect(brings).toContainText('2 skill points to spend.');
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(dialog).toHaveCount(0);
-  await readLeads('The Warden is dead.');
+  await readLeads(/^The hunt/, 'The Warden is dead.');
   await page.getByRole('button', { name: 'Crew and rig · Level ups' }).click();
-  const levels = page.getByRole('group', { name: 'Rook levels up' });
-  await expect(levels).toContainText('Rook, level 2: 2 skill points, 1 Focus pick');
-  await expect(page.getByRole('region', { name: 'Level ups' })).toContainText(
-    'Level 2 · 3 XP · Level 3 at 6 XP',
-  );
-  await page.getByRole('button', { name: 'Rook · Sheet and inventory' }).click();
+  const crew = page.getByRole('region', { name: 'The crew', exact: true });
+  const row = crew.getByRole('option', { name: /^Rook, level 2/ });
+  await expect(row).toContainText('2 skill points, 1 Focus pick');
+  await expect(crew).toContainText('Level 2 · 3 XP · Level 3 at 6 XP');
+  await crew.getByRole('button', { name: 'Rook · Sheet and inventory' }).click();
   await page.getByRole('button', { name: 'Spend level-up points and picks' }).click();
-  await expect(levels).toBeFocused();
+  await expect(row).toBeFocused();
   // The ladder entry opens the dialog again, now with the numbers as they stand.
-  await levels.getByRole('button', { name: 'Spend points and picks' }).click();
+  await crew.getByRole('button', { name: 'Spend points and picks' }).click();
   await expect(brings.getByRole('listitem').first()).toHaveText(
     'Rook, level 2: 12 hit points, attack bonus +2.',
   );
@@ -244,9 +248,7 @@ test('follows the leads up the ladder to the ending, and levels up', async ({ pa
   await expect(brings.getByRole('listitem').last()).toHaveText('Nothing left to spend.');
   await expect(dialog.getByRole('group', { name: 'Points and picks' })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
-  await expect(page.getByRole('region', { name: 'Level ups' })).toContainText(
-    'No points or picks to spend.',
-  );
+  await expect(crew).toContainText('No points or picks to spend.');
 });
 
 // Chrome Wastes phase 7a: a deck, programs, and writing them at the rig.
@@ -273,16 +275,17 @@ test('loads programs into a deck and writes a new one', async ({ page }) => {
   });
   await page.reload();
   await page.getByRole('button', { name: 'Crew and rig' }).click();
-  const deck = page.getByRole('group', { name: "Rook's deck" });
+  await openTab(page, 'Hacking');
+  const deck = page.getByRole('region', { name: 'Hacking' });
   await expect(deck).toContainText('Rook: Scrap Deck');
   await expect(deck.getByRole('checkbox')).toHaveCount(0);
   const open = deck.getByRole('button', { name: "Open Rook's inventory" });
   await open.click();
   const sheet = page.getByRole('dialog', { name: 'Characters' });
-  const loaded = sheet.getByRole('group', { name: 'Loaded on Scrap Deck' });
-  await expect(loaded).toContainText('Stun');
+  await expect(sheet.getByRole('option', { name: /^Stun · .*on the deck/ })).toHaveCount(1);
+  await pickRow(page, /^Avatar/, sheet);
   await sheet.getByRole('button', { name: 'Load Avatar' }).click();
-  await expect(loaded).toContainText('Avatar');
+  await expect(sheet.getByRole('option', { name: /^Avatar · .*on the deck/ })).toHaveCount(1);
   await sheet.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(open).toBeFocused();
   await deck.getByRole('combobox', { name: 'Program' }).selectOption('camera');
@@ -295,68 +298,9 @@ test('loads programs into a deck and writes a new one', async ({ page }) => {
     'Camera (subject) · owned',
   );
   await open.click();
-  await expect(sheet.getByRole('group', { name: 'Rig library' })).toContainText(
-    'Camera subject · written',
-  );
-});
-
-test('scrolls the long Crew and rig page on desktop and mobile', async ({ page }) => {
-  await page.addInitScript((roster) => {
-    localStorage.setItem('wastes-crawler.chrome.operators', roster);
-  }, ROSTER);
-  await page.goto('/#/chrome/wastes/seed/road-1');
-  await page.getByRole('checkbox', { name: 'Rook' }).check();
-  await page.getByRole('button', { name: 'Roll out' }).click();
-  await page.evaluate(() => {
-    const key = 'wastes-crawler.chrome.world';
-    const world = JSON.parse(localStorage.getItem(key) as string);
-    const rook = world.crew[0];
-    rook.edges = ['spellcaster', 'summoner'];
-    rook.spells = ['arson', 'blast', 'blastwave', 'bless', 'cleanse-toxin', 'cloak', 'curse'];
-    rook.designs = Array.from({ length: 12 }, (_, i) => ({
-      id: `spirit-${i + 1}`,
-      name: `Spirit ${i + 1}`,
-      form: 'spirit-form-i',
-      powers: [],
-    }));
-    rook.programs = [
-      { id: 'stun', kind: 'verb', from: 'bought' },
-      { id: 'avatar', kind: 'subject', from: 'bought' },
-    ];
-    localStorage.setItem(key, JSON.stringify(world));
-  });
-
-  for (const viewport of [
-    { width: 1200, height: 600 },
-    { width: 390, height: 700 },
-  ]) {
-    await page.setViewportSize(viewport);
-    await page.reload();
-    // A window 600 pixels tall counts as a landscape phone: the tabs wait in the ☰ menu.
-    await page.getByRole('button', { name: 'Menu', exact: true }).click();
-    await page
-      .getByRole('navigation', { name: 'Windows' })
-      .getByRole('button', { name: 'Crew and rig', exact: true })
-      .click();
-    const tab = page.getByRole('button', { name: 'Crew and rig' });
-    const crew = page.getByRole('region', { name: 'Crew and rig' });
-    const magic = crew.getByRole('region', { name: 'Magic' });
-    await expect(magic.getByRole('group', { name: "Rook's spells" })).toBeVisible();
-    await expect(magic.getByText(/Spirit 12/)).toBeAttached();
-    await expect(crew.getByRole('button', { name: "Open Rook's inventory" })).toBeAttached();
-
-    await crew.focus();
-    const top = await magic.evaluate((el) => el.getBoundingClientRect().top);
-    await page.keyboard.press('PageDown');
-    await expect.poll(() => crew.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-    await expect
-      .poll(() => magic.evaluate((el) => el.getBoundingClientRect().top))
-      .toBeLessThan(top);
-
-    await page.keyboard.press('End');
-    await expect(crew.getByRole('region', { name: 'Road log' })).toBeInViewport();
-    await expect(tab).toBeInViewport();
-  }
+  await expect(
+    sheet.getByRole('option', { name: 'Camera · subject · written · in the rig library' }),
+  ).toHaveCount(1);
 });
 
 test('delivering the transit records opens the Gate Nine codesmith on later visits', async ({
@@ -378,7 +322,7 @@ test('delivering the transit records opens the Gate Nine codesmith on later visi
   const kit = contract.getByRole('button', { name: /Buy a remote link kit/ });
   await expect(kit).toHaveCount(0);
   await inWindow(page, 'Contracts', async (journal) => {
-    await expect(journal).toHaveText('No contracts accepted.');
+    await expect(journal).toContainText('No contracts accepted.');
   });
   await contract.getByRole('button', { name: 'Accept contract' }).click();
   await screens.getByRole('button', { name: 'Map', exact: true }).click();
@@ -420,6 +364,7 @@ test('delivering the transit records opens the Gate Nine codesmith on later visi
   });
   await kit.click();
   await screens.getByRole('button', { name: 'Crew and rig' }).click();
+  await openTab(page, 'Hacking');
   await expect(page.getByRole('region', { name: 'Hacking' })).toContainText(
     '1 remote link kits in the rig',
   );

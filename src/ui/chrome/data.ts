@@ -65,7 +65,7 @@ export const TRAIT_TEXT: Record<string, string> = {
   'small-target': 'Small target: +1 ranged AC',
 };
 export const signed = (n: number) => (n >= 0 ? `+${n}` : String(n));
-export const dollars = (n: number) => `$${n.toLocaleString('en-US')}`;
+export { dollars } from '../../render/money-text.ts';
 
 /** The Chrome Wastes world's content: maps, foes, travel, fuel, money. */
 export const wastes = loadWastes();

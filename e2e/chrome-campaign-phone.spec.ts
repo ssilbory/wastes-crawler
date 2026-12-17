@@ -1,5 +1,7 @@
 import { devices, expect, test, type Page } from '@playwright/test';
+import { openHeavyCampaign, openTab, pickRow, toScreen } from './campaign-saves.ts';
 import { hereAction, ROSTER } from './chrome-wastes-world.ts';
+import { swipeAcross } from './touch.ts';
 
 const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices['Pixel 7'];
 test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch });
@@ -33,14 +35,13 @@ test('opens the live operator sheet from the crawl and the map', async ({ page }
   const characters = page.getByRole('dialog', { name: 'Characters' });
   await expect(rook).toBeInViewport();
   await rook.tap();
-  await expect(characters.getByRole('heading', { name: 'Rook', exact: true })).toBeVisible();
+  await expect(characters.getByRole('heading', { name: 'Rook' }).first()).toBeVisible();
   await expect(characters).toContainText('Level 1 · 0 XP · Level 2 at 3 XP');
   await expect(characters).toContainText('Return to the rig');
-  await expect(characters.getByRole('region', { name: 'Inventory' })).toContainText(
-    'Street Leathers · Worn',
-  );
-  await expect(characters.getByRole('button', { name: /Take off/ })).toHaveCount(0);
   await expect(characters.getByRole('button', { name: 'View level ups' })).toHaveCount(0);
+  await openTab(page, 'Gear', characters);
+  await pickRow(page, /Street Leathers · Worn/, characters);
+  await expect(characters.getByRole('button', { name: /Take off/ })).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(characters).toHaveCount(0);
   await expect(rook).toBeFocused();
@@ -53,19 +54,25 @@ test('opens the live operator sheet from the crawl and the map', async ({ page }
   await rook.tap();
   await characters.getByRole('button', { name: 'View level ups' }).tap();
   await expect(characters).toHaveCount(0);
-  const levels = page.getByRole('region', { name: 'Level ups' });
-  await expect(levels).toBeFocused();
-  await expect(levels).toBeInViewport();
+  const row = page.getByRole('option', { name: /^Rook, level 1/ });
+  await expect(row).toBeFocused();
+  await expect(row).toBeInViewport({ ratio: 1 });
+  const levels = page.getByRole('region', { name: 'The crew', exact: true });
   await expect(levels).toContainText('Level 1 · 0 XP · Level 2 at 3 XP');
   await expect(levels).toContainText('No points or picks to spend');
   await expect(levels).toContainText('1 XP for clearing a crawl site and 3 XP for beating a boss');
   await levels.getByRole('button', { name: 'Rook · Sheet and inventory' }).tap();
+  await openTab(page, 'Gear', characters);
+  await pickRow(page, /Street Leathers · Worn/, characters);
   await characters.getByRole('button', { name: 'Take off Street Leathers' }).tap();
-  await expect(characters).toContainText('Ordinary clothes');
+  await expect(characters).toContainText('No armor worn');
   await page.reload();
   await rook.tap();
+  await openTab(page, 'Gear', characters);
+  await pickRow(page, /Street Leathers/, characters);
   await characters.getByRole('button', { name: 'Wear Street Leathers' }).tap();
-  await expect(characters).toContainText('Street Leathers · Worn');
+  await expect(characters.getByRole('status')).toHaveText('Wear: Street Leathers.');
+  await expect(characters).not.toContainText('No armor worn');
 });
 
 test('drives, fights in a crawl, returns to town and carries the campaign to another phone', async ({
@@ -227,4 +234,26 @@ test('shows the matching crawl portraits and keeps Fight in view on a narrow pho
   await expect(foes).toContainText('Trioxin');
   await expect(portrait).toHaveCount(0);
   await expect(view).toHaveScreenshot('trioxin-silhouette.png', { scale: 'css' });
+});
+
+test('turns the trade post’s pages by a swipe, and buys what is picked', async ({ page }) => {
+  await openHeavyCampaign(page, 6);
+  await toScreen(page, /^Last Stop/);
+  await openTab(page, 'Trade');
+  const shelf = page.getByRole('listbox', { name: 'On the shelf' });
+  const first = shelf.getByRole('option').first();
+  const name = (await first.textContent()) as string;
+  const box = await shelf.boundingBox();
+  if (!box) throw new Error('No shelf');
+  const turn = (dx: number) => swipeAcross(page, box.x + 180, box.y + 60, dx);
+  await turn(-140);
+  await expect(page.getByText(/^2 of /)).toBeVisible();
+  await expect(page.locator('.list-detail-pane:visible')).toContainText(
+    name.split(' · ')[0] as string,
+  );
+  await turn(140);
+  await expect(first).toHaveText(name);
+  await shelf.getByRole('option').nth(1).tap();
+  await page.getByRole('button', { name: /^Buy ./ }).tap();
+  await expect(page.locator('.wastes-latest')).toContainText('buys');
 });

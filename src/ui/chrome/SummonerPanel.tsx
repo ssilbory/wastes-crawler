@@ -93,9 +93,9 @@ export function Summoner(props: {
   const spirits = world.spirits.filter((s) => s.summoner === o.id);
   return (
     <div role="group" aria-label={`${o.name}'s spirits`}>
-      <h3>
-        {o.name}: Summoner Effort {summonEffortLeft(ctx, world, o)} of {summonEffortMax(ctx, o)}
-      </h3>
+      <h4>
+        Summoner Effort {summonEffortLeft(ctx, world, o)} of {summonEffortMax(ctx, o)}
+      </h4>
       {spirits.map((s) => (
         <p key={s.id}>
           {s.design.name} spirit, {s.hp} HP, {s.called ? 'with the crew' : 'dismissed'}{' '}

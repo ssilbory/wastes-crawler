@@ -40,12 +40,13 @@
   padding: 8px 5px 5px;
 }
 
-/* A pager needs a height that doesn't depend on its rows, so its sheet is always full height. */
-.sheet-dialog.paged:where(:has(.pager)) {
+/* A pager, or Chrome's tabbed popups, need a height that doesn't depend on what they show, so the
+   sheet is always full height. */
+.sheet-dialog.paged:where(:has(.pager), .camp-popup, .character-dialog) {
   height: calc(100% - 32px);
 }
 
-.sheet-dialog.paged:where(:has(.pager)) > .popup-body {
+.sheet-dialog.paged:where(:has(.pager), .camp-popup, .character-dialog) > .popup-body {
   flex: 1 1 auto;
 }
 

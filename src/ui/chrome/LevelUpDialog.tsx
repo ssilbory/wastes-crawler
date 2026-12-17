@@ -16,16 +16,23 @@ import type { Rng } from '../../rules/rng.ts';
 import { Select } from '../builder/Field.tsx';
 import { usePressHint } from '../hint.tsx';
 import { play as playSound } from '../sound.ts';
-import { SheetDialog } from '../world/SheetDialog.tsx';
+import { Pages } from '../Pages.tsx';
+import { Popup } from '../Popup.tsx';
 import { attributeHelp } from './data.ts';
-import { hasLevelChoices } from './level-progress.ts';
+import { hasLevelChoices } from '../../render/level-progress.ts';
+import './wastes-page.css';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
 const ATTRS: Attribute[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 
 /** One operator's level-up choices: skill points, attribute boosts, Focus and Edge picks. */
-function LevelUpPicks(props: { ctx: WastesContext; o: Operator; play: Play }) {
+function LevelUpPicks(props: {
+  ctx: WastesContext;
+  o: Operator;
+  play: Play;
+  onRefused: (why: string | null) => void;
+}) {
   const pressHint = usePressHint();
   const { ctx, o, play } = props;
   const skills = ctx.data.skills.filter((s) => o.magic || !s.magic);
@@ -34,8 +41,6 @@ function LevelUpPicks(props: { ctx: WastesContext; o: Operator; play: Play }) {
   const [focus, setFocus] = useState(ctx.data.foci[0]?.id ?? '');
   const [edge, setEdge] = useState('');
   const [bonus, setBonus] = useState('');
-  // The dialog keeps its own refusal, so the screen behind it doesn't show it too.
-  const [refused, setRefused] = useState<string | null>(null);
   const apply = (fn: (o: Operator) => Result) => {
     let why: string | null = null;
     play((w) => {
@@ -49,7 +54,7 @@ function LevelUpPicks(props: { ctx: WastesContext; o: Operator; play: Play }) {
       replaceOperator(w, o.id, r.operator);
       return null;
     });
-    setRefused(why);
+    props.onRefused(why);
   };
   const picked = ctx.data.foci.find((f) => f.id === focus);
   const pickedEdge = ctx.data.edges.find((e) => e.id === edge);
@@ -58,11 +63,6 @@ function LevelUpPicks(props: { ctx: WastesContext; o: Operator; play: Play }) {
     .find((c) => c.length > 1);
   return (
     <div role="group" aria-label="Points and picks" {...pressHint}>
-      {refused && (
-        <p class="error" role="alert">
-          {refused}
-        </p>
-      )}
       <div class="actions">
         <Select
           label="Skill"
@@ -77,6 +77,8 @@ function LevelUpPicks(props: { ctx: WastesContext; o: Operator; play: Play }) {
         <button type="button" onClick={() => apply((x) => raiseSkill(x, skill))}>
           Raise skill
         </button>
+      </div>
+      <div class="actions">
         <Select
           label="Attribute"
           value={attr}
@@ -161,6 +163,8 @@ export function LevelUpDialog(props: {
 }) {
   const { ctx, world, play } = props;
   const o = world.crew.find((x) => x.id === props.id);
+  // The dialog keeps its own refusal, so the screen behind it doesn't show it too.
+  const [refused, setRefused] = useState<string | null>(null);
   if (!o) return null;
   const close = () => {
     play((w) => {
@@ -171,16 +175,31 @@ export function LevelUpDialog(props: {
   };
   const lines = cwnLevelSummary(ctx.data, ctx.rules, o, world.levelUps[o.id] ?? null);
   return (
-    <SheetDialog title={`Level up: ${o.name}`} onClose={close}>
-      <section class="sheet level-up" aria-label="What the level brings">
-        <ul>
-          {lines.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-        {hasLevelChoices(o) && <LevelUpPicks ctx={ctx} o={o} play={play} />}
-      </section>
-    </SheetDialog>
+    <Popup
+      size="screen"
+      class="wastes-popup"
+      label={`Level up: ${o.name}`}
+      title={`Level up: ${o.name}`}
+      onClose={close}
+    >
+      {refused && (
+        <p class="error" role="alert">
+          {refused}
+        </p>
+      )}
+      <Pages label={`Level ${o.level}`}>
+        <section class="level-up" aria-label="What the level brings">
+          <ul>
+            {lines.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          {hasLevelChoices(o) && (
+            <LevelUpPicks ctx={ctx} o={o} play={play} onRefused={setRefused} />
+          )}
+        </section>
+      </Pages>
+    </Popup>
   );
 }
 

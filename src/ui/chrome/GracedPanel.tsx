@@ -26,10 +26,10 @@ export function Graced(props: { ctx: WastesContext; world: WastesWorld; o: Opera
     setDark(dark.includes(id) ? dark.filter((a) => a !== id) : [...dark, id]);
   return (
     <div role="group" aria-label={`${o.name}'s arts`}>
-      <h3>
-        {o.name}: {free} art points free ({s.earned} earned
+      <h4>
+        {free} art points free ({s.earned} earned
         {s.penalty > 0 ? `, ${s.penalty} lost to cyber` : ''})
-      </h3>
+      </h4>
       {s.forced.length > 0 && (
         <p class="hint">
           Cyber leaves too few points: {s.forced.map(name).join(', ')} went dark. Pick which to let

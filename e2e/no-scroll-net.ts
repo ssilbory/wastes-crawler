@@ -1,24 +1,11 @@
 import { expect, type Page } from '@playwright/test';
+import { editWorld } from './campaign-saves.ts';
 import { JIN, seedRoster } from './chrome-fighters.ts';
 import { hereAction } from './chrome-wastes-world.ts';
 import { expectNoScroll } from './no-scroll.ts';
 
-const WORLD = 'wastes-crawler.chrome.world';
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name, exact: typeof name === 'string' });
-
-/** Changes the saved campaign in place: `code` is the body of a function of the world, `w`. */
-async function editWorld(page: Page, code: string) {
-  await page.evaluate(
-    ([key, body]) => {
-      const w = JSON.parse(localStorage.getItem(key as string) as string);
-      new Function('w', body as string)(w);
-      localStorage.setItem(key as string, JSON.stringify(w));
-    },
-    [WORLD, code] as const,
-  );
-  await page.reload();
-}
 
 /** The Silo's first level, the largest network there is, with a deck's whole CPU running. */
 export async function walkNetwork(

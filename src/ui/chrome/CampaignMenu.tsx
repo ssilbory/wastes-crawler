@@ -1,16 +1,12 @@
-import { useCallback, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import type { Hex } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { useProvideScreenMenu } from '../screen-menu.ts';
-import { SheetDialog } from '../world/SheetDialog.tsx';
 import { wastesCtx } from './data.ts';
-import { JobJournal } from './JobJournal.tsx';
-import { KnownFoesPanel } from './KnownFoesPanel.tsx';
-import { LeadsPanel } from './LadderPanels.tsx';
+import { CampaignWindowPopup, type CampaignWindow } from './CampaignWindows.tsx';
 import { LevelUpPrompt } from './LevelUpDialog.tsx';
-import { crewLabel } from './level-progress.ts';
-import { RoadLog } from './RoadLog.tsx';
+import { crewLabel } from '../../render/level-progress.ts';
 import type { WastesScreen } from './WastesReadouts.tsx';
 
 export function CampaignMenu(props: {
@@ -23,10 +19,7 @@ export function CampaignMenu(props: {
   onCourse: ((to: Hex) => void) | null;
   onCreate: (() => void) | null;
 }) {
-  const [panel, setPanel] = useState<'Contracts' | 'Leads' | 'Known foes' | 'Road log' | null>(
-    null,
-  );
-  const close = useCallback(() => setPanel(null), []);
+  const [panel, setPanel] = useState<CampaignWindow | null>(null);
   useProvideScreenMenu(
     [
       ...(props.onScreen
@@ -53,33 +46,17 @@ export function CampaignMenu(props: {
       if (id === 'slots') location.hash = '#/chrome/wastes';
     },
   );
-  const onCourse =
-    props.onCourse &&
-    ((to: Hex) => {
-      close();
-      props.onCourse?.(to);
-    });
   return (
     <>
       {panel && (
-        <SheetDialog title={panel} onClose={close}>
-          {panel === 'Leads' ? (
-            <LeadsPanel ctx={wastesCtx} world={props.world} onCourse={onCourse} />
-          ) : panel === 'Known foes' ? (
-            <KnownFoesPanel ctx={wastesCtx} world={props.world} />
-          ) : panel === 'Contracts' ? (
-            <section class="sheet" aria-label="Contracts">
-              <JobJournal
-                ctx={wastesCtx}
-                world={props.world}
-                play={props.play}
-                onCourse={onCourse}
-              />
-            </section>
-          ) : (
-            <RoadLog world={props.world} lines={props.world.log.length} />
-          )}
-        </SheetDialog>
+        <CampaignWindowPopup
+          key={panel}
+          window={panel}
+          world={props.world}
+          play={props.play}
+          onCourse={props.onCourse}
+          onClose={() => setPanel(null)}
+        />
       )}
       {props.play && <LevelUpPrompt ctx={wastesCtx} world={props.world} play={props.play} />}
     </>

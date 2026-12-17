@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { toPartyTurn } from '../../game/cwn/combat/ai.ts';
 import type { Battle } from '../../game/cwn/combat/types.ts';
@@ -7,6 +7,7 @@ import { dropLostJobs, showTargets } from '../../game/cwn/jobs/progress.ts';
 import { dropLostCaptives } from '../../game/cwn/wastes/captives.ts';
 import { dropLostProjects } from '../../game/cwn/wastes/mod-projects.ts';
 import { beginFight, endFight } from '../../game/cwn/wastes/encounters.ts';
+import type { SheetTab } from '../../render/sheet-rows.ts';
 import { rngFromState, type Rng } from '../../rules/rng.ts';
 import '../world/hex-map.css';
 import '../world/map-tip.css';
@@ -16,19 +17,16 @@ import { BattleView } from './BattleView.tsx';
 import { beginCrawlFight, endCrawlFight } from '../../game/cwn/crawl/fight.ts';
 import { CrawlScreen } from './CrawlScreen.tsx';
 import { NetScreen } from './NetScreen.tsx';
-import { EndingScreen } from './LadderPanels.tsx';
+import { EndingScreen } from './EndingScreen.tsx';
 import { won } from '../../game/cwn/crawl/ladder.ts';
 import { ladderOf } from '../../game/cwn/wastes/setting.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
 import { withDice } from '../../game/cwn/wastes/world.ts';
 import { NewGame } from './NewWastesGame.tsx';
 import { CampaignMenu } from './CampaignMenu.tsx';
-import { CrewScreen } from './CrewScreen.tsx';
-import { CharacterDialog } from './CharacterDialog.tsx';
-import { TownScreen } from './TownScreen.tsx';
-import { WastesHud } from './WastesHud.tsx';
-import { WastesTabs, type WastesScreen } from './WastesReadouts.tsx';
-import { WastesMapScreen } from './WastesMapScreen.tsx';
+import { CharacterDialog, type OpenSheet } from './CharacterDialog.tsx';
+import { WastesOverland } from './WastesOverland.tsx';
+import type { WastesScreen } from './WastesReadouts.tsx';
 import { wastesCtx } from './data.ts';
 import { useCourse } from './use-course.ts';
 import type { Slot } from '../storage.ts';
@@ -86,11 +84,17 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   const fightRng = useRef<Rng | null>(null);
   const [, redraw] = useState(0);
   const [cyber, setCyber] = useState(false);
-  const [characterId, setCharacterId] = useState<string | null>(null);
-  const closeCharacter = useCallback(() => setCharacterId(null), []);
+  const [sheetFor, setSheetFor] = useState<{ id: string; tab: SheetTab } | null>(null);
+  const [leveling, setLeveling] = useState<{ key: string } | null>(null);
+  const openSheet: OpenSheet = (id, tab = 'sheet') => setSheetFor({ id, tab });
   const onScreen = (s: WastesScreen) => {
     setMessage(null);
+    setLeveling(null);
     setScreen(s);
+  };
+  const showLevels = (key: string) => {
+    onScreen('crew');
+    setLeveling({ key });
   };
   const course = useCourse(world?.map, () => onScreen('map'));
 
@@ -156,7 +160,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   const finished = won(ctx, world) && !world.ladder.ended && !world.over;
   const ending = finished ? ladderOf(ctx, world).ending : null;
   const onCreate = world.over || world.encounter ? null : () => setCreatingOperator(true);
-  const character = world.crew.find((o) => o.id === characterId);
+  const character = world.crew.find((o) => o.id === sheetFor?.id);
   const canNavigate = !battle && !ending && !world.crawl && !creatingOperator;
   const menu = (
     <CampaignMenu
@@ -168,13 +172,14 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
       onCreate={canNavigate ? onCreate : null}
     />
   );
-  const sheet = character && (
+  const sheet = sheetFor && character && (
     <CharacterDialog
       character={character}
+      tab={sheetFor.tab}
       world={world}
       play={play}
-      onClose={closeCharacter}
-      onCrew={canNavigate ? () => onScreen('crew') : null}
+      onClose={() => setSheetFor(null)}
+      onCrew={canNavigate ? showLevels : null}
     />
   );
   const campaign = (view: JSX.Element) => (
@@ -232,7 +237,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
         play={play}
         message={message}
         onFight={() => startFight((w, rng) => beginCrawlFight(ctx, w, rng))}
-        onCharacter={setCharacterId}
+        onCharacter={openSheet}
       />,
     );
   }
@@ -241,58 +246,21 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
     <>
       {creatingOperator && props.renderOperatorBuilder(() => setCreatingOperator(false))}
       <div hidden={creatingOperator} class={`wastes-screen wastes-screen-${shown}`}>
-        {shown !== 'map' && (
-          <WastesHud
-            ctx={ctx}
-            world={world}
-            screen={shown}
-            town={town}
-            onCreateOperator={onCreate}
-            onScreen={onScreen}
-          />
-        )}
-        {shown === 'map' && (
-          <WastesMapScreen
-            key={world.map}
-            ctx={ctx}
-            world={world}
-            play={play}
-            message={message}
-            tabs={
-              <WastesTabs
-                crew={world.crew}
-                screen={shown}
-                town={town}
-                onCreateOperator={onCreate}
-                onScreen={onScreen}
-              />
-            }
-            dest={course.dest}
-            onPick={course.pick}
-            onFight={(fromRig) => startFight((w, rng) => beginFight(ctx, w, rng, fromRig))}
-            onCharacter={setCharacterId}
-            onTown={town ? () => setScreen('town') : null}
-          />
-        )}
-        {shown === 'town' && (
-          <TownScreen
-            ctx={ctx}
-            world={world}
-            play={play}
-            message={message}
-            operators={props.operators}
-            onCharacter={setCharacterId}
-          />
-        )}
-        {shown === 'crew' && (
-          <CrewScreen
-            ctx={ctx}
-            world={world}
-            play={play}
-            message={message}
-            onCharacter={setCharacterId}
-          />
-        )}
+        <WastesOverland
+          ctx={ctx}
+          world={world}
+          play={play}
+          message={message}
+          operators={props.operators}
+          screen={shown}
+          town={town}
+          course={course}
+          onScreen={onScreen}
+          onCharacter={openSheet}
+          onCreate={onCreate}
+          onFight={(fromRig) => startFight((w, rng) => beginFight(ctx, w, rng, fromRig))}
+          leveling={leveling}
+        />
       </div>
     </>,
   );

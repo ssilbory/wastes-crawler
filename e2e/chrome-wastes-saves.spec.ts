@@ -1,6 +1,7 @@
 import { checkStreetMotion } from './street-life.ts';
 import { expect, test } from '@playwright/test';
-import { hereAction, makeCamp, ROSTER } from './chrome-wastes-world.ts';
+import { openTab, pickRow } from './campaign-saves.ts';
+import { expectRoadLog, hereAction, makeCamp, ROSTER } from './chrome-wastes-world.ts';
 
 // Chrome Wastes save slots, setting out, and building the rig.
 test('keeps three independent Overland saves and confirms replacement and deletion', async ({
@@ -161,8 +162,7 @@ test('recruits the starter crew and rolls out with an empty roster', async ({ pa
   });
   await page.reload();
   await page.getByRole('button', { name: 'Crew and rig' }).click();
-  const frailty = page.getByRole('region', { name: 'Frailty' });
-  const treatment = frailty.getByRole('button', {
+  const treatment = page.getByRole('button', {
     name: "Have Nell Soto treat Mara Vale's Frailty",
   });
   await treatment.click();
@@ -259,23 +259,17 @@ test('a roster operator joins the crew under way at Gate Nine, once', async ({ p
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(heading).toHaveScreenshot('gate-nine-phone.png', { scale: 'css' });
   await expect(page.getByRole('button', { name: 'Fill up' })).toBeInViewport();
-  const panel = page.getByRole('region', { name: 'Join the crew' });
-  const rook = panel.getByRole('group', { name: 'Rook' });
+  await openTab(page, 'Recruit');
+  const rook = await pickRow(page, /^Rook/);
   await expect(rook).toContainText('Rook is already in the crew');
   await expect(rook.getByRole('button', { name: 'Join' })).toBeDisabled();
-  const vex = panel.getByRole('group', { name: 'Vex' });
+  const vex = await pickRow(page, /^Vex/);
   await expect(vex).toContainText('Joins at level 1.');
-  const town = page.getByRole('region', { name: 'Town services' });
-  const join = vex.getByRole('button', { name: 'Join' });
-  await expect(join).not.toBeInViewport();
-  await town.focus();
-  await page.keyboard.press('End');
-  await expect(join).toBeInViewport({ ratio: 1 });
-  await join.click();
-  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Vex 8/8');
-  await expect(page.getByRole('region', { name: 'Road log' })).toContainText('Vex joins the crew.');
+  await vex.getByRole('button', { name: 'Join' }).click();
   await expect(vex).toContainText('Vex is already in the crew');
   await expect(vex.getByRole('button', { name: 'Join' })).toBeDisabled();
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Vex 8/8');
+  await expectRoadLog(page, 'Vex joins the crew.');
 
   // An operator made from the campaign can join without a reload.
   await page.getByRole('button', { name: 'Character creation' }).click();
@@ -313,7 +307,8 @@ test('a roster operator joins the crew under way at Gate Nine, once', async ({ p
   await page.getByRole('button', { name: /Next: Name and goal/ }).click();
   await page.getByRole('textbox', { name: 'Name' }).fill('Nova');
   await page.getByRole('button', { name: 'Create operator' }).click();
-  const nova = panel.getByRole('group', { name: 'Nova' });
+  await openTab(page, 'Recruit');
+  const nova = await pickRow(page, /^Nova/);
   await expect(nova).toContainText('Joins at level 1.');
   await expect(nova.getByRole('button', { name: 'Join' })).toBeEnabled();
 });
@@ -331,37 +326,39 @@ test('builds a mod onto the rig at the Gate Nine garage', async ({ page }) => {
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
   await page.getByRole('button', { name: 'Crew and rig' }).click();
-  const mods = page.getByRole('region', { name: 'Rig mods' });
-  const tanks = mods.getByRole('listitem').filter({
-    hasText: 'Supplementary Tanks',
-    has: page.getByRole('button', { name: 'Strip it' }),
-  });
-  await expect(tanks).toHaveCount(1);
-  await expect(tanks).not.toContainText('no one to keep it up');
   // The stock tanks came with the rig: labelled on the garage list and the rig sheet.
-  await expect(tanks).toContainText('factory-fitted, no upkeep');
-  await expect(mods).toContainText('factory-fitted mods need no upkeep');
+  await openTab(page, 'Rig');
   const sheet = page.getByRole('region', { name: 'The rig' });
   await expect(
     sheet.getByRole('listitem').filter({ hasText: 'Supplementary Tanks' }),
   ).toContainText('(factory-fitted, no upkeep)');
-  await expect(mods).toContainText('Chassis I · Fix-1/Drive-1 · 1 components');
-  await expect(mods).toContainText('needs 1 special components');
+  await openTab(page, 'Garage');
+  const mods = page.getByRole('region', { name: 'Rig mods' });
+  const tanks = mods.getByRole('option', { name: /^On the rig: Supplementary Tanks/ });
+  await expect(tanks).toHaveCount(1);
+  await expect(tanks).toContainText('factory-fitted, no upkeep');
+  await expect(mods).toContainText('factory-fitted mods need no upkeep');
+  const chassis = await pickRow(page, /^Build: Chassis I ·/);
+  await expect(chassis).toContainText('Fix-1/Drive-1 · 1 components');
+  await expect(chassis).toContainText('needs 1 special components');
   await mods.getByRole('combobox', { name: 'Pay the garage in' }).selectOption('credits');
-  const seating = mods.getByRole('listitem').filter({ hasText: 'Extra Seating' });
+  const seating = await pickRow(page, /^Build: Extra Seating/);
   await expect(seating).toContainText('4 days · $2,750');
   await seating.getByRole('button', { name: 'Build' }).click();
-  await expect(page.getByRole('heading', { name: 'The City Edge: day 5' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Day 5');
   await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
     'Day 5. Extra Seating is done.',
   );
-  await seating.getByRole('button', { name: 'Strip it' }).click();
-  await expect(page.getByRole('heading', { name: 'The City Edge: day 6' })).toBeVisible();
-  await tanks.getByRole('button', { name: 'Strip it' }).click();
-  await expect(mods).toContainText('No mods yet.');
-  await expect(mods.getByRole('listitem').filter({ hasText: 'factory-fitted' })).toHaveCount(0);
+  const strip = async (mod: RegExp) =>
+    (await pickRow(page, mod)).getByRole('button', { name: 'Strip it' }).click();
+  await strip(/^On the rig: Extra Seating/);
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Day 6');
+  await strip(/^On the rig: Supplementary Tanks/);
+  await expect(mods.getByRole('option', { name: /^On the rig/ })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Day 7');
+  await openTab(page, 'Rig');
+  await expect(sheet).toBeVisible();
   await expect(sheet).not.toContainText('factory-fitted');
-  await expect(page.getByRole('heading', { name: 'The City Edge: day 7' })).toBeVisible();
 });
 
 // Chrome Wastes phase 9c: building the rig at the start, and its sheet.
@@ -386,6 +383,7 @@ test('builds a rig, the crew chipping in, and reads its sheet', async ({ page })
   await expect(rig).toContainText(/and \$3,000 from the crew's own cash/);
   await page.getByRole('button', { name: 'Roll out' }).click();
   await page.getByRole('button', { name: 'Crew and rig' }).click();
+  await openTab(page, 'Rig');
   const sheet = page.getByRole('region', { name: 'The rig' });
   await expect(sheet).toContainText('The Rig: Car');
   await expect(sheet).toContainText('Afterburners');

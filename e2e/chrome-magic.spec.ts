@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openTab, pickRow } from './campaign-saves.ts';
 import { checkStreetMotion } from './street-life.ts';
 
 // Chrome Wastes magic (phases 8a to 8g): the Graced, spells, summoning, magic items, the magical
@@ -128,18 +129,19 @@ test('the Graced buy arts and mages cast between fights at the rig', async ({ pa
   await withRoster(page);
   await rollOut(page, 'magic-rig', ['Grace', 'Mox']);
   await page.getByRole('button', { name: 'Crew and rig' }).click();
-  const magic = page.getByRole('region', { name: 'Magic' });
-  const grace = magic.getByRole('group', { name: "Grace's arts" });
-  await expect(grace).toContainText('Grace: 1 art points free (4 earned)');
+  await openTab(page, 'Magic');
+  const grace = await pickRow(page, /^Grace/);
+  await expect(grace).toContainText('1 art points free (4 earned)');
   await grace.getByRole('combobox', { name: 'New art' }).selectOption({ label: 'Spiritbane (1)' });
   await grace.getByRole('button', { name: 'Master it' }).click();
   const log = page.getByRole('region', { name: 'Road log' });
   await expect(log).toContainText('Grace masters Spiritbane.');
-  await expect(grace).toContainText('Grace: 0 art points free');
+  await expect(grace).toContainText('0 art points free');
   // Mend Machine on the battered rig, once it's prepared.
   await editWorld(page, 'w.rig.hp = 5;');
   await page.getByRole('button', { name: 'Crew and rig' }).click();
-  const mox = magic.getByRole('group', { name: "Mox's spells" });
+  await openTab(page, 'Magic');
+  const mox = await pickRow(page, /^Mox/);
   await mox.getByRole('checkbox', { name: /Blast/ }).uncheck();
   await mox.getByRole('checkbox', { name: /Mend Machine/ }).check();
   await mox.getByRole('button', { name: 'Prepare these' }).click();
@@ -157,27 +159,18 @@ test('identifies, links, and fires a wand at a foe', async ({ page }) => {
      w.crew = w.crew.map((o) => ({ ...o, hp: 1 }));`,
   );
   await page.getByRole('button', { name: 'Crew and rig' }).click();
-  const items = page.getByRole('region', { name: 'Magic items' });
-  await expect(items).toContainText('an unknown wand');
-  await items.getByRole('combobox', { name: 'Who' }).selectOption({ label: 'Mox' });
-  await items
-    .getByRole('listitem')
-    .filter({ hasText: 'an unknown wand' })
-    .getByRole('button', { name: 'Identify' })
-    .click();
+  await openTab(page, 'Magic');
+  await page.getByRole('combobox', { name: 'Who' }).selectOption({ label: 'Mox' });
+  const item = await pickRow(page, 'an unknown wand');
+  await item.getByRole('button', { name: 'Identify' }).click();
   const log = page.getByRole('region', { name: 'Road log' });
   await expect(log).toContainText('Mox studies an unknown wand: it’s Wand of Stunning.');
-  await items
-    .getByRole('listitem')
-    .filter({ hasText: 'Wand of Stunning' })
-    .getByRole('button', { name: 'Link' })
-    .click();
-  await expect(items).toContainText('Wand of Stunning (4 charges) · linked to Mox');
-  await items
-    .getByRole('listitem')
-    .filter({ hasText: 'Mending Draught' })
-    .getByRole('button', { name: 'Drink' })
-    .click();
+  await item.getByRole('button', { name: 'Link' }).click();
+  await expect(
+    page.getByRole('option', { name: 'Wand of Stunning · 4 charges · linked to Mox' }),
+  ).toBeVisible();
+  await pickRow(page, /^Mending Draught/);
+  await item.getByRole('button', { name: 'Drink' }).click();
   await expect(log).toContainText(/Mox drinks Mending Draught, healing \d+\./);
   // A gang member waits on the road: fire the wand at them.
   await editWorld(
@@ -216,7 +209,9 @@ test('visits Last Haven beneath the dead arcology', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 680 });
   await expect(heading).toHaveScreenshot('last-haven-phone.png');
   await expect(page.getByRole('button', { name: 'Fill up' })).toBeInViewport();
+  await openTab(page, 'Doc');
   await expect(page.getByRole('region', { name: 'Street doc' })).toContainText('Mother Agathe');
+  await openTab(page, 'Town');
   await page.setViewportSize({ width: 320, height: 568 });
   await expect(heading).toBeInViewport({ ratio: 1 });
   await page.getByRole('button', { name: 'Map', exact: true }).click();

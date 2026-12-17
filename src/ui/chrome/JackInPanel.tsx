@@ -44,8 +44,7 @@ export function JackInPanel(props: {
   const selected = hackers.find((o) => o.id === who);
   const deck = selected && deckOf(ctx.data, selected);
   return (
-    <section class="sheet" aria-label="Network">
-      <h2>Network</h2>
+    <>
       {!world.net &&
         selected &&
         deck &&
@@ -117,6 +116,6 @@ export function JackInPanel(props: {
           )}
         </p>
       )}
-    </section>
+    </>
   );
 }

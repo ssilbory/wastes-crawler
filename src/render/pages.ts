@@ -30,9 +30,34 @@ export function pageForKey(key: string, page: number, count: number): number | n
   return null;
 }
 
-/** How many columns, each as wide as its box, text of this full width runs to. */
+/** How far a finger goes sideways to turn a page, and how many times farther than up or down. */
+const SWIPE_PX = 48;
+const SWIPE_SLANT = 2;
+
+/** A touch from its first finger down to its last one up. */
+export interface Drag {
+  /** How far it went, to the right and down. */
+  dx: number;
+  dy: number;
+  /** The most fingers down at once. */
+  fingers: number;
+  /** It began on something that uses drags itself: a text field, a slider, a log, or a map. */
+  held: boolean;
+}
+
+/** The page a swipe turns to, or null for a drag that is short, slanted, or someone else's. */
+export function pageForSwipe(drag: Drag, page: number, count: number): number | null {
+  const { dx, dy, fingers, held } = drag;
+  const across = Math.abs(dx);
+  if (held || fingers !== 1 || across < SWIPE_PX || across < Math.abs(dy) * SWIPE_SLANT)
+    return null;
+  return dx < 0 ? Math.min(count - 1, page + 1) : Math.max(0, page - 1);
+}
+
+/** How many pages text of this full width fills, a box's width each, in one or more columns. */
 export const columnCount = (textPx: number, boxPx: number, gapPx: number) =>
-  boxPx <= 0 ? 1 : Math.max(1, Math.round((textPx + gapPx) / (boxPx + gapPx)));
+  // A tenth of slack for fractions: the least a page adds is one of its few columns.
+  boxPx <= 0 ? 1 : Math.max(1, Math.ceil((textPx + gapPx) / (boxPx + gapPx) - 0.1));
 
 /**
  * The page the browser meant when it scrolled a text box sideways by `byPx` to show something (a
@@ -51,3 +76,20 @@ export function pageScrolledTo(byPx: number, stepPx: number, page: number, count
 /** The page at the same place in the text after it runs to a new number of pages. */
 export const samePlace = (page: number, count: number, newCount: number) =>
   Math.min(newCount - 1, Math.floor((page * newCount) / count));
+
+/** A list with the picked row in full: side by side, one over the other, or one at a time. */
+export type PaneShape = 'beside' | 'over' | 'one';
+
+const BESIDE_REM = 34;
+const BESIDE_HIGH_REM = 16;
+const OVER_HIGH_REM = 24;
+
+/** How a list and its detail share a box this many pixels wide and high, `rem` pixels to a rem. */
+export function paneShape(width: number, height: number, rem: number): PaneShape {
+  if (width >= BESIDE_REM * rem) return height >= BESIDE_HIGH_REM * rem ? 'beside' : 'one';
+  return height >= OVER_HIGH_REM * rem ? 'over' : 'one';
+}
+
+/** Two columns of rows where the list has a wide, low box to itself. */
+export const rowColumns = (shape: PaneShape, width: number, rem: number): number =>
+  shape === 'one' && width >= BESIDE_REM * rem ? 2 : 1;

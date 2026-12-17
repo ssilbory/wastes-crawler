@@ -1,123 +1,122 @@
 import { useState } from 'preact/hooks';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
-import { isMage, preparedLimitOf } from '../../game/cwn/magic.ts';
-import {
-  castHealInjury,
-  castMendMachine,
-  effortLeft,
-  effortCap,
-  prepare,
-  strainRoom,
-} from '../../game/cwn/wastes/magic.ts';
-import { rigStats, type WastesContext } from '../../game/cwn/wastes/world.ts';
-import type { Rng } from '../../rules/rng.ts';
-import { Select } from '../builder/Field.tsx';
-import { SpellPicks } from './SpellPicks.tsx';
-import { Summoner } from './SummonerPanel.tsx';
-import { isSummoner } from '../../game/cwn/summoning.ts';
 import { isGraced } from '../../game/cwn/graced.ts';
+import { isMage } from '../../game/cwn/magic.ts';
+import { isSummoner } from '../../game/cwn/summoning.ts';
+import {
+  drink,
+  identify,
+  link,
+  recharge,
+  study,
+  unlink,
+} from '../../game/cwn/wastes/magic-items.ts';
+import { strainRoom } from '../../game/cwn/wastes/magic.ts';
+import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { strainedOf } from '../../render/campaign-view.ts';
+import { magicRows, type MagicRow } from '../../render/kit-rows.ts';
+import type { Rng } from '../../rules/rng.ts';
 import { Graced } from './GracedPanel.tsx';
+import { KeptPanels } from './KeptPanels.tsx';
+import { ListDetail, lines } from './ListDetail.tsx';
+import { Mage } from './MagePanel.tsx';
+import { Summoner } from './SummonerPanel.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
-
-/** One mage: Effort, prepared spells, and Heal Injury between fights (CWN 6.1.1, 6.1.3). */
-function Mage(props: { ctx: WastesContext; world: WastesWorld; o: Operator; play: Play }) {
-  const { ctx, world, o, play } = props;
-  const [picked, setPicked] = useState<string[]>(o.prepared);
-  const [patient, setPatient] = useState(world.crew[0]?.id ?? '');
-  const left = effortLeft(ctx, world, o);
-  const max = effortCap(ctx, world, o);
-  const known = ctx.data.spells.filter((s) => o.spells.includes(s.id));
-  return (
-    <div role="group" aria-label={`${o.name}'s spells`}>
-      <h3>
-        {o.name}: Effort {left} of {max}
-      </h3>
-      <SpellPicks
-        label="Prepared"
-        spells={known}
-        picked={picked}
-        max={preparedLimitOf(o)}
-        onChange={setPicked}
-      />
-      <div class="actions">
-        <button
-          type="button"
-          disabled={left < max}
-          onClick={() => play((w) => prepare(ctx, w, o.id, picked))}
-        >
-          Prepare these
-        </button>
-      </div>
-      {left < max && <p class="hint">Prepared spells change when no Effort is committed.</p>}
-      {o.prepared.includes('mend-machine') && (
-        <div class="actions">
-          <button
-            type="button"
-            onClick={() =>
-              play((w, rng) => castMendMachine(ctx, w, rng, o.id, rigStats(ctx, w).hp))
-            }
-          >
-            Cast Mend Machine on the rig (Effort for the day)
-          </button>
-        </div>
-      )}
-      {o.prepared.includes('heal-injury') && (
-        <>
-          <Select
-            label="Heal Injury on"
-            value={patient}
-            options={world.crew.map((x) => ({
-              value: x.id,
-              label: `${x.name} (${x.hp}/${x.maxHp})`,
-            }))}
-            onChange={setPatient}
-          />
-          <div class="actions">
-            <button
-              type="button"
-              onClick={() => play((w, rng) => castHealInjury(ctx, w, rng, o.id, patient))}
-            >
-              Cast Heal Injury (Effort for the day)
-            </button>
-          </div>
-        </>
-      )}
-    </div>
-  );
+interface Props {
+  ctx: WastesContext;
+  world: WastesWorld;
+  play: Play;
 }
 
-/** The crew's mages, and everyone's System Strain (2.5.2), between fights. */
-export function MagicPanel(props: { ctx: WastesContext; world: WastesWorld; play: Play }) {
-  const { ctx, world, play } = props;
-  const mages = world.crew.filter(isMage);
-  const summoners = world.crew.filter(isSummoner);
-  const graced = world.crew.filter(isGraced);
-  const strained = world.crew.filter(
-    (o) => (world.strain[o.id] ?? 0) > 0 || world.infected.includes(o.id),
-  );
-  if ([mages, summoners, graced, strained].every((l) => l.length === 0)) return null;
+/** One of the crew: their System Strain (2.5.2), and whatever magic they work between fights. */
+function Caster(props: Props & { o: Operator }) {
+  const { ctx, world, o } = props;
   return (
-    <section class="sheet" aria-label="Magic">
-      <h2>Magic</h2>
-      {strained.map((o) => (
-        <p key={o.id}>
-          {o.name}: {world.strain[o.id] ?? 0} System Strain, room for {strainRoom(ctx, world, o)}{' '}
-          more
+    <>
+      {strainedOf(world).includes(o) && (
+        <p>
+          {world.strain[o.id] ?? 0} System Strain, room for {strainRoom(ctx, world, o)} more
           {world.infected.includes(o.id)
             ? ' · Infected: 2 more every shift, none eased; Heal Injury, a doc, or an elixir cures it'
             : ' (a point eases each night)'}
         </p>
-      ))}
-      {mages.map((o) => (
-        <Mage key={o.id} ctx={ctx} world={world} o={o} play={play} />
-      ))}
-      {summoners.map((o) => (
-        <Summoner key={o.id} ctx={ctx} world={world} o={o} play={play} />
-      ))}
-      {graced.map((o) => (
-        <Graced key={o.id} ctx={ctx} world={world} o={o} play={play} />
-      ))}
+      )}
+      {isMage(o) && <Mage {...props} />}
+      {isSummoner(o) && <Summoner {...props} />}
+      {isGraced(o) && <Graced {...props} />}
+    </>
+  );
+}
+
+/**
+ * The crew's casters, and their magic items and grimoires at the rig (CWN 6.4.1, 6.4.2; docs/
+ * rules-adaptation.md, Chrome Wastes magic items): identifying, linking, recharging, and study.
+ */
+export function MagicPanel({ ctx, world, play }: Props) {
+  const [picked, setWho] = useState('');
+  const who = (world.crew.find((o) => o.id === picked) ?? world.crew[0])?.id ?? '';
+  const holds = world.stash.magic.length + world.stash.grimoires.length > 0;
+  const rows = magicRows(ctx, world, who);
+  const casters = rows.flatMap((r) => (r.is.kind === 'crew' ? [r.key] : []));
+  const actions = ({ key, is }: MagicRow) => {
+    if (is.kind === 'crew') return null;
+    const button = (label: string, fn: Parameters<Play>[0]) => (
+      <button type="button" onClick={() => play(fn)}>
+        {label}
+      </button>
+    );
+    if (is.kind === 'grimoire') return button('Study a shift', (w) => study(ctx, w, who, key));
+    return (
+      <>
+        {is.unknown && button('Identify', (w) => identify(ctx, w, who, key))}
+        {is.elixir
+          ? button('Drink', (w, rng) => drink(ctx, w, rng, key, who))
+          : button('Link', (w) => link(ctx, w, who, key))}
+        {is.linked && button('Unlink', (w) => unlink(ctx, w, key))}
+        {is.wand && button('Recharge', (w) => recharge(ctx, w, key))}
+      </>
+    );
+  };
+  return (
+    <section class="panel wastes-panel" aria-label="Magic">
+      <h2 class="sr-only">Magic</h2>
+      {holds && (
+        <div class="wastes-panel-head">
+          <label>
+            <span>Items for</span>
+            <select aria-label="Who" value={who} onChange={(e) => setWho(e.currentTarget.value)}>
+              {world.crew.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
+      <ListDetail
+        label="Casters and magic items"
+        items={rows}
+        text={(row) => (
+          <>
+            <KeptPanels
+              keys={casters}
+              shown={row.is.kind === 'crew' ? row.key : null}
+              panel={(key) => {
+                const is = rows.find((r) => r.key === key)?.is;
+                return (
+                  is?.kind === 'crew' && (
+                    <Caster ctx={ctx} world={world} play={play} o={is.operator} />
+                  )
+                );
+              }}
+            />
+            {lines(row.text)}
+          </>
+        )}
+        actions={actions}
+      />
     </section>
   );
 }

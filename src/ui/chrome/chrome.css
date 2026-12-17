@@ -88,8 +88,8 @@
   }
 }
 
-/* The wastes game (phase 9b): a status bar over the town or crew pages, which scroll; the map
-   lays itself out (wastes-exploration.css). */
+/* The wastes game (phase 9b): a status bar (wastes-hud.css) over the town or crew pages
+   (wastes-page.css); the map lays itself out (wastes-exploration.css). */
 .wastes-screen {
   height: 100dvh;
   display: flex;
@@ -100,34 +100,6 @@
 }
 .wastes-screen[hidden] {
   display: none;
-}
-.wastes-hud {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-  align-items: center;
-  padding: 4px 8px 4px 54px;
-  background: linear-gradient(180deg, var(--panel-raised), var(--panel));
-  border: 2px solid var(--bevel-lo);
-  box-shadow: var(--bevel-out);
-}
-.wastes-hud h1 {
-  margin: 0 6px 0 0;
-  font-family: var(--font-title);
-  font-size: 1.5rem;
-  color: var(--gold);
-}
-.wastes-hud > span,
-.hud-crew > span {
-  padding: 1px 6px;
-  font-size: 0.9rem;
-  background: var(--panel-sunk);
-  border: 1px solid var(--bevel-lo);
-}
-.hud-crew {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
 }
 .hud-warn {
   color: var(--danger, #e0624a);
@@ -151,15 +123,6 @@
   font-weight: 600;
   background: var(--accent);
 }
-.hex-info {
-  margin: 0 0 6px;
-  padding-left: 1.1rem;
-}
-.wastes-log {
-  margin: 0;
-  padding-left: 1.4rem;
-  font-size: 0.9rem;
-}
 .wastes-legend ul {
   list-style: none;
   margin: 4px 0;
@@ -172,47 +135,6 @@
   vertical-align: middle;
   margin-right: 4px;
 }
-.wastes-pages {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 32rem), 1fr));
-  align-content: start;
-  gap: 10px;
-}
-.wastes-pages .sheet {
-  max-width: none;
-  margin: 0;
-}
-.wastes-pages > .sheet {
-  position: static;
-  min-width: 0;
-}
-
-.crew-levels {
-  grid-column: 1 / -1;
-}
-
-.crew-sheets {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  gap: 8px;
-  list-style: none;
-  padding: 0;
-}
-
-.crew-sheets li {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  overflow-wrap: anywhere;
-}
-
-.crew-sheets button {
-  white-space: normal;
-}
-
 /* Chrome Wastes crawl views. */
 .crawl-view:not(.transit-view, .shop-view, .relay-view) .dungeon-view {
   filter: saturate(0.4) sepia(0.25);
@@ -254,120 +176,6 @@
   border-top: 1px solid var(--line);
 }
 
-/* The rig's sheet: its numbers in two columns (phase 9c). */
-.rig-stats {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 2px 12px;
-  margin: 0 0 8px;
-}
-.rig-stats dt {
-  color: var(--muted);
-}
-.rig-stats dd {
-  margin: 0;
-}
-.rig-designer {
-  max-width: 44rem;
-}
-/* Each fitting's −, count, and + in fixed columns, so they line up down the list. */
-.rig-fitting {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 2.4rem 2.5rem 2.4rem;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 0;
-}
-.rig-fitting > button {
-  padding-left: 0;
-  padding-right: 0;
-}
-.rig-count {
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-/* The chase screen (phase 9d): a road scrolling left under the rig and its pursuers. */
-.chase-screen {
-  min-height: 0;
-  overflow-y: auto;
-  margin: 0;
-  max-width: none;
-}
-.chase-strip {
-  display: block;
-  width: 100%;
-  max-height: 55dvh;
-  background: #1c1914;
-  border: 2px solid var(--bevel-lo);
-}
-.chase-sky {
-  fill: #3a2c22;
-}
-.chase-ground {
-  fill: #5b4a33;
-}
-.chase-road {
-  fill: #2b2a28;
-}
-.chase-dashes {
-  stroke: #d8c27a;
-  stroke-width: 3;
-  stroke-dasharray: 26 22;
-  animation: chase-scroll 0.6s linear infinite;
-}
-.chase-posts {
-  stroke: #8a7a5c;
-  stroke-width: 10;
-  stroke-dasharray: 3 117;
-  animation: chase-scroll-posts 1.4s linear infinite;
-}
-@keyframes chase-scroll {
-  to {
-    stroke-dashoffset: 48;
-  }
-}
-@keyframes chase-scroll-posts {
-  to {
-    stroke-dashoffset: 120;
-  }
-}
-.chase-car {
-  transition:
-    transform 1.4s ease-out,
-    opacity 1.4s ease-out;
-}
-.chase-car text {
-  fill: #e8d8b0;
-  font-size: 13px;
-  text-anchor: middle;
-}
-.chase-lost {
-  opacity: 0.35;
-}
-.chase-car .chase-roll {
-  font-weight: 600;
-}
-.chase-lines {
-  margin: 6px 0;
-  padding-left: 1.2rem;
-}
-@media (prefers-reduced-motion: reduce) {
-  .chase-dashes,
-  .chase-posts {
-    animation: none;
-  }
-  .chase-car {
-    transition: none;
-  }
-}
-
-/* A road skirmish's foe vehicles: who, how many, and aboard, side by side. */
-.road-foes-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-  gap: 0 12px;
-}
 .builder.chrome-list main:has(.chase-screen) {
   max-width: 64rem;
 }
@@ -401,11 +209,6 @@
     margin-left: -46px;
   }
 
-  .hud-crew {
-    max-height: 40dvh;
-    overflow-y: auto;
-  }
-
   .chrome-builder .wizard-body {
     display: block;
   }
@@ -414,47 +217,4 @@
   .chrome-builder .wizard-body > .sheet {
     position: static;
   }
-}
-
-@media (max-width: 760px) and (max-height: 500px) {
-  .wastes-screen:is(.wastes-screen-town, .wastes-screen-crew):not([hidden]) {
-    display: block;
-    overflow-y: auto;
-  }
-
-  .wastes-pages {
-    margin-top: 8px;
-    overflow: visible;
-  }
-}
-
-.wastes-town-heading {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: #292833;
-  color: #ffe6b6;
-}
-
-.wastes-town-heading:has(.town-panorama) {
-  container-type: inline-size;
-}
-
-.wastes-town-heading:has(.town-panorama) span {
-  font-size: clamp(1.1rem, 6.25cqi, 1.45rem);
-}
-
-.wastes-town-heading span {
-  position: relative;
-  padding-inline: 0.3em;
-  background: #292833;
-}
-
-.wastes-town-scene {
-  position: absolute;
-  inset: 0 0 0 auto;
-  height: 100%;
-  width: auto;
-  max-width: 68%;
-  pointer-events: none;
 }

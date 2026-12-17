@@ -10,8 +10,8 @@ import { makeRoom } from '../../game/cwn/wastes/parting.ts';
 import { seatFree } from '../../game/cwn/wastes/passengers.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
-import { PopOut } from '../world/PopOut.tsx';
-import { PassengerEntry } from './PassengersPanel.tsx';
+import { PagedCard } from './PagedCard.tsx';
+import { PassengerEntry } from './PassengerEntry.tsx';
 
 /**
  * A captive freed with every seat taken (docs/rules-adaptation.md, Chrome Wastes: Rescues): put a
@@ -26,33 +26,18 @@ export function FreedPrompt(props: {
   const c = freedWaiting(ctx, world);
   if (!c || world.encounter || world.over) return null;
   const name = captiveName(c);
+  const room = seatFree(ctx, world);
   return (
-    <PopOut label="A freed captive" modal>
-      <section class="sheet" aria-label="A freed captive">
-        <h2>{name} is free</h2>
-        <p>
-          {name} would ride with the crew to {homeOf(ctx, c).site.name}
-          {seatFree(ctx, world) ? '.' : ', but every seat in the rig is taken.'}
-        </p>
-        {seatFree(ctx, world) ? (
-          <button type="button" onClick={() => play((w, rng) => takeFreed(ctx, w, rng))}>
-            Take them along
-          </button>
-        ) : (
-          <ul class="job-list">
-            {world.passengers.map((p) => (
-              <li key={p.id}>
-                <PassengerEntry
-                  ctx={ctx}
-                  passenger={p}
-                  action="Put off to make room"
-                  onPutOff={() => play((w, rng) => makeRoom(ctx, w, rng, p.id))}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-        <div class="actions">
+    <PagedCard
+      label="A freed captive"
+      heading={`${name} is free`}
+      foot={
+        <>
+          {room && (
+            <button type="button" onClick={() => play((w, rng) => takeFreed(ctx, w, rng))}>
+              Take them along
+            </button>
+          )}
           <button
             type="button"
             class="secondary"
@@ -65,8 +50,27 @@ export function FreedPrompt(props: {
           >
             Let them go their own way
           </button>
-        </div>
-      </section>
-    </PopOut>
+        </>
+      }
+    >
+      <p>
+        {name} would ride with the crew to {homeOf(ctx, c).site.name}
+        {room ? '.' : ', but every seat in the rig is taken.'}
+      </p>
+      {!room && (
+        <ul class="job-list">
+          {world.passengers.map((p) => (
+            <li key={p.id}>
+              <PassengerEntry
+                ctx={ctx}
+                passenger={p}
+                action="Put off to make room"
+                onPutOff={() => play((w, rng) => makeRoom(ctx, w, rng, p.id))}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </PagedCard>
   );
 }

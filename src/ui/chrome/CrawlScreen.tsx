@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
-import { disarmTrap, lootCache, workLock } from '../../game/cwn/crawl/act.ts';
 import { here, stairsAt } from '../../game/cwn/crawl/levels.ts';
 import { walkCrew } from '../../game/cwn/crawl/path.ts';
-import { leaveSite, stepCrew, takeStairs, turnCrew } from '../../game/cwn/crawl/walk.ts';
+import { stepCrew, takeStairs, turnCrew } from '../../game/cwn/crawl/walk.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { actionForKey } from '../../game/settings.ts';
 import { FACING_NAMES } from '../../render/automap-view.ts';
@@ -17,21 +16,26 @@ import type { Rng } from '../../rules/rng.ts';
 import { isShortcut } from '../keys.ts';
 import { KeyHelp } from '../world/KeyHelp.tsx';
 import { crawlKeys } from '../../render/key-help.ts';
-import { PHONE, useMedia } from '../media.ts';
 import { getSettings } from '../settings-store.ts';
 import { play as playSound } from '../sound.ts';
 import { DungeonControls } from '../world/DungeonControls.tsx';
 import { DungeonView } from '../world/DungeonView.tsx';
+import { Pages } from '../Pages.tsx';
+import './paged-card.css';
 import { PopOut } from '../world/PopOut.tsx';
 import { useWalk } from '../world/useWalk.ts';
-import { CrawlMap, crawlWindow, MapKey } from './CrawlMap.tsx';
+import { CampaignWindowPopup } from './CampaignWindows.tsx';
+import { CrawlActions, type CrawlPopup } from './CrawlActions.tsx';
+import { CrawlMap } from './CrawlMap.tsx';
+import { CrawlPopups } from './CrawlPopups.tsx';
 import { CrewStrip } from './CrewStrip.tsx';
-import { JackInPanel, networkHere } from './JackInPanel.tsx';
-import { RoadLog } from './RoadLog.tsx';
+import { onPhone, useFightLayout } from './fight-layout.ts';
+import { networkHere } from './JackInPanel.tsx';
+import { NoteBox } from './NoteBox.tsx';
 import { Readouts } from './WastesReadouts.tsx';
+import type { OpenSheet } from './CharacterDialog.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
-type Popup = 'map' | 'network' | 'log';
 
 /** A step that sounds like the fantasy crawl's: a step when taken, a bump when blocked. */
 function stepSounded(...args: Parameters<typeof stepCrew>): string | null {
@@ -48,12 +52,12 @@ export function CrawlScreen(props: {
   world: WastesWorld;
   play: Play;
   onFight: () => void;
-  onCharacter: (id: string) => void;
+  onCharacter: OpenSheet;
   onCyber: () => void;
   message: string | null;
 }) {
   const { ctx, world, play } = props;
-  const [popup, setPopup] = useState<Popup | null>(null);
+  const [popup, setPopup] = useState<CrawlPopup | null>(null);
   const close = useCallback(() => setPopup(null), []);
   // The Network popup shows the message itself, so the line behind it stays empty.
   const behind = popup === 'network' ? null : props.message;
@@ -105,28 +109,21 @@ export function CrawlScreen(props: {
       if (r.kind !== 'stopped') playSound('step');
     },
   );
-  const phone = useMedia(PHONE);
+  const few = onPhone(useFightLayout());
   const move = (m: PartyMove) =>
     play((w, rng) => ('turn' in m ? turnCrew(w, m.turn) : stepSounded(ctx, w, rng, m.step)));
   const atExit = stairsAt(h, h.crawl.at) === 'out';
-  const button = (label: string, fn: Parameters<Play>[0], lit = false) => (
-    <button type="button" class={lit ? 'create' : undefined} onClick={() => play(fn)}>
-      {label}
-    </button>
-  );
-  const open = (p: Popup, label: string) => (
-    <button type="button" aria-haspopup="dialog" onClick={() => setPopup(p)}>
-      {label}
-    </button>
+  const actions = (
+    <CrawlActions
+      ctx={ctx}
+      play={play}
+      onOpen={setPopup}
+      network={network}
+      atExit={atExit}
+      few={few}
+    />
   );
   const keyHelp = <KeyHelp rows={crawlKeys(getSettings())} />;
-  const noteList = (
-    <ul>
-      {notes.map((n) => (
-        <li key={n}>{n}</li>
-      ))}
-    </ul>
-  );
   return (
     <div class="world dungeon exploration wastes-exploration">
       <Readouts
@@ -136,7 +133,7 @@ export function CrawlScreen(props: {
         status={
           <>
             <span>{h.crawl.minutes} minutes inside</span>
-            {h.crawl.alerted && <span class="hud-warn">The site is alerted</span>}
+            <span class="readout-alert hud-warn">{h.crawl.alerted && 'The site is alerted'}</span>
           </>
         }
       />
@@ -161,9 +158,12 @@ export function CrawlScreen(props: {
               <CrawlMap h={h} label="Minimap" variant="mini" />
             </button>
             {notes.length > 0 && (
-              <section class="crawl-notes" aria-label="Here">
-                {noteList}
-              </section>
+              <NoteBox
+                class="crawl-notes"
+                label="Here"
+                lines={notes}
+                onMore={() => setPopup('notes')}
+              />
             )}
           </section>
           <div class="dungeon-side">
@@ -175,88 +175,63 @@ export function CrawlScreen(props: {
               </div>
             ) : (
               <DungeonControls bump={behind} onMove={move}>
-                {button('Turn around', (w) => turnCrew(w, 'around'))}
-                {button('Stairs', (w, rng) => takeStairs(ctx, w, rng))}
-                {button('Loot', (w, rng) => lootCache(ctx, w, rng))}
-                {button('Pick the lock', (w, rng) => workLock(ctx, w, rng, 'pick'))}
-                {button('Force it', (w, rng) => workLock(ctx, w, rng, 'force'))}
-                {button('Disarm', (w, rng) => disarmTrap(ctx, w, rng))}
-                {network && open('network', 'Jack in')}
-                {open('log', 'Road log')}
-                {button('Back to the rig', (w) => leaveSite(ctx, w), atExit)}
+                {actions}
                 {keyHelp}
               </DungeonControls>
             )}
           </div>
           {fight && (
             <PopOut label="Foes" docked>
-              <div class="exploration-popup crawl-encounter">
-                <p>
-                  <strong>{target}</strong> attack.
-                </p>
-                <button type="button" class="create" onClick={props.onFight}>
-                  Fight
-                </button>
-              </div>
-              <div class="actions exploration-actions" role="group" aria-label="Explore">
-                {network && open('network', 'Jack in')}
-                {open('log', 'Road log')}
-                {keyHelp}
-              </div>
-            </PopOut>
-          )}
-          {popup === 'map' && (
-            <PopOut label="Crawl map" modal onEscape={close}>
-              <section class="panel dungeon-map" aria-label="Crawl map panel">
-                <button type="button" onClick={close}>
-                  Close map
-                </button>
-                <CrawlMap
-                  h={h}
-                  label="Crawl map"
-                  onPick={
-                    fight
-                      ? undefined
-                      : (cell) => {
-                          close();
-                          walk.walkTo(cell);
-                        }
+              <div class="paged-card">
+                <Pages
+                  label="Who attacks"
+                  foot={
+                    <div class="actions exploration-actions" role="group" aria-label="Explore">
+                      <button type="button" class="create" onClick={props.onFight}>
+                        Fight
+                      </button>
+                      {network && (
+                        <button
+                          type="button"
+                          aria-haspopup="dialog"
+                          onClick={() => setPopup('network')}
+                        >
+                          Jack in
+                        </button>
+                      )}
+                      <button type="button" aria-haspopup="dialog" onClick={() => setPopup('log')}>
+                        Road log
+                      </button>
+                      {keyHelp}
+                    </div>
                   }
-                  window={phone ? crawlWindow(h) : undefined}
-                />
-                <MapKey h={h} />
-                {noteList}
-              </section>
-            </PopOut>
-          )}
-          {popup === 'network' && (
-            <PopOut label="Network" modal onEscape={close}>
-              <div class="exploration-popup">
-                {props.message && (
-                  <p class="error" role="alert">
-                    {props.message}
+                >
+                  <p>
+                    <strong>{target}</strong> attack.
                   </p>
-                )}
-                <JackInPanel ctx={ctx} world={world} play={play} onCyber={props.onCyber} />
-                <button type="button" onClick={close}>
-                  Close
-                </button>
+                </Pages>
               </div>
             </PopOut>
           )}
-          {popup === 'log' && (
-            <PopOut label="Road log" modal onEscape={close}>
-              <div class="exploration-popup">
-                <RoadLog world={world} lines={20} />
-                <button type="button" onClick={close}>
-                  Close
-                </button>
-              </div>
-            </PopOut>
-          )}
+          <CrawlPopups
+            open={popup}
+            onOpen={setPopup}
+            onClose={close}
+            ctx={ctx}
+            world={world}
+            h={h}
+            play={play}
+            notes={notes}
+            network={network}
+            atExit={atExit}
+            message={props.message}
+            onWalk={fight ? null : walk.walkTo}
+            onCyber={props.onCyber}
+          />
         </div>
       </div>
       <CrewStrip world={world} onCharacter={props.onCharacter} />
+      {popup === 'log' && <CampaignWindowPopup window="Road log" world={world} onClose={close} />}
     </div>
   );
 }

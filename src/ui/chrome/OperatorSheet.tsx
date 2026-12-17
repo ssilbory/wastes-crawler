@@ -96,7 +96,8 @@ export function sheetOf(o: Operator): SheetView {
 export function OperatorSheet(props: {
   view: SheetView;
   children?: ComponentChildren;
-  inventory?: ComponentChildren;
+  /** The gear, cyber, programs, and magic have tabs of their own (CharacterDialog.tsx). */
+  tabbed?: boolean;
 }) {
   const v = props.view;
   const n = v.numbers;
@@ -117,7 +118,6 @@ export function OperatorSheet(props: {
         <h2>{v.name || 'New operator'}</h2>
       )}
       {props.children}
-      {props.inventory}
       {!v.portrait && v.background && <p>{backgroundName(v.background)}</p>}
       {v.magic && <p>Made with magic</p>}
       {v.scores && v.modifiers && (
@@ -161,12 +161,12 @@ export function OperatorSheet(props: {
       </p>
       <p>Edges: {v.edges.map(edgeName).join(', ') || 'none yet'}</p>
       <p>Foci: {v.foci.map((f) => `${focusName(f.id)}-${f.level}`).join(', ') || 'none yet'}</p>
-      {!props.inventory && (
+      {!props.tabbed && (
         <p>
           Gear: {inventoryText(v.inventory) || 'none'} · {dollars(v.cash)}
         </p>
       )}
-      {v.cyberIds.length > 0 && (
+      {!props.tabbed && v.cyberIds.length > 0 && (
         <p>
           Cyber:{' '}
           {v.cyberIds
@@ -177,7 +177,7 @@ export function OperatorSheet(props: {
             .join(', ')}
         </p>
       )}
-      {!props.inventory && v.programs && v.programs.length > 0 && (
+      {!props.tabbed && v.programs && v.programs.length > 0 && (
         <p>
           Programs:{' '}
           {v.programs
@@ -189,7 +189,7 @@ export function OperatorSheet(props: {
             .join(', ')}
         </p>
       )}
-      {v.spells && v.spells.length > 0 && (
+      {!props.tabbed && v.spells && v.spells.length > 0 && (
         <p>
           Spells:{' '}
           {v.spells
@@ -200,7 +200,7 @@ export function OperatorSheet(props: {
             .join(', ')}
         </p>
       )}
-      {v.arts && v.arts.length > 0 && (
+      {!props.tabbed && v.arts && v.arts.length > 0 && (
         <p>
           Arts:{' '}
           {v.arts
@@ -235,7 +235,7 @@ export function OperatorSheet(props: {
           {x.hp !== undefined && ` · ${x.hp === 0 ? 'disabled' : `HP left ${x.hp}`}`}
         </p>
       ))}
-      {v.syndromes.length > 0 && (
+      {!props.tabbed && v.syndromes.length > 0 && (
         <p>
           Chrome syndromes:{' '}
           {v.syndromes

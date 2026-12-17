@@ -1,16 +1,56 @@
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
+import { crewSummary, hudCrew, stripFits } from '../../render/campaign-view.ts';
 import { operatorLook } from '../../render/pixel/operator.ts';
+import { CrewPopup } from './CrewPopup.tsx';
+import { onPhone, useFightLayout } from './fight-layout.ts';
 import { cwn } from './data.ts';
 import { OperatorPortrait } from './OperatorPortrait.tsx';
+import type { OpenSheet } from './CharacterDialog.tsx';
 
 /**
  * The crew along the bottom of the map and the crawl, one card an operator: hit points, a gauge,
- * and Frail or Infected under them, red under half health (party-strip.css).
+ * and Frail or Infected under them, red under half health (party-strip.css). More than the strip
+ * has room for are a button that lists them.
  */
-export function CrewStrip(props: { world: WastesWorld; onCharacter: (id: string) => void }) {
+export function CrewStrip(props: { world: WastesWorld; onCharacter: OpenSheet }) {
   const w = props.world;
+  const box = useRef<HTMLElement>(null);
+  const phone = onPhone(useFightLayout());
+  const [fits, setFits] = useState(true);
+  const [listing, setListing] = useState(false);
+  useLayoutEffect(() => {
+    const measure = () => {
+      if (!box.current) return;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const width = box.current.clientWidth;
+      setFits(stripFits(w.crew.length, { width, window: innerHeight, rem, phone }));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    for (const el of [box.current, document.documentElement]) if (el) observer.observe(el);
+    return () => observer.disconnect();
+  }, [w.crew.length, phone]);
+  if (!fits) {
+    const crew = hudCrew(w);
+    return (
+      <footer ref={box} class="exploration-party crew-summary">
+        <button
+          type="button"
+          class={crew.some((m) => m.hurt) ? 'hud-warn' : undefined}
+          aria-haspopup="dialog"
+          onClick={() => setListing(true)}
+        >
+          {crewSummary(crew)}
+        </button>
+        {listing && (
+          <CrewPopup world={w} onClose={() => setListing(false)} onCharacter={props.onCharacter} />
+        )}
+      </footer>
+    );
+  }
   return (
-    <footer class="exploration-party">
+    <footer ref={box} class="exploration-party">
       <section class="party-panel party-strip wastes-crew" aria-label="Crew">
         <h2 class="sr-only">Crew</h2>
         <ul>

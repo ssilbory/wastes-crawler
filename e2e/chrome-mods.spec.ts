@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openTab, pickRow } from './campaign-saves.ts';
 import type { WastesWorld } from '../src/data/schemas/cwn/index.ts';
 import { expectRoadLog, ROSTER } from './chrome-wastes-world.ts';
 
@@ -59,15 +60,16 @@ test('builds a weapon mod at camp, night by night', async ({ page }) => {
   const camp = page.getByRole('dialog', { name: 'Camp' });
   const open = () => page.getByRole('button', { name: 'Make camp', exact: true }).click();
   await open();
-  await camp.getByText('Weapon and armor mods').click();
+  await openTab(page, 'Weapon and armor mods', camp);
   await camp.getByRole('combobox', { name: 'Work on' }).selectOption({ label: 'Rook: Rifle' });
   await camp.getByRole('combobox', { name: 'Mod to build' }).selectOption('customized');
   await expect(camp).toContainText('Fix-1 · $1,000 · 0 components · 28 nights, half with a helper');
-  await expectNoSideScroll(page, 'Camp');
   await camp.getByRole('button', { name: 'Start Customized' }).click();
   await expect(camp).toContainText("Customized for Rook's Rifle · 28 nights left");
   // The start was paid for at once, and the job is there to pick.
   expect((await readWorld(page)).stash.scrap).toBe(4900);
+  // The mod work planned so far is kept while the other tab shows.
+  await openTab(page, 'Jobs', camp);
   const job = camp.getByRole('combobox', { name: 'Rook', exact: true });
   await job.selectOption({ label: "Work on Customized for Rook's Rifle · 28 nights left" });
   await camp.getByRole('button', { name: 'Camp for the night' }).click();
@@ -79,6 +81,7 @@ test('builds a weapon mod at camp, night by night', async ({ page }) => {
   await camp.getByRole('button', { name: 'Camp for the night' }).click();
   await expectRoadLog(page, "Rook finishes Customized for Rook's Rifle.");
   await page.getByRole('button', { name: 'Crew and rig' }).click();
+  await openTab(page, 'Upkeep');
   const upkeep = page.getByRole('region', { name: 'Mod upkeep' });
   await expect(upkeep).toContainText('Mods kept up: Rook: 1 of 3');
   await expect(upkeep).toContainText("Customized on Rook's Rifle · kept up by Rook");
@@ -88,7 +91,7 @@ test('calls off a mod at camp, and the rifle is as it was', async ({ page }) => 
   await rollOut(page);
   await page.getByRole('button', { name: 'Make camp', exact: true }).click();
   const camp = page.getByRole('dialog', { name: 'Camp' });
-  await camp.getByText('Weapon and armor mods').click();
+  await openTab(page, 'Weapon and armor mods', camp);
   await camp.getByRole('combobox', { name: 'Work on' }).selectOption({ label: 'Rook: Rifle' });
   await camp.getByRole('combobox', { name: 'Mod to build' }).selectOption('customized');
   await camp.getByRole('button', { name: 'Start Customized' }).click();
@@ -103,15 +106,17 @@ test('builds and strips a drone mod at the garage', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await rollOut(page, 2);
   await page.getByRole('button', { name: 'Crew and rig' }).click();
+  await openTab(page, 'Garage');
   await expect(page.getByRole('region', { name: 'Rig mods' })).toContainText(
     'a Tinker keeps up twice as many',
   );
+  await openTab(page, 'Drones');
   const drones = page.getByRole('region', { name: 'Drone mods' });
   await drones.getByRole('combobox', { name: 'Mod to build' }).selectOption('boosted-engine');
   await expect(drones).toContainText('Fix-1 and Drive-2 · $5,750 · 0 components · 11 days');
   await expectNoSideScroll(page, 'Drone mods');
   await drones.getByRole('button', { name: 'Build Boosted Engine' }).click();
-  await expect(page.getByRole('heading', { name: 'The City Edge: day 12' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Day 12');
   await expect(drones.getByRole('combobox', { name: 'Work on' })).toContainText(
     'Rook: Roach (Boosted Engine)',
   );
@@ -128,6 +133,7 @@ test('says why a drone’s mod can’t be stripped away from a garage', async ({
     position: { col: 6, row: 12 },
   });
   await page.getByRole('button', { name: 'Crew and rig' }).click();
+  await openTab(page, 'Drones');
   const drones = page.getByRole('region', { name: 'Drone mods' });
   await expect(drones.getByRole('button', { name: /^Strip Heavy Plating/ })).toBeDisabled();
   await expect(drones.locator('.actions')).toContainText('there’s no garage here');
@@ -140,12 +146,14 @@ test('adds an Ace Driver’s free mod to the rig', async ({ page }) => {
     crew: crew.map((o) => ({ ...o, foci: [...o.foci, { id: 'ace-driver', level: 2 }] })),
   });
   await page.getByRole('button', { name: 'Crew and rig' }).click();
-  const free = page.getByRole('group', { name: "Ace Driver's free mod" });
+  await openTab(page, 'Garage');
+  const free = await pickRow(page, /^Build: an Ace Driver/);
   await free.getByRole('combobox', { name: 'Free mod' }).selectOption('chassis-1');
   await free.getByRole('button', { name: 'Add Chassis I' }).click();
   await expect(page.getByRole('region', { name: 'Rig mods' })).toContainText(
     'Chassis I · Rook’s free mod, no upkeep',
   );
+  await openTab(page, 'Rig');
   await expect(page.getByRole('region', { name: 'The rig' })).toContainText(
     'Chassis I (an Ace Driver’s free mod, no upkeep)',
   );
@@ -156,7 +164,8 @@ test('builds a cyber mod at the clinic', async ({ page }) => {
   await rollOut(page, 2);
   await editWorld(page, { position: { col: 14, row: 12 } });
   await page.getByRole('button', { name: 'Rustwater', exact: true }).click();
-  const mods = page.getByRole('group', { name: 'Cyber mods' });
+  await openTab(page, 'Doc');
+  const mods = await pickRow(page, /^Mod Rook/);
   await mods.getByRole('combobox', { name: 'Mod to build' }).selectOption('targeting-processor');
   await expect(mods).toContainText('Fix-2 and Heal-1 · $13,000 · 0 components · 11 days');
   await expectNoSideScroll(page, 'Street doc');
@@ -173,7 +182,7 @@ test('loads a game saved before mod work', async ({ page }) => {
   expect(await readWorld(page)).not.toHaveProperty('modProjects');
   await page.getByRole('button', { name: 'Make camp', exact: true }).click();
   const camp = page.getByRole('dialog', { name: 'Camp' });
-  await expect(camp.getByText('Weapon and armor mods')).toBeVisible();
+  await expect(camp.getByText('Weapon and armor mods').last()).toBeAttached();
   await camp.getByRole('button', { name: 'Camp for the night' }).click();
   await expect(page.getByRole('heading', { name: 'The City Edge: day 2' })).toBeVisible();
   expect((await readWorld(page)).modProjects).toEqual([]);
@@ -192,7 +201,7 @@ test('frees a rifle from saved work on a mod the game no longer has', async ({ p
   await expectRoadLog(page, 'is called off, saving 1 special component.');
   await page.getByRole('button', { name: 'Make camp', exact: true }).click();
   const camp = page.getByRole('dialog', { name: 'Camp' });
-  await camp.getByText('Weapon and armor mods').click();
+  await openTab(page, 'Weapon and armor mods', camp);
   await camp.getByRole('combobox', { name: 'Work on' }).selectOption({ label: 'Rook: Rifle' });
   await camp.getByRole('combobox', { name: 'Mod to build' }).selectOption('customized');
   await expect(camp.getByRole('button', { name: 'Start Customized' })).toBeEnabled();

@@ -2,22 +2,26 @@ import type { ComponentChildren } from 'preact';
 import type { ChaseResult } from '../../game/cwn/wastes/road.ts';
 import { CHASE_ART } from '../../render/chase-art.ts';
 import { chaseStrip, type ChaseScene } from '../../render/chase-view.ts';
+import { Pages } from '../Pages.tsx';
+import './chase.css';
 import { RoadWake, VehicleArt } from './VehicleArt.tsx';
 
 /**
  * The chase screen (Sam's call, phase 9d): a side-scrolling road with the rig fleeing right and
  * each pursuer behind it by range band; after the dice, the lost fall away and the rest close in.
- * The orders (Run, Fight) come as children.
+ * Who they are comes as children; the orders (Run, Fight) stand in the map's row of actions.
  */
 export function ChaseScreen(props: {
   scene: ChaseScene;
   result: ChaseResult | null;
   children?: ComponentChildren;
+  /** The orders, where the host has no row of its own for them. */
+  foot?: ComponentChildren;
 }) {
   const strip = chaseStrip(props.scene, props.result);
   const { width, height, roadTop, roadBottom } = strip;
   return (
-    <section class="sheet chase-screen" aria-label="Chase">
+    <section class="chase-screen" aria-label="Chase">
       <svg
         class="chase-strip"
         viewBox={`0 0 ${width} ${height}`}
@@ -55,12 +59,14 @@ export function ChaseScreen(props: {
           );
         })}
       </svg>
-      <ul class="chase-lines">
-        {strip.lines.map((l) => (
-          <li key={l}>{l}</li>
-        ))}
-      </ul>
-      {props.children}
+      <Pages label="How the chase goes" foot={props.foot}>
+        <ul class="chase-lines">
+          {strip.lines.map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
+        {props.children}
+      </Pages>
     </section>
   );
 }

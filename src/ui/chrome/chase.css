@@ -1,0 +1,107 @@
+/* The chase screen (phase 9d): a road scrolling left under the rig and its pursuers. */
+.chase-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+}
+/* The road gives way to the words: they keep a few lines whatever the height. */
+.chase-strip {
+  display: block;
+  flex: 0 1 auto;
+  width: 100%;
+  min-height: 0;
+  max-height: calc(100% - 7rem);
+  background: #1c1914;
+  border: 2px solid var(--bevel-lo);
+}
+.chase-screen > .pages {
+  --page-columns: auto 22rem;
+}
+/* A phone on its side: the words beside the road, not under it. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .chase-screen {
+    flex-direction: row;
+  }
+  .chase-strip {
+    flex: none;
+    align-self: center;
+    width: 50%;
+    max-height: 100%;
+  }
+  .chase-screen > .pages {
+    flex: 1 1 0;
+  }
+}
+.chase-sky {
+  fill: #3a2c22;
+}
+.chase-ground {
+  fill: #5b4a33;
+}
+.chase-road {
+  fill: #2b2a28;
+}
+.chase-dashes {
+  stroke: #d8c27a;
+  stroke-width: 3;
+  stroke-dasharray: 26 22;
+  animation: chase-scroll 0.6s linear infinite;
+}
+.chase-posts {
+  stroke: #8a7a5c;
+  stroke-width: 10;
+  stroke-dasharray: 3 117;
+  animation: chase-scroll-posts 1.4s linear infinite;
+}
+@keyframes chase-scroll {
+  to {
+    stroke-dashoffset: 48;
+  }
+}
+@keyframes chase-scroll-posts {
+  to {
+    stroke-dashoffset: 120;
+  }
+}
+.chase-car {
+  transition:
+    transform 1.4s ease-out,
+    opacity 1.4s ease-out;
+}
+.chase-car text {
+  fill: #e8d8b0;
+  font-size: 13px;
+  text-anchor: middle;
+}
+.chase-lost {
+  opacity: 0.35;
+}
+.chase-car .chase-roll {
+  font-weight: 600;
+}
+.chase-lines {
+  margin: 6px 0;
+  padding-left: 1.2rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chase-dashes,
+  .chase-posts {
+    animation: none;
+  }
+  .chase-car {
+    transition: none;
+  }
+}
+
+/* A chase takes the map's place, fitted to its cell. */
+.wastes-exploration .chase-screen {
+  padding: 6px 8px;
+  background: var(--panel);
+}
+
+.wastes-exploration .world-left:has(> .chase-screen) > .exploration-feedback {
+  align-self: start;
+  margin-top: 8px;
+}

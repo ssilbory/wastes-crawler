@@ -25,6 +25,22 @@
   justify-content: flex-start;
 }
 
+/* Two lines at most, so a long name never makes the header taller. */
+.wastes-readouts .readout-target strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.readout-alert:empty {
+  display: none;
+}
+
+.crew-summary > button {
+  width: 100%;
+}
+
 /* Clips the zoomed map's screen-reader hint, which would otherwise stretch the screen. */
 .wastes-exploration .world-left {
   overflow: clip;
@@ -35,21 +51,54 @@
   grid-area: 1 / 1;
 }
 
-/* The picked hex over the map's top right corner, scrolling in itself when it runs long. */
-.wastes-hex-info {
-  grid-area: 1 / 1;
-  align-self: start;
-  justify-self: end;
+/* A few lines over a corner of the map or the crawl (NoteBox.tsx): the rest is behind More. */
+.note-box {
+  --note-lines: 8;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   z-index: 1;
-  max-width: min(18rem, 55%);
-  max-height: calc(100% - 16px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  margin: 8px;
   padding: 4px 8px;
   font-size: 0.85rem;
   line-height: 1.25;
   background: color-mix(in srgb, var(--panel) 88%, transparent);
+
+  & ul {
+    align-self: start;
+    max-height: calc(var(--note-lines) * 1lh);
+    margin: 0;
+    padding-left: 1.1rem;
+    overflow: hidden;
+  }
+
+  & > h2 {
+    order: -2;
+  }
+
+  /* Beside the heading, over the lines; or with no heading, beside the lines. */
+  &:has(> h2) > ul {
+    grid-column: 1 / -1;
+  }
+
+  &:has(> h2) > button {
+    order: -1;
+  }
+
+  & button {
+    margin: 0 0 0 6px;
+    padding: 2px 8px;
+    font-size: inherit;
+    pointer-events: auto;
+  }
+}
+
+/* The picked hex over the map's top right corner. */
+.wastes-hex-info {
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: end;
+  max-width: min(18rem, 55%);
+  margin: 8px;
   border: 1px solid var(--bevel-lo);
   border-radius: var(--radius-control);
 }
@@ -59,86 +108,29 @@
   font-size: 1rem;
 }
 
-.wastes-hex-info .hex-info {
-  margin: 0;
-}
-
-/* A chase takes the map's place, fitted to its cell; only its own box scrolls. */
-.wastes-exploration .chase-screen {
-  grid-area: 1 / 1;
-  position: static;
-  margin: 0;
-  max-width: none;
-  min-height: 0;
-  max-height: 100%;
-  overflow-y: auto;
-}
-
-.wastes-exploration .chase-strip {
-  max-height: 45cqh;
-}
-
-.wastes-exploration .world-left:has(> .chase-screen) {
-  container-type: size;
-}
-
-/* In a short window the orders stay in view while the chase scrolls behind them. */
-@media (max-height: 600px) {
-  /* Lets the orders stick to the chase's box, not just to the encounter's. */
-  .wastes-exploration .chase-screen > [role='group'] {
-    display: contents;
+/* Over an encounter, the game's end, or foes, the log and the map's notes stay in reach. A small
+   phone held upright needs that row for the card, and has the log in the ☰ menu. */
+@media not ((max-width: 760px) and (max-height: 600px) and (orientation: portrait)) {
+  .wastes-exploration
+    .world-left:has(
+      > .pop-out > :is([aria-label='Encounter'], [aria-label='Game over'], [aria-label='Foes'])
+    ):not(:has(> .pop-out > [aria-modal='true']))
+    > :is(.exploration-actions, .dungeon-side) {
+    position: relative;
+    z-index: 21;
   }
-
-  .wastes-exploration .chase-screen .actions {
-    position: sticky;
-    bottom: 0;
-    background: var(--panel);
-    box-shadow: 0 12px var(--panel);
-  }
-}
-
-/* Over an encounter, the game's end, or foes, the log and the map's notes stay in reach. */
-.wastes-exploration
-  .world-left:has(
-    > .pop-out > :is([aria-label='Encounter'], [aria-label='Game over'], [aria-label='Foes'])
-  ):not(:has(> .pop-out > [aria-modal='true']))
-  > :is(.exploration-actions, .dungeon-side) {
-  position: relative;
-  z-index: 21;
-}
-
-/* Sheets inside a popup sit in its card, not stuck to the top of the window. */
-.wastes-exploration .exploration-popup .sheet {
-  position: static;
-  max-width: none;
-  margin: 0;
-}
-
-.wastes-exploration .pop-out-card .exploration-popup > h2 {
-  margin: 0;
 }
 
 /* The crawl's notes on the square: beside the view's bottom left where there is room, over it
    where there is not, as the map preview sits at its top right. */
 .wastes-exploration .dungeon-main > .crawl-notes {
   --notes-side: calc((100cqw - var(--scene-width)) / 2 - 2 * var(--minimap-gap));
+  --note-lines: 4;
   position: absolute;
-  z-index: 1;
   left: var(--minimap-gap);
   bottom: calc((100cqh - var(--scene-width) * 3 / 4) / 2 + var(--minimap-gap));
   width: min(18rem, max(var(--notes-side), min(14rem, 70cqw)));
-  max-height: calc(var(--scene-width) * 3 / 4 - 2 * var(--minimap-gap));
-  overflow: hidden;
   pointer-events: none;
-  padding: 4px 8px;
-  font-size: 0.85rem;
-  line-height: 1.25;
-  background: color-mix(in srgb, var(--panel) 88%, transparent);
-}
-
-.crawl-notes ul {
-  margin: 0;
-  padding-left: 1.1rem;
 }
 
 /* The corner preview: walls and the crew's arrow, in thin light lines. */
@@ -157,13 +149,7 @@
 }
 
 .wastes-exploration .dungeon-map {
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
-}
-
-.wastes-exploration .dungeon-map ul {
-  justify-self: stretch;
-  margin: 0;
-  padding-left: 1.1rem;
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
 
 .wastes-crew .chip {
@@ -173,11 +159,6 @@
 @media (max-width: 760px) {
   .wastes-readouts h1 {
     font-size: 1rem;
-  }
-
-  .wastes-exploration .exploration-party {
-    max-height: 40dvh;
-    overflow-y: auto;
   }
 
   .exploration-readouts > .readout-status {
@@ -198,12 +179,43 @@
   }
 
   .wastes-hex-info {
+    --note-lines: 4;
     font-size: 0.75rem;
   }
 }
 
-/* A phone held upright: the pad's six moves in one row, the crawl's actions wrapping under it. */
+/* A phone held upright: each readout on a line of its own beside its label, the pad's six moves
+   in one row, and the crawl's actions wrapping under it. */
 @media (max-width: 760px) and (orientation: portrait) {
+  .exploration .wastes-readouts {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 2px 6px;
+  }
+
+  .wastes-readouts > .readout-target {
+    grid-column: 2;
+  }
+
+  .wastes-readouts h1 {
+    flex-basis: 100%;
+  }
+
+  /* The name needs the line to itself, and still reads out as the location. */
+  .wastes-readouts > .readout-location > small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .wastes-readouts > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 6px;
+  }
+
   .wastes-exploration .dungeon-controls {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -254,6 +266,11 @@
     font-size: 1rem;
   }
 
+  .wastes-hex-info,
+  .wastes-exploration .dungeon-main > .crawl-notes {
+    --note-lines: 3;
+  }
+
   .wastes-hex-info {
     font-size: 0.75rem;
   }
@@ -263,4 +280,17 @@
   flex-basis: 100%;
   margin: 0;
   text-align: center;
+}
+
+/* A small phone held upright has little map to cover. */
+@media (max-width: 760px) and (max-height: 600px) and (orientation: portrait) {
+  /* One row for the screens: the ☰ menu has this one too. */
+  .wastes-readouts .hud-tabs > .tab-create {
+    display: none;
+  }
+
+  .wastes-hex-info {
+    --note-lines: 1;
+    align-self: end;
+  }
 }

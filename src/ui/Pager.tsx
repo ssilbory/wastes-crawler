@@ -1,8 +1,9 @@
 import type { ComponentChildren, RefObject } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { pageCount, pageForKey, pageOf, placeOf } from '../render/pages.ts';
+import { pageCount, pageForKey, pageForSwipe, pageOf, placeOf } from '../render/pages.ts';
 import { PageNav } from './PageNav.tsx';
 import { usePageSize } from './use-page-size.ts';
+import { useSwipe } from './use-swipe.ts';
 import './pages.css';
 
 export interface PagerHandle {
@@ -11,11 +12,11 @@ export interface PagerHandle {
 }
 
 /**
- * A long list shown a page at a time: as many one-line rows as fit its box, with Prev and Next.
- * The rows are one Tab stop; the arrow keys move within the page, and PageUp, PageDown, Home, and
- * End turn it. With `onSelect`, a row is picked by a click, Enter, or Space. A list of more than
- * two pages gets a filter box if `filter` says what to search. Number keys are the screen's to
- * handle; `onPage` is the row's place on the page, for their hints.
+ * A long list shown a page at a time: as many one-line rows as fit its box, with Prev and Next,
+ * or a swipe on a touch screen. The rows are one Tab stop; the arrow keys move within the page, and
+ * PageUp, PageDown, Home, and End turn it. With `onSelect`, a row is picked by a click, Enter, or
+ * Space. A list of more than two pages gets a filter box if `filter` says what to search. Number
+ * keys are the screen's to handle; `onPage` is the row's place on the page, for their hints.
  */
 export function Pager<T>(props: {
   label: string;
@@ -30,6 +31,8 @@ export function Pager<T>(props: {
   maxRows?: number | undefined;
   /** A set number of rows, for a host with no height of its own to fill. */
   rows?: number | undefined;
+  /** Columns of rows, read across, for a wide, low box. */
+  columns?: number | undefined;
   empty?: ComponentChildren;
   handle?: RefObject<PagerHandle> | undefined;
 }) {
@@ -48,7 +51,8 @@ export function Pager<T>(props: {
     stop: null,
   });
   const wantFocus = useRef(false);
-  const size = usePageSize(list, { max: props.maxRows, fixed: props.rows });
+  const columns = props.columns ?? 1;
+  const size = usePageSize(list, { max: props.maxRows, fixed: props.rows }) * columns;
 
   const needle = text.trim().toLowerCase();
   const found =
@@ -128,14 +132,21 @@ export function Pager<T>(props: {
     e.preventDefault();
   };
 
+  const swipe = useSwipe((drag) => {
+    const to = pageForSwipe(drag, page, count);
+    if (to !== null && to !== page) turn(to);
+    return to !== null;
+  });
+
   return (
-    <div ref={root} class="pager" tabIndex={-1} onKeyDown={onKeyDown}>
+    <div ref={root} class="pager" tabIndex={-1} onKeyDown={onKeyDown} {...swipe}>
       {filter && (needle !== '' || pageCount(items.length, size) > 2) && (
         <label class="pager-filter">
-          Filter{' '}
+          <span>Filter</span>
           <input
             ref={search}
             type="search"
+            placeholder="Filter"
             value={text}
             onInput={(e) => {
               setText(e.currentTarget.value);
@@ -147,7 +158,7 @@ export function Pager<T>(props: {
       <ul
         ref={list}
         class={props.rows === undefined ? 'pager-rows' : 'pager-rows fixed'}
-        style={{ '--pager-rows': props.rows }}
+        style={{ '--pager-rows': props.rows, '--pager-columns': columns }}
         role={onSelect ? 'listbox' : 'list'}
         aria-label={label}
       >

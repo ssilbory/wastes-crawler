@@ -1,0 +1,146 @@
+/* An operator's sheet and gear (CharacterDialog.tsx), a tab each. */
+.character-dialog > .popup-body {
+  gap: 8px;
+}
+
+.character-dialog .tabs-fit {
+  flex: none;
+}
+
+.character-dialog .wastes-panel {
+  padding: 0;
+}
+
+.character-dialog .sheet {
+  position: static;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.character-dialog .pages:has(.operator-heading) {
+  --page-columns: auto 20rem;
+  --row-columns: 1fr 1fr 1fr;
+}
+
+/* The bar has the name already. */
+.character-dialog .operator-heading h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.sheet-head {
+  flex: none;
+  margin: 0;
+}
+
+.sheet-notice {
+  flex: none;
+  min-height: 1lh;
+  margin: 0;
+  color: var(--accent-hi);
+  font-size: 0.9rem;
+}
+
+.sheet-taker {
+  display: grid;
+  gap: 4px;
+
+  & select {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+.inventory-tile {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.gear-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+
+  & > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.storage-summary {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 6px 12px;
+}
+
+.capacity {
+  --charge: #69e0d2;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: var(--panel-sunk);
+  box-shadow: var(--px-bevel-in);
+
+  & > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 8px;
+  }
+
+  & span {
+    grid-column: 1 / -1;
+  }
+
+  & small {
+    color: var(--charge);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.capacity.stick {
+  --charge: var(--accent-hi);
+}
+
+.slot-meter {
+  height: 9px;
+  background: var(--line);
+  mask: linear-gradient(to right, black calc(100% - 2px), transparent 0) 0 0 /
+    max(4px, calc(100% / var(--slots))) 100%;
+
+  & i {
+    display: block;
+    width: calc(100% * var(--used) / var(--slots));
+    height: 100%;
+    background: var(--charge);
+    box-shadow: inset 0 -3px 0 #0004;
+  }
+}
+
+@media (max-width: 760px), (max-height: 600px) {
+  .character-dialog > .popup-body {
+    gap: 6px;
+  }
+
+  .capacity {
+    padding: 4px 6px;
+    font-size: 0.8rem;
+
+    & .inventory-tile {
+      display: none;
+    }
+  }
+}

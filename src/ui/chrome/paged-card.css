@@ -1,0 +1,92 @@
+/* A card cut into pages (PagedCard.tsx, EncounterPanel.tsx, FreedPrompt.tsx): no taller than the
+   view under it, with its buttons along the foot. */
+.pop-out-card:has(> .paged-card) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.paged-card {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 8px;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+
+  & > h2 {
+    flex: none;
+    margin: 0;
+  }
+
+  & > p {
+    flex: none;
+    margin: 0;
+  }
+
+  & p {
+    margin: 4px 0;
+  }
+
+  & .pages-foot {
+    gap: 6px 12px;
+    padding-top: 6px;
+  }
+
+  & .pages-foot .actions {
+    margin: 0;
+  }
+
+  /* Buttons with none of them first choice, as the first of .actions is. */
+  & .card-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  & .page-nav.single {
+    display: none;
+  }
+
+  & .pages-text .actions {
+    break-inside: avoid;
+  }
+}
+
+/* A phone on its side: the buttons stand beside the words of who attacks, not under them. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .encounter-dock .pop-out-card:has(> .paged-card) {
+    width: 100%;
+  }
+
+  .encounter-dock .paged-card > .pages {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .encounter-dock .paged-card .pages-box {
+    flex: 1 1 0;
+    max-height: 100%;
+  }
+
+  .encounter-dock .paged-card .pages-foot {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 760px), (max-height: 600px) {
+  .pop-out:has(> .pop-out-card > .paged-card) {
+    padding: 4px;
+  }
+
+  .pop-out-card > .paged-card {
+    gap: 2px;
+    padding: 4px 6px;
+
+    & > h2 {
+      font-size: 1.1rem;
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openTab, pickRow } from './campaign-saves.ts';
 import { expectRoadLog, hereAction, makeCamp, ROSTER } from './chrome-wastes-world.ts';
 
 // Chrome Wastes on the road: driving, road maps, encounters, and chases.
@@ -196,8 +197,8 @@ test('meets feral roaches on the highway and fights them on foot', async ({ page
     .getByRole('button', { name: 'Known foes' })
     .click();
   const foes = page.getByRole('dialog', { name: 'Known foes' });
-  await expect(foes.getByRole('term')).toHaveText(['Feral Roach']);
-  await expect(foes).toContainText(
+  await expect(foes.getByRole('option')).toHaveCount(1);
+  await expect(await pickRow(page, /^Feral Roach/, foes)).toContainText(
     /Met 1 time, beaten 0\s*Beat one to learn its numbers\.|Met 1 time, beaten 1\s*HP 8, AC 13, Trauma Target 6, Bite \+2 for 1d2, Morale 6/,
   );
   await foes.getByRole('button', { name: 'Close', exact: true }).click();
@@ -233,21 +234,20 @@ test('outruns bikers on the highway', async ({ page }) => {
   await page.locator('[data-hex="10,12"]').click();
   await page.getByRole('button', { name: 'Drive today only' }).click();
   const encounter = page.getByRole('group', { name: 'Encounter' });
-  await expect(encounter).toContainText('1 × Gang Member come at the rig in their vehicles.');
   const chase = page.getByRole('region', { name: 'Chase' });
+  await expect(chase).toContainText('1 × Gang Member come at the rig in their vehicles.');
   await expect(chase).toContainText('They are at close range.');
   await encounter.getByRole('button', { name: 'Run' }).click();
   await expectRoadLog(page, 'Rook floors it, and the rig leaves them behind.');
-  await expect(encounter).toHaveCount(0);
   // The chase screen keeps the dice on the road strip until the crew drives on (phase 9d).
   await expect(chase).toContainText(/Rook floors it: a pace of \d+\./);
   await expect(chase).toContainText(/Motorcycle 1 rolls \d+: lost\./);
+  await encounter.getByRole('button', { name: 'Drive on' }).click();
+  await expect(chase).toHaveCount(0);
   await page.getByRole('button', { name: 'Legend' }).click();
   const legend = page.getByRole('dialog', { name: 'Legend' });
   await expect(legend.locator('use[href="#wc-M"]')).toBeVisible();
   await legend.getByRole('button', { name: 'Close', exact: true }).click();
-  await chase.getByRole('button', { name: 'Drive on' }).click();
-  await expect(chase).toHaveCount(0);
   await expect(page.locator('[data-hex="10,12"]')).toBeVisible();
 });
 
@@ -262,12 +262,12 @@ test('is caught by bikers and fights from the rig', async ({ page }, testInfo) =
   await page.locator('[data-hex="10,12"]').click();
   await page.getByRole('button', { name: 'Drive today only' }).click();
   const encounter = page.getByRole('group', { name: 'Encounter' });
-  await expect(encounter).toContainText('3 × Gang Member come at the rig in their vehicles.');
-  await expect(encounter).toContainText(/(Looks easy|Risky|Looks hard|Deadly): the crew wins \d+%/);
-  await encounter.getByRole('button', { name: 'Run' }).click();
-  await expect(encounter).toContainText('3 × Gang Member have the rig.');
-  await expect(encounter.getByRole('button', { name: 'Run' })).toHaveCount(0);
   const chase = page.getByRole('region', { name: 'Chase' });
+  await expect(chase).toContainText('3 × Gang Member come at the rig in their vehicles.');
+  await expect(chase).toContainText(/(Looks easy|Risky|Looks hard|Deadly): the crew wins \d+%/);
+  await encounter.getByRole('button', { name: 'Run' }).click();
+  await expect(chase).toContainText('3 × Gang Member have the rig.');
+  await expect(encounter.getByRole('button', { name: 'Run' })).toHaveCount(0);
   for (const n of [1, 2, 3]) {
     await expect(chase).toContainText(new RegExp(`Motorcycle ${n} rolls \\d+: caught up\\.`));
   }
@@ -312,11 +312,13 @@ test('travels to Rustwater in one go, camping on the way, and visits it', async 
     .getByRole('dialog', { name: 'Here' })
     .getByRole('button', { name: 'Visit Rustwater' })
     .click();
+  await openTab(page, 'Trade');
   const trade = page.getByRole('region', { name: 'Trade post' });
   await trade.getByRole('button', { name: 'Characters', exact: true }).click();
   const characters = page.getByRole('dialog', { name: 'Characters' });
-  await expect(characters.getByRole('heading', { name: 'Rook', exact: true })).toBeVisible();
+  await expect(characters.getByRole('region', { name: 'Inventory' })).toBeVisible();
   await characters.getByRole('button', { name: 'Close', exact: true }).click();
+  await openTab(page, 'Doc');
   await expect(page.getByRole('region', { name: 'Street doc' })).toContainText('Doc Okafor');
   await page
     .getByRole('navigation', { name: 'Screens' })

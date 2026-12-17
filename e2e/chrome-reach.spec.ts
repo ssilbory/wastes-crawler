@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { editWorld } from './campaign-saves.ts';
 import { ROSTER } from './chrome-wastes-world.ts';
 
 // Every control can be reached: a fight fits the window, and the screens taller than it scroll with
@@ -126,16 +127,21 @@ test('reaches Run, Fight, and the orders on a landscape phone', async ({ page })
   await page.getByRole('button', { name: 'Drive today only' }).click();
   const chase = page.getByRole('region', { name: 'Chase' });
   await expect(chase).toContainText(/the crew wins \d+%/);
-  await wheelAndClick(page, chase, chase.getByRole('button', { name: 'Run' }));
+  // The orders stand under the road, where the map's actions were.
+  const orders = page.getByRole('group', { name: 'Encounter' });
+  await expect(orders.getByRole('button', { name: 'Fight' })).toBeInViewport({ ratio: 1 });
+  await expect(orders.getByRole('button', { name: 'Run' })).toBeInViewport({ ratio: 1 });
+  await orders.getByRole('button', { name: 'Run' }).click();
   await expect(chase).toContainText('have the rig.');
-  await wheelAndClick(page, chase, chase.getByRole('button', { name: 'Fight' }));
+  await expect(orders.getByRole('button', { name: 'Fight' })).toBeInViewport({ ratio: 1 });
+  await orders.getByRole('button', { name: 'Fight' }).click();
   await expectFightInView(page, page.getByRole('group', { name: 'The road' }));
-  const orders = page.getByRole('region', { name: "Rook's orders" });
-  await orders.getByRole('tab', { name: 'Move', exact: true }).click();
-  const bail = orders.getByRole('button', { name: 'Bail out of The Rig' });
+  const turn = page.getByRole('region', { name: "Rook's orders" });
+  await turn.getByRole('tab', { name: 'Move', exact: true }).click();
+  const bail = turn.getByRole('button', { name: 'Bail out of The Rig' });
   await expect(bail).toBeInViewport({ ratio: 1 });
   await bail.click();
-  await expect(orders).toContainText('Move spent');
+  await expect(turn).toContainText('Move spent');
 });
 
 test('keeps the screen tabs in view with a crew of sixteen on a small phone', async ({ page }) => {
@@ -161,4 +167,13 @@ test('keeps the screen tabs in view with a crew of sixteen on a small phone', as
   const tabs = page.getByRole('navigation', { name: 'Screens' });
   await tabs.getByRole('button', { name: 'Gate Nine' }).click();
   await expect(tabs.getByRole('button', { name: 'Map' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: 'Crew 16', exact: true })).toBeInViewport({
+    ratio: 1,
+  });
+  // The names give way to a button on a narrow bar, and come back on a wider one.
+  await editWorld(page, 'w.crew.length = 3;');
+  await tabs.getByRole('button', { name: 'Gate Nine' }).click();
+  await expect(page.getByRole('button', { name: 'Crew 3', exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 1140, height: 620 });
+  await expect(page.getByRole('group', { name: 'Crew', exact: true })).toBeVisible();
 });

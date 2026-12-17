@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openSheet, openTab, pickRow } from './campaign-saves.ts';
 import { hereAction } from './chrome-wastes-world.ts';
 
 test.use({ viewport: { width: 320, height: 568 } });
@@ -15,32 +16,35 @@ async function start(page: Page) {
   await page.getByRole('button', { name: 'Roll out' }).click();
 }
 
-test('shows equipment, the pack and program locations at both widths', async ({ page }) => {
+test('shows the gear, and moves a program between the deck, a stick and the rig', async ({
+  page,
+}) => {
   await start(page);
-  await page.getByRole('button', { name: "Open Jin Park's character sheet" }).click();
-  const inventory = page.getByRole('region', { name: 'Inventory' });
-  const storage = inventory.getByRole('region', { name: 'Program storage' });
-  const pack = inventory.getByRole('list', { name: 'Pack' });
-  await expect(pack).toContainText('Memory Stick');
-  await expect(storage).toContainText('Full');
-  await expect(inventory.getByRole('list', { name: 'Equipment slots' })).toHaveScreenshot(
-    'slots-phone.png',
-  );
-  await inventory.getByRole('button', { name: 'Offload Drone' }).click();
-  await expect(storage.getByRole('group', { name: 'Memory stick' })).toContainText('Drone');
-  await expect(storage.locator('.storage-summary')).toHaveScreenshot('memory-phone.png');
-  expect(await inventory.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-  await page.setViewportSize({ width: 1280, height: 1200 });
-  await expect(inventory).toHaveScreenshot('inventory-desktop.png');
-  await inventory.getByRole('button', { name: 'Return Drone to rig' }).press('Enter');
-  await expect(storage.getByRole('button', { name: 'Load Drone', exact: true })).toBeFocused();
-  await expect(storage.getByRole('group', { name: 'Rig library' })).toContainText('Drone');
-  await inventory.getByRole('button', { name: /Put away/ }).press('Enter');
-  await expect(inventory.getByRole('button', { name: /Use deck/ })).toBeFocused();
-  await expect(
-    storage.getByRole('group', { name: 'Rig library' }).getByRole('listitem'),
-  ).toHaveCount(8);
-  await expect(inventory).toContainText('No active deck');
+  const sheet = await openSheet(page, 'Jin Park', 'Gear');
+  const gear = sheet.getByRole('region', { name: 'Inventory' });
+  const code = sheet.getByRole('region', { name: 'Program storage' });
+  await expect(gear.getByRole('option').first()).toContainText('Street Leathers · Worn');
+  await expect(gear).toHaveScreenshot('gear-phone.png');
+  await pickRow(page, /Memory Stick/, sheet);
+  await openTab(page, 'Deck', sheet);
+  await expect(code).toContainText('Full');
+  const drone = await pickRow(page, /^Drone · /, sheet);
+  await drone.getByRole('button', { name: 'Offload Drone' }).click();
+  await expect(sheet.getByRole('status')).toHaveText('Moved Drone to memory stick.');
+  await expect(drone).toContainText('on a memory stick');
+  await expect(code.locator('.storage-summary')).toHaveScreenshot('memory-phone.png');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(code).toHaveScreenshot('deck-desktop.png');
+  // The button pressed is gone, so the next one of its row takes the focus.
+  await drone.getByRole('button', { name: 'Return Drone to rig' }).press('Enter');
+  await expect(drone.getByRole('button', { name: 'Load Drone', exact: true })).toBeFocused();
+  await expect(code.getByRole('option', { selected: true })).toContainText('in the rig library');
+  await openTab(page, 'Gear', sheet);
+  const deck = await pickRow(page, /Scrap Deck/, sheet);
+  await deck.getByRole('button', { name: /Put away/ }).press('Enter');
+  await expect(gear).toContainText('No active deck');
+  await openTab(page, 'Deck', sheet);
+  await expect(code.getByRole('option', { name: /in the rig library/ })).toHaveCount(8);
 });
 
 test('loads, unloads and drops programs at the rig without a memory stick', async ({ page }) => {
@@ -55,49 +59,43 @@ test('loads, unloads and drops programs at the rig without a memory stick', asyn
   });
   await page.reload();
   await page.getByRole('button', { name: 'Crew and rig' }).click();
-  await page.getByRole('button', { name: "Open Jin Park's inventory" }).click();
-  const inventory = page.getByRole('region', { name: 'Inventory' });
-  const storage = inventory.getByRole('region', { name: 'Program storage' });
-  const deck = storage.getByRole('group', { name: /Loaded on/ });
-  const library = storage.getByRole('group', { name: 'Rig library' });
-  const button = (name: string) => inventory.getByRole('button', { name, exact: true });
+  await openTab(page, 'Hacking');
+  const jinRow = await pickRow(page, /^Jin Park/);
+  await jinRow.getByRole('button', { name: "Open Jin Park's inventory" }).click();
+  const sheet = page.getByRole('dialog', { name: 'Characters' });
+  const storage = sheet.getByRole('region', { name: 'Program storage' });
+  const button = (name: string) => sheet.getByRole('button', { name, exact: true });
   await expect(storage).toContainText('Deck memory 8/8 · CPU 2 · Shielding 5');
+  await pickRow(page, /^Drone · /, sheet);
   await expect(storage).toContainText('1 of 2 written programs kept up');
   await expect(storage.getByRole('button', { name: /Offload/ })).toHaveCount(0);
-  await expect(button('Load Sabotage')).toBeDisabled();
-  await expect(button('Load Sabotage')).toHaveAccessibleDescription(/Deck full/);
   await button('Return Drone to rig').press('Enter');
-  await expect(button('Load Drone')).toBeFocused();
-  await expect(library).toContainText('Drone');
   await expect(storage).toContainText('Deck memory 7/8');
+  await expect(button('Load Drone')).toBeFocused();
+  const sabotage = await pickRow(page, /^Sabotage · /, sheet);
   await button('Load Sabotage').press('Enter');
   await expect(button('Return Sabotage to rig')).toBeFocused();
-  await expect(deck).toContainText('Sabotage');
+  await expect(sabotage).toContainText('on the deck');
+  await pickRow(page, /^Drone · /, sheet);
   await expect(button('Load Drone')).toBeDisabled();
-  expect(await inventory.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await expect(storage).toContainText('Deck full.');
 
-  const drop = inventory.getByRole('group', { name: 'Drop a program' });
-  const pick = drop.getByRole('combobox');
-  await pick.selectOption('sabotage');
-  await button('Drop').press('Enter');
+  await pickRow(page, /^Sabotage · /, sheet);
+  await button('Drop Sabotage').press('Enter');
   await expect(button('Keep')).toBeFocused();
   await button('Keep').press('Enter');
-  await expect(button('Drop')).toBeFocused();
-  await expect(deck).toContainText('Sabotage');
-  await button('Drop').click();
+  await expect(button('Drop Sabotage')).toBeFocused();
+  await button('Drop Sabotage').click();
   await button('Drop Sabotage for good').press('Enter');
-  await expect(pick).toBeFocused();
-  await expect(drop.getByRole('status')).toHaveText('Dropped Sabotage.');
-  await expect(storage).not.toContainText('Sabotage');
-  await expect(storage).toContainText('0 of 2 written programs kept up');
+  await expect(sheet.getByRole('status')).toHaveText('Dropped Sabotage.');
+  await expect(storage.getByRole('option', { name: /^Sabotage/ })).toHaveCount(0);
+  await openTab(page, 'Gear', sheet);
+  await pickRow(page, /Scrap Deck/, sheet);
   await button('Put away Scrap Deck').click();
-  await expect(inventory.getByRole('list', { name: 'Pack' })).toContainText(
-    'Memory 8 · CPU 2 · Shielding 5',
-  );
-  await expect(button('Load Drone')).toHaveAccessibleDescription(/deck in use/);
-  await page.reload();
-  await page.getByRole('button', { name: "Open Jin Park's character sheet" }).click();
-  await expect(library.getByRole('listitem')).toHaveCount(8);
+  await expect(sheet).toContainText('Memory 8 · CPU 2 · Shielding 5');
+  await openTab(page, 'Deck', sheet);
+  await pickRow(page, /^Drone · /, sheet);
+  await expect(storage).toContainText('only onto a deck in use');
 });
 
 test('shows combined space for two sticks and disables offloading when full', async ({ page }) => {
@@ -111,14 +109,15 @@ test('shows combined space for two sticks and disables offloading when full', as
     localStorage.setItem(key, JSON.stringify(world));
   });
   await page.reload();
-  await page.getByRole('button', { name: "Open Jin Park's character sheet" }).click();
-  const sheet = page.getByRole('dialog', { name: 'Characters' });
-  await expect(sheet.getByRole('list', { name: 'Pack' })).toContainText('2× Memory Stick');
+  const sheet = await openSheet(page, 'Jin Park', 'Gear');
+  await expect(sheet.getByRole('option', { name: '2× Memory Stick' })).toHaveCount(1);
+  await openTab(page, 'Deck', sheet);
   await expect(sheet).toContainText('Memory stick storage 5/6');
-  const offload = sheet.getByRole('button', { name: /Offload/ }).first();
-  await offload.press('Enter');
+  await pickRow(page, /^\w+ · .*on the deck/, sheet);
+  await sheet.getByRole('button', { name: /Offload/ }).press('Enter');
   await expect(sheet).toContainText('Memory stick storage 6/6');
-  await expect(offload).toBeDisabled();
+  await pickRow(page, /^\w+ · .*on the deck/, sheet);
+  await expect(sheet.getByRole('button', { name: /Offload/ })).toBeDisabled();
 });
 
 test('gives a worn item and moves a program onto another active deck', async ({ page }) => {
@@ -132,25 +131,25 @@ test('gives a worn item and moves a program onto another active deck', async ({ 
     localStorage.setItem(key, JSON.stringify(world));
   });
   await page.reload();
-  await page.getByRole('button', { name: "Open Jin Park's character sheet" }).click();
-  const sheet = page.getByRole('dialog', { name: 'Characters' });
-  const box = sheet.getByRole('group', { name: 'Crew transfers' });
-  const select = box.getByRole('combobox').first();
-  await select.selectOption('program:stun');
-  await box.getByLabel('Move to active deck').selectOption({ index: 1 });
-  await box.getByRole('button', { name: 'Move program' }).click();
-  await expect(box.getByRole('status')).toContainText('Mara Vale');
+  const sheet = await openSheet(page, 'Jin Park', 'Give');
+  const stun = await pickRow(page, /^Stun · /, sheet);
+  await stun.getByLabel('Move to active deck').selectOption({ index: 1 });
+  await sheet.getByRole('button', { name: 'Move program' }).click();
+  await expect(sheet.getByRole('status')).toHaveText('Moved Stun to Mara Vale.');
+  // The taker stays picked for the next thing.
+  await pickRow(page, /^Street Leathers/, sheet);
+  await sheet.getByRole('button', { name: 'Give item' }).click();
+  await expect(sheet.getByRole('status')).toHaveText('Moved Street Leathers to Mara Vale.');
+  await openTab(page, 'Gear', sheet);
+  await expect(sheet).toContainText('No armor worn');
+  await openTab(page, 'Deck', sheet);
   await expect(sheet).toContainText('Deck memory 7/8');
-  await select.selectOption({ value: 'armor:street-leathers' });
-  await box.getByRole('button', { name: 'Give item' }).click();
-  await expect(sheet).toContainText('Ordinary clothes');
   await page.reload();
-  await page.getByRole('button', { name: "Open Mara Vale's character sheet" }).click();
+  await openSheet(page, 'Mara Vale', 'Deck');
   await expect(sheet).toContainText('Deck memory 1/10');
-  await expect(sheet.getByRole('group', { name: /Loaded on Tanto/i })).toContainText('Stun');
-  await expect(sheet).toContainText('9 free');
-  await expect(sheet.getByRole('list', { name: 'Pack' })).toContainText('Street Leathers');
-  await expect(sheet.getByRole('button', { name: /Take off Street Leathers/ })).toHaveCount(1);
+  await expect(sheet.getByRole('option', { name: /^Stun · .*on the deck/ })).toHaveCount(1);
+  await openTab(page, 'Gear', sheet);
+  await expect(sheet.getByRole('option', { name: /Street Leathers/ })).toHaveCount(2);
 });
 
 test('frees space for the transit records in the crawl with a full starter deck', async ({
@@ -158,6 +157,7 @@ test('frees space for the transit records in the crawl with a full starter deck'
 }) => {
   await start(page);
   await hereAction(page, 'Visit Gate Nine');
+  await openTab(page, 'Jobs');
   await page.getByRole('button', { name: 'Accept contract' }).click();
   await page.getByRole('button', { name: 'Map', exact: true }).click();
   await page.locator('[data-hex="12,7"]').click();
@@ -186,11 +186,11 @@ test('frees space for the transit records in the crawl with a full starter deck'
   };
   await connect(true);
   await button('Back to the crew').click();
-  await button("Open Jin Park's character sheet").click();
+  const sheet = await openSheet(page, 'Jin Park', 'Deck');
   const storage = page.getByRole('region', { name: 'Program storage' });
+  await pickRow(page, /^Drone · /, sheet);
   await expect(storage).toContainText('Jack out before transferring');
-  await expect(storage).toContainText('Drone');
-  await expect(storage.getByRole('button')).toHaveCount(0);
+  await expect(storage.getByRole('button', { name: /Drone/ })).toHaveCount(0);
   await button('Close').click();
   await button('Jack in').click();
   await button('To cyberspace').click();
@@ -198,19 +198,20 @@ test('frees space for the transit records in the crawl with a full starter deck'
   await button('Copy a datafile').click();
   await expect(page.getByRole('alert')).toContainText('Jack out');
   await button('Jack out').click();
-  await button("Open Jin Park's character sheet").click();
+  await openSheet(page, 'Jin Park', 'Deck');
   await expect(storage).toContainText('Deck memory 8/8');
+  await pickRow(page, /^Drone · /, sheet);
   await button('Offload Drone').click();
   await expect(storage).toContainText('Memory stick storage 1/3');
   await expect(storage).toContainText('Deck memory 7/8');
   await expect(button('Reload Drone in 15 minutes')).toBeEnabled();
-  expect(await storage.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.reload();
   await connect(false);
   await button('Copy a datafile').click();
   await expect(page.locator('.net-latest')).toContainText('copies a datafile');
   await button('Jack out').click();
-  await button("Open Jin Park's character sheet").click();
+  await openSheet(page, 'Jin Park', 'Deck');
+  await pickRow(page, /^Drone · /, sheet);
   await expect(storage).toContainText('Finish the encounter first');
   await expect(button('Reload Drone in 15 minutes')).toHaveCount(0);
   await expect(storage).toContainText('Deck memory 8/8');
@@ -218,7 +219,8 @@ test('frees space for the transit records in the crawl with a full starter deck'
   await button('Fight').click();
   await button('Auto-resolve').click();
   await button('Back to the crawl').click();
-  await button("Open Jin Park's character sheet").click();
+  await openSheet(page, 'Jin Park', 'Deck');
+  await pickRow(page, /^Drone · /, sheet);
   await expect(button('Reload Drone in 15 minutes')).toBeDisabled();
   await expect(storage).toContainText('Paydata takes up 1 slot');
   // Skip the return walk and drive, keeping the actual file, loadout and contract.
@@ -238,9 +240,11 @@ test('frees space for the transit records in the crawl with a full starter deck'
   });
   await page.reload();
   await hereAction(page, 'Visit Gate Nine');
+  await openTab(page, 'Jobs');
   await page.getByRole('button', { name: /Deliver datafile/ }).click();
   await button('Map').click();
-  await button("Open Jin Park's character sheet").click();
+  await openSheet(page, 'Jin Park', 'Deck');
+  await pickRow(page, /^Drone · /, sheet);
   await button('Reload Drone').click();
   await expect(storage).toContainText('Memory stick storage 0/3');
   await expect(storage).toContainText('Deck memory 8/8');

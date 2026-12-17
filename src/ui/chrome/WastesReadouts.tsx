@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import type { Operator } from '../../data/schemas/cwn/index.ts';
-import { crewLabel } from './level-progress.ts';
+import { crewLabel, hasLevelChoices } from '../../render/level-progress.ts';
 
 export type WastesScreen = 'map' | 'town' | 'crew';
 
@@ -11,8 +11,10 @@ export function WastesTabs(props: {
   town: string | null;
   onCreateOperator: (() => void) | null;
   onScreen: (s: WastesScreen) => void;
+  /** Level ups show as a dot, to save room. */
+  compact?: boolean;
 }) {
-  const tab = (s: WastesScreen, label: string) => (
+  const tab = (s: WastesScreen, label: ComponentChildren) => (
     <button type="button" aria-pressed={props.screen === s} onClick={() => props.onScreen(s)}>
       {label}
     </button>
@@ -20,10 +22,21 @@ export function WastesTabs(props: {
   return (
     <nav class="actions hud-tabs" aria-label="Screens">
       {tab('map', 'Map')}
-      {tab('crew', crewLabel(props.crew))}
+      {tab(
+        'crew',
+        props.compact && props.crew.some(hasLevelChoices) ? (
+          <>
+            Crew and rig
+            <span class="due-dot" aria-hidden="true" />
+            <span class="sr-only"> · Level ups</span>
+          </>
+        ) : (
+          crewLabel(props.crew)
+        ),
+      )}
       {props.town && tab('town', props.town)}
       {props.onCreateOperator && (
-        <button type="button" onClick={props.onCreateOperator}>
+        <button type="button" class="tab-create" onClick={props.onCreateOperator}>
           Character creation
         </button>
       )}
@@ -35,7 +48,8 @@ export function WastesTabs(props: {
 export function Readouts(props: {
   heading: ComponentChildren;
   location: ComponentChildren;
-  target: ComponentChildren;
+  /** Cut off past two lines, and shown in full on hover. */
+  target: string;
   status: ComponentChildren;
   tabs?: ComponentChildren;
 }) {
@@ -48,7 +62,7 @@ export function Readouts(props: {
       </div>
       <div class="readout-target">
         <small>Target</small>
-        <strong>{props.target}</strong>
+        <strong title={props.target}>{props.target}</strong>
       </div>
       <div class="readout-status">
         <small>Status</small>

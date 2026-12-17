@@ -3,6 +3,7 @@ import { vehicleStats } from '../../game/cwn/vehicles.ts';
 import { Select } from '../builder/Field.tsx';
 import { wastesCtx as ctx } from './data.ts';
 import { RigDesigner } from './RigDesigner.tsx';
+import './rig-forms.css';
 
 /** Foe vehicles run on the ground, as the rig does: motorcycles too. */
 export const FOE_MODELS = ['motorcycle', ...ctx.rules.vehicles.rigBudget.models];
