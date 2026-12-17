@@ -9,6 +9,7 @@ import { attack, isUp } from '../combat/attack.ts';
 import { startBattle } from '../combat/round.ts';
 import type { Combatant } from '../combat/types.ts';
 import { vehicleStats } from '../vehicles.ts';
+import { hired } from '../combat/harm.ts';
 import { bringBackCrew } from './aftermath.ts';
 import { bringBackPassengers } from './parting.ts';
 import { viewOf } from './map.ts';
@@ -103,6 +104,7 @@ export function driveOff(ctx: WastesContext, w: WastesWorld, rng: Rng): string |
     }
   }
   for (const line of b.log) addLog(w, line);
+  if (b.combatants.some(hired)) enc.guarded = true;
   bringBackCrew(w, b, rng);
   bringBackPassengers(ctx, w, b, rng);
   if (w.over) {

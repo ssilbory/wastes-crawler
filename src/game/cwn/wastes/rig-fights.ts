@@ -34,10 +34,12 @@ export function beaten(
   /** The split as the fight began. */
   away: Away | null,
   foot: boolean,
+  /** Whether a hired guard was there as it began. */
+  guarded: boolean,
 ): void {
   // With the whole crew dead the game is already over, and with the party dead play has moved on.
   if (w.over || w.away !== away) return;
-  if (away && !foot) rob(ctx, w, away);
+  if (away && !foot) rob(ctx, w, away, guarded);
   else if (away && rigManned(w)) {
     away.beaten = true;
     addLog(w, 'The party is beaten, and its survivors wait for those at the rig.');
@@ -52,7 +54,7 @@ export function defendersFell(ctx: WastesContext, w: WastesWorld, enc: Encounter
   const away = w.away as Away;
   w.encounter = null;
   if (rigGuards(w).length > 0) away.rigEncounter = enc;
-  else rob(ctx, w, away);
+  else rob(ctx, w, away, enc.guarded);
 }
 
 /**

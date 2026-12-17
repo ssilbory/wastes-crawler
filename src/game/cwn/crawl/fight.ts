@@ -186,7 +186,7 @@ export function endCrawlFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng
   const fought = w.crew.some((o) => b.combatants.some((c) => c.id === o.id));
   if (b.winner === 'enemy' && fought) {
     w.crawl = null;
-    beaten(ctx, w, w.away, true);
+    beaten(ctx, w, w.away, true, false);
     nextFight(ctx, w, rng);
   }
 }

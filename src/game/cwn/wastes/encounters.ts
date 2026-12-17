@@ -2,6 +2,7 @@
 // (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Encounters).
 import type { WastesRoadLine, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import type { Rng } from '../../../rules/rng.ts';
+import { hired } from '../combat/harm.ts';
 import type { Battle } from '../combat/types.ts';
 import { bringBackCrew } from './aftermath.ts';
 import { freeCaptive, heldBy } from './captives.ts';
@@ -51,6 +52,7 @@ export function endFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng
     syncJobs(ctx, w, rng);
   }
   if (w.encounter === enc) w.encounter = null;
-  if (b.winner === 'enemy' && !b.escaped) beaten(ctx, w, away, foot);
+  const guarded = enc.guarded === true || b.combatants.some(hired);
+  if (b.winner === 'enemy' && !b.escaped) beaten(ctx, w, away, foot, guarded);
   nextFight(ctx, w, rng);
 }

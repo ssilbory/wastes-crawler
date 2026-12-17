@@ -142,6 +142,8 @@ describe('a fight lost at the rig', () => {
       driveOff(calm, w, dice(`volley-${i}`));
       seen = !ids(w).includes('c');
       if (seen) expect([w.encounter, away(w).lastNight?.event]).toEqual([null, 'robbed']);
+      // Only operators held it, so it's robbed in full.
+      if (seen) expect([w.stash.bullets, w.rig.spare]).toEqual([15, 0]);
     }
     expect(seen).toBe(true);
   });

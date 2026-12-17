@@ -3,11 +3,13 @@ import type { WastesWorld } from '../../../../src/data/schemas/cwn/index.ts';
 import { beginCrawlFight, endCrawlFight } from '../../../../src/game/cwn/crawl/fight.ts';
 import { enterSite } from '../../../../src/game/cwn/crawl/walk.ts';
 import { passDay } from '../../../../src/game/cwn/wastes/day.ts';
+import { beginFight, endFight } from '../../../../src/game/cwn/wastes/encounters.ts';
 import { leaveProblem, leaveRig, rejoinRig } from '../../../../src/game/cwn/wastes/leave.ts';
 import { nightAmbush } from '../../../../src/game/cwn/wastes/night-ambush.ts';
 import { partyGuards, presentGuards, rigGuards } from '../../../../src/game/cwn/wastes/party.ts';
 import { passDays } from '../../../../src/game/cwn/wastes/rig-fights.ts';
 import { driveOff } from '../../../../src/game/cwn/wastes/road.ts';
+import { parseWastesWorld, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
 import { scriptedRng } from '../../../helpers/scripted-rng.ts';
 import { atSite, crawlCtx } from '../crawl/helpers.ts';
 import { CORP, ELITE, guardIds, guardOf, withGuard } from './guard-helpers.ts';
@@ -104,10 +106,10 @@ describe('guards alone at the rig', () => {
     const { bullets } = w.stash;
     passDays(calm, w, dice(), 0);
     const last = away(w).lastNight;
-    expect(last).toMatchObject({ event: 'robbed', entry: 0, bullets: bullets / 2 });
+    expect(last).toMatchObject({ event: 'robbed', entry: 0, bullets: bullets / 4 });
     expect(last?.guards?.result).toBe('lost');
     expect([...(last?.guards?.fell ?? []), ...(last?.guards?.ran ?? [])]).toEqual(['g0']);
-    expect([guardIds(w), w.stash.bullets, w.over]).toEqual([[], bullets / 2, false]);
+    expect([guardIds(w), w.stash.bullets, w.over]).toEqual([[], (bullets * 3) / 4, false]);
     expect(w.log).toContain('g0 lost the rig to Unaffiliated Street Thug.');
   });
 
@@ -156,8 +158,9 @@ describe('guards alone at the rig', () => {
   it('leave it to thieves if they left unpaid before the foes got in', () => {
     const w = alone(1);
     w.passengers = [];
+    const { bullets } = w.stash;
     passDays(calm, w, dice(), 0);
-    expect(away(w).lastNight?.event).toBe('robbed');
+    expect(away(w).lastNight).toMatchObject({ event: 'robbed', bullets: bullets / 2 });
   });
 });
 
@@ -179,6 +182,64 @@ describe('guards at the rig with an operator', () => {
     expect(end.encounter).toBeNull();
     expect(end.away?.rigEncounter).toBeNull();
     expect(end.over).toBe(false);
+  });
+});
+
+describe('a rig lost with a guard there', () => {
+  /** Operator c and guard g at the rig, with 30 bullets, 9 scrap, 10 spare fuel and a 10 tank. */
+  const held = (patch: Parameters<typeof withGuard>[2] = {}) => {
+    const w = guarded(['c', 'g'], patch);
+    Object.assign(w.stash, { bullets: 30, scrap: 9 });
+    Object.assign(w.rig, { spare: 10, fuel: 10 });
+    w.encounter = thugs('rig');
+    return w;
+  };
+  const left = (w: WastesWorld) => [w.stash.bullets, w.stash.scrap, w.rig.spare, w.rig.fuel];
+  const HALF = [23, 7, 5, 7.5];
+  /** Volleys at a rig about to fail until one ends as asked. */
+  const volley = (w: WastesWorld, ended: (end: WastesWorld) => boolean) => {
+    w.rig.hp = 1;
+    for (let i = 0; i < 400; i++) {
+      const end = structuredClone(w);
+      driveOff(calm, end, dice(`volley ${i}`));
+      if (ended(end)) return end;
+    }
+    throw new Error('no volley ended so');
+  };
+  const weak = (w: WastesWorld, id: string) => {
+    w.crew = w.crew.map((o) => (o.id === id ? { ...o, hp: 1 } : o));
+    return w;
+  };
+
+  it.each(['dead', 'fled', 'up'] as const)('is robbed of half as much, the guard %s', (status) => {
+    const w = held();
+    const b = beginFight(calm, w, dice());
+    for (const c of b.combatants) {
+      if (c.id === 'c') Object.assign(c, { status: 'dead', hp: 0 });
+      if (c.id === 'g') c.status = status;
+    }
+    b.winner = 'enemy';
+    endFight(calm, w, b, dice());
+    expect(left(w)).toEqual(HALF);
+    expect(away(w).lastNight).toMatchObject({ event: 'robbed', fuel: 7.5, bullets: 7, scrap: 2 });
+    expect(w.log).toContain('Thieves strip the rig of 7.5 fuel, 7 bullets, and 2 scrap.');
+  });
+
+  it('is robbed of half as much when a parting volley kills all there', () => {
+    const w = weak(held({ hp: 1 }), 'c');
+    w.encounter = { ...thugs('rig'), count: 6 };
+    const end = volley(w, (v) => v.crew.length === 2 && guardIds(v).length === 0);
+    expect(left(end)).toEqual(HALF);
+    expect([end.encounter, away(end).rigEncounter]).toEqual([null, null]);
+  });
+
+  it('is robbed of half as much when the volley killed the guard and the fight went on', () => {
+    const w = held({ hp: 1 });
+    const end = volley(w, (v) => v.encounter?.caught === true && guardIds(v).length === 0);
+    // Saved and loaded between the two.
+    const back = parseWastesWorld(wastesWorldText(end)) as WastesWorld;
+    fightTo(calm, back, 'enemy', { c: 'dead' });
+    expect(left(back)).toEqual(HALF);
   });
 });
 

@@ -66,14 +66,20 @@ describe('a hired guard aboard', () => {
     expect([rig.mountsFired, mount.loaded, nth(g.weapons, 0).loaded]).toEqual([[], 8, 7]);
   });
 
-  it('reloads an empty gun aboard, as an operator can’t', () => {
+  it('reloads an empty gun aboard, as an operator can and a foe can’t', () => {
     const rig = fighter('rig', { kind: 'vehicle', hp: 50 });
     const g = guard('g', { aboard: 'rig', weapons: [weapon({ loaded: 0 })] });
     const a = fighter('a', { aboard: 'rig', weapons: [weapon({ loaded: 0 })] });
-    const b = battle([rig, a, g, idle('t', { hp: 50 })]);
-    expect(whyNot(b, { kind: 'reload', actor: 'a', weapon: 0 })).toBe('not while aboard a vehicle');
+    const car = foe('car', { kind: 'vehicle', hp: 50, weapons: [] });
+    const t = foe('t', { aboard: 'car', weapons: [weapon({ loaded: 0 })] });
+    const b = battle([rig, a, g, car, t]);
+    const reload = (actor: string) => whyNot(b, { kind: 'reload', actor, weapon: 0 });
+    expect([reload('a'), reload('g')]).toEqual([null, null]);
     finishTurn(b, scriptedRng([]));
+    // The player gives the operator's orders.
     expect([nth(g.weapons, 0).loaded, nth(a.weapons, 0).loaded]).toEqual([8, 0]);
+    expect(b.turn).toBe('enemy');
+    expect(reload('t')).toBe('not while aboard a vehicle');
   });
 });
 

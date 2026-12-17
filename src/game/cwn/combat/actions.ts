@@ -8,7 +8,6 @@ import { aim, attack, engaged, foesOf, isUp } from './attack.ts';
 import { hackAct, hackWhyNot, isHackAction, type HackAction } from './hacking.ts';
 import { castAct, castWhyNot, isCastAction, type CastAction } from './casting.ts';
 import { isSummonAction, misled, summonAct, summonWhyNot, type SummonAction } from './spirits.ts';
-import { hired } from './harm.ts';
 import { isRoadAction, roadAct, roadWhyNot, type RoadAction } from './road-actions.ts';
 import { roadExit } from './driving.ts';
 import { gracedAct, gracedWhyNot, isGracedAction, type GracedAction } from './graced-actions.ts';
@@ -109,8 +108,8 @@ export function whyNot(b: Battle, a: Action): string | null {
   if (isGracedAction(a)) return gracedWhyNot(b, actor, a);
   // Weapon mods ready a passenger's attack; the driver makes none.
   if (isGearAction(a)) return actor.driving ? 'the driver is busy driving' : gearWhyNot(actor, a);
-  // A hired NPC, with no mounted gun to turn to, reloads their own aboard.
-  const reloads = a.kind === 'reload' && hired(actor);
+  // The crew's side reload their own guns aboard; foes don't.
+  const reloads = a.kind === 'reload' && actor.side === 'party';
   if (actor.aboard && a.kind !== 'attack' && a.kind !== 'first-aid' && !reloads)
     return 'not while aboard a vehicle';
   if (actor.driving) return 'the driver is busy driving';

@@ -12,6 +12,8 @@ export const EncounterSchema = z.strictObject({
   scouted: z.boolean(),
   /** Pursuers who caught the rig, or foes who stopped it: no more running. */
   caught: z.boolean().default(false),
+  /** A hired guard was there when a volley stopped the rig: thieves take less, even if they fell. */
+  guarded: z.boolean().optional(),
   /** Foes who came at the camp in the night: seen by the watch, or not (Sam's call, Camp). */
   ambush: z.enum(['spotted', 'surprised']).optional(),
   /** Whose it is while the crew is split; missing means the party's. */

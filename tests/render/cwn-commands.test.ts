@@ -11,7 +11,7 @@ import {
   weaponsOf,
 } from '../../src/render/cwn-commands.ts';
 import { createRng } from '../../src/rules/rng.ts';
-import { battle, fighter, foe, knife, weapon } from '../game/cwn/combat/helpers.ts';
+import { battle, fighter, foe, knife, nth, weapon } from '../game/cwn/combat/helpers.ts';
 
 // The numbered orders menu (Sam's ask, 2026-11-29).
 const labels = (xs: { label: string }[]) => xs.map((x) => x.label);
@@ -128,12 +128,18 @@ describe('orders aboard', () => {
       'Fire mounted Heavy Pistol (d20 +4)',
       'Reload mounted Heavy Pistol',
       'Heavy Pistol (d20 -3)',
+      'Reload Heavy Pistol',
       'Bail out of Rig',
     ]);
     expect(labels(commandsFor(b, g, undefined))).toEqual([
       'Reload mounted Heavy Pistol',
+      'Reload Heavy Pistol',
       'Bail out of Rig',
     ]);
+    const why = () => commandsFor(b, g, car).find((c) => c.label === 'Reload Heavy Pistol')?.why;
+    expect(why()).toBe('nothing to reload');
+    nth(g.weapons, 0).loaded = 0;
+    expect(why()).toBeNull();
   });
 
   it('fights on foot once the vehicle is gone', () => {

@@ -1826,6 +1826,7 @@
     "machineSneak": 8
   },
   "thieves": { "spare": 100, "tank": 50, "bullets": 50, "scrap": 50 },
+  "thievesGuarded": 50,
   "guards": [
     {
       "id": "street-muscle",

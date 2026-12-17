@@ -240,6 +240,8 @@ export const WastesContentSchema = z.strictObject({
     bullets: PercentSchema,
     scrap: PercentSchema,
   }),
+  /** The percent of that they take where a hired guard fought for the rig (Sam's call). */
+  thievesGuarded: PercentSchema,
   /** The encounter panel's threat readout (Sam's call, Threat readout). */
   threat: z.strictObject({
     /** Trial fights per way of fighting: enough that the odds hold steady. */

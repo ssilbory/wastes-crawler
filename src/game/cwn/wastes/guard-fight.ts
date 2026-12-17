@@ -47,7 +47,7 @@ export function guardsFight(ctx: WastesContext, w: WastesWorld, away: Away, rng:
   const foes = foeName(ctx, e);
   if (b.winner === 'enemy') {
     addLog(w, `${who} lost the rig to ${foes}.`);
-    rob(ctx, w, away);
+    rob(ctx, w, away, true);
     away.lastNight = {
       ...(away.lastNight as RigNight),
       entry: enc.entry,
