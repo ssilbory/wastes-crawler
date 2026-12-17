@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Operator } from '../../../../src/data/schemas/cwn/index.ts';
 import { enterSite } from '../../../../src/game/cwn/crawl/walk.ts';
-import { buildMod, modOffers, removeMod } from '../../../../src/game/cwn/wastes/garage.ts';
+import { buildMod, modOffers } from '../../../../src/game/cwn/wastes/garage.ts';
+import { removeMod } from '../../../../src/game/cwn/wastes/strip.ts';
 import { camp, refuel, step } from '../../../../src/game/cwn/wastes/travel.ts';
 import { brokenDown, keptUp, modSlots, upkeep } from '../../../../src/game/cwn/wastes/upkeep.ts';
 import {

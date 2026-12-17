@@ -16,7 +16,15 @@ export default defineConfig({
     // The built game registers a service worker; only e2e/mobile.spec.ts lets it run.
     serviceWorkers: 'block',
   },
+  // CI cuts the tests in two by count, in this order: WebKit and Firefox at either end share them out.
   projects: [
+    {
+      name: 'webkit',
+      testMatch: LAYOUT,
+      // The longest walks take it over 20 seconds on GitHub's machines.
+      timeout: 60_000,
+      use: { ...devices['Desktop Safari'] },
+    },
     {
       name: 'chromium',
       use: {
@@ -25,7 +33,6 @@ export default defineConfig({
       },
     },
     { name: 'firefox', testMatch: LAYOUT, use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', testMatch: LAYOUT, use: { ...devices['Desktop Safari'] } },
   ],
   webServer: {
     // CI builds once before the tests (.github/workflows/ci.yml) and publishes that same build.

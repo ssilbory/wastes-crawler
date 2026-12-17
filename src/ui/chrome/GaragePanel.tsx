@@ -1,8 +1,8 @@
 import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
-import { stripAceMod } from '../../game/cwn/wastes/ace-mod.ts';
-import { buildMod, garageHere, removeMod } from '../../game/cwn/wastes/garage.ts';
+import { buildMod, garageHere } from '../../game/cwn/wastes/garage.ts';
 import type { Payment } from '../../game/cwn/wastes/money.ts';
+import { removeMod, stripAceMod } from '../../game/cwn/wastes/strip.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { garageRows, type GarageRow } from '../../render/service-rows.ts';
 import type { Rng } from '../../rules/rng.ts';

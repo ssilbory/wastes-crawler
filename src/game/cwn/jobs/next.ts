@@ -7,7 +7,7 @@ import type { WastesContext } from '../wastes/world.ts';
 import { giverOf, placeOf } from './content.ts';
 import { cannotTake, jobTaken, levelNeeded, unmetJobs } from './open.ts';
 
-/** The nearest unmet job behind this one that can be taken or is under way, else one short of a level. */
+/** The nearest unmet job behind this one that can be taken or is under way, else the last one queued. */
 export function nextJob(ctx: WastesContext, w: WastesWorld, job: Job): Job {
   const queue = unmetJobs(ctx, w, job);
   // The queue grows as it is read, so nearer jobs come before those behind them.

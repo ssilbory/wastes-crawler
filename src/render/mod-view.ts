@@ -8,6 +8,7 @@ import { atCamp, type GearOffer } from '../game/cwn/wastes/gear-build.ts';
 import { needsText } from '../game/cwn/wastes/mod-crew.ts';
 import type { GearLine } from '../game/cwn/wastes/modded-gear.ts';
 import { upkeepPlan, type UpkeepMod } from '../game/cwn/wastes/mod-upkeep.ts';
+import { stripNight } from '../game/cwn/wastes/strip.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { ITEM_FAILS_AFTER_DAYS } from '../rules/cwn/mods.ts';
 import { dollars } from './money-text.ts';
@@ -46,6 +47,18 @@ export function offerText(kind: GearKind, o: GearOffer): string {
     `${o.components} components`,
     atCamp(kind) ? `${o.days} nights, half with a helper` : `${days(o.days)}, rent included`,
   ].join(' · ');
+}
+
+/** What stripping a mod in the wild brings: a night at camp, with who keeps watch. Null at a site. */
+export function stripNote(ctx: WastesContext, w: WastesWorld): string | null {
+  const night = stripNight(ctx, w);
+  if (!night) return null;
+  const watch = w.crew.filter((o) => night[o.id] === 'watch').map((o) => o.name);
+  const who =
+    watch.length === 0
+      ? 'no one keeps'
+      : `${watch.join(' and ')} keep${watch.length > 1 ? '' : 's'}`;
+  return `Stripping a mod out here takes the day, then a night at camp. Foes may come: ${who} watch.`;
 }
 
 export interface UpkeepRow {

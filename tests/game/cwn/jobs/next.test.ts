@@ -5,6 +5,7 @@ import { dropJob, handInJob, takeJob } from '../../../../src/game/cwn/jobs/board
 import { jobOf } from '../../../../src/game/cwn/jobs/content.ts';
 import { levelHint, nextJobs, nextLines } from '../../../../src/game/cwn/jobs/next.ts';
 import { loseEscort, syncJobs } from '../../../../src/game/cwn/jobs/progress.ts';
+import { leaveRig } from '../../../../src/game/cwn/wastes/leave.ts';
 import { sellPaydata } from '../../../../src/game/cwn/wastes/paydata.ts';
 import { crewLimit } from '../../../../src/game/cwn/wastes/world.ts';
 import { ctx } from '../wastes/helpers.ts';
@@ -82,6 +83,15 @@ describe('the next jobs', () => {
     expect(ids(w)).toContain('escort-midwife');
   });
 
+  it('keep an escort for a party away from the rig', () => {
+    const w = at(done(crew(), 'transit-records', 'job-razor'), 'rustwater');
+    w.ladder.beaten = ['razor'];
+    const before = ids(w);
+    expect(leaveRig(ctx, w, { stay: ['b'] })).toBeNull();
+    expect(ids(w)).toEqual(before);
+    expect(before).toContain('escort-midwife');
+  });
+
   it('keep a job short of a crew level, and say the level', () => {
     const c = withJob({ prerequisites: { quests: ['transit-records'], minLevel: 3 } });
     const w = done(crew(c), 'transit-records');
@@ -137,6 +147,20 @@ describe('the log when a job is done', () => {
     expect(nexts(w)).toEqual([]);
     syncJobs(ctx, w, rng());
     expect(w.log.slice(-3)).toEqual(RAZOR_OPENS);
+  });
+
+  it('names them for a boss the party is paid for on foot, with the rig parked behind it', () => {
+    const w = at(done(crew(), 'transit-records'), 'rustwater');
+    takeJob(ctx, w, rng(), 'job-razor');
+    expect(leaveRig(ctx, w, { stay: ['b'] })).toBeNull();
+    const { bullets } = w.away as NonNullable<WastesWorld['away']>;
+    const atRig = w.stash.bullets;
+    at(w, 'chop-shop');
+    beatBoss(ctx, w, 'razor', rng());
+    syncJobs(ctx, w, rng());
+    expect(w.log.slice(-3)).toEqual(RAZOR_OPENS);
+    expect(w.away).toMatchObject({ bullets: bullets + 400, finds: { scrap: 60 } });
+    expect(w.stash.bullets).toBe(atRig);
   });
 
   it('names them for a boss beaten before its job was taken', () => {

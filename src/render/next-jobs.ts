@@ -4,7 +4,7 @@ import { giverOf, placeOf } from '../game/cwn/jobs/content.ts';
 import { levelHint, nextJobs } from '../game/cwn/jobs/next.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { hexKey } from '../rules/hex.ts';
-import type { JobNote } from './job-view.ts';
+import { seatReason, type JobNote } from './job-view.ts';
 import { courseTo, placeText } from './passenger-view.ts';
 
 /** The jobs to take next, as Leads lists them: who gives each, and where they are. */
@@ -12,11 +12,12 @@ export const nextNotes = (ctx: WastesContext, w: WastesWorld): JobNote[] =>
   nextJobs(ctx, w).map((job) => {
     const giver = giverOf(ctx.jobs, job);
     const place = placeOf(ctx.content, giver.site);
+    const seat = seatReason(ctx, w, job);
     return {
       id: job.id,
       name: job.name,
       status: 'Not taken yet',
-      text: `See ${giver.name} about it.${levelHint(w, job)}`,
+      text: `See ${giver.name} about it.${levelHint(w, job)}${seat ? ` ${seat}` : ''}`,
       where: placeText(place),
       course: courseTo(w, place),
     };

@@ -4,11 +4,11 @@ import type { Cyberware, Operator, WastesWorld } from '../data/schemas/cwn/index
 import { modsOf } from '../game/cwn/vehicle-mods.ts';
 import { aceOffers, aceStripProblem } from '../game/cwn/wastes/ace-mod.ts';
 import { cyberShelf, quote } from '../game/cwn/wastes/doc.ts';
-import { garageHere, modOffers, stripProblem } from '../game/cwn/wastes/garage.ts';
+import { garageHere, modOffers, rigStripProblem } from '../game/cwn/wastes/garage.ts';
 import { crewGear } from '../game/cwn/wastes/modded-gear.ts';
 import { keptUp, modSlots } from '../game/cwn/wastes/upkeep.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
-import { modSuffix } from './mod-view.ts';
+import { modSuffix, stripNote } from './mod-view.ts';
 import { dollars } from './money-text.ts';
 
 interface Row<Does> {
@@ -91,7 +91,7 @@ export function docRows(ctx: WastesContext, w: WastesWorld, patient: Operator): 
       text: [],
       does: { kind: 'mods' },
     });
-  const offer = (kind: 'install' | 'carried', id: string, key: string): DocRow => {
+  const offer = (kind: 'install' | 'carried', { id, name }: Cyberware, key: string): DocRow => {
     const { price, fee, difficulty, days } = quote(
       ctx,
       w,
@@ -99,7 +99,6 @@ export function docRows(ctx: WastesContext, w: WastesWorld, patient: Operator): 
       kind === 'carried',
       patient.background,
     );
-    const { name } = system(id) as Cyberware;
     const cost = `${price > 0 ? `${dollars(price)} + ` : ''}${dollars(fee)} surgery`;
     return {
       key,
@@ -109,13 +108,14 @@ export function docRows(ctx: WastesContext, w: WastesWorld, patient: Operator): 
       does: { kind, id, system: name },
     };
   };
-  const carried = w.stash.implants.map((imp, i) =>
-    offer('carried', imp.id, `carried-${imp.id}-${i}`),
-  );
+  const carried = w.stash.implants.flatMap((imp, i) => {
+    const s = system(imp.id);
+    return s ? [offer('carried', s, `carried-${s.id}-${i}`)] : [];
+  });
   return [
     ...rows,
     ...carried,
-    ...cyberShelf(ctx, w).map((s) => offer('install', s.id, `install-${s.id}`)),
+    ...cyberShelf(ctx, w).map((s) => offer('install', s, `install-${s.id}`)),
   ];
 }
 
@@ -129,6 +129,8 @@ export function garageRows(ctx: WastesContext, w: WastesWorld): GarageRow[] {
   const all = modsOf(ctx.data, ctx.rules.vehicles);
   const mod = (id: string) => all.find((m) => m.id === id);
   const kept = keptUp(ctx, w);
+  const note = stripNote(ctx, w);
+  const strip = (problem: string | null) => (problem === null && note ? [note] : []);
   const rows = modSlots(w).map(({ id, factory, days }, i): GarageRow => {
     const name = mod(id)?.name ?? id;
     const state = factory
@@ -138,12 +140,13 @@ export function garageRows(ctx: WastesContext, w: WastesWorld): GarageRow[] {
         : kept.has(`${i}`)
           ? 'kept up'
           : 'no one to keep it up';
+    const problem = rigStripProblem(ctx, w, id);
     return {
       key: `on-${id}-${i}`,
       name,
       line: `On the rig: ${name} · ${state}`,
-      text: [state, mod(id)?.text ?? ''],
-      does: { kind: 'strip', id, problem: stripProblem(ctx, w, id) },
+      text: [state, mod(id)?.text ?? '', ...strip(problem)],
+      does: { kind: 'strip', id, problem },
     };
   });
   const ace = w.rig.ace;
@@ -153,12 +156,13 @@ export function garageRows(ctx: WastesContext, w: WastesWorld): GarageRow[] {
     const state = driver
       ? `${driver.name}’s free mod, no upkeep`
       : 'not working: its Ace Driver is gone';
+    const problem = aceStripProblem(ctx, w);
     rows.push({
       key: 'ace-fitted',
       name,
       line: `On the rig: ${name} · ${state}`,
-      text: [state, mod(ace.mod)?.text ?? ''],
-      does: { kind: 'strip-ace', problem: aceStripProblem(ctx, w) },
+      text: [state, mod(ace.mod)?.text ?? '', ...strip(problem)],
+      does: { kind: 'strip-ace', problem },
     });
   }
   if (!garageHere(ctx, w)) return rows;

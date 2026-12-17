@@ -37,10 +37,15 @@ jobs:
       - run: pnpm test:coverage
       - run: pnpm sim --fights 100
 
-  # Alongside the checks: one build, played end to end, then published from main.
+  # Alongside the checks: the build played end to end, half on each of two machines, and published
+  # from main by the first.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     # Playwright's own image carries Chromium and the libraries it runs on, so nothing comes from
     # apt. Its version must match @playwright/test in package.json: bump the two together.
     container:
@@ -55,15 +60,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: e2e-results
+          name: e2e-results-${{ matrix.shard }}
           path: test-results/
           if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && matrix.shard == 1
         with:
           path: dist
 

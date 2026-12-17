@@ -1,12 +1,11 @@
-// Building and stripping the crew's gear mods (vendor/cwn-srd/ 2.8.2 Crafting Mods, 1.6.1 Tinker
+// Building the crew's gear mods (vendor/cwn-srd/ 2.8.2 Crafting Mods, 1.6.1 Tinker
 // and Cyberdoc), with Sam's calls in docs/rules-adaptation.md (Chrome Wastes: Gear mods): drones
 // at a rented garage, cyber at a clinic, and weapons and armor at camp (mod-projects.ts).
-import type { FittedMod, Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import type { Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import {
   canBuildMod,
   cyberdocFreeMod,
   modBuildDays,
-  stripRefund,
   type ModNeeds,
 } from '../../../rules/cwn/mods.ts';
 import type { Rng } from '../../../rules/rng.ts';
@@ -24,15 +23,8 @@ import { droneModEffects } from '../mod-effects.ts';
 import { passDays } from './rig-fights.ts';
 import { docHere } from './doc.ts';
 import { garageHere } from './garage.ts';
-import { crewProblem, modCrew, savedText, unfinished } from './mod-crew.ts';
-import {
-  gearAt,
-  nextSeq,
-  rejoinStack,
-  setMods,
-  type GearLine,
-  type GearPlace,
-} from './modded-gear.ts';
+import { crewProblem, modCrew, unfinished } from './mod-crew.ts';
+import { gearAt, nextSeq, setMods, type GearLine, type GearPlace } from './modded-gear.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, siteHere } from './sites.ts';
 import { elsewhere, onFoot, pack, present } from './party.ts';
@@ -218,37 +210,4 @@ export function stripProblem(
   if (!needs) return null;
   const all = playedMods(ctx.data, ctx.rules.mods, place.kind);
   return `remove ${(all.find((m) => m.id === needs.id) as PlayedMod).name} first`;
-}
-
-/**
- * Strips a mod off a piece of gear where its kind is built: a day's work, giving back half the
- * special components paid for it, rounded up (2.8.2, Sam's call).
- */
-export function stripGearMod(
-  ctx: WastesContext,
-  w: WastesWorld,
-  place: GearPlace,
-  id: string,
-  rng: Rng,
-): string | null {
-  const why = stripProblem(ctx, w, place, id);
-  if (why) return why;
-  const { owner, target, serial } = gearAt(ctx, w, place) as GearLine;
-  const fitted = target.mods.find((m) => m.id === id) as FittedMod;
-  const played = playedMods(ctx.data, ctx.rules.mods, place.kind).find((m) => m.id === id);
-  refit(
-    ctx,
-    w,
-    place,
-    target.mods.filter((m) => m !== fitted),
-  );
-  if (serial) rejoinStack(w, serial);
-  const back = stripRefund(fitted.paid ?? played?.components ?? 0);
-  pack(w).components += back;
-  addLog(
-    w,
-    `The crew spends the day stripping ${played?.name ?? id} off ${owner}'s ${target.item.name}${savedText(back)}.`,
-  );
-  passDays(ctx, w, rng, 1);
-  return null;
 }

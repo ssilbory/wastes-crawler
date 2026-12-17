@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { gearOffers } from '../../src/game/cwn/wastes/gear-build.ts';
 import { campView, projectText } from '../../src/render/camp-view.ts';
-import { gearText, modName, modSuffix, offerText, upkeepView } from '../../src/render/mod-view.ts';
+import {
+  gearText,
+  modName,
+  modSuffix,
+  offerText,
+  stripNote,
+  upkeepView,
+} from '../../src/render/mod-view.ts';
 import { openProjects, startProject } from '../../src/game/cwn/wastes/mod-projects.ts';
 import { cwn } from '../game/cwn/fixture.ts';
 import { drone, gearOf, inTown, modded, shop, tech } from '../game/cwn/wastes/mod-helpers.ts';
@@ -38,6 +45,20 @@ describe('mods in words', () => {
   });
 });
 
+describe('stripping a mod', () => {
+  it('in the wild is a night at camp, with who keeps watch; at a site only a day', () => {
+    const w = shop([tech('a', 1), tech('b', 1)]);
+    expect(stripNote(townCtx, w)).toBeNull();
+    w.position = { col: 2, row: 1 };
+    const said = 'Stripping a mod out here takes the day, then a night at camp. Foes may come: ';
+    expect(stripNote(townCtx, w)).toMatch(new RegExp(`^${said}[ab] keeps watch\\.$`));
+    w.campPlan = { a: 'watch', b: 'watch' };
+    expect(stripNote(townCtx, w)).toBe(`${said}a and b keep watch.`);
+    w.campPlan = { a: 'scavenge', b: 'sleep' };
+    expect(stripNote(townCtx, w)).toBe(`${said}no one keeps watch.`);
+  });
+});
+
 describe('the upkeep list', () => {
   it('shows each tech’s room and each mod’s state', () => {
     const gun = (n: number, days?: number) =>
@@ -67,8 +88,12 @@ describe('the mod job on the camp panel', () => {
     const { rows } = campView(townCtx, w);
     const job = (i: number) => rows[i]?.options.filter((o) => o.job === 'mod');
     const text = "Customized for a's Rifle · 28 nights left";
-    expect(job(0)).toEqual([{ job: 'mod', project: 'rifle-1', label: `Work on ${text}` }]);
-    expect(job(1)).toEqual([{ job: 'mod', project: 'rifle-1', label: `Help with ${text}` }]);
+    expect(job(0)).toEqual([
+      { job: 'mod', project: 'rifle-1', label: `Work on ${text}`, check: 'Customized' },
+    ]);
+    expect(job(1)).toEqual([
+      { job: 'mod', project: 'rifle-1', label: `Help with ${text}`, check: 'Customized' },
+    ]);
     expect([job(2), job(3)]).toEqual([[], []]);
     w.modProjects = w.modProjects.map((p) => ({ ...p, left: 1 }));
     expect(openProjects(townCtx, w).map(projectText)).toEqual([

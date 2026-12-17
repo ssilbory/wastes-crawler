@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { OperatorItem } from '../../../../src/data/schemas/cwn/index.ts';
 import { bedRest, treatFrailty } from '../../../../src/game/cwn/wastes/clinic.ts';
-import { removeMod } from '../../../../src/game/cwn/wastes/garage.ts';
+import { removeMod } from '../../../../src/game/cwn/wastes/strip.ts';
 import { darkenArts, learnArt } from '../../../../src/game/cwn/wastes/graced.ts';
 import { leaveRig } from '../../../../src/game/cwn/wastes/leave.ts';
 import { castHealInjury, castMendMachine } from '../../../../src/game/cwn/wastes/magic.ts';

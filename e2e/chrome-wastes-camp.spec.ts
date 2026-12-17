@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createRng } from '../src/rules/rng.ts';
+import { openTab, pickRow } from './campaign-saves.ts';
 import { expectRoadLog, makeCamp, ROSTER } from './chrome-wastes-world.ts';
 
 // Chrome Wastes camp (docs/rules-adaptation.md, Chrome Wastes: Camp): a job for each operator,
@@ -81,4 +82,48 @@ test('a crew caught unaware must fight, and the foes strike first', async ({ pag
   await expect(page.getByRole('region', { name: 'Fight log' })).toContainText(
     'The foes strike first, a free round before initiative.',
   );
+});
+
+test('a mod stripped off in the wild brings the night, and foes, to the map', async ({ page }) => {
+  await rollOut(page);
+  await editWorld(page, { rng: createRng(6).state() });
+  await page.getByRole('button', { name: 'Crew and rig' }).click();
+  await openTab(page, 'Garage');
+  const tanks = await pickRow(page, /^On the rig: Supplementary Tanks/);
+  await expect(tanks).toContainText('then a night at camp. Foes may come: Rook keeps watch.');
+  await tanks.getByRole('button', { name: 'Strip it' }).click();
+  await expect(page.getByRole('heading', { name: 'The City Edge: day 2' })).toBeVisible();
+  const encounter = page.getByRole('group', { name: 'Encounter' });
+  await expect(encounter).toContainText('creep up on the camp, but the crew saw them coming.');
+  await encounter
+    .getByRole('button', { name: /^Fight/ })
+    .first()
+    .click();
+  await expect(page.getByRole('heading', { name: /Fight, round/ })).toBeVisible();
+});
+
+test('a weapon mod stripped off in the camp plan says a night passes', async ({ page }) => {
+  await rollOut(page);
+  const inventory = [
+    { kind: 'armor', id: 'street-leathers', quantity: 1 },
+    { kind: 'weapon', id: 'rifle', quantity: 1, serial: 'r', mods: [{ id: 'customized' }] },
+  ];
+  await page.evaluate(
+    ({ key, items, rng }) => {
+      const w = JSON.parse(localStorage.getItem(key) as string);
+      w.crew[0].inventory = items;
+      localStorage.setItem(key, JSON.stringify({ ...w, rng }));
+    },
+    { key: WORLD, items: inventory, rng: createRng(6).state() },
+  );
+  await page.reload();
+  await page.getByRole('button', { name: 'Make camp', exact: true }).click();
+  const camp = page.getByRole('dialog', { name: 'Camp' });
+  await openTab(page, 'Weapon and armor mods', camp);
+  const gear = camp.getByRole('combobox', { name: 'Work on' });
+  await gear.selectOption({ label: 'Rook: Rifle (Customized)' });
+  await expect(camp).toContainText('Foes may come: Rook keeps watch.');
+  await camp.getByRole('button', { name: 'Strip Customized (a day and a night)' }).click();
+  await expect(camp).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Encounter' })).toContainText('creep up');
 });

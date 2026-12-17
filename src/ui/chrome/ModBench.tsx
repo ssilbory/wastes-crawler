@@ -5,14 +5,14 @@ import {
   buildGearMod,
   gearOffers,
   rentHere,
-  stripGearMod,
   stripProblem,
 } from '../../game/cwn/wastes/gear-build.ts';
 import type { GearLine } from '../../game/cwn/wastes/modded-gear.ts';
 import { startProject } from '../../game/cwn/wastes/mod-projects.ts';
 import type { Payment } from '../../game/cwn/wastes/money.ts';
+import { stripGearMod } from '../../game/cwn/wastes/strip.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
-import { gearText, modName, offerText } from '../../render/mod-view.ts';
+import { gearText, modName, offerText, stripNote } from '../../render/mod-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { cueDone } from '../sound.ts';
 import { dollars } from './data.ts';
@@ -44,6 +44,7 @@ export function ModBench(props: {
   const offer =
     offers.find((o) => o.mod.id === modId) ?? offers.find((o) => !o.problem) ?? offers[0];
   const here = rentHere(ctx, world, kind) !== null;
+  const night = here && mods.length > 0 ? stripNote(ctx, world) : null;
   const play = (fn: Parameters<Play>[0]) =>
     props.play((w, rng) => {
       setNotice(fn(w, rng) ?? '');
@@ -79,12 +80,13 @@ export function ModBench(props: {
               disabled={problem !== null}
               onClick={() => play((w, rng) => stripGearMod(ctx, w, line.place, m.id, rng))}
             >
-              Strip {modName(ctx.data, kind, m.id)} (a day)
+              Strip {modName(ctx.data, kind, m.id)} ({night ? 'a day and a night' : 'a day'})
             </button>
             {problem && <span class="hint">{problem}</span>}
           </div>
         );
       })}
+      {night && <p class="hint">{night}</p>}
       {here && offer && (
         <>
           <label>

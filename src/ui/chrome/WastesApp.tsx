@@ -101,7 +101,10 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   /** Runs a world action with the world's own dice, then saves. */
   const play = (fn: (w: WastesWorld, rng: Rng) => string | null, dice?: Rng) => {
     if (!world) return;
+    const { encounter, over } = world;
     const why = withDice(world, fn, dice);
+    // Foes wait on the map, and so does the end of the game.
+    if (world.over !== over || (world.encounter && world.encounter !== encounter)) setScreen('map');
     setMessage(typeof why === 'string' ? why : null);
     props.onSaved(saveWastesWorld(props.slot, world));
     redraw((n) => n + 1);
