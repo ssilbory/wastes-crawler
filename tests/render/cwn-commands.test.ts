@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { act } from '../../src/game/cwn/combat/actions.ts';
 import { board } from '../../src/game/cwn/combat/vehicles.ts';
 import {
   commandsFor,
@@ -9,6 +10,7 @@ import {
   ordersFor,
   weaponsOf,
 } from '../../src/render/cwn-commands.ts';
+import { createRng } from '../../src/rules/rng.ts';
 import { battle, fighter, foe, knife, weapon } from '../game/cwn/combat/helpers.ts';
 
 // The numbered orders menu (Sam's ask, 2026-11-29).
@@ -211,6 +213,81 @@ describe('the weapon first, then the orders', () => {
       'Mounted Autocannon',
       'Heavy Pistol',
     ]);
+  });
+});
+
+describe('the mods’ On Turn orders (CWN 3.4.5)', () => {
+  const D6 = { count: 2, sides: 6, modifier: 0 };
+  const burst = () => ({ damage: D6, shock: 2, state: 'ready' as const });
+  const heat = () => ({
+    mod: 'thermal-charge',
+    damage: 1,
+    shock: 2,
+    toxin: 0,
+    fights: 2,
+    wait: 0,
+    lit: false,
+    rest: 60,
+  });
+  const blade = () => knife({ shockBurst: burst(), heat: heat() });
+
+  it('come after the weapon’s attacks, saying what they do, and the weapon says they’re on', () => {
+    const a = fighter('a', {
+      weapons: [blade(), weapon({ burst: true, shockBurst: burst() }), knife({ id: 'k2' })],
+    });
+    const dying = fighter('d', { name: 'Kit', status: 'mortal' });
+    const t = foe('t');
+    const b = battle([a, dying, t]);
+    const all = () => commandsFor(b, a, t);
+    const orders = ordersFor(all(), 'own:knife');
+    expect(labels(orders).slice(0, 4)).toEqual([
+      'Knife',
+      'Charge: Knife',
+      'Shock Burst: next hit +2d6, miss +2 Shock',
+      'Thermal Charge: +1 damage, +2 Shock this fight',
+    ]);
+    expect(orders.map((x) => x.why).slice(2, 4)).toEqual([null, null]);
+    expect(orders.length).toBeLessThanOrEqual(ORDER_KEYS.length);
+    const gun = ordersFor(all(), 'own:heavy-pistol');
+    expect(gun.length).toBeLessThanOrEqual(ORDER_KEYS.length);
+    expect(labels(gun)).toContain('Shock Burst: next hit +2d6');
+    const names = () => weaponsOf(all()).map((w) => w.name);
+    expect(names()).toEqual(['Knife 1', 'Heavy Pistol', 'Knife 2']);
+    for (const x of orders.slice(2, 4)) act(b, createRng('x'), x.action);
+    expect(names()).toEqual(['Lit, armed: Knife 1', 'Heavy Pistol', 'Knife 2']);
+    const after = ordersFor(all(), 'own:knife').slice(2, 4);
+    expect(after.map((x) => x.why)).toEqual(['already armed', 'already lit']);
+  });
+
+  it('leave out damage the mods’ cap has no room for', () => {
+    const full = blade();
+    if (full.heat) full.heat.damage = 0;
+    const a = fighter('a', { weapons: [full] });
+    const t = foe('t');
+    expect(labels(commandsFor(battle([a, t]), a, t))).toContain(
+      'Thermal Charge: +2 Shock this fight',
+    );
+  });
+
+  it('show for a passenger’s blade, which can’t strike from a vehicle', () => {
+    const rig = fighter('rig', { kind: 'vehicle', weapons: [] });
+    const [d, g] = [fighter('d', { weapons: [blade()] }), fighter('g', { weapons: [blade()] })];
+    board(rig, [d, g]);
+    const t = foe('t');
+    const b = battle([rig, d, g, t]);
+    expect(labels(commandsFor(b, g, t))).toEqual([
+      'Shock Burst: next hit +2d6, miss +2 Shock',
+      'Thermal Charge: +1 damage, +2 Shock this fight',
+      'Bail out of rig',
+    ]);
+    const groups = commandsFor(b, d, t).map((x) => x.weapon?.key);
+    expect(groups).not.toContain('own:knife');
+  });
+
+  it('leave out Shock for a blade with none', () => {
+    const a = fighter('a', { weapons: [knife({ shock: null, shockBurst: burst() })] });
+    const b = battle([a, foe('t')]);
+    expect(labels(commandsFor(b, a, undefined))[0]).toBe('Shock Burst: next hit +2d6');
   });
 });
 

@@ -11,6 +11,7 @@ import { isSummonAction, misled, summonAct, summonWhyNot, type SummonAction } fr
 import { isRoadAction, roadAct, roadWhyNot, type RoadAction } from './road-actions.ts';
 import { roadExit } from './driving.ts';
 import { gracedAct, gracedWhyNot, isGracedAction, type GracedAction } from './graced-actions.ts';
+import { gearAct, gearWhyNot, isGearAction, type GearAction } from './gear-actions.ts';
 import { artCheck } from './arts.ts';
 import { isWandAction, wandAct, wandWhyNot, type WandAction } from './wands.ts';
 import type { Battle, Combatant, CombatWeapon } from './types.ts';
@@ -22,6 +23,7 @@ export type Action =
   | SummonAction
   | GracedAction
   | WandAction
+  | GearAction
   | { kind: 'attack'; actor: string; weapon: number; target: string; burst?: boolean }
   | { kind: 'charge'; actor: string; weapon: number; target: string }
   | { kind: 'move'; actor: string; toward: boolean }
@@ -104,6 +106,8 @@ export function whyNot(b: Battle, a: Action): string | null {
     return actor.driving ? 'the driver is busy driving' : wandWhyNot(b, actor, a);
   // Reflexes and conjured blades work anywhere, at the wheel too.
   if (isGracedAction(a)) return gracedWhyNot(b, actor, a);
+  // Weapon mods ready a passenger's attack; the driver makes none.
+  if (isGearAction(a)) return actor.driving ? 'the driver is busy driving' : gearWhyNot(actor, a);
   if (actor.aboard && a.kind !== 'attack' && a.kind !== 'first-aid')
     return 'not while aboard a vehicle';
   if (actor.driving) return 'the driver is busy driving';
@@ -201,6 +205,10 @@ export function act(b: Battle, rng: Rng, a: Action): string | null {
   }
   if (isWandAction(a)) {
     wandAct(b, rng, actor, a);
+    return null;
+  }
+  if (isGearAction(a)) {
+    gearAct(b, actor, a);
     return null;
   }
   const target = 'target' in a ? (find(b, a.target) as Combatant) : actor;

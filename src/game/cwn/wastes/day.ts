@@ -7,6 +7,7 @@ import { repairRig, type RigWork } from './repairs.ts';
 import { dailyCare } from './care.ts';
 import { refreshAccess } from './access.ts';
 import { morningMagic } from './magic.ts';
+import { restMods } from './mod-charges.ts';
 import { worsen } from './infection.ts';
 import { hasArt } from '../graced.ts';
 import { hasTrait } from '../race.ts';
@@ -64,6 +65,8 @@ export function passDay(
   if (w.over) return;
   w.day += 1;
   w.steps = 0;
+  // A night is longer than any mod's rest.
+  restMods(w, Infinity);
   // A parked rig has a night of its own, and those with it rest or don't by it.
   const rigRest = away ? rigNight(ctx, w, away, rng) : rest;
   // With the party lost as the night began, those at the rig are all there is.

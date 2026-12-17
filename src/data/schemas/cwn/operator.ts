@@ -36,6 +36,8 @@ export const FittedModSchema = z.strictObject({
   seq: z.int().min(1).optional(),
   /** Special components paid for it, half of which stripping gives back. */
   paid: z.int().min(0).optional(),
+  /** Thermal Charge's fights or Biostabilizing's try used (3.4.5, 3.3.4), and the minutes to rest. */
+  used: z.strictObject({ times: z.int().min(1), minutes: z.int().min(1) }).optional(),
 });
 export type FittedMod = z.infer<typeof FittedModSchema>;
 

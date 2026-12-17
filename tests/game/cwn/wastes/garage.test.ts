@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Operator } from '../../../../src/data/schemas/cwn/index.ts';
+import { enterSite } from '../../../../src/game/cwn/crawl/walk.ts';
 import { buildMod, modOffers, removeMod } from '../../../../src/game/cwn/wastes/garage.ts';
 import { camp, refuel, step } from '../../../../src/game/cwn/wastes/travel.ts';
 import { brokenDown, keptUp, modSlots, upkeep } from '../../../../src/game/cwn/wastes/upkeep.ts';
@@ -7,12 +8,14 @@ import {
   factorySlots,
   fittedTank,
   newWastesWorld,
+  rigDesign,
   rigStats,
   rigTank,
   workingMods,
   type WastesContext,
 } from '../../../../src/game/cwn/wastes/world.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
+import { atSite, crawlCtx } from '../crawl/helpers.ts';
 import { operator, tinyCtx } from './helpers.ts';
 
 const tech = (patch: Partial<Operator> = {}) =>
@@ -174,6 +177,15 @@ describe('the garage (CWN 2.8.2, 3.9.4)', () => {
     n.position = { col: 1, row: 1 };
     expect(removeMod(bare, n, 'drone-hub', createRng('d'))).toBeNull();
     expect(n.rig.backlog).toEqual({ 'drone-hub': 3 });
+    const inside = atSite();
+    inside.rig.mods = ['engine-1'];
+    inside.rig.design = { ...rigDesign(crawlCtx), fittings: ['tool-rack'] };
+    enterSite(crawlCtx, inside);
+    const before = structuredClone(inside);
+    expect(removeMod(crawlCtx, inside, 'engine-1', createRng('d'))).toBe(
+      'the crew is inside a site',
+    );
+    expect(inside).toEqual(before);
     n.encounter = { entry: 0, count: 1, hostile: true, scouted: false, caught: false };
     expect(removeMod(bare, n, 'drone-hub', createRng('d'))).toBe('deal with the encounter first');
     n.over = true;

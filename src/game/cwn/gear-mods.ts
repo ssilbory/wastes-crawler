@@ -76,13 +76,6 @@ export function playedMods(data: CwnData, rules: ModRules, kind: GearKind): Play
   });
 }
 
-/** The played mods a tech can build now: those with a combat action wait for the fight engine. */
-export function buildableMods(data: CwnData, rules: ModRules, kind: GearKind): PlayedMod[] {
-  const rows: readonly { id: string; action?: string | undefined }[] = rules[kind];
-  const acts = new Set(rows.filter((r) => r.action).map((r) => r.id));
-  return playedMods(data, rules, kind).filter((m) => !acts.has(m.id));
-}
-
 /** A played mod's list price on an item of this base cost (before Tinker; 1.6.1). */
 export function listPrice(mod: PlayedMod, baseCost: number): ModBill {
   return {
@@ -108,7 +101,7 @@ export function modMisfit(
   target: ModTarget,
   id: string,
 ): string | null {
-  const mod = buildableMods(data, rules, target.kind).find((m) => m.id === id);
+  const mod = playedMods(data, rules, target.kind).find((m) => m.id === id);
   if (!mod) return 'no such mod';
   const name = target.item.name;
   if (target.mods.some((m) => m.id === id)) return `the ${name} already has ${mod.name}`;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ModRules } from '../../../src/data/schemas/cwn/index.ts';
+import type { FittedMod, ModRules } from '../../../src/data/schemas/cwn/index.ts';
 import { cyberState } from '../../../src/game/cwn/cyber.ts';
 import { droneStats } from '../../../src/game/cwn/drones.ts';
 import { linkOf } from '../../../src/game/cwn/hacking.ts';
@@ -58,7 +58,8 @@ describe('weapon mods (CWN 3.4.5)', () => {
       magazineTimes: 1,
       vsMachines: false,
       stun: false,
-      actions: [],
+      shockBurst: null,
+      heat: null,
     });
     expect(weaponModEffects(mods, undefined, [], 1).hit).toBe(1);
   });
@@ -83,13 +84,40 @@ describe('weapon mods (CWN 3.4.5)', () => {
     });
   });
 
-  it('give Heavy Sabot’s Traumatic Hits and name the combat actions', () => {
-    const fx = weaponModEffects(
-      mods,
-      [{ id: 'heavy-sabot' }, { id: 'shock-burst' }, { id: 'thermal-charge' }],
-      [],
-    );
-    expect(fx).toMatchObject({ vsMachines: true, actions: ['shock-burst', 'thermal-charge'] });
+  it('give Heavy Sabot’s Traumatic Hits, and a Shock Burst ready outside the cap', () => {
+    const fx = weaponModEffects(mods, [{ id: 'heavy-sabot' }, { id: 'shock-burst' }], []);
+    expect(fx).toMatchObject({
+      vsMachines: true,
+      damage: 0,
+      shockBurst: { damage: { count: 2, sides: 6, modifier: 0 }, shock: 2, state: 'ready' },
+    });
+  });
+
+  it('give Thermal Charge what the cap leaves, its Shock in full, and the fights left', () => {
+    const heat = (fitted: FittedMod[], cyber: string[] = []) =>
+      weaponModEffects(mods, fitted, cyber).heat;
+    const cells = { id: 'thermal-charge' };
+    expect(heat([cells])).toEqual({
+      mod: 'thermal-charge',
+      damage: 2,
+      shock: 2,
+      toxin: 0,
+      fights: 2,
+      wait: 0,
+      lit: false,
+      rest: 60,
+    });
+    const savage = { id: 'savage-impact' };
+    const guided = { id: 'predictive-guidance' };
+    const toxins = { id: 'integral-toxins' };
+    expect(heat([savage, guided, cells], ['gunlink'])).toMatchObject({ damage: 1, shock: 2 });
+    expect(heat([cells, toxins])).toMatchObject({ damage: 2, toxin: 1 });
+    expect(heat([savage, cells, toxins])).toMatchObject({ damage: 2, toxin: 0 });
+    expect(heat([{ ...cells, used: { times: 1, minutes: 30 } }])).toMatchObject({
+      fights: 1,
+      wait: 30,
+    });
+    expect(heat([{ ...cells, days: LAPSED }])).toBeNull();
   });
 });
 
@@ -107,6 +135,7 @@ describe('armor, drone, and cyber mods (CWN 3.3.4, 3.6.6, 3.8.2)', () => {
       soak: 10,
       traumaTarget: 1,
       stopped: false,
+      biomonitor: { mod: 'biostabilizing', bonus: 2, difficulty: 8, tried: false, rest: 60 },
     });
     expect(armorModEffects(mods).stopped).toBe(false);
     expect(armorModEffects(mods, [{ id: 'customized', days: WEEK }])).toMatchObject({

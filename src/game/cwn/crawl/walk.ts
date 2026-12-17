@@ -103,7 +103,8 @@ export function leaveSite(ctx: WastesContext, w: WastesWorld): string | null {
   const { away } = w;
   leaveNetwork(w);
   w.crawl = null;
-  passSteps(ctx, w, Math.min(ctx.content.travel.stepsPerDay - w.steps, eighths));
+  // Used mods rested minute by minute inside, so the way out adds no rest.
+  passSteps(ctx, w, Math.min(ctx.content.travel.stepsPerDay - w.steps, eighths), 0);
   if (w.over || w.away !== away) return null;
   addLog(w, `The crew comes back out of ${h.site.name} after ${h.crawl.minutes} minutes.`);
   return null;

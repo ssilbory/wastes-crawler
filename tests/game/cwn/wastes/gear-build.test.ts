@@ -114,6 +114,14 @@ describe('drone mods at a rented garage (CWN 2.8.2, 3.8.2)', () => {
     expect(w.crew[0]?.drones[0]?.hp).toBe(1);
   });
 
+  it('heal no drone stripped to its last hit point when fitted again', () => {
+    const w = inTown([pilot({ drones: [drone({ hp: 1, mods: [{ id: 'redundant-systems' }] })] })]);
+    const { place } = gearOf(w, 'p', 'drone');
+    stripGearMod(townCtx, w, place, 'redundant-systems', rng());
+    expect(buildGearMod(townCtx, w, place, 'redundant-systems', 'scrap', rng())).toBeNull();
+    expect(w.crew[0]?.drones[0]).toMatchObject({ hp: 1, mods: [{ id: 'redundant-systems' }] });
+  });
+
   it('don’t go on a wrecked drone, though its mods can be stripped for parts', () => {
     const w = inTown([
       pilot({ drones: [drone({ hp: 0, mods: [{ id: 'redundant-systems' }] }), drone()] }),
