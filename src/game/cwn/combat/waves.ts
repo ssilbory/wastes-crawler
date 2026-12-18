@@ -33,12 +33,25 @@ export interface BattlePlan {
   runner?: Omit<Runner, 'away'>;
 }
 
-/** A plan read for the start of a fight: who opens it, and what the battle keeps for later. */
-export function readPlan(plan: BattlePlan): {
+/**
+ * A plan read for the start of a fight: who opens it, and what the battle keeps for later. Each
+ * wave's combatants are copied, so one plan can begin many fights; with waves, an id used twice
+ * in the fight is refused.
+ */
+export function readPlan(
+  plan: BattlePlan,
+  fighters: readonly Combatant[] = [],
+): {
   opening: Combatant[];
   later: Pick<Battle, 'waves' | 'runner'>;
 } {
-  const waves = (plan.waves ?? []).filter((w) => w.combatants.length > 0);
+  const waves = (plan.waves ?? [])
+    .filter((w) => w.combatants.length > 0)
+    .map((w) => ({ round: w.round, combatants: structuredClone(w.combatants) }));
+  const ids =
+    waves.length > 0 ? [...fighters, ...waves.flatMap((w) => w.combatants)].map((c) => c.id) : [];
+  const twice = ids.find((id, i) => ids.indexOf(id) !== i);
+  if (twice !== undefined) throw new Error(`combatant ${twice} is in the fight twice`);
   const later = waves.filter((w) => w.round > 1);
   return {
     opening: waves.filter((w) => w.round <= 1).flatMap((w) => w.combatants),

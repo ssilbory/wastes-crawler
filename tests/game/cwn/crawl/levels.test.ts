@@ -23,7 +23,7 @@ const crawl = loadCrawl();
 const cwn = loadCwnSrd();
 const wastes = loadWastes();
 
-describe('crawl rules (2.2.3, 2.3.0; Sam’s calls)', () => {
+describe('crawl rules (2.1.3, 2.3.0; Sam’s calls)', () => {
   it('counts checks, halves trap damage, turns minutes to eighths, and stocks by the month', () => {
     expect([checksDue(9, 10, 10), checksDue(10, 19, 10), checksDue(5, 35, 10)]).toEqual([1, 0, 3]);
     expect([trapDamage(7, true), trapDamage(7, false)]).toEqual([3, 7]);

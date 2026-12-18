@@ -32,6 +32,7 @@ function bossFight(rung: string) {
     seen: {},
     hacker: null,
     link: null,
+    raid: null,
     fight: { key: null, foes: guards, sentry: null, rung, count: 2 },
   } satisfies WastesWorld['crawl'];
   const b = beginCrawlFight(ctx, w, createRng('b'));

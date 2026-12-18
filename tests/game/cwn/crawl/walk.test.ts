@@ -76,7 +76,7 @@ describe('going in and out of a crawl site', () => {
   });
 });
 
-describe('walking a crawl site (2.2.3)', () => {
+describe('walking a crawl site (2.1.3)', () => {
   it('turns for free and steps a minute a square, stopped by walls and locks', () => {
     const w = inside();
     expect(turnCrew(w, 'around')).toBeNull();

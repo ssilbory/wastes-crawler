@@ -113,6 +113,7 @@ export function rejoinRig(ctx: WastesContext, w: WastesWorld, rng: Rng): string 
   w.away = null;
   w.rig.spare += fuel;
   w.stash = {
+    ...stash,
     bullets: stash.bullets + bullets,
     scrap: stash.scrap + finds.scrap,
     components: stash.components + finds.components,

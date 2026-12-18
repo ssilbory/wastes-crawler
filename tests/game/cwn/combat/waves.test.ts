@@ -166,8 +166,34 @@ describe('waves of reinforcements', () => {
     answerRoadExit(b, false);
     throughRound(b, 1);
     expect([b.round, roadExit(b)]).toEqual([2, undefined]);
-    truck.status = 'destroyed';
+    // The battle holds its own copy of each wave's combatants.
+    expect(b.combatants.find((c) => c.id === 'truck')).not.toBe(truck);
+    (b.combatants.find((c) => c.id === 'truck') as typeof truck).status = 'destroyed';
     expect(roadExit(b)).toBe(rig);
+  });
+});
+
+describe('reading a plan', () => {
+  it('copies each wave, so one plan can begin two fights', () => {
+    const plan: BattlePlan = { waves: [{ round: 1, combatants: [idle('w')] }] };
+    const one = begin([fighter('a')], plan);
+    const two = begin([fighter('a')], plan);
+    expect(one.combatants[1]).not.toBe(two.combatants[1]);
+    expect(plan.waves?.[0]?.combatants[0]?.status).toBe('up');
+  });
+
+  it('refuses a combatant in the fight twice', () => {
+    expect(() =>
+      begin([fighter('a'), idle('w')], { waves: [{ round: 2, combatants: [idle('w')] }] }),
+    ).toThrow('combatant w is in the fight twice');
+    expect(() =>
+      begin([fighter('a')], {
+        waves: [
+          { round: 1, combatants: [idle('w')] },
+          { round: 3, combatants: [idle('w')] },
+        ],
+      }),
+    ).toThrow('combatant w is in the fight twice');
   });
 });
 

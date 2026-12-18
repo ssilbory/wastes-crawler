@@ -255,6 +255,7 @@ export function newWastesWorld(
       implants: [],
       magic: [],
       grimoires: [],
+      vehicles: [],
     },
     stockSeed,
     crawl: null,
@@ -269,6 +270,8 @@ export function newWastesWorld(
     summonEffort: tracks.summonEffort,
     spirits: [],
     sites: {},
+    leads: [],
+    hideouts: {},
     frail: [],
     // 1.7.5: a month of lifestyle comes prepaid.
     living: { paidThrough: ctx.content.living.monthDays, squatting: false },

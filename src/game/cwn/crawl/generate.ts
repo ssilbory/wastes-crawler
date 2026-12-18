@@ -88,6 +88,8 @@ function level(rng: Rng, site: CrawlSite, p: CrawlProfile, index: number): Crawl
   // level is the same without one.
   if (last && p.boss)
     features.push({ kind: 'boss', at: cellOf(free.at(-1) as string), rung: p.boss });
+  // A raider camp's vehicle takes the farthest square left the same way.
+  else if (last && p.vehicle) features.push({ kind: 'vehicle', at: cellOf(free.at(-1) as string) });
   const glyphs = new Map([[`${up.x},${up.y}`, '<']]);
   if (down) glyphs.set(`${down.x},${down.y}`, '>');
   return {

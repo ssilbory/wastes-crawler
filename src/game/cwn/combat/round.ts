@@ -41,7 +41,7 @@ export function startBattle(
   surprised?: Side,
   plan: BattlePlan = {},
 ): Battle {
-  const { opening, later } = readPlan(plan);
+  const { opening, later } = readPlan(plan, fighters);
   const combatants = [...fighters, ...opening];
   // Road fights against the rig give the side on foot initiative (Sam's call, changes 2.4.2).
   const { first, log } = footSide

@@ -1,5 +1,5 @@
 // What a crawl site does to the crew (Sam's calls, docs/rules-adaptation.md, Chrome Wastes:
-// Wandering foes, Traps): mission time and its wandering-foe checks (2.2.3), and traps that hit the
+// Wandering foes, Traps): mission time and its wandering-foe checks (2.1.3), and traps that hit the
 // lead for their damage, an Evasion save for half (2.3.0). Hurt outside a fight, the dying get one
 // try at stabilizing (2.5.1).
 import type { CrawlTrap, WastesEncounter, WastesWorld } from '../../../data/schemas/cwn/index.ts';
@@ -20,6 +20,7 @@ import { groupSize } from '../wastes/meetings.ts';
 import { afterLoss, loseOperator } from '../wastes/losses.ts';
 import { crawlSite, walkers, type Crawl } from './levels.ts';
 import { sealedLevel } from '../net/effects.ts';
+import { patrolCheck, raiseAlert } from './raid.ts';
 
 /** Mission time passes; each wandering-foe check that falls due may bring the site's wanderers. */
 export function spend(ctx: WastesContext, w: WastesWorld, rng: Rng, minutes: number): void {
@@ -30,9 +31,13 @@ export function spend(ctx: WastesContext, w: WastesWorld, rng: Rng, minutes: num
   for (let i = 0; i < due; i++) wanderCheck(ctx, w, rng);
 }
 
-/** One wandering-foe check: 1 in N, or 1 in M once a camera has seen the crew. */
+/** One wandering-foe check: 1 in N, or 1 in M once a camera has seen the crew; in a raid, a patrol's. */
 export function wanderCheck(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
   const crawl = w.crawl as Crawl;
+  if (crawl.raid) {
+    patrolCheck(ctx, w, rng);
+    return;
+  }
   // A level the hacker sealed keeps wanderers out (Sam's call, Networks).
   if (crawl.fight || sealedLevel(w, crawl.site, crawl.level)) return;
   const r = ctx.crawl.rules;
@@ -135,4 +140,5 @@ export function springTrap(
     `A ${trap.name.toLowerCase()} goes off on ${o.name}${saved ? ', who dodges the worst of it' : ''}: ${damage} damage.`,
   );
   harm(ctx, w, rng, id, damage);
+  if (w.crawl?.raid) raiseAlert(ctx, w, 'The blast carries.');
 }
