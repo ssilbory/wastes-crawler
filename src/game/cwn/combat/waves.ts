@@ -33,11 +33,7 @@ export interface BattlePlan {
   runner?: Omit<Runner, 'away'>;
 }
 
-/**
- * A plan read for the start of a fight: who opens it, and what the battle keeps for later. Each
- * wave's combatants are copied, so one plan can begin many fights; with waves, an id used twice
- * in the fight is refused.
- */
+/** A plan read for a fight: who opens it and what waits, copied; a twice-used id throws. */
 export function readPlan(
   plan: BattlePlan,
   fighters: readonly Combatant[] = [],

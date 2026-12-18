@@ -1,5 +1,4 @@
-// A raider camp walked as a crawl site (docs/rules-adaptation.md, Chrome Wastes: Raider camps): one
-// generated level, its bunks of the camp's foes and its parked vehicle, laid out once and kept.
+// A raider camp as a crawl site: one level, laid out once (rules-adaptation.md, Raider camps).
 import type { CrawlSite, Hideout, WastesMap } from '../../../data/schemas/cwn/index.ts';
 import type { WastesContext } from '../wastes/world.ts';
 

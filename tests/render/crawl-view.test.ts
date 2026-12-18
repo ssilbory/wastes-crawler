@@ -99,7 +99,7 @@ describe('Chrome crawl view', () => {
     const h = scene();
     h.level = { ...h.level, features: [{ kind: 'vehicle', at: { x: 1, y: 0 } }] };
     const keys = () => crawlView(h).panels.flatMap((p) => (p.furniture ? [p.furniture.kind] : []));
-    h.crawl.raid = { hideout: 'x', alert: 0, pool: 1, byDay: false, runnerAt: 3, ride: null };
+    h.crawl.raid = { hideout: 'x', alert: 0, pool: 1, runnerAt: 3, ride: null };
     expect(keys()).toEqual(['vehicle']);
     h.crawl.raid.runnerAt = null;
     expect(keys()).toEqual([]);

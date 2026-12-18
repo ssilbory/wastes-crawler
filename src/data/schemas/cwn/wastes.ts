@@ -114,10 +114,7 @@ export const WastesWorldSchema = z.strictObject({
             .optional(),
           /** Met on the Known foes list: begun again after a reload, it isn't met twice. */
           counted: z.boolean().optional(),
-          /**
-           * In a raid: a patrol, a bunk's sleepers, or the whole camp at full alert; whether the
-           * party got close unseen, and whether it strikes first.
-           */
+          /** In a raid: which defenders, whether they haven't seen the party, and a free round. */
           raid: z
             .strictObject({
               kind: z.enum(['patrol', 'bunk', 'alarm']),
@@ -127,17 +124,12 @@ export const WastesWorldSchema = z.strictObject({
             .optional(),
         })
         .nullable(),
-      /**
-       * A raid on a raider camp: its alert (0 asleep to 3 full), the defenders not yet beaten,
-       * whether it began by day, the round a defender drives the vehicle off at full alert (null
-       * once it's gone or taken), and the vehicle once the party has it.
-       */
+      /** A raid: alert 0-3, defenders left, the runner's round, the vehicle; drops old byDay. */
       raid: z
-        .strictObject({
+        .object({
           hideout: IdSchema,
           alert: z.int().min(0).max(3),
           pool: z.int().min(0),
-          byDay: z.boolean(),
           runnerAt: z.int().min(1).nullable(),
           ride: RideSchema.nullable(),
         })

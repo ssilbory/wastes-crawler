@@ -74,6 +74,7 @@ export function leaveRig(ctx: WastesContext, w: WastesWorld, leaving: Leaving): 
     lastNight: null,
     trouble: null,
     newsRead: 0,
+    ride: null,
   };
   stash.bullets -= bullets;
   stash.paydata = stash.paydata.filter((d) => !going(d.holder));
@@ -108,7 +109,7 @@ export function rejoinProblem(w: WastesWorld): string | null {
 export function rejoinRig(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
   const why = rejoinProblem(w);
   if (why) return why;
-  const { bullets, fuel, finds } = w.away as Away;
+  const { bullets, fuel, finds, ride } = w.away as Away;
   const { stash } = w;
   w.away = null;
   w.rig.spare += fuel;
@@ -124,6 +125,7 @@ export function rejoinRig(ctx: WastesContext, w: WastesWorld, rng: Rng): string 
     implants: [...stash.implants, ...finds.implants],
     magic: [...stash.magic, ...finds.magic],
     grimoires: [...stash.grimoires, ...finds.grimoires],
+    vehicles: ride ? [...stash.vehicles, ride] : stash.vehicles,
   };
   addLog(w, 'The party is back at the rig.');
   syncJobs(ctx, w, rng);

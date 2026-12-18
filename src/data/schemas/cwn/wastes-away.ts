@@ -2,6 +2,7 @@
 // party on foot and the parked rig with whoever stayed; and the encounters each can have waiting.
 import { z } from 'zod';
 import { IdSchema } from '../common.ts';
+import { RideSchema } from './hideouts.ts';
 import { FindsSchema } from './wastes-stash.ts';
 
 export const EncounterSchema = z.strictObject({
@@ -65,6 +66,8 @@ export const AwaySchema = z.strictObject({
     .default(null),
   /** The day the player last read the rig's news. */
   newsRead: z.int().min(0).default(0),
+  /** A vehicle taken from a raider camp, on its way to the rig with the party. */
+  ride: RideSchema.nullable().default(null),
 });
 export type Away = z.infer<typeof AwaySchema>;
 

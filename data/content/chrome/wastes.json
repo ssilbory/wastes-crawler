@@ -2970,6 +2970,7 @@
     },
     "runnerRound": 3,
     "vehicleCheck": 8,
+    "vehicleMinutes": 1,
     "rideTenths": {
       "count": 1,
       "sides": 4,

@@ -1,6 +1,4 @@
-// Fights in a raid (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Raider camps): the whole
-// camp at full alert in waves, with a runner making for the vehicle; the defenders each fight
-// costs the camp, dead or fled; and the camp falling, which pays its loot and experience.
+// Raid fights: waves and runner, losses, and the camp's fall (rules-adaptation.md, Camp alert).
 import type { Ride, Vehicle, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { FULL_ALERT, fuelPerHex, rideHp, roused, waves } from '../../../rules/cwn/raids.ts';
 import { roll } from '../../../rules/dice.ts';
@@ -18,7 +16,7 @@ import { ALERT_WORDS, noteHideout, raidHere, sound, type Raid } from './raid.ts'
 
 type Fight = NonNullable<Crawl['fight']>;
 
-/** The camp at full alert: every defender left, in waves, one of the first making for the vehicle. */
+/** Full alert: every defender left, in waves, one of the first making for the vehicle. */
 export function alarmPlan(ctx: WastesContext, w: WastesWorld): BattlePlan {
   const { raid, hideout } = raidHere(ctx, w);
   const r = ctx.content.raids;
@@ -34,10 +32,7 @@ export function alarmPlan(ctx: WastesContext, w: WastesWorld): BattlePlan {
   return { waves: built, runner: { id: runner.id, round: raid.runnerAt, vehicle } };
 }
 
-/**
- * What a fight cost the camp: its defenders beaten, dead, or fled, the vehicle if the runner got
- * away, and, once a fight, the alarm if anyone on the party's side ran.
- */
+/** A fight's cost to the camp: defenders down or fled, the runner's vehicle, an ally's flight. */
 export function countLosses(w: WastesWorld, raid: Raid, b: Battle): void {
   const gone = b.combatants.filter(
     (c) => c.side === 'enemy' && c.kind !== 'vehicle' && !c.spirit && !c.fixed && !isUp(c),
@@ -55,7 +50,7 @@ export function countLosses(w: WastesWorld, raid: Raid, b: Battle): void {
   }
 }
 
-/** A stolen vehicle in bad shape (Sam's call): a few tenths of its hit points, a little fuel, a fault. */
+/** A stolen vehicle in bad shape (Sam's call): a few tenths of its HP, a little fuel, a fault. */
 export function rollRide(ctx: WastesContext, rng: Rng, model: string): Ride {
   const v = ctx.data.vehicles.find((x) => x.id === model) as Vehicle;
   const r = ctx.content.raids;

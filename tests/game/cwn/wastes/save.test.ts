@@ -7,6 +7,7 @@ import {
 import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { nth } from '../combat/helpers.ts';
+import { raiding } from '../crawl/raid-helpers.ts';
 import { ctx, operator, tinyCtx } from './helpers.ts';
 
 const world = () => newWastesWorld(tinyCtx, [operator('a')], createRng('save'));
@@ -68,6 +69,15 @@ describe('a Chrome Wastes save slot', () => {
       kind: 'world',
       world: inside,
     });
+  });
+
+  it('loads a raid saved with a begun-by-day flag, and a party with no vehicle field', () => {
+    const w = raiding();
+    const crawl = w.crawl as NonNullable<typeof w.crawl>;
+    const away: Record<string, unknown> = { ...w.away };
+    delete away.ride;
+    const old = { ...w, away, crawl: { ...crawl, raid: { ...crawl.raid, byDay: true } } };
+    expect(readWastesSlot(JSON.stringify(old))).toEqual({ kind: 'world', world: w });
   });
 
   it('brings a first-version save up to date with no known foes or level-ups', () => {

@@ -31,7 +31,7 @@ export function spend(ctx: WastesContext, w: WastesWorld, rng: Rng, minutes: num
   for (let i = 0; i < due; i++) wanderCheck(ctx, w, rng);
 }
 
-/** One wandering-foe check: 1 in N, or 1 in M once a camera has seen the crew; in a raid, a patrol's. */
+/** One wandering-foe check: 1 in N, or 1 in M once seen by a camera; in a raid, a patrol's. */
 export function wanderCheck(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
   const crawl = w.crawl as Crawl;
   if (crawl.raid) {

@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  driveProblem,
   driveToRig,
   leaveVehicle,
   raidCamp,
   raidProblem,
-  rideNeeds,
   takeVehicle,
 } from '../../../../src/game/cwn/crawl/raid-camp.ts';
+import { driveProblem, rideNeeds } from '../../../../src/game/cwn/wastes/ride-home.ts';
 import { leaveSite, stepCrew } from '../../../../src/game/cwn/crawl/walk.ts';
 import { lootCache } from '../../../../src/game/cwn/crawl/act.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
@@ -64,7 +63,6 @@ describe('going into a camp', () => {
       hideout: JACKALS,
       alert: 0,
       pool: 6,
-      byDay: false,
       runnerAt: ctx.content.raids.runnerRound,
       ride: null,
     });
@@ -79,10 +77,23 @@ describe('going into a camp', () => {
     const w = byCamp({ night: false });
     w.hideouts = { [JACKALS]: { taken: false, defendersLeft: 4, ran: true } };
     expect(raidCamp(ctx, w)).toBeNull();
-    expect(raidOf(w)).toMatchObject({ alert: 2, pool: 4, byDay: true, runnerAt: null });
+    expect(raidOf(w)).toMatchObject({ alert: 2, pool: 4, runnerAt: null });
     expect(w.log.at(-1)).toBe(
       "The party goes into the Chrome Jackals' camp by day, and the camp is awake.",
     );
+  });
+});
+
+describe('going back into a camp', () => {
+  it('finds the survivors back in their bunks and the cameras watching anew', () => {
+    const w = raiding();
+    const site = w.sites[JACKALS] as NonNullable<(typeof w.sites)[string]>;
+    w.sites[JACKALS] = { ...site, done: ['0:1,1:foes', '0:2,2:trap'], spotted: ['0:3,3:camera'] };
+    w.crawl = null;
+    w.hideouts = { [JACKALS]: { taken: false, defendersLeft: 3, ran: false } };
+    expect(raidCamp(ctx, w)).toBeNull();
+    expect(w.sites[JACKALS]).toMatchObject({ done: ['0:2,2:trap'], spotted: [] });
+    expect(raidOf(w).pool).toBe(3);
   });
 });
 
@@ -101,18 +112,14 @@ describe('taking the vehicle', () => {
     expect(takeVehicle(ctx, gone, s([]))).toBe('there’s no vehicle here to take');
   });
 
-  it('takes a lock’s time and rouses the camp when it won’t start', () => {
+  it('takes a minute and rouses the camp when it won’t start', () => {
     const w = atVehicle();
     expect(takeVehicle(ctx, w, s([1, 1, 4]))).toBeNull();
     expect(w.log.slice(-2)).toEqual([
       'a can’t get the motorcycle started.',
       'The engine coughs and dies. The camp is stirring.',
     ]);
-    expect([raidOf(w).alert, raidOf(w).ride, crawlOf(w).minutes]).toEqual([
-      1,
-      null,
-      ctx.crawl.rules.lockMinutes,
-    ]);
+    expect([raidOf(w).alert, raidOf(w).ride, crawlOf(w).minutes]).toEqual([1, null, 1]);
   });
 
   it('starts it and takes the camp: its loot, experience, and the vehicle in bad shape', () => {
@@ -155,7 +162,7 @@ describe('driving the vehicle to the rig', () => {
     const needs = rideNeeds(ctx, w);
     const burn = 2 * (ctx.content.fuel.tankUnits.small / ctx.content.travel.stepsPerDay);
     expect(needs).toEqual({
-      hexes: 1,
+      path: [w.away?.rigAt],
       burn,
       need: burn,
       have: (raidOf(w).ride?.fuel as number) + (w.away?.fuel as number),
@@ -177,13 +184,13 @@ describe('driving the vehicle to the rig', () => {
   it('drives it to the rig on its own tank, and it waits there to be sold', () => {
     const w = inRide([6, 6, 4, 2]);
     const rigAt = { ...(w.away?.rigAt as { col: number; row: number }) };
-    const ride = raidOf(w).ride as { fuel: number };
+    const { fuel } = raidOf(w).ride as { fuel: number };
     const steps = w.steps;
     expect(driveToRig(ctx, w, s([]))).toBeNull();
     expect([w.crawl, w.away, w.position]).toEqual([null, null, rigAt]);
     const burn = 2 * (ctx.content.fuel.tankUnits.small / ctx.content.travel.stepsPerDay);
     expect(w.stash.vehicles).toEqual([
-      { model: 'motorcycle', hp: 4, fuel: ride.fuel - burn, fault: true },
+      { model: 'motorcycle', hp: 4, fuel: fuel - burn, fault: true },
     ]);
     expect(w.steps).toBe(steps + 1 + ctx.content.travel.roadSteps);
     expect(w.log).toContain(
@@ -210,9 +217,20 @@ describe('driving the vehicle to the rig', () => {
     w.steps = 1;
     w.infected = ['a'];
     w.strain = { a: 100 };
+    const ride = raidOf(w).ride as { fuel: number };
+    const { fuel } = ride;
     expect(driveToRig(ctx, w, s([]))).toBeNull();
     expect(w.over).toBe(true);
-    expect(w.stash.vehicles).toEqual([]);
+    expect([w.stash.vehicles, ride.fuel]).toEqual([[], fuel]);
+  });
+
+  it('gets out of the camp with it as night falls, and drives on another day', () => {
+    const w = inRide();
+    w.steps = ctx.content.travel.stepsPerDay;
+    expect(driveToRig(ctx, w, s([]))).toBeNull();
+    expect(w.crawl).toBeNull();
+    expect(w.away?.ride).toMatchObject({ model: 'motorcycle' });
+    expect(w.log.at(-1)).toBe('The party gets the motorcycle out of the camp as night falls.');
   });
 });
 

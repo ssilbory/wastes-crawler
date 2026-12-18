@@ -1,5 +1,4 @@
-// Raider camps on the wastes' maps (docs/rules-adaptation.md, Chrome Wastes: Raider camps): who
-// holds each, how it's laid out, the vehicle parked inside, and the numbers every raid goes by.
+// Raider camps and the numbers raids go by (docs/rules-adaptation.md, Raider camps).
 import { z } from 'zod';
 import { DiceSchema, IdSchema } from '../common.ts';
 import { CrawlLootSchema, CrawlProfileSchema, CrawlSiteSchema } from './crawl.ts';
@@ -47,6 +46,8 @@ export const RaidRulesSchema = z.strictObject({
   runnerRound: z.int().min(1),
   /** The Fix or Sneak check to take the vehicle. */
   vehicleCheck: z.int().min(6).max(14),
+  /** Minutes the try takes: hotwiring a car is a minute (2.1.3). */
+  vehicleMinutes: z.int().min(1),
   /** A stolen vehicle's hit points: this many tenths of its maximum, rounded up. */
   rideTenths: DiceSchema,
   /** Road hexes of fuel left in its tank, burning at its fault's rate. */

@@ -1,7 +1,6 @@
-// What the screens say about raider camps (docs/rules-adaptation.md, Chrome Wastes: Raider camps):
-// the leads a town sells, the drive back to the rig, and the stolen vehicles a garage will buy.
+// Raider camps in words: leads, the drive to the rig, vehicles for sale (rules-adaptation.md).
 import type { Vehicle, WastesWorld } from '../data/schemas/cwn/index.ts';
-import { rideNeeds } from '../game/cwn/crawl/raid-camp.ts';
+import { rideNeeds } from '../game/cwn/wastes/ride-home.ts';
 import {
   defendersTold,
   hideoutState,
@@ -25,7 +24,8 @@ const tenths = (n: number, up: boolean): string =>
 export function driveLine(ctx: WastesContext, w: WastesWorld): string | null {
   const needs = rideNeeds(ctx, w);
   if (!needs) return null;
-  const hexes = `${needs.hexes} hex${needs.hexes === 1 ? '' : 'es'}`;
+  const n = needs.path.length;
+  const hexes = `${n} hex${n === 1 ? '' : 'es'}`;
   return `${hexes} to the rig: ${tenths(needs.need, true)} fuel of ${tenths(needs.have, false)}`;
 }
 

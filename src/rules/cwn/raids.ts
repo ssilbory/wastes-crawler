@@ -1,6 +1,4 @@
-// Raids on raider camps in the Chrome Wastes, on the Cities Without Number SRD
-// (vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt), with Sam's calls in docs/rules-adaptation.md
-// (Chrome Wastes: Raider camps): the camp's alert, the waves at full alert, and the stolen vehicle.
+// Raid numbers on the CWN SRD (vendor/cwn-srd/), with Sam's calls (rules-adaptation.md).
 
 /** The highest alert: the whole camp is up and coming. */
 export const FULL_ALERT = 3;
@@ -17,7 +15,7 @@ export const sneakModifier = (alert: number): number => (alert === 1 ? -1 : 0);
 /** 2.4.2.2: only a camp not yet awake can be caught unawares by a party it hasn't seen. */
 export const canSurprise = (alert: number): boolean => alert <= 1;
 
-/** The waves of a full alert: up to `size` each, the first in round 1, then every `every` rounds. */
+/** Full alert's waves: up to `size` each, from round 1, then every `every` rounds. */
 export function waves(
   pool: number,
   size: number,

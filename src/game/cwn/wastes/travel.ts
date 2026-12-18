@@ -55,6 +55,7 @@ export function step(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): str
   const who = away ? 'party' : 'rig';
   const view = viewOf(ctx.content, w.map);
   if (distance(w.position, to) !== 1 || !view.passable(to)) return `the ${who} can’t go there`;
+  if (away?.ride) return 'the party is in the vehicle: drive it to the rig, or leave it';
   const stopped = away ? null : (rigBarred(ctx, w, to) ?? rigStopped(ctx, w));
   if (stopped) return stopped;
   const steps = hexSteps(view.danger(to) === 'road', paceOf(ctx, w));

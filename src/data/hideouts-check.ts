@@ -1,6 +1,4 @@
-// Problems with the raider camps on the wastes' maps (docs/rules-adaptation.md, Chrome Wastes:
-// Raider camps): three a map, each on open ground of its own, held by foes who can be snuck past,
-// with a real vehicle, known traps and goods, and loot worth at least twice what its lead costs.
+// Problems with the maps' raider camps (docs/rules-adaptation.md, Chrome Wastes: Raider camps).
 import { foeProblems, lootProblems } from './crawl-check.ts';
 import type { Dice } from './schemas/common.ts';
 import type { CrawlContent, CrawlLoot, CwnData, WastesContent } from './schemas/cwn/index.ts';
@@ -11,10 +9,7 @@ export const HIDEOUTS_A_MAP = 3;
 const average = (d: Dice | null): number =>
   d ? Math.max(0, (d.count * (d.sides + 1)) / 2 + d.modifier) : 0;
 
-/**
- * What a camp's loot is worth on average in dollars: bullets, scrap, and fuel at their worth, and
- * goods at what a trade post pays for them. Components and cyber have no price, so count nothing.
- */
+/** A camp's average loot in dollars; components and cyber have no price, so count nothing. */
 export function lootWorth(cwn: CwnData, w: WastesContent, loot: CrawlLoot): number {
   const lists = { weapon: cwn.weapons, armor: cwn.armor, gear: cwn.gear };
   const goods = loot.items.reduce((sum, i) => {

@@ -11,6 +11,7 @@ import {
   winRaid,
 } from '../../../../src/game/cwn/crawl/raid-fight.ts';
 import { bunkAt, raiseAlert } from '../../../../src/game/cwn/crawl/raid.ts';
+import { readWastesSlot, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { scriptedThen } from '../../../helpers/scripted-rng.ts';
 import { ctx } from '../wastes/helpers.ts';
@@ -76,6 +77,21 @@ describe('the camp at full alert', () => {
     ]);
     expect(b.waves?.map((x) => [x.round, ids(x.combatants)])).toEqual([[3, [foe(4), foe(5)]]]);
     expect(b.runner).toEqual({ id: foe(0), round: 3, vehicle: 'motorcycle', away: false });
+  });
+});
+
+describe('a reload in the middle of the camp’s fight', () => {
+  it('rebuilds the same fight from the saved raid', () => {
+    const w = alarmed();
+    const b = beginCrawlFight(ctx, w, rng());
+    const loaded = readWastesSlot(wastesWorldText(w));
+    if (loaded.kind !== 'world') throw new Error('not a world');
+    const again = beginCrawlFight(ctx, loaded.world, rng());
+    expect(ids(again.combatants)).toEqual(ids(b.combatants));
+    expect(again.waves?.map((x) => [x.round, ids(x.combatants)])).toEqual(
+      b.waves?.map((x) => [x.round, ids(x.combatants)]),
+    );
+    expect(again.runner).toEqual(b.runner);
   });
 });
 

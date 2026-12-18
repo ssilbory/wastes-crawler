@@ -114,6 +114,13 @@ describe('the rig and a known camp', () => {
     expect(trail).not.toContainEqual({ col: jackals.col, row: jackals.row });
   });
 
+  it('drives into one taken already', () => {
+    const w = inTown(MARKET);
+    w.leads = [JACKALS];
+    w.hideouts = { [JACKALS]: { taken: true, defendersLeft: 0, ran: false } };
+    expect(rigBarred(ctx, w, jackals)).toBeNull();
+  });
+
   it('lets the party walk in', () => {
     const w = byCamp();
     w.position = { ...(w.away?.rigAt as { col: number; row: number }) };

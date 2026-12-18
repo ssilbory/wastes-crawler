@@ -4,16 +4,18 @@ import { workLock } from '../../../../src/game/cwn/crawl/act.ts';
 import { springTrap, wanderCheck } from '../../../../src/game/cwn/crawl/hazards.ts';
 import { findHideout, hideoutSite } from '../../../../src/game/cwn/crawl/hideout-site.ts';
 import { crawlSite, epochOf, here, siteUnderfoot } from '../../../../src/game/cwn/crawl/levels.ts';
-import { takeVehicle } from '../../../../src/game/cwn/crawl/raid-camp.ts';
+import { raidCamp, takeVehicle } from '../../../../src/game/cwn/crawl/raid-camp.ts';
 import { worstSneak } from '../../../../src/game/cwn/crawl/raid.ts';
 import { enterSite, leaveSite, stepCrew } from '../../../../src/game/cwn/crawl/walk.ts';
 import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
+import { ahead, FACINGS, turn, type Cell } from '../../../../src/rules/grid.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { scriptedThen } from '../../../helpers/scripted-rng.ts';
 import { ctx, operator } from '../wastes/helpers.ts';
 import { lead } from './helpers.ts';
 import {
   besideSquare,
+  byCamp,
   campOf,
   crawlOf,
   featuresOf,
@@ -106,6 +108,39 @@ describe('a raid’s hazards', () => {
     expect(stepCrew(ctx, w, s([]), 'forward')).toBeNull();
     expect(raidOf(w).alert).toBe(1);
     expect(crawlOf(w).alerted).toBe(false);
+  });
+});
+
+describe('a sentry gun in a camp', () => {
+  it('starts a fight that rouses the camp like any other', () => {
+    const armed = {
+      ...ctx,
+      content: {
+        ...ctx.content,
+        maps: ctx.content.maps.map((m) => ({
+          ...m,
+          hideouts: m.hideouts.map((h) =>
+            h.id === JACKALS ? { ...h, layout: { ...h.layout, sentries: 1, cameras: 0 } } : h,
+          ),
+        })),
+      },
+    };
+    const w = byCamp();
+    expect(raidCamp(armed, w)).toBeNull();
+    const h = here(armed, w);
+    const sentry = h.level.features.find((f) => f.kind === 'sentry') as { at: Cell };
+    const side = FACINGS.find(
+      (f) => h.map.edge(sentry.at, f) === 'open' && h.map.inBounds(ahead(sentry.at, f)),
+    ) as (typeof FACINGS)[number];
+    crawlOf(w).at = ahead(sentry.at, side);
+    crawlOf(w).facing = turn(side, 'around');
+    expect(stepCrew(armed, w, s([]), 'forward')).toBeNull();
+    expect(crawlOf(w).fight).toMatchObject({ sentry: 'sentry-rifle', foes: null });
+    expect(raidOf(w).alert).toBe(1);
+    expect(w.log.slice(-2)).toEqual([
+      'A sentry gun whirs round and opens fire.',
+      'Guns come out. The camp is stirring.',
+    ]);
   });
 });
 

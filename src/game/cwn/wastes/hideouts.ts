@@ -1,6 +1,4 @@
-// Raider camps on the map (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Raider camps):
-// leads bought in town, the camps they show, waiting for dark beside one, keeping the rig off one,
-// and selling a vehicle stolen from one at a garage.
+// Raider camps on the map: leads, dusk, the rig kept out, sales (rules-adaptation.md).
 import type { Hideout, Ride, Vehicle, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { salePrice } from '../../../rules/cwn/raids.ts';
 import { hexKey, type Hex } from '../../../rules/hex.ts';
@@ -68,16 +66,18 @@ export function buyLead(ctx: WastesContext, w: WastesWorld, id: string): string 
   return null;
 }
 
-/** About how many hold a camp, as its lead tells it: within one of the truth, the same each time. */
+/** About how many hold a camp, as its lead tells it: within one, the same each time. */
 export function defendersTold(w: WastesWorld, h: Hideout): number {
   const off = createRng(`${w.stockSeed}:${h.id}`).int(-1, 1);
   return Math.max(1, h.defenders + off);
 }
 
-/** Why the rig can't be driven onto a hex, or null: it can't drive into a known camp. */
+/** Why the rig can't be driven onto a hex, or null: it can't drive into a known camp still held. */
 export function rigBarred(ctx: WastesContext, w: WastesWorld, hex: Hex): string | null {
   const h = hideoutAt(ctx, w, hex);
-  return h ? `the rig can’t drive into ${campName(h)}: park it and go on foot` : null;
+  return h && !hideoutState(w, h).taken
+    ? `the rig can’t drive into ${campName(h)}: park it and go on foot`
+    : null;
 }
 
 /** Why the party can't wait for dark here, or null. */

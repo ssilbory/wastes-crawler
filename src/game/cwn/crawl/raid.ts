@@ -1,7 +1,4 @@
-// A raid on a raider camp (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Raider camps): the
-// camp's alert, its patrols by the alert table each 10 minutes of mission time (vendor/cwn-srd/
-// Cities_Without_Number_SRD_v1.0.txt 2.1.3), the party's worst sneaker against the defenders at
-// each patrol and bunk (2.3.4), striking first (2.4.2.2), and the whole camp at full alert.
+// A camp's alert, patrols, bunks, and sneaking (rules-adaptation.md, Camp alert; CWN 2.1.3, 2.3.4).
 import type {
   CrawlFeature,
   Hideout,
@@ -72,7 +69,7 @@ export function worstSneak(ctx: WastesContext, w: WastesWorld): { name: string; 
   return [...ops, ...guards].reduce((a, b) => (b.bonus < a.bonus ? b : a));
 }
 
-/** 2.3.4: the worst sneaker against the defenders' 2d6 + skill, as the watch's are; ties go to the party. */
+/** 2.3.4: the worst sneaker against the defenders' 2d6 + skill; ties go to the party. */
 export function sneaks(
   ctx: WastesContext,
   w: WastesWorld,
@@ -96,10 +93,7 @@ function alarmFight(raid: Raid, hideout: Hideout): Fight {
   };
 }
 
-/**
- * Full alert: a fight with defenders waiting becomes the whole camp's; with none waiting, it
- * comes now. Another fight (a sentry gun's) goes first, and the camp after it (raid-fight.ts).
- */
+/** Full alert: the whole camp comes now, or after a sentry gun's fight (raid-fight.ts). */
 export function sound(ctx: WastesContext, w: WastesWorld): void {
   const crawl = w.crawl as Crawl;
   const { raid, hideout } = raidHere(ctx, w);
@@ -117,8 +111,8 @@ export function raiseAlert(ctx: WastesContext, w: WastesWorld, why: string): voi
   if (raid.alert === FULL_ALERT) sound(ctx, w);
 }
 
-/** A fight with defenders begins, which rouses the camp. */
-function joinBattle(ctx: WastesContext, w: WastesWorld, fight: Fight): void {
+/** A fight begins, which rouses the camp. */
+export function joinBattle(ctx: WastesContext, w: WastesWorld, fight: Fight): void {
   (w.crawl as Crawl).fight = fight;
   raiseAlert(ctx, w, 'Guns come out.');
 }
@@ -146,7 +140,7 @@ function meet(
   joinBattle(ctx, w, { ...fight, raid: { kind, sneaked, first: false } });
 }
 
-/** Each 10 minutes in a raid: a patrol on the alert table's odds, never once the camp is up in arms. */
+/** Each 10 minutes in a raid: a patrol on the alert table's odds, none once up in arms. */
 export function patrolCheck(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
   const crawl = w.crawl as Crawl;
   const raid = crawl.raid as Raid;
@@ -197,7 +191,7 @@ export function cameraSees(
   raiseAlert(ctx, w, 'A camera turns to follow the party.');
 }
 
-/** Strikes at defenders who haven't seen the party: first, with a free round, while the camp sleeps. */
+/** Strikes at defenders who haven't seen the party, with a free round while the camp sleeps. */
 export function strikeFirst(ctx: WastesContext, w: WastesWorld): string | null {
   const fight = w.crawl?.fight;
   if (!fight?.raid?.sneaked) return 'they’ve seen the party';

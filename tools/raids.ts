@@ -1,8 +1,4 @@
-// pnpm raids: the starter crew, levelled, raiding each depth's camps on foot by night and by day,
-// many seeds over (docs/rules-adaptation.md, Chrome Wastes: Raider camps). A bot walks straight
-// to the vehicle, picking locks and disarming traps on the way, slips past what doesn't see it,
-// and fights what does.
-//
+// pnpm raids: a bot raids each depth's camps by night and by day, many seeds (Raider camps).
 //   pnpm raids -- --runs 500 --seed raids
 import type { Hideout, WastesWorld } from '../src/data/schemas/cwn/index.ts';
 import { autoResolve, toPartyTurn } from '../src/game/cwn/combat/ai.ts';
@@ -11,12 +7,9 @@ import { beginCrawlFight, endCrawlFight } from '../src/game/cwn/crawl/fight.ts';
 import { featureKey, here, liveAt, lockKey } from '../src/game/cwn/crawl/levels.ts';
 import { disarmTrap, workLock } from '../src/game/cwn/crawl/act.ts';
 import { slipPast, strikeFirst, vehicleParked } from '../src/game/cwn/crawl/raid.ts';
-import {
-  driveProblem,
-  driveToRig,
-  raidCamp,
-  takeVehicle,
-} from '../src/game/cwn/crawl/raid-camp.ts';
+import { driveToRig, raidCamp, takeVehicle } from '../src/game/cwn/crawl/raid-camp.ts';
+import { driveHome, driveProblem } from '../src/game/cwn/wastes/ride-home.ts';
+import { camp } from '../src/game/cwn/wastes/travel.ts';
 import { stepCrew, turnCrew } from '../src/game/cwn/crawl/walk.ts';
 import { recruitStarterCrew } from '../src/game/cwn/starter-crew.ts';
 import { leadPrice, ridePrice } from '../src/game/cwn/wastes/hideouts.ts';
@@ -105,6 +98,11 @@ function raid(h: Hideout, mapId: string, level: number, night: boolean, n: numbe
     }
     if (w.hideouts[h.id]?.taken) {
       if (crawl.raid?.ride && !driveProblem(ctx, w)) driveToRig(ctx, w, rng);
+      // A drive the night cut short goes on after a night's camp.
+      for (let n = 0; w.away?.ride && !w.over && !w.encounter && n < 5; n++) {
+        camp(ctx, w, rng);
+        driveHome(ctx, w, rng);
+      }
       break;
     }
     const hh = here(ctx, w);

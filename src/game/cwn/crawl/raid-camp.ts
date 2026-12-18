@@ -1,20 +1,17 @@
-// Going in and getting out of a raider camp (Sam's calls, docs/rules-adaptation.md, Chrome Wastes:
-// Raider camps): on foot from a parked rig, by night or by day; taking the vehicle with a Fix or
-// Sneak check as a lock is picked; and driving it to the rig on what fuel it and the party have.
-import type { Away, Ride, Vehicle, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+// In and out of a raider camp, and its vehicle (docs/rules-adaptation.md, Raider camps).
+import type { Away, Ride, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { cwnSkillCheck } from '../../../rules/cwn/core.ts';
-import { byNight, fuelPerHex } from '../../../rules/cwn/raids.ts';
-import { hexKey, type Hex } from '../../../rules/hex.ts';
+import { byNight } from '../../../rules/cwn/raids.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { campName, hideoutAt, hideoutState, rideName } from '../wastes/hideouts.ts';
-import { rejoinRig } from '../wastes/leave.ts';
-import { route, viewOf } from '../wastes/map.ts';
 import { onFoot } from '../wastes/party.ts';
 import { busy } from '../wastes/sites.ts';
-import { addLog, explore, type WastesContext } from '../wastes/world.ts';
+import { driveHome, driveProblem } from '../wastes/ride-home.ts';
+import { DAY_SPENT } from '../wastes/travel.ts';
+import { addLog, type WastesContext } from '../wastes/world.ts';
 import { bestCheck, bestOf } from './act.ts';
 import { spend } from './hazards.ts';
-import { here, liveAt, type Crawl } from './levels.ts';
+import { here, liveAt, type Crawl, type SiteState } from './levels.ts';
 import { raiseAlert, raidHere, type Raid } from './raid.ts';
 import { rollRide, winRaid } from './raid-fight.ts';
 import { enterCrawl, exitCrawl } from './walk.ts';
@@ -29,6 +26,13 @@ export function raidProblem(ctx: WastesContext, w: WastesWorld): string | null {
   return onFoot(w) ? null : 'park the rig and go on foot';
 }
 
+/** An earlier raid's survivors go back to bed and cameras forget; sprung traps stay gone. */
+function resettle(w: WastesWorld, id: string): void {
+  const site = w.sites[id] as SiteState;
+  const done = site.done.filter((k) => !k.endsWith(':foes'));
+  w.sites = { ...w.sites, [id]: { ...site, done, spotted: [] } };
+}
+
 /** Goes into the camp here on foot: by night it sleeps, and by day it's awake. */
 export function raidCamp(ctx: WastesContext, w: WastesWorld): string | null {
   const why = raidProblem(ctx, w);
@@ -41,11 +45,11 @@ export function raidCamp(ctx: WastesContext, w: WastesWorld): string | null {
     hideout: h.id,
     alert: night ? 0 : r.dayAlert,
     pool: state.defendersLeft,
-    byDay: !night,
     runnerAt: state.ran ? null : r.runnerRound,
     ride: null,
   };
   enterCrawl(ctx, w, h.id, raid);
+  resettle(w, h.id);
   addLog(
     w,
     night
@@ -55,7 +59,7 @@ export function raidCamp(ctx: WastesContext, w: WastesWorld): string | null {
   return null;
 }
 
-/** Takes the vehicle where the party stands: a lock's time, and Dex/Sneak with lockpicks or Int/Fix with tools. */
+/** Takes the vehicle here: a minute, Dex/Sneak with lockpicks or Int/Fix with tools. */
 export function takeVehicle(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
   const crawl = w.crawl;
   if (!crawl?.raid) return 'there’s no vehicle here to take';
@@ -82,58 +86,21 @@ export function takeVehicle(ctx: WastesContext, w: WastesWorld, rng: Rng): strin
     addLog(w, `${best.o.name} can’t get the ${name} started.`);
     raiseAlert(ctx, w, 'The engine coughs and dies.');
   }
-  spend(ctx, w, rng, ctx.crawl.rules.lockMinutes);
+  spend(ctx, w, rng, ctx.content.raids.vehicleMinutes);
   return null;
 }
 
-/** The drive to the rig: road hexes on the quickest way, the fuel they take, and the fuel there is. */
-export function rideNeeds(
-  ctx: WastesContext,
-  w: WastesWorld,
-): { hexes: number; burn: number; need: number; have: number } | null {
-  const ride = w.crawl?.raid?.ride;
-  if (!ride || !w.away) return null;
-  const { travel } = ctx.content;
-  // The party walked here from the rig, so there is a way back.
-  const path = route(viewOf(ctx.content, w.map), w.position, w.away.rigAt, travel) as Hex[];
-  const v = ctx.data.vehicles.find((x) => x.id === ride.model) as Vehicle;
-  const tank = ctx.content.fuel.tankUnits[v.size];
-  const burn = fuelPerHex(tank, travel.roadSteps, travel.stepsPerDay, ride.fault);
-  return { hexes: path.length, burn, need: path.length * burn, have: ride.fuel + w.away.fuel };
-}
-
-/** Why the party can't drive the vehicle to the rig, or null. */
-export function driveProblem(ctx: WastesContext, w: WastesWorld): string | null {
-  const needs = rideNeeds(ctx, w);
-  if (!needs) return 'the party has no vehicle';
-  if (w.crawl?.fight) return 'deal with the foes first';
-  if (needs.need <= needs.have + 1e-9) return null;
-  const reach = Math.floor((needs.have + 1e-9) / needs.burn);
-  return `the vehicle has fuel for ${reach} hexes, and the rig is ${needs.hexes} away`;
-}
-
-/**
- * Drives the stolen vehicle to the parked rig at road speed, its tank first and then the party's
- * cans; the party gets back in, and the vehicle waits at the rig to be sold.
- */
+/** Drives out of the camp toward the rig; the time inside comes off the day first. */
 export function driveToRig(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
   const why = driveProblem(ctx, w);
   if (why) return why;
-  const { hexes, need } = rideNeeds(ctx, w) as NonNullable<ReturnType<typeof rideNeeds>>;
   const ride = (w.crawl as Crawl).raid?.ride as Ride;
-  const away = w.away as Away;
-  const tank = Math.min(ride.fuel, need);
-  const kept: Ride = { ...ride, fuel: ride.fuel - tank };
-  away.fuel = Math.max(0, away.fuel - (need - tank));
-  if (!exitCrawl(ctx, w, hexes * ctx.content.travel.roadSteps)) return null;
-  w.position = { ...away.rigAt };
-  explore(w, ctx);
-  addLog(
-    w,
-    `The party drives the ${rideName(ctx, ride).toLowerCase()} to the rig at ${hexKey(w.position)}.`,
-  );
-  rejoinRig(ctx, w, rng);
-  w.stash.vehicles = [...w.stash.vehicles, kept];
+  const name = rideName(ctx, ride).toLowerCase();
+  if (!exitCrawl(ctx, w)) return null;
+  (w.away as Away).ride = ride;
+  const drove = driveHome(ctx, w, rng);
+  if (drove !== DAY_SPENT) return drove;
+  addLog(w, `The party gets the ${name} out of the camp as night falls.`);
   return null;
 }
 

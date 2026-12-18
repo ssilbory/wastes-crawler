@@ -18,7 +18,7 @@ import { spend, springTrap } from './hazards.ts';
 import { bossFight, rungOf } from './ladder.ts';
 import { deviceQuiet } from '../net/effects.ts';
 import { leaveHackerBehind, leaveNetwork, rejoinHacker, tiedToJack } from '../net/session.ts';
-import { bunkAt, cameraSees, inVehicle } from './raid.ts';
+import { bunkAt, cameraSees, inVehicle, joinBattle } from './raid.ts';
 import {
   crawlSite,
   featureKey,
@@ -106,20 +106,15 @@ export function enterSite(ctx: WastesContext, w: WastesWorld): string | null {
   return null;
 }
 
-/**
- * Out of the site, the time inside coming off the day, and then any more steps the way out
- * takes; true if the crew is still as it was.
- */
-export function exitCrawl(ctx: WastesContext, w: WastesWorld, more = 0): boolean {
+/** Out of the site, the time inside coming off the day; true if the crew is still as it was. */
+export function exitCrawl(ctx: WastesContext, w: WastesWorld): boolean {
   const crawl = w.crawl as Crawl;
   const eighths = eighthsFor(crawl.minutes, ctx.crawl.rules.minutesPerEighth);
   const { away } = w;
   leaveNetwork(w);
   w.crawl = null;
-  const left = () => ctx.content.travel.stepsPerDay - w.steps;
   // Used mods rested minute by minute inside, so the way out adds no rest.
-  passSteps(ctx, w, Math.min(left(), eighths), 0);
-  if (more > 0 && !w.over && w.away === away) passSteps(ctx, w, Math.min(left(), more));
+  passSteps(ctx, w, Math.min(ctx.content.travel.stepsPerDay - w.steps, eighths), 0);
   return !w.over && w.away === away;
 }
 
@@ -179,7 +174,7 @@ function arrive(ctx: WastesContext, w: WastesWorld, rng: Rng, h: Here): void {
     .filter((f) => !deviceQuiet(w, h.site.id, featureKey(h.crawl.level, f)));
   const sentry = watched.find((f) => f.kind === 'sentry');
   if (sentry?.kind === 'sentry') {
-    h.crawl.fight = {
+    const fight = {
       key: featureKey(h.crawl.level, sentry),
       foes: null,
       sentry: sentry.sentry,
@@ -187,6 +182,8 @@ function arrive(ctx: WastesContext, w: WastesWorld, rng: Rng, h: Here): void {
       count: 1,
     };
     addLog(w, 'A sentry gun whirs round and opens fire.');
+    if (h.crawl.raid) joinBattle(ctx, w, fight);
+    else h.crawl.fight = fight;
     return;
   }
   if (h.crawl.raid) cameraSees(ctx, w, h, watched);

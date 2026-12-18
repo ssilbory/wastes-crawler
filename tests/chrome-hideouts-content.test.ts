@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { loadCrawl, loadCwnSrd, loadWastes } from '../src/data/cwn.ts';
 import { hideoutProblems, lootWorth } from '../src/data/hideouts-check.ts';
 import type { Hideout, WastesContent } from '../src/data/schemas/cwn/index.ts';
+import { route, viewOf } from '../src/game/cwn/wastes/map.ts';
+import { hexKey, type Hex } from '../src/rules/hex.ts';
 
 const cwn = loadCwnSrd();
 const w = loadWastes();
@@ -34,6 +36,25 @@ describe('the shipped raider camps', () => {
         expect(lootWorth(cwn, w, h.loot)).toBeGreaterThanOrEqual(
           (2 * h.lead * (100 + m.markup)) / 100,
         );
+  });
+});
+
+describe('the camps on each map', () => {
+  it('cut no way between two places the rig drives to', () => {
+    for (const m of w.maps) {
+      const view = viewOf(w, m.id);
+      const camps = new Set(m.hideouts.map(hexKey));
+      const around = { ...view, passable: (h: Hex) => view.passable(h) && !camps.has(hexKey(h)) };
+      const places = [...m.sites, ...m.exits].filter((p) => !camps.has(hexKey(p)));
+      for (const a of places)
+        for (const b of places) {
+          if (!route(view, a, b, w.travel)) continue;
+          expect(
+            route(around, a, b, w.travel),
+            `${m.id}: ${hexKey(a)} to ${hexKey(b)}`,
+          ).not.toBeNull();
+        }
+    }
   });
 });
 
