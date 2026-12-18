@@ -9,6 +9,7 @@ import { frailtyPhysicians } from '../game/cwn/wastes/clinic.ts';
 import { docHere } from '../game/cwn/wastes/doc.ts';
 import { crewGear } from '../game/cwn/wastes/modded-gear.ts';
 import { guardsForHire } from '../game/cwn/wastes/guards.ts';
+import { leadsForSale } from '../game/cwn/wastes/hideouts.ts';
 import { guardsOf, onFoot, pack, packs, present } from '../game/cwn/wastes/party.ts';
 import { statLine } from '../game/cwn/wastes/passengers.ts';
 import { siteHere } from '../game/cwn/wastes/sites.ts';
@@ -19,7 +20,7 @@ import { guardLine } from './guard-view.ts';
 import { passengerNote } from './passenger-view.ts';
 import { placeTag } from './split-view.ts';
 
-export type TownTab = 'town' | 'jobs' | 'trade' | 'doc' | 'guards' | 'recruit';
+export type TownTab = 'town' | 'jobs' | 'trade' | 'doc' | 'guards' | 'leads' | 'recruit';
 export type CrewTab = 'crew' | 'magic' | 'hacking' | 'rig' | 'garage' | 'drones' | 'upkeep';
 
 export interface PageTab<K extends string> {
@@ -46,6 +47,7 @@ export function townTabs(ctx: WastesContext, w: WastesWorld, joiners: number): P
   if (docHere(ctx, w))
     tabs.push({ key: 'doc', label: 'Doc', due: sick ? 'someone to treat' : null });
   if (guardsForHire(ctx, w).length > 0) tabs.push({ key: 'guards', label: 'Guards', due: null });
+  if (leadsForSale(ctx, w).length > 0) tabs.push({ key: 'leads', label: 'Camp leads', due: null });
   if (joiners > 0) tabs.push({ key: 'recruit', label: 'Recruit', due: null });
   return tabs;
 }

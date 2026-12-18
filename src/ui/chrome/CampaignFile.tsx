@@ -1,7 +1,7 @@
 import { useRef, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { parseWastesWorld, wastesWorldText } from '../../game/cwn/wastes/save.ts';
-import { levelsOf, mapOf } from '../../game/cwn/crawl/levels.ts';
+import { levelsOf, mapOf, siteUnderfoot } from '../../game/cwn/crawl/levels.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
 import { download } from '../editor-store.ts';
 import type { Slot } from '../storage.ts';
@@ -29,8 +29,8 @@ export function CampaignFile(props: {
       if (!view.inside(world.position)) throw new Error();
       const crawl = world.crawl;
       if (crawl) {
-        const site = wastesCtx.crawl.sites.find((s) => s.id === crawl.site);
-        if (!site || view.site(world.position)?.crawl !== site.id) throw new Error();
+        const site = siteUnderfoot(wastesCtx, world, crawl);
+        if (!site) throw new Error();
         const level = levelsOf(wastesCtx, world, site)[crawl.level];
         if (!level || !mapOf(level).inBounds(crawl.at)) throw new Error();
       }

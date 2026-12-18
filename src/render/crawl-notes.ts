@@ -1,6 +1,9 @@
 // What the crew sees inside a Chrome crawl site: notes on its square and the one ahead, and the
 // target readout (foes, a locked door, a spotted trap, or the edge ahead).
+import { findHideout } from '../game/cwn/crawl/hideout-site.ts';
 import { fightGroups, liveAt, lockKey, type Here } from '../game/cwn/crawl/levels.ts';
+import { ALERT_WORDS, vehicleParked } from '../game/cwn/crawl/raid.ts';
+import { rideName } from '../game/cwn/wastes/hideouts.ts';
 import { foeName } from '../game/cwn/wastes/meetings.ts';
 import { findRung } from '../game/cwn/wastes/setting.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
@@ -36,12 +39,20 @@ export function crawlNotes(ctx: WastesContext, h: Here): string[] {
     if (f.kind === 'cache') out.push('A cache of salvage.');
     if (f.kind === 'safe') out.push(`A locked safe (difficulty ${f.difficulty}).`);
     if (f.kind === 'terminal') out.push('A dead terminal: it wants a hacker.');
+    if (f.kind === 'vehicle' && vehicleParked(h.crawl)) {
+      const model = findHideout(ctx, h.crawl.raid?.hideout as string)?.hideout.vehicle as string;
+      out.push(`The camp’s ${rideName(ctx, { model }).toLowerCase()}, parked.`);
+    }
   }
   const lock = lockAhead(h);
   if (lock !== null) out.push(`A locked door ahead (difficulty ${lock}).`);
   for (const name of trapsAhead(ctx, h)) out.push(`${name} ahead.`);
   return out;
 }
+
+/** How roused a raided camp is, or null outside a raid. */
+export const alertLine = (h: Here): string | null =>
+  h.crawl.raid ? `The camp is ${ALERT_WORDS[h.crawl.raid.alert]}` : null;
 
 /** The crawl's target readout: who attacks, else what blocks the way ahead, else the edge. */
 export function crawlTarget(ctx: WastesContext, h: Here): string {

@@ -12,6 +12,8 @@ import {
 } from '../../src/render/crawl-marks.ts';
 import { cellKey } from '../../src/rules/grid.ts';
 import { atSite, crawlCtx } from '../game/cwn/crawl/helpers.ts';
+import { featuresOf, raiding } from '../game/cwn/crawl/raid-helpers.ts';
+import { ctx } from '../game/cwn/wastes/helpers.ts';
 
 const EVERY = ['0,0', '1,0', '2,0', '3,0', '0,1', '1,1', '2,1', '3,1'];
 
@@ -158,5 +160,19 @@ describe('crawl minimap marks', () => {
       { x: 3, y: 0, kinds: ['cache'] },
     ]);
     expect(minimapMarks([])).toEqual([]);
+  });
+});
+
+describe('a raider camp’s vehicle on the crawl map', () => {
+  it('shows while it stands parked, and not once it ran or was taken', () => {
+    const w = raiding();
+    const crawl = w.crawl as NonNullable<typeof w.crawl>;
+    const at = (featuresOf(w, 'vehicle')[0] as { at: { x: number; y: number } }).at;
+    crawl.seen = { 0: [cellKey(at)] };
+    const marks = () => squareMarks(here(ctx, w)).flatMap((m) => m.kinds);
+    expect(marks()).toEqual(['vehicle']);
+    expect(minimapMarks(squareMarks(here(ctx, w))).flatMap((m) => m.kinds)).toContain('vehicle');
+    (crawl.raid as { runnerAt: number | null }).runnerAt = null;
+    expect(marks()).toEqual([]);
   });
 });

@@ -1,5 +1,12 @@
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
+import { raidCamp } from '../../game/cwn/crawl/raid-camp.ts';
 import { enterSite } from '../../game/cwn/crawl/walk.ts';
+import {
+  hideoutAt,
+  hideoutState,
+  waitForDark,
+  waitProblem,
+} from '../../game/cwn/wastes/hideouts.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
 import { needsRig } from '../../game/cwn/wastes/party.ts';
 import { scout, scouts } from '../../game/cwn/wastes/scout.ts';
@@ -46,10 +53,10 @@ function Legend(props: { ctx: WastesContext; world: WastesWorld }) {
           ? 'Cyan brackets mark your party on foot, and amber ones the parked rig.'
           : 'Cyan brackets mark your rig.'}{' '}
         Twin towers mark a gate, a water tower marks a settlement and a down arrow marks a crawl
-        site. Look for a gold drop over a wreck to siphon fuel. Highways have yellow center lines.
-        Follow the dashed outlines to your destination. A dotted green outline marks a settlement
-        with new work for you. Dark hexes are unexplored. Drag to pan, and use − and + (or Ctrl and
-        the wheel) to zoom.
+        site. Tents under a red flag mark a raider camp whose lead you bought. Look for a gold drop
+        over a wreck to siphon fuel. Highways have yellow center lines. Follow the dashed outlines
+        to your destination. A dotted green outline marks a settlement with new work for you. Dark
+        hexes are unexplored. Drag to pan, and use − and + (or Ctrl and the wheel) to zoom.
       </p>
     </div>
   );
@@ -72,6 +79,8 @@ function HereActions(props: {
   const parked = needsRig(world) !== null;
   const here = siteHere(ctx, world);
   const exit = viewOf(ctx.content, world.map).exit(world.position);
+  const found = hideoutAt(ctx, world, world.position);
+  const camp = found && !hideoutState(world, found).taken ? found : null;
   return (
     <>
       <div class="actions">
@@ -83,6 +92,16 @@ function HereActions(props: {
         {here?.kind === 'crawl' && (
           <button type="button" onClick={() => act((w) => enterSite(ctx, w))}>
             Go into {here.name}
+          </button>
+        )}
+        {camp && (
+          <button type="button" onClick={() => act((w) => raidCamp(ctx, w))}>
+            Raid the camp
+          </button>
+        )}
+        {camp && !waitProblem(ctx, world) && (
+          <button type="button" onClick={() => act((w) => waitForDark(ctx, w))}>
+            Wait for dark
           </button>
         )}
         {exit && (

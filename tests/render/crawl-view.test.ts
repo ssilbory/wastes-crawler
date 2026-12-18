@@ -95,6 +95,16 @@ describe('Chrome crawl view', () => {
     expect(keys()).toEqual(['terminal']);
   });
 
+  it('shows a raider camp’s parked vehicle until it runs or is taken', () => {
+    const h = scene();
+    h.level = { ...h.level, features: [{ kind: 'vehicle', at: { x: 1, y: 0 } }] };
+    const keys = () => crawlView(h).panels.flatMap((p) => (p.furniture ? [p.furniture.kind] : []));
+    h.crawl.raid = { hideout: 'x', alert: 0, pool: 1, byDay: false, runnerAt: 3, ride: null };
+    expect(keys()).toEqual(['vehicle']);
+    h.crawl.raid.runnerAt = null;
+    expect(keys()).toEqual([]);
+  });
+
   it('supports a transit view with no reachable entrance display', () => {
     const hub = transitScene();
     for (const row of ['|<|', '|T|']) {

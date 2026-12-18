@@ -32,7 +32,9 @@ const due = (tabs: { key: string; due: string | null }[], key: string) =>
 describe('the town page’s tabs', () => {
   it('are only what the town offers', () => {
     const w = crew();
-    expect(keys(townTabs(ctx, at(w, 'gate-nine'), 0))).toContain('jobs');
+    expect(keys(townTabs(ctx, at(w, 'gate-nine'), 0))).toEqual(
+      expect.arrayContaining(['jobs', 'leads']),
+    );
     expect(keys(townTabs(ctx, w, 1)).at(-1)).toBe('recruit');
     expect(keys(townTabs(ctx, at(crew(), 'transit-hub'), 0))).not.toContain('guards');
     const t = inTown([tech('a', 1)]);

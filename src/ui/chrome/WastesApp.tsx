@@ -16,6 +16,7 @@ import '../world/hex-terrain.css';
 import '../world/hex-pixel.css';
 import { BattleView } from './BattleView.tsx';
 import { beginCrawlFight, endCrawlFight } from '../../game/cwn/crawl/fight.ts';
+import { strikeFirst } from '../../game/cwn/crawl/raid.ts';
 import { CrawlScreen } from './CrawlScreen.tsx';
 import { NetScreen } from './NetScreen.tsx';
 import { EndingScreen } from './EndingScreen.tsx';
@@ -245,7 +246,12 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
         world={world}
         play={play}
         message={message}
-        onFight={() => startFight((w, rng) => beginCrawlFight(ctx, w, rng))}
+        onFight={(strike) =>
+          startFight((w, rng) => {
+            if (strike) strikeFirst(ctx, w);
+            return beginCrawlFight(ctx, w, rng);
+          })
+        }
         onCharacter={openSheet}
       />,
     );

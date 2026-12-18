@@ -43,7 +43,7 @@ export async function walkCampaign(page: Page): Promise<void> {
   await openHeavyCampaign(page, 16);
   await toScreen(page, /^Last Stop/);
   await expectNoScroll(page, 'the town');
-  await walkTabs(page, ['Jobs', 'Trade', 'Doc', 'Guards', 'Recruit']);
+  await walkTabs(page, ['Jobs', 'Trade', 'Doc', 'Guards', 'Camp leads', 'Recruit']);
   await openTab(page, 'Trade');
   await page.getByRole('tab', { name: 'Sell', exact: true }).click();
   await expectNoScroll(page, 'Trade tab, selling');

@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { Facing } from '../../src/rules/grid.ts';
 import { here, lockKey } from '../../src/game/cwn/crawl/levels.ts';
 import { enterSite } from '../../src/game/cwn/crawl/walk.ts';
-import { crawlNotes, crawlTarget } from '../../src/render/crawl-notes.ts';
+import { alertLine, crawlNotes, crawlTarget } from '../../src/render/crawl-notes.ts';
 import { atSite, crawlCtx } from '../game/cwn/crawl/helpers.ts';
+import { featuresOf, raiding } from '../game/cwn/crawl/raid-helpers.ts';
+import { ctx } from '../game/cwn/wastes/helpers.ts';
 
 /** The crew inside the test site, standing at a square and facing a way. */
 function standing(x: number, y: number, facing: Facing, level = 0) {
@@ -93,5 +95,19 @@ describe('crawl target', () => {
     expect(crawlTarget(crawlCtx, here(crawlCtx, w))).toBe(
       'The Doorman, 2 × Cannibal Zombie, and 1 × VR Shambler',
     );
+  });
+});
+
+describe('a raid’s notes', () => {
+  it('note the camp’s parked vehicle on its square, and how roused the camp is', () => {
+    const w = raiding();
+    const crawl = w.crawl as NonNullable<typeof w.crawl>;
+    crawl.at = (featuresOf(w, 'vehicle')[0] as { at: { x: number; y: number } }).at;
+    expect(crawlNotes(ctx, here(ctx, w))).toContain('The camp’s motorcycle, parked.');
+    expect(alertLine(here(ctx, w))).toBe('The camp is asleep');
+    (crawl.raid as { runnerAt: number | null }).runnerAt = null;
+    expect(crawlNotes(ctx, here(ctx, w))).not.toContain('The camp’s motorcycle, parked.');
+    crawl.raid = null;
+    expect(alertLine(here(ctx, w))).toBeNull();
   });
 });

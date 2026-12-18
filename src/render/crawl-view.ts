@@ -2,6 +2,7 @@
 import type { CrawlViewStyle } from '../data/schemas/cwn/crawl.ts';
 import { INDUSTRIAL_LIGHT, industrialPanel } from './industrial-view.ts';
 import { inSight, liveAt, type Here } from '../game/cwn/crawl/levels.ts';
+import { vehicleParked } from '../game/cwn/crawl/raid.ts';
 import { ahead, cellKey, FACINGS, type Cell } from '../rules/grid.ts';
 import { inset, line, shape, type Quad } from './dungeon-quad.ts';
 import { walkLight, type LightView } from './dungeon-light.ts';
@@ -33,6 +34,7 @@ const DEVICES: Partial<Record<string, FurnitureKind>> = {
   sentry: 'sentry',
   camera: 'camera',
   safe: 'safe',
+  vehicle: 'vehicle',
 };
 
 function displayCell(h: Here): string | null {
@@ -124,6 +126,7 @@ export function crawlView(h: Here): { panels: Panel[]; light: LightView } {
     if (style && key === exhibit) return ENTRY_DISPLAY[style];
     return (
       liveAt(h, c)
+        .filter((f) => f.kind !== 'vehicle' || vehicleParked(h.crawl))
         .map((f) => DEVICES[f.kind])
         .find((kind) => kind !== undefined) ?? null
     );

@@ -25,6 +25,7 @@ export type FurnitureKind =
   | 'sentry'
   | 'camera'
   | 'safe'
+  | 'vehicle'
   | 'transit-display'
   | 'shop-display'
   | 'relay-display';
@@ -107,6 +108,15 @@ const ART: Record<FurnitureKind, Part[]> = {
     fill('M10,46V27L14,23H36L39,27V46Z'),
     cut('M13,28H36V43H13Z', 1),
     line('M30,32V38M27,35H33', 1.4),
+  ],
+  vehicle: [
+    // A raider's car side on: body, cab, wheels in shadow, a lamp.
+    fill('M4,45L6,44H42L45,45L42,47H6Z', 'shadow'),
+    fill('M5,42V35L9,33L15,27H31L37,33L43,34V42Z'),
+    cut('M16,29H23V33H14ZM25,29H30L35,33H25Z', 0.8),
+    fill(`${ring(13, 42, 4)}${ring(35, 42, 4)}`, 'shadow'),
+    cut(`${ring(13, 42, 1.5)}${ring(35, 42, 1.5)}`, 0.8),
+    fill('M40,35H43V37H40Z', 'ochre'),
   ],
   rubble: [
     fill('M6,46L9,40L15,38L19,41L24,35L31,36L35,40L41,41L43,46Z'),
