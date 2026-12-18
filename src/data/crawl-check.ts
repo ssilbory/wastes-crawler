@@ -50,7 +50,7 @@ export function crawlLevelProblems(
   return problems;
 }
 
-function lootProblems(cwn: CwnData, where: string, loot: CrawlLoot): string[] {
+export function lootProblems(cwn: CwnData, where: string, loot: CrawlLoot): string[] {
   const lists = { weapon: cwn.weapons, armor: cwn.armor, gear: cwn.gear };
   return [
     ...loot.items
@@ -62,7 +62,12 @@ function lootProblems(cwn: CwnData, where: string, loot: CrawlLoot): string[] {
   ];
 }
 
-function foeProblems(cwn: CwnData, w: WastesContent, where: string, e: WastesEncounter): string[] {
+export function foeProblems(
+  cwn: CwnData,
+  w: WastesContent,
+  where: string,
+  e: WastesEncounter,
+): string[] {
   const known = foeKnown(cwn, w, e);
   return [
     ...(known ? [] : [`${where}: unknown ${e.kind} ${e.id}`]),

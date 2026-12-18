@@ -41,6 +41,35 @@ describe('a Chrome Wastes save slot', () => {
     expect(readWastesSlot(JSON.stringify(old))).toEqual({ kind: 'world', world: w });
   });
 
+  it('loads a save from before raider camps with no leads, raids, or stolen vehicles', () => {
+    const w = world();
+    const old: Partial<typeof w> = { ...w, stash: { ...w.stash } };
+    delete old.leads;
+    delete old.hideouts;
+    delete (old.stash as Partial<typeof w.stash>).vehicles;
+    expect(readWastesSlot(JSON.stringify(old))).toEqual({ kind: 'world', world: w });
+    const inside = world();
+    inside.crawl = {
+      site: 'x',
+      level: 0,
+      at: { x: 0, y: 0 },
+      facing: 'n',
+      minutes: 0,
+      alerted: false,
+      seen: {},
+      hacker: null,
+      link: null,
+      fight: null,
+      raid: null,
+    };
+    const crawl: Record<string, unknown> = { ...inside.crawl };
+    delete crawl.raid;
+    expect(readWastesSlot(JSON.stringify({ ...inside, crawl }))).toEqual({
+      kind: 'world',
+      world: inside,
+    });
+  });
+
   it('brings a first-version save up to date with no known foes or level-ups', () => {
     const w = world();
     const old: Partial<typeof w> = { ...w, version: 1 as unknown as 6 };

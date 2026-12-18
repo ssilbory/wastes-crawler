@@ -5,6 +5,10 @@ import { VehicleSizeSchema } from './vehicles.ts';
 import { CreatureSchema } from './creatures.ts';
 import { CampContentSchema } from './wastes-camp.ts';
 import { CaptiveSchema, GuardTypeSchema } from './passengers.ts';
+import { WastesEncounterSchema } from './wastes-foes.ts';
+import { HideoutSchema, RaidRulesSchema } from './hideouts.ts';
+
+export * from './wastes-foes.ts';
 
 /** A danger the threat readout names: the first whose odds a way of fighting meets. */
 export const ThreatDangerSchema = z.strictObject({
@@ -87,36 +91,6 @@ export const WastesExitSchema = z.strictObject({
   to: z.strictObject({ map: IdSchema, col: z.int().min(0), row: z.int().min(0) }),
 });
 
-/**
- * Foes on the road: each vehicle (an SRD model with fittings and mounted guns) carries this many
- * of the line's foes, the first at the wheel. Only these lines bring road fights and chases.
- */
-export const WastesRideSchema = z.strictObject({
-  model: IdSchema,
-  fittings: z.array(IdSchema),
-  weapons: z.array(IdSchema),
-  crew: z.int().min(1),
-});
-export type WastesRide = z.infer<typeof WastesRideSchema>;
-
-/** One line of an encounter table: an SRD foe or a rogue machine, how many, and their loot. */
-export const WastesEncounterSchema = z.strictObject({
-  kind: z.enum(['npc', 'machine', 'creature']),
-  id: IdSchema,
-  /** A fixed number, or dice: of foes, or of vehicles for a line with a ride. */
-  count: z.union([z.int().min(1), DiceSchema]),
-  ride: WastesRideSchema.optional(),
-  weight: z.int().min(1),
-  /** Met only in games with magic on (mage foes in the wastes, Sam's call). */
-  magic: z.boolean().optional(),
-  /** Bullets and scrap each beaten foe leaves. */
-  bullets: DiceSchema.nullable(),
-  scrap: DiceSchema.nullable(),
-  /** Fuel units in their tanks and cans. */
-  fuel: DiceSchema.nullable(),
-});
-export type WastesEncounter = z.infer<typeof WastesEncounterSchema>;
-
 /** A map's table line, which can hold a captive. */
 export const WastesRoadLineSchema = WastesEncounterSchema.extend({ captive: IdSchema.optional() });
 export type WastesRoadLine = z.infer<typeof WastesRoadLineSchema>;
@@ -141,6 +115,8 @@ export const WastesMapSchema = z.strictObject({
     dangerous: z.int().min(1),
   }),
   encounters: z.array(WastesRoadLineSchema).min(1),
+  /** Raider camps, found by buying a lead in town (Sam's calls, 2026-12-15). */
+  hideouts: z.array(HideoutSchema).default([]),
 });
 export type WastesMap = z.infer<typeof WastesMapSchema>;
 
@@ -242,6 +218,8 @@ export const WastesContentSchema = z.strictObject({
   }),
   /** The percent of that they take where a hired guard fought for the rig (Sam's call). */
   thievesGuarded: PercentSchema,
+  /** Raids on raider camps. */
+  raids: RaidRulesSchema,
   /** The encounter panel's threat readout (Sam's call, Threat readout). */
   threat: z.strictObject({
     /** Trial fights per way of fighting: enough that the odds hold steady. */
