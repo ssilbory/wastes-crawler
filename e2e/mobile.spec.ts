@@ -307,23 +307,9 @@ test.describe('on a phone', () => {
       await expect(crew).toBeInViewport({ ratio: 1 });
       await fitsScreen(page);
     }
-    // The rows read across, the columns match, and Back is under Forward.
-    const rows = async (names: string[]) =>
-      Promise.all(
-        names.map(async (name) => {
-          const box = await pad.getByRole('button', { name, exact: true }).boundingBox();
-          return `${Math.round(box?.x ?? -1)},${Math.round(box?.y ?? -1)}`;
-        }),
-      );
-    const top = await rows(['Turn left', 'Forward', 'Turn right']);
-    const bottom = await rows(['Step left', 'Back', 'Step right']);
-    const ys = (r: string[]) => new Set(r.map((p) => Number(p.split(',')[1])));
-    const xs = (r: string[]) => r.map((p) => Number(p.split(',')[0]));
-    expect(ys(top).size).toBe(1);
-    expect(ys(bottom).size).toBe(1);
-    expect([...ys(bottom)][0]).toBeGreaterThan([...ys(top)][0] ?? Infinity);
-    expect(xs(top)).toEqual(xs(bottom));
-    expect(xs(top)).toEqual([...xs(top)].sort((a, b) => a - b));
+    expect(await padRows(pad)).toEqual([
+      ['Turn left', 'Forward', 'Turn right', 'Step left', 'Back', 'Step right'],
+    ]);
     await pad.getByRole('button', { name: 'Turn right' }).tap();
     await expect(page.getByRole('region', { name: 'Status' })).toContainText('Facing east');
   });
@@ -429,6 +415,11 @@ test.describe('on a phone', () => {
 
     await page.setViewportSize({ width: 320, height: 568 });
 
+    expect(await padRows(page.getByRole('group', { name: 'Move', exact: true }))).toEqual([
+      ['Turn left', 'Forward', 'Turn right'],
+      ['Step left', 'Back', 'Step right'],
+    ]);
+
     // The map is walls and found features until expanded. Movement and the PCs fit below the view.
     const preview = page.getByRole('button', { name: 'Expand dungeon map' });
     await expect(preview.locator('.wall-outline')).toHaveAttribute('d', /^M/);
@@ -533,3 +524,27 @@ test.describe('offline', () => {
     await expect(page.getByRole('heading', { name: 'About', level: 1 })).toBeVisible();
   });
 });
+
+/** The move pad's buttons by row, top to bottom, each left to right; the rows must fill the pad. */
+async function padRows(pad: Locator): Promise<string[][]> {
+  const box = await pad.boundingBox();
+  const buttons = await Promise.all(
+    (await pad.getByRole('button').all()).map(async (b) => ({
+      name: (await b.getAttribute('aria-label')) ?? '',
+      box: await b.boundingBox(),
+    })),
+  );
+  const rows = new Map<number, { name: string; x: number; right: number }[]>();
+  for (const { name, box: b } of buttons) {
+    if (!b) throw new Error(`${name} is not drawn`);
+    const y = Math.round(b.y);
+    rows.set(y, [...(rows.get(y) ?? []), { name, x: b.x, right: b.x + b.width }]);
+  }
+  return [...rows.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([, row]) => {
+      const sorted = row.sort((a, b) => a.x - b.x);
+      expect(sorted.at(-1)?.right ?? 0).toBeGreaterThan((box?.x ?? 0) + (box?.width ?? 0) - 8);
+      return sorted.map((r) => r.name);
+    });
+}

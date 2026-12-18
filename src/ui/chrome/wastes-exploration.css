@@ -230,6 +230,31 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
+  /* The fantasy pad's two rows end to end: the turns beside Forward, the side steps beside Back. */
+  .wastes-exploration .dungeon-controls .moves > :nth-child(1) {
+    grid-area: 1 / 4;
+  }
+
+  .wastes-exploration .dungeon-controls .moves > :nth-child(2) {
+    grid-area: 1 / 2;
+  }
+
+  .wastes-exploration .dungeon-controls .moves > :nth-child(3) {
+    grid-area: 1 / 6;
+  }
+
+  .wastes-exploration .dungeon-controls .moves > :nth-child(4) {
+    grid-area: 1 / 1;
+  }
+
+  .wastes-exploration .dungeon-controls .moves > :nth-child(5) {
+    grid-area: 1 / 5;
+  }
+
+  .wastes-exploration .dungeon-controls .moves > :nth-child(6) {
+    grid-area: 1 / 3;
+  }
+
   .wastes-exploration .dungeon-controls .actions {
     grid-column: 1;
   }
