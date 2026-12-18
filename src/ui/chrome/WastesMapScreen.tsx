@@ -2,7 +2,6 @@ import type { ComponentChildren } from 'preact';
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { route, viewOf } from '../../game/cwn/wastes/map.ts';
-import { onFoot } from '../../game/cwn/wastes/party.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
 import { rigDesign, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import { rigCar } from '../../render/chase-view.ts';
@@ -116,7 +115,8 @@ export function WastesMapScreen(props: {
   useEffect(() => {
     if (busy) setPopup((p) => (p === 'here' || p === 'camp' ? null : p));
   }, [busy]);
-  const foot = onFoot(world);
+  // Split, the party walks at its hex even while foes at the parked rig are being fought.
+  const foot = world.away !== null;
   const per = ctx.content.travel.stepsPerDay;
   const light = drivingLight(world.steps, per);
   const hexes = path ? `${path.length} hex${path.length === 1 ? '' : 'es'}` : 'no route';

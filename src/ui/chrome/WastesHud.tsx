@@ -84,10 +84,7 @@ export function WastesHud(props: {
       <h1 title={map.name}>{map.name}</h1>
       <div class="hud-stats">
         <span class="hud-chip hud-day">Day {w.day}</span>
-        <span
-          class="hud-chip"
-          title={`Eighths of the day left for ${has.foot ? 'walking' : 'driving'}`}
-        >
+        <span class="hud-chip" title={has.dayTitle}>
           {per - w.steps}/{per} day left
         </span>
         <span class="hud-chip" title={has.fuelTitle}>

@@ -42,7 +42,7 @@ describe('what the group being played holds', () => {
     const { scrap } = w.stash;
     expect(holdings(calm, w)).toMatchObject({
       at: { col: 3, row: 2 },
-      foot: false,
+      dayTitle: 'Eighths of the day left for driving',
       bullets: 90,
       scrap,
       cash: 111,
@@ -53,7 +53,7 @@ describe('what the group being played holds', () => {
     w.position = { col: 1, row: 1 };
     expect(holdings(calm, w)).toEqual({
       at: { col: 1, row: 1 },
-      foot: true,
+      dayTitle: 'Eighths of the day left for walking',
       bullets: 60,
       scrap: 0,
       cash: 11,
@@ -63,7 +63,7 @@ describe('what the group being played holds', () => {
     w.encounter = thugs('rig');
     expect(holdings(calm, w)).toMatchObject({
       at: { col: 3, row: 2 },
-      foot: false,
+      dayTitle: 'Eighths of the day left for walking',
       bullets: 30,
       cash: 100,
     });
@@ -119,9 +119,12 @@ describe('leaving the rig', () => {
     const view = leaveView(calm, w, { stay: ['c'] });
     expect(leaveNotes(calm, w, view)).toEqual(view.notes);
     expect(leaveSummary(view, 60, 0)).toBe('2 go, 1 stays · 60 bullets');
-    expect(leaveSummary(leaveView(calm, w, { stay: ['b', 'c'] }), 1, 2.25)).toBe(
-      '1 goes, 2 stay · 1 bullet · 2.3 fuel',
-    );
+    // Fuel is taken in tenths, so the most offered is what the summary shows and what is taken.
+    w.rig.spare = 2.25;
+    const two = leaveView(calm, w, { stay: ['b', 'c'] });
+    expect(two.fuel).toBe(2.2);
+    expect(leaveSummary(two, 1, two.fuel)).toBe('1 goes, 2 stay · 1 bullet · 2.2 fuel');
+    expect(leaveView(calm, w, { stay: ['c'], fuel: two.fuel }).problem).toBeNull();
     w.freedCaptive = 'water-hauler';
     expect(leaveNotes(calm, w, view).at(-1)).toMatch(
       /is waiting on a seat, and will go their own way\.$/,
@@ -247,6 +250,11 @@ describe('play coming back to the rig', () => {
       ],
     });
     expect(parseWastesWorld(wastesWorldText(w))).toEqual(w);
+    // A handover saved before it counted the party's other goods loses none of them.
+    const saved = JSON.parse(wastesWorldText(w)) as { handover: Record<string, unknown> };
+    const { brought, bullets, scrap, fuel, cargo } = saved.handover;
+    const old = { ...saved, handover: { brought, bullets, scrap, fuel, cargo } };
+    expect(parseWastesWorld(JSON.stringify(old))).toEqual(w);
     readHandover(w);
     expect(handoverView(calm, w)).toBeNull();
   });
@@ -263,5 +271,24 @@ describe('play coming back to the rig', () => {
         'You play on from the rig at 3,2, with b and c.',
       ],
     });
+  });
+
+  it('counts every kind of goods the party lost, but what survivors keep', () => {
+    const w = splitCrew(['c'], { bullets: 0 });
+    const { finds } = away(w);
+    Object.assign(finds, { components: 2, supplies: 1500, remoteLinks: 1 });
+    finds.implants = [{ id: 'x' }, { id: 'y' }];
+    finds.magic = ['a', 'b', null, null].map((linked, i) => ({ ...noted, uid: `m${i}`, linked }));
+    finds.grimoires = [{ uid: 'g', spell: 's', studied: {} }];
+    finds.paydata = [
+      { site: 's', value: 1, holder: 'b' },
+      { site: 's', value: 2 },
+    ];
+    w.encounter = thugs();
+    fightTo(calm, w, 'enemy', { a: 'dead', b: 'down' });
+    expect(handoverView(calm, w)?.lines[1]).toBe(
+      'What the party carried is lost: 2 special components, $1,500 of cyber supplies, ' +
+        '1 remote link kit, 2 removed implants, 3 magic items, 1 grimoire, and 1 paydata.',
+    );
   });
 });

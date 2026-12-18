@@ -1,9 +1,7 @@
+import { tenthDown, tenths as shown } from '../../render/wastes-split.ts';
 import './leave-rig.css';
 
-/** Down to a tenth, as fuel is shown. */
-const shown = (n: number) => String(Math.floor(n * 10 + 1e-9) / 10);
-
-/** A number from none to `most`, by buttons or typed in. */
+/** A number from none to `most` in tenths, or whole, by buttons or typed in. */
 export function Stepper(props: {
   label: string;
   value: number;
@@ -16,7 +14,7 @@ export function Stepper(props: {
   const { label, value, most, step } = props;
   const set = (n: number) => {
     const held = Math.min(most, Math.max(0, Number.isFinite(n) ? n : 0));
-    const next = props.whole ? Math.floor(held) : held;
+    const next = props.whole ? Math.floor(held) : tenthDown(held);
     props.onChange(next);
     return next;
   };

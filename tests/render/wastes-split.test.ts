@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { passDay } from '../../src/game/cwn/wastes/day.ts';
-import { groupsView, leaveView, parkedRig, rigNightText } from '../../src/render/wastes-split.ts';
+import {
+  groupsView,
+  leaveView,
+  parkedRig,
+  rigNightText,
+  tenthDown,
+  tenths,
+} from '../../src/render/wastes-split.ts';
 import { withCaptive } from '../game/cwn/wastes/passenger-helpers.ts';
 import {
   away,
@@ -103,5 +110,14 @@ describe('the rig’s last night', () => {
     expect(rigNightText(rough, bare)).toBe(
       'Thieves took 14.5 fuel, 45 bullets, and 5 scrap from the rig.',
     );
+  });
+});
+
+describe('fuel in tenths', () => {
+  it('is taken down to a tenth, never past what there is, and shown to the tenth', () => {
+    expect([2.25, 2.2, 0, 0.09].map(tenthDown)).toEqual([2.2, 2.2, 0, 0]);
+    expect(tenthDown(0.1 + 0.2)).toBe(0.3);
+    expect(tenthDown(3 - 1e-15)).toBe(3 - 1e-15);
+    expect([tenths(3 - 1e-15), tenths(0.1 + 0.2), tenths(2)]).toEqual(['3', '0.3', '2']);
   });
 });

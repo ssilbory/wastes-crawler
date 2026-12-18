@@ -33,7 +33,7 @@ export function WastesMapReadouts(props: {
       status={
         <>
           <span>
-            <span title={`Eighths of the day left for ${has.foot ? 'walking' : 'driving'}`}>
+            <span title={has.dayTitle}>
               {per - world.steps}/{per} of the day left
             </span>
             {' · '}

@@ -16,11 +16,13 @@ import { siteAt } from '../game/cwn/wastes/sites.ts';
 import { fittedTank, type WastesContext } from '../game/cwn/wastes/world.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
 import { sentence } from './job-view.ts';
-import { groupsView, parkedRig, rigNightText, type LeaveView } from './wastes-split.ts';
+import { dollars } from './money-text.ts';
+import { groupsView, parkedRig, rigNightText, tenths, type LeaveView } from './wastes-split.ts';
 
 const list = new Intl.ListFormat('en', { type: 'conjunction' });
-const tenths = (n: number): string => `${Math.round(n * 10) / 10}`;
 const count = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
+/** The words for what there is some of, or none. */
+const some = (n: number, text: string): string[] => (n > 0 ? [text] : []);
 
 /** "Saltlick (4,7)", or only the hex. */
 const placeOf = (ctx: WastesContext, w: WastesWorld, at: Hex): string => {
@@ -35,7 +37,7 @@ export function holdings(ctx: WastesContext, w: WastesWorld) {
   const { fuel, spare } = w.rig;
   return {
     at: foot ? w.position : rigHex(w),
-    foot,
+    dayTitle: `Eighths of the day left for ${w.away ? 'walking' : 'driving'}`,
     bullets: ammo(w).bullets,
     scrap: pack(w).scrap,
     cash: present(w).reduce((sum, o) => sum + o.cash, 0),
@@ -191,12 +193,19 @@ export function handoverView(
 ): { title: string; lines: string[] } | null {
   const { handover } = w;
   if (!handover) return null;
-  const { brought, bullets, scrap, fuel, cargo } = handover;
+  const { brought, ...h } = handover;
   const lost = [
-    ...(bullets > 0 ? [count(bullets, 'bullet')] : []),
-    ...(scrap > 0 ? [`${scrap} scrap`] : []),
-    ...(fuel > 0 ? [`${tenths(fuel)} fuel`] : []),
-    ...cargo,
+    ...some(h.bullets, count(h.bullets, 'bullet')),
+    ...some(h.scrap, `${h.scrap} scrap`),
+    ...some(h.fuel, `${tenths(h.fuel)} fuel`),
+    ...some(h.components, count(h.components, 'special component')),
+    ...some(h.supplies, `${dollars(h.supplies)} of cyber supplies`),
+    ...some(h.remoteLinks, count(h.remoteLinks, 'remote link kit')),
+    ...some(h.implants, count(h.implants, 'removed implant')),
+    ...some(h.magic, count(h.magic, 'magic item')),
+    ...some(h.grimoires, count(h.grimoires, 'grimoire')),
+    ...some(h.paydata, `${h.paydata} paydata`),
+    ...h.cargo,
   ];
   return {
     title: brought.length > 0 ? 'The party was beaten' : 'The party is lost',

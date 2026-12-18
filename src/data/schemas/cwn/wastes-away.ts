@@ -66,6 +66,16 @@ export const HandoverSchema = z.strictObject({
   bullets: z.int().min(0),
   scrap: z.int().min(0),
   fuel: z.number().min(0),
+  components: z.int().min(0).default(0),
+  /** Dollars' worth of cyber supplies. */
+  supplies: z.int().min(0).default(0),
+  remoteLinks: z.int().min(0).default(0),
+  implants: z.int().min(0).default(0),
+  /** Magic items linked to no survivor. */
+  magic: z.int().min(0).default(0),
+  grimoires: z.int().min(0).default(0),
+  /** Paydata no survivor holds. */
+  paydata: z.int().min(0).default(0),
   cargo: z.array(z.string()),
 });
 export type Handover = z.infer<typeof HandoverSchema>;

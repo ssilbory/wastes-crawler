@@ -75,6 +75,9 @@ test('leaves the rig, walks, camps, fights at the rig, walks back, and gets in',
   await expect(foes).toContainText('At the parked rig, 6,12.');
   await expect(foes).toContainText(`Rook is there to fight. The party is away on foot at 7,12.`);
   await expect(status).toContainText('(6,12)');
+  await expect(page.locator('[data-mark="7,12"] .chart-walkers')).toHaveCount(1);
+  await expect(page.locator('[data-mark="6,12"] .chart-rig[data-parked]')).toHaveCount(1);
+  await expect(page.locator('.chart-rig[data-chassis]:not([data-parked])')).toHaveCount(0);
   await foes
     .getByRole('button', { name: /^Fight/ })
     .first()
@@ -101,6 +104,20 @@ test('leaves the rig, walks, camps, fights at the rig, walks back, and gets in',
   await expect(chip).toHaveCount(0);
   await expect(status).toContainText(/Rig \d+\/\d+/);
   await expectRoadLog(page, 'The party is back at the rig.');
+});
+
+test('offers jerrycan fuel in tenths, as shown and as taken', async ({ page }) => {
+  await onTheRoad(page);
+  await editWorld(page, 'w.rig.spare = 2.25;');
+  const plan = await leave(page, 'Rook');
+  const fuel = plan.getByRole('spinbutton', { name: 'Fuel' });
+  await fuel.fill('9');
+  await fuel.blur();
+  await expect(fuel).toHaveValue('2.2');
+  await expect(plan.getByRole('group', { name: 'Fuel' })).toContainText('of 2.2');
+  await expect(plan).toContainText('· 2.2 fuel');
+  await plan.getByRole('button', { name: 'Leave the rig' }).click();
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Fuel 2.2 carried');
 });
 
 test('says once why each page needs the rig, and who is not there', async ({ page }) => {
