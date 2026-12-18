@@ -3,6 +3,7 @@ import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { deckOf, fileSlots } from '../../game/cwn/hacking.ts';
 import { stickSlots } from '../../game/cwn/wastes/storage.ts';
 import { networkOf } from '../../game/cwn/net/graph.ts';
+import { pack, present } from '../../game/cwn/wastes/party.ts';
 import { jackIn, pickUpLink, wirelessNodes } from '../../game/cwn/net/session.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import type { Rng } from '../../rules/rng.ts';
@@ -34,7 +35,7 @@ export function JackInPanel(props: {
 }) {
   const { ctx, world, play } = props;
   const crawl = world.crawl as Crawl;
-  const hackers = world.crew.filter((o) => deckOf(ctx.data, o) && crawl.hacker?.id !== o.id);
+  const hackers = present(world).filter((o) => deckOf(ctx.data, o) && crawl.hacker?.id !== o.id);
   const [who, setWho] = useState(hackers[0]?.id ?? '');
   const reach = world.net ? [] : wirelessNodes(ctx, world);
   const [far, setFar] = useState(reach[0]?.key ?? '');
@@ -80,12 +81,12 @@ export function JackInPanel(props: {
           >
             Jack in here
           </button>
-          {world.stash.remoteLinks > 0 && (
+          {pack(world).remoteLinks > 0 && (
             <button
               type="button"
               onClick={() => play((w) => jackIn(ctx, w, who, { wireless: null, remote: true }))}
             >
-              Jack in through a remote link ({world.stash.remoteLinks})
+              Jack in through a remote link ({pack(world).remoteLinks})
             </button>
           )}
           {reach.length > 0 && (

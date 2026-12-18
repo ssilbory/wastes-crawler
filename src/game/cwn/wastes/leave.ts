@@ -71,6 +71,8 @@ export function leaveRig(ctx: WastesContext, w: WastesWorld, leaving: Leaving): 
     rigEncounter: null,
     beaten: false,
     lastNight: null,
+    trouble: null,
+    newsRead: 0,
   };
   stash.bullets -= bullets;
   stash.paydata = stash.paydata.filter((d) => !going(d.holder));

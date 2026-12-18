@@ -52,9 +52,10 @@ export async function walkCampaign(page: Page): Promise<void> {
   await expect(page.getByRole('dialog', { name: 'Crew' })).toBeVisible();
   await expectNoScroll(page, 'the crew popup');
   await page.keyboard.press('Escape');
-  const log = page.getByRole('button', { name: 'Road log', exact: true });
-  if (await log.count()) {
-    await log.click();
+  // The road log shows under the page, or on a phone behind a button.
+  const { width, height } = page.viewportSize() as { width: number; height: number };
+  if (width <= 760 || height <= 500) {
+    await page.getByRole('button', { name: 'Road log', exact: true }).click();
     await expectNoScroll(page, 'the road log');
     await page.keyboard.press('Escape');
   }

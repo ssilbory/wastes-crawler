@@ -1,6 +1,7 @@
 // Read-only drawing data for a Chrome Wastes map: the same hex cells the overland map draws
 // (hex-view.ts), from the wastes' own terrain, fog, sites, highways, and the rig.
 import type { WastesContent, WastesSite, WastesWorld } from '../data/schemas/cwn/index.ts';
+import { rigHex } from '../game/cwn/wastes/party.ts';
 import { viewOf } from '../game/cwn/wastes/map.ts';
 import { unspentWrecks } from '../game/cwn/wastes/wrecks.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
@@ -13,6 +14,8 @@ export interface WastesCell extends HexCell {
   /** The map glyph distinguishes terrain that shares fantasy art. */
   glyph: string | null;
   siteKind: WastesSite['kind'] | null;
+  /** The rig stands parked here, with some of the crew or all of it on foot. */
+  rig: boolean;
 }
 
 export function wastesCells(
@@ -30,6 +33,7 @@ export function wastesCells(
   const seen = new Set(w.explored[w.map] ?? []);
   const onRoute = new Set(route.map(hexKey));
   const wrecks = unspentWrecks(content, w);
+  const parked = w.away ? hexKey(rigHex(w)) : null;
   const cells: WastesCell[] = [];
   for (let row = 0; row < view.height; row++) {
     for (let col = 0; col < view.width; col++) {
@@ -60,10 +64,12 @@ export function wastesCells(
           `${site ?? (known ? terrain.name : 'Unexplored')} (${key})`,
           ...(known && job ? [job] : []),
           ...(offer ? [offer] : []),
+          ...(parked === key ? ['the rig is parked here'] : []),
         ].join(', '),
         road: known && view.danger(h) === 'road',
         visited: known,
         site,
+        rig: parked === key,
         party: key === hexKey(w.position),
         destination: destination !== null && key === hexKey(destination),
         route: onRoute.has(key),

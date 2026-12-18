@@ -11,7 +11,10 @@ import { fittedTank, rigStats, type WastesContext } from '../game/cwn/wastes/wor
 import { hexKey, type Hex } from '../rules/hex.ts';
 
 /** Tenths are enough to read fuel by. */
-const tenths = (n: number): string => `${Math.round(n * 10) / 10}`;
+export const tenths = (n: number): string => `${Math.round(n * 10) / 10}`;
+
+/** Fuel down to a tenth, as the party takes it, and never past `n` by float error. */
+export const tenthDown = (n: number): number => Math.min(n, Math.floor(n * 10 + 1e-9) / 10);
 
 export interface LeaveView {
   /** Why the crew can't leave this way, or null. */
@@ -20,7 +23,7 @@ export interface LeaveView {
   staying: string[];
   /** Bullets to take: an even share for each who goes, and the most there are. */
   bullets: { share: number; most: number };
-  /** The most fuel there is to take from the jerrycans. */
+  /** The most fuel there is to take from the jerrycans, in tenths. */
   fuel: number;
   notes: string[];
 }
@@ -49,7 +52,7 @@ export function leaveView(ctx: WastesContext, w: WastesWorld, leaving: Leaving):
     going: names(false),
     staying,
     bullets: { share: evenShare(w, leaving.stay), most: w.stash.bullets },
-    fuel: w.rig.spare,
+    fuel: tenthDown(w.rig.spare),
     notes: [
       `On foot a hex takes ${footSteps} eighths of a day, ${Math.floor(stepsPerDay / footSteps)} hexes a day, and burns no fuel.`,
       'A party on foot fights on foot, and rests only in a settlement or at a gate.',

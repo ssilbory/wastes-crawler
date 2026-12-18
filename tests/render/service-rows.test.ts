@@ -37,7 +37,7 @@ describe('what a doc can do', () => {
     const w = inTown([tech('a', 1, { cyber }), tech('b', null)]);
     const [a, b] = w.crew as [Operator, Operator];
     w.cyberCare = { 'a:cranial-jack': { due: 1, malfunction: 'glitch' } };
-    w.stash.implants = [{ id: 'cranial-jack' }, { id: 'gone-too' }].slice(0, 1);
+    w.stash.implants = [{ id: 'gone-too' }, { id: 'cranial-jack' }];
     const rows = docRows(ctx, w, a);
     expect(rows.map((r) => r.does.kind)).toEqual([
       'therapy',
@@ -105,6 +105,17 @@ describe('what a garage can do', () => {
     expect(garageRows(tinyCtx, w)[2]?.text[0]).toBe('no one to keep it up');
     w.position = { col: 2, row: 1 };
     expect(garageRows(tinyCtx, w).every((r) => r.does.kind === 'strip')).toBe(true);
+  });
+
+  it('says a strip in the wild is a night at camp, unless it can’t be done', () => {
+    const w = shop([tech('a', 3)]);
+    w.rig.mods = ['engine-1', 'engine-2'];
+    w.rig.ace = { mod: 'extra-seating', driver: 'a' };
+    const notes = () =>
+      garageRows(tinyCtx, w).map((r) => r.text.some((t) => t.includes('Foes may come')));
+    expect(notes()).not.toContain(true);
+    w.position = { col: 2, row: 1 };
+    expect(notes()).toEqual([false, true, true]);
   });
 
   it('says why a mod can’t be stripped off now', () => {

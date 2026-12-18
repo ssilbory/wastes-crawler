@@ -4,10 +4,10 @@ import {
   buildGearMod,
   gearOffers,
   rentHere,
-  stripGearMod,
   stripProblem,
   type GearOffer,
 } from '../../../../src/game/cwn/wastes/gear-build.ts';
+import { stripGearMod } from '../../../../src/game/cwn/wastes/strip.ts';
 import { removeCyber } from '../../../../src/game/cwn/wastes/doc.ts';
 import { setMods } from '../../../../src/game/cwn/wastes/modded-gear.ts';
 import { createRng } from '../../../../src/rules/rng.ts';

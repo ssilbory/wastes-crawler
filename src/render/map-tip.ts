@@ -35,6 +35,7 @@ export function hexTip(c: HexCell): HexTip {
     lines: [
       ...rest,
       ...(c.party ? ['The party is here'] : []),
+      ...(c.rig ? ['The rig is parked here'] : []),
       ...(c.destination ? ['Your destination'] : []),
     ],
   };

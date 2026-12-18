@@ -11,6 +11,7 @@ import {
   lockedLast,
   lockReason,
 } from '../../src/render/job-view.ts';
+import { leaveRig } from '../../src/game/cwn/wastes/leave.ts';
 import { wastesCells } from '../../src/render/wastes-view.ts';
 import { at, crew, done, withJob } from '../game/cwn/jobs/helpers.ts';
 import { ctx } from '../game/cwn/wastes/helpers.ts';
@@ -98,6 +99,32 @@ describe('why a job is locked', () => {
     );
     expect(why(crew(c), 'Third', c)).toBe(
       'Locked until Second is done. Odd job needs a crew of level 3.',
+    );
+  });
+
+  it('gives the seat or the rig an escort needs, or the one behind it', () => {
+    const waits = (id: string, on: string): Job => ({
+      ...jobOf(ctx.jobs, 'transit-records'),
+      id,
+      name: id,
+      prerequisites: { quests: [on], minLevel: 1 },
+    });
+    const c = {
+      ...ctx,
+      jobs: {
+        ...ctx.jobs,
+        jobs: [...ctx.jobs.jobs, waits('Second', 'escort-midwife'), waits('Third', 'Second')],
+      },
+    };
+    const w = at(done(crew(c), 'transit-records', 'job-razor'), 'sawtooth-market');
+    expect(why(w, 'escort-midwife', c)).toBeNull();
+    expect(leaveRig(c, w, { stay: [] })).toBeNull();
+    const parked = 'The rig is parked here: get back in first.';
+    const locked = (on: string) => `Locked until ${on} is done.`;
+    expect(why(w, 'escort-midwife', c)).toBe(parked);
+    expect(why(w, 'Second', c)).toBe(`${locked('A Midwife for the Cul-de-Sac')} ${parked}`);
+    expect(why(w, 'Third', c)).toBe(
+      `${locked('Second')} Start with A Midwife for the Cul-de-Sac. ${parked}`,
     );
   });
 

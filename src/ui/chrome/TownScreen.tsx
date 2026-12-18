@@ -18,7 +18,7 @@ import type { OpenSheet } from './CharacterDialog.tsx';
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
 /**
- * A town or gate the rig is at (Sam's call, phase 9b): the town, its fuel, and its road map to one
+ * A town or gate the crew is at (Sam's call, phase 9b): the town, its fuel, and its road map to one
  * side, or in a tab of their own on a phone, and jobs, the trade post, the street doc, and
  * operators from the roster in tabs.
  */
@@ -30,6 +30,7 @@ export function TownScreen(props: {
   operators: readonly Operator[];
   onCharacter: OpenSheet;
   onCreate: (() => void) | null;
+  onLeave: () => void;
 }) {
   const { ctx, world, play, operators } = props;
   const phone = onPhone(useFightLayout());
@@ -38,7 +39,7 @@ export function TownScreen(props: {
   if (!here) return null;
   const doc = docHere(ctx, world);
   const parts = { ctx, world, play };
-  const town = <TownServices {...parts} here={here} />;
+  const town = <TownServices {...parts} here={here} onLeave={props.onLeave} />;
   const panels: Record<TownTab, () => ComponentChildren> = {
     town: () => town,
     jobs: () => <JobBoard {...parts} />,

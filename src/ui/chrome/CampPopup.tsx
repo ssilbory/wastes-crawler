@@ -3,9 +3,10 @@ import type { CampJob, CampPlan, WastesWorld } from '../../data/schemas/cwn/inde
 import { confirmPlan, planFor } from '../../game/cwn/wastes/camp-plan.ts';
 import { livePicks } from '../../game/cwn/wastes/mod-crew.ts';
 import { modTeams, openProjects } from '../../game/cwn/wastes/mod-projects.ts';
+import { present } from '../../game/cwn/wastes/party.ts';
 import { camp } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
-import { campView } from '../../render/camp-view.ts';
+import { campView, type CampOption } from '../../render/camp-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { Pages } from '../Pages.tsx';
 import { Popup } from '../Popup.tsx';
@@ -17,6 +18,9 @@ import './wastes-page.css';
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
 const TABS = ['jobs', 'mods'] as const;
+
+/** An option's value in a row's select: its job, the mod job with the project's serial. */
+const valueOf = (o: CampOption): string => (o.project ? `${o.job}:${o.project}` : o.job);
 
 /**
  * Making camp: a job for each operator, from the last plan or the suggested one (rules: Chrome
@@ -38,11 +42,11 @@ export function CampPopup(props: {
   if (Object.keys(live).length < Object.keys(modWork).length) setModWork(live);
   const open = openProjects(ctx, world);
   const teams = modTeams(
-    world.crew.filter((o) => plan[o.id] === 'mod'),
+    present(world).filter((o) => plan[o.id] === 'mod'),
     open,
     modWork,
   );
-  /** A row's choice: its job, the mod job with the project's serial. */
+  /** A row's choice, as its select's value. */
   const chosen = (r: (typeof view.rows)[number]): string => {
     const job = plan[r.id] ?? 'sleep';
     if (job !== 'mod') return job;
@@ -84,7 +88,7 @@ export function CampPopup(props: {
                 {r.name}
                 {/* The select says it too, but a phone cuts that off. */}
                 <small class="camp-check" aria-hidden="true">
-                  {r.options.find((o) => o.job === chosen(r))?.check}
+                  {r.options.find((o) => valueOf(o) === chosen(r))?.check}
                 </small>
               </span>
               <select
@@ -92,21 +96,20 @@ export function CampPopup(props: {
                 value={chosen(r)}
                 onChange={(e) => choose(r.id, e.currentTarget.value)}
               >
-                {r.options.map((o) => {
-                  const value = o.project ? `${o.job}:${o.project}` : o.job;
-                  return (
-                    <option key={value} value={value}>
-                      {o.label}
-                    </option>
-                  );
-                })}
+                {r.options.map((o) => (
+                  <option key={valueOf(o)} value={valueOf(o)}>
+                    {o.label}
+                  </option>
+                ))}
               </select>
             </label>
           ))}
         </div>
       </Pages>
     ),
-    mods: () => <CampMods ctx={ctx} world={world} play={play} foot={night} />,
+    mods: () => (
+      <CampMods ctx={ctx} world={world} play={play} foot={night} plan={plan} onNight={onClose} />
+    ),
   };
   return (
     <Popup

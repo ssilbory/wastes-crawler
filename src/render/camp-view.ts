@@ -26,7 +26,7 @@ export interface CampOption {
   /** The mod job's project, by its serial. */
   project?: string;
   label: string;
-  /** The label's check and odds on their own, for where the label is cut off. */
+  /** The label's check and odds, or its mod, on their own, for where the label is cut off. */
   check?: string;
 }
 
@@ -81,6 +81,7 @@ function modOptions(o: WastesWorld['crew'][number], open: readonly OpenProject[]
     job: 'mod',
     project: p.project.serial,
     label: `${canLead(o, p) ? 'Work on' : 'Help with'} ${projectText(p)}`,
+    check: p.mod.name,
   }));
 }
 

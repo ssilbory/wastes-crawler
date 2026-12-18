@@ -10,6 +10,7 @@ import {
   fittedTank,
   type WastesContext,
 } from '../../game/cwn/wastes/world.ts';
+import { rigReason } from '../../render/split-view.ts';
 import { lowFuelWarning } from '../../render/wastes-info.ts';
 import { Pages } from '../Pages.tsx';
 import './rig-forms.css';
@@ -41,6 +42,7 @@ export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
         <h2>
           {ctx.rules.vehicles.rig.name}: {chassis}
         </h2>
+        {rigReason(w) && <p class="hint">{rigReason(w)}</p>}
         <dl class="rig-stats">
           {row('Hit points', `${w.rig.hp}/${s.hp}${disabled ? ` (disabled: ${recovery})` : ''}`)}
           {row('Speed', String(s.speed))}

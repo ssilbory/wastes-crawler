@@ -13,6 +13,7 @@ import { pack } from '../../game/cwn/wastes/party.ts';
 import { buyRemoteLink } from '../../game/cwn/wastes/paydata.ts';
 import { priceHere } from '../../game/cwn/wastes/sites.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { rigReason } from '../../render/split-view.ts';
 import { jobNote, jobPay, lockedLast, lockReason } from '../../render/job-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { cueDone } from '../sound.ts';
@@ -68,6 +69,9 @@ function Taken(props: Props & { job: Job }) {
   const { ctx, world, play, job } = props;
   const note = jobNote(ctx, world, job.id);
   const payable = cannotHandIn(ctx, world, job.id) === null;
+  const step = stepOf(ctx.jobs, world, job.id)?.kind;
+  // Cargo and escorts stay in the rig.
+  const waits = step === 'deliver' || step === 'escort' ? rigReason(world) : null;
   return (
     <>
       <p>{note?.text}</p>
@@ -82,6 +86,7 @@ function Taken(props: Props & { job: Job }) {
       {!payable && note?.status !== 'Completed' && (
         <p class="hint">{note?.where ?? note?.status}</p>
       )}
+      {waits && <p class="hint">{waits}</p>}
       {note?.status === 'Completed' && (
         <>
           {nextLines(ctx, world, job).map((line) => (

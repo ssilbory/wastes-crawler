@@ -10,9 +10,11 @@ import {
   type Program,
 } from '../../game/cwn/wastes/codesmith.ts';
 import { buyRemoteLink, sellPaydata } from '../../game/cwn/wastes/paydata.ts';
+import { onFoot, pack } from '../../game/cwn/wastes/party.ts';
 import { priceHere, siteHere } from '../../game/cwn/wastes/sites.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { hackRows } from '../../render/kit-rows.ts';
+import { elsewhereNote } from '../../render/split-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { Select } from '../builder/Field.tsx';
 import { cueDone } from '../sound.ts';
@@ -97,7 +99,9 @@ export function HackingPanel(props: {
     <section class="panel wastes-panel" aria-label="Hacking">
       <h2 class="sr-only">Hacking{codesmith ? ': codesmith here' : ''}</h2>
       <div class="wastes-panel-head">
-        <span>{world.stash.remoteLinks} remote link kits in the rig</span>
+        <span>
+          {pack(world).remoteLinks} remote link kits {onFoot(world) ? 'carried' : 'in the rig'}
+        </span>
         {codesmith && (
           <button
             type="button"
@@ -112,7 +116,8 @@ export function HackingPanel(props: {
       <ListDetail
         label="Hackers and paydata"
         items={rows}
-        note="Manage decks and move programs in each operator’s inventory."
+        empty={elsewhereNote(world, 'paydata')}
+        note={`Manage decks and move programs in each operator’s inventory. ${elsewhereNote(world, 'paydata') ?? ''}`}
         text={(row) => (
           <>
             <KeptPanels

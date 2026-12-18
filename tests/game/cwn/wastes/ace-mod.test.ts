@@ -4,9 +4,9 @@ import {
   aceOffers,
   aceStripProblem,
   buildAceMod,
-  stripAceMod,
 } from '../../../../src/game/cwn/wastes/ace-mod.ts';
-import { modOffers, removeMod } from '../../../../src/game/cwn/wastes/garage.ts';
+import { modOffers } from '../../../../src/game/cwn/wastes/garage.ts';
+import { removeMod, stripAceMod } from '../../../../src/game/cwn/wastes/strip.ts';
 import { upkeepPlan } from '../../../../src/game/cwn/wastes/mod-upkeep.ts';
 import { parseWastesWorld, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
 import {

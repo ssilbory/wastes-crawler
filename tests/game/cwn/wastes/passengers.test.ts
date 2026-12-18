@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { aceOffers, aceStripProblem } from '../../../../src/game/cwn/wastes/ace-mod.ts';
-import { removeMod } from '../../../../src/game/cwn/wastes/garage.ts';
+import { removeMod } from '../../../../src/game/cwn/wastes/strip.ts';
 import {
   aboard,
   restPassengers,

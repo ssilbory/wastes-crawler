@@ -167,23 +167,51 @@ describe('the crew’s rows and the status bar', () => {
     expect(toSpend(operator('c', { ...spent, skillPoints: 3 }))).toBe('3 skill points');
     const members = hudCrew(w);
     expect(members).toEqual([
-      { id: 'a', text: 'a 9/10', hurt: false },
-      { id: 'b', text: 'b 2/10 Frail Infected', hurt: true },
+      { id: 'a', text: 'a 9/10', hurt: false, place: null },
+      { id: 'b', text: 'b 2/10 Frail Infected', hurt: true, place: null },
     ]);
     expect(crewSummary(members)).toBe('Crew 2, 1 hurt');
     expect(crewSummary(members.slice(0, 1))).toBe('Crew 1');
   });
 
-  it('give the rig’s hit points, and say when it’s parked', () => {
+  it('give the rig’s hit points, but not to a party on foot', () => {
     const w = crew();
     const [rig] = hudVehicles(ctx, w);
     expect(rig).toEqual({ id: 'rig', text: `Rig ${w.rig.hp}/${w.rig.hp}`, hurt: false });
     w.rig.hp = 1;
     expect(leaveRig(ctx, w, { stay: [] })).toBeNull();
-    expect(hudVehicles(ctx, w)[0]).toMatchObject({
-      text: expect.stringMatching(/^Rig 1\/\d+, parked$/) as string,
-      hurt: true,
-    });
+    expect(hudVehicles(ctx, w)).toEqual([]);
+  });
+});
+
+describe('a split crew’s pages', () => {
+  it('show everyone with their place, and work on those here', () => {
+    const w = shop([tech('a', 1), tech('b', 1), tech('c', 1)]);
+    expect(leaveRig(tinyCtx, w, { stay: ['b', 'c'] })).toBeNull();
+    expect(crewRows(tinyCtx, w).map((r) => r.line.includes('at the rig'))).toEqual([
+      false,
+      true,
+      true,
+    ]);
+    const members = hudCrew(w);
+    expect(members[1]?.text).toMatch(/^b \d+\/\d+, at the rig$/);
+    expect(crewSummary(members)).toBe('Crew 3, 2 at the rig');
+    w.strain = { a: 1, b: 1 };
+    expect(strainedOf(w).map((o) => o.id)).toEqual(['a']);
+  });
+
+  it('keep the tabs of what is in the rig, and ask for no doctor for those there', () => {
+    const w = inTown([tech('a', 1), tech('b', 1)]);
+    expect(leaveRig(townCtx, w, { stay: ['b'] })).toBeNull();
+    w.frail = [{ id: 'b', tried: false }];
+    w.infected = ['b'];
+    expect(due(townTabs(townCtx, w, 0), 'doc')).toBeNull();
+    w.infected = ['a'];
+    expect(due(townTabs(townCtx, w, 0), 'doc')).toBe('someone to treat');
+    w.infected = [];
+    w.stash.magic = [{ uid: 'm', item: 'x', identified: false, charges: null, linked: null }];
+    const tabs = crewTabs(townCtx, w);
+    expect([keys(tabs).includes('magic'), due(tabs, 'magic')]).toEqual([true, null]);
   });
 });
 
