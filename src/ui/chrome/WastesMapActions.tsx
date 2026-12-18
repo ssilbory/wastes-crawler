@@ -87,7 +87,7 @@ export function WastesMapActions(props: {
           Drive to the rig · {home}
         </button>
       )}
-      {!busy && wreckAt(ctx, world) && (
+      {!busy && !world.away && wreckAt(ctx, world) && (
         <button
           type="button"
           disabled={!roomForFuel(ctx, world)}

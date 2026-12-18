@@ -120,11 +120,13 @@ describe('leaving the rig', () => {
     expect(leaveNotes(calm, w, view)).toEqual(view.notes);
     expect(leaveSummary(view, 60, 0)).toBe('2 go, 1 stays · 60 bullets');
     // Fuel is taken in tenths, so the most offered is what the summary shows and what is taken.
-    w.rig.spare = 2.25;
+    w.rig.spare = 1.25;
     const two = leaveView(calm, w, { stay: ['b', 'c'] });
-    expect(two.fuel).toBe(2.2);
-    expect(leaveSummary(two, 1, two.fuel)).toBe('1 goes, 2 stay · 1 bullet · 2.2 fuel');
+    expect(two.fuel).toBe(1.2);
+    expect(leaveSummary(two, 1, two.fuel)).toBe('1 goes, 2 stay · 1 bullet · 1.2 fuel');
     expect(leaveView(calm, w, { stay: ['c'], fuel: two.fuel }).problem).toBeNull();
+    w.rig.spare = 10;
+    expect(leaveView(calm, w, { stay: ['b', 'c'] }).fuel).toBe(calm.content.fuel.footUnits);
     w.freedCaptive = 'water-hauler';
     expect(leaveNotes(calm, w, view).at(-1)).toMatch(
       /is waiting on a seat, and will go their own way\.$/,

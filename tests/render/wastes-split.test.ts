@@ -28,7 +28,7 @@ describe('what leaving the rig offers', () => {
       going: ['a', 'b'],
       staying: ['c'],
       bullets: { share: 60, most: 90 },
-      fuel: 10,
+      fuel: 4,
       notes: [
         'On foot a hex takes 4 eighths of a day, 2 hexes a day, and burns no fuel.',
         'A party on foot fights on foot, and rests only in a settlement or at a gate.',

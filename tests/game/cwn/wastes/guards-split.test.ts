@@ -56,9 +56,11 @@ describe('guards when the crew splits', () => {
 
   it('can’t be the only ones to go', () => {
     const w = withGuard(crewOut(), 'g');
-    expect(leaveProblem(w, { stay: ['a', 'b', 'c'] })).toBe('someone has to go');
-    expect(leaveProblem(w, { stay: ['g'] })).toBeNull();
-    expect(leaveProblem(withCaptive(w), { stay: ['captive-water-hauler'] })).not.toBeNull();
+    expect(leaveProblem(calm, w, { stay: ['a', 'b', 'c'] })).toBe('someone has to go');
+    expect(leaveProblem(calm, w, { stay: ['g'] })).toBeNull();
+    expect(leaveProblem(calm, w, { stay: ['b', 'c'], fuel: 5 })).toBe('take from 0 to 4 fuel');
+    expect(leaveProblem(calm, w, { stay: ['b', 'c', 'g'], fuel: 3 })).toBe('take from 0 to 2 fuel');
+    expect(leaveProblem(calm, withCaptive(w), { stay: ['captive-water-hauler'] })).not.toBeNull();
   });
 });
 

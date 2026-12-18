@@ -7,7 +7,7 @@ import { findHideout } from '../../../../src/game/cwn/crawl/hideout-site.ts';
 import { here, type Crawl } from '../../../../src/game/cwn/crawl/levels.ts';
 import { raidCamp } from '../../../../src/game/cwn/crawl/raid-camp.ts';
 import type { Raid } from '../../../../src/game/cwn/crawl/raid.ts';
-import { leaveRig } from '../../../../src/game/cwn/wastes/leave.ts';
+import { footFuelMost, leaveRig } from '../../../../src/game/cwn/wastes/leave.ts';
 import { viewOf } from '../../../../src/game/cwn/wastes/map.ts';
 import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
 import { neighbors } from '../../../../src/rules/hex.ts';
@@ -38,7 +38,8 @@ export function byCamp(
     (x) => view.inside(x) && view.passable(x) && !view.site(x),
   ) as WastesWorld['position'];
   w.stash.bullets = 100;
-  if (leaveRig(ctx, w, { stay: [], bullets: 50, fuel: 4 })) throw new Error('can’t leave the rig');
+  const fuel = Math.min(4, footFuelMost(ctx, w, []));
+  if (leaveRig(ctx, w, { stay: [], bullets: 50, fuel })) throw new Error('can’t leave the rig');
   w.position = { col: h.col, row: h.row };
   if (opts.known !== false) w.leads = [id];
   w.steps = night ? ctx.content.raids.nightStep : 1;

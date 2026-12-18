@@ -171,6 +171,8 @@ export const WastesContentSchema = z.strictObject({
     tankUnits: z.record(VehicleSizeSchema, z.int().min(1)),
     /** Spare fuel the rig's bed holds in jerrycans (Sam's call: 3 spare tanks). */
     spareUnits: z.int().min(0),
+    /** Fuel units each operator or guard on foot can carry (Sam's call). */
+    footUnits: z.int().min(0),
     /** Percent of its tank a beaten foe vehicle leaves to siphon, rounded down (Sam's call). */
     rideSiphonPercent: z.int().min(0).max(100),
     /** Every trade post barters fuel for scrap (Sam's call): units a day, at times the fuel price. */

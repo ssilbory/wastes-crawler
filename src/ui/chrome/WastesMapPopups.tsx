@@ -15,6 +15,7 @@ import { scout, scouts } from '../../game/cwn/wastes/scout.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
 import { takeExit, type Payment } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { roomForFuel, siphonWreck, wreckAt } from '../../game/cwn/wastes/wrecks.ts';
 import type { Hex } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { PagedCard } from './PagedCard.tsx';
@@ -115,6 +116,16 @@ function HereActions(props: {
             onClick={() => act((w, rng) => searchForScrap(ctx, w, rng))}
           >
             Search for scrap · {ctx.content.camp.searchSteps} eighths
+          </button>
+        )}
+        {world.away && wreckAt(ctx, world) && (
+          <button
+            type="button"
+            disabled={!roomForFuel(ctx, world)}
+            title={roomForFuel(ctx, world) ? undefined : 'The party can carry no more fuel'}
+            onClick={() => act((w, rng) => siphonWreck(ctx, w, rng))}
+          >
+            Siphon the wreck
           </button>
         )}
         {world.away?.ride && (

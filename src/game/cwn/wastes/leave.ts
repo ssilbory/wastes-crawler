@@ -5,7 +5,7 @@ import { hexKey } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { syncJobs } from '../jobs/progress.ts';
 import { partWithFreed } from './captives.ts';
-import { guardsOf, needsRig } from './party.ts';
+import { guardsOf, needsRig, party, partyGuards } from './party.ts';
 import { busy, siteHere } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
 
@@ -24,8 +24,17 @@ export function evenShare(w: WastesWorld, stay: readonly string[]): number {
   return Math.floor((w.stash.bullets * going) / w.crew.length);
 }
 
+/** The most fuel a party can carry on foot: so much for each operator and guard in it. */
+export function footFuelMost(ctx: WastesContext, w: WastesWorld, stay?: readonly string[]): number {
+  const goers = stay
+    ? [...w.crew, ...guardsOf(w)].filter((x) => !stay.includes(x.id)).length
+    : party(w).length + partyGuards(w).length;
+  return goers * ctx.content.fuel.footUnits;
+}
+
 /** Why the crew can't leave the rig this way now, or null. */
 export function leaveProblem(
+  ctx: WastesContext,
   w: WastesWorld,
   { stay, bullets = 0, fuel = 0 }: Leaving,
 ): string | null {
@@ -37,12 +46,13 @@ export function leaveProblem(
   if (w.crew.every((o) => stay.includes(o.id))) return 'someone has to go';
   if (!Number.isInteger(bullets) || bullets < 0 || bullets > w.stash.bullets)
     return `take from 0 to ${w.stash.bullets} bullets`;
-  return fuel >= 0 && fuel <= w.rig.spare ? null : `take from 0 to ${w.rig.spare} fuel`;
+  const most = Math.min(w.rig.spare, footFuelMost(ctx, w, stay));
+  return fuel >= 0 && fuel <= most ? null : `take from 0 to ${most} fuel`;
 }
 
 /** Parks the rig where it stands: those staying keep it, and the rest go on foot. */
 export function leaveRig(ctx: WastesContext, w: WastesWorld, leaving: Leaving): string | null {
-  const why = leaveProblem(w, leaving);
+  const why = leaveProblem(ctx, w, leaving);
   if (why) return why;
   const { stay, bullets = evenShare(w, stay), fuel = 0 } = leaving;
   // Someone waiting on a seat can't wait with no one to put off.

@@ -2865,6 +2865,7 @@
       "large": 10
     },
     "spareUnits": 30,
+    "footUnits": 2,
     "rideSiphonPercent": 50,
     "barter": {
       "unitsPerDay": 10,
