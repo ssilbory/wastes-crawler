@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { build } from 'vite';
 import type { Harness } from './harness/pieces.tsx';
+import { steadyLoads } from './steady-loads.ts';
+
+test.beforeEach(({ page }) => steadyLoads(page));
 
 // The pager, the log that follows its newest line, and a popup around a pager, on a page of their
 // own: no screen shows them yet, and Vitest has no browser to measure rows in.
