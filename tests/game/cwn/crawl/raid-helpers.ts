@@ -42,6 +42,8 @@ export function byCamp(
   if (leaveRig(ctx, w, { stay: [], bullets: 50, fuel })) throw new Error('can’t leave the rig');
   w.position = { col: h.col, row: h.row };
   if (opts.known !== false) w.leads = [id];
+  // Six defenders, whatever the shipped count: the waves and pools below are counted from six.
+  w.hideouts[id] = { taken: false, defendersLeft: 6, ran: false };
   w.steps = night ? ctx.content.raids.nightStep : 1;
   return w;
 }

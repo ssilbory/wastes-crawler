@@ -24,8 +24,9 @@ describe('the shipped raider camps', () => {
   it('hold together: three a map, held harder and paying more the deeper they are', () => {
     expect(hideoutProblems(cwn, w, crawl)).toEqual([]);
     for (const m of w.maps) {
+      const held = w.magicMaps.includes(m.id) ? [9, 10, 14] : [10, 13, 19];
       expect(m.hideouts.map((h) => [h.defenders, h.lead])).toEqual(
-        Array(3).fill([[6, 8, 10][m.depth], [100, 200, 300][m.depth]]),
+        Array(3).fill([held[m.depth], [100, 200, 300][m.depth]]),
       );
     }
   });

@@ -291,6 +291,7 @@ describe('a raid’s vehicle and its record', () => {
 
   it('notes the defenders left on the world, keeping what it knew', () => {
     const w = raiding();
+    w.hideouts = {};
     raidOf(w).pool = 4;
     noteHideout(w, raidOf(w));
     expect(w.hideouts[JACKALS]).toEqual({ taken: false, defendersLeft: 4, ran: false });

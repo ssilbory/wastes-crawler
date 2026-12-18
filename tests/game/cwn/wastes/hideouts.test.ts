@@ -45,7 +45,11 @@ describe('a camp’s name and state', () => {
     expect(campName(jackals)).toBe("the Chrome Jackals' camp");
     expect(campName({ name: 'Bone yard' })).toBe('Bone yard');
     const w = inTown();
-    expect(hideoutState(w, jackals)).toEqual({ taken: false, defendersLeft: 6, ran: false });
+    expect(hideoutState(w, jackals)).toEqual({
+      taken: false,
+      defendersLeft: jackals.defenders,
+      ran: false,
+    });
     w.hideouts = { [JACKALS]: { taken: true, defendersLeft: 0, ran: true } };
     expect(hideoutState(w, jackals)).toEqual({ taken: true, defendersLeft: 0, ran: true });
   });

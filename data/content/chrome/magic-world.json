@@ -1328,7 +1328,7 @@
             "scrap": null,
             "fuel": null
           },
-          "defenders": 6,
+          "defenders": 9,
           "vehicle": "motorcycle",
           "lead": 100,
           "loot": {
@@ -1450,7 +1450,7 @@
             "scrap": null,
             "fuel": null
           },
-          "defenders": 6,
+          "defenders": 9,
           "vehicle": "car",
           "lead": 100,
           "loot": {
@@ -1572,7 +1572,7 @@
             "scrap": null,
             "fuel": null
           },
-          "defenders": 6,
+          "defenders": 9,
           "vehicle": "car",
           "lead": 100,
           "loot": {
@@ -2149,7 +2149,7 @@
             "scrap": null,
             "fuel": null
           },
-          "defenders": 8,
+          "defenders": 10,
           "vehicle": "car",
           "lead": 200,
           "loot": {
@@ -2271,7 +2271,7 @@
             "scrap": null,
             "fuel": null
           },
-          "defenders": 8,
+          "defenders": 10,
           "vehicle": "truck",
           "lead": 200,
           "loot": {
@@ -2393,7 +2393,7 @@
             "scrap": null,
             "fuel": null
           },
-          "defenders": 8,
+          "defenders": 10,
           "vehicle": "car",
           "lead": 200,
           "loot": {
@@ -2946,7 +2946,7 @@
             "scrap": null,
             "fuel": null
           },
-          "defenders": 10,
+          "defenders": 14,
           "vehicle": "truck",
           "lead": 300,
           "loot": {
@@ -3072,7 +3072,7 @@
             "scrap": null,
             "fuel": null
           },
-          "defenders": 10,
+          "defenders": 14,
           "vehicle": "truck",
           "lead": 300,
           "loot": {
@@ -3198,7 +3198,7 @@
             "scrap": null,
             "fuel": null
           },
-          "defenders": 10,
+          "defenders": 14,
           "vehicle": "apc",
           "lead": 300,
           "loot": {

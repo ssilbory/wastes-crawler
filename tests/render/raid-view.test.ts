@@ -29,7 +29,7 @@ describe('camp leads in town', () => {
     expect(leadRows(ctx, w)[0]).toMatchObject({
       line: "The Chrome Jackals' camp · known",
       detail: expect.stringMatching(
-        /^At 16,4, with a motorcycle parked and about [567] holding it\.$/,
+        /^At 16,4, with a motorcycle parked and about (9|10|11) holding it\.$/,
       ),
       problem: 'The crew already knows where it is.',
     });
