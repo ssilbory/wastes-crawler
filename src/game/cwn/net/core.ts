@@ -10,7 +10,7 @@ import { groupSize } from '../wastes/meetings.ts';
 import { beatBoss, bossFight, checkCleared, rungOf } from '../crawl/ladder.ts';
 import { featureKey, here, type Crawl, type SiteState } from '../crawl/levels.ts';
 import { syncJobs } from '../jobs/progress.ts';
-import { haul } from '../wastes/encounters.ts';
+import { haul } from '../wastes/spoils.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
 import { netAlerted } from './graph.ts';
 

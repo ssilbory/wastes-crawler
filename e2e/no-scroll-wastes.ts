@@ -16,8 +16,8 @@ async function checkPopup(page: Page, name: string, title = name) {
 }
 
 const FREED = `w.freedCaptive = 'convoy-driver';
-  w.passengers = ['water-hauler', 'gate-clerk', 'rig-mechanic', 'fence-watcher'].map((source, i) => (
-    { id: 'captive-' + source, kind: 'captive', source, name: 'Captured ' + source, npc: 'unaffiliated-street-thug', hp: 2 + i }));`;
+  w.passengers = [...w.passengers.filter((p) => p.kind === 'guard'), ...['water-hauler', 'gate-clerk', 'rig-mechanic', 'fence-watcher'].map((source, i) => (
+    { id: 'captive-' + source, kind: 'captive', source, name: 'Captured ' + source, npc: 'unaffiliated-street-thug', hp: 2 + i }))];`;
 const MET = (entry: number) => `w.freedCaptive = null;
   w.encounter = { entry: ${entry}, count: 4, hostile: true, scouted: false, caught: false };`;
 

@@ -121,7 +121,7 @@ export function EncounterActions(props: Props) {
           </button>
         )}
       {!enc.hostile && (
-        <button type="button" onClick={() => play((w) => passBy(w))}>
+        <button type="button" onClick={() => play((w, rng) => passBy(ctx, w, rng))}>
           {onFoot(world) ? 'Walk on' : 'Drive on'}
         </button>
       )}

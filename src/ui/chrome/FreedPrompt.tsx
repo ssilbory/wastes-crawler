@@ -64,7 +64,7 @@ export function FreedPrompt(props: {
               <PassengerEntry
                 ctx={ctx}
                 passenger={p}
-                action="Put off to make room"
+                action={p.kind === 'guard' ? 'Dismiss to make room' : 'Put off to make room'}
                 onPutOff={() => play((w, rng) => makeRoom(ctx, w, rng, p.id))}
               />
             </li>

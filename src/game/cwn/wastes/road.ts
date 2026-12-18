@@ -9,13 +9,14 @@ import { attack, isUp } from '../combat/attack.ts';
 import { startBattle } from '../combat/round.ts';
 import type { Combatant } from '../combat/types.ts';
 import { vehicleStats } from '../vehicles.ts';
+import { hired } from '../combat/harm.ts';
 import { bringBackCrew } from './aftermath.ts';
 import { bringBackPassengers } from './parting.ts';
 import { viewOf } from './map.ts';
 import { onFoot, present } from './party.ts';
 import { foeSkill } from './meetings.ts';
-import { beaten, nextFight } from './rig-fights.ts';
-import { crewSide, footFoes, passengerSide } from './road-fight.ts';
+import { defendersFell, nextFight } from './rig-fights.ts';
+import { crewSide, footFoes, guardSide, passengerSide } from './road-fight.ts';
 import { addLog, rigStats, type WastesContext } from './world.ts';
 
 const lineOf = (ctx: WastesContext, w: WastesWorld) =>
@@ -90,6 +91,7 @@ export function driveOff(ctx: WastesContext, w: WastesWorld, rng: Rng): string |
   const band = enc.scouted ? 'far' : 'close';
   const b = startBattle(rng, [
     ...crewSide(ctx, w, band, true),
+    ...guardSide(ctx, w, band, true),
     ...passengerSide(ctx, w, band, true),
     ...footFoes(ctx, e, enc.count, band),
   ]);
@@ -102,6 +104,7 @@ export function driveOff(ctx: WastesContext, w: WastesWorld, rng: Rng): string |
     }
   }
   for (const line of b.log) addLog(w, line);
+  if (b.combatants.some(hired)) enc.guarded = true;
   bringBackCrew(w, b, rng);
   bringBackPassengers(ctx, w, b, rng);
   if (w.over) {
@@ -113,9 +116,7 @@ export function driveOff(ctx: WastesContext, w: WastesWorld, rng: Rng): string |
     addLog(w, 'The rig drives off.');
     nextFight(ctx, w, rng);
   } else if (present(w).length === 0) {
-    // No one at a parked rig lived to fight on.
-    w.encounter = null;
-    beaten(ctx, w, w.away, false);
+    defendersFell(ctx, w, enc);
     nextFight(ctx, w, rng);
   } else {
     enc.caught = true;

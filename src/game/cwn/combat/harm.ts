@@ -94,7 +94,7 @@ function fall(
     // 6.2.4: destroyed, it vanishes.
     c.status = 'destroyed';
     b.log.push(`${c.name} is destroyed and vanishes.`);
-  } else if (c.kind === 'npc') {
+  } else if (c.kind === 'npc' && !hired(c)) {
     c.status = 'dead';
     b.log.push(`${c.name} is killed.`);
   } else if (c.frail) {

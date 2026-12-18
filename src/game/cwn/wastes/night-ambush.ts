@@ -21,25 +21,32 @@ export interface Ambush {
 const mindless = (ctx: WastesContext, e: WastesEncounter): boolean =>
   e.kind === 'creature' && ctx.content.creatures.some((c) => c.id === e.id && c.mindless);
 
+const twoDice = (rng: Rng): number => rollDice(rng, 2, 6).reduce((a, b) => a + b, 0);
+
 /** 1.6.1 Alert: an operator who can't be surprised wakes the crew. */
 const alert = (w: WastesWorld): boolean =>
   party(w).some((o) => canWork(o) && o.foci.some((f) => f.id === 'alert'));
 
-/** Whether any watcher's Wis/Notice beats the foes' one 2d6 + skill modifier roll; PCs win ties (2.3.4). */
+/**
+ * Whether any watcher's Wis/Notice, or a guard's 2d6 + skill bonus (2.3.2), beats the foes' one
+ * 2d6 + skill modifier roll; the crew wins ties (2.3.4).
+ */
 function watchSpots(
   ctx: WastesContext,
   w: WastesWorld,
   rng: Rng,
   plan: CampPlan,
   e: WastesEncounter,
+  guards: readonly number[],
 ): boolean {
   const watchers = party(w).filter((o) => plan[o.id] === 'watch' && canWork(o));
-  if (watchers.length === 0) return false;
+  if (watchers.length + guards.length === 0) return false;
   const sneak =
-    e.kind === 'machine'
-      ? ctx.content.camp.machineSneak
-      : rollDice(rng, 2, 6).reduce((a, b) => a + b, 0) + foeSkill(ctx, e);
-  return watchers.some((o) => cwnPcWinsOpposed(jobCheck(ctx, o, 'watch', rng), sneak));
+    e.kind === 'machine' ? ctx.content.camp.machineSneak : twoDice(rng) + foeSkill(ctx, e);
+  return (
+    watchers.some((o) => cwnPcWinsOpposed(jobCheck(ctx, o, 'watch', rng), sneak)) ||
+    guards.some((skill) => cwnPcWinsOpposed(twoDice(rng) + skill, sneak))
+  );
 }
 
 /** Tonight's ambush, if any: no one comes at a gate, settlement, or crawl site. */
@@ -48,12 +55,14 @@ export function nightAmbush(
   w: WastesWorld,
   rng: Rng,
   plan: CampPlan,
+  /** The skill bonuses of guards on watch. */
+  guards: readonly number[] = [],
 ): Ambush | null {
   if (siteHere(ctx, w)) return null;
   const entry = rollEncounter(ctx, w, w.position, rng);
   if (entry < 0) return null;
   const e = viewOf(ctx.content, w.map).map.encounters[entry] as WastesEncounter;
   if (mindless(ctx, e)) return null;
-  const seen = alert(w) || watchSpots(ctx, w, rng, plan, e) ? 'spotted' : 'surprised';
+  const seen = alert(w) || watchSpots(ctx, w, rng, plan, e, guards) ? 'spotted' : 'surprised';
   return { entry, seen };
 }

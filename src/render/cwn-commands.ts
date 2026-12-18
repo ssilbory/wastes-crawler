@@ -155,7 +155,7 @@ export function commandsFor(b: Battle, c: Combatant, t: Combatant | undefined): 
             weapon,
           },
         );
-      if (w.magazine !== null && !vehicle)
+      if (w.magazine !== null)
         add('Gun', `Reload ${w.name}`, { kind: 'reload', actor: c.id, weapon });
     });
   }

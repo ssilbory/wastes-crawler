@@ -2,7 +2,8 @@
 // Spirits: vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt 6.2.3, gone when the summoner dies.
 import type { Away, Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { livePicks } from './mod-crew.ts';
-import { packs, party } from './party.ts';
+import { packs, party, partyGuards } from './party.ts';
+import { removePassenger } from './passengers.ts';
 import { addLog } from './world.ts';
 
 export const without = <T>(r: Record<string, T>, id: string): Record<string, T> =>
@@ -54,8 +55,14 @@ export function playFromRig(w: WastesWorld, away: Away): void {
   const { finds } = away;
   const linked = finds.magic.filter((m) => m.linked !== null);
   const held = finds.paydata.filter((d) => d.holder !== undefined);
+  // Guards come in with the survivors, and are gone if there are none.
+  const survivors = party(w);
+  const gone = survivors.length === 0 ? partyGuards(w) : [];
+  for (const g of gone) removePassenger(w, g.id);
+  if (gone.length > 0) addLog(w, `Gone with the party: ${gone.map((g) => g.name).join(', ')}.`);
   w.handover = {
-    brought: party(w).map((o) => o.name),
+    brought: [...survivors, ...partyGuards(w)].map((o) => o.name),
+    guardsLost: gone.map((g) => g.name),
     bullets: away.bullets,
     scrap: finds.scrap,
     fuel: away.fuel,

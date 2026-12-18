@@ -108,7 +108,9 @@ export function whyNot(b: Battle, a: Action): string | null {
   if (isGracedAction(a)) return gracedWhyNot(b, actor, a);
   // Weapon mods ready a passenger's attack; the driver makes none.
   if (isGearAction(a)) return actor.driving ? 'the driver is busy driving' : gearWhyNot(actor, a);
-  if (actor.aboard && a.kind !== 'attack' && a.kind !== 'first-aid')
+  // The crew's side reload their own guns aboard; foes don't.
+  const reloads = a.kind === 'reload' && actor.side === 'party';
+  if (actor.aboard && a.kind !== 'attack' && a.kind !== 'first-aid' && !reloads)
     return 'not while aboard a vehicle';
   if (actor.driving) return 'the driver is busy driving';
   if (actor.fixed && (a.kind === 'move' || a.kind === 'charge' || a.kind === 'withdraw'))

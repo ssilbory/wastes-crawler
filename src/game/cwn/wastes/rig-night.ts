@@ -12,17 +12,25 @@ import { foeName, groupSize } from './meetings.ts';
 import { encounterKey, noteMet } from './known-foes.ts';
 import { viewOf } from './map.ts';
 import { nightAmbush } from './night-ambush.ts';
-import { rigCrew } from './party.ts';
+import { rigCrew, rigGuards, rigManned } from './party.ts';
+import { statLine } from './passengers.ts';
 import { addLog, type WastesContext } from './world.ts';
 
-const quiet: RigNight = { event: 'quiet', entry: null, fuel: 0, bullets: 0, scrap: 0 };
+export const quiet: RigNight = { event: 'quiet', entry: null, fuel: 0, bullets: 0, scrap: 0 };
 
 /** Thieves go through the rig: never for what's carried for a job, nor the rig itself. */
-export function rob(ctx: WastesContext, w: WastesWorld, away: Away): void {
+export function rob(
+  ctx: WastesContext,
+  w: WastesWorld,
+  away: Away,
+  /** Whether a hired guard fought them for it. */
+  guarded = false,
+): void {
   const { rig, stash } = w;
   const took = thievesTake(
     { spare: rig.spare, tank: rig.fuel, bullets: stash.bullets, scrap: stash.scrap },
     ctx.content.thieves,
+    guarded ? ctx.content.thievesGuarded : undefined,
   );
   rig.spare -= took.spare;
   rig.fuel -= took.tank;
@@ -57,8 +65,9 @@ export function rigNight(ctx: WastesContext, w: WastesWorld, away: Away, rng: Rn
         { ...w, crew, position: away.rigAt, away: null },
         rng,
         Object.fromEntries(crew.map((o) => [o.id, 'watch'])),
+        rigGuards(w).map((g) => statLine(ctx, g).skill),
       );
-  if (ambush && crew.length === 0) rob(ctx, w, away);
+  if (ambush && !rigManned(w)) rob(ctx, w, away);
   else if (ambush) {
     const { entry, seen } = ambush;
     const e = viewOf(ctx.content, w.map).map.encounters[entry] as WastesEncounter;

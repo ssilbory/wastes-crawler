@@ -1,16 +1,18 @@
-// Foes for a Chrome Wastes fight, and passengers on the crew's side: SRD stat blocks
+// Foes for a Chrome Wastes fight, and passengers and guards on the crew's side: SRD stat blocks
 // (vendor/cwn-srd/ 5.3.0 to 5.6.0) and rogue machines, feral drones fighting on their own
 // (3.8.4.1; Sam's call).
 import type {
   CwnData,
   CwnWeapon,
   DroneRules,
+  Guard,
   Machine,
   Npc,
   Passenger,
 } from '../../../data/schemas/cwn/index.ts';
 import type { Band } from '../../../rules/cwn/bands.ts';
 import { autonomousAttackBonus } from '../../../rules/cwn/drones.ts';
+import { NPC_STRAIN_MAX } from '../../../rules/cwn/injury.ts';
 import { droneStats } from '../drones.ts';
 import { base, twoHandedGun } from './setup.ts';
 import type { Combatant, CombatWeapon } from './types.ts';
@@ -102,6 +104,27 @@ export function passengerCombatant(
     weapons: [],
     morale: null,
     skills: { exert: npc.skill },
+  };
+}
+
+/**
+ * A hired guard: their stat block, as hurt and strained as they are. Their skill bonus is for
+ * getting clear of a vehicle (2.3.2), never for driving one.
+ */
+export function guardCombatant(
+  data: CwnData,
+  npc: Npc,
+  g: Pick<Guard, 'id' | 'name' | 'hp' | 'strain'>,
+  band: Band,
+): Combatant {
+  return {
+    ...npcCombatant(data, npc, 0, band),
+    id: g.id,
+    name: g.name,
+    hp: g.hp,
+    side: 'party',
+    skills: { exert: npc.skill },
+    strain: { taken: 0, room: Math.max(0, NPC_STRAIN_MAX - g.strain) },
   };
 }
 

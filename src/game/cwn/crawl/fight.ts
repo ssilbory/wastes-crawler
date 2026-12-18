@@ -16,10 +16,11 @@ import { base } from '../combat/setup.ts';
 import type { Battle, Combatant, CombatWeapon } from '../combat/types.ts';
 import { syncJobs } from '../jobs/progress.ts';
 import { bringBackCrew } from '../wastes/aftermath.ts';
-import { spoils } from '../wastes/encounters.ts';
+import { spoils } from '../wastes/spoils.ts';
 import { creatureGroup } from '../combat/creatures.ts';
 import { npcCombatant } from '../combat/foes.ts';
-import { crewSide, footFoes } from '../wastes/road-fight.ts';
+import { bringBackPassengers } from '../wastes/parting.ts';
+import { crewSide, footFoes, guardSide } from '../wastes/road-fight.ts';
 import { crawlFightKeys, noteBeaten, noteMet } from '../wastes/known-foes.ts';
 import { takeLoot } from './act.ts';
 import { beatBoss, checkCleared, rungOf } from './ladder.ts';
@@ -141,7 +142,8 @@ export function beginCrawlFight(ctx: WastesContext, w: WastesWorld, rng: Rng): B
       ) as CrawlSentry;
       return { ...sentryCombatant(ctx.data, s), id: `held-${r.node}`, side: 'party' as const };
     });
-  const b = startBattle(rng, [...crew, ...held, ...foes]);
+  const guards = guardSide(ctx, w, 'close', false);
+  const b = startBattle(rng, [...crew, ...guards, ...held, ...foes]);
   b.access = { ...w.access };
   b.warden = wardenOf(ctx, (w.crawl as Crawl).site);
   return b;
@@ -157,6 +159,7 @@ export function endCrawlFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng
   bringBackCrew(w, b, rng);
   // A party all dead left play to those at the rig (losses.ts).
   if (w.over || !w.crawl) return;
+  bringBackPassengers(ctx, w, b, rng);
   crawl.fight = null;
   if (b.winner === 'party') {
     if (!b.escaped) noteBeaten(w, crawlFightKeys(ctx, fight));
@@ -183,7 +186,7 @@ export function endCrawlFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng
   const fought = w.crew.some((o) => b.combatants.some((c) => c.id === o.id));
   if (b.winner === 'enemy' && fought) {
     w.crawl = null;
-    beaten(ctx, w, w.away, true);
+    beaten(ctx, w, w.away, true, false);
     nextFight(ctx, w, rng);
   }
 }

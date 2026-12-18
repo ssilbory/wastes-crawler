@@ -11,7 +11,12 @@ import type {
   Creature,
 } from '../../../data/schemas/cwn/index.ts';
 import type { Band } from '../../../rules/cwn/bands.ts';
-import { machineCombatant, npcCombatant, passengerCombatant } from '../combat/foes.ts';
+import {
+  guardCombatant,
+  machineCombatant,
+  npcCombatant,
+  passengerCombatant,
+} from '../combat/foes.ts';
 import { droneCombatant, operatorCombatant } from '../combat/setup.ts';
 import type { Combatant } from '../combat/types.ts';
 import { board, vehicleCombatant } from '../combat/vehicles.ts';
@@ -21,7 +26,7 @@ import { effortLeft, strainRoom, usesOf } from './magic.ts';
 import { spiritsToFight } from './spirits.ts';
 import { creatureGroup } from '../combat/creatures.ts';
 import { possess } from '../combat/possession.ts';
-import { ammo, onFoot, present } from './party.ts';
+import { ammo, onFoot, present, presentGuards } from './party.ts';
 import { statLine } from './passengers.ts';
 import { equipMagic } from './magic-gear.ts';
 import { rigDesign, rigStats, type WastesContext } from './world.ts';
@@ -93,8 +98,23 @@ export function crewSide(
   return combatants;
 }
 
+const seat = (w: WastesWorld, inRig: boolean) => (inRig && w.rig.hp > 0 ? RIG : null);
+
+/** The guards with the group being played (combat/foes.ts), in the rig's seats if it's there. */
+export const guardSide = (
+  ctx: WastesContext,
+  w: WastesWorld,
+  band: Band,
+  inRig: boolean,
+): Combatant[] =>
+  presentGuards(w).map((g) => ({
+    ...guardCombatant(ctx.data, statLine(ctx, g), g, band),
+    aboard: seat(w, inRig),
+  }));
+
 /**
- * The passengers (combat/foes.ts), in the rig's seats if it's in the fight, else with the crew.
+ * The passengers who don't fight (combat/foes.ts), in the rig's seats if it's in the fight, else
+ * with the crew.
  * They stay with a parked rig, out of a party's fights.
  */
 export function passengerSide(
@@ -103,9 +123,10 @@ export function passengerSide(
   band: Band,
   inRig: boolean,
 ): Combatant[] {
-  return (onFoot(w) ? [] : w.passengers).map((p) => ({
+  const riders = w.passengers.filter((p) => p.kind !== 'guard');
+  return (onFoot(w) ? [] : riders).map((p) => ({
     ...passengerCombatant(ctx.data, statLine(ctx, p), p, band),
-    aboard: inRig && w.rig.hp > 0 ? RIG : null,
+    aboard: seat(w, inRig),
   }));
 }
 

@@ -10,6 +10,7 @@ import type {
 import { monthlyMaintenance, rollComplication } from '../../../rules/cwn/cyber.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { needsNoUpkeep } from '../mod-effects.ts';
+import { payGuards } from './guards.ts';
 import { payFromStash } from './money.ts';
 import { party, rigCrew } from './party.ts';
 import { addLog, type WastesContext } from './world.ts';
@@ -85,8 +86,9 @@ export function maintainCyber(ctx: WastesContext, w: WastesWorld, rng: Rng): voi
   w.cyberCare = care;
 }
 
-/** A day's upkeep: the month's living, then the cyber. */
+/** A day's upkeep: the month's living, the guards' wages, then the cyber. */
 export function dailyCare(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
   payLiving(ctx, w);
+  payGuards(ctx, w);
   maintainCyber(ctx, w, rng);
 }

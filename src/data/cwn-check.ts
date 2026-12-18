@@ -1,5 +1,6 @@
 // Referential checks for the authored Chrome Wastes content against data/cwn-srd.
 import { captiveProblems } from './captives-check.ts';
+import { guardProblems } from './guards-check.ts';
 import type {
   CwnData,
   CyberRules,
@@ -146,7 +147,12 @@ export function wastesProblems(cwn: CwnData, w: WastesContent): string[] {
   const m = w.magicStart;
   if (m && passable(m.map, m.col, m.row) !== true)
     problems.push('magicStart: not on passable land');
-  return [...problems, ...creatureProblems(cwn, w), ...captiveProblems(cwn, w)];
+  return [
+    ...problems,
+    ...creatureProblems(cwn, w),
+    ...captiveProblems(cwn, w),
+    ...guardProblems(cwn, w),
+  ];
 }
 
 /** Problems with data/content/chrome/magic-rules.json: unknown or repeated spells, unknown powers. */

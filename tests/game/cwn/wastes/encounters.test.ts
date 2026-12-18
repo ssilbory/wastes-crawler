@@ -78,11 +78,11 @@ describe('meeting foes (CWN 5.1.0)', () => {
 
   it('lets the rig drive past the peaceable only', () => {
     const w = fresh();
-    expect(passBy(w)).toBe('there is no one here');
+    expect(passBy(tinyCtx, w, scriptedRng([]))).toBe('there is no one here');
     w.encounter = { entry: 0, count: 1, hostile: true, scouted: false, caught: false };
-    expect(passBy(w)).toBe('they won’t let the rig pass');
+    expect(passBy(tinyCtx, w, scriptedRng([]))).toBe('they won’t let the rig pass');
     w.encounter.hostile = false;
-    expect(passBy(w)).toBeNull();
+    expect(passBy(tinyCtx, w, scriptedRng([]))).toBeNull();
     expect(w.encounter).toBeNull();
   });
 });

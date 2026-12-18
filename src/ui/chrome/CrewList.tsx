@@ -6,18 +6,23 @@ import { elsewhere } from '../../game/cwn/wastes/party.ts';
 import { aboard } from '../../game/cwn/wastes/passengers.ts';
 import { rigStats, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import { crewRows, toSpend } from '../../render/campaign-view.ts';
+import { wageText } from '../../render/guard-view.ts';
 import { hasLevelChoices, levelProgress } from '../../render/level-progress.ts';
 import { passengerNote } from '../../render/passenger-view.ts';
 import { rigReason } from '../../render/split-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { ConfirmButton } from '../confirm.tsx';
+import { GuardActions, GuardText } from './GuardEntry.tsx';
 import { LevelUpDialog } from './LevelUpDialog.tsx';
 import { ListDetail } from './ListDetail.tsx';
 import type { OpenSheet } from './CharacterDialog.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
-/** Everyone in the rig or away from it: the crew's level-ups (CWN 2.7.1), Frailty, and sheets, and passengers. */
+/**
+ * Everyone in the rig or away from it: the crew's level-ups (CWN 2.7.1), Frailty, and sheets, the
+ * hired guards and their wages, and passengers.
+ */
 export function CrewList(props: {
   ctx: WastesContext;
   world: WastesWorld;
@@ -58,12 +63,16 @@ export function CrewList(props: {
   return (
     <section class="panel wastes-panel" aria-label="The crew">
       <h2 class="sr-only">The crew</h2>
+      {world.passengers.some((p) => p.kind === 'guard') && (
+        <p class="hint panel-note">{wageText(world)}</p>
+      )}
       <ListDetail
         label="Aboard"
         items={crewRows(ctx, world)}
         show={props.show}
         text={(row) => {
           if (row.kind === 'operator') return operatorText(row.operator);
+          if (row.kind === 'guard') return <GuardText ctx={ctx} world={world} guard={row.guard} />;
           const note = passengerNote(ctx, row.passenger);
           return (
             <>
@@ -79,6 +88,8 @@ export function CrewList(props: {
           );
         }}
         actions={(row) => {
+          if (row.kind === 'guard')
+            return <GuardActions ctx={ctx} world={world} guard={row.guard} play={play} />;
           if (row.kind === 'passenger') {
             const note = passengerNote(ctx, row.passenger);
             if (parked)

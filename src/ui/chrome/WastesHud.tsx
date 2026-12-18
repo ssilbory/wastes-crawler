@@ -105,7 +105,7 @@ export function WastesHud(props: {
         onScreen={props.onScreen}
         compact
       />
-      {listing && <CrewPopup world={w} onClose={() => setListing(false)} />}
+      {listing && <CrewPopup ctx={ctx} world={w} onClose={() => setListing(false)} />}
     </section>
   );
 }

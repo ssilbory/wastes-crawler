@@ -26,10 +26,10 @@ export type RigStores = Record<'spare' | 'tank' | 'bullets' | 'scrap', number>;
 
 /**
  * What thieves take from a parked rig (docs/rules-adaptation.md, Chrome Wastes: Rig nights), by
- * percents: whole bullets and scrap, rounded down.
+ * percents, and the percent of that a guarded rig loses: whole bullets and scrap, rounded down.
  */
-export function thievesTake(held: RigStores, percents: RigStores): RigStores {
-  const share = (k: keyof RigStores) => (held[k] * percents[k]) / 100;
+export function thievesTake(held: RigStores, percents: RigStores, of = 100): RigStores {
+  const share = (k: keyof RigStores) => (held[k] * percents[k] * of) / 10000;
   return {
     spare: share('spare'),
     tank: share('tank'),

@@ -5,6 +5,7 @@ import { toPartyTurn } from '../../game/cwn/combat/ai.ts';
 import type { Battle } from '../../game/cwn/combat/types.ts';
 import { dropLostJobs, showTargets } from '../../game/cwn/jobs/progress.ts';
 import { dropLostCaptives } from '../../game/cwn/wastes/captives.ts';
+import { dropLostGuards } from '../../game/cwn/wastes/guards.ts';
 import { dropLostProjects } from '../../game/cwn/wastes/mod-projects.ts';
 import { beginFight, endFight } from '../../game/cwn/wastes/encounters.ts';
 import type { SheetTab } from '../../render/sheet-rows.ts';
@@ -72,6 +73,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
     dropLostJobs(ctx, saved);
     dropLostProjects(ctx, saved);
     dropLostCaptives(ctx, saved);
+    dropLostGuards(ctx, saved);
     showTargets(ctx, saved);
     return saved;
   });

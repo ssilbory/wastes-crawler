@@ -313,6 +313,53 @@ describe('aboard a vehicle', () => {
     expect(nth(t.weapons, 0).loaded).toBe(6);
   });
 
+  it('lets a passenger reload their own gun from their own rounds, as on foot', () => {
+    const { b, d, g } = road();
+    const reload = (actor: Combatant) => whyNot(b, { kind: 'reload', actor: actor.id, weapon: 0 });
+    const gun = nth(g.weapons, 0);
+    expect(reload(g)).toBe('nothing to reload');
+    gun.loaded = 0;
+    nth(d.weapons, 0).loaded = 0;
+    expect([reload(g), reload(d)]).toEqual([null, 'the driver is busy driving']);
+    g.spareRounds = 0;
+    expect(reload(g)).toBe('no spare rounds');
+    g.spareRounds = 3;
+    act(b, createRng('x'), { kind: 'reload', actor: g.id, weapon: 0 });
+    expect([gun.loaded, g.spareRounds, g.mainUsed, g.moveUsed]).toEqual([3, 0, true, false]);
+  });
+
+  it('keeps a quick reload quick aboard', () => {
+    const { b, g } = road();
+    const gun = nth(g.weapons, 0);
+    Object.assign(gun, { quickReload: true, loaded: 0 });
+    act(b, createRng('x'), { kind: 'reload', actor: g.id, weapon: 0 });
+    expect([g.mainUsed, g.moveUsed]).toEqual([false, true]);
+    Object.assign(g, { moveUsed: false, skills: { shoot: 1 } });
+    gun.loaded = 0;
+    act(b, createRng('x'), { kind: 'reload', actor: g.id, weapon: 0 });
+    expect([g.mainUsed, g.moveUsed]).toEqual([false, false]);
+  });
+
+  it('has a passenger on auto reload their own gun when no mount is left to man', () => {
+    const { b, v, g } = road();
+    v.weapons = [];
+    const gun = nth(g.weapons, 0);
+    gun.loaded = 0;
+    autoTurn(b, createRng('x'), g);
+    expect([gun.loaded, g.spareRounds, g.mainUsed]).toEqual([8, 8, true]);
+    expect(b.log).toEqual(['g reloads Heavy Pistol.']);
+  });
+
+  it('leaves a foe’s own empty gun empty aboard', () => {
+    const { b, t, e } = road();
+    t.weapons = [];
+    e.driving = false;
+    nth(e.weapons, 0).loaded = 0;
+    b.turn = 'enemy';
+    autoTurn(b, createRng('x'), e);
+    expect(nth(e.weapons, 0).loaded).toBe(0);
+  });
+
   it('lets people climb out with their Move action', () => {
     const { b, g, v } = road();
     expect(whyNot(b, { kind: 'bail-out', actor: g.id })).toBeNull();

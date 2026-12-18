@@ -8,7 +8,7 @@ import {
   effortLeft,
   prepare,
 } from '../../game/cwn/wastes/magic.ts';
-import { present } from '../../game/cwn/wastes/party.ts';
+import { everyPatient } from '../../game/cwn/wastes/patients.ts';
 import { rigStats, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import { rigReason } from '../../render/split-view.ts';
 import type { Rng } from '../../rules/rng.ts';
@@ -21,7 +21,8 @@ type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 export function Mage(props: { ctx: WastesContext; world: WastesWorld; o: Operator; play: Play }) {
   const { ctx, world, o, play } = props;
   const [picked, setPicked] = useState<string[]>(o.prepared);
-  const [patient, setPatient] = useState(present(world)[0]?.id ?? '');
+  const patients = everyPatient(ctx, world);
+  const [patient, setPatient] = useState(patients[0]?.id ?? '');
   const left = effortLeft(ctx, world, o);
   const max = effortCap(ctx, world, o);
   const known = ctx.data.spells.filter((s) => o.spells.includes(s.id));
@@ -66,7 +67,7 @@ export function Mage(props: { ctx: WastesContext; world: WastesWorld; o: Operato
           <Select
             label="Heal Injury on"
             value={patient}
-            options={present(world).map((x) => ({
+            options={patients.map((x) => ({
               value: x.id,
               label: `${x.name} (${x.hp}/${x.maxHp})`,
             }))}

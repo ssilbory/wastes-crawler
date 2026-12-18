@@ -70,9 +70,9 @@ describe('a passenger’s rest (CWN 2.5.3)', () => {
     const p = nth(w.passengers, 0);
     expect(p).toMatchObject({ id: 'captive-water-hauler', hp: 5 });
     p.hp = 1;
-    restPassengers(ctx, w);
+    restPassengers(ctx, w, () => true);
     expect(nth(w.passengers, 0).hp).toBeGreaterThan(1);
-    for (let i = 0; i < 9; i++) restPassengers(ctx, w);
+    for (let i = 0; i < 9; i++) restPassengers(ctx, w, () => true);
     expect(nth(w.passengers, 0).hp).toBe(statLine(ctx, p).hp);
   });
 

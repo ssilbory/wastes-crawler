@@ -6,12 +6,16 @@ import { captiveName, freedWaiting } from '../game/cwn/wastes/captives.ts';
 import {
   ammo,
   elsewhere,
+  guardsOf,
   needsRig,
   onFoot,
   pack,
   present,
+  presentGuards,
   rigHex,
 } from '../game/cwn/wastes/party.ts';
+import { guardType } from '../game/cwn/wastes/guards.ts';
+import { statLine } from '../game/cwn/wastes/passengers.ts';
 import { siteAt } from '../game/cwn/wastes/sites.ts';
 import { fittedTank, type WastesContext } from '../game/cwn/wastes/world.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
@@ -76,9 +80,18 @@ export function rigReason(w: WastesWorld): string | null {
   return why && sentence(why);
 }
 
-/** Everyone who can stay with the rig, a row each. */
-export const stayRows = (w: WastesWorld): { id: string; name: string; line: string }[] =>
-  w.crew.map((o) => ({ id: o.id, name: o.name, line: `HP ${o.hp}/${o.maxHp}` }));
+/** Everyone who can stay with the rig, a row each: the crew, then the guards. */
+export const stayRows = (
+  ctx: WastesContext,
+  w: WastesWorld,
+): { id: string; name: string; line: string }[] => [
+  ...w.crew.map((o) => ({ id: o.id, name: o.name, line: `HP ${o.hp}/${o.maxHp}` })),
+  ...guardsOf(w).map((g) => ({
+    id: g.id,
+    name: g.name,
+    line: `${guardType(ctx, g).name}, HP ${g.hp}/${statLine(ctx, g).hp}`,
+  })),
+];
 
 /** What leaving means (leaveView), and who won't wait for a seat. */
 export function leaveNotes(ctx: WastesContext, w: WastesWorld, view: LeaveView): string[] {
@@ -128,7 +141,9 @@ export function rigFacts(ctx: WastesContext, w: WastesWorld): { name: string; te
   if (!rig) return [];
   const { walk } = rig;
   const there = groupsView(ctx, w).find((g) => g.id === 'rig');
-  const people = there?.people.map((p) => `${p.name} (HP ${p.hp}${p.maxHp ? `/${p.maxHp}` : ''})`);
+  const people = there?.people.map(
+    (p) => `${p.name}${p.guard ? ', guard' : ''} (HP ${p.hp}${p.maxHp ? `/${p.maxHp}` : ''})`,
+  );
   const news = rigNews(ctx, w);
   const night = rigNightText(ctx, w);
   return [
@@ -178,8 +193,14 @@ export function foesDo(w: WastesWorld, vehicles: boolean): string {
 /** A fight at the parked rig: where it is and who is there for it, or null for any other. */
 export function rigFight(ctx: WastesContext, w: WastesWorld): { at: string; who: string } | null {
   if (!w.away || onFoot(w)) return null;
-  const names = present(w).map((o) => o.name);
-  const who = names.length > 3 ? `${names.length} of the crew` : list.format(names);
+  const crew = present(w).map((o) => o.name);
+  const guards = presentGuards(w).map((g) => g.name);
+  const names = [...crew, ...guards];
+  const many = [
+    ...some(crew.length, `${crew.length} of the crew`),
+    ...some(guards.length, count(guards.length, 'guard')),
+  ];
+  const who = list.format(names.length > 3 ? many : names);
   return {
     at: `At the parked rig, ${placeOf(ctx, w, rigHex(w))}`,
     who: `${who} ${names.length === 1 ? 'is' : 'are'} there to fight. The party is away on foot at ${placeOf(ctx, w, w.position)}.`,
@@ -193,7 +214,7 @@ export function handoverView(
 ): { title: string; lines: string[] } | null {
   const { handover } = w;
   if (!handover) return null;
-  const { brought, ...h } = handover;
+  const { brought, guardsLost, ...h } = handover;
   const lost = [
     ...some(h.bullets, count(h.bullets, 'bullet')),
     ...some(h.scrap, `${h.scrap} scrap`),
@@ -213,10 +234,11 @@ export function handoverView(
       brought.length > 0
         ? `Those at the rig spent a day bringing in ${list.format(brought)}.`
         : 'No one who left on foot is alive.',
+      ...(guardsLost.length > 0 ? [`Gone with the party: ${list.format(guardsLost)}.`] : []),
       lost.length > 0
         ? `What the party carried is lost: ${list.format(lost)}.`
         : 'The party carried nothing to lose.',
-      `You play on from the rig at ${placeOf(ctx, w, w.position)}, with ${list.format(w.crew.map((o) => o.name))}.`,
+      `You play on from the rig at ${placeOf(ctx, w, w.position)}, with ${list.format([...w.crew, ...guardsOf(w)].map((o) => o.name))}.`,
       ...(w.encounter ? ['Foes are at the rig now.'] : []),
     ],
   };

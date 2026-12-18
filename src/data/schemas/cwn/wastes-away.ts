@@ -12,6 +12,8 @@ export const EncounterSchema = z.strictObject({
   scouted: z.boolean(),
   /** Pursuers who caught the rig, or foes who stopped it: no more running. */
   caught: z.boolean().default(false),
+  /** A hired guard was there when a volley stopped the rig: thieves take less, even if they fell. */
+  guarded: z.boolean().optional(),
   /** Foes who came at the camp in the night: seen by the watch, or not (Sam's call, Camp). */
   ambush: z.enum(['spotted', 'surprised']).optional(),
   /** Whose it is while the crew is split; missing means the party's. */
@@ -24,6 +26,14 @@ export const RigNightSchema = z.strictObject({
   event: z.enum(['quiet', 'attacked', 'robbed']),
   /** The map's table line that came, or null when none fought. */
   entry: z.int().min(0).nullable(),
+  /** How a fight went for guards alone at the rig: which of them died, and which ran, by name. */
+  guards: z
+    .strictObject({
+      result: z.enum(['won', 'lost', 'stalled']),
+      fell: z.array(z.string()),
+      ran: z.array(z.string()),
+    })
+    .optional(),
   /** What thieves took. */
   fuel: z.number().min(0),
   bullets: z.int().min(0),
@@ -62,6 +72,8 @@ export type Away = z.infer<typeof AwaySchema>;
 export const HandoverSchema = z.strictObject({
   /** The beaten party's survivors, brought in by those at the rig; none of a dead one. */
   brought: z.array(z.string()),
+  /** The hired guards who went on foot with a party none of whom came back. */
+  guardsLost: z.array(z.string()).default([]),
   /** What the party carried, and lost. */
   bullets: z.int().min(0),
   scrap: z.int().min(0),

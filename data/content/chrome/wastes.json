@@ -1825,5 +1825,71 @@
     "failBy": 3,
     "machineSneak": 8
   },
-  "thieves": { "spare": 100, "tank": 50, "bullets": 50, "scrap": 50 }
+  "thieves": { "spare": 100, "tank": 50, "bullets": 50, "scrap": 50 },
+  "thievesGuarded": 50,
+  "guards": [
+    {
+      "id": "street-muscle",
+      "name": "Street muscle",
+      "npc": "low-end-private-security-and-street-muscle",
+      "wage": 50,
+      "minDepth": 0
+    },
+    {
+      "id": "corp-guard",
+      "name": "Corp guard",
+      "npc": "basic-corp-guard-or-city-cop",
+      "wage": 100,
+      "minDepth": 1
+    },
+    {
+      "id": "elite-bodyguard",
+      "name": "Elite bodyguard",
+      "npc": "response-team-commander-or-swat-captain",
+      "wage": 500,
+      "minDepth": 2
+    }
+  ],
+  "guardNames": [
+    "Ash Vega",
+    "Bo Tran",
+    "Cass Moreau",
+    "Dez Okafor",
+    "Eli Stroud",
+    "Fen Castillo",
+    "Gil Navarro",
+    "Hana Brandt",
+    "Ines Duarte",
+    "Jax Pruitt",
+    "Kemi Adeyemi",
+    "Lars Holm",
+    "Mara Quill",
+    "Nico Serrano",
+    "Odell Finch",
+    "Petra Lind",
+    "Quinn Abara",
+    "Rafe Donnelly",
+    "Sable Ortiz",
+    "Teo Marsh",
+    "Uma Reddy",
+    "Vic Halloran",
+    "Wren Sato",
+    "Xiomara Cruz",
+    "Yuri Kessler",
+    "Zola Bright",
+    "Abel Roark",
+    "Bex Lombardi",
+    "Cole Whitaker",
+    "Dina Farouk",
+    "Emmett Shaw",
+    "Fay Nakamura",
+    "Gus Petrov",
+    "Hollis Crane",
+    "Ivo Marek",
+    "June Calloway",
+    "Kit Rosales",
+    "Lena Voss",
+    "Moss Tiller",
+    "Nadia Haddad"
+  ]
 }

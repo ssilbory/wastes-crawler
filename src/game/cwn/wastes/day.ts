@@ -15,7 +15,7 @@ import { VITALITY_HEALING } from '../../../rules/cwn/graced.ts';
 import { upkeep } from './upkeep.ts';
 import { restPassengers } from './passengers.ts';
 import { faceRigFoes } from './losses.ts';
-import { onFoot, withRig } from './party.ts';
+import { onFoot, ridesWithRig, withRig } from './party.ts';
 import { rigNight } from './rig-night.ts';
 import { siteHere } from './sites.ts';
 import type { WastesContext } from './world.ts';
@@ -82,7 +82,7 @@ export function passDay(
     const healed = naturalHealing(o.level) * (fast ? VITALITY_HEALING : 1);
     return { ...o, hp: Math.min(o.maxHp, o.hp + healed) };
   });
-  if (rigRest) restPassengers(ctx, w);
+  restPassengers(ctx, w, (p) => (away && ridesWithRig(w, p) ? rigRest : rest));
   dailyCare(ctx, w, rng);
   // Before Access and Effort, which a lapsed cyber mod lowers.
   upkeep(ctx, w);

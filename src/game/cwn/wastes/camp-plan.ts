@@ -7,7 +7,7 @@ import { rentHere } from './gear-build.ts';
 import { livePicks } from './mod-crew.ts';
 import { canLead, modTeams, openProjects } from './mod-projects.ts';
 import { onFoot, present } from './party.ts';
-import { strainRoom } from './strain.ts';
+import { everyPatient, type Patient } from './patients.ts';
 import { rigStats, type WastesContext } from './world.ts';
 
 export const CAMP_JOBS: readonly CampJob[] = ['sleep', 'watch', 'rig', 'scavenge', 'patch', 'mod'];
@@ -16,9 +16,9 @@ export const CAMP_JOBS: readonly CampJob[] = ['sleep', 'watch', 'rig', 'scavenge
 export const campJobs = (w: WastesWorld): readonly CampJob[] =>
   onFoot(w) ? CAMP_JOBS.filter((j) => j !== 'rig' && j !== 'mod') : CAMP_JOBS;
 
-/** Operators first aid can help: hurt, with room for its point of System Strain (2.5.4). */
-export const patients = (ctx: WastesContext, w: WastesWorld): Operator[] =>
-  present(w).filter((o) => o.hp < o.maxHp && strainRoom(ctx, w, o) >= 1);
+/** Those first aid can help: hurt, with room for its point of System Strain (2.5.4). */
+export const patients = (ctx: WastesContext, w: WastesWorld): Patient[] =>
+  everyPatient(ctx, w).filter((p) => p.hp < p.maxHp && p.room >= 1);
 
 /**
  * Every operator at the camp with a job: the plan's, or sleep for the downed and the new, for a job

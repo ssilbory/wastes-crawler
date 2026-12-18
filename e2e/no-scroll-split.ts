@@ -58,7 +58,7 @@ export async function walkSplit(page: Page): Promise<void> {
 
   await toScreen(page, /^Last Stop/);
   await expectNoScroll(page, 'the town on foot');
-  for (const tab of ['Trade', 'Doc', 'Recruit']) {
+  for (const tab of ['Trade', 'Doc', 'Guards', 'Recruit']) {
     await openTab(page, tab);
     await expectNoScroll(page, `${tab} tab on foot`);
   }

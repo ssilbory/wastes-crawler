@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { takeJob } from '../../src/game/cwn/jobs/board.ts';
+import { crewRows } from '../../src/render/campaign-view.ts';
 import { dropWarning, jobNote, jobTargets } from '../../src/render/job-view.ts';
 import { captiveNotes, passengerNote } from '../../src/render/passenger-view.ts';
 import { nth } from '../game/cwn/combat/helpers.ts';
 import { at, done } from '../game/cwn/jobs/helpers.ts';
+import { CORP, withGuard } from '../game/cwn/wastes/guard-helpers.ts';
 import { ctx } from '../game/cwn/wastes/helpers.ts';
 import { crewOf, rng, withCaptive } from '../game/cwn/wastes/passenger-helpers.ts';
 
@@ -37,6 +39,26 @@ describe('the crew panel’s passengers', () => {
       },
     ]);
     expect(dropWarning(w, ID)).toBe('Abandon it, and put Amparo Reyes off');
+  });
+});
+
+describe('a guard on the crew panel', () => {
+  it('has a job and a wage in place of somewhere to go', () => {
+    const w = withGuard(crewOf(1), 'Ash Vega', { hp: 3, type: CORP });
+    expect(w.passengers.map((p) => passengerNote(ctx, p))).toEqual([
+      {
+        id: 'Ash Vega',
+        name: 'Ash Vega',
+        hp: 3,
+        maxHp: 10,
+        bound: 'Corp guard, $100 a day',
+        warning: 'Dismiss them, with nothing back for today’s wage',
+      },
+    ]);
+    expect(crewRows(ctx, w).at(-1)?.line).toBe(
+      'Ash Vega, guard · 3/10 HP · Corp guard · $100 a day',
+    );
+    expect(captiveNotes(ctx, w)).toEqual([]);
   });
 });
 
