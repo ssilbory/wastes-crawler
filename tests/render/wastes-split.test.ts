@@ -121,7 +121,7 @@ describe('guards in the split crew’s words', () => {
     const view = leaveView(rough, guarded(), { stay: ['h'] });
     expect([view.going, view.staying]).toEqual([['a', 'b', 'c', 'g'], ['h']]);
     expect(view.notes.slice(-2)).toEqual([
-      'Foes come at the rig 1 night in 1 here, and those who stay must fight them.',
+      'Foes come at the rig 1 night in 1 here, and the guards fight them on their own: if they lose, thieves take 50% of what they would from an empty rig.',
       'Captured water hauler will wait with the rig.',
     ]);
   });

@@ -55,9 +55,11 @@ export function leaveView(ctx: WastesContext, w: WastesWorld, leaving: Leaving):
   const { footSteps, stepsPerDay } = ctx.content.travel;
   const odds = nightOdds(ctx, w, w.position);
   const { spare, tank, bullets, scrap } = ctx.content.thieves;
-  const risk =
-    staying.length > 0
-      ? 'and those who stay must fight them.'
+  const crewStays = w.crew.some((o) => leaving.stay.includes(o.id));
+  const risk = crewStays
+    ? 'and those who stay must fight them.'
+    : staying.length > 0
+      ? `and the guards fight them on their own: if they lose, thieves take ${ctx.content.thievesGuarded}% of what they would from an empty rig.`
       : `and with no one in it thieves take ${spare}% of the spare fuel, ${tank}% of the tank, ${bullets}% of the bullets, and ${scrap}% of the scrap. They never take the rig.`;
   return {
     problem: leaveProblem(w, leaving),
