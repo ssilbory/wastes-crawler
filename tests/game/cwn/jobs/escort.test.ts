@@ -4,7 +4,7 @@ import { cannotTake } from '../../../../src/game/cwn/jobs/open.ts';
 import { jobOf } from '../../../../src/game/cwn/jobs/content.ts';
 import { dropLostJobs, syncJobs } from '../../../../src/game/cwn/jobs/progress.ts';
 import { parseWastesWorld, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
-import { crewLimit } from '../../../../src/game/cwn/wastes/world.ts';
+import { stockSeats } from '../../../../src/game/cwn/wastes/rig-design.ts';
 import { ctx } from '../wastes/helpers.ts';
 import { crewOf } from '../wastes/passenger-helpers.ts';
 import { at, done, rng } from './helpers.ts';
@@ -25,7 +25,7 @@ describe('an escort job (Sam’s call, Chrome Wastes: Jobs)', () => {
   });
 
   it('needs a seat for them, after everything else it needs', () => {
-    const w = ready(crewLimit(ctx));
+    const w = ready(stockSeats(ctx));
     expect(cannotTake(ctx, w, job)).toBe('Make room in the rig for Amparo Reyes.');
     expect(takeJob(ctx, w, rng(), ID)).toBe('Make room in the rig for Amparo Reyes.');
     expect([w.quests[ID], w.passengers]).toEqual([undefined, []]);

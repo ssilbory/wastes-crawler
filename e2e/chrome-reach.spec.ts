@@ -177,3 +177,61 @@ test('keeps the screen tabs in view with a crew of sixteen on a small phone', as
   await page.setViewportSize({ width: 1140, height: 620 });
   await expect(page.getByRole('group', { name: 'Crew', exact: true })).toBeVisible();
 });
+
+/** Every name on the Crew popup's pages, paging forward from the first. */
+async function crewListed(page: Page): Promise<string[]> {
+  const dialog = page.getByRole('dialog', { name: 'Crew' });
+  const next = dialog.locator('.pager').getByRole('button', { name: 'Next' });
+  const names: string[] = [];
+  for (;;) {
+    names.push(...(await dialog.getByRole('option').allInnerTexts()));
+    if ((await next.count()) === 0 || (await next.getAttribute('aria-disabled')) !== 'false')
+      return names;
+    await next.click();
+  }
+}
+
+for (const { magic, width, height, names } of [
+  {
+    magic: false,
+    width: 320,
+    height: 568,
+    names: ['Mara Vale', 'Ives Calder', 'Nell Soto', 'Jin Park', 'Bram Ostrow', 'Dagny Lusk'],
+  },
+  {
+    magic: true,
+    width: 390,
+    height: 844,
+    names: [
+      'Mara Vale',
+      'Ives Calder',
+      'Nell Soto',
+      'Jin Park',
+      'Sera Voss',
+      'Odile Varn',
+      'Ansel Morrow',
+    ],
+  },
+]) {
+  test(`lists the starter crew of ${names.length} behind a button at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/#/chrome/wastes');
+    await page
+      .getByRole('region', { name: 'Slot 1' })
+      .getByRole('button', { name: 'New game' })
+      .click();
+    if (magic) await page.getByRole('radio', { name: /The magical world/ }).check();
+    await page.getByRole('button', { name: 'Use the starter crew' }).click();
+    await page.getByRole('button', { name: 'Roll out' }).click();
+    const button = page
+      .locator('.crew-summary')
+      .getByRole('button', { name: `Crew ${names.length}`, exact: true });
+    await expect(button).toBeInViewport({ ratio: 1 });
+    await button.click();
+    const listed = await crewListed(page);
+    expect(listed).toHaveLength(names.length);
+    for (const name of names) expect(listed.some((l) => l.startsWith(name))).toBe(true);
+  });
+}

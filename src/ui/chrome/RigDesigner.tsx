@@ -1,6 +1,11 @@
 import type { Operator } from '../../data/schemas/cwn/index.ts';
-import { checkBuild, checkRig, rigBudget } from '../../game/cwn/wastes/rig-design.ts';
-import { isStockDesign, type RigDesign, type WastesContext } from '../../game/cwn/wastes/world.ts';
+import {
+  checkBuild,
+  checkRig,
+  isStockDesign,
+  rigBudget,
+} from '../../game/cwn/wastes/rig-design.ts';
+import type { RigDesign, WastesContext } from '../../game/cwn/wastes/world.ts';
 import { modsOf } from '../../game/cwn/vehicle-mods.ts';
 import { fittingsOf, vehicleStats } from '../../game/cwn/vehicles.ts';
 import { Select } from '../builder/Field.tsx';

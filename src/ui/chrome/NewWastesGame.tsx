@@ -2,15 +2,14 @@ import type { Slot } from '../storage.ts';
 import { ChromeTabs } from './ChromeTabs.tsx';
 import { useState } from 'preact/hooks';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
-import {
-  crewLimit,
-  isStockDesign,
-  newWastesWorld,
-  type RigDesign,
-  type WastesContext,
-} from '../../game/cwn/wastes/world.ts';
+import { newWastesWorld, type RigDesign, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
-import { checkRig } from '../../game/cwn/wastes/rig-design.ts';
+import {
+  builtSeats,
+  checkRig,
+  isStockDesign,
+  stockSeats,
+} from '../../game/cwn/wastes/rig-design.ts';
 import { RigDesigner } from './RigDesigner.tsx';
 import { createRng } from '../../rules/rng.ts';
 import { freshRng } from '../builder/data.ts';
@@ -46,7 +45,7 @@ export function NewGame(props: {
   });
   // The stock rig as it stands is saved as no design at all.
   const isStock = isStockDesign(props.ctx, design);
-  const limit = crewLimit(props.ctx, isStock ? null : design);
+  const limit = isStock ? stockSeats(props.ctx) : builtSeats(props.ctx, design);
   const allowed = (o: Operator) => magic || !o.magic;
   const crew = picked.filter((id) => props.operators.some((o) => o.id === id && allowed(o)));
   const team = props.operators.filter((o) => crew.includes(o.id));

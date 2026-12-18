@@ -10,14 +10,15 @@ import {
 } from '../../../../src/game/cwn/wastes/passengers.ts';
 import { joinProblem } from '../../../../src/game/cwn/wastes/recruit.ts';
 import { passDay } from '../../../../src/game/cwn/wastes/travel.ts';
-import { crewLimit, rigDesign } from '../../../../src/game/cwn/wastes/world.ts';
+import { builtSeats, stockSeats } from '../../../../src/game/cwn/wastes/rig-design.ts';
+import { rigDesign } from '../../../../src/game/cwn/wastes/world.ts';
 import { nth } from '../combat/helpers.ts';
 import { ctx, operator } from './helpers.ts';
 import { crewOf, rng, withCaptive } from './passenger-helpers.ts';
 
-const seats = crewLimit(ctx);
+const seats = stockSeats(ctx);
 // The stock rig's seats without its factory Extra Seating.
-const base = crewLimit(ctx, rigDesign(ctx));
+const base = builtSeats(ctx, rigDesign(ctx));
 const SEATING = 'extra-seating';
 
 describe('the rig’s seats (CWN 3.9.0)', () => {

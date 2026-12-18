@@ -12,7 +12,7 @@ import {
 } from '../../../../src/game/cwn/wastes/guards.ts';
 import { makeRoom, putOff } from '../../../../src/game/cwn/wastes/parting.ts';
 import { passDays } from '../../../../src/game/cwn/wastes/rig-fights.ts';
-import { crewLimit } from '../../../../src/game/cwn/wastes/world.ts';
+import { stockSeats } from '../../../../src/game/cwn/wastes/rig-design.ts';
 import { nth } from '../combat/helpers.ts';
 import { at } from '../jobs/helpers.ts';
 import { CORP, ELITE, guardIds, guardOf, MUSCLE, withGuard } from './guard-helpers.ts';
@@ -68,7 +68,7 @@ describe('hiring a guard', () => {
   });
 
   it('stops at the last seat', () => {
-    const seats = crewLimit(ctx);
+    const seats = stockSeats(ctx);
     const w = purse(crewOf(seats - 1), 500);
     expect(hireGuard(ctx, w, MUSCLE, rng())).toBeNull();
     expect(hireProblem(ctx, w, MUSCLE)).toBe(`the rig carries ${seats}, and every seat is taken`);
@@ -114,7 +114,7 @@ describe('letting a guard go', () => {
     const w = withGuard(splitCrew(['c']), 'g');
     expect(putOff(calm, w, 'g')).toBeNull();
     expect(guardIds(w)).toEqual([]);
-    const full = withGuard(crewOf(crewLimit(ctx) - 1), 'g');
+    const full = withGuard(crewOf(stockSeats(ctx) - 1), 'g');
     full.freedCaptive = 'water-hauler';
     expect(makeRoom(ctx, full, rng(), 'g')).toBeNull();
     expect(full.passengers.map((p) => p.id)).toEqual(['captive-water-hauler']);

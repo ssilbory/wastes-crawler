@@ -11,7 +11,7 @@ import {
 } from '../../../../src/game/cwn/wastes/captives.ts';
 import { beginFight, endFight, passBy } from '../../../../src/game/cwn/wastes/encounters.ts';
 import { makeRoom } from '../../../../src/game/cwn/wastes/parting.ts';
-import { crewLimit } from '../../../../src/game/cwn/wastes/world.ts';
+import { stockSeats } from '../../../../src/game/cwn/wastes/rig-design.ts';
 import { ctx } from './helpers.ts';
 import {
   crewOf,
@@ -22,7 +22,7 @@ import {
   withCaptive,
 } from './passenger-helpers.ts';
 
-const seats = crewLimit(ctx);
+const seats = stockSeats(ctx);
 const hauler = captiveOf(ctx, 'water-hauler');
 const clerk = captiveOf(ctx, 'gate-clerk');
 const FREE = 'Captured water hauler is free and rides with the crew to Sawtooth Market.';

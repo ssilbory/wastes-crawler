@@ -12,11 +12,11 @@ import {
 } from '../../../../src/game/cwn/wastes/travel.ts';
 import {
   addLog,
-  crewLimit,
   newWastesWorld,
   rigDesign,
   rigTank,
 } from '../../../../src/game/cwn/wastes/world.ts';
+import { builtSeats, stockSeats } from '../../../../src/game/cwn/wastes/rig-design.ts';
 import { parseWastesWorld, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { scriptedRng } from '../../../helpers/scripted-rng.ts';
@@ -188,8 +188,8 @@ describe('a new game', () => {
   it('needs a crew the rig can carry', () => {
     expect(() => fresh([])).toThrow(/at least one/);
     // The stock rig counts its factory Extra Seating (2.8.4, 3.9.4); a built copy of it doesn't.
-    expect(crewLimit(tinyCtx)).toBe(10);
-    expect(crewLimit(tinyCtx, rigDesign(tinyCtx))).toBe(6);
+    expect(stockSeats(tinyCtx)).toBe(10);
+    expect(builtSeats(tinyCtx, rigDesign(tinyCtx))).toBe(6);
     expect(() => fresh(Array.from({ length: 11 }, (_, i) => operator(`o${i}`)))).toThrow(
       /carries 10/,
     );

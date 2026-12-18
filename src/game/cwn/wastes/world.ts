@@ -23,7 +23,7 @@ import { isSummoner, summonEffortMaxOf } from '../summoning.ts';
 import { operatorSheet } from '../sheet.ts';
 import { around, viewOf } from './map.ts';
 import { rigCrew } from './party.ts';
-import { checkRig, chipIn } from './rig-design.ts';
+import { builtSeats, checkRig, chipIn, stockSeats } from './rig-design.ts';
 
 /** Everything the wastes read. */
 export interface WastesContext {
@@ -130,23 +130,6 @@ export function withDice<T>(w: WastesWorld, act: (w: WastesWorld, rng: Rng) => T
   return out;
 }
 
-/** Whether a design is the stock rig as it stands, which is saved as no design at all. */
-export function isStockDesign(ctx: WastesContext, design: RigDesign): boolean {
-  const stock = ctx.rules.vehicles.rig;
-  return (
-    design.model === stock.model &&
-    design.fittings.join() === stock.fittings.join() &&
-    design.weapons.join() === stock.weapons.join()
-  );
-}
-
-/** The crew can't be more than the rig carries: the stock rig counts its factory mods (2.8.4). */
-export function crewLimit(ctx: WastesContext, design: RigDesign | null = null): number {
-  return design
-    ? vehicleStats(ctx.data, ctx.rules.vehicles, design).crew
-    : rigStats(ctx, undefined, ctx.rules.vehicles.rig.mods).crew;
-}
-
 /** An operator's own bullets, taken out of their inventory for the rig's pool (Sam's call, Ammo). */
 export function poolBullets(o: Operator): { operator: Operator; bullets: number } {
   const isBullets = (i: Operator['inventory'][number]) => i.kind === 'gear' && i.id === BULLETS;
@@ -220,7 +203,7 @@ export function newWastesWorld(
   if (operators.length === 0) throw new Error('a crew needs at least one operator');
   const magical = operators.find((o) => o.magic);
   if (magical && !magic) throw new Error(`${magical.name} needs a game with magic on`);
-  const limit = crewLimit(ctx, design);
+  const limit = design ? builtSeats(ctx, design) : stockSeats(ctx);
   if (operators.length > limit) throw new Error(`the rig carries ${limit}`);
   const built = design ? checkRig(ctx, design, operators, unlimitedBudget) : null;
   if (built?.problem) throw new Error(built.problem);

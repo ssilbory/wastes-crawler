@@ -5,6 +5,26 @@ import type { Operator } from '../../../data/schemas/cwn/index.ts';
 import { vehicleStats, type VehicleStats } from '../vehicles.ts';
 import type { RigDesign, WastesContext } from './world.ts';
 
+/** Whether a design is the stock rig, its fittings and guns in any order (saved as no design). */
+export function isStockDesign(ctx: WastesContext, design: RigDesign): boolean {
+  const stock = ctx.rules.vehicles.rig;
+  const same = (a: readonly string[], b: readonly string[]) =>
+    [...a].sort().join() === [...b].sort().join();
+  return (
+    design.model === stock.model &&
+    same(design.fittings, stock.fittings) &&
+    same(design.weapons, stock.weapons)
+  );
+}
+
+/** The seats in the stock rig as it comes, its factory mods counted (2.8.4). */
+export const stockSeats = (ctx: WastesContext): number =>
+  vehicleStats(ctx.data, ctx.rules.vehicles, ctx.rules.vehicles.rig).crew;
+
+/** The seats in a rig built to a design, which comes with no mods, even the stock one's. */
+export const builtSeats = (ctx: WastesContext, design: RigDesign): number =>
+  vehicleStats(ctx.data, ctx.rules.vehicles, design).crew;
+
 /** What the crew can spend on the rig: the budget, and every operator's cash. */
 export function rigBudget(ctx: WastesContext, crew: readonly Operator[]): number {
   return ctx.rules.vehicles.rigBudget.dollars + crew.reduce((t, o) => t + o.cash, 0);

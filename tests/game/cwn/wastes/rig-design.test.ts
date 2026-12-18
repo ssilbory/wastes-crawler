@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { checkRig, chipIn, rigBudget } from '../../../../src/game/cwn/wastes/rig-design.ts';
 import {
-  crewLimit,
+  builtSeats,
+  checkRig,
+  chipIn,
   isStockDesign,
+  rigBudget,
+} from '../../../../src/game/cwn/wastes/rig-design.ts';
+import {
   newWastesWorld,
   rigDaily,
   rigDesign,
@@ -51,7 +55,7 @@ describe('a game with a built rig', () => {
     expect(w.rig.fuel).toBe(rigTank(tinyCtx, w));
     expect(rigDaily(tinyCtx, w)).toBe(rigDaily(tinyCtx));
     expect(w.crew.map((o) => o.cash)).toEqual([0, 20000]);
-    expect(crewLimit(tinyCtx, car)).toBe(
+    expect(builtSeats(tinyCtx, car)).toBe(
       rigStats(tinyCtx, { ...w, rig: { ...w.rig, design: car } }).crew,
     );
   });
@@ -101,5 +105,11 @@ describe('a game with a built rig', () => {
     expect(isStockDesign(tinyCtx, { ...stock, model: 'car' })).toBe(false);
     expect(isStockDesign(tinyCtx, { ...stock, fittings: stock.fittings.slice(1) })).toBe(false);
     expect(isStockDesign(tinyCtx, { ...stock, weapons: [] })).toBe(false);
+    // Taking a fitting off and putting it back in the designer moves it to the end.
+    const [first, ...rest] = stock.fittings as [string, ...string[]];
+    expect(isStockDesign(tinyCtx, { ...stock, fittings: [...rest, first] })).toBe(true);
+    expect(isStockDesign(tinyCtx, { ...stock, fittings: [...rest, rest[0] as string] })).toBe(
+      false,
+    );
   });
 });
