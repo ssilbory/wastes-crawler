@@ -307,6 +307,23 @@ test.describe('on a phone', () => {
       await expect(crew).toBeInViewport({ ratio: 1 });
       await fitsScreen(page);
     }
+    // The rows read across, the columns match, and Back is under Forward.
+    const rows = async (names: string[]) =>
+      Promise.all(
+        names.map(async (name) => {
+          const box = await pad.getByRole('button', { name, exact: true }).boundingBox();
+          return `${Math.round(box?.x ?? -1)},${Math.round(box?.y ?? -1)}`;
+        }),
+      );
+    const top = await rows(['Turn left', 'Forward', 'Turn right']);
+    const bottom = await rows(['Step left', 'Back', 'Step right']);
+    const ys = (r: string[]) => new Set(r.map((p) => Number(p.split(',')[1])));
+    const xs = (r: string[]) => r.map((p) => Number(p.split(',')[0]));
+    expect(ys(top).size).toBe(1);
+    expect(ys(bottom).size).toBe(1);
+    expect([...ys(bottom)][0]).toBeGreaterThan([...ys(top)][0] ?? Infinity);
+    expect(xs(top)).toEqual(xs(bottom));
+    expect(xs(top)).toEqual([...xs(top)].sort((a, b) => a - b));
     await pad.getByRole('button', { name: 'Turn right' }).tap();
     await expect(page.getByRole('region', { name: 'Status' })).toContainText('Facing east');
   });
