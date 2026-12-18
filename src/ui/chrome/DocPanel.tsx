@@ -2,7 +2,9 @@ import { useState } from 'preact/hooks';
 import type { WastesDoc, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { bedRest, therapy, treatFrailty, treatInfection } from '../../game/cwn/wastes/clinic.ts';
 import { install, removeCyber, sellImplant } from '../../game/cwn/wastes/doc.ts';
+import { present } from '../../game/cwn/wastes/party.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { absentNote } from '../../render/split-view.ts';
 import { docRows, type DocRow } from '../../render/service-rows.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { CyberMods } from './CyberMods.tsx';
@@ -21,9 +23,10 @@ export function DocPanel(props: {
   play: Play;
 }) {
   const { ctx, world, play, doc } = props;
-  const [patientId, setPatient] = useState(world.crew[0]?.id ?? '');
+  const here = present(world);
+  const [patientId, setPatient] = useState(here[0]?.id ?? '');
   const [choice, setChoice] = useState({ patient: '', syndrome: '' });
-  const patient = world.crew.find((o) => o.id === patientId) ?? world.crew[0];
+  const patient = here.find((o) => o.id === patientId) ?? here[0];
   if (!patient) return null;
   const { id } = patient;
   const pay = 'scrap';
@@ -92,7 +95,7 @@ export function DocPanel(props: {
         <label>
           <span>Patient</span>
           <select value={id} onChange={(e) => setPatient(e.currentTarget.value)}>
-            {world.crew.map((o) => (
+            {here.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name}
               </option>
@@ -103,7 +106,7 @@ export function DocPanel(props: {
       <ListDetail
         label={`${doc.name}'s services`}
         items={docRows(ctx, world, patient)}
-        note={`${doc.name}: skill +${doc.skill}, tools ${doc.tools >= 0 ? '+' : ''}${doc.tools}. Paid in scrap; the crew waits out the recovery here.`}
+        note={`${doc.name}: skill +${doc.skill}, tools ${doc.tools >= 0 ? '+' : ''}${doc.tools}. Paid in scrap; the crew waits out the recovery here. ${absentNote(world) ?? ''}`}
         text={(row) =>
           row.does.kind === 'mods' ? (
             <CyberMods ctx={ctx} world={world} play={play} patient={patient} />

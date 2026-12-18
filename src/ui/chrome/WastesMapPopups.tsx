@@ -1,6 +1,7 @@
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { enterSite } from '../../game/cwn/crawl/walk.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
+import { needsRig } from '../../game/cwn/wastes/party.ts';
 import { scout, scouts } from '../../game/cwn/wastes/scout.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
 import { takeExit, type Payment } from '../../game/cwn/wastes/travel.ts';
@@ -13,6 +14,8 @@ import { lines } from './ListDetail.tsx';
 import { FuelBarter } from './FuelBarter.tsx';
 import { FuelPurchase } from './FuelPurchase.tsx';
 import { FreedPrompt } from './FreedPrompt.tsx';
+import { rigReason } from '../../render/split-view.ts';
+import { BackInRig } from './RigPopup.tsx';
 import { CampPopup } from './CampPopup.tsx';
 import { CampaignWindowPopup } from './CampaignWindows.tsx';
 
@@ -39,17 +42,23 @@ function Legend(props: { ctx: WastesContext; world: WastesWorld }) {
         ))}
       </ul>
       <p class="hint">
-        Cyan brackets mark your rig. Twin towers mark a gate, a water tower marks a settlement and a
-        down arrow marks a crawl site. Look for a gold drop over a wreck to siphon fuel. Highways
-        have yellow center lines. Follow the dashed outlines to your destination. A dotted green
-        outline marks a settlement with new work for you. Dark hexes are unexplored. Drag to pan,
-        and use − and + (or Ctrl and the wheel) to zoom.
+        {props.world.away
+          ? 'Cyan brackets mark your party on foot, and amber ones the parked rig.'
+          : 'Cyan brackets mark your rig.'}{' '}
+        Twin towers mark a gate, a water tower marks a settlement and a down arrow marks a crawl
+        site. Look for a gold drop over a wreck to siphon fuel. Highways have yellow center lines.
+        Follow the dashed outlines to your destination. A dotted green outline marks a settlement
+        with new work for you. Dark hexes are unexplored. Drag to pan, and use − and + (or Ctrl and
+        the wheel) to zoom.
       </p>
     </div>
   );
 }
 
-/** What can be done on the rig's hex: a town, a site, fuel, a highway off the map, a scout. */
+/**
+ * What can be done on the crew's hex: a town, a site, fuel, a highway off the map, a scout, and
+ * leaving the rig or getting back in.
+ */
 function HereActions(props: {
   ctx: WastesContext;
   world: WastesWorld;
@@ -57,8 +66,10 @@ function HereActions(props: {
   pay: Payment;
   onPay: (p: Payment) => void;
   onTown: (() => void) | null;
+  onLeave: () => void;
 }) {
   const { ctx, world, act } = props;
+  const parked = needsRig(world) !== null;
   const here = siteHere(ctx, world);
   const exit = viewOf(ctx.content, world.map).exit(world.position);
   return (
@@ -75,7 +86,12 @@ function HereActions(props: {
           </button>
         )}
         {exit && (
-          <button type="button" onClick={() => act((w, rng) => takeExit(ctx, w, rng))}>
+          <button
+            type="button"
+            disabled={parked}
+            aria-describedby={parked ? 'exit-needs-rig' : undefined}
+            onClick={() => act((w, rng) => takeExit(ctx, w, rng))}
+          >
             Take {exit.name}
           </button>
         )}
@@ -88,7 +104,19 @@ function HereActions(props: {
             Scout with {s.name}
           </button>
         ))}
+        {parked ? (
+          <BackInRig ctx={ctx} world={world} play={act} />
+        ) : (
+          <button type="button" aria-haspopup="dialog" onClick={props.onLeave}>
+            Leave the rig
+          </button>
+        )}
       </div>
+      {exit && parked && (
+        <p id="exit-needs-rig" class="hint">
+          {rigReason(world)}
+        </p>
+      )}
       {here?.services.fuel && (
         <FuelPurchase
           ctx={ctx}
@@ -142,6 +170,7 @@ export function WastesMapCards(
     pay: Payment;
     onPay: (p: Payment) => void;
     onTown: (() => void) | null;
+    onLeave: () => void;
     /** The picked hex in words. */
     hex: { title: string; lines: readonly string[] };
   },
@@ -179,6 +208,10 @@ export function WastesMapCards(
             onTown();
           })
         }
+        onLeave={() => {
+          onClose();
+          props.onLeave();
+        }}
       />
     </PagedCard>
   );

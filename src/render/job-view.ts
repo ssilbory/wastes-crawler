@@ -25,7 +25,7 @@ export function jobPay(job: Job): string {
   return `${parts.join(', ')}${atOnce ? ', paid the moment it’s done' : ''}`;
 }
 
-const sentence = (s: string): string =>
+export const sentence = (s: string): string =>
   s.charAt(0).toUpperCase() + s.slice(1) + (s.endsWith('.') ? '' : '.');
 
 /** Why a job's escort can't board now, as a sentence, or null. */

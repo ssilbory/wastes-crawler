@@ -49,5 +49,23 @@ export const AwaySchema = z.strictObject({
   /** The party lost a fight and lived: those at the rig bring it back once nothing waits. */
   beaten: z.boolean().default(false),
   lastNight: RigNightSchema.nullable().default(null),
+  /** The latest night before it that was not quiet, and the day it ended on. */
+  trouble: RigNightSchema.extend({ day: z.int().min(1) })
+    .nullable()
+    .default(null),
+  /** The day the player last read the rig's news. */
+  newsRead: z.int().min(0).default(0),
 });
 export type Away = z.infer<typeof AwaySchema>;
+
+/** Play moved from a lost or beaten party to the rig: kept until the player has read it. */
+export const HandoverSchema = z.strictObject({
+  /** The beaten party's survivors, brought in by those at the rig; none of a dead one. */
+  brought: z.array(z.string()),
+  /** What the party carried, and lost. */
+  bullets: z.int().min(0),
+  scrap: z.int().min(0),
+  fuel: z.number().min(0),
+  cargo: z.array(z.string()),
+});
+export type Handover = z.infer<typeof HandoverSchema>;

@@ -35,7 +35,8 @@ export default defineConfig({
     { name: 'firefox', testMatch: LAYOUT, use: { ...devices['Desktop Firefox'] } },
   ],
   webServer: {
-    // CI builds once before the tests (.github/workflows/ci.yml) and publishes that same build.
+    // Each of CI's two machines builds before its tests, and the first one's build is published
+    // (.github/workflows/ci.yml).
     command: `${process.env.CI ? '' : 'pnpm build && '}pnpm preview --port ${port} --strictPort`,
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,

@@ -1,6 +1,7 @@
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { rentHere } from '../../game/cwn/wastes/gear-build.ts';
 import { crewGear } from '../../game/cwn/wastes/modded-gear.ts';
+import { pack } from '../../game/cwn/wastes/party.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { dollars } from './data.ts';
 import { ModBench, type Play } from './ModBench.tsx';
@@ -20,7 +21,7 @@ export function CyberMods(props: {
   return (
     <>
       <p class="hint">
-        {world.stash.components} special components. The crew’s own tech builds them, renting the
+        {pack(world).components} special components. The crew’s own tech builds them, renting the
         clinic’s workshop at {dollars(rentHere(ctx, world, 'cyber') ?? 0)} a day. A removed implant
         loses its mods.
       </p>

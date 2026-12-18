@@ -1,8 +1,10 @@
+import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
-import { fittedTank, type WastesContext } from '../../game/cwn/wastes/world.ts';
+import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { crewSummary, hudCrew, hudVehicles, type HudMember } from '../../render/campaign-view.ts';
+import { holdings } from '../../render/split-view.ts';
 import { useMedia } from '../media.ts';
 import { useSettings } from '../settings-store.ts';
 import { CrewPopup } from './CrewPopup.tsx';
@@ -65,31 +67,37 @@ export function WastesHud(props: {
   world: WastesWorld;
   screen: WastesScreen;
   town: string | null;
+  /** The parked rig's button, while the crew is split. */
+  parked: ComponentChildren;
   onScreen: (s: WastesScreen) => void;
 }) {
   const { ctx, world: w } = props;
   const [listing, setListing] = useState(false);
   const per = ctx.content.travel.stepsPerDay;
   const crew = hudCrew(w);
+  const has = holdings(ctx, w);
   const { map } = viewOf(ctx.content, w.map);
   const large = useSettings().textSize === 'large';
-  const compact = useMedia(`(max-width: ${large ? 1500 : 1150}px)`);
+  const compact = useMedia(`(max-width: ${large ? 1500 : props.parked ? 1350 : 1150}px)`);
   return (
     <section class={compact ? 'wastes-hud compact' : 'wastes-hud'} aria-label="Status">
       <h1 title={map.name}>{map.name}</h1>
       <div class="hud-stats">
         <span class="hud-chip hud-day">Day {w.day}</span>
-        <span class="hud-chip" title="Eighths of the day left for driving">
+        <span
+          class="hud-chip"
+          title={`Eighths of the day left for ${has.foot ? 'walking' : 'driving'}`}
+        >
           {per - w.steps}/{per} day left
         </span>
-        <span class="hud-chip" title="Fuel in the tank, and in jerrycans">
-          Fuel {w.rig.fuel.toFixed(1)}/{fittedTank(ctx, w)} + {w.rig.spare.toFixed(1)}
+        <span class="hud-chip" title={has.fuelTitle}>
+          {has.fuel}
         </span>
         {hudVehicles(ctx, w).map(chip)}
         <span class="hud-chip">
-          {w.stash.bullets} bullets · {w.stash.scrap} scrap ·{' '}
-          {dollars(w.crew.reduce((s, o) => s + o.cash, 0))}
+          {has.bullets} bullets · {has.scrap} scrap · {dollars(has.cash)}
         </span>
+        {props.parked}
       </div>
       <HudCrew crew={crew} onOpen={() => setListing(true)} />
       <WastesTabs

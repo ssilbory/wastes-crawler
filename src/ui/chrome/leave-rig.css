@@ -1,0 +1,158 @@
+/* Leaving the parked rig and coming back to it (LeavePopup.tsx, RigPopup.tsx, Stepper.tsx). */
+.leave-popup .pages,
+.rig-popup .pages {
+  --page-columns: auto 20rem;
+}
+
+/* Grids don't break across columns everywhere, so the rows are blocks, each kept whole. */
+.stay-rows,
+.leave-takes {
+  display: block;
+}
+
+.leave-popup h3 {
+  margin: 4px 0;
+  break-after: avoid;
+}
+
+.leave-popup .pages-text > p {
+  break-inside: avoid;
+  margin: 4px 0;
+}
+
+.stay-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  break-inside: avoid;
+
+  & > span:first-of-type {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  & small {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  & input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+  }
+}
+
+.stay-row:has(input:checked) .stay-state {
+  color: var(--gold);
+}
+
+.leave-takes {
+  margin: 8px 0;
+  break-inside: avoid;
+}
+
+.stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+
+  & > span:first-child {
+    min-width: 4.5rem;
+  }
+
+  & button {
+    min-width: 36px;
+  }
+
+  & input {
+    width: 5rem;
+    min-width: 0;
+  }
+}
+
+.leave-foot {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 12px;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.rig-facts {
+  margin: 0;
+
+  & > div {
+    display: flow-root;
+    padding: 3px 0;
+    break-inside: avoid;
+  }
+
+  /* Floated, not a grid: Firefox won't break a grid row across a page's columns. */
+  & dt {
+    float: left;
+    width: 8rem;
+    color: var(--muted);
+  }
+
+  & dd {
+    margin: 0 0 0 calc(8rem + 8px);
+    overflow-wrap: anywhere;
+  }
+}
+
+.rig-chip {
+  flex: none;
+  justify-self: start;
+  padding: 1px 8px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.wastes-crew .chip.chip-place {
+  color: var(--muted);
+}
+
+/* Over the map: under the status, by the target on a phone held upright, last on one on its side. */
+.wastes-readouts > .readout-aside {
+  grid-column: 3;
+  justify-self: start;
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .exploration .wastes-readouts:has(> .readout-aside) {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+  }
+
+  .wastes-readouts:has(> .readout-aside) > .readout-location {
+    grid-column: 2 / -1;
+  }
+
+  /* Beside the target, overlapping the gaps so the row grows no taller. */
+  .wastes-readouts > .readout-aside {
+    grid-area: 2 / 3;
+    align-self: center;
+    margin-block: -6px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .exploration .wastes-readouts:has(> .readout-aside) {
+    grid-template-columns: auto auto minmax(9rem, 1fr) auto;
+  }
+
+  .wastes-readouts > .readout-aside {
+    grid-area: 1 / 4;
+    align-self: center;
+  }
+}

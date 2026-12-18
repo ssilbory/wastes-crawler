@@ -1,11 +1,13 @@
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { MAX_NIGHTS, travelTo } from '../../game/cwn/wastes/journey.ts';
 import { driveTo, fuelShortfall, scavengeFuel } from '../../game/cwn/wastes/travel.ts';
+import { onFoot, rigHex } from '../../game/cwn/wastes/party.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { roomForFuel, siphonWreck, wreckAt } from '../../game/cwn/wastes/wrecks.ts';
 import { lowFuelWarning } from '../../render/wastes-info.ts';
-import type { Hex } from '../../rules/hex.ts';
+import { hexKey, type Hex } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
+import { BackInRig } from './RigPopup.tsx';
 import type { MapPopup } from './WastesMapPopups.tsx';
 import { KeyHelp } from '../world/KeyHelp.tsx';
 import { CHROME_MAP_KEYS } from '../../render/key-help.ts';
@@ -13,7 +15,7 @@ import { CHROME_MAP_KEYS } from '../../render/key-help.ts';
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
 /**
- * The row under the wastes map: travel to the picked hex, drive today only, make camp and what can
+ * The row under the wastes map: travel to the picked hex, go today only, make camp and what can
  * be done here (popups), and the leads, the legend, and the road log.
  */
 export function WastesMapActions(props: {
@@ -25,7 +27,6 @@ export function WastesMapActions(props: {
   to: Hex | null;
   alternative: { label: string; select: () => void } | null;
   busy: boolean;
-  somethingHere: boolean;
   onOpen: (popup: MapPopup) => void;
 }) {
   const { ctx, world, play, to, busy } = props;
@@ -46,6 +47,9 @@ export function WastesMapActions(props: {
           {warning}
         </p>
       )}
+      {!busy && world.away && hexKey(rigHex(world)) === hexKey(world.position) && (
+        <BackInRig ctx={ctx} world={world} play={play} main />
+      )}
       {!busy && to && (
         <button type="button" onClick={() => drive(to, false)}>
           Travel there
@@ -53,7 +57,7 @@ export function WastesMapActions(props: {
       )}
       {!busy && to && (
         <button type="button" onClick={() => drive(to, true)}>
-          Drive today only
+          {onFoot(world) ? 'Walk' : 'Drive'} today only
         </button>
       )}
       {props.alternative && (
@@ -81,7 +85,7 @@ export function WastesMapActions(props: {
           Siphon the wreck
         </button>
       )}
-      {!busy && props.somethingHere && (
+      {!busy && (
         <button type="button" aria-haspopup="dialog" onClick={() => props.onOpen('here')}>
           Here
         </button>

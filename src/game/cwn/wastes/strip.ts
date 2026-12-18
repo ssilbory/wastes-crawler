@@ -6,7 +6,7 @@ import { stripRefund } from '../../../rules/cwn/mods.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { playedMods } from '../gear-mods.ts';
 import { aceStripProblem, rigModName, takeAceOff } from './ace-mod.ts';
-import { planFor } from './camp-plan.ts';
+import { planFor, sanitizePlan } from './camp-plan.ts';
 import { paidAt, rigStripProblem, takeOff } from './garage.ts';
 import { refit, stripProblem } from './gear-build.ts';
 import { savedText } from './mod-crew.ts';
@@ -18,12 +18,12 @@ import { siteHere } from './sites.ts';
 import { addLog, factorySlots, type WastesContext } from './world.ts';
 
 /**
- * The night after a day's stripping in the wild: the watch of the last plan, or of the suggested
- * one, and sleep for the rest. Null at a site, where the day passes and nothing comes.
+ * The night after a day's stripping in the wild: the watch of the plan given, else of the last or
+ * the suggested one, and sleep for the rest. Null at a site, where the day passes and nothing comes.
  */
-export function stripNight(ctx: WastesContext, w: WastesWorld): CampPlan | null {
+export function stripNight(ctx: WastesContext, w: WastesWorld, plan?: CampPlan): CampPlan | null {
   if (siteHere(ctx, w)) return null;
-  const jobs = Object.entries(planFor(ctx, w));
+  const jobs = Object.entries(plan ? sanitizePlan(ctx, w, plan) : planFor(ctx, w));
   return Object.fromEntries(jobs.map(([id, job]) => [id, job === 'watch' ? job : 'sleep']));
 }
 
@@ -76,10 +76,12 @@ export function stripGearMod(
   place: GearPlace,
   id: string,
   rng: Rng,
+  /** A camp plan not confirmed yet, for the night's watch. */
+  plan?: CampPlan,
 ): string | null {
   const why = stripProblem(ctx, w, place, id);
   if (why) return why;
-  const night = stripNight(ctx, w);
+  const night = stripNight(ctx, w, plan);
   const { owner, target, serial } = gearAt(ctx, w, place) as GearLine;
   const fitted = target.mods.find((m) => m.id === id) as FittedMod;
   const played = playedMods(ctx.data, ctx.rules.mods, place.kind).find((m) => m.id === id);

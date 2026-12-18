@@ -11,10 +11,12 @@ import {
   study,
   unlink,
 } from '../../game/cwn/wastes/magic-items.ts';
+import { pack, present } from '../../game/cwn/wastes/party.ts';
 import { strainRoom } from '../../game/cwn/wastes/magic.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { strainedOf } from '../../render/campaign-view.ts';
 import { magicRows, type MagicRow } from '../../render/kit-rows.ts';
+import { elsewhereNote } from '../../render/split-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { Graced } from './GracedPanel.tsx';
 import { KeptPanels } from './KeptPanels.tsx';
@@ -55,8 +57,10 @@ function Caster(props: Props & { o: Operator }) {
  */
 export function MagicPanel({ ctx, world, play }: Props) {
   const [picked, setWho] = useState('');
-  const who = (world.crew.find((o) => o.id === picked) ?? world.crew[0])?.id ?? '';
-  const holds = world.stash.magic.length + world.stash.grimoires.length > 0;
+  const here = present(world);
+  const goods = pack(world);
+  const who = (here.find((o) => o.id === picked) ?? here[0])?.id ?? '';
+  const holds = goods.magic.length + goods.grimoires.length > 0;
   const rows = magicRows(ctx, world, who);
   const casters = rows.flatMap((r) => (r.is.kind === 'crew' ? [r.key] : []));
   const actions = ({ key, is }: MagicRow) => {
@@ -86,7 +90,7 @@ export function MagicPanel({ ctx, world, play }: Props) {
           <label>
             <span>Items for</span>
             <select aria-label="Who" value={who} onChange={(e) => setWho(e.currentTarget.value)}>
-              {world.crew.map((o) => (
+              {here.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.name}
                 </option>
@@ -98,6 +102,8 @@ export function MagicPanel({ ctx, world, play }: Props) {
       <ListDetail
         label="Casters and magic items"
         items={rows}
+        note={elsewhereNote(world, 'magic')}
+        empty={elsewhereNote(world, 'magic')}
         text={(row) => (
           <>
             <KeptPanels

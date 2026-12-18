@@ -1,53 +1,56 @@
 import type { ComponentChildren } from 'preact';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
-import { fittedTank, rigStats, type WastesContext } from '../../game/cwn/wastes/world.ts';
+import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { hudVehicles } from '../../render/campaign-view.ts';
+import { holdings } from '../../render/split-view.ts';
 import { wastesHexInfo } from '../../render/wastes-info.ts';
 import { hexKey } from '../../rules/hex.ts';
 import { dollars } from './data.ts';
 import { Readouts } from './WastesReadouts.tsx';
 
-/** Over the wastes map: where the rig is and is bound, the day, fuel, and stores. */
+/** Over the wastes map: where the crew is and is bound, the day, fuel, and stores. */
 export function WastesMapReadouts(props: {
   ctx: WastesContext;
   world: WastesWorld;
   target: string;
+  /** The parked rig's button, while the crew is split. */
+  parked: ComponentChildren;
   tabs: ComponentChildren;
 }) {
   const { ctx, world } = props;
   const per = ctx.content.travel.stepsPerDay;
-  const rigHp = rigStats(ctx, world).hp;
+  const has = holdings(ctx, world);
   return (
     <Readouts
       heading={`${viewOf(ctx.content, world.map).map.name}: day ${world.day}`}
       location={
         <span>
-          {wastesHexInfo(ctx, world, world.position, []).title} ({hexKey(world.position)})
+          {wastesHexInfo(ctx, world, has.at, []).title} ({hexKey(has.at)})
         </span>
       }
       target={props.target}
       status={
         <>
           <span>
-            <span title="Eighths of the day left for driving">
+            <span title={`Eighths of the day left for ${has.foot ? 'walking' : 'driving'}`}>
               {per - world.steps}/{per} of the day left
             </span>
             {' · '}
-            <span title="Fuel in the tank, and in jerrycans">
-              Fuel {world.rig.fuel.toFixed(1)}/{fittedTank(ctx, world)} +{' '}
-              {world.rig.spare.toFixed(1)}
-            </span>
+            <span title={has.fuelTitle}>{has.fuel}</span>
           </span>
           <span>
-            <span class={world.rig.hp < rigHp / 2 ? 'hud-warn' : undefined}>
-              Rig {world.rig.hp}/{rigHp}
-            </span>
-            {' · '}
-            {world.stash.bullets} bullets · {world.stash.scrap} scrap ·{' '}
-            {dollars(world.crew.reduce((s, o) => s + o.cash, 0))}
+            {hudVehicles(ctx, world).map((v) => (
+              <span key={v.id}>
+                <span class={v.hurt ? 'hud-warn' : undefined}>{v.text}</span>
+                {' · '}
+              </span>
+            ))}
+            {has.bullets} bullets · {has.scrap} scrap · {dollars(has.cash)}
           </span>
         </>
       }
+      aside={props.parked}
       tabs={props.tabs}
     />
   );

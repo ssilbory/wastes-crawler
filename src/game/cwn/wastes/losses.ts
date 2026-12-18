@@ -52,6 +52,13 @@ export function faceRigFoes(w: WastesWorld, away: Away): void {
  */
 export function playFromRig(w: WastesWorld, away: Away): void {
   const { finds } = away;
+  w.handover = {
+    brought: party(w).map((o) => o.name),
+    bullets: away.bullets,
+    scrap: finds.scrap,
+    fuel: away.fuel,
+    cargo: finds.cargo.map((c) => c.item),
+  };
   w.stash.magic = [...w.stash.magic, ...finds.magic.filter((m) => m.linked !== null)];
   w.stash.paydata = [...w.stash.paydata, ...finds.paydata.filter((d) => d.holder !== undefined)];
   w.away = null;

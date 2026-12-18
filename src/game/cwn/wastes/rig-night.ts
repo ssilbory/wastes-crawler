@@ -43,6 +43,9 @@ export function rob(ctx: WastesContext, w: WastesWorld, away: Away): void {
  */
 export function rigNight(ctx: WastesContext, w: WastesWorld, away: Away, rng: Rng): boolean {
   away.nights += 1;
+  // A journey can pass several nights before the player looks.
+  if (away.lastNight && away.lastNight.event !== 'quiet')
+    away.trouble = { ...away.lastNight, day: w.day - 1 };
   away.lastNight = { ...quiet };
   const crew = rigCrew(w);
   // Foes already at the rig keep others off until they are dealt with.
