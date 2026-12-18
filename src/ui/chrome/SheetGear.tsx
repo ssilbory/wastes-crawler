@@ -1,5 +1,6 @@
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { equip } from '../../game/cwn/wastes/inventory.ts';
+import { elsewhere } from '../../game/cwn/wastes/party.ts';
 import { busy } from '../../game/cwn/wastes/sites.ts';
 import { gearRows } from '../../render/sheet-rows.ts';
 import type { Act } from './CharacterDialog.tsx';
@@ -32,7 +33,9 @@ export function SheetGear(props: { operator: Operator; world: WastesWorld; act: 
         note={
           busy(world)
             ? 'Change equipment at the rig between encounters.'
-            : 'Buy and sell gear at a trade post.'
+            : elsewhere(world, o.id)
+              ? `${elsewhere(world, o.id)}: nothing can change hands until you meet.`
+              : 'Buy and sell gear at a trade post.'
         }
         text={(r) => lines(r.text)}
         actions={({ name, equip: e }) =>

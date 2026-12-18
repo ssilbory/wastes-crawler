@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Operator, WastesWorld } from '../../../../src/data/schemas/cwn/index.ts';
+import type { CampPlan, Operator, WastesWorld } from '../../../../src/data/schemas/cwn/index.ts';
 import { leaveRig } from '../../../../src/game/cwn/wastes/leave.ts';
 import { startProject } from '../../../../src/game/cwn/wastes/mod-projects.ts';
 import { parseWastesWorld, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
@@ -111,6 +111,25 @@ describe('foes on the night after stripping', () => {
     expect(Object.values(stripNight(rough, v) ?? {}).sort()).toEqual(['sleep', 'watch']);
     removeMod(rough, v, 'engine-1', thugs(6));
     expect(v.encounter?.ambush).toBe('spotted');
+  });
+
+  it('are met by the watch of a plan not confirmed yet, which stays unconfirmed', () => {
+    const strip = (plan: CampPlan | null) => {
+      const w = wild();
+      w.campPlan = plan;
+      const { place } = gearOf(w, 'a', 'weapon');
+      const given = { a: 'rig', b: 'watch', gone: 'watch' } as const;
+      expect(stripNight(rough, w, given)).toEqual({ a: 'sleep', b: 'watch' });
+      expect(stripGearMod(rough, w, place, 'customized', thugs(6), given)).toBeNull();
+      expect([w.encounter?.ambush, w.campPlan]).toEqual(['spotted', plan]);
+    };
+    strip({ a: 'sleep', b: 'sleep' });
+    strip(null);
+    const w = wild();
+    w.campPlan = { a: 'sleep', b: 'watch' };
+    const { place } = gearOf(w, 'a', 'weapon');
+    stripGearMod(rough, w, place, 'customized', thugs(6), { a: 'sleep', b: 'sleep' });
+    expect(w.encounter?.ambush).toBe('surprised');
   });
 
   it('surprise a crew with no one able to watch', () => {

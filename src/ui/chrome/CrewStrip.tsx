@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { crewSummary, hudCrew, stripFits } from '../../render/campaign-view.ts';
+import { placeTag } from '../../render/split-view.ts';
 import { operatorLook } from '../../render/pixel/operator.ts';
 import { CrewPopup } from './CrewPopup.tsx';
 import { onPhone, useFightLayout } from './fight-layout.ts';
@@ -59,13 +60,15 @@ export function CrewStrip(props: { world: WastesWorld; onCharacter: OpenSheet })
             const sick = w.infected.includes(o.id);
             const percent = Math.round((Math.max(0, o.hp) / o.maxHp) * 100);
             const look = operatorLook(cwn, o);
-            const chips = [frail && 'Frail', sick && 'Infected'].filter(
+            const ills = [frail && 'Frail', sick && 'Infected'].filter(
               (t): t is string => typeof t === 'string',
             );
+            const place = placeTag(w, o.id);
+            const chips = place ? [...ills, place] : ills;
             return (
               <li
                 key={o.id}
-                class={o.hp < o.maxHp / 2 || chips.length > 0 ? 'hud-warn' : undefined}
+                class={o.hp < o.maxHp / 2 || ills.length > 0 ? 'hud-warn' : undefined}
                 title={[`${o.name}, level ${o.level}`, ...chips].join(' · ')}
               >
                 <OperatorPortrait look={look} />
@@ -81,7 +84,7 @@ export function CrewStrip(props: { world: WastesWorld; onCharacter: OpenSheet })
                 {chips.length > 0 && (
                   <span class="conditions">
                     {chips.map((t) => (
-                      <span key={t} class="chip">
+                      <span key={t} class={t === place ? 'chip chip-place' : 'chip'}>
                         {t}
                       </span>
                     ))}

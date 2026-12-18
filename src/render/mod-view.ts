@@ -1,13 +1,14 @@
 // The crew's mods in words (docs/rules-adaptation.md, Chrome Wastes: Gear mods, Mod upkeep;
 // vendor/cwn-srd/ 2.8.3): what's fitted to each thing and whether it works, who keeps up what,
 // and what a mod takes to build. Pure.
-import type { CwnData, FittedMod, WastesWorld } from '../data/schemas/cwn/index.ts';
+import type { CampPlan, CwnData, FittedMod, WastesWorld } from '../data/schemas/cwn/index.ts';
 import type { GearKind } from '../game/cwn/gear-mods.ts';
 import { lapsed, stopped } from '../game/cwn/mod-effects.ts';
 import { atCamp, type GearOffer } from '../game/cwn/wastes/gear-build.ts';
 import { needsText } from '../game/cwn/wastes/mod-crew.ts';
-import type { GearLine } from '../game/cwn/wastes/modded-gear.ts';
+import { crewGear, type GearLine } from '../game/cwn/wastes/modded-gear.ts';
 import { upkeepPlan, type UpkeepMod } from '../game/cwn/wastes/mod-upkeep.ts';
+import { present } from '../game/cwn/wastes/party.ts';
 import { stripNight } from '../game/cwn/wastes/strip.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { ITEM_FAILS_AFTER_DAYS } from '../rules/cwn/mods.ts';
@@ -49,9 +50,20 @@ export function offerText(kind: GearKind, o: GearOffer): string {
   ].join(' · ');
 }
 
+/** The gear of the group being played. */
+export function gearHere(ctx: WastesContext, w: WastesWorld): GearLine[] {
+  const here = present(w).map((o) => o.id);
+  return crewGear(ctx, w).filter((g) => here.includes(g.place.owner));
+}
+
 /** What stripping a mod in the wild brings: a night at camp, with who keeps watch. Null at a site. */
-export function stripNote(ctx: WastesContext, w: WastesWorld): string | null {
-  const night = stripNight(ctx, w);
+export function stripNote(
+  ctx: WastesContext,
+  w: WastesWorld,
+  /** A camp plan not confirmed yet; the last or the suggested one if not given. */
+  plan?: CampPlan,
+): string | null {
+  const night = stripNight(ctx, w, plan);
   if (!night) return null;
   const watch = w.crew.filter((o) => night[o.id] === 'watch').map((o) => o.name);
   const who =

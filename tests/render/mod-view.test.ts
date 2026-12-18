@@ -56,6 +56,7 @@ describe('stripping a mod', () => {
     expect(stripNote(townCtx, w)).toBe(`${said}a and b keep watch.`);
     w.campPlan = { a: 'scavenge', b: 'sleep' };
     expect(stripNote(townCtx, w)).toBe(`${said}no one keeps watch.`);
+    expect(stripNote(townCtx, w, { a: 'sleep', b: 'watch' })).toBe(`${said}b keeps watch.`);
   });
 });
 

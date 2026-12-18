@@ -3,6 +3,7 @@
 // 4.3.1, 4.3.2). Pure.
 import type { Operator, OperatorItem, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { deckOf, fileSlots } from '../game/cwn/hacking.ts';
+import { present } from '../game/cwn/wastes/party.ts';
 import { programs, writeRoom, writtenCount } from '../game/cwn/wastes/codesmith.ts';
 import {
   atRig,
@@ -172,9 +173,9 @@ export function giveRows(ctx: WastesContext, w: WastesWorld, o: Operator): GiveR
   return [...items, ...code];
 }
 
-/** Who could take it; a program needs room on their deck. */
+/** Who here could take it; a program needs room on their deck. */
 export function takers(ctx: WastesContext, w: WastesWorld, o: Operator, program: boolean) {
-  return w.crew
+  return present(w)
     .filter((x) => x.id !== o.id)
     .map((x) => {
       const { deck } = codeRoom(ctx, w, x);

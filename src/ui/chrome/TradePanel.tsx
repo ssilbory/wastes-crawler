@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { buyMagic, sellMagic } from '../../game/cwn/wastes/magic-market.ts';
 import { buy, buySupplies, sell } from '../../game/cwn/wastes/market.ts';
+import { onFoot, present } from '../../game/cwn/wastes/party.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import {
   payText,
@@ -11,6 +12,7 @@ import {
   type SellRow,
   type ShelfRow,
 } from '../../render/goods-view.ts';
+import { absentNote } from '../../render/split-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { cueDone } from '../sound.ts';
 import { Tabs, panelProps } from '../tabs.tsx';
@@ -34,7 +36,8 @@ export function TradePanel(props: {
   const [side, setSide] = useState<Side>('buy');
   const [pay, setPay] = useState<'bullets' | 'scrap'>('scrap');
   const [picked, setBuyer] = useState('');
-  const buyer = (world.crew.find((o) => o.id === picked) ?? world.crew[0])?.id ?? '';
+  const here = present(world);
+  const buyer = (here.find((o) => o.id === picked) ?? here[0])?.id ?? '';
   const purchase = ({ buys }: ShelfRow) =>
     play((w) =>
       cueDone(
@@ -90,11 +93,16 @@ export function TradePanel(props: {
         label="To sell"
         items={sellRows(ctx, world).map((g) => ({ ...g, line: sellLine(g) }))}
         empty="Nothing to sell."
-        note={`The crew sells at ${ctx.content.market.sellPercent}% of list.`}
+        note={`The crew sells at ${ctx.content.market.sellPercent}% of list. ${absentNote(world) ?? ''}`}
         text={(g) => (
           <>
             <p>
-              {g.owner ? `${g.owner.name} has ${g.quantity}` : 'In the rig'} · {dollars(g.price)}
+              {g.owner
+                ? `${g.owner.name} has ${g.quantity}`
+                : onFoot(world)
+                  ? 'Carried'
+                  : 'In the rig'}{' '}
+              · {dollars(g.price)}
               {g.quantity > 1 ? ' each' : ''}
             </p>
             {lines(g.text)}
@@ -144,7 +152,7 @@ export function TradePanel(props: {
               value={buyer}
               onChange={(e) => setBuyer(e.currentTarget.value)}
             >
-              {world.crew.map((o) => (
+              {here.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.name}
                 </option>

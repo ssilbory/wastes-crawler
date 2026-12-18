@@ -1,9 +1,10 @@
 import { useState } from 'preact/hooks';
-import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
+import type { CampPlan, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import {
   atCamp,
   buildGearMod,
   gearOffers,
+  NO_WORKPLACE,
   rentHere,
   stripProblem,
 } from '../../game/cwn/wastes/gear-build.ts';
@@ -31,8 +32,12 @@ export function ModBench(props: {
   world: WastesWorld;
   play: Play;
   gear: readonly GearLine[];
+  /** The camp plan being made, whose watch a night after stripping keeps. */
+  plan?: CampPlan;
+  /** After stripping a mod that took the night as well. */
+  onNight?: () => void;
 }) {
-  const { ctx, world, gear } = props;
+  const { ctx, world, gear, plan } = props;
   const [item, setItem] = useState('');
   const [modId, setMod] = useState('');
   const [pay, setPay] = useState<Payment>('scrap');
@@ -44,12 +49,21 @@ export function ModBench(props: {
   const offer =
     offers.find((o) => o.mod.id === modId) ?? offers.find((o) => !o.problem) ?? offers[0];
   const here = rentHere(ctx, world, kind) !== null;
-  const night = here && mods.length > 0 ? stripNote(ctx, world) : null;
+  const night = here && mods.length > 0 ? stripNote(ctx, world, plan) : null;
   const play = (fn: Parameters<Play>[0]) =>
     props.play((w, rng) => {
       setNotice(fn(w, rng) ?? '');
       return null;
     });
+  const strip = (id: string) => {
+    let done = false;
+    play((w, rng) => {
+      const why = stripGearMod(ctx, w, line.place, id, rng, plan);
+      done = why === null;
+      return why;
+    });
+    if (done && night) props.onNight?.();
+  };
   const build = (id: string, free: boolean) =>
     play((w, rng) =>
       cueDone(
@@ -75,14 +89,12 @@ export function ModBench(props: {
         const problem = stripProblem(ctx, world, line.place, m.id);
         return (
           <div key={m.id} class="actions">
-            <button
-              type="button"
-              disabled={problem !== null}
-              onClick={() => play((w, rng) => stripGearMod(ctx, w, line.place, m.id, rng))}
-            >
+            <button type="button" disabled={problem !== null} onClick={() => strip(m.id)}>
               Strip {modName(ctx.data, kind, m.id)} ({night ? 'a day and a night' : 'a day'})
             </button>
-            {problem && <span class="hint">{problem}</span>}
+            {problem && !(world.away && problem === NO_WORKPLACE[kind]) && (
+              <span class="hint">{problem}</span>
+            )}
           </div>
         );
       })}

@@ -51,6 +51,8 @@ export function Readouts(props: {
   /** Cut off past two lines, and shown in full on hover. */
   target: string;
   status: ComponentChildren;
+  /** Beside the status: the parked rig's button. */
+  aside?: ComponentChildren;
   tabs?: ComponentChildren;
 }) {
   return (
@@ -68,6 +70,7 @@ export function Readouts(props: {
         <small>Status</small>
         {props.status}
       </div>
+      {props.aside && <div class="readout-aside">{props.aside}</div>}
       {props.tabs}
     </section>
   );

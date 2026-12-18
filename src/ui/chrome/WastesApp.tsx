@@ -164,7 +164,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   const ending = finished ? ladderOf(ctx, world).ending : null;
   const onCreate = world.over || world.encounter ? null : () => setCreatingOperator(true);
   const character = world.crew.find((o) => o.id === sheetFor?.id);
-  const canNavigate = !battle && !ending && !world.crawl && !creatingOperator;
+  const canNavigate = !battle && !ending && !world.crawl && !creatingOperator && !world.handover;
   const menu = (
     <CampaignMenu
       world={world}
@@ -195,7 +195,11 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
 
   if (battle && battleRng) {
     return campaign(
-      <BattleView title="Fight" battle={battle} rng={battleRng}>
+      <BattleView
+        title={world.encounter?.group === 'rig' ? 'Fight at the rig' : 'Fight'}
+        battle={battle}
+        rng={battleRng}
+      >
         <button
           type="button"
           class="create"

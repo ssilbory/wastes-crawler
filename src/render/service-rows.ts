@@ -6,6 +6,7 @@ import { aceOffers, aceStripProblem } from '../game/cwn/wastes/ace-mod.ts';
 import { cyberShelf, quote } from '../game/cwn/wastes/doc.ts';
 import { garageHere, modOffers, rigStripProblem } from '../game/cwn/wastes/garage.ts';
 import { crewGear } from '../game/cwn/wastes/modded-gear.ts';
+import { needsRig, pack, present } from '../game/cwn/wastes/party.ts';
 import { keptUp, modSlots } from '../game/cwn/wastes/upkeep.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { modSuffix, stripNote } from './mod-view.ts';
@@ -55,7 +56,7 @@ export function docRows(ctx: WastesContext, w: WastesWorld, patient: Operator): 
         'A physician gets one try at each patient.',
       ),
     );
-  if (w.frail.length > 0)
+  if (present(w).some((o) => w.frail.some((f) => f.id === o.id)))
     rows.push(
       care('rest', 'A week of bed rest', 'Cures everyone Frail who is here. The crew waits.'),
     );
@@ -108,7 +109,7 @@ export function docRows(ctx: WastesContext, w: WastesWorld, patient: Operator): 
       does: { kind, id, system: name },
     };
   };
-  const carried = w.stash.implants.flatMap((imp, i) => {
+  const carried = pack(w).implants.flatMap((imp, i) => {
     const s = system(imp.id);
     return s ? [offer('carried', s, `carried-${s.id}-${i}`)] : [];
   });
@@ -131,6 +132,7 @@ export function garageRows(ctx: WastesContext, w: WastesWorld): GarageRow[] {
   const kept = keptUp(ctx, w);
   const note = stripNote(ctx, w);
   const strip = (problem: string | null) => (problem === null && note ? [note] : []);
+  const parked = needsRig(w);
   const rows = modSlots(w).map(({ id, factory, days }, i): GarageRow => {
     const name = mod(id)?.name ?? id;
     const state = factory
@@ -181,7 +183,7 @@ export function garageRows(ctx: WastesContext, w: WastesWorld): GarageRow[] {
       return {
         key: `build-${o.mod.id}`,
         name: o.mod.name,
-        line: `Build: ${o.mod.name} · ${dollars(o.dollars)}${o.problem ? ` · ${o.problem}` : ''}`,
+        line: `Build: ${o.mod.name} · ${dollars(o.dollars)}${o.problem && o.problem !== parked ? ` · ${o.problem}` : ''}`,
         text: [
           `${needs} · ${o.components} components · ${o.days} days · ${dollars(o.dollars)}`,
           o.mod.text,

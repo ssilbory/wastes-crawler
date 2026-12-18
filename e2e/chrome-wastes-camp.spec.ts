@@ -102,7 +102,8 @@ test('a mod stripped off in the wild brings the night, and foes, to the map', as
   await expect(page.getByRole('heading', { name: /Fight, round/ })).toBeVisible();
 });
 
-test('a weapon mod stripped off in the camp plan says a night passes', async ({ page }) => {
+/** Rook, on the road with a modded rifle, and the camp plan open at the mods. */
+async function campWithMod(page: Page, seed: number) {
   await rollOut(page);
   const inventory = [
     { kind: 'armor', id: 'street-leathers', quantity: 1 },
@@ -114,7 +115,7 @@ test('a weapon mod stripped off in the camp plan says a night passes', async ({ 
       w.crew[0].inventory = items;
       localStorage.setItem(key, JSON.stringify({ ...w, rng }));
     },
-    { key: WORLD, items: inventory, rng: createRng(6).state() },
+    { key: WORLD, items: inventory, rng: createRng(seed).state() },
   );
   await page.reload();
   await page.getByRole('button', { name: 'Make camp', exact: true }).click();
@@ -122,8 +123,31 @@ test('a weapon mod stripped off in the camp plan says a night passes', async ({ 
   await openTab(page, 'Weapon and armor mods', camp);
   const gear = camp.getByRole('combobox', { name: 'Work on' });
   await gear.selectOption({ label: 'Rook: Rifle (Customized)' });
+  return camp;
+}
+
+test('a weapon mod stripped off in the camp plan says a night passes', async ({ page }) => {
+  const camp = await campWithMod(page, 6);
   await expect(camp).toContainText('Foes may come: Rook keeps watch.');
   await camp.getByRole('button', { name: 'Strip Customized (a day and a night)' }).click();
   await expect(camp).toHaveCount(0);
   await expect(page.getByRole('group', { name: 'Encounter' })).toContainText('creep up');
+});
+
+test('stripping in the camp plan keeps the watch picked there, and ends the plan after a quiet night', async ({
+  page,
+}) => {
+  const camp = await campWithMod(page, 1);
+  await openTab(page, 'Jobs', camp);
+  await camp.getByRole('combobox', { name: 'Rook', exact: true }).selectOption('sleep');
+  await openTab(page, 'Weapon and armor mods', camp);
+  await expect(camp).toContainText('Foes may come: no one keeps watch.');
+  await camp.getByRole('button', { name: 'Strip Customized (a day and a night)' }).click();
+  await expect(camp).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Encounter' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'The City Edge: day 2' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Make camp', exact: true })).toBeFocused();
+  // The pick was never confirmed, so it is not the plan for the next night.
+  await page.getByRole('button', { name: 'Make camp', exact: true }).click();
+  await expect(camp.getByRole('combobox', { name: 'Rook', exact: true })).toHaveValue('watch');
 });

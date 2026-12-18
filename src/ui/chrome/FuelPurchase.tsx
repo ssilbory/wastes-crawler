@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { fuelPrice, fuelSpace } from '../../game/cwn/wastes/fuel.ts';
+import { onFoot } from '../../game/cwn/wastes/party.ts';
 import { refuel, type Payment } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { cueDone } from '../sound.ts';
@@ -28,7 +29,7 @@ export function FuelPurchase(props: {
   return (
     <div class="actions" role="group" aria-label="Fuel">
       <button type="button" onClick={() => play((w) => cueDone(refuel(ctx, w, pay), 'coin'))}>
-        Fill up
+        {onFoot(world) ? 'Fill the jerrycans' : 'Fill up'}
       </button>
       <select
         aria-label="Pay in"

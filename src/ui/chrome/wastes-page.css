@@ -106,6 +106,12 @@
   }
 }
 
+/* Said once, over a list it holds for. */
+.panel-note {
+  flex: none;
+  margin: 0;
+}
+
 /* Something to do on a tab that isn't open; its words are for screen readers. */
 .due-dot {
   display: inline-block;

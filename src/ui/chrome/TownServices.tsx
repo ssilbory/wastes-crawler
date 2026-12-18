@@ -1,17 +1,20 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { WastesSite, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { buyRoadMap, roadMapOffer, roadMapPrice } from '../../game/cwn/wastes/road-maps.ts';
+import { rigHex } from '../../game/cwn/wastes/party.ts';
 import { busy } from '../../game/cwn/wastes/sites.ts';
 import type { Payment } from '../../game/cwn/wastes/travel.ts';
 import { rigDesign, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import { rigCar } from '../../render/chase-view.ts';
 import { payText } from '../../render/goods-view.ts';
 import { servicesOf } from '../../render/wastes-info.ts';
+import { hexKey } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { Pages } from '../Pages.tsx';
 import { cueDone } from '../sound.ts';
 import { FuelBarter } from './FuelBarter.tsx';
 import { FuelPurchase } from './FuelPurchase.tsx';
+import { BackInRig } from './RigPopup.tsx';
 import { WastesTownScene } from './WastesTownScene.tsx';
 import './town-heading.css';
 
@@ -23,6 +26,7 @@ export function TownServices(props: {
   world: WastesWorld;
   here: WastesSite;
   play: Play;
+  onLeave: () => void;
 }) {
   const { ctx, world, here, play } = props;
   const [pay, setPay] = useState<Payment>('bullets');
@@ -53,7 +57,7 @@ export function TownServices(props: {
           <WastesTownScene
             site={here}
             map={world.map}
-            art={rigCar(ctx, design).art}
+            art={hexKey(rigHex(world)) === hexKey(world.position) ? rigCar(ctx, design).art : null}
             ram={design.fittings.includes('ram-plate')}
           />
           <span>{here.name}</span>
@@ -64,6 +68,15 @@ export function TownServices(props: {
             Build and strip the rig’s mods on the Garage tab of Crew and rig while you’re here.
           </p>
         )}
+        <div class="actions" role="group" aria-label="The rig">
+          {world.away ? (
+            <BackInRig ctx={ctx} world={world} play={play} />
+          ) : (
+            <button type="button" aria-haspopup="dialog" onClick={props.onLeave}>
+              Leave the rig
+            </button>
+          )}
+        </div>
         {here.services.fuel && (
           <FuelPurchase
             ctx={ctx}

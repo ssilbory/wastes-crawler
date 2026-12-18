@@ -3,6 +3,7 @@ import type { CampJob, CampPlan, WastesWorld } from '../../data/schemas/cwn/inde
 import { confirmPlan, planFor } from '../../game/cwn/wastes/camp-plan.ts';
 import { livePicks } from '../../game/cwn/wastes/mod-crew.ts';
 import { modTeams, openProjects } from '../../game/cwn/wastes/mod-projects.ts';
+import { present } from '../../game/cwn/wastes/party.ts';
 import { camp } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { campView, type CampOption } from '../../render/camp-view.ts';
@@ -41,7 +42,7 @@ export function CampPopup(props: {
   if (Object.keys(live).length < Object.keys(modWork).length) setModWork(live);
   const open = openProjects(ctx, world);
   const teams = modTeams(
-    world.crew.filter((o) => plan[o.id] === 'mod'),
+    present(world).filter((o) => plan[o.id] === 'mod'),
     open,
     modWork,
   );
@@ -106,7 +107,9 @@ export function CampPopup(props: {
         </div>
       </Pages>
     ),
-    mods: () => <CampMods ctx={ctx} world={world} play={play} foot={night} />,
+    mods: () => (
+      <CampMods ctx={ctx} world={world} play={play} foot={night} plan={plan} onNight={onClose} />
+    ),
   };
   return (
     <Popup

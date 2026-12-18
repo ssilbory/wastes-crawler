@@ -1,11 +1,13 @@
 import { CHASE_ART, type ChaseArt } from '../../render/chase-art.ts';
 
 export interface ParkedRigProps {
-  art: ChaseArt;
+  /** Null with no rig here. */
+  art: ChaseArt | null;
   ram: boolean;
 }
 
 export function ParkedRig({ art, ram, panorama }: ParkedRigProps & { panorama?: boolean }) {
+  if (!art) return null;
   const vehicle = CHASE_ART[art];
   const transform = panorama ? 'translate(134 57) scale(.72)' : 'translate(55 33) scale(.53)';
   return (

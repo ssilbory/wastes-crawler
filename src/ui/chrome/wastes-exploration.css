@@ -119,6 +119,12 @@
     position: relative;
     z-index: 21;
   }
+
+  /* The card keeps to the map's cell, clear of that row. */
+  .wastes-exploration .world-left > .pop-out:has(> [aria-label='Encounter']) {
+    position: relative;
+    grid-area: 1 / 1;
+  }
 }
 
 /* The crawl's notes on the square: beside the view's bottom left where there is room, over it

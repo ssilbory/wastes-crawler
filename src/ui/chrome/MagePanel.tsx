@@ -8,7 +8,9 @@ import {
   effortLeft,
   prepare,
 } from '../../game/cwn/wastes/magic.ts';
+import { present } from '../../game/cwn/wastes/party.ts';
 import { rigStats, type WastesContext } from '../../game/cwn/wastes/world.ts';
+import { rigReason } from '../../render/split-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { Select } from '../builder/Field.tsx';
 import { SpellPicks } from './SpellPicks.tsx';
@@ -19,7 +21,7 @@ type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 export function Mage(props: { ctx: WastesContext; world: WastesWorld; o: Operator; play: Play }) {
   const { ctx, world, o, play } = props;
   const [picked, setPicked] = useState<string[]>(o.prepared);
-  const [patient, setPatient] = useState(world.crew[0]?.id ?? '');
+  const [patient, setPatient] = useState(present(world)[0]?.id ?? '');
   const left = effortLeft(ctx, world, o);
   const max = effortCap(ctx, world, o);
   const known = ctx.data.spells.filter((s) => o.spells.includes(s.id));
@@ -49,12 +51,14 @@ export function Mage(props: { ctx: WastesContext; world: WastesWorld; o: Operato
         <div class="actions">
           <button
             type="button"
+            disabled={rigReason(world) !== null}
             onClick={() =>
               play((w, rng) => castMendMachine(ctx, w, rng, o.id, rigStats(ctx, w).hp))
             }
           >
             Cast Mend Machine on the rig (Effort for the day)
           </button>
+          {rigReason(world) && <span class="hint">{rigReason(world)}</span>}
         </div>
       )}
       {o.prepared.includes('heal-injury') && (
@@ -62,7 +66,7 @@ export function Mage(props: { ctx: WastesContext; world: WastesWorld; o: Operato
           <Select
             label="Heal Injury on"
             value={patient}
-            options={world.crew.map((x) => ({
+            options={present(world).map((x) => ({
               value: x.id,
               label: `${x.name} (${x.hp}/${x.maxHp})`,
             }))}
