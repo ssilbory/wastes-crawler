@@ -111,7 +111,7 @@ describe('who is elsewhere', () => {
 describe('leaving the rig', () => {
   it('lists who can stay, sums up the choice, and warns whoever waits for a seat', () => {
     const w = crewOut();
-    expect(stayRows(w)[0]).toEqual({
+    expect(stayRows(calm, w)[0]).toEqual({
       id: 'a',
       name: 'a',
       line: `HP ${w.crew[0]?.hp}/${w.crew[0]?.maxHp}`,

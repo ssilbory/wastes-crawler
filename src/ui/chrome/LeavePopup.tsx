@@ -61,7 +61,7 @@ export function LeavePopup(props: {
       <Pages label="Leaving the rig" foot={foot}>
         <h3>Who stays with the rig?</h3>
         <div class="stay-rows" role="group" aria-label="Who stays with the rig">
-          {stayRows(world).map((r) => {
+          {stayRows(ctx, world).map((r) => {
             const stays = stay.includes(r.id);
             return (
               <label key={r.id} class="stay-row">

@@ -8,6 +8,7 @@ import { townTabs, type TownTab } from '../../render/campaign-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { DocPanel } from './DocPanel.tsx';
 import { onPhone, useFightLayout } from './fight-layout.ts';
+import { GuardsPanel } from './GuardsPanel.tsx';
 import { JobBoard } from './JobBoard.tsx';
 import { RecruitPanel } from './RecruitPanel.tsx';
 import { TownServices } from './TownServices.tsx';
@@ -19,8 +20,8 @@ type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
 /**
  * A town or gate the crew is at (Sam's call, phase 9b): the town, its fuel, and its road map to one
- * side, or in a tab of their own on a phone, and jobs, the trade post, the street doc, and
- * operators from the roster in tabs.
+ * side, or in a tab of their own on a phone, and jobs, the trade post, the street doc, guards for
+ * hire, and operators from the roster in tabs.
  */
 export function TownScreen(props: {
   ctx: WastesContext;
@@ -45,6 +46,7 @@ export function TownScreen(props: {
     jobs: () => <JobBoard {...parts} />,
     trade: () => <TradePanel {...parts} onCharacter={props.onCharacter} />,
     doc: () => doc && <DocPanel {...parts} doc={doc} />,
+    guards: () => <GuardsPanel {...parts} />,
     recruit: () => <RecruitPanel {...parts} operators={operators} onCreate={props.onCreate} />,
   };
   const tabs = townTabs(ctx, world, operators.length);

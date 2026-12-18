@@ -8,7 +8,7 @@ import {
   jobBonus,
   jobDifficulty,
 } from '../game/cwn/wastes/camp-checks.ts';
-import { campJobs } from '../game/cwn/wastes/camp-plan.ts';
+import { campJobs, patients } from '../game/cwn/wastes/camp-plan.ts';
 import { lostRest } from '../game/cwn/wastes/day.ts';
 import {
   canHelp,
@@ -107,6 +107,9 @@ export function campView(ctx: WastesContext, w: WastesWorld): CampView {
     };
   });
   const lost = lostRest(ctx, w);
+  const hurt = patients(ctx, w)
+    .sort((a, b) => b.maxHp - b.hp - (a.maxHp - a.hp))
+    .map((p) => `${p.name} (${p.hp}/${p.maxHp})`);
   const site = siteHere(ctx, w);
   const alert = here.find((o) => canWork(o) && o.foci.some((f) => f.id === 'alert'));
   return {
@@ -118,6 +121,7 @@ export function campView(ctx: WastesContext, w: WastesWorld): CampView {
         : alert
           ? `Foes may come in the night, but ${alert.name} is Alert: the crew won't be caught unaware.`
           : 'Foes may come in the night: a watch may spot them before they strike.',
+      ...(hurt.length > 0 ? [`Patching up goes to the most hurt first: ${hurt.join(', ')}.`] : []),
       ...(lost ? [`No one will rest tonight: ${lost}.`] : []),
     ],
   };

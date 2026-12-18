@@ -56,6 +56,10 @@ const HEAVY = `
   w.enlisted = w.crew.map((o) => o.id);
   w.passengers = [
     { id: 'p1', kind: 'captive', source: 'water-hauler', name: 'Captured water hauler', npc: 'unaffiliated-street-thug', hp: 2 },
+    ...[['elite-bodyguard', 'response-team-commander-or-swat-captain', 500, 'Wilhelmina Castellanos-Stroud'],
+      ['corp-guard', 'basic-corp-guard-or-city-cop', 100, 'Dez Okafor'],
+      ['street-muscle', 'low-end-private-security-and-street-muscle', 50, 'Bo Tran']].map(([type, npc, wage, name], i) => (
+      { id: 'guard-' + (i + 1), kind: 'guard', type, name, npc, hp: 2 + i, wage, strain: 3 * i, post: i === 1 ? 'rig' : 'party' })),
   ];
   Object.assign(w.stash, {
     bullets: 12480, scrap: 3120, components: 14, supplies: 2500, remoteLinks: 2,

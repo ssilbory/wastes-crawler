@@ -38,15 +38,17 @@ export function guardsFight(ctx: WastesContext, w: WastesWorld, away: Away, rng:
     guards
       .filter((g) => b.combatants.some((c) => c.id === g.id && c.status === status))
       .map((g) => g.name);
-  const report = (result: NonNullable<RigNight['guards']>['result']) => ({
-    result,
-    fell: ended('dead'),
-    ran: ended('fled'),
-  });
+  const fell = ended('dead');
+  const ran = ended('fled');
+  const report = (result: NonNullable<RigNight['guards']>['result']) => ({ result, fell, ran });
   const who = guards.map((g) => g.name).join(', ');
   const foes = foeName(ctx, e);
+  const losses = Object.entries({ Dead: fell, Ran: ran })
+    .filter(([, names]) => names.length > 0)
+    .map(([how, names]) => ` ${how}: ${names.join(', ')}.`)
+    .join('');
   if (b.winner === 'enemy') {
-    addLog(w, `${who} lost the rig to ${foes}.`);
+    addLog(w, `${who} lost the rig to ${foes}.${losses}`);
     rob(ctx, w, away, true);
     away.lastNight = {
       ...(away.lastNight as RigNight),
@@ -61,9 +63,9 @@ export function guardsFight(ctx: WastesContext, w: WastesWorld, away: Away, rng:
     if (won) noteBeaten(w, [encounterKey(e)]);
     addLog(
       w,
-      won
+      (won
         ? `${who} beat ${foes} at the rig, and put by ${bullets} bullets and ${scrap} scrap.`
-        : `${who} held the rig until ${foes} gave up.`,
+        : `${who} held the rig until ${foes} gave up.`) + losses,
     );
     away.lastNight = {
       ...quiet,

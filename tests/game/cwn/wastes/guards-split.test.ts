@@ -110,7 +110,9 @@ describe('guards alone at the rig', () => {
     expect(last?.guards?.result).toBe('lost');
     expect([...(last?.guards?.fell ?? []), ...(last?.guards?.ran ?? [])]).toEqual(['g0']);
     expect([guardIds(w), w.stash.bullets, w.over]).toEqual([[], (bullets * 3) / 4, false]);
-    expect(w.log).toContain('g0 lost the rig to Unaffiliated Street Thug.');
+    expect(w.log).toContainEqual(
+      expect.stringMatching(/^g0 lost the rig to Unaffiliated Street Thug\. (Dead|Ran): g0\.$/),
+    );
   });
 
   it('see off foes who can’t finish it, with nothing won or lost', () => {

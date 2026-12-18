@@ -7,6 +7,7 @@ const CREW_TABS = ['Crew', 'Magic', 'Hacking', 'Rig', 'Garage', 'Drones', 'Upkee
 /** Rows whose detail is a form or a long text; every tab's first row is checked besides. */
 const ROWS: Record<string, string | RegExp> = {
   Crew: /^Captured water hauler/,
+  Guards: /^Elite bodyguard/,
   Magic: /^Mara Vale/,
   Garage: /^Build: an Ace Driver/,
   Doc: /^Mod Jin Park/,
@@ -42,12 +43,14 @@ export async function walkCampaign(page: Page): Promise<void> {
   await openHeavyCampaign(page, 16);
   await toScreen(page, /^Last Stop/);
   await expectNoScroll(page, 'the town');
-  await walkTabs(page, ['Jobs', 'Trade', 'Doc', 'Recruit']);
+  await walkTabs(page, ['Jobs', 'Trade', 'Doc', 'Guards', 'Recruit']);
   await openTab(page, 'Trade');
   await page.getByRole('tab', { name: 'Sell', exact: true }).click();
   await expectNoScroll(page, 'Trade tab, selling');
   await toScreen(page, /^Crew and rig/);
   await walkTabs(page, CREW_TABS);
+  await openTab(page, 'Crew');
+  await walkList(page, page, 'a guard on the Crew tab', /^Wilhelmina Castellanos-Stroud, guard/);
   await page.getByRole('button', { name: /^Crew 16, \d+ hurt/ }).click();
   await expect(page.getByRole('dialog', { name: 'Crew' })).toBeVisible();
   await expectNoScroll(page, 'the crew popup');

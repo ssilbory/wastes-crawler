@@ -1,6 +1,6 @@
 // What the Chrome Wastes town and crew pages have to show: the tabs each has and which have
 // something waiting, the crew's rows, and the status bar's crew and vehicles. Pure.
-import type { Operator, Passenger, WastesWorld } from '../data/schemas/cwn/index.ts';
+import type { Guard, Operator, Rider, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { isGraced } from '../game/cwn/graced.ts';
 import { cannotHandIn, jobBoard, jobGiversHere } from '../game/cwn/jobs/board.ts';
 import { isMage } from '../game/cwn/magic.ts';
@@ -8,15 +8,18 @@ import { isSummoner } from '../game/cwn/summoning.ts';
 import { frailtyPhysicians } from '../game/cwn/wastes/clinic.ts';
 import { docHere } from '../game/cwn/wastes/doc.ts';
 import { crewGear } from '../game/cwn/wastes/modded-gear.ts';
-import { onFoot, pack, packs, present } from '../game/cwn/wastes/party.ts';
+import { guardsForHire } from '../game/cwn/wastes/guards.ts';
+import { guardsOf, onFoot, pack, packs, present } from '../game/cwn/wastes/party.ts';
+import { statLine } from '../game/cwn/wastes/passengers.ts';
 import { siteHere } from '../game/cwn/wastes/sites.ts';
 import { rigStats, type WastesContext } from '../game/cwn/wastes/world.ts';
 import { hasLevelChoices } from './level-progress.ts';
 import { upkeepView } from './mod-view.ts';
+import { guardLine } from './guard-view.ts';
 import { passengerNote } from './passenger-view.ts';
 import { placeTag } from './split-view.ts';
 
-export type TownTab = 'town' | 'jobs' | 'trade' | 'doc' | 'recruit';
+export type TownTab = 'town' | 'jobs' | 'trade' | 'doc' | 'guards' | 'recruit';
 export type CrewTab = 'crew' | 'magic' | 'hacking' | 'rig' | 'garage' | 'drones' | 'upkeep';
 
 export interface PageTab<K extends string> {
@@ -42,6 +45,7 @@ export function townTabs(ctx: WastesContext, w: WastesWorld, joiners: number): P
   if (siteHere(ctx, w)?.services.trade) tabs.push({ key: 'trade', label: 'Trade', due: null });
   if (docHere(ctx, w))
     tabs.push({ key: 'doc', label: 'Doc', due: sick ? 'someone to treat' : null });
+  if (guardsForHire(ctx, w).length > 0) tabs.push({ key: 'guards', label: 'Guards', due: null });
   if (joiners > 0) tabs.push({ key: 'recruit', label: 'Recruit', due: null });
   return tabs;
 }
@@ -118,7 +122,9 @@ const ails = (w: WastesWorld, id: string) => [
 
 /** A row of the Crew tab. */
 export type CrewRow = { key: string; name: string; line: string } & (
-  { kind: 'operator'; operator: Operator } | { kind: 'passenger'; passenger: Passenger }
+  | { kind: 'operator'; operator: Operator }
+  | { kind: 'guard'; guard: Guard }
+  | { kind: 'passenger'; passenger: Rider }
 );
 
 /** Everyone in the rig or away from it: the crew, then who rides along. */
@@ -138,16 +144,25 @@ export function crewRows(ctx: WastesContext, w: WastesWorld): CrewRow[] {
       ];
       return { key: o.id, name: o.name, line: parts.join(' · '), kind: 'operator', operator: o };
     }),
-    ...w.passengers.map((p): CrewRow => {
-      const note = passengerNote(ctx, p);
-      return {
-        key: `passenger-${p.id}`,
-        name: note.name,
-        line: `${note.name}, ${p.kind === 'guard' ? 'guard' : 'passenger'} · ${note.hp}/${note.maxHp} HP`,
-        kind: 'passenger',
-        passenger: p,
-      };
-    }),
+    ...guardsOf(w).map((g): CrewRow => ({
+      key: `guard-${g.id}`,
+      name: g.name,
+      line: guardLine(ctx, w, g),
+      kind: 'guard',
+      guard: g,
+    })),
+    ...w.passengers
+      .filter((p): p is Rider => p.kind !== 'guard')
+      .map((p): CrewRow => {
+        const note = passengerNote(ctx, p);
+        return {
+          key: `passenger-${p.id}`,
+          name: note.name,
+          line: `${note.name}, passenger · ${note.hp}/${note.maxHp} HP`,
+          kind: 'passenger',
+          passenger: p,
+        };
+      }),
   ];
 }
 
@@ -169,6 +184,19 @@ export const hudCrew = (w: WastesWorld): HudMember[] =>
       id: o.id,
       text: [`${o.name} ${o.hp}/${o.maxHp}`, ...ill].join(' ') + (place ? `, ${place}` : ''),
       hurt: o.hp < o.maxHp / 2 || ill.length > 0,
+      place,
+    };
+  });
+
+/** The guards, for the crew popup: "Ash Vega 3/10, guard, at the rig". */
+export const hudGuards = (ctx: WastesContext, w: WastesWorld): HudMember[] =>
+  guardsOf(w).map((g) => {
+    const maxHp = statLine(ctx, g).hp;
+    const place = placeTag(w, g.id);
+    return {
+      id: g.id,
+      text: `${g.name} ${g.hp}/${maxHp}, guard${place ? `, ${place}` : ''}`,
+      hurt: g.hp < maxHp / 2,
       place,
     };
   });

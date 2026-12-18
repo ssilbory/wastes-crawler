@@ -34,8 +34,9 @@ describe('the town page’s tabs', () => {
     const w = crew();
     expect(keys(townTabs(ctx, at(w, 'gate-nine'), 0))).toContain('jobs');
     expect(keys(townTabs(ctx, w, 1)).at(-1)).toBe('recruit');
+    expect(keys(townTabs(ctx, at(crew(), 'transit-hub'), 0))).not.toContain('guards');
     const t = inTown([tech('a', 1)]);
-    expect(keys(townTabs(townCtx, t, 0))).toEqual(['trade', 'doc']);
+    expect(keys(townTabs(townCtx, t, 0))).toEqual(['trade', 'doc', 'guards']);
     t.position = { col: 1, row: 1 };
     expect(keys(townTabs(townCtx, t, 0))).not.toContain('doc');
   });

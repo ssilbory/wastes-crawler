@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
+import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { crewSummary, hudCrew, stripFits } from '../../render/campaign-view.ts';
 import { placeTag } from '../../render/split-view.ts';
 import { operatorLook } from '../../render/pixel/operator.ts';
@@ -14,7 +15,11 @@ import type { OpenSheet } from './CharacterDialog.tsx';
  * and Frail or Infected under them, red under half health (party-strip.css). More than the strip
  * has room for are a button that lists them.
  */
-export function CrewStrip(props: { world: WastesWorld; onCharacter: OpenSheet }) {
+export function CrewStrip(props: {
+  ctx: WastesContext;
+  world: WastesWorld;
+  onCharacter: OpenSheet;
+}) {
   const w = props.world;
   const box = useRef<HTMLElement>(null);
   const phone = onPhone(useFightLayout());
@@ -45,7 +50,12 @@ export function CrewStrip(props: { world: WastesWorld; onCharacter: OpenSheet })
           {crewSummary(crew)}
         </button>
         {listing && (
-          <CrewPopup world={w} onClose={() => setListing(false)} onCharacter={props.onCharacter} />
+          <CrewPopup
+            ctx={props.ctx}
+            world={w}
+            onClose={() => setListing(false)}
+            onCharacter={props.onCharacter}
+          />
         )}
       </footer>
     );

@@ -13,6 +13,7 @@ import {
   rigManned,
   ridesWithRig,
 } from '../game/cwn/wastes/party.ts';
+import { statLine } from '../game/cwn/wastes/passengers.ts';
 import { siteAt } from '../game/cwn/wastes/sites.ts';
 import { paceOf } from '../game/cwn/wastes/travel.ts';
 import { fittedTank, rigStats, type WastesContext } from '../game/cwn/wastes/world.ts';
@@ -121,7 +122,7 @@ export function parkedRig(ctx: WastesContext, w: WastesWorld): ParkedRig | null 
 export interface GroupView {
   id: 'party' | 'rig';
   /** Operators, the guards with them and, at the rig, passengers. */
-  people: { id: string; name: string; hp: number; maxHp: number | null }[];
+  people: { id: string; name: string; hp: number; maxHp: number | null; guard: boolean }[];
   bullets: number;
   scrap: number;
   fuel: number;
@@ -138,11 +139,21 @@ export function groupsView(ctx: WastesContext, w: WastesWorld): GroupView[] {
     name: o.name,
     hp: o.hp,
     maxHp: o.maxHp,
+    guard: false,
   });
   const riders = (atRig: boolean) =>
     w.passengers
       .filter((p) => ridesWithRig(w, p) === atRig)
-      .map((p) => ({ id: p.id, name: p.name, hp: p.hp, maxHp: null }));
+      .map((p) => {
+        const guard = p.kind === 'guard';
+        return {
+          id: p.id,
+          name: p.name,
+          hp: p.hp,
+          maxHp: guard ? statLine(ctx, p).hp : null,
+          guard,
+        };
+      });
   return [
     {
       id: 'party',

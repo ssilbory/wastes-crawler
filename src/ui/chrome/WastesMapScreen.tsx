@@ -261,7 +261,7 @@ export function WastesMapScreen(props: {
           />
         </div>
       </div>
-      <CrewStrip world={world} onCharacter={props.onCharacter} />
+      <CrewStrip ctx={ctx} world={world} onCharacter={props.onCharacter} />
       <WastesMapWindows
         ctx={ctx}
         world={world}

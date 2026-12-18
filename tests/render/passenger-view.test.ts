@@ -55,7 +55,9 @@ describe('a guard on the crew panel', () => {
         warning: 'Dismiss them, with nothing back for today’s wage',
       },
     ]);
-    expect(crewRows(ctx, w).at(-1)?.line).toBe('Ash Vega, guard · 3/10 HP');
+    expect(crewRows(ctx, w).at(-1)?.line).toBe(
+      'Ash Vega, guard · 3/10 HP · Corp guard · $100 a day',
+    );
     expect(captiveNotes(ctx, w)).toEqual([]);
   });
 });

@@ -230,7 +230,7 @@ export function CrawlScreen(props: {
           />
         </div>
       </div>
-      <CrewStrip world={world} onCharacter={props.onCharacter} />
+      <CrewStrip ctx={ctx} world={world} onCharacter={props.onCharacter} />
       {popup === 'log' && <CampaignWindowPopup window="Road log" world={world} onClose={close} />}
     </div>
   );
