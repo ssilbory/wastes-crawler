@@ -1,7 +1,8 @@
 import type { Operator } from '../../data/schemas/cwn/index.ts';
 import { checkBuild, checkRig, rigBudget } from '../../game/cwn/wastes/rig-design.ts';
-import type { RigDesign, WastesContext } from '../../game/cwn/wastes/world.ts';
-import { fittingsOf } from '../../game/cwn/vehicles.ts';
+import { isStockDesign, type RigDesign, type WastesContext } from '../../game/cwn/wastes/world.ts';
+import { modsOf } from '../../game/cwn/vehicle-mods.ts';
+import { fittingsOf, vehicleStats } from '../../game/cwn/vehicles.ts';
 import { Select } from '../builder/Field.tsx';
 import { dollars } from './data.ts';
 import { vehicleLine } from './VehiclesStep.tsx';
@@ -25,6 +26,10 @@ export function RigDesigner(props: {
   stock?: boolean;
   /** Build with no budget even with a crew; they pay nothing. */
   unlimited?: boolean;
+  /** Offers the player the unlimited budget (Sam's call, 2026-12-09). */
+  onUnlimited?: (on: boolean) => void;
+  /** The stock rig comes with its factory mods (2.8.4); a built one has none. */
+  factory?: boolean;
 }) {
   const { ctx, design, crew } = props;
   const rules = ctx.rules.vehicles;
@@ -32,7 +37,12 @@ export function RigDesigner(props: {
   const check = crew
     ? checkRig(ctx, design, crew, props.unlimited)
     : { ...checkBuild(ctx, design, models), chipIn: 0 };
-  const s = check.stats;
+  const factory = props.factory && isStockDesign(ctx, design) ? ctx.rules.vehicles.rig.mods : [];
+  // Mods cost nothing here, so only the numbers change.
+  const s =
+    factory.length > 0
+      ? vehicleStats(ctx.data, ctx.rules.vehicles, { ...design, mods: factory })
+      : check.stats;
   const set = (patch: Partial<RigDesign>) => props.onChange({ ...design, ...patch });
   const stock = rules.rig;
   return (
@@ -69,6 +79,26 @@ export function RigDesigner(props: {
           ? `${dollars(s.cost)} of the ${dollars(rules.rigBudget.dollars)} budget${check.chipIn > 0 ? `, and ${dollars(check.chipIn)} from the crew's own cash` : ''} (the crew has ${dollars(rigBudget(ctx, crew) - rules.rigBudget.dollars)}).`
           : `${dollars(s.cost)}, with no budget to keep to.`}
       </p>
+      {props.onUnlimited && (
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={props.unlimited === true}
+            onChange={(e) => props.onUnlimited?.((e.target as HTMLInputElement).checked)}
+          />
+          Unlimited rig budget: build at any price, any rig the chassis can carry, and the crew
+          keeps its cash.
+        </label>
+      )}
+      {factory.length > 0 && (
+        <p class="hint">
+          Factory-fitted, with no upkeep:{' '}
+          {factory
+            .map((id) => modsOf(ctx.data, ctx.rules.vehicles).find((m) => m.id === id)?.name ?? id)
+            .join(', ')}
+          . A rig built another way has none.
+        </p>
+      )}
       {check.problem && (
         <p class="error" role="alert">
           {check.problem}

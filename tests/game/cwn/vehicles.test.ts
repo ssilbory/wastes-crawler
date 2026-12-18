@@ -31,8 +31,9 @@ describe('vehicleStats (CWN 3.9.0 to 3.9.3)', () => {
 
   it('builds the rig: a Truck with quarters, tools, offroad gear, seats, a Ram Plate, and a mounted Rifle', () => {
     const rig = vehicleStats(cwn, rules.vehicles, rules.vehicles.rig);
+    // Extra Passengers and factory Extra Seating each seat 4 more on a Large vehicle (3.9.2, 3.9.4).
     expect(rig).toMatchObject({
-      crew: 6,
+      crew: 10,
       powerUsed: 1,
       power: 3,
       massUsed: 14,

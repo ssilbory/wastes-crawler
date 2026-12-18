@@ -15,7 +15,7 @@ test('keeps faces consistent across the crew strip, gear changes and a reload', 
   await page.getByRole('button', { name: 'Roll out' }).click();
   const crew = page.getByRole('region', { name: 'Crew', exact: true });
   const cards = crew.locator('canvas');
-  await expect(cards).toHaveCount(4);
+  await expect(cards).toHaveCount(6);
   await expect(crew).toHaveScreenshot('crew-desktop.png');
   const original = await pixels(cards.first());
   const open = page.getByRole('button', { name: "Open Mara Vale's character sheet" });
@@ -39,6 +39,8 @@ test('keeps faces consistent across the crew strip, gear changes and a reload', 
     const key = 'wastes-crawler.chrome.world';
     const world = JSON.parse(localStorage.getItem(key) as string);
     world.crew[0].hp = 1;
+    // Six cards don't fit a 320-pixel strip; four do.
+    world.crew = world.crew.slice(0, 4);
     localStorage.setItem(key, JSON.stringify(world));
   });
   await page.setViewportSize({ width: 320, height: 568 });

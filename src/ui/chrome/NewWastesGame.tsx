@@ -4,6 +4,7 @@ import { useState } from 'preact/hooks';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import {
   crewLimit,
+  isStockDesign,
   newWastesWorld,
   type RigDesign,
   type WastesContext,
@@ -14,6 +15,7 @@ import { RigDesigner } from './RigDesigner.tsx';
 import { createRng } from '../../rules/rng.ts';
 import { freshRng } from '../builder/data.ts';
 import { starterCrew } from './data.ts';
+import { startersFor } from '../../game/cwn/starter-crew.ts';
 
 const starterNames = new Intl.ListFormat('en', { type: 'conjunction' });
 
@@ -42,7 +44,9 @@ export function NewGame(props: {
     fittings: [...stock.fittings],
     weapons: [...stock.weapons],
   });
-  const limit = crewLimit(props.ctx, design);
+  // The stock rig as it stands is saved as no design at all.
+  const isStock = isStockDesign(props.ctx, design);
+  const limit = crewLimit(props.ctx, isStock ? null : design);
   const allowed = (o: Operator) => magic || !o.magic;
   const crew = picked.filter((id) => props.operators.some((o) => o.id === id && allowed(o)));
   const team = props.operators.filter((o) => crew.includes(o.id));
@@ -54,11 +58,6 @@ export function NewGame(props: {
   const startName =
     viewOf(props.ctx.content, start.map).site(start)?.name ?? 'the starting settlement';
   const spare = props.ctx.content.fuel.spareUnits;
-  // The stock rig as it stands is saved as no design at all.
-  const isStock =
-    design.model === stock.model &&
-    design.fittings.join() === stock.fittings.join() &&
-    design.weapons.join() === stock.weapons.join();
   return (
     <div class="builder chrome-list wastes-setup">
       {props.saveSlot && <ChromeTabs current="overland" />}
@@ -115,21 +114,13 @@ export function NewGame(props: {
           Magic: mage foes walk the wastes, and operators made with magic can join. It can't be
           changed once the game starts.
         </label>
-        <label class="check">
-          <input
-            type="checkbox"
-            checked={unlimited}
-            onChange={(e) => setUnlimited((e.target as HTMLInputElement).checked)}
-          />
-          Unlimited rig budget: build any rig the chassis can carry, and the crew keeps its cash.
-        </label>
         <fieldset>
           <legend>Crew</legend>
           {props.onStarterCrew && (
             <>
               <p class="hint">
                 {`Recruit the starter crew: ${starterNames.format(
-                  starterCrew.filter((s) => magic || !s.magic).map((s) => `${s.name} (${s.role})`),
+                  startersFor(starterCrew, magic).map((s) => `${s.name} (${s.role})`),
                 )}.`}
               </p>
               <button
@@ -174,6 +165,8 @@ export function NewGame(props: {
           design={design}
           onChange={setDesign}
           unlimited={unlimited}
+          onUnlimited={setUnlimited}
+          factory
         />
         {!rig.stats.services.includes('tool-rack') && (
           <p class="hint">

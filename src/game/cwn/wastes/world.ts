@@ -130,9 +130,21 @@ export function withDice<T>(w: WastesWorld, act: (w: WastesWorld, rng: Rng) => T
   return out;
 }
 
-/** The crew can't be more than the rig carries. */
+/** Whether a design is the stock rig as it stands, which is saved as no design at all. */
+export function isStockDesign(ctx: WastesContext, design: RigDesign): boolean {
+  const stock = ctx.rules.vehicles.rig;
+  return (
+    design.model === stock.model &&
+    design.fittings.join() === stock.fittings.join() &&
+    design.weapons.join() === stock.weapons.join()
+  );
+}
+
+/** The crew can't be more than the rig carries: the stock rig counts its factory mods (2.8.4). */
 export function crewLimit(ctx: WastesContext, design: RigDesign | null = null): number {
-  return design ? vehicleStats(ctx.data, ctx.rules.vehicles, design).crew : rigStats(ctx).crew;
+  return design
+    ? vehicleStats(ctx.data, ctx.rules.vehicles, design).crew
+    : rigStats(ctx, undefined, ctx.rules.vehicles.rig.mods).crew;
 }
 
 /** An operator's own bullets, taken out of their inventory for the rig's pool (Sam's call, Ammo). */

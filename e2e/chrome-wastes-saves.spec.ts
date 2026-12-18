@@ -139,21 +139,28 @@ test('recruits the starter crew and rolls out with an empty roster', async ({ pa
   await expect(rollOut).toBeDisabled();
   await expect(
     page.getByText(
-      'Recruit the starter crew: Mara Vale (rifle specialist), Ives Calder (driver), Nell Soto (medic), and Jin Park (hacker).',
+      'Recruit the starter crew: Mara Vale (rifle specialist), Ives Calder (driver), Nell Soto (medic), Jin Park (hacker), Bram Ostrow (melee fighter), and Dagny Lusk (sniper).',
     ),
   ).toBeVisible();
   const recruit = page.getByRole('button', { name: 'Use the starter crew' });
   await recruit.click();
   await recruit.click();
   const crew = page.getByRole('group', { name: 'Crew', exact: true });
-  await expect(crew.getByRole('checkbox')).toHaveCount(4);
-  for (const name of ['Mara Vale', 'Ives Calder', 'Nell Soto', 'Jin Park']) {
+  await expect(crew.getByRole('checkbox')).toHaveCount(6);
+  for (const name of [
+    'Mara Vale',
+    'Ives Calder',
+    'Nell Soto',
+    'Jin Park',
+    'Bram Ostrow',
+    'Dagny Lusk',
+  ]) {
     await expect(crew.getByRole('checkbox', { name })).toBeChecked();
   }
   await rollOut.click();
   await expect(page).toHaveURL(/slot\/1$/);
   const status = page.getByRole('region', { name: 'Status' });
-  await expect(status).toContainText('150 bullets');
+  await expect(status).toContainText('250 bullets');
   await page.evaluate(() => {
     const key = 'wastes-crawler.chrome.world';
     const world = JSON.parse(localStorage.getItem(key) as string);
@@ -171,10 +178,12 @@ test('recruits the starter crew and rolls out with an empty roster', async ({ pa
   );
   await expect(treatment).toHaveCount(0);
   await page.goto('/#/chrome');
-  await expect(page.getByRole('link', { name: 'Sheet' })).toHaveCount(4);
+  await expect(page.getByRole('link', { name: 'Sheet' })).toHaveCount(6);
 });
 
-test('adds the mage and summoner to the starter crew in games with magic', async ({ page }) => {
+test('sends three mages in place of the fighter and sniper in games with magic', async ({
+  page,
+}) => {
   await page.goto('/#/chrome/wastes');
   await page
     .getByRole('region', { name: 'Slot 2' })
@@ -183,14 +192,21 @@ test('adds the mage and summoner to the starter crew in games with magic', async
   const crew = page.getByRole('group', { name: 'Crew', exact: true });
   const recruit = page.getByRole('button', { name: 'Use the starter crew' });
   await recruit.click();
-  await expect(crew.getByRole('checkbox')).toHaveCount(4);
+  await expect(crew.getByRole('checkbox')).toHaveCount(6);
 
   await page.getByRole('radio', { name: /The magical world/ }).check();
   await expect(crew.getByText(/Sera Voss \(mage and summoner\)/)).toBeVisible();
+  await expect(
+    crew.getByText(/Odile Varn \(summoner\), and Ansel Morrow \(spellcaster\)/),
+  ).toBeVisible();
   await recruit.click();
-  await expect(crew.getByRole('checkbox')).toHaveCount(5);
+  await expect(crew.getByRole('checkbox')).toHaveCount(9);
   const sera = crew.getByRole('checkbox', { name: /Sera Voss/ });
   await expect(sera).toBeChecked();
+  for (const name of [/Odile Varn/, /Ansel Morrow/])
+    await expect(crew.getByRole('checkbox', { name })).toBeChecked();
+  for (const name of ['Bram Ostrow', 'Dagny Lusk'])
+    await expect(crew.getByRole('checkbox', { name })).not.toBeChecked();
   const magic = page.getByRole('checkbox', { name: /^Magic:/ });
   await magic.uncheck();
   await expect(sera).toBeDisabled();
@@ -342,20 +358,22 @@ test('builds a mod onto the rig at the Gate Nine garage', async ({ page }) => {
   await expect(chassis).toContainText('Fix-1/Drive-1 · 1 components');
   await expect(chassis).toContainText('needs 1 special components');
   await mods.getByRole('combobox', { name: 'Pay the garage in' }).selectOption('credits');
-  const seating = await pickRow(page, /^Build: Extra Seating/);
-  await expect(seating).toContainText('4 days · $2,750');
-  await seating.getByRole('button', { name: 'Build' }).click();
+  const hub = await pickRow(page, /^Build: Drone Hub/);
+  await expect(hub).toContainText('4 days · $2,750');
+  await hub.getByRole('button', { name: 'Build' }).click();
   await expect(page.getByRole('region', { name: 'Status' })).toContainText('Day 5');
   await expect(page.getByRole('region', { name: 'Road log' })).toContainText(
-    'Day 5. Extra Seating is done.',
+    'Day 5. Drone Hub is done.',
   );
   const strip = async (mod: RegExp) =>
     (await pickRow(page, mod)).getByRole('button', { name: 'Strip it' }).click();
-  await strip(/^On the rig: Extra Seating/);
+  await strip(/^On the rig: Drone Hub/);
   await expect(page.getByRole('region', { name: 'Status' })).toContainText('Day 6');
   await strip(/^On the rig: Supplementary Tanks/);
-  await expect(mods.getByRole('option', { name: /^On the rig/ })).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Status' })).toContainText('Day 7');
+  await strip(/^On the rig: Extra Seating/);
+  await expect(mods.getByRole('option', { name: /^On the rig/ })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Day 8');
   await openTab(page, 'Rig');
   await expect(sheet).toBeVisible();
   await expect(sheet).not.toContainText('factory-fitted');
@@ -363,33 +381,36 @@ test('builds a mod onto the rig at the Gate Nine garage', async ({ page }) => {
 
 // Chrome Wastes phase 9c: building the rig at the start, and its sheet.
 test('builds a rig, the crew chipping in, and reads its sheet', async ({ page }) => {
-  const rich = ROSTER.replace('"cash":210', '"cash":9000');
+  const rich = ROSTER.replace('"cash":210', '"cash":40000');
   await page.addInitScript((roster) => {
     localStorage.setItem('wastes-crawler.chrome.operators', roster);
   }, rich);
   await page.goto('/#/chrome/wastes/seed/road-1');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   const rig = page.getByRole('group', { name: 'The rig' });
-  await expect(rig).toContainText('$29,000 of the $30,000 budget');
-  await rig.getByRole('combobox', { name: 'Chassis' }).selectOption('car');
+  await expect(rig).toContainText('$29,000 of the $40,000 budget');
+  await expect(rig).toContainText('Crew 10');
+  await expect(rig).toContainText(
+    'Factory-fitted, with no upkeep: Supplementary Tanks, Extra Seating',
+  );
+  await rig.getByRole('combobox', { name: 'Chassis' }).selectOption('apc');
+  await expect(rig).not.toContainText('Factory-fitted');
   await rig.getByText(/^Fittings: none/).click();
-  await rig.getByRole('button', { name: 'Add Armor Plating' }).click();
-  await rig.getByRole('button', { name: 'Add Advanced Sensors' }).click();
   await rig.getByRole('button', { name: 'Add Afterburners' }).click();
-  await expect(rig).toContainText('$23,000 of the $30,000 budget');
+  await expect(rig).toContainText('$65,000 of the $40,000 budget');
   await rig
     .getByRole('combobox', { name: 'Gun mount 1' })
     .selectOption({ label: 'Hvy Machine Gun ($10,000)' });
-  await expect(rig).toContainText(/and \$3,000 from the crew's own cash/);
+  await expect(rig).toContainText(/and \$35,000 from the crew's own cash/);
   await page.getByRole('button', { name: 'Roll out' }).click();
   await page.getByRole('button', { name: 'Crew and rig' }).click();
   await openTab(page, 'Rig');
   const sheet = page.getByRole('region', { name: 'The rig' });
-  await expect(sheet).toContainText('The Rig: Car');
+  await expect(sheet).toContainText('The Rig: APC');
   await expect(sheet).toContainText('Afterburners');
   await expect(sheet).toContainText('Hvy Machine Gun');
   await expect(sheet).toContainText('Guns (1 of 1 mounts)');
-  await expect(page.getByRole('region', { name: 'Status' })).not.toContainText('$9,000');
+  await expect(page.getByRole('region', { name: 'Status' })).not.toContainText('$40,000');
 });
 
 test('won’t roll out in a rig the crew can’t afford, unless the budget is unlimited', async ({
@@ -401,7 +422,7 @@ test('won’t roll out in a rig the crew can’t afford, unless the budget is un
   await page.goto('/#/chrome/wastes/seed/road-1');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('combobox', { name: 'Chassis' }).selectOption('apc');
-  await expect(page.getByRole('alert')).toContainText('that costs $60000; the crew has $30210');
+  await expect(page.getByRole('alert')).toContainText('that costs $60000; the crew has $40210');
   await expect(page.getByRole('button', { name: 'Roll out' })).toBeDisabled();
   // With an unlimited budget the same rig rolls out, and the crew keeps its cash.
   await page.getByRole('checkbox', { name: /Unlimited rig budget/ }).check();

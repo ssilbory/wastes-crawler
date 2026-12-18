@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { checkRig, chipIn, rigBudget } from '../../../../src/game/cwn/wastes/rig-design.ts';
 import {
   crewLimit,
+  isStockDesign,
   newWastesWorld,
   rigDaily,
   rigDesign,
@@ -18,7 +19,7 @@ const car = { model: 'car', fittings: [], weapons: ['rifle'] };
 
 describe('building the rig', () => {
   it('has the budget and every operator’s cash to spend', () => {
-    expect(rigBudget(tinyCtx, crew(100))).toBe(30200);
+    expect(rigBudget(tinyCtx, crew(100))).toBe(40200);
   });
 
   it('checks the model, the fit, and the price', () => {
@@ -29,8 +30,8 @@ describe('building the rig', () => {
     const crammed = { ...car, weapons: ['rifle', 'rifle', 'rifle'] };
     expect(checkRig(tinyCtx, crammed, crew()).problem).not.toBeNull();
     const apc = { model: 'apc', fittings: [], weapons: [] };
-    expect(checkRig(tinyCtx, apc, crew()).problem).toBe('that costs $60000; the crew has $30200');
-    expect(checkRig(tinyCtx, apc, crew(20000))).toMatchObject({ chipIn: 30000, problem: null });
+    expect(checkRig(tinyCtx, apc, crew()).problem).toBe('that costs $60000; the crew has $40200');
+    expect(checkRig(tinyCtx, apc, crew(20000))).toMatchObject({ chipIn: 20000, problem: null });
   });
 
   it('takes what’s past the budget from each operator in turn', () => {
@@ -49,7 +50,7 @@ describe('a game with a built rig', () => {
     expect(w.rig.hp).toBe(rigStats(tinyCtx, w).hp);
     expect(w.rig.fuel).toBe(rigTank(tinyCtx, w));
     expect(rigDaily(tinyCtx, w)).toBe(rigDaily(tinyCtx));
-    expect(w.crew.map((o) => o.cash)).toEqual([0, 10000]);
+    expect(w.crew.map((o) => o.cash)).toEqual([0, 20000]);
     expect(crewLimit(tinyCtx, car)).toBe(
       rigStats(tinyCtx, { ...w, rig: { ...w.rig, design: car } }).crew,
     );
@@ -86,7 +87,19 @@ describe('a game with a built rig', () => {
     const w = newWastesWorld(tinyCtx, crew(), createRng('r'));
     expect(w.rig.design).toBeNull();
     expect(rigDesign(tinyCtx, w).model).toBe('truck');
-    expect(w.rig).toMatchObject({ mods: ['supplementary-tanks'], fuel: 30, spare: 30 });
+    expect(w.rig).toMatchObject({
+      mods: ['supplementary-tanks', 'extra-seating'],
+      fuel: 30,
+      spare: 30,
+    });
     expect(nth(w.crew, 0).cash).toBe(100);
+  });
+
+  it('knows the stock rig as it stands, and nothing built from it', () => {
+    const stock = rigDesign(tinyCtx);
+    expect(isStockDesign(tinyCtx, stock)).toBe(true);
+    expect(isStockDesign(tinyCtx, { ...stock, model: 'car' })).toBe(false);
+    expect(isStockDesign(tinyCtx, { ...stock, fittings: stock.fittings.slice(1) })).toBe(false);
+    expect(isStockDesign(tinyCtx, { ...stock, weapons: [] })).toBe(false);
   });
 });

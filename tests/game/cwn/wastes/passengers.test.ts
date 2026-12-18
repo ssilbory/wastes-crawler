@@ -10,12 +10,14 @@ import {
 } from '../../../../src/game/cwn/wastes/passengers.ts';
 import { joinProblem } from '../../../../src/game/cwn/wastes/recruit.ts';
 import { passDay } from '../../../../src/game/cwn/wastes/travel.ts';
-import { crewLimit } from '../../../../src/game/cwn/wastes/world.ts';
+import { crewLimit, rigDesign } from '../../../../src/game/cwn/wastes/world.ts';
 import { nth } from '../combat/helpers.ts';
 import { ctx, operator } from './helpers.ts';
 import { crewOf, rng, withCaptive } from './passenger-helpers.ts';
 
 const seats = crewLimit(ctx);
+// The stock rig's seats without its factory Extra Seating.
+const base = crewLimit(ctx, rigDesign(ctx));
 const SEATING = 'extra-seating';
 
 describe('the rig’s seats (CWN 3.9.0)', () => {
@@ -30,12 +32,12 @@ describe('the rig’s seats (CWN 3.9.0)', () => {
   });
 
   it('can’t be stripped from under anyone', () => {
-    const w = crewOf(seats);
+    const w = crewOf(base);
     w.rig.mods = [SEATING];
     w.rig.factory = [];
     expect(seatsProblem(ctx, w, [])).toBeNull();
     withCaptive(w);
-    const why = `${seats + 1} ride in the rig, and it would seat ${seats}`;
+    const why = `${base + 1} ride in the rig, and it would seat ${base}`;
     expect(seatsProblem(ctx, w, [])).toBe(why);
     expect(removeMod(ctx, w, SEATING, rng())).toBe(why);
     expect(w.rig.mods).toEqual([SEATING]);
@@ -48,7 +50,7 @@ describe('the rig’s seats (CWN 3.9.0)', () => {
   });
 
   it('count the free mod too, stripped or swapped', () => {
-    const w = withCaptive(crewOf(seats));
+    const w = withCaptive(crewOf(base));
     w.crew = w.crew.map((o, i) =>
       i > 0 ? o : { ...o, foci: [{ id: 'ace-driver', level: 2 }], skills: { fix: 1, drive: 1 } },
     );
@@ -56,7 +58,7 @@ describe('the rig’s seats (CWN 3.9.0)', () => {
     w.rig.factory = [];
     w.rig.ace = { mod: SEATING, driver: nth(w.crew, 0).id };
     w.position = { col: 14, row: 12 };
-    const why = `${seats + 1} ride in the rig, and it would seat ${seats}`;
+    const why = `${base + 1} ride in the rig, and it would seat ${base}`;
     expect(aceStripProblem(ctx, w)).toBe(why);
     expect(aceOffers(ctx, w).find((o) => o.mod.id === 'engine-1')?.problem).toBe(why);
     w.passengers = [];

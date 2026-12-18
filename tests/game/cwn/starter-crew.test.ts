@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { loadStarterCrew } from '../../../src/data/cwn.ts';
 import { OperatorSchema } from '../../../src/data/schemas/cwn/operator.ts';
-import { recruitStarterCrew } from '../../../src/game/cwn/starter-crew.ts';
+import { StarterCrewSchema } from '../../../src/data/schemas/cwn/starter-crew.ts';
+import { recruitStarterCrew, startersFor } from '../../../src/game/cwn/starter-crew.ts';
 import { route, viewOf } from '../../../src/game/cwn/wastes/map.ts';
 import { ritualSummon } from '../../../src/game/cwn/wastes/spirits.ts';
 import { camp, DAY_SPENT, step } from '../../../src/game/cwn/wastes/travel.ts';
@@ -15,7 +16,7 @@ import { ctx, operator } from './wastes/helpers.ts';
 const recruit = (roster: ReturnType<typeof operator>[] = [], magic = false) =>
   recruitStarterCrew(ctx.data, ctx.rules, loadStarterCrew(), roster, magic);
 
-it('builds four legal operators with distinct roles and enough ammunition for the stock rig', () => {
+it('builds six legal operators with distinct roles and enough ammunition for the stock rig', () => {
   const { roster, crew } = recruit();
   expect(crew).toEqual(roster.map((o) => o.id));
   expect(roster.map((o) => o.skills)).toMatchObject([
@@ -23,9 +24,22 @@ it('builds four legal operators with distinct roles and enough ammunition for th
     { drive: 1, fix: 1 },
     { heal: 1 },
     { program: 1, fix: 1 },
+    { stab: 1, shoot: 0 },
+    { shoot: 1, sneak: 0, notice: 0 },
   ]);
+  expect(roster.slice(4)).toMatchObject([
+    { id: 'starter-bram', edges: ['hard-to-kill', 'killing-blow'], foci: [{ id: 'armsmaster' }] },
+    { id: 'starter-dagny', edges: ['hard-to-kill', 'on-target'], foci: [{ id: 'snipers-eye' }] },
+  ]);
+  expect(roster[4]?.inventory).toContainEqual({
+    kind: 'weapon',
+    id: 'advanced-sword',
+    quantity: 1,
+  });
   expect(roster.every((o) => !o.magic && o.hp === o.maxHp)).toBe(true);
-  expect(newWastesWorld(ctx, roster, createRng('starters')).stash.bullets).toBe(150);
+  const world = newWastesWorld(ctx, roster, createRng('starters'));
+  expect(world.stash.bullets).toBe(250);
+  expect(world.crew).toHaveLength(6);
 });
 
 /** Drives there and back by travel's step(), camping when a day is spent; the first refusal. */
@@ -53,10 +67,15 @@ function roundTrip(w: WastesWorld, to: Hex): string | null {
 it('keeps the stock rig’s Supplementary Tanks up and drives to the Transit Hub and back', () => {
   const { roster } = recruit();
   const w = newWastesWorld(ctx, roster, createRng('round-trip'));
-  expect(w.rig).toMatchObject({ mods: ['supplementary-tanks'], backlog: {}, fuel: 30, spare: 30 });
+  expect(w.rig).toMatchObject({
+    mods: ['supplementary-tanks', 'extra-seating'],
+    backlog: {},
+    fuel: 30,
+    spare: 30,
+  });
   expect(rigTank(ctx, w)).toBe(30);
-  // Ives (Fix-1, Drive-1) keeps the mod up (CWN 2.8.3, 3.9.4).
-  expect(keptUp(ctx, w)).toEqual(new Set(['0']));
+  // Factory-fitted, the tanks and seats need no upkeep (CWN 2.8.4).
+  expect(keptUp(ctx, w)).toEqual(new Set(['0', '1']));
   const view = viewOf(ctx.content, w.map);
   const hub = view.map.sites.find((x) => x.id === 'transit-hub-site') as Hex;
   const home = w.position;
@@ -78,7 +97,11 @@ it('keeps each starter role in the data and off the operator', () => {
     'driver',
     'medic',
     'hacker',
+    'melee fighter',
+    'sniper',
     'mage and summoner',
+    'summoner',
+    'spellcaster',
   ]);
   const { roster } = recruit();
   for (const o of roster) {
@@ -87,9 +110,17 @@ it('keeps each starter role in the data and off the operator', () => {
   }
 });
 
-it('recruits a fifth operator who can cast and summon in a campaign with magic on', () => {
+it('recruits three mages in place of the fighter and the sniper with magic on', () => {
   const { roster, crew } = recruit([], true);
-  expect(crew).toHaveLength(5);
+  expect(crew).toEqual([
+    'starter-mara',
+    'starter-ives',
+    'starter-nell',
+    'starter-jin',
+    'starter-sera',
+    'starter-odile',
+    'starter-ansel',
+  ]);
   expect(roster[4]).toMatchObject({
     id: 'starter-sera',
     magic: true,
@@ -99,11 +130,57 @@ it('recruits a fifth operator who can cast and summon in a campaign with magic o
     prepared: ['blast'],
     designs: [{ id: 'soot-hound', form: 'physical-form-i', powers: ['violent-will'] }],
   });
+  expect(roster[5]).toMatchObject({
+    magic: true,
+    edges: ['summoner', 'hard-to-kill'],
+    skills: { summon: 0 },
+    spells: [],
+    designs: [{ id: 'dust-warden', form: 'physical-form-i', powers: ['myrmidons-shield'] }],
+  });
+  expect(roster[5]?.skills).not.toHaveProperty('cast');
+  expect(roster[6]).toMatchObject({
+    magic: true,
+    edges: ['spellcaster', 'hard-to-kill'],
+    skills: { cast: 0 },
+    spells: ['blast', 'blastwave', 'haste', 'stun'],
+    prepared: ['blast'],
+    designs: [],
+  });
+  expect(roster[6]?.skills).not.toHaveProperty('summon');
   const world = newWastesWorld(ctx, roster, createRng('magic-starters'), true, 'magic');
   expect(ritualSummon(ctx, world, 'starter-sera', 'soot-hound')).toBeNull();
-  expect(world.spirits).toMatchObject([{ summoner: 'starter-sera', called: true }]);
+  expect(ritualSummon(ctx, world, 'starter-odile', 'dust-warden')).toBeNull();
+  expect(world.spirits).toMatchObject([
+    { summoner: 'starter-sera', called: true },
+    { summoner: 'starter-odile', called: true },
+  ]);
   expect(recruit(roster, true)).toEqual({ roster, crew });
-  expect(recruit(roster)).toEqual({ roster, crew: crew.slice(0, 4) });
+  // With magic off the same roster sends its four, and the fighter and sniper join it.
+  const plain = recruit(roster);
+  expect(plain.roster.slice(0, 7)).toEqual(roster);
+  expect(plain.crew).toEqual([...crew.slice(0, 4), 'starter-bram', 'starter-dagny']);
+});
+
+it('sends each starter to the games it was made for', () => {
+  const ids = (magic: boolean) => startersFor(loadStarterCrew(), magic).map((s) => s.id);
+  expect(ids(false)).toHaveLength(6);
+  expect(ids(true)).toHaveLength(7);
+  expect(ids(false).filter((id) => ids(true).includes(id))).toHaveLength(4);
+});
+
+it('brings a tool kit and lockpicks in either game', () => {
+  for (const magic of [false, true]) {
+    const gear = recruit([], magic).roster.flatMap((o) => o.inventory.map((i) => i.id));
+    expect(gear).toContain('kit-basic-tools');
+    expect(gear).toContain('lockpicks');
+  }
+});
+
+it('keeps a starter made with magic out of games without it', () => {
+  const sera = loadStarterCrew().find((s) => s.magic);
+  expect(StarterCrewSchema.safeParse([{ ...sera, setting: undefined }]).success).toBe(false);
+  expect(StarterCrewSchema.safeParse([{ ...sera, setting: 'plain' }]).success).toBe(false);
+  expect(StarterCrewSchema.safeParse([sera]).success).toBe(true);
 });
 
 it('reuses starters without overwriting an existing roster entry', () => {

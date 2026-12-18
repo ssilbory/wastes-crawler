@@ -51,7 +51,7 @@ test('an escort rides with the crew and is delivered for pay', async ({ page }) 
   const amparo = await pickRow(page, /^Amparo Reyes, passenger/);
   await expect(amparo).toContainText('HP 5/5');
   await expect(amparo).toContainText('Escorted to Cul-de-Sac Seven · The Dead Suburbs (8,7)');
-  await expect(amparo).toContainText('2 of the rig’s 6 seats are taken.');
+  await expect(amparo).toContainText('2 of the rig’s 10 seats are taken.');
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
   ).toBeLessThanOrEqual(0);
@@ -76,7 +76,7 @@ test('an escort rides with the crew and is delivered for pay', async ({ page }) 
 });
 
 test('a full rig takes no escort, and one put off fails the job', async ({ page }) => {
-  await rollOut(page, 'escort-full', `${MARKET} ${CREW(6)}`);
+  await rollOut(page, 'escort-full', `${MARKET} ${CREW(10)}`);
   await hereAction(page, 'Visit Sawtooth Market');
   await expect(job(page, MIDWIFE)).toContainText('Make room in the rig for Amparo Reyes.');
   await editWorld(page, 'w.crew.pop();');
@@ -94,7 +94,7 @@ test('a freed captive with no seat takes another’s, and goes home', async ({ p
   await rollOut(
     page,
     'captive',
-    `${CREW(5)} w.position = { col: 14, row: 12 };
+    `${CREW(9)} w.position = { col: 14, row: 12 };
      w.passengers = [{ id: 'captive-gate-clerk', kind: 'captive', source: 'gate-clerk',
        name: 'Captured gate clerk', npc: 'unaffiliated-street-thug', hp: 3 }];
      w.freedCaptive = 'water-hauler';`,
@@ -117,7 +117,7 @@ test('a freed captive with no seat takes another’s, and goes home', async ({ p
 });
 
 test('a freed captive with no seat can go their own way', async ({ page }) => {
-  await rollOut(page, 'captive-leaves', `${CREW(6)} w.freedCaptive = 'water-hauler';`);
+  await rollOut(page, 'captive-leaves', `${CREW(10)} w.freedCaptive = 'water-hauler';`);
   const freed = page.getByRole('dialog', { name: 'A freed captive' });
   await freed.getByRole('button', { name: 'Let them go their own way' }).click();
   await expect(freed).toHaveCount(0);
