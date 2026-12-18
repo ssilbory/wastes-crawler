@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { WastesWorld } from '../../src/data/schemas/cwn/index.ts';
 import { campView } from '../../src/render/camp-view.ts';
-import { crewRows, hudGuards } from '../../src/render/campaign-view.ts';
+import { crewRows, crewSummary, hudEveryone, hudGuards } from '../../src/render/campaign-view.ts';
 import { guardLine, guardNote, hireRows, wageText } from '../../src/render/guard-view.ts';
 import { nth } from '../game/cwn/combat/helpers.ts';
 import { at } from '../game/cwn/jobs/helpers.ts';
@@ -84,6 +84,17 @@ describe('a hired guard', () => {
       text: 'g 5/5, guard, at the rig',
       hurt: false,
     });
+  });
+
+  it('is counted on the button that opens the crew popup, after the operators', () => {
+    const w = guarded();
+    w.crew = w.crew.map((o) => ({ ...o, hp: o.maxHp }));
+    const everyone = hudEveryone(ctx, w);
+    expect(everyone.map((m) => m.id)).toEqual([...w.crew.map((o) => o.id), 'g']);
+    expect(crewSummary(everyone)).toBe(`Crew ${w.crew.length + 1}, 1 hurt`);
+    const split = splitCrew(['g'], {}, withGuard(crewOut(), 'g'));
+    split.encounter = thugs();
+    expect(crewSummary(hudEveryone(calm, split))).toBe('Crew 4, 1 at the rig');
   });
 
   it('is among those camp first aid reaches, the most hurt first', () => {

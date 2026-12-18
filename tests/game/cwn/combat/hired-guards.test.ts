@@ -12,7 +12,7 @@ import { createRng } from '../../../../src/rules/rng.ts';
 import { scriptedRng } from '../../../helpers/scripted-rng.ts';
 import { cwn } from '../fixture.ts';
 import { battle, fighter, foe, nth, weapon } from './helpers.ts';
-import { caster } from './spell-helpers.ts';
+import { caster, high } from './spell-helpers.ts';
 
 const guard = (id: string, patch: Partial<Combatant> = {}) =>
   foe(id, { side: 'party', strain: { taken: 0, room: 10 }, ...patch });
@@ -154,5 +154,31 @@ describe('hired guards and the waves', () => {
     while (b.round < 3) advance(b, createRng('run'));
     expect([y.status, b.runner?.away, g.status]).toEqual(['fled', true, 'up']);
     expect(b.log.some((l) => l.startsWith('The hired guards check their morale'))).toBe(true);
+  });
+});
+
+describe('a hired guard’s Haste', () => {
+  it('costs Strain by the uses they had today before the fight', () => {
+    const uses = { haste: 2 };
+    const g = guardCombatant(
+      cwn,
+      elite,
+      { id: 'g', name: 'G', hp: 20, strain: 0, dayUses: uses },
+      'close',
+    );
+    const b = battle([g, idle('x', { hp: 50 })]);
+    g.spell.haste = { until: 3, usedRound: null };
+    g.mainUsed = true;
+    expect(act(b, high, { kind: 'hasten', actor: 'g' })).toBeNull();
+    expect([g.strain, g.dayUses, uses]).toEqual([
+      { taken: 2, room: 8 },
+      { haste: 3 },
+      { haste: 2 },
+    ]);
+  });
+
+  it('starts free on a day they haven’t used it', () => {
+    const g = guardCombatant(cwn, elite, { id: 'g', name: 'G', hp: 20, strain: 0 }, 'close');
+    expect(g.dayUses).toEqual({});
   });
 });

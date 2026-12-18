@@ -48,7 +48,7 @@ function killed(ctx: WastesContext, w: WastesWorld, p: Passenger): void {
 
 /**
  * Brings a fight's passengers back as the crew comes back (bringBackCrew), after them. A guard who
- * ran comes back too, unless the crew lost.
+ * ran comes back too, unless the crew lost; a guard keeps the Strain taken and the day's uses.
  */
 export function bringBackPassengers(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng): void {
   if (w.over) return;
@@ -67,6 +67,8 @@ export function bringBackPassengers(ctx: WastesContext, w: WastesWorld, b: Battl
       removePassenger(w, p.id);
       addLog(w, `${p.name} ran, and doesn’t come back.`);
     } else p.hp = c.status === 'up' || c.status === 'fled' ? c.hp : 1;
-    if (p.kind === 'guard') p.strain += (c.strain as NonNullable<typeof c.strain>).taken;
+    if (p.kind !== 'guard') continue;
+    p.strain += (c.strain as NonNullable<typeof c.strain>).taken;
+    if (Object.keys(c.dayUses).length > 0) p.dayUses = { ...c.dayUses };
   }
 }

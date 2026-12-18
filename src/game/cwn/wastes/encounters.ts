@@ -9,9 +9,9 @@ import { freeCaptive, heldBy } from './captives.ts';
 import { bringBackPassengers } from './parting.ts';
 import { syncJobs } from '../jobs/progress.ts';
 import { encounterKey, noteBeaten } from './known-foes.ts';
-import { onFoot } from './party.ts';
+import { onFoot, rigCrew, rigGuards } from './party.ts';
 import { tableOf } from './meetings.ts';
-import { beaten, nextFight } from './rig-fights.ts';
+import { beaten, defendersFell, nextFight } from './rig-fights.ts';
 import { salvage, spoils } from './spoils.ts';
 import { addLog, type WastesContext } from './world.ts';
 
@@ -29,10 +29,19 @@ export function passBy(ctx: WastesContext, w: WastesWorld, rng: Rng): string | n
   return null;
 }
 
+/** Whether a fight lost at the parked rig killed every operator there, and left a guard. */
+const guardsLeft = (w: WastesWorld, away: WastesWorld['away'], foot: boolean): boolean =>
+  away !== null &&
+  !foot &&
+  !w.over &&
+  w.away === away &&
+  rigCrew(w).length === 0 &&
+  rigGuards(w).length > 0;
+
 /**
  * Brings a finished fight back to the world (aftermath.ts). Beaten foes leave bullets, scrap,
  * and fuel, and free whoever they held. A beaten crew ends the game, but a split one may go on
- * (rig-night.ts).
+ * (rig-night.ts); guards left at a rig whose operators all died fight on alone (rig-fights.ts).
  */
 export function endFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng): void {
   const { away } = w;
@@ -53,6 +62,9 @@ export function endFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng
   }
   if (w.encounter === enc) w.encounter = null;
   const guarded = enc.guarded === true || b.combatants.some(hired);
-  if (b.winner === 'enemy' && !b.escaped) beaten(ctx, w, away, foot, guarded);
+  if (b.winner === 'enemy' && !b.escaped) {
+    if (guardsLeft(w, away, foot)) defendersFell(ctx, w, enc);
+    else beaten(ctx, w, away, foot, guarded);
+  }
   nextFight(ctx, w, rng);
 }

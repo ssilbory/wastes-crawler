@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
-import { crewSummary, hudCrew, stripFits } from '../../render/campaign-view.ts';
+import { crewSummary, hudEveryone, stripFits } from '../../render/campaign-view.ts';
 import { placeTag } from '../../render/split-view.ts';
 import { operatorLook } from '../../render/pixel/operator.ts';
 import { CrewPopup } from './CrewPopup.tsx';
@@ -38,7 +38,7 @@ export function CrewStrip(props: {
     return () => observer.disconnect();
   }, [w.crew.length, phone]);
   if (!fits) {
-    const crew = hudCrew(w);
+    const crew = hudEveryone(props.ctx, w);
     return (
       <footer ref={box} class="exploration-party crew-summary">
         <button

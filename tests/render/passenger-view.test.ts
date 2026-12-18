@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { takeJob } from '../../src/game/cwn/jobs/board.ts';
 import { crewRows } from '../../src/render/campaign-view.ts';
 import { dropWarning, jobNote, jobTargets } from '../../src/render/job-view.ts';
-import { captiveNotes, passengerNote } from '../../src/render/passenger-view.ts';
+import { captiveNotes, makeRoomLabel, passengerNote } from '../../src/render/passenger-view.ts';
 import { nth } from '../game/cwn/combat/helpers.ts';
 import { at, done } from '../game/cwn/jobs/helpers.ts';
 import { CORP, withGuard } from '../game/cwn/wastes/guard-helpers.ts';
@@ -59,6 +59,14 @@ describe('a guard on the crew panel', () => {
       'Ash Vega, guard · 3/10 HP · Corp guard · $100 a day',
     );
     expect(captiveNotes(ctx, w)).toEqual([]);
+  });
+
+  it('is dismissed, not put off, to make room for a freed captive', () => {
+    const w = withCaptive(withGuard(crewOf(1), 'g'));
+    expect(w.passengers.map(makeRoomLabel)).toEqual([
+      'Dismiss to make room',
+      'Put off to make room',
+    ]);
   });
 });
 

@@ -203,6 +203,12 @@ export const hudGuards = (ctx: WastesContext, w: WastesWorld): HudMember[] =>
     };
   });
 
+/** The operators and then the guards: the crew popup, and the count on the button that opens it. */
+export const hudEveryone = (ctx: WastesContext, w: WastesWorld): HudMember[] => [
+  ...hudCrew(w),
+  ...hudGuards(ctx, w),
+];
+
 /** "Crew 6, 2 hurt, 1 at the rig": the button in the place of names that don't fit. */
 export function crewSummary(crew: readonly HudMember[]): string {
   const hurt = crew.filter((m) => m.hurt).length;

@@ -21,6 +21,8 @@ const GuardSchema = z.strictObject({
   wage: z.int().min(1),
   /** System Strain from healing (2.5.2), eased a point a rested night. */
   strain: z.int().min(0),
+  /** Today's uses of what costs more Strain each time, such as Haste's extra action; none if absent. */
+  dayUses: z.record(z.string(), z.int().min(1)).optional(),
   /** Who they are with while the crew is split. */
   post: z.enum(['party', 'rig']),
 });

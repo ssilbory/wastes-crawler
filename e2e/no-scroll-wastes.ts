@@ -25,7 +25,7 @@ const MET = (entry: number) => `w.freedCaptive = null;
 export async function walkMap(page: Page): Promise<void> {
   await openHeavyCampaign(page, 16);
   await expectNoScroll(page, 'the map');
-  const crew = button(page, /^Crew 16, \d+ hurt/);
+  const crew = button(page, /^Crew 19, \d+ hurt/);
   if (await crew.count()) {
     await crew.click();
     await expectNoScroll(page, 'the crew, from the map');
