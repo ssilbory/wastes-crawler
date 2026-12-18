@@ -48,10 +48,14 @@ test('buys a lead, raids the camp by night, and drives the motorcycle home to se
   await button(page, 'Walk today only').click();
   await expect(page.getByRole('region', { name: 'Status' })).toContainText('(16,4)');
 
-  await editWorld(page, 'w.rng = more;', STARTS);
-  await button(page, 'Search for scrap · 2 eighths').click();
+  await editWorld(page, 'w.rng = more; w.steps = 0;', STARTS);
+  await hereAction(page, 'Search for scrap · 2 eighths');
   await expectRoadLog(page, /Jin Park searches the hex for scrap \(\d+ vs 8\): \d scrap\./);
-  await expect(button(page, 'Search for scrap · 2 eighths')).toBeDisabled();
+  await button(page, 'Here').click();
+  await expect(
+    button(page.getByRole('dialog', { name: 'Here' }), 'Search for scrap · 2 eighths'),
+  ).toBeDisabled();
+  await page.keyboard.press('Escape');
 
   await hereAction(page, 'Wait for dark');
   await expectRoadLog(page, 'The party lies low and waits for dark.');

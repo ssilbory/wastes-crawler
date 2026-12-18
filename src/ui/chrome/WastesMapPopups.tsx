@@ -7,7 +7,9 @@ import {
   waitForDark,
   waitProblem,
 } from '../../game/cwn/wastes/hideouts.ts';
+import { searchForScrap, searchProblem } from '../../game/cwn/wastes/foot-search.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
+import { leaveRide } from '../../game/cwn/wastes/ride-home.ts';
 import { needsRig } from '../../game/cwn/wastes/party.ts';
 import { scout, scouts } from '../../game/cwn/wastes/scout.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
@@ -81,6 +83,7 @@ function HereActions(props: {
   const exit = viewOf(ctx.content, world.map).exit(world.position);
   const found = hideoutAt(ctx, world, world.position);
   const camp = found && !hideoutState(world, found).taken ? found : null;
+  const search = searchProblem(ctx, world);
   return (
     <>
       <div class="actions">
@@ -102,6 +105,21 @@ function HereActions(props: {
         {camp && !waitProblem(ctx, world) && (
           <button type="button" onClick={() => act((w) => waitForDark(ctx, w))}>
             Wait for dark
+          </button>
+        )}
+        {world.away && (
+          <button
+            type="button"
+            disabled={search !== null}
+            title={search ?? undefined}
+            onClick={() => act((w, rng) => searchForScrap(ctx, w, rng))}
+          >
+            Search for scrap · {ctx.content.camp.searchSteps} eighths
+          </button>
+        )}
+        {world.away?.ride && (
+          <button type="button" onClick={() => act((w) => leaveRide(ctx, w))}>
+            Leave the vehicle
           </button>
         )}
         {exit && (
