@@ -12,7 +12,7 @@ const button = (within: Page | ReturnType<Page['locator']>, name: string | RegEx
 const hex = (page: Page, key: string) => page.locator(`[data-hex="${key}"]`);
 /** A stocking of the Jackals' camp whose motorcycle stands clear of traps, foes, and cameras. */
 const STOCK = 41;
-/** Dice whose first 2d6 come up 11, so the motorcycle starts. */
+/** Dice whose first 2d6 come up 11: a search finds scrap, and the motorcycle starts. */
 const STARTS = createRng(15).state();
 /** Where the motorcycle is parked in that stocking. */
 const BIKE = { x: 0, y: 5 };
@@ -47,6 +47,11 @@ test('buys a lead, raids the camp by night, and drives the motorcycle home to se
   await hex(page, '16,4').click();
   await button(page, 'Walk today only').click();
   await expect(page.getByRole('region', { name: 'Status' })).toContainText('(16,4)');
+
+  await editWorld(page, 'w.rng = more;', STARTS);
+  await button(page, 'Search for scrap · 2 eighths').click();
+  await expectRoadLog(page, /Jin Park searches the hex for scrap \(\d+ vs 8\): \d scrap\./);
+  await expect(button(page, 'Search for scrap · 2 eighths')).toBeDisabled();
 
   await hereAction(page, 'Wait for dark');
   await expectRoadLog(page, 'The party lies low and waits for dark.');

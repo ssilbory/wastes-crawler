@@ -4,6 +4,7 @@ import { driveTo, fuelShortfall, scavengeFuel } from '../../game/cwn/wastes/trav
 import { onFoot, rigHex } from '../../game/cwn/wastes/party.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { roomForFuel, siphonWreck, wreckAt } from '../../game/cwn/wastes/wrecks.ts';
+import { searchForScrap, searchProblem } from '../../game/cwn/wastes/foot-search.ts';
 import { driveHome, leaveRide } from '../../game/cwn/wastes/ride-home.ts';
 import { driveLine } from '../../render/raid-view.ts';
 import { lowFuelWarning } from '../../render/wastes-info.ts';
@@ -43,6 +44,7 @@ export function WastesMapActions(props: {
     });
   const warning = world.over ? null : lowFuelWarning(ctx, world);
   const home = driveLine(ctx, world);
+  const search = searchProblem(ctx, world);
   return (
     <div class="exploration-actions wastes-actions">
       {warning && (
@@ -90,6 +92,16 @@ export function WastesMapActions(props: {
       {!busy && world.away?.ride && (
         <button type="button" onClick={() => play((w) => leaveRide(ctx, w))}>
           Leave the vehicle
+        </button>
+      )}
+      {!busy && world.away && (
+        <button
+          type="button"
+          disabled={search !== null}
+          title={search ?? undefined}
+          onClick={() => play((w, rng) => searchForScrap(ctx, w, rng))}
+        >
+          Search for scrap · {ctx.content.camp.searchSteps} eighths
         </button>
       )}
       {!busy && wreckAt(ctx, world) && (

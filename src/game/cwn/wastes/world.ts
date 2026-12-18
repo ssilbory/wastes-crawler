@@ -279,6 +279,7 @@ export function newWastesWorld(
     explored: {},
     siphoned: {},
     bartered: null,
+    searched: null,
     scouted: {},
     dronesFlown: [],
     encounter: null,

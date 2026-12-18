@@ -19,6 +19,8 @@ export const CampContentSchema = z.strictObject({
   /** A scavenge total this high also finds fuel, this many units. */
   fuelAt: z.int().min(2),
   fuel: z.number().positive(),
+  /** Eighths of a day a party on foot spends searching a hex for scrap. */
+  searchSteps: z.int().min(1),
   /** A scavenge failed by this much or more draws an encounter. */
   failBy: z.int().min(1),
   /** What a watcher's Notice must meet against machines, which have no Sneak. */

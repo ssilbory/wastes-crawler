@@ -47,6 +47,7 @@ describe('a Chrome Wastes save slot', () => {
     const old: Partial<typeof w> = { ...w, stash: { ...w.stash } };
     delete old.leads;
     delete old.hideouts;
+    delete old.searched;
     delete (old.stash as Partial<typeof w.stash>).vehicles;
     expect(readWastesSlot(JSON.stringify(old))).toEqual({ kind: 'world', world: w });
     const inside = world();

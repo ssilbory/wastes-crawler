@@ -2938,6 +2938,7 @@
     "scrap": { "count": 1, "sides": 4, "modifier": 0 },
     "fuelAt": 12,
     "fuel": 0.5,
+    "searchSteps": 2,
     "failBy": 3,
     "machineSneak": 8
   },
