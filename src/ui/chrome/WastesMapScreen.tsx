@@ -2,7 +2,6 @@ import type { ComponentChildren } from 'preact';
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { route, viewOf } from '../../game/cwn/wastes/map.ts';
-import { scouts } from '../../game/cwn/wastes/scout.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
 import { rigDesign, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import { rigCar } from '../../render/chase-view.ts';
@@ -28,7 +27,7 @@ import { drivingLight, WastesSky } from './WastesSky.tsx';
 import { TerrainDefs } from './WastesTerrain.tsx';
 import { WastesMapActions } from './WastesMapActions.tsx';
 import { LOW_FUEL } from '../../game/cwn/wastes/journey.ts';
-import { fuelExit, NO_FUEL, type Payment } from '../../game/cwn/wastes/travel.ts';
+import { fuelExit, NO_FUEL, paceOf, type Payment } from '../../game/cwn/wastes/travel.ts';
 import { WastesMapCards, WastesMapWindows, type MapPopup } from './WastesMapPopups.tsx';
 import { WastesMapReadouts } from './WastesMapReadouts.tsx';
 import type { OpenSheet } from './CharacterDialog.tsx';
@@ -48,6 +47,9 @@ export function WastesMapScreen(props: {
   onFight: (fromRig: boolean) => void;
   onCharacter: OpenSheet;
   onTown: (() => void) | null;
+  /** The parked rig's button, while the crew is split. */
+  parked: ComponentChildren;
+  onLeave: () => void;
 }) {
   const { ctx, world, dest } = props;
   const { wideOverlandMaps, finerMapZoom } = useSettings();
@@ -75,7 +77,7 @@ export function WastesMapScreen(props: {
   const view = viewOf(ctx.content, world.map);
   const enc = world.encounter;
   const away = dest !== null && hexKey(dest) !== hexKey(world.position);
-  const path = away ? route(view, world.position, dest, ctx.content.travel) : [];
+  const path = away ? route(view, world.position, dest, paceOf(ctx, world)) : [];
   const work = nextPlaces(ctx, world);
   const cells = wastesCells(
     world,
@@ -113,8 +115,8 @@ export function WastesMapScreen(props: {
   useEffect(() => {
     if (busy) setPopup((p) => (p === 'here' || p === 'camp' ? null : p));
   }, [busy]);
-  const somethingHere =
-    !!siteHere(ctx, world) || !!view.exit(world.position) || scouts(ctx, world).length > 0;
+  // Split, the party walks at its hex even while foes at the parked rig are being fought.
+  const foot = world.away !== null;
   const per = ctx.content.travel.stepsPerDay;
   const light = drivingLight(world.steps, per);
   const hexes = path ? `${path.length} hex${path.length === 1 ? '' : 'es'}` : 'no route';
@@ -128,6 +130,7 @@ export function WastesMapScreen(props: {
         ctx={ctx}
         world={world}
         target={away ? `${info.title} · ${hexes}` : 'None'}
+        parked={props.parked}
         tabs={props.tabs}
       />
       <div class="world-main">
@@ -162,6 +165,7 @@ export function WastesMapScreen(props: {
                       trail={reduced ? null : trail}
                       onStop={endDrive}
                       westUp={westUp}
+                      foot={foot}
                       art={rigCar(ctx, rigDesign(ctx, world)).art}
                     />
                   ),
@@ -210,7 +214,6 @@ export function WastesMapScreen(props: {
               play={play}
               to={away && path !== null && !exit?.routeBlocked ? dest : null}
               busy={busy}
-              somethingHere={somethingHere}
               onOpen={setPopup}
             />
           )}
@@ -253,6 +256,7 @@ export function WastesMapScreen(props: {
             onPay={setPay}
             onClose={closePopup}
             onTown={props.onTown}
+            onLeave={props.onLeave}
             hex={info}
           />
         </div>

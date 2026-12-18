@@ -3,7 +3,7 @@ import { IdSchema } from '../common.ts';
 import { QuestStateSchema } from '../quest-core.ts';
 import { OperatorSchema, SpiritDesignSchema } from './operator.ts';
 import { NetSessionSchema, NetStateSchema } from './wastes-net.ts';
-import { AwaySchema, EncounterSchema } from './wastes-away.ts';
+import { AwaySchema, EncounterSchema, HandoverSchema } from './wastes-away.ts';
 import { WastesEncounterSchema } from './wastes-content.ts';
 import { StashSchema } from './wastes-stash.ts';
 import { CampPlanSchema } from './wastes-camp.ts';
@@ -196,6 +196,8 @@ export const WastesWorldSchema = z.strictObject({
   encounter: EncounterSchema.nullable(),
   /** The crew split, some on foot and the rig parked; null with everyone at the rig. */
   away: AwaySchema.nullable().default(null),
+  /** Play moved from a lost party to the rig, and the player hasn't been told yet. */
+  handover: HandoverSchema.nullable().default(null),
   /** Each kind of foe the crew has met ("kind:id"), and how many fights met and won against it. */
   foes: z.record(z.string(), z.strictObject({ met: z.int().min(0), beaten: z.int().min(0) })),
   /** Operators with new levels not yet shown: their level and maximum hit points before them. */

@@ -53,12 +53,30 @@ export function faceRigFoes(w: WastesWorld, away: Away): void {
  */
 export function playFromRig(w: WastesWorld, away: Away): void {
   const { finds } = away;
+  const linked = finds.magic.filter((m) => m.linked !== null);
+  const held = finds.paydata.filter((d) => d.holder !== undefined);
   // Guards come in with the survivors, and are gone if there are none.
-  const gone = party(w).length === 0 ? partyGuards(w) : [];
+  const survivors = party(w);
+  const gone = survivors.length === 0 ? partyGuards(w) : [];
   for (const g of gone) removePassenger(w, g.id);
   if (gone.length > 0) addLog(w, `Gone with the party: ${gone.map((g) => g.name).join(', ')}.`);
-  w.stash.magic = [...w.stash.magic, ...finds.magic.filter((m) => m.linked !== null)];
-  w.stash.paydata = [...w.stash.paydata, ...finds.paydata.filter((d) => d.holder !== undefined)];
+  w.handover = {
+    brought: [...survivors, ...partyGuards(w)].map((o) => o.name),
+    guardsLost: gone.map((g) => g.name),
+    bullets: away.bullets,
+    scrap: finds.scrap,
+    fuel: away.fuel,
+    components: finds.components,
+    supplies: finds.supplies,
+    remoteLinks: finds.remoteLinks,
+    implants: finds.implants.length,
+    magic: finds.magic.length - linked.length,
+    grimoires: finds.grimoires.length,
+    paydata: finds.paydata.length - held.length,
+    cargo: finds.cargo.map((c) => c.item),
+  };
+  w.stash.magic = [...w.stash.magic, ...linked];
+  w.stash.paydata = [...w.stash.paydata, ...held];
   w.away = null;
   w.crawl = null;
   w.net = null;

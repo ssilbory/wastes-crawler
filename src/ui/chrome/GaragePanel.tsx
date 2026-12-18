@@ -1,9 +1,11 @@
 import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
-import { stripAceMod } from '../../game/cwn/wastes/ace-mod.ts';
-import { buildMod, garageHere, removeMod } from '../../game/cwn/wastes/garage.ts';
+import { buildMod, garageHere } from '../../game/cwn/wastes/garage.ts';
 import type { Payment } from '../../game/cwn/wastes/money.ts';
+import { removeMod, stripAceMod } from '../../game/cwn/wastes/strip.ts';
+import { needsRig } from '../../game/cwn/wastes/party.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { rigReason } from '../../render/split-view.ts';
 import { garageRows, type GarageRow } from '../../render/service-rows.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { cueDone } from '../sound.ts';
@@ -21,6 +23,7 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
   const { ctx, world, play } = props;
   const [pay, setPay] = useState<Payment>('scrap');
   const garage = garageHere(ctx, world) !== null;
+  const parked = needsRig(world);
   const run = ({ does }: GarageRow) =>
     play((w, rng) =>
       does.kind === 'build'
@@ -34,7 +37,9 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
       <h2 class="sr-only">Rig mods</h2>
       <div class="wastes-panel-head">
         <span>{world.stash.components} special components</span>
-        {garage ? (
+        {parked ? (
+          <span class="hint">{rigReason(world)}</span>
+        ) : garage ? (
           <PaySelect
             label="Pay in"
             name="Pay the garage in"
@@ -57,7 +62,9 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
           ) : (
             <>
               {lines(row.text)}
-              {row.does.problem && <p class="hint">Can’t do it now: {row.does.problem}.</p>}
+              {row.does.problem && row.does.problem !== parked && (
+                <p class="hint">Can’t do it now: {row.does.problem}.</p>
+              )}
             </>
           )
         }

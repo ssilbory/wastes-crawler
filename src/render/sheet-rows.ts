@@ -3,6 +3,7 @@
 import type { Operator, OperatorItem, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { deckOf, fileSlots } from '../game/cwn/hacking.ts';
 import { operatorSheet } from '../game/cwn/sheet.ts';
+import { elsewhere, present } from '../game/cwn/wastes/party.ts';
 import { busy } from '../game/cwn/wastes/sites.ts';
 import { stickSlots, transferBlock } from '../game/cwn/wastes/storage.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
@@ -33,7 +34,7 @@ export function sheetTabs(ctx: WastesContext, w: WastesWorld, o: Operator) {
     cyber: o.cyber.length + o.syndromes.length > 0,
     deck: coded,
     magic: casts(o),
-    give: w.crew.length > 1 && transferBlock(w, o.id) === null,
+    give: present(w).length > 1 && transferBlock(w, o.id) === null,
   };
   return TABS.filter((t) => has[t.key]);
 }
@@ -61,7 +62,7 @@ export interface GearRow extends SheetRow {
 
 /** What the operator wears and the deck in use, then the rest of the pack. */
 export function gearRows(ctx: WastesContext, w: WastesWorld, o: Operator): GearRow[] {
-  const locked = busy(w) !== null;
+  const locked = (busy(w) ?? elsewhere(w, o.id)) !== null;
   const worn = o.inventory.find(
     (i) => i.kind === 'armor' && i.id === o.worn && i.serial === o.wornSerial,
   );

@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { WastesWorld } from '../../src/data/schemas/cwn/index.ts';
+import { leaveRig } from '../../src/game/cwn/wastes/leave.ts';
+import { crewLimit } from '../../src/game/cwn/wastes/world.ts';
 import { hexTip } from '../../src/render/map-tip.ts';
 import { knownBounds } from '../../src/render/map-zoom.ts';
 import { nextNotes, nextPlaces } from '../../src/render/next-jobs.ts';
@@ -6,6 +9,7 @@ import { wastesHexInfo } from '../../src/render/wastes-info.ts';
 import { wastesCells } from '../../src/render/wastes-view.ts';
 import { at, crew, done, withJob } from '../game/cwn/jobs/helpers.ts';
 import { ctx } from '../game/cwn/wastes/helpers.ts';
+import { crewOf } from '../game/cwn/wastes/passenger-helpers.ts';
 
 describe('the next jobs in Leads', () => {
   it('say who gives each and where, with a course to them', () => {
@@ -36,6 +40,32 @@ describe('the next jobs in Leads', () => {
     expect(nextNotes(c, done(crew(c), 'transit-records')).at(-1)?.text).toBe(
       'See Sergeant Imani Cole about it. It needs a crew of level 3.',
     );
+  });
+
+  it('say why an escort can’t board: the rig is elsewhere, here but parked, or full', () => {
+    const midwife = (w: WastesWorld) =>
+      nextNotes(ctx, w).find((n) => n.id === 'escort-midwife') as { text: string };
+    const w = at(done(crew(), 'transit-records', 'job-razor'), 'rustwater');
+    expect(midwife(w).text).toBe('See Old Pilar about it.');
+    expect(leaveRig(ctx, w, { stay: [] })).toBeNull();
+    expect(midwife(w).text).toBe(
+      'See Old Pilar about it. The rig is parked here: get back in first.',
+    );
+    at(w, 'sawtooth-market');
+    expect(midwife(w).text).toBe(
+      'See Old Pilar about it. The rig is parked at 14,12: go back to it first.',
+    );
+    const full = done(crewOf(crewLimit(ctx)), 'transit-records', 'job-razor');
+    expect(midwife(full).text).toMatch(/^See Old Pilar about it\. Make room in the rig for .*\.$/);
+  });
+
+  it('set a course from where the party is on foot, not from the rig', () => {
+    const w = at(done(crew(), 'transit-records'), 'sawtooth-market');
+    expect(leaveRig(ctx, w, { stay: ['b'] })).toBeNull();
+    const course = () => nextNotes(ctx, w).find((n) => n.id === 'job-razor')?.course;
+    expect(course()).toEqual({ col: 14, row: 12 });
+    at(w, 'rustwater');
+    expect(course()).toBeNull();
   });
 });
 
@@ -92,8 +122,8 @@ describe('the next jobs on the map', () => {
     });
     expect(cells.filter((c) => c.site).map((c) => c.site)).toEqual(['Gate Nine', 'Rustwater']);
     expect(w.explored).toEqual(explored);
-    const at = { col: 14, row: 12 };
-    expect(wastesHexInfo(ctx, w, at, undefined, work)).toMatchObject({
+    const rustwater = { col: 14, row: 12 };
+    expect(wastesHexInfo(ctx, w, rustwater, undefined, work)).toMatchObject({
       title: 'Rustwater',
       lines: [
         expect.stringContaining('hexes away'),
@@ -102,7 +132,7 @@ describe('the next jobs on the map', () => {
       ],
     });
     w.explored[w.map]?.push('14,12');
-    expect(wastesHexInfo(ctx, w, at, undefined, work).lines[1]).toBe('New work: Razor Kane');
+    expect(wastesHexInfo(ctx, w, rustwater, undefined, work).lines[1]).toBe('New work: Razor Kane');
   });
 
   it('keep the settlement in the view the map opens on', () => {

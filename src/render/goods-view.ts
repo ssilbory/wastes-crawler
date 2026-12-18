@@ -7,7 +7,7 @@ import { itemLabel } from '../game/cwn/wastes/magic-items.ts';
 import { magicStock, magicWorth } from '../game/cwn/wastes/magic-market.ts';
 import { stockHere, worth } from '../game/cwn/wastes/market.ts';
 import type { Payment } from '../game/cwn/wastes/money.ts';
-import { pack } from '../game/cwn/wastes/party.ts';
+import { onFoot, pack, present } from '../game/cwn/wastes/party.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { diceText } from './bestiary-view.ts';
 import { modSuffix } from './mod-view.ts';
@@ -29,7 +29,7 @@ export interface ShelfRow {
 /** A line of what the crew could sell. */
 export interface SellRow {
   key: string;
-  /** Whose pack it's in; null for what the rig carries. */
+  /** Whose pack it's in; null for what the crew holds in common. */
   owner: { id: string; name: string } | null;
   name: string;
   quantity: number;
@@ -166,7 +166,7 @@ export function shelfRows(ctx: WastesContext, w: WastesWorld): ShelfRow[] {
       key: `supplies-${n}`,
       name: `${dollars(n)} of cyber supplies`,
       price: n,
-      text: [`${dollars(w.stash.supplies)} of supplies in the rig.`],
+      text: [`${dollars(pack(w).supplies)} of supplies ${onFoot(w) ? 'carried' : 'in the rig'}.`],
       buys: { supplies: n },
     })),
   ];
@@ -184,7 +184,7 @@ export function sellRows(ctx: WastesContext, w: WastesWorld): SellRow[] {
     sells: { magic: uid },
   });
   const seen = new Map<string, number>();
-  const packs = w.crew.flatMap((o) =>
+  const packs = present(w).flatMap((o) =>
     o.inventory.map((item): SellRow => {
       const { kind, id, serial, quantity } = item;
       // Two lines of one pack can be the same thing.

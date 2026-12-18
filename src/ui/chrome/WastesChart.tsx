@@ -1,11 +1,12 @@
 import { useMemo } from 'preact/hooks';
-import { CHASE_ART, type ChaseArt } from '../../render/chase-art.ts';
+import type { ChaseArt } from '../../render/chase-art.ts';
 import { roadPath } from '../../render/hex-art.ts';
 import { paperGrain } from '../../render/paper-grain.ts';
 import type { WastesCell } from '../../render/wastes-view.ts';
 import { Terrain } from './WastesTerrain.tsx';
 import type { Hex } from '../../rules/hex.ts';
 import { DriveMotion } from './DriveMotion.tsx';
+import { Rig, Walkers } from './PartyMarks.tsx';
 import './wastes-chart.css';
 
 const grit = paperGrain(48, 86, 12);
@@ -84,33 +85,6 @@ function Wreck() {
   );
 }
 
-function Rig({ art }: { art: ChaseArt }) {
-  const v = CHASE_ART[art];
-  const scale = art === 'bike' ? 0.43 : 0.26;
-  return (
-    <g class="chart-rig" data-chassis={art}>
-      <path
-        d="M-12-3v-4h5M7-7h5v4M12 3v4H7M-7 7h-5V3"
-        stroke="#0c2431"
-        stroke-width="3"
-        fill="none"
-      />
-      <path
-        d="M-12-3v-4h5M7-7h5v4M12 3v4H7M-7 7h-5V3"
-        stroke="#85ffff"
-        stroke-width="1.4"
-        fill="none"
-      />
-      <g transform={`translate(0 5) scale(${scale})`}>
-        <path d={v.body} fill="#29e3f1" stroke="#10202b" stroke-width="9" paint-order="stroke" />
-        <path d={v.trim} fill="#edffff" />
-        <path d={v.glass} fill="#133046" />
-        <path d={v.wheels} fill="#101521" stroke="#baffff" stroke-width="2" />
-      </g>
-    </g>
-  );
-}
-
 interface ChartProps {
   cells: WastesCell[];
   width: number;
@@ -120,7 +94,7 @@ interface ChartProps {
 
 /** Put a name below its site if the normal position would cover a nearby marker. */
 function labelY(site: WastesCell, markers: WastesCell[], westUp: boolean) {
-  if (site.party) return -15;
+  if (site.party || site.rig) return -15;
   const halfWidth = (site.site?.length ?? 0) * 3 + 13;
   let above = 0;
   let below = 0;
@@ -206,23 +180,30 @@ export function WastesChart({ cells, width, height, westUp }: ChartProps) {
   );
 }
 
+/** Below whatever else stands on the hex. */
+const PARKED = 'translate(0 7) scale(.88)';
+
 export function WastesMarkers({
   cells,
   westUp,
   art,
+  foot,
   trail,
   onStop,
 }: Pick<ChartProps, 'cells' | 'westUp'> & {
   art: ChaseArt;
+  /** The party is on foot, with the rig parked where its cell says. */
+  foot: boolean;
   trail: Hex[] | null;
   onStop: () => void;
 }) {
-  const markers = cells.filter((c) => c.site || c.exit || c.wreck || c.party);
+  const markers = cells.filter((c) => c.site || c.exit || c.wreck || c.party || c.rig);
   markers.sort((a, b) => Number(a.party) - Number(b.party));
   return (
     <g pointer-events="none" aria-hidden="true">
       {markers.map((c) => {
-        const shared = c.party && (c.site || c.exit || c.wreck);
+        const place = c.site || c.exit || c.wreck;
+        const shared = (c.party || c.rig) && place;
         return (
           <g
             key={c.key}
@@ -254,10 +235,20 @@ export function WastesMarkers({
                 </g>
               )}
             </g>
-            {c.party && !trail && (
-              <g transform={shared ? 'translate(0 7) scale(.88)' : undefined}>
-                <Rig art={art} />
+            {c.rig && (
+              <g transform={c.party ? 'translate(-9 6) scale(.74)' : place ? PARKED : undefined}>
+                <Rig art={art} parked />
               </g>
+            )}
+            {c.party && !trail && (
+              <g transform={c.rig ? 'translate(9 6) scale(.74)' : place ? PARKED : undefined}>
+                {foot ? <Walkers /> : <Rig art={art} />}
+              </g>
+            )}
+            {c.rig && (
+              <text class="chart-name chart-rig-name" y={place ? 24 : 18}>
+                Rig
+              </text>
             )}
             {c.site && (
               <text class="chart-name" y={labelY(c, markers, westUp)}>
@@ -269,7 +260,7 @@ export function WastesMarkers({
       })}
       {trail && (
         <DriveMotion cells={cells} trail={trail} westUp={westUp} onStop={onStop}>
-          <Rig art={art} />
+          {foot ? <Walkers /> : <Rig art={art} />}
         </DriveMotion>
       )}
     </g>

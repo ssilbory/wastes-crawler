@@ -2,11 +2,13 @@ import { useState } from 'preact/hooks';
 import type { Operator, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { frailtyPhysicians, treatCrewFrailty } from '../../game/cwn/wastes/clinic.ts';
 import { putOff } from '../../game/cwn/wastes/parting.ts';
+import { elsewhere } from '../../game/cwn/wastes/party.ts';
 import { aboard } from '../../game/cwn/wastes/passengers.ts';
 import { rigStats, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import { crewRows, toSpend } from '../../render/campaign-view.ts';
 import { hasLevelChoices, levelProgress } from '../../render/level-progress.ts';
 import { passengerNote } from '../../render/passenger-view.ts';
+import { rigReason } from '../../render/split-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { ConfirmButton } from '../confirm.tsx';
 import { LevelUpDialog } from './LevelUpDialog.tsx';
@@ -15,7 +17,7 @@ import type { OpenSheet } from './CharacterDialog.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
-/** Everyone in the rig: the crew's level-ups (CWN 2.7.1), Frailty, and sheets, and passengers. */
+/** Everyone in the rig or away from it: the crew's level-ups (CWN 2.7.1), Frailty, and sheets, and passengers. */
 export function CrewList(props: {
   ctx: WastesContext;
   world: WastesWorld;
@@ -28,6 +30,7 @@ export function CrewList(props: {
   const [leveling, setLeveling] = useState<string | null>(null);
   const { xp } = ctx.ladder;
   const physicians = frailtyPhysicians(world);
+  const parked = rigReason(world);
   const frailty = (o: Operator) => world.frail.find((f) => f.id === o.id);
   const operatorText = (o: Operator) => {
     const frail = frailty(o);
@@ -35,6 +38,9 @@ export function CrewList(props: {
       <>
         <p>{levelProgress(o)}</p>
         <p>{hasLevelChoices(o) ? `To spend: ${toSpend(o)}.` : 'No points or picks to spend.'}</p>
+        {frail && !frail.tried && elsewhere(world, o.id) && (
+          <p class="hint">{elsewhere(world, o.id)}, and can’t be treated from here.</p>
+        )}
         {frail && (
           <p>
             {frail.tried
@@ -64,6 +70,7 @@ export function CrewList(props: {
               <p>
                 HP {note.hp}/{note.maxHp} · {note.bound}
               </p>
+              {parked && <p class="hint">{parked}</p>}
               <p class="hint">
                 {aboard(world)} of the rig’s {rigStats(ctx, world).crew} seats are taken.{' '}
                 {row.passenger.kind === 'guard'
@@ -76,6 +83,12 @@ export function CrewList(props: {
         actions={(row) => {
           if (row.kind === 'passenger') {
             const note = passengerNote(ctx, row.passenger);
+            if (parked)
+              return (
+                <button type="button" class="secondary" disabled>
+                  Put off
+                </button>
+              );
             return (
               <ConfirmButton
                 key={row.key}
@@ -112,6 +125,7 @@ export function CrewList(props: {
                     key={physician.id}
                     type="button"
                     class="secondary"
+                    disabled={elsewhere(world, o.id) !== null}
                     aria-label={`Have ${physician.name} treat ${o.name}'s Frailty`}
                     onClick={() =>
                       play((w, rng) => treatCrewFrailty(ctx, w, rng, physician.id, o.id))

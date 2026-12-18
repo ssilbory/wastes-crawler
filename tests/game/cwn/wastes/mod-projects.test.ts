@@ -5,7 +5,7 @@ import {
   sanitizePlan,
   suggestCampPlan,
 } from '../../../../src/game/cwn/wastes/camp-plan.ts';
-import { stripGearMod } from '../../../../src/game/cwn/wastes/gear-build.ts';
+import { stripGearMod } from '../../../../src/game/cwn/wastes/strip.ts';
 import { loseOperator } from '../../../../src/game/cwn/wastes/losses.ts';
 import { sell } from '../../../../src/game/cwn/wastes/market.ts';
 import {

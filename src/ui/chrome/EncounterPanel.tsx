@@ -3,10 +3,12 @@ import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { foeName } from '../../game/cwn/wastes/meetings.ts';
 import { passBy } from '../../game/cwn/wastes/encounters.ts';
 import { heldBy } from '../../game/cwn/wastes/captives.ts';
+import { onFoot } from '../../game/cwn/wastes/party.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
 import { fightWays } from '../../game/cwn/wastes/threat.ts';
 import { driveOff, run } from '../../game/cwn/wastes/road.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { foesDo, rigFight } from '../../render/split-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { play as playSound } from '../sound.ts';
 import { Pages } from '../Pages.tsx';
@@ -45,22 +47,23 @@ export function EncounterText({ ctx, world }: Pick<Props, 'ctx' | 'world'>) {
   if (!enc) return null;
   const line = lineOf(ctx, world, enc.entry);
   const held = heldBy(ctx, world, line);
+  const atRig = rigFight(ctx, world);
   return (
     <>
+      {atRig && (
+        <p>
+          <strong>{atRig.at}.</strong> {atRig.who}
+        </p>
+      )}
       <p>
         <strong>
           {enc.count} × {foeName(ctx, line)}
         </strong>{' '}
-        {enc.ambush === 'surprised'
-          ? 'hit the camp before anyone wakes.'
-          : enc.ambush === 'spotted'
-            ? 'creep up on the camp, but the crew saw them coming.'
-            : enc.caught
-              ? 'have the rig.'
-              : enc.hostile
-                ? `come at the rig${line.ride ? ' in their vehicles' : ' on foot'}.`
-                : 'watch the rig pass.'}
+        {foesDo(world, Boolean(line.ride))}
       </p>
+      {onFoot(world) && enc.hostile && (
+        <p>The rig is out of reach: the party must fight on foot.</p>
+      )}
       {held && <p>{held.text}</p>}
       <div class="threat" aria-live="polite">
         {!enc.hostile && asked !== enc ? (
@@ -97,25 +100,29 @@ export function EncounterActions(props: Props) {
           {attack} from the rig
         </button>
       )}
-      {enc.hostile && !enc.caught && enc.ambush !== 'surprised' && world.rig.hp > 0 && (
-        <button
-          type="button"
-          onClick={() =>
-            line.ride && props.onRun
-              ? props.onRun()
-              : play((w, rng) => {
-                  const why = line.ride ? run(ctx, w, rng) : driveOff(ctx, w, rng);
-                  if (why === null) roadGetaway(w);
-                  return why;
-                })
-          }
-        >
-          {line.ride ? 'Run' : 'Drive off'}
-        </button>
-      )}
+      {enc.hostile &&
+        !enc.caught &&
+        enc.ambush !== 'surprised' &&
+        world.rig.hp > 0 &&
+        !onFoot(world) && (
+          <button
+            type="button"
+            onClick={() =>
+              line.ride && props.onRun
+                ? props.onRun()
+                : play((w, rng) => {
+                    const why = line.ride ? run(ctx, w, rng) : driveOff(ctx, w, rng);
+                    if (why === null) roadGetaway(w);
+                    return why;
+                  })
+            }
+          >
+            {line.ride ? 'Run' : 'Drive off'}
+          </button>
+        )}
       {!enc.hostile && (
         <button type="button" onClick={() => play((w, rng) => passBy(ctx, w, rng))}>
-          Drive on
+          {onFoot(world) ? 'Walk on' : 'Drive on'}
         </button>
       )}
     </div>

@@ -4,8 +4,10 @@ import { STILL_SCROLLS } from './no-scroll-allow.ts';
 import { walkCampaign, walkWindows } from './no-scroll-campaign.ts';
 import { FIGHT_WALKS } from './no-scroll-fights.ts';
 import { walkNetwork } from './no-scroll-net.ts';
+import { walkSplit } from './no-scroll-split.ts';
 import { walkCrawl, walkMap } from './no-scroll-wastes.ts';
 import { expectNoScroll, expectNoScrollPaged } from './no-scroll.ts';
+import { steadyLoads } from './steady-loads.ts';
 
 // No screen scrolls as a page (Sam's rule): only a log does, in a window of its own. Each size is a
 // browser of its own rather than a resize, since a resize can't turn on a phone's touch rules.
@@ -28,6 +30,8 @@ const WORLD = 'wastes-crawler.world';
 const { settings: DEFAULTS } = JSON.parse(
   readFileSync('data/content/settings-defaults.json', 'utf8'),
 );
+
+test.beforeEach(({ page }) => steadyLoads(page));
 
 async function open(page: Page, route: string) {
   await page.goto(`/#/${route}`);
@@ -67,11 +71,12 @@ const WALKS: Record<string, (page: Page) => Promise<void>> = {
   },
   ...FIGHT_WALKS,
   // One campaign for the town and crew pages, and one each for what opens over them, the map with
-  // its popups, and a crawl through to the ending.
+  // its popups, a crawl through to the ending, and a crew away from its rig.
   'chrome-town': walkCampaign,
   'chrome-windows': walkWindows,
   'chrome-map': walkMap,
   'chrome-crawl': walkCrawl,
+  'chrome-split': walkSplit,
   'chrome-network': (page) => walkNetwork(page),
   'chrome-help': async (page) => {
     await open(page, 'title');

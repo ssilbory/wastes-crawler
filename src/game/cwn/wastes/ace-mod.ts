@@ -2,7 +2,6 @@
 // alone, no upkeep, and working while that driver is in the crew (Sam's call, docs/
 // rules-adaptation.md, Chrome Wastes: Gear mods).
 import type {
-  AceMod,
   Operator,
   VehicleMod,
   WastesSite,
@@ -38,7 +37,7 @@ export interface AceOffer {
 const aces = (w: WastesWorld): Operator[] =>
   w.crew.filter((o) => aceDriverFreeMod(focusLevel(o, 'ace-driver'), false));
 
-const modName = (ctx: WastesContext, id: string): string =>
+export const rigModName = (ctx: WastesContext, id: string): string =>
   modsOf(ctx.data, ctx.rules.vehicles).find((m) => m.id === id)?.name ?? id;
 
 /** The Ace Driver who'd build the mod: whoever built the last one, if they can, else the first. */
@@ -70,7 +69,7 @@ export function aceOffers(ctx: WastesContext, w: WastesWorld): AceOffer[] {
 }
 
 /** Takes the free mod off the rig; fuel past a smaller tank is lost. */
-function takeAceOff(ctx: WastesContext, w: WastesWorld): void {
+export function takeAceOff(ctx: WastesContext, w: WastesWorld): void {
   delete w.rig.ace;
   w.rig.fuel = Math.min(w.rig.fuel, fittedTank(ctx, w));
 }
@@ -121,15 +120,4 @@ export function aceStripProblem(ctx: WastesContext, w: WastesWorld): string | nu
   if (seats) return seats;
   const tools = garageHere(ctx, w) || rigStats(ctx, w).services.includes('tool-rack');
   return tools ? null : 'it takes a garage or a Tool Rack';
-}
-
-/** Strips the free mod off, as any mod (2.8.2): a day's work, with no components to save. */
-export function stripAceMod(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
-  const why = aceStripProblem(ctx, w);
-  if (why) return why;
-  const { mod } = w.rig.ace as AceMod;
-  takeAceOff(ctx, w);
-  addLog(w, `The crew spends the day stripping ${modName(ctx, mod)} off the rig.`);
-  passDay(ctx, w, rng);
-  return null;
 }

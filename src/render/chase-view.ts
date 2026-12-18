@@ -2,6 +2,7 @@
 // it by range band (src/rules/cwn/bands.ts), moved by the chase's dice (vendor/cwn-srd/ 2.6.2
 // Vehicle Chases: those under the pace are lost, the rest catch up).
 import type { Vehicle, WastesEncounter, WastesWorld } from '../data/schemas/cwn/index.ts';
+import { onFoot } from '../game/cwn/wastes/party.ts';
 import { viewOf } from '../game/cwn/wastes/map.ts';
 import type { ChaseResult } from '../game/cwn/wastes/road.ts';
 import { rigDesign, type RigDesign, type WastesContext } from '../game/cwn/wastes/world.ts';
@@ -60,10 +61,10 @@ const vehicleArt = (ctx: WastesContext, id: string) => {
   return { name: v.name, art: chaseArt(v) };
 };
 
-/** The chase on the road now: a hostile encounter in vehicles, or null. */
+/** The chase on the road now: a hostile encounter in vehicles with the rig there, or null. */
 export function chaseScene(ctx: WastesContext, w: WastesWorld): ChaseScene | null {
   const enc = w.encounter;
-  if (!enc?.hostile) return null;
+  if (!enc?.hostile || onFoot(w)) return null;
   const line = viewOf(ctx.content, w.map).map.encounters[enc.entry] as WastesEncounter;
   if (!line.ride) return null;
   const ride = vehicleArt(ctx, line.ride.model);

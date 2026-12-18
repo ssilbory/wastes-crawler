@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { WastesContent, WastesEncounter } from '../../src/data/schemas/cwn/index.ts';
+import { leaveRig } from '../../src/game/cwn/wastes/leave.ts';
 import { newWastesWorld, type WastesContext } from '../../src/game/cwn/wastes/world.ts';
 import { CHASE_ART, chaseArt } from '../../src/render/chase-art.ts';
 import { chaseScene, chaseStrip, roadScene, type ChaseScene } from '../../src/render/chase-view.ts';
@@ -54,6 +55,15 @@ describe('the chase scene', () => {
     expect(chaseScene(ctx, w)).toBeNull();
     expect(chaseScene(ctx, world(FOOT))).toBeNull();
     w.encounter = null;
+    expect(chaseScene(ctx, w)).toBeNull();
+  });
+
+  it('is nothing for a party on foot, its rig parked', () => {
+    const w = world(RIDE);
+    const { encounter } = w;
+    w.encounter = null;
+    expect(leaveRig(ctx, w, { stay: [] })).toBeNull();
+    w.encounter = encounter;
     expect(chaseScene(ctx, w)).toBeNull();
   });
 });

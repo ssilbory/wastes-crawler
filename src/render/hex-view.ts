@@ -43,6 +43,8 @@ export interface HexCell {
   camp: string | null;
   /** A roadside wreck not yet siphoned, on a Chrome Wastes map, once the hex is known. */
   wreck?: string | null;
+  /** The crew's rig stands parked here, on a Chrome Wastes map. */
+  rig?: boolean;
 }
 
 const SQRT3 = Math.sqrt(3);

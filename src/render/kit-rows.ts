@@ -9,6 +9,7 @@ import { itemOf } from '../game/cwn/wastes/links.ts';
 import { itemLabel } from '../game/cwn/wastes/magic-items.ts';
 import { effortCap, effortLeft } from '../game/cwn/wastes/magic.ts';
 import { summonEffortLeft, summonEffortMax } from '../game/cwn/wastes/spirits.ts';
+import { pack, present } from '../game/cwn/wastes/party.ts';
 import { siteHere } from '../game/cwn/wastes/sites.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { hackCrew, magicCrew } from './campaign-view.ts';
@@ -52,7 +53,7 @@ export function magicRows(ctx: WastesContext, w: WastesWorld, who: string): Magi
       is: { kind: 'crew', operator: o },
     };
   });
-  const items = w.stash.magic.map((m): MagicRow => {
+  const items = pack(w).magic.map((m): MagicRow => {
     const item = itemOf(ctx, m.item);
     const name = itemLabel(ctx, m);
     const state = [
@@ -76,9 +77,9 @@ export function magicRows(ctx: WastesContext, w: WastesWorld, who: string): Magi
       },
     };
   });
-  const mage = w.crew.find((o) => o.id === who && isMage(o));
+  const mage = present(w).find((o) => o.id === who && isMage(o));
   const { shifts } = ctx.rules.magic.treasure.grimoire;
-  const grimoires = w.stash.grimoires.map((g): MagicRow => {
+  const grimoires = pack(w).grimoires.map((g): MagicRow => {
     const name = `Grimoire of ${ctx.data.spells.find((s) => s.id === g.spell)?.name ?? g.spell}`;
     const read = mage ? [`${mage.name}: ${g.studied[who] ?? 0} of ${shifts} shifts`] : [];
     return {
@@ -116,7 +117,7 @@ export function hackRows(ctx: WastesContext, w: WastesWorld): HackRow[] {
         is: { kind: 'crew', operator: o },
       };
     }),
-    ...w.stash.paydata.map((p, at): HackRow => {
+    ...pack(w).paydata.map((p, at): HackRow => {
       const name = `Paydata from ${p.site}`;
       return {
         key: `paydata-${at}`,

@@ -3,7 +3,7 @@
 import type { Job, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { giverOf, heldAt, jobOf, payerOf, placeOf, stepOf } from '../game/cwn/jobs/content.ts';
 import { nextJob } from '../game/cwn/jobs/next.ts';
-import { cannotTake, jobTaken, unmetJobs } from '../game/cwn/jobs/open.ts';
+import { cannotTake, jobTaken, levelNeeded, noSeatFor, unmetJobs } from '../game/cwn/jobs/open.ts';
 import { jobPlace } from '../game/cwn/jobs/progress.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
@@ -25,18 +25,33 @@ export function jobPay(job: Job): string {
   return `${parts.join(', ')}${atOnce ? ', paid the moment it’s done' : ''}`;
 }
 
+export const sentence = (s: string): string =>
+  s.charAt(0).toUpperCase() + s.slice(1) + (s.endsWith('.') ? '' : '.');
+
+/** Why a job's escort can't board now, as a sentence, or null. */
+export function seatReason(ctx: WastesContext, w: WastesWorld, job: Job): string | null {
+  const why = noSeatFor(ctx, w, job);
+  return why && sentence(why);
+}
+
 /** Why a job not taken yet is locked and where to go about it, or null if it isn't. */
 export function lockReason(ctx: WastesContext, w: WastesWorld, job: Job): string | null {
   if (jobTaken(ctx, w, job)) return null;
   const needed = unmetJobs(ctx, w, job);
-  if (needed.length === 0) return cannotTake(ctx, w, job);
+  if (needed.length === 0) {
+    const why = cannotTake(ctx, w, job);
+    return why && sentence(why);
+  }
   const next = nextJob(ctx, w, job);
   const named = needed.length === 1 && needed[0] === next;
   const names = needed.map((j) => j.name).join(' and ');
   const locked = `Locked until ${names} ${needed.length > 1 ? 'are' : 'is'} done.`;
   if (jobTaken(ctx, w, next)) return `${locked} ${named ? 'It’s' : `${next.name} is`} under way.`;
-  if (cannotTake(ctx, w, next))
-    return `${locked} ${named ? 'It' : next.name} needs a crew of level ${next.prerequisites.minLevel}.`;
+  const level = levelNeeded(w, next);
+  if (level !== null)
+    return `${locked} ${named ? 'It' : next.name} needs a crew of level ${level}.`;
+  const seat = seatReason(ctx, w, next);
+  if (seat) return `${locked} ${named ? '' : `Start with ${next.name}. `}${seat}`;
   const giver = giverOf(ctx.jobs, next);
   const { site, map } = placeOf(ctx.content, giver.site);
   const see = `${giver.name} at ${site.name}, ${map.name}.`;

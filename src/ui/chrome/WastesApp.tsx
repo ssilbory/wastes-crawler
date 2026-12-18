@@ -103,7 +103,10 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   /** Runs a world action with the world's own dice, then saves. */
   const play = (fn: (w: WastesWorld, rng: Rng) => string | null, dice?: Rng) => {
     if (!world) return;
+    const { encounter, over } = world;
     const why = withDice(world, fn, dice);
+    // Foes wait on the map, and so does the end of the game.
+    if (world.over !== over || (world.encounter && world.encounter !== encounter)) setScreen('map');
     setMessage(typeof why === 'string' ? why : null);
     props.onSaved(saveWastesWorld(props.slot, world));
     redraw((n) => n + 1);
@@ -163,7 +166,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   const ending = finished ? ladderOf(ctx, world).ending : null;
   const onCreate = world.over || world.encounter ? null : () => setCreatingOperator(true);
   const character = world.crew.find((o) => o.id === sheetFor?.id);
-  const canNavigate = !battle && !ending && !world.crawl && !creatingOperator;
+  const canNavigate = !battle && !ending && !world.crawl && !creatingOperator && !world.handover;
   const menu = (
     <CampaignMenu
       world={world}
@@ -194,7 +197,11 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
 
   if (battle && battleRng) {
     return campaign(
-      <BattleView title="Fight" battle={battle} rng={battleRng}>
+      <BattleView
+        title={world.encounter?.group === 'rig' ? 'Fight at the rig' : 'Fight'}
+        battle={battle}
+        rng={battleRng}
+      >
         <button
           type="button"
           class="create"

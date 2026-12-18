@@ -1,4 +1,4 @@
-// Building and stripping the rig's mods (vendor/cwn-srd/ 2.8.2 Crafting Mods, 3.9.4 Vehicle Mods,
+// Building the rig's mods (vendor/cwn-srd/ 2.8.2 Crafting Mods, 3.9.4 Vehicle Mods,
 // and the house chassis and engine tiers): at a rented garage for now (Sam's call, Garage), with
 // the cost in dollars and special components, and the rig laid up while the crew works.
 import type {
@@ -7,7 +7,7 @@ import type {
   WastesSite,
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
-import { modBuildDays, modCost, stripRefund } from '../../../rules/cwn/mods.ts';
+import { modBuildDays, modCost } from '../../../rules/cwn/mods.ts';
 import { modsOf } from '../vehicle-mods.ts';
 import { vehicleStats } from '../vehicles.ts';
 import type { Rng } from '../../../rules/rng.ts';
@@ -16,7 +16,7 @@ import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, siteHere } from './sites.ts';
 import { passDay } from './day.ts';
 import { seatsProblem } from './passengers.ts';
-import { crewProblem, modCrew, savedText, unfinished } from './mod-crew.ts';
+import { crewProblem, modCrew, unfinished } from './mod-crew.ts';
 import { nextSeq } from './modded-gear.ts';
 import { needsRig } from './party.ts';
 import {
@@ -85,7 +85,7 @@ export function neededBy(ctx: WastesContext, id: string, mods: readonly string[]
 }
 
 /** The special components paid for the rig's mod in this slot: as recorded, else its list count. */
-function paidAt(ctx: WastesContext, w: WastesWorld, slot: number): number {
+export function paidAt(ctx: WastesContext, w: WastesWorld, slot: number): number {
   const id = w.rig.mods[slot];
   return (
     w.rig.paid?.[slot] ??
@@ -95,7 +95,7 @@ function paidAt(ctx: WastesContext, w: WastesWorld, slot: number): number {
 }
 
 /** Takes the mod in this slot off the rig, with all that's kept about it. */
-function takeOff(ctx: WastesContext, w: WastesWorld, at: number): void {
+export function takeOff(ctx: WastesContext, w: WastesWorld, at: number): void {
   const id = w.rig.mods[at] as string;
   const factory = factorySlots(w).has(at);
   if (w.rig.paid) w.rig.paid = w.rig.paid.filter((_, i) => i !== at);
@@ -149,7 +149,7 @@ export function buildMod(
 }
 
 /** Why this mod can't be stripped off now, or null. */
-export function stripProblem(ctx: WastesContext, w: WastesWorld, id: string): string | null {
+export function rigStripProblem(ctx: WastesContext, w: WastesWorld, id: string): string | null {
   const why = busy(w) ?? needsRig(w);
   if (why) return why;
   const at = w.rig.mods.lastIndexOf(id);
@@ -164,23 +164,4 @@ export function stripProblem(ctx: WastesContext, w: WastesWorld, id: string): st
     'tool-rack',
   );
   return garageHere(ctx, w) || tools ? null : 'it takes a garage or a Tool Rack';
-}
-
-/**
- * Strips a mod off the rig: a day's work (2.8.2) at a garage or with the rig's Tool Rack, which
- * serves as a makeshift workshop (3.9.2), giving back half the special components paid for it,
- * rounded up, and none for a factory mod (Sam's call). A tier the next one needs stays until
- * that one goes.
- */
-export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: Rng): string | null {
-  const why = stripProblem(ctx, w, id);
-  if (why) return why;
-  const at = w.rig.mods.lastIndexOf(id);
-  const back = factorySlots(w).has(at) ? 0 : stripRefund(paidAt(ctx, w, at));
-  takeOff(ctx, w, at);
-  const mod = modsOf(ctx.data, ctx.rules.vehicles).find((m) => m.id === id);
-  w.stash.components += back;
-  addLog(w, `The crew spends the day stripping ${mod?.name ?? id} off the rig${savedText(back)}.`);
-  passDay(ctx, w, rng);
-  return null;
 }
