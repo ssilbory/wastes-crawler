@@ -7,6 +7,7 @@ import { walkNetwork } from './no-scroll-net.ts';
 import { walkSplit } from './no-scroll-split.ts';
 import { walkCrawl, walkMap } from './no-scroll-wastes.ts';
 import { expectNoScroll, expectNoScrollPaged } from './no-scroll.ts';
+import { steadyLoads } from './steady-loads.ts';
 
 // No screen scrolls as a page (Sam's rule): only a log does, in a window of its own. Each size is a
 // browser of its own rather than a resize, since a resize can't turn on a phone's touch rules.
@@ -29,6 +30,8 @@ const WORLD = 'wastes-crawler.world';
 const { settings: DEFAULTS } = JSON.parse(
   readFileSync('data/content/settings-defaults.json', 'utf8'),
 );
+
+test.beforeEach(({ page }) => steadyLoads(page));
 
 async function open(page: Page, route: string) {
   await page.goto(`/#/${route}`);
