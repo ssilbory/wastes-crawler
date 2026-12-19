@@ -494,3 +494,18 @@ Copied files occupy deck space. An operator's sticks share one pool of
 slots. The program lists and transfer picker show which programs are on
 the deck, on a stick or back at the rig. While the operator is jacked in,
 the lists stay readable and the transfer controls disappear.
+
+### V14c. The garage
+
+Campaign setup previews the car, truck, APC and GEV at the same scale.
+The stock truck carries factory tanks. The picture updates as the crew
+adds visible fittings such as armor plating or a ram plate.
+
+The Rig tab shows the vehicle in a 240 × 108 pixel repair bay with an
+HP gauge under it. On wide screens the Garage tab also shows the rig
+beside the upgrade controls. The picture shows installed mods, including
+the Ace Driver’s free mod. The list reports upkeep.
+
+Damage scratches the paint. At half HP the glass cracks and a panel dents.
+At a quarter HP the engine smokes. The lights go out at zero. Repairs
+clear the damage as HP returns. The picture uses the current save data.

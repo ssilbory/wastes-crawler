@@ -11,6 +11,7 @@ import type { Rng } from '../../rules/rng.ts';
 import { cueDone } from '../sound.ts';
 import { AceModPicker } from './AceMod.tsx';
 import { ListDetail, lines } from './ListDetail.tsx';
+import { InstalledRig } from './RigView.tsx';
 import { PaySelect } from './PaySelect.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
@@ -33,8 +34,9 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
           : stripAceMod(ctx, w, rng),
     );
   return (
-    <section class="panel wastes-panel" aria-label="Rig mods">
+    <section class="panel wastes-panel rig-garage" aria-label="Rig mods">
       <h2 class="sr-only">Rig mods</h2>
+      <InstalledRig ctx={ctx} world={world} />
       <div class="wastes-panel-head">
         <span>{world.stash.components} special components</span>
         {parked ? (

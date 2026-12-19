@@ -1,0 +1,86 @@
+.rig-view {
+  margin: 10px auto;
+  container-type: inline-size;
+  max-width: 720px;
+  box-shadow: var(--px-frame);
+  background: var(--panel-sunk);
+}
+
+.rig-view canvas {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+
+.rig-view figcaption {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  color: var(--muted);
+  box-shadow: var(--px-bevel-in);
+}
+
+.rig-view strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rig-sheet.wastes-panel,
+.rig-garage.wastes-panel {
+  container-type: size;
+}
+
+.rig-sheet .pages .rig-view {
+  --bay-height: calc(100cqh - 10rem);
+  margin: 6px auto;
+  break-inside: avoid;
+}
+
+.rig-garage .rig-view {
+  display: none;
+}
+
+.rig-sheet.wastes-panel:has(> .rig-view) {
+  flex-direction: row;
+  gap: 16px;
+}
+
+.rig-sheet > .rig-view {
+  flex: none;
+  width: 42%;
+  margin: auto 0;
+}
+
+.rig-sheet .rig-view canvas {
+  max-height: var(--bay-height, calc(100cqh - 2.5rem));
+  object-fit: contain;
+}
+
+.rig-sheet .pages {
+  flex: 1;
+}
+
+@media (min-width: 1100px) and (min-height: 650px) {
+  .rig-garage.wastes-panel {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 35%) minmax(0, 1fr);
+    column-gap: 16px;
+  }
+
+  .rig-garage .rig-view {
+    display: block;
+    grid-row: 1 / 3;
+    align-self: center;
+    width: min(100%, calc((100cqh - 3rem) * 20 / 9));
+  }
+}
+
+@container (width < 12rem) {
+  .rig-view figcaption {
+    gap: 5px;
+    padding: 3px 6px;
+    font-size: 0.8rem;
+  }
+}
