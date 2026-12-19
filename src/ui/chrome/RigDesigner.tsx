@@ -5,6 +5,7 @@ import { fittingsOf } from '../../game/cwn/vehicles.ts';
 import { Select } from '../builder/Field.tsx';
 import { dollars } from './data.ts';
 import { vehicleLine } from './VehiclesStep.tsx';
+import { RigView } from './RigView.tsx';
 import './rig-forms.css';
 
 /**
@@ -17,6 +18,7 @@ export function RigDesigner(props: {
   /** The crew paying past the budget; none, for no budget. */
   crew?: readonly Operator[];
   design: RigDesign;
+  previewMods?: readonly string[];
   onChange: (d: RigDesign) => void;
   legend?: string;
   /** The chassis to pick from: the rig's, unless given. */
@@ -63,6 +65,19 @@ export function RigDesigner(props: {
         })}
         onChange={(model) => model !== '' && set({ model, fittings: [], weapons: [] })}
       />
+      {props.previewMods && (
+        <RigView
+          name={s.name}
+          preview
+          look={{
+            model: design.model,
+            fittings: design.fittings,
+            mods: props.previewMods,
+            hp: s.hp,
+            maxHp: s.hp,
+          }}
+        />
+      )}
       <p class="hint">
         {vehicleLine(s)} ·{' '}
         {crew && !props.unlimited

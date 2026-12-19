@@ -12,12 +12,16 @@ import {
 } from '../../game/cwn/wastes/world.ts';
 import { rigReason } from '../../render/split-view.ts';
 import { lowFuelWarning } from '../../render/wastes-info.ts';
+import { useMedia } from '../media.ts';
 import { Pages } from '../Pages.tsx';
+import { InstalledRig } from './RigView.tsx';
 import './rig-forms.css';
 
 /** The rig in full (Sam's call, phase 9c): its chassis, numbers, fittings, guns, mods, and fuel. */
 export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
   const { ctx, world: w } = props;
+  const narrow = useMedia('(width < 600px) and (orientation: portrait)');
+  const picture = <InstalledRig ctx={ctx} world={w} />;
   const d = rigDesign(ctx, w);
   const s = rigStats(ctx, w);
   // The tank as fitted: a mod out of upkeep still holds its fuel.
@@ -38,13 +42,15 @@ export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
   );
   return (
     <section class="panel wastes-panel rig-sheet" aria-label="The rig">
+      {!narrow && picture}
       <Pages label="Rig sheet">
         <h2>
           {ctx.rules.vehicles.rig.name}: {chassis}
         </h2>
+        {narrow && picture}
         {rigReason(w) && <p class="hint">{rigReason(w)}</p>}
+        {disabled && <p class="hud-warn">Rig disabled · {recovery}</p>}
         <dl class="rig-stats">
-          {row('Hit points', `${w.rig.hp}/${s.hp}${disabled ? ` (disabled: ${recovery})` : ''}`)}
           {row('Speed', String(s.speed))}
           {row('AC', String(s.ac))}
           {row('Armor', String(s.armor))}

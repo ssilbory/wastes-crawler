@@ -172,6 +172,7 @@ export function NewGame(props: {
           ctx={props.ctx}
           crew={team}
           design={design}
+          previewMods={isStock ? stock.mods : []}
           onChange={setDesign}
           unlimited={unlimited}
         />
