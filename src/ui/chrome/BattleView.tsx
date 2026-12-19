@@ -8,7 +8,7 @@ import { answerRoadExit, roadExit } from '../../game/cwn/combat/driving.ts';
 import type { Battle } from '../../game/cwn/combat/types.ts';
 import { roundDelay } from '../../game/settings.ts';
 import { commandsFor, inHand, ordersFor, weaponsOf } from '../../render/cwn-commands.ts';
-import { floats, type Float } from '../../render/fight-fx.ts';
+import { battleEffects } from '../../render/cwn-fx.ts';
 import {
   actorsOf,
   fieldSide,
@@ -35,6 +35,7 @@ import './battle-field.css';
 import './battle-density.css';
 import './battle-phone.css';
 import './road-strip.css';
+import './battle-motion.css';
 
 const outcome = (b: Battle) =>
   b.winner === 'party' ? 'Victory.' : b.escaped ? 'The crew gets away.' : 'Defeat.';
@@ -48,6 +49,7 @@ const outcome = (b: Battle) =>
  */
 export function BattleView(props: {
   title: string;
+  underground?: boolean;
   battle: Battle;
   rng: Rng;
   children?: ComponentChildren;
@@ -56,7 +58,7 @@ export function BattleView(props: {
   const [picked, setPicked] = useState<string | null>(null);
   const [target, setTarget] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [fx, setFx] = useState<ReadonlyMap<string, Float[]>>(new Map());
+  const [fx, setFx] = useState(() => battleEffects(battle));
   const [stamp, setStamp] = useState(0);
   const [autoPlaying, setAutoPlaying] = useState(false);
   const [fresh, setFresh] = useState(battle.log.length);
@@ -94,7 +96,7 @@ export function BattleView(props: {
     const eventsFrom = battle.events?.length ?? 0;
     setFresh(battle.log.length);
     run();
-    setFx(floats(battle, eventsFrom, new Map(Object.entries(before))));
+    setFx(battleEffects(battle, eventsFrom, new Map(Object.entries(before))));
     setStamp((n) => n + 1);
   };
   // Auto-resolve at the Combat speed setting: all at once, or a round at a time.
@@ -181,6 +183,8 @@ export function BattleView(props: {
   const able = new Set(actors.map((a) => a.id));
   const foeIds = new Set(foes.map((c) => c.id));
   const field = {
+    fx,
+    stamp,
     party: fieldSide(battle, 'party', cwn.vehicles),
     enemy: fieldSide(battle, 'enemy', cwn.vehicles),
     actor: current?.id ?? null,
@@ -229,9 +233,9 @@ export function BattleView(props: {
       )}
       <BattleNote message={message} lines={lines} phone={phone} live={live} idle={idle} />
       {road ? (
-        <RoadStrip {...field} floats={fx} stamp={stamp} />
+        <RoadStrip {...field} />
       ) : (
-        <BattleField {...field} floats={fx} batchKey={stamp} />
+        <BattleField {...field} underground={!!props.underground} />
       )}
       {exit && (
         <section class="sheet battle-exit" aria-label="Leave the fight">

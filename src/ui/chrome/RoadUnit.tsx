@@ -1,7 +1,8 @@
 import type { ChaseArt } from '../../render/chase-art.ts';
 import { shorten } from '../../render/chip-name.ts';
 import type { FieldChip } from '../../render/cwn-field.ts';
-import { FIELD_ART, FIELD_TRIM } from '../../render/field-art.ts';
+import type { Cue } from '../../render/cwn-fx.ts';
+import { CombatArt, attacks } from './CombatArt.tsx';
 import {
   chipBox,
   riderBox,
@@ -10,7 +11,7 @@ import {
   type StripFx,
   type StripUnit,
 } from '../../render/road-strip.ts';
-import { RoadWake, VehicleArt } from './VehicleArt.tsx';
+import { RoadWake } from './VehicleArt.tsx';
 
 /** Something on the strip that can be clicked, and reached with the keyboard. */
 function pickable(chip: FieldChip, onPick: ((c: FieldChip) => void) | null, selected: boolean) {
@@ -33,11 +34,18 @@ function pickable(chip: FieldChip, onPick: ((c: FieldChip) => void) | null, sele
 const hpLevel = (health: number) => (health > 0.5 ? 'ok' : health > 0.25 ? 'hurt' : 'low');
 
 /** One combatant's flash and numbers, as BattleField shows them (fight-fx.css). */
-export function RoadFx(props: { fx: StripFx }) {
+export function RoadFx(props: { fx: StripFx; delay: number }) {
   const { box, floats } = props.fx;
   return (
     <g class={`fx fx-svg ${props.fx.flash}`} aria-hidden="true">
-      <rect class="fx-box" x={box.x} y={box.y} width={box.width} height={box.height} />
+      <rect
+        class="fx-box"
+        style={{ animationDelay: `${props.delay}s` }}
+        x={box.x}
+        y={box.y}
+        width={box.width}
+        height={box.height}
+      />
       {floats.map((f, i) => (
         <text
           key={i}
@@ -56,6 +64,7 @@ export function RoadFx(props: { fx: StripFx }) {
 /** A vehicle and those aboard, or someone on foot, at their place on the road. */
 export function RoadUnit(props: {
   unit: StripUnit;
+  cues: ReadonlyMap<string, Cue[]>;
   letters: Strip['letters'];
   braking: boolean;
   stamp: number;
@@ -68,6 +77,16 @@ export function RoadUnit(props: {
   const art = chip.vehicle ? (chip.art as ChaseArt) : null;
   const base = unitBase(chip);
   const box = chipBox(chip);
+  const mark = (id: string, x: number, y: number, width: number) =>
+    attacks(props.cues.get(id))?.map(({ delay }, i) => (
+      <path
+        key={`attack-${props.stamp}-${i}`}
+        class="attack-mark"
+        aria-hidden="true"
+        d={`M${x} ${y}v10h3v-10Z M${x + width - 7} ${y}v10h3v-10Z`}
+        style={{ animationDelay: `${delay}s` }}
+      />
+    ));
   return (
     <g
       class={`rs-unit rs-${chip.side}${chip.out ? ' rs-out' : ''}`}
@@ -87,16 +106,10 @@ export function RoadUnit(props: {
         <text class="rs-name" y={10}>
           {shorten(chip.name, letters.name)}
         </text>
-        {art ? (
-          <g transform={`translate(0 ${base})`}>
-            <VehicleArt art={art} />
-          </g>
-        ) : (
-          <g transform={`translate(-17 ${base - 32}) scale(1.4)`}>
-            <path class="rs-body" d={FIELD_ART[chip.art as keyof typeof FIELD_ART]} />
-            <path class="figure-trim" d={FIELD_TRIM[chip.art as keyof typeof FIELD_ART]} />
-          </g>
-        )}
+        {mark(chip.id, box.x + 2, 2, box.width)}
+        <g transform={art ? `translate(0 ${base})` : `translate(-17 ${base - 32}) scale(1.4)`}>
+          <CombatArt key={props.stamp} chip={chip} cues={props.cues.get(chip.id)} road />
+        </g>
         {state(chip.id) && (
           <path
             class="rs-brackets"
@@ -126,6 +139,7 @@ export function RoadUnit(props: {
           >
             <title>{r.detail}</title>
             <rect class="rs-hit" x={line.x} y={line.y} width={line.width} height={line.height} />
+            {mark(r.id, line.x + 2, line.y + 2, line.width)}
             <text x={line.x + line.width / 2} y={line.y + 11}>
               {r.tags.includes('driving') ? '⊙ ' : ''}
               {shorten(r.name, letters.rider)} {r.hp}/{r.maxHp}

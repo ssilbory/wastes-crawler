@@ -23,6 +23,8 @@ export function turnOrder(b: Battle, actorId: string | null): TurnView[] {
 }
 
 export interface Float {
+  /** Seconds before the matching blow lands, when the fight times its blows. */
+  delay?: number;
   text: string;
   kind: BattleEvent['kind'] | 'harm' | 'heal';
 }

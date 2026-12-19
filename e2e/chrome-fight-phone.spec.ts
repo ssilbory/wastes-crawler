@@ -151,3 +151,19 @@ for (const [width, height] of [
     await expect(last.getByText('Gang Member')).toBeVisible();
     await expect(page.locator('.battle-field .bf-token').first()).toBeHidden();
   });
+
+test('plays a compact volley in sequence and keeps the last result with reduced motion', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openFight(page, 'waves', TWELVE);
+  await button(page, 'End turn').tap();
+  const volley = page.locator('.bf-chip .fx:has(.float + .float)').first();
+  const first = volley.locator('.float').first();
+  await expect(first).toHaveCSS('animation-name', 'compact-result');
+  await expect(first).toHaveCSS('display', 'block');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(first).toBeHidden();
+  await expect(volley.locator('.float:visible')).toHaveCount(1);
+  await expect(volley.locator('.float').last()).toBeInViewport({ ratio: 1 });
+});

@@ -1,0 +1,283 @@
+/* Only the drawing moves. The name, health bar, pick area and brackets stay put. */
+.blow,
+.idle {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.bf-enemy,
+.rs-party {
+  --toward: -1;
+}
+
+.bf-party,
+.rs-enemy {
+  --toward: 1;
+}
+
+.attack-mark {
+  pointer-events: none;
+  fill: #87fff3;
+}
+
+.bf-chip .attack-mark {
+  position: absolute;
+  inset: 3px auto 3px 2px;
+  width: 3px;
+  background: #87fff3;
+  box-shadow: 0 0 5px #1ae3df;
+}
+
+.bf-enemy .attack-mark {
+  right: 2px;
+  left: auto;
+}
+
+/* A pair of recessed tubes above each side, clear of the band labels. */
+.bf[data-lamps] .bf-side {
+  background: linear-gradient(#283437, #191e21 58px);
+  box-shadow: inset 0 2px #46504c;
+}
+
+.bf[data-lamps] .bf-side h2 {
+  position: relative;
+}
+
+.bf[data-lamps] .bf-side h2::after {
+  position: absolute;
+  top: 2px;
+  right: 5%;
+  width: 26%;
+  height: 3px;
+  content: '';
+  background: linear-gradient(90deg, #cefff2 48%, transparent 48% 52%, #cefff2 52%);
+  box-shadow:
+    0 2px 8px #79e5d3,
+    0 6px 18px #4aafc580;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .battle-field .fx,
+  .battle-field .fx-box {
+    animation-fill-mode: forwards;
+  }
+
+  .blow {
+    animation: var(--blows, none);
+  }
+
+  .attack-mark {
+    opacity: 0;
+    animation: attack-mark 0.55s ease-out forwards;
+  }
+
+  .idle-person,
+  .idle-crew {
+    animation: breathe 3.2s steps(4) infinite;
+  }
+
+  .idle-drone,
+  .idle-hover,
+  .idle-flyer {
+    animation: hover-fight 1.7s steps(6) infinite;
+  }
+
+  .idle-spirit,
+  .idle-submersible {
+    animation: drift-fight 3s steps(8) infinite;
+  }
+
+  .idle-crawler,
+  .idle-machine {
+    animation: scan-fight 2.6s steps(4) infinite;
+  }
+
+  .idle:is(.idle-bike, .idle-truck, .idle-car, .idle-tank, .idle-carrier) {
+    animation: suspension 1.35s steps(2) infinite;
+  }
+
+  .bf-unit:nth-child(2n) .idle,
+  .rs-unit:nth-child(2n) .idle {
+    animation-delay: -0.75s;
+  }
+
+  .bf-unit:nth-child(3n) .idle {
+    animation-delay: -1.6s;
+  }
+
+  .bf[data-lamps='low'] {
+    --lamp-dim: 0.8;
+  }
+
+  .bf[data-lamps='high'] {
+    --lamp-dim: 0.28;
+  }
+
+  .bf[data-lamps]:not([data-lamps='off']) .bf-side h2::after {
+    animation: lamp-dip 4.5s steps(5) infinite;
+  }
+
+  .bf[data-lamps] .bf-side:last-child h2::after {
+    animation-delay: -1.8s;
+  }
+}
+
+@keyframes lamp-dip {
+  0%,
+  62%,
+  84%,
+  100% {
+    opacity: 1;
+  }
+  72% {
+    opacity: var(--lamp-dim, 0.55);
+  }
+}
+
+@keyframes breathe {
+  46% {
+    transform: scaleY(0.94) rotate(-3deg);
+  }
+}
+
+@keyframes hover-fight {
+  50% {
+    transform: translateY(-2px) rotate(3deg);
+  }
+}
+
+@keyframes drift-fight {
+  33% {
+    transform: translate(1px, -1px) rotate(5deg);
+  }
+  72% {
+    transform: translate(-1px, -2px) rotate(-4deg);
+  }
+}
+
+@keyframes scan-fight {
+  20%,
+  70% {
+    transform: none;
+  }
+  35%,
+  55% {
+    transform: skewX(-6deg);
+    filter: brightness(1.35);
+  }
+}
+
+@keyframes suspension {
+  32%,
+  78% {
+    transform: scaleY(0.96);
+  }
+  48% {
+    transform: none;
+  }
+}
+
+@keyframes attack-mark {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes blow-attack {
+  28% {
+    transform: translateX(calc(var(--toward) * 3px)) skewX(calc(var(--toward) * -5deg));
+    filter: brightness(1.85);
+  }
+}
+
+@keyframes blow-hit {
+  30% {
+    transform: translateX(calc(var(--toward) * -2px)) rotate(calc(var(--toward) * -8deg));
+    filter: brightness(2);
+  }
+  60% {
+    transform: translateY(1px);
+  }
+}
+
+@keyframes blow-harm {
+  40% {
+    transform: scaleY(0.82);
+    filter: brightness(1.6);
+  }
+}
+
+@keyframes blow-shock {
+  20%,
+  65% {
+    transform: translateX(-1px);
+    filter: brightness(1.8);
+  }
+  42% {
+    transform: translateX(1px);
+  }
+}
+
+@keyframes blow-miss {
+  40% {
+    transform: skewX(calc(var(--toward) * 10deg)) scaleY(0.86);
+  }
+}
+
+@keyframes blow-turned {
+  40% {
+    transform: scaleY(0.92);
+    filter: drop-shadow(0 0 2px #b9eaff);
+  }
+}
+
+@keyframes blow-heal {
+  45% {
+    transform: translateY(-1px);
+    filter: drop-shadow(0 0 2px #aaff91);
+  }
+}
+
+/* A volley shares a line instead of printing successive amounts over one another. */
+.bf .fx {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 0 4px;
+  align-content: start;
+  justify-content: end;
+  padding: 2px 5px;
+}
+
+.bf .float {
+  position: static;
+  white-space: nowrap;
+  background: #100e0ce0;
+  padding: 0 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .road-strip .road-dust-far {
+    transform-origin: left bottom;
+    transform-box: fill-box;
+    animation-name: rolling-dust;
+  }
+}
+
+@keyframes rolling-dust {
+  0% {
+    transform: translateX(8px) scale(0.6);
+    opacity: 0.55;
+  }
+  60% {
+    transform: translate(-6px, -3px) scale(1, 1.4);
+    opacity: 0.25;
+  }
+  100% {
+    transform: translate(-16px, -6px) scale(1.15, 1.7);
+    opacity: 0;
+  }
+}

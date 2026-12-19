@@ -198,6 +198,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
   if (battle && battleRng) {
     return campaign(
       <BattleView
+        underground={!!world.crawl}
         title={world.encounter?.group === 'rig' ? 'Fight at the rig' : 'Fight'}
         battle={battle}
         rng={battleRng}

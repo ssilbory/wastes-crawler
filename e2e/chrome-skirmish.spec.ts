@@ -20,6 +20,7 @@ test('fights a skirmish: orders, an end turn, then auto-resolve', async ({ page 
 
   await expect(page.getByRole('heading', { name: /Skirmish, round/ })).toBeVisible();
   const crew = page.getByRole('region', { name: 'Your crew' });
+  await expect(page.locator('.bf-enemy .idle').first()).toHaveCSS('animation-name', 'breathe');
   // Each fighter's card spells everything out in its tooltip.
   await expect(crew.getByTitle('Rook · far · HP 8/8')).toBeVisible();
   const orders = page.getByRole('region', { name: "Rook's orders" });
@@ -37,6 +38,10 @@ test('fights a skirmish: orders, an end turn, then auto-resolve', async ({ page 
   await expect(page.getByRole('region', { name: 'Fight log' })).toContainText(
     /Rook (hits|misses) Veteran Gang Gunman/,
   );
+  await expect(crew.locator('.blow')).toHaveCSS('animation-name', 'blow-attack');
+  const reaction = page.locator('.bf-enemy:has(.float)');
+  await expect(reaction.locator('.blow')).toHaveCSS('animation-name', /blow-(hit|miss|turned)/);
+  await expect(reaction.locator('.float')).toHaveCSS('animation-delay', '0.09s');
   await expect(rifle).toBeDisabled();
   await expect(rifle).toHaveAttribute('title', 'the Main action is spent');
   await page.screenshot({ path: testInfo.outputPath('skirmish.png'), fullPage: true });
@@ -44,6 +49,9 @@ test('fights a skirmish: orders, an end turn, then auto-resolve', async ({ page 
   await page.getByRole('button', { name: 'End turn' }).click();
   await expect(page.getByRole('status')).toHaveText('Defeat.');
   await expect(crew).toContainText('mortally wounded');
+  await expect(crew.locator('.attack-mark')).toHaveCount(0);
+  await expect(page.locator('.bf-enemy .attack-mark').first()).toBeAttached();
+  await expect(crew.locator('.idle')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'New skirmish' }).click();
   await page.getByRole('checkbox', { name: 'Rook' }).check();
@@ -117,6 +125,8 @@ test('goes straight to a road fight', async ({ page }) => {
   await startRoadFight(page);
   const road = page.getByRole('group', { name: 'The road' });
   await expect(road).toContainText('Motorcycle 2');
+  await expect(road.locator('.idle-bike').first()).toHaveCSS('animation-name', 'suspension');
+  await expect(road.locator('.road-dust-far').first()).toHaveCSS('animation-name', 'rolling-dust');
   await expect(road).toHaveScreenshot('road-fight.png', { threshold: 0.05 });
   // Driving for range: the rig's driver pulls back, on an opposed check.
   await page.getByRole('group', { name: 'Acting' }).getByRole('button', { name: /^Rook/ }).click();
@@ -132,6 +142,7 @@ test('floats the blows of a road fight off the road', async ({ page }, testInfo)
   await page.getByRole('button', { name: 'Auto-resolve' }).click();
   const road = page.getByRole('group', { name: 'The road' });
   await expect(road.locator('.rs-unit .fx .float').first()).toBeAttached();
+  await expect(road.locator('.attack-mark').first()).toBeAttached();
   await page.screenshot({ path: testInfo.outputPath('road-floats.png'), fullPage: true });
 });
 
@@ -242,4 +253,21 @@ test('keeps to where the player dragged the road as the window changes', async (
     await expect(bike).toBeInViewport({ ratio: 1 });
   }
   expect(Math.abs(((await bike.boundingBox())?.x ?? NaN) - place)).toBeLessThan(10);
+});
+
+test('keeps a still attacker mark and result on a phone with reduced motion', async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 760 });
+  await startRoadFight(page);
+  const road = page.getByRole('group', { name: 'The road' });
+  await expect(road.locator('.idle-bike').first()).toHaveCSS('animation-name', 'none');
+  await page.getByRole('button', { name: 'Auto-resolve' }).click();
+  const mark = road.locator('.attack-mark').first();
+  await expect(mark).toHaveCSS('animation-name', 'none');
+  await expect(mark).toHaveCSS('opacity', '1');
+  await expect(road.locator('.float').first()).toHaveCSS('animation-name', 'none');
+  expect(await road.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+  await page.screenshot({ path: info.outputPath('road-still.png') });
 });
