@@ -67,7 +67,7 @@ export async function walkSplit(page: Page): Promise<void> {
     await openTab(page, tab);
     await expectNoScroll(page, `${tab} tab on foot`);
   }
-  await button(page, /^Crew 16, \d+ hurt, 8 at the rig/).click();
+  await button(page, /^Crew 19, \d+ hurt, 9 at the rig/).click();
   await checkPages(page, page.getByRole('dialog', { name: 'Crew' }), 'the crew popup on foot');
   await page.keyboard.press('Escape');
 

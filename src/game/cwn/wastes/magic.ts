@@ -12,7 +12,7 @@ import { cureInfection } from './infection.ts';
 import { morningSpirits } from './spirits.ts';
 import { addLog, replaceOperator, type WastesContext } from './world.ts';
 import { linksOf } from './links.ts';
-import { member, needsRig, elsewhere } from './party.ts';
+import { member, needsRig, elsewhere, guardsOf } from './party.ts';
 import { everyPatient, heal } from './patients.ts';
 
 /** The mage's full Effort. */
@@ -37,7 +37,10 @@ export function fullEffort(ctx: WastesContext, w: WastesWorld): Record<string, n
   return Object.fromEntries(w.crew.filter(isMage).map((o) => [o.id, effortCap(ctx, w, o)]));
 }
 
-/** Each morning: Effort back (6.1.1), a point of Strain eased after rest (2.5.2), uses gone. */
+/**
+ * Each morning: Effort back (6.1.1), a point of Strain eased after rest (2.5.2), and the day's uses
+ * gone, the guards' too.
+ */
 export function morningMagic(
   ctx: WastesContext,
   w: WastesWorld,
@@ -51,6 +54,7 @@ export function morningMagic(
       .filter(([, s]) => s > 0),
   );
   w.spellUses = {};
+  for (const g of guardsOf(w)) delete g.dayUses;
   morningSpirits(ctx, w);
 }
 

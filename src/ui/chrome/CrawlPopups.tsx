@@ -72,6 +72,7 @@ export function CrawlPopups(props: {
         <div class="card-buttons">
           <CrawlActions
             ctx={ctx}
+            world={props.world}
             play={(fn) => {
               onClose();
               props.play(fn);

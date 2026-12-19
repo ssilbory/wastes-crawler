@@ -43,7 +43,7 @@ export async function walkCampaign(page: Page): Promise<void> {
   await openHeavyCampaign(page, 16);
   await toScreen(page, /^Last Stop/);
   await expectNoScroll(page, 'the town');
-  await walkTabs(page, ['Jobs', 'Trade', 'Doc', 'Guards', 'Recruit']);
+  await walkTabs(page, ['Jobs', 'Trade', 'Doc', 'Guards', 'Camp leads', 'Recruit']);
   await openTab(page, 'Trade');
   await page.getByRole('tab', { name: 'Sell', exact: true }).click();
   await expectNoScroll(page, 'Trade tab, selling');
@@ -51,7 +51,7 @@ export async function walkCampaign(page: Page): Promise<void> {
   await walkTabs(page, CREW_TABS);
   await openTab(page, 'Crew');
   await walkList(page, page, 'a guard on the Crew tab', /^Wilhelmina Castellanos-Stroud, guard/);
-  await page.getByRole('button', { name: /^Crew 16, \d+ hurt/ }).click();
+  await page.getByRole('button', { name: /^Crew 19, \d+ hurt/ }).click();
   await expect(page.getByRole('dialog', { name: 'Crew' })).toBeVisible();
   await expectNoScroll(page, 'the crew popup');
   await page.keyboard.press('Escape');

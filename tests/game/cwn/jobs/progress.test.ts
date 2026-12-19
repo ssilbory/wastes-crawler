@@ -31,6 +31,7 @@ function winBossFight(c: WastesContext, w: WastesWorld, rung: string): void {
     seen: {},
     hacker: null,
     link: null,
+    raid: null,
     fight: { key: null, foes: guards, sentry: core, rung, count: 1 },
   };
   siteState(c, w, c.crawl.sites.find((s) => s.id === site) as (typeof c.crawl.sites)[number]);

@@ -50,6 +50,16 @@ function Landmark({ kind }: { kind: WastesCell['siteKind'] }) {
         <path class="wc-lamps" d="M-10-11h3v3h-3zM7-11h3v3H7zM-4 0h8v2h-8z" />
       </g>
     );
+  if (kind === 'hideout')
+    return (
+      <g>
+        <path fill="#2a1f24" stroke="#1d161c" stroke-width="2" d="M-12 6l7-11 7 11zM0 6l6-9 6 9z" />
+        <path fill="#b8573f" d="M-10 5l5-8 5 8zM2 5l4-6 4 6z" />
+        <path fill="#1d161c" d="M-6 5l1-3 1 3zM5 5l1-2 1 2z" />
+        <path fill="#2a1f24" d="M-1-10h1.5V0H-1z" />
+        <path fill="#ff8261" d="M.5-10h7l-2 2.5 2 2.5h-7z" />
+      </g>
+    );
   if (kind === 'crawl')
     return (
       <g>
@@ -211,7 +221,7 @@ export function WastesMarkers({
             data-mark={c.key}
           >
             <g transform={shared ? 'translate(0 -5) scale(.74)' : undefined}>
-              {c.site && c.siteKind !== 'crawl' && (
+              {c.site && c.siteKind !== 'crawl' && c.siteKind !== 'hideout' && (
                 <circle class="wc-halo" r="21" fill="url(#wc-halo)" />
               )}
               {c.site && <Landmark kind={c.siteKind} />}

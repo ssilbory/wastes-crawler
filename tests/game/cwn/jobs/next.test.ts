@@ -7,7 +7,7 @@ import { levelHint, nextJobs, nextLines } from '../../../../src/game/cwn/jobs/ne
 import { loseEscort, syncJobs } from '../../../../src/game/cwn/jobs/progress.ts';
 import { leaveRig } from '../../../../src/game/cwn/wastes/leave.ts';
 import { sellPaydata } from '../../../../src/game/cwn/wastes/paydata.ts';
-import { crewLimit } from '../../../../src/game/cwn/wastes/world.ts';
+import { stockSeats } from '../../../../src/game/cwn/wastes/rig-design.ts';
 import { ctx } from '../wastes/helpers.ts';
 import { crewOf } from '../wastes/passenger-helpers.ts';
 import { at, crew, done, rng, withJob } from './helpers.ts';
@@ -79,7 +79,7 @@ describe('the next jobs', () => {
   });
 
   it('keep an escort the rig has no seat for yet', () => {
-    const w = done(crewOf(crewLimit(ctx)), 'transit-records', 'job-razor');
+    const w = done(crewOf(stockSeats(ctx)), 'transit-records', 'job-razor');
     expect(ids(w)).toContain('escort-midwife');
   });
 

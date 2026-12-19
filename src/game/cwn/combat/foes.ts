@@ -114,7 +114,7 @@ export function passengerCombatant(
 export function guardCombatant(
   data: CwnData,
   npc: Npc,
-  g: Pick<Guard, 'id' | 'name' | 'hp' | 'strain'>,
+  g: Pick<Guard, 'id' | 'name' | 'hp' | 'strain' | 'dayUses'>,
   band: Band,
 ): Combatant {
   return {
@@ -125,6 +125,7 @@ export function guardCombatant(
     side: 'party',
     skills: { exert: npc.skill },
     strain: { taken: 0, room: Math.max(0, NPC_STRAIN_MAX - g.strain) },
+    dayUses: { ...g.dayUses },
   };
 }
 

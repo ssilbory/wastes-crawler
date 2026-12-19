@@ -12,9 +12,11 @@ import type {
 import type { Cell, Facing } from '../../../data/schemas/index.ts';
 import { restockEpoch } from '../../../rules/cwn/crawl.ts';
 import { ahead, FACINGS } from '../../../rules/grid.ts';
+import { viewOf } from '../wastes/map.ts';
 import { party } from '../wastes/party.ts';
 import type { WastesContext } from '../wastes/world.ts';
 import { generateLevels } from './generate.ts';
+import { findHideout, hideoutSite } from './hideout-site.ts';
 
 export type Crawl = NonNullable<WastesWorld['crawl']>;
 export type SiteState = WastesWorld['sites'][string];
@@ -43,12 +45,31 @@ export const emptyNet = (): SiteState['net'] => ({
 export const walkers = (w: WastesWorld): WastesWorld['crew'] =>
   party(w).filter((o) => o.id !== w.crawl?.hacker?.id);
 
-export const crawlSite = (ctx: WastesContext, id: string): CrawlSite =>
-  ctx.crawl.sites.find((s) => s.id === id) as CrawlSite;
+/** A crawl site, or a raider camp walked as one. */
+export function crawlSite(ctx: WastesContext, id: string): CrawlSite {
+  const site = ctx.crawl.sites.find((s) => s.id === id);
+  if (site) return site;
+  return hideoutSite((findHideout(ctx, id) as NonNullable<ReturnType<typeof findHideout>>).hideout);
+}
 
-/** Which stocking of the site this is: authored sites never restock. */
+/** The site a crawl is in, if it stands on the crew's hex (a loaded file's check), or null. */
+export function siteUnderfoot(ctx: WastesContext, w: WastesWorld, crawl: Crawl): CrawlSite | null {
+  if (crawl.raid) {
+    const found = findHideout(ctx, crawl.site);
+    const there =
+      found?.map.id === w.map &&
+      crawl.raid.hideout === crawl.site &&
+      found.hideout.col === w.position.col &&
+      found.hideout.row === w.position.row;
+    return there ? hideoutSite(found.hideout) : null;
+  }
+  const site = ctx.crawl.sites.find((s) => s.id === crawl.site);
+  return site && viewOf(ctx.content, w.map).site(w.position)?.crawl === site.id ? site : null;
+}
+
+/** Which stocking of the site this is: authored sites and raider camps never restock. */
 export const epochOf = (ctx: WastesContext, w: WastesWorld, site: CrawlSite): number =>
-  site.profile ? restockEpoch(w.day, ctx.crawl.rules.restockDays) : 0;
+  site.profile && !findHideout(ctx, site.id) ? restockEpoch(w.day, ctx.crawl.rules.restockDays) : 0;
 
 /** The site's levels: as written, or generated for this stocking. */
 export function levelsOf(ctx: WastesContext, w: WastesWorld, site: CrawlSite): CrawlLevel[] {

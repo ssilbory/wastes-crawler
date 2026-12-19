@@ -81,6 +81,50 @@
     "freeItem": { "kind": "weapon", "id": "rifle" }
   },
   {
+    "id": "starter-bram",
+    "name": "Bram Ostrow",
+    "role": "melee fighter",
+    "goal": "Pay back the road gang that burned his family's garage.",
+    "scores": { "str": 14, "dex": 11, "con": 12, "int": 7, "wis": 10, "cha": 9 },
+    "background": "ganger",
+    "learning": [2, 3],
+    "edges": ["hard-to-kill", "killing-blow"],
+    "focus": "armsmaster",
+    "skillPicks": { "bg-free": "stab", "edge-1-0": "shoot" },
+    "freeSkill": "exert",
+    "cyber": [],
+    "programs": [],
+    "bought": [
+      { "kind": "armor", "id": "war-harness", "quantity": 1 },
+      { "kind": "weapon", "id": "light-pistol", "quantity": 1 },
+      { "kind": "gear", "id": "ammunition-per-round", "quantity": 40 }
+    ],
+    "freeItem": { "kind": "weapon", "id": "advanced-sword" },
+    "setting": "plain"
+  },
+  {
+    "id": "starter-dagny",
+    "name": "Dagny Lusk",
+    "role": "sniper",
+    "goal": "Find the overpass where her old spotter went missing.",
+    "scores": { "str": 9, "dex": 14, "con": 11, "int": 10, "wis": 12, "cha": 7 },
+    "background": "spy",
+    "learning": [1, 6],
+    "edges": ["hard-to-kill", "on-target"],
+    "focus": "snipers-eye",
+    "skillPicks": { "bg-1": "shoot", "edge-1-0": "stab" },
+    "freeSkill": "survive",
+    "cyber": [],
+    "programs": [],
+    "bought": [
+      { "kind": "armor", "id": "street-leathers", "quantity": 1 },
+      { "kind": "gear", "id": "lockpicks", "quantity": 1 },
+      { "kind": "gear", "id": "ammunition-per-round", "quantity": 60 }
+    ],
+    "freeItem": { "kind": "weapon", "id": "rifle" },
+    "setting": "plain"
+  },
+  {
     "id": "starter-sera",
     "name": "Sera Voss",
     "role": "mage and summoner",
@@ -99,6 +143,7 @@
       { "kind": "gear", "id": "ammunition-per-round", "quantity": 30 }
     ],
     "freeItem": { "kind": "weapon", "id": "light-pistol" },
+    "setting": "magic",
     "magic": true,
     "spells": ["blast", "heal-injury", "bless", "triage"],
     "spirit": {
@@ -107,5 +152,57 @@
       "form": "physical-form-i",
       "powers": ["violent-will"]
     }
+  },
+  {
+    "id": "starter-odile",
+    "name": "Odile Varn",
+    "role": "summoner",
+    "goal": "Learn what the spirits of the dry reservoir keep asking for.",
+    "scores": { "str": 7, "dex": 9, "con": 12, "int": 10, "wis": 11, "cha": 14 },
+    "background": "outlander",
+    "learning": [4, 0],
+    "edges": ["summoner", "hard-to-kill"],
+    "focus": "safe-haven",
+    "skillPicks": {},
+    "freeSkill": "notice",
+    "cyber": [],
+    "programs": [],
+    "bought": [
+      { "kind": "armor", "id": "street-leathers", "quantity": 1 },
+      { "kind": "gear", "id": "lockpicks", "quantity": 1 },
+      { "kind": "gear", "id": "ammunition-per-round", "quantity": 30 }
+    ],
+    "freeItem": { "kind": "weapon", "id": "heavy-pistol" },
+    "setting": "magic",
+    "magic": true,
+    "spirit": {
+      "id": "dust-warden",
+      "name": "Dust Warden",
+      "form": "physical-form-i",
+      "powers": ["myrmidons-shield"]
+    }
+  },
+  {
+    "id": "starter-ansel",
+    "name": "Ansel Morrow",
+    "role": "spellcaster",
+    "goal": "Find a teacher who still remembers the spells from before the fall.",
+    "scores": { "str": 7, "dex": 12, "con": 11, "int": 14, "wis": 10, "cha": 9 },
+    "background": "clergy",
+    "learning": [4, 6],
+    "edges": ["spellcaster", "hard-to-kill"],
+    "focus": "alert",
+    "skillPicks": {},
+    "freeSkill": "shoot",
+    "cyber": [],
+    "programs": [],
+    "bought": [
+      { "kind": "armor", "id": "street-leathers", "quantity": 1 },
+      { "kind": "gear", "id": "ammunition-per-round", "quantity": 30 }
+    ],
+    "freeItem": { "kind": "weapon", "id": "light-pistol" },
+    "setting": "magic",
+    "magic": true,
+    "spells": ["blast", "blastwave", "haste", "stun"]
   }
 ]

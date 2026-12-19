@@ -4,6 +4,8 @@ import { driveTo, fuelShortfall, scavengeFuel } from '../../game/cwn/wastes/trav
 import { onFoot, rigHex } from '../../game/cwn/wastes/party.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { roomForFuel, siphonWreck, wreckAt } from '../../game/cwn/wastes/wrecks.ts';
+import { driveHome } from '../../game/cwn/wastes/ride-home.ts';
+import { driveLine } from '../../render/raid-view.ts';
 import { lowFuelWarning } from '../../render/wastes-info.ts';
 import { hexKey, type Hex } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
@@ -40,6 +42,7 @@ export function WastesMapActions(props: {
       return why;
     });
   const warning = world.over ? null : lowFuelWarning(ctx, world);
+  const home = driveLine(ctx, world);
   return (
     <div class="exploration-actions wastes-actions">
       {warning && (
@@ -75,7 +78,16 @@ export function WastesMapActions(props: {
           Scavenge fuel · 1 day
         </button>
       )}
-      {!busy && wreckAt(ctx, world) && (
+      {!busy && home && (
+        <button
+          class="create"
+          type="button"
+          onClick={() => play((w, rng) => driveHome(ctx, w, rng))}
+        >
+          Drive to the rig · {home}
+        </button>
+      )}
+      {!busy && !world.away && wreckAt(ctx, world) && (
         <button
           type="button"
           disabled={!roomForFuel(ctx, world)}

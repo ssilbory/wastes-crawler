@@ -4,11 +4,12 @@ import { QuestStateSchema } from '../quest-core.ts';
 import { OperatorSchema, SpiritDesignSchema } from './operator.ts';
 import { NetSessionSchema, NetStateSchema } from './wastes-net.ts';
 import { AwaySchema, EncounterSchema, HandoverSchema } from './wastes-away.ts';
-import { WastesEncounterSchema } from './wastes-content.ts';
+import { WastesEncounterSchema } from './wastes-foes.ts';
 import { StashSchema } from './wastes-stash.ts';
 import { CampPlanSchema } from './wastes-camp.ts';
 import { PassengerSchema } from './passengers.ts';
 import { AceModSchema, modWorkFields } from './wastes-mods.ts';
+import { RideSchema } from './hideouts.ts';
 
 const CellSchema = z.strictObject({ x: z.int().min(0), y: z.int().min(0) });
 
@@ -83,7 +84,7 @@ export const WastesWorldSchema = z.strictObject({
       level: z.int().min(0),
       at: z.strictObject({ x: z.int().min(0), y: z.int().min(0) }),
       facing: z.enum(['n', 'e', 's', 'w']),
-      /** Mission time inside, in minutes (2.2.3). */
+      /** Mission time inside, in minutes (2.1.3). */
       minutes: z.int().min(0),
       /** Seen by a camera: wandering foes come more often. */
       alerted: z.boolean(),
@@ -113,8 +114,27 @@ export const WastesWorldSchema = z.strictObject({
             .optional(),
           /** Met on the Known foes list: begun again after a reload, it isn't met twice. */
           counted: z.boolean().optional(),
+          /** In a raid: which defenders, whether they haven't seen the party, and a free round. */
+          raid: z
+            .strictObject({
+              kind: z.enum(['patrol', 'bunk', 'alarm']),
+              sneaked: z.boolean(),
+              first: z.boolean(),
+            })
+            .optional(),
         })
         .nullable(),
+      /** A raid: alert 0-3, defenders left, the runner's round, the vehicle. */
+      raid: z
+        .object({
+          hideout: IdSchema,
+          alert: z.int().min(0).max(3),
+          pool: z.int().min(0),
+          runnerAt: z.int().min(1).nullable(),
+          ride: RideSchema.nullable(),
+        })
+        .nullable()
+        .default(null),
     })
     .nullable()
     .default(null),
@@ -124,6 +144,15 @@ export const WastesWorldSchema = z.strictObject({
   ladder: z
     .strictObject({ beaten: z.array(IdSchema), ended: z.boolean() })
     .default({ beaten: [], ended: false }),
+  /** Raider camps whose lead the crew has bought, by id. */
+  leads: z.array(IdSchema).default([]),
+  /** Raider camps raided: taken, the defenders left, and whether their vehicle was driven off. */
+  hideouts: z
+    .record(
+      IdSchema,
+      z.strictObject({ taken: z.boolean(), defendersLeft: z.int().min(0), ran: z.boolean() }),
+    )
+    .default({}),
   /** Each crawl site's state: its stocking, and what's been done there (keys of features, locks). */
   sites: z
     .record(
@@ -183,6 +212,11 @@ export const WastesWorldSchema = z.strictObject({
   explored: z.record(IdSchema, z.array(z.string())),
   /** Wrecks already siphoned, as hex keys by map; where wrecks lie follows from stockSeed. */
   siphoned: z.record(IdSchema, z.array(z.string())).default({}),
+  /** Hexes a party on foot searched for scrap on one day, as "map:col,row". */
+  searched: z
+    .strictObject({ day: z.int().min(1), hexes: z.array(z.string()) })
+    .nullable()
+    .default(null),
   /** Fuel bartered for scrap at trade posts on one day: units by site. */
   bartered: z
     .strictObject({ day: z.int().min(1), units: z.record(IdSchema, z.number().min(0)) })

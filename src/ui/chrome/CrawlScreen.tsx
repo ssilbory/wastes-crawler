@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { here, stairsAt } from '../../game/cwn/crawl/levels.ts';
+import { slipPast } from '../../game/cwn/crawl/raid.ts';
 import { walkCrew } from '../../game/cwn/crawl/path.ts';
 import { stepCrew, takeStairs, turnCrew } from '../../game/cwn/crawl/walk.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { actionForKey } from '../../game/settings.ts';
 import { FACING_NAMES } from '../../render/automap-view.ts';
-import { crawlNotes, crawlTarget } from '../../render/crawl-notes.ts';
+import { alertLine, crawlNotes, crawlTarget } from '../../render/crawl-notes.ts';
 import { crawlPortrait } from '../../render/encounter-portrait.ts';
 import { crawlView, viewStyle } from '../../render/crawl-view.ts';
 import type { PartyMove } from '../../render/dungeon-motion.ts';
@@ -51,7 +52,8 @@ export function CrawlScreen(props: {
   ctx: WastesContext;
   world: WastesWorld;
   play: Play;
-  onFight: () => void;
+  /** Starts the fight, first striking foes who haven't seen the party if told to. */
+  onFight: (strike?: boolean) => void;
   onCharacter: OpenSheet;
   onCyber: () => void;
   message: string | null;
@@ -63,6 +65,7 @@ export function CrawlScreen(props: {
   const behind = popup === 'network' ? null : props.message;
   const h = here(ctx, world);
   const fight = h.crawl.fight;
+  const unseen = fight?.raid?.sneaked === true;
   const scene = crawlView(h);
   const style = viewStyle(h);
   const exhibit = scene.panels.some((p) => p.furniture?.kind === `${style}-display`);
@@ -116,6 +119,7 @@ export function CrawlScreen(props: {
   const actions = (
     <CrawlActions
       ctx={ctx}
+      world={world}
       play={play}
       onOpen={setPopup}
       network={network}
@@ -133,7 +137,9 @@ export function CrawlScreen(props: {
         status={
           <>
             <span>{h.crawl.minutes} minutes inside</span>
-            <span class="readout-alert hud-warn">{h.crawl.alerted && 'The site is alerted'}</span>
+            <span class="readout-alert hud-warn">
+              {h.crawl.raid ? alertLine(h) : h.crawl.alerted && 'The site is alerted'}
+            </span>
           </>
         }
       />
@@ -187,9 +193,20 @@ export function CrawlScreen(props: {
                   label="Who attacks"
                   foot={
                     <div class="actions exploration-actions" role="group" aria-label="Explore">
-                      <button type="button" class="create" onClick={props.onFight}>
-                        Fight
-                      </button>
+                      {unseen ? (
+                        <>
+                          <button type="button" class="create" onClick={() => props.onFight(true)}>
+                            Strike first
+                          </button>
+                          <button type="button" onClick={() => play((w) => slipPast(w))}>
+                            Let them pass
+                          </button>
+                        </>
+                      ) : (
+                        <button type="button" class="create" onClick={() => props.onFight()}>
+                          Fight
+                        </button>
+                      )}
                       {network && (
                         <button
                           type="button"
@@ -207,7 +224,7 @@ export function CrawlScreen(props: {
                   }
                 >
                   <p>
-                    <strong>{target}</strong> attack.
+                    <strong>{target}</strong> {unseen ? 'haven’t seen the party.' : 'attack.'}
                   </p>
                 </Pages>
               </div>

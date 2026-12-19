@@ -3,7 +3,13 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
-import { crewSummary, hudCrew, hudVehicles, type HudMember } from '../../render/campaign-view.ts';
+import {
+  crewSummary,
+  hudCrew,
+  hudEveryone,
+  hudVehicles,
+  type HudMember,
+} from '../../render/campaign-view.ts';
 import { holdings } from '../../render/split-view.ts';
 import { useMedia } from '../media.ts';
 import { useSettings } from '../settings-store.ts';
@@ -18,9 +24,13 @@ const chip = (m: { id: string; text: string; hurt: boolean }) => (
   </span>
 );
 
-/** The crew by name while they fit the bar, else a button that lists them. */
-function HudCrew(props: { crew: readonly HudMember[]; onOpen: () => void }) {
-  const { crew } = props;
+/** The crew by name while they fit the bar, else a button that counts them and their guards. */
+function HudCrew(props: {
+  crew: readonly HudMember[];
+  everyone: readonly HudMember[];
+  onOpen: () => void;
+}) {
+  const { crew, everyone } = props;
   const box = useRef<HTMLDivElement>(null);
   const copy = useRef<HTMLSpanElement>(null);
   const [fits, setFits] = useState(true);
@@ -48,10 +58,10 @@ function HudCrew(props: { crew: readonly HudMember[]; onOpen: () => void }) {
       ) : (
         <button
           type="button"
-          class={crew.some((m) => m.hurt) ? 'secondary hud-warn' : 'secondary'}
+          class={everyone.some((m) => m.hurt) ? 'secondary hud-warn' : 'secondary'}
           onClick={props.onOpen}
         >
-          {crewSummary(crew)}
+          {crewSummary(everyone)}
         </button>
       )}
     </div>
@@ -96,7 +106,7 @@ export function WastesHud(props: {
         </span>
         {props.parked}
       </div>
-      <HudCrew crew={crew} onOpen={() => setListing(true)} />
+      <HudCrew crew={crew} everyone={hudEveryone(ctx, w)} onOpen={() => setListing(true)} />
       <WastesTabs
         crew={w.crew}
         screen={props.screen}

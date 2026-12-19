@@ -12,6 +12,8 @@ const hex = (page: Page, key: string) => page.locator(`[data-hex="${key}"]`);
 const ROOK = { ...PLAIN, id: 'rook', name: 'Rook' };
 /** Dice by which the party sleeps in peace and foes come at the rig. */
 const FOES_AT_RIG = createRng(172).state();
+/** Dice by which a siphoned wreck gives 2 or more fuel and the noise brings no one. */
+const SIPHON = createRng(1).state();
 
 /** Jin and Rook, four hexes of highway out of Gate Nine at 6,12, with a whole day ahead. */
 async function onTheRoad(page: Page) {
@@ -108,16 +110,35 @@ test('leaves the rig, walks, camps, fights at the rig, walks back, and gets in',
 
 test('offers jerrycan fuel in tenths, as shown and as taken', async ({ page }) => {
   await onTheRoad(page);
-  await editWorld(page, 'w.rig.spare = 2.25;');
+  await editWorld(page, 'w.rig.spare = 1.25;');
   const plan = await leave(page, 'Rook');
   const fuel = plan.getByRole('spinbutton', { name: 'Fuel' });
   await fuel.fill('9');
   await fuel.blur();
-  await expect(fuel).toHaveValue('2.2');
-  await expect(plan.getByRole('group', { name: 'Fuel' })).toContainText('of 2.2');
-  await expect(plan).toContainText('· 2.2 fuel');
+  await expect(fuel).toHaveValue('1.2');
+  await expect(plan.getByRole('group', { name: 'Fuel' })).toContainText('of 1.2');
+  await expect(plan).toContainText('· 1.2 fuel');
   await plan.getByRole('button', { name: 'Leave the rig' }).click();
-  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Fuel 2.2 carried');
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Fuel 1.2 carried');
+});
+
+test('siphons a wreck on foot, up to what the party carries', async ({ page }) => {
+  await onTheRoad(page);
+  const plan = await leave(page, 'Rook');
+  await expect(plan.getByRole('group', { name: 'Fuel' })).toContainText('of 2');
+  await plan.getByRole('button', { name: 'Leave the rig' }).click();
+  // With stock seed 7 the nearest wreck is at 7,10; these dice find 2 or more fuel and no foes.
+  await editWorld(page, 'w.stockSeed = 7; w.position = { col: 7, row: 10 }; w.rng = more;', SIPHON);
+  await button(page, 'Here').click();
+  await page
+    .getByRole('dialog', { name: 'Here' })
+    .getByRole('button', { name: 'Siphon the wreck' })
+    .click();
+  await expectRoadLog(page, 'The party siphons 2 fuel from the wreck.');
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Fuel 2.0 carried');
+  await button(page, 'Here').click();
+  const here = page.getByRole('dialog', { name: 'Here' });
+  await expect(here.getByRole('button', { name: 'Siphon the wreck' })).toHaveCount(0);
 });
 
 test('says once why each page needs the rig, and who is not there', async ({ page }) => {

@@ -31,6 +31,10 @@ export interface PassengerNote {
 
 type Escort = Extract<JobObjective, { kind: 'escort' }>;
 
+/** The button that frees a seat for a freed captive: a guard is dismissed, anyone else put off. */
+export const makeRoomLabel = (p: Pick<Passenger, 'kind'>): string =>
+  p.kind === 'guard' ? 'Dismiss to make room' : 'Put off to make room';
+
 export function passengerNote(ctx: WastesContext, p: Passenger): PassengerNote {
   const { id, name, hp } = p;
   const note = (bound: string, warning: string): PassengerNote => ({

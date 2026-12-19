@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { WastesContent } from '../../../../src/data/schemas/cwn/index.ts';
+import { footFuelMost } from '../../../../src/game/cwn/wastes/fuel.ts';
+import { leaveRig } from '../../../../src/game/cwn/wastes/leave.ts';
 import { parseWastesWorld, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
 import { newWastesWorld, type WastesContext } from '../../../../src/game/cwn/wastes/world.ts';
 import {
@@ -132,6 +134,31 @@ describe('siphoning a wreck', () => {
     expect(siphonWreck(c, w, scriptedRng([]))).toBe('there’s no wreck to siphon here');
     w.over = true;
     expect(siphonWreck(c, w, scriptedRng([]))).toBe('the game is over');
+  });
+});
+
+describe('siphoning a wreck on foot', () => {
+  it('fills only what the party can carry, and the noise brings foes to it', () => {
+    const c = everywhere();
+    const w = fresh(c);
+    w.rig.spare = 0;
+    expect(leaveRig(c, w, { stay: [] })).toBeNull();
+    expect(footFuelMost(c, w)).toBe(c.content.fuel.footUnits);
+    expect(siphonWreck(c, w, scriptedRng([5, 2]))).toBeNull();
+    expect([w.away?.fuel, w.rig.spare, w.siphoned]).toEqual([2, 0, { tiny: ['2,1'] }]);
+    expect(w.log.slice(-2)).toEqual([
+      'The party siphons 2 fuel from the wreck.',
+      'The party can carry no more fuel and leaves 3 behind.',
+    ]);
+    w.position = { col: 3, row: 1 };
+    expect(roomForFuel(c, w)).toBe(false);
+    expect(siphonWreck(c, w, scriptedRng([]))).toBe('no room for more fuel');
+    const loud = everywhere(1);
+    const near = fresh(loud);
+    near.rig.spare = 0;
+    expect(leaveRig(loud, near, { stay: [] })).toBeNull();
+    expect(siphonWreck(loud, near, createRng('noise'))).toBeNull();
+    expect(near.encounter).not.toBeNull();
   });
 });
 

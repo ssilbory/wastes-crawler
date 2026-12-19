@@ -9,6 +9,7 @@ import {
 import { makeRoom } from '../../game/cwn/wastes/parting.ts';
 import { seatFree } from '../../game/cwn/wastes/passengers.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { makeRoomLabel } from '../../render/passenger-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { PagedCard } from './PagedCard.tsx';
 import { PassengerEntry } from './PassengerEntry.tsx';
@@ -64,7 +65,7 @@ export function FreedPrompt(props: {
               <PassengerEntry
                 ctx={ctx}
                 passenger={p}
-                action={p.kind === 'guard' ? 'Dismiss to make room' : 'Put off to make room'}
+                action={makeRoomLabel(p)}
                 onPutOff={() => play((w, rng) => makeRoom(ctx, w, rng, p.id))}
               />
             </li>

@@ -1,5 +1,5 @@
 // Walking a crawl site (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Crawl sites): in from
-// the rig and back out, turning and stepping a minute a square (2.2.3), stairs between levels,
+// the rig and back out, turning and stepping a minute a square (2.1.3), stairs between levels,
 // spotting traps ahead with Notice, and what waits on a square or watches down a corridor.
 import type { CrawlTrap, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import type { Cell, Facing } from '../../../data/schemas/index.ts';
@@ -18,6 +18,7 @@ import { spend, springTrap } from './hazards.ts';
 import { bossFight, rungOf } from './ladder.ts';
 import { deviceQuiet } from '../net/effects.ts';
 import { leaveHackerBehind, leaveNetwork, rejoinHacker, tiedToJack } from '../net/session.ts';
+import { bunkAt, cameraSees, inVehicle, joinBattle } from './raid.ts';
 import {
   crawlSite,
   featureKey,
@@ -59,18 +60,18 @@ function look(h: Here): void {
   h.crawl.seen = { ...h.crawl.seen, [h.crawl.level]: [...seen] };
 }
 
-function blocked(w: WastesWorld): string | null {
+function blocked(ctx: WastesContext, w: WastesWorld): string | null {
   if (!w.crawl) return 'the crew isn’t in a site';
-  return w.crawl.fight ? 'deal with the foes first' : null;
+  return w.crawl.fight ? 'deal with the foes first' : inVehicle(ctx, w);
 }
 
-/** Goes into the crawl site where the rig stands; the rig waits at the entrance. */
-export function enterSite(ctx: WastesContext, w: WastesWorld): string | null {
-  if (w.over) return 'the game is over';
-  if (w.encounter) return 'deal with the encounter first';
-  if (w.crawl) return 'the crew is already inside';
-  const id = siteHere(ctx, w)?.crawl;
-  if (!id) return 'there’s no crawl site here';
+/** Goes into a crawl site, or a raider camp walked as one, at its first level's way up. */
+export function enterCrawl(
+  ctx: WastesContext,
+  w: WastesWorld,
+  id: string,
+  raid: Crawl['raid'] = null,
+): Crawl {
   const site = crawlSite(ctx, id);
   siteState(ctx, w, site);
   const first = { map: mapOf(levelsOf(ctx, w, site)[0] as Parameters<typeof mapOf>[0]) };
@@ -86,32 +87,52 @@ export function enterSite(ctx: WastesContext, w: WastesWorld): string | null {
     hacker: null,
     link: null,
     fight: null,
+    raid,
   };
   look(here(ctx, w));
+  return w.crawl;
+}
+
+/** Goes into the crawl site where the rig stands; the rig waits at the entrance. */
+export function enterSite(ctx: WastesContext, w: WastesWorld): string | null {
+  if (w.over) return 'the game is over';
+  if (w.encounter) return 'deal with the encounter first';
+  if (w.crawl) return 'the crew is already inside';
+  const id = siteHere(ctx, w)?.crawl;
+  if (!id) return 'there’s no crawl site here';
+  enterCrawl(ctx, w, id);
   const from = w.away ? 'The party' : 'The crew leaves the rig at the entrance and';
-  addLog(w, `${from} goes into ${site.name}.`);
+  addLog(w, `${from} goes into ${crawlSite(ctx, id).name}.`);
   return null;
 }
 
-/** Climbs back out to the rig from the first level's way up; the time inside comes off the day. */
-export function leaveSite(ctx: WastesContext, w: WastesWorld): string | null {
-  const why = blocked(w);
-  if (why) return why;
-  const h = here(ctx, w);
-  if (stairsAt(h, h.crawl.at) !== 'out') return 'the way out is the first level’s stairs up';
-  const eighths = eighthsFor(h.crawl.minutes, ctx.crawl.rules.minutesPerEighth);
+/** Out of the site, the time inside coming off the day; true if the crew is still as it was. */
+export function exitCrawl(ctx: WastesContext, w: WastesWorld): boolean {
+  const crawl = w.crawl as Crawl;
+  const eighths = eighthsFor(crawl.minutes, ctx.crawl.rules.minutesPerEighth);
   const { away } = w;
   leaveNetwork(w);
   w.crawl = null;
   // Used mods rested minute by minute inside, so the way out adds no rest.
   passSteps(ctx, w, Math.min(ctx.content.travel.stepsPerDay - w.steps, eighths), 0);
-  if (w.over || w.away !== away) return null;
+  return !w.over && w.away === away;
+}
+
+/** Climbs back out to the rig from the first level's way up; the time inside comes off the day. */
+export function leaveSite(ctx: WastesContext, w: WastesWorld): string | null {
+  const why = blocked(ctx, w);
+  if (why) return why;
+  const h = here(ctx, w);
+  if (stairsAt(h, h.crawl.at) !== 'out') return 'the way out is the first level’s stairs up';
+  if (h.crawl.raid?.ride) return 'drive the vehicle to the rig, or leave it';
+  if (!exitCrawl(ctx, w)) return null;
   addLog(w, `The crew comes back out of ${h.site.name} after ${h.crawl.minutes} minutes.`);
   return null;
 }
 
 export function turnCrew(w: WastesWorld, by: 'left' | 'right' | 'around'): string | null {
-  const why = blocked(w);
+  if (!w.crawl) return 'the crew isn’t in a site';
+  const why = w.crawl.fight ? 'deal with the foes first' : null;
   if (why) return why;
   (w.crawl as Crawl).facing = turn((w.crawl as Crawl).facing, by);
   return null;
@@ -119,6 +140,8 @@ export function turnCrew(w: WastesWorld, by: 'left' | 'right' | 'around'): strin
 
 /** What's waiting where the crew stands, or watching it: placed foes, sentry guns, cameras. */
 function arrive(ctx: WastesContext, w: WastesWorld, rng: Rng, h: Here): void {
+  // A trap that roused the camp may have brought it running already.
+  if (h.crawl.fight) return;
   const boss = liveAt(h, h.crawl.at).find((f) => f.kind === 'boss');
   if (boss?.kind === 'boss') {
     const rung = rungOf(ctx, boss.rung);
@@ -130,6 +153,10 @@ function arrive(ctx: WastesContext, w: WastesWorld, rng: Rng, h: Here): void {
     return;
   }
   const foes = liveAt(h, h.crawl.at).find((f) => f.kind === 'foes');
+  if (foes?.kind === 'foes' && h.crawl.raid) {
+    bunkAt(ctx, w, rng, h, foes);
+    return;
+  }
   if (foes?.kind === 'foes') {
     h.crawl.fight = {
       key: featureKey(h.crawl.level, foes),
@@ -147,7 +174,7 @@ function arrive(ctx: WastesContext, w: WastesWorld, rng: Rng, h: Here): void {
     .filter((f) => !deviceQuiet(w, h.site.id, featureKey(h.crawl.level, f)));
   const sentry = watched.find((f) => f.kind === 'sentry');
   if (sentry?.kind === 'sentry') {
-    h.crawl.fight = {
+    const fight = {
       key: featureKey(h.crawl.level, sentry),
       foes: null,
       sentry: sentry.sentry,
@@ -155,9 +182,12 @@ function arrive(ctx: WastesContext, w: WastesWorld, rng: Rng, h: Here): void {
       count: 1,
     };
     addLog(w, 'A sentry gun whirs round and opens fire.');
+    if (h.crawl.raid) joinBattle(ctx, w, fight);
+    else h.crawl.fight = fight;
     return;
   }
-  if (!h.crawl.alerted && watched.some((f) => f.kind === 'camera')) {
+  if (h.crawl.raid) cameraSees(ctx, w, h, watched);
+  else if (!h.crawl.alerted && watched.some((f) => f.kind === 'camera')) {
     h.crawl.alerted = true;
     addLog(w, 'A camera turns to follow the crew. The site is alerted.');
   }
@@ -178,7 +208,7 @@ export function stepCrew(
   rng: Rng,
   way: StepWay,
 ): string | null {
-  const why = blocked(w) ?? tiedToJack(w);
+  const why = blocked(ctx, w) ?? tiedToJack(w);
   if (why) return why;
   const h = here(ctx, w);
   const side = sideFor(h.crawl.facing, way);
@@ -237,7 +267,7 @@ function spots(ctx: WastesContext, w: WastesWorld, rng: Rng, difficulty: number)
 
 /** Takes the stairs where the crew stands, a minute's climb. */
 export function takeStairs(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
-  const why = blocked(w) ?? tiedToJack(w);
+  const why = blocked(ctx, w) ?? tiedToJack(w);
   if (why) return why;
   const h = here(ctx, w);
   const kind = h.map.cell(h.crawl.at);

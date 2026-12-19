@@ -1,6 +1,7 @@
 // A split Chrome Wastes crew in words (docs/rules-adaptation.md, Chrome Wastes: Leaving the rig):
 // what leaving the rig offers and costs, where it is parked, who is where, and its last night. Pure.
 import type { RigNight, WastesEncounter, WastesWorld } from '../data/schemas/cwn/index.ts';
+import { footFuelMost } from '../game/cwn/wastes/fuel.ts';
 import { foeName } from '../game/cwn/wastes/meetings.ts';
 import { evenShare, leaveProblem, rejoinProblem, type Leaving } from '../game/cwn/wastes/leave.ts';
 import { route, viewOf } from '../game/cwn/wastes/map.ts';
@@ -62,11 +63,11 @@ export function leaveView(ctx: WastesContext, w: WastesWorld, leaving: Leaving):
       ? `and the guards fight them on their own: if they lose, thieves take ${ctx.content.thievesGuarded}% of what they would from an empty rig.`
       : `and with no one in it thieves take ${spare}% of the spare fuel, ${tank}% of the tank, ${bullets}% of the bullets, and ${scrap}% of the scrap. They never take the rig.`;
   return {
-    problem: leaveProblem(w, leaving),
+    problem: leaveProblem(ctx, w, leaving),
     going: names(false),
     staying,
     bullets: { share: evenShare(w, leaving.stay), most: w.stash.bullets },
-    fuel: tenthDown(w.rig.spare),
+    fuel: tenthDown(Math.min(w.rig.spare, footFuelMost(ctx, w, leaving.stay))),
     notes: [
       `On foot a hex takes ${footSteps} eighths of a day, ${Math.floor(stepsPerDay / footSteps)} hexes a day, and burns no fuel.`,
       'A party on foot fights on foot, and rests only in a settlement or at a gate.',

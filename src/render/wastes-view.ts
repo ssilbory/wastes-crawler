@@ -13,7 +13,8 @@ export const WRECK = 'A wreck to siphon';
 export interface WastesCell extends HexCell {
   /** The map glyph distinguishes terrain that shares fantasy art. */
   glyph: string | null;
-  siteKind: WastesSite['kind'] | null;
+  /** A town, gate, or crawl site, or a raider camp the crew has bought the lead to. */
+  siteKind: WastesSite['kind'] | 'hideout' | null;
   /** The rig stands parked here, with some of the crew or all of it on foot. */
   rig: boolean;
 }
@@ -34,6 +35,10 @@ export function wastesCells(
   const onRoute = new Set(route.map(hexKey));
   const wrecks = unspentWrecks(content, w);
   const parked = w.away ? hexKey(rigHex(w)) : null;
+  // Bought leads show their camps, fog or not.
+  const camps = new Map(
+    view.map.hideouts.filter((h) => w.leads.includes(h.id)).map((h) => [hexKey(h), h]),
+  );
   const cells: WastesCell[] = [];
   for (let row = 0; row < view.height; row++) {
     for (let col = 0; col < view.width; col++) {
@@ -47,7 +52,13 @@ export function wastesCells(
       const found = view.site(h);
       const hidden =
         found?.hiddenUntil !== undefined && !w.ladder.beaten.includes(found.hiddenUntil);
-      const site = (known || offer) && !hidden ? (found?.name ?? null) : null;
+      const camp = camps.get(key);
+      const taken = camp && w.hideouts[camp.id]?.taken ? ', taken' : '';
+      const site = camp
+        ? `${camp.name}${taken}`
+        : (known || offer) && !hidden
+          ? (found?.name ?? null)
+          : null;
       const { x, y } = hexCenter(h, size);
       cells.push({
         key,
@@ -57,7 +68,7 @@ export function wastesCells(
         cx: x,
         cy: y,
         glyph: known ? terrain.glyph : null,
-        siteKind: site && found ? found.kind : null,
+        siteKind: camp ? 'hideout' : site && found ? found.kind : null,
         terrain: known ? terrain.art : null,
         terrainName: known ? terrain.name : null,
         label: [

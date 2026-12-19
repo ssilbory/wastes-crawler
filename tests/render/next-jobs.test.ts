@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { WastesWorld } from '../../src/data/schemas/cwn/index.ts';
 import { leaveRig } from '../../src/game/cwn/wastes/leave.ts';
-import { crewLimit } from '../../src/game/cwn/wastes/world.ts';
+import { stockSeats } from '../../src/game/cwn/wastes/rig-design.ts';
 import { hexTip } from '../../src/render/map-tip.ts';
 import { knownBounds } from '../../src/render/map-zoom.ts';
 import { nextNotes, nextPlaces } from '../../src/render/next-jobs.ts';
@@ -55,7 +55,7 @@ describe('the next jobs in Leads', () => {
     expect(midwife(w).text).toBe(
       'See Old Pilar about it. The rig is parked at 14,12: go back to it first.',
     );
-    const full = done(crewOf(crewLimit(ctx)), 'transit-records', 'job-razor');
+    const full = done(crewOf(stockSeats(ctx)), 'transit-records', 'job-razor');
     expect(midwife(full).text).toMatch(/^See Old Pilar about it\. Make room in the rig for .*\.$/);
   });
 

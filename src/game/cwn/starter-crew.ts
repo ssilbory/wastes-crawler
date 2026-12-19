@@ -7,6 +7,13 @@ import { createOperator } from './finalize.ts';
 import { operatorId } from './roster.ts';
 import { saveDesign } from './summoning.ts';
 
+/** The starters who join a game with magic on or off. */
+export function startersFor(starters: StarterCrew, magic: boolean): StarterCrew {
+  return starters.filter(
+    (s) => s.setting === undefined || s.setting === (magic ? 'magic' : 'plain'),
+  );
+}
+
 /** Recruit the shipped crew through CWN SRD 1.0.0 creation. Seed their HP so recruiting is repeatable. */
 export function recruitStarterCrew(
   data: CwnData,
@@ -16,8 +23,7 @@ export function recruitStarterCrew(
   magic = false,
 ): { roster: Operator[]; crew: string[] } {
   const next = [...roster];
-  const eligible = starters.filter((starter) => magic || !starter.magic);
-  const crew = eligible.map((starter) => {
+  const crew = startersFor(starters, magic).map((starter) => {
     const existing = next.find(
       (o) =>
         (o.id === starter.id || o.id.startsWith(`${starter.id}-`)) &&

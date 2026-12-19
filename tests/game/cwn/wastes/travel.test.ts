@@ -12,10 +12,11 @@ import {
 } from '../../../../src/game/cwn/wastes/travel.ts';
 import {
   addLog,
-  crewLimit,
   newWastesWorld,
+  rigDesign,
   rigTank,
 } from '../../../../src/game/cwn/wastes/world.ts';
+import { builtSeats, stockSeats } from '../../../../src/game/cwn/wastes/rig-design.ts';
 import { parseWastesWorld, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { scriptedRng } from '../../../helpers/scripted-rng.ts';
@@ -172,7 +173,7 @@ describe('a new game', () => {
       day: 1,
       steps: 0,
       stash: { bullets: 20, scrap: 0 },
-      rig: { fuel: 30, spare: 30, mods: ['supplementary-tanks'], backlog: {} },
+      rig: { fuel: 30, spare: 30, mods: ['supplementary-tanks', 'extra-seating'], backlog: {} },
     });
     expect(w.crew[0]?.inventory.some((i) => i.id === 'ammunition-per-round')).toBe(false);
     expect(w.explored.tiny).toContain('3,1');
@@ -186,9 +187,11 @@ describe('a new game', () => {
 
   it('needs a crew the rig can carry', () => {
     expect(() => fresh([])).toThrow(/at least one/);
-    expect(crewLimit(tinyCtx)).toBe(6);
-    expect(() => fresh(Array.from({ length: 7 }, (_, i) => operator(`o${i}`)))).toThrow(
-      /carries 6/,
+    // The stock rig counts its factory Extra Seating (2.8.4, 3.9.4); a built copy of it doesn't.
+    expect(stockSeats(tinyCtx)).toBe(10);
+    expect(builtSeats(tinyCtx, rigDesign(tinyCtx))).toBe(6);
+    expect(() => fresh(Array.from({ length: 11 }, (_, i) => operator(`o${i}`)))).toThrow(
+      /carries 10/,
     );
     expect(rigTank(tinyCtx)).toBe(10);
   });

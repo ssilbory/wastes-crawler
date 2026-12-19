@@ -29,6 +29,7 @@ import { addLog, type WastesContext } from '../wastes/world.ts';
 import { featureKey, fightGroups, here, walkers, type Crawl, type SiteState } from './levels.ts';
 import { jackOut } from '../net/session.ts';
 import { networkOf } from '../net/graph.ts';
+import { afterRaidWin, alarmPlan, countLosses } from './raid-fight.ts';
 
 /** A sentry gun: a machine that can't move, firing its mounted weapon at its own bonus. */
 export function sentryCombatant(data: CwnData, s: CrawlSentry): Combatant {
@@ -108,8 +109,10 @@ function bossSide(ctx: WastesContext, boss: NonNullable<LadderRung['boss']>): Co
 export function beginCrawlFight(ctx: WastesContext, w: WastesWorld, rng: Rng): Battle {
   const fight = (w.crawl as Crawl).fight;
   if (!fight) throw new Error('no fight');
+  // At full alert the camp comes in the plan's waves instead.
+  const alarm = fight.raid?.kind === 'alarm';
   const foes = [
-    ...fightGroups(fight).flatMap((g) => footFoes(ctx, g.foes, g.count, 'close')),
+    ...(alarm ? [] : fightGroups(fight)).flatMap((g) => footFoes(ctx, g.foes, g.count, 'close')),
     ...(fight.sentry
       ? [
           sentryCombatant(
@@ -143,7 +146,13 @@ export function beginCrawlFight(ctx: WastesContext, w: WastesWorld, rng: Rng): B
       return { ...sentryCombatant(ctx.data, s), id: `held-${r.node}`, side: 'party' as const };
     });
   const guards = guardSide(ctx, w, 'close', false);
-  const b = startBattle(rng, [...crew, ...guards, ...held, ...foes]);
+  const b = startBattle(
+    rng,
+    [...crew, ...guards, ...held, ...foes],
+    undefined,
+    fight.raid?.first ? 'enemy' : undefined,
+    alarm ? alarmPlan(ctx, w) : {},
+  );
   b.access = { ...w.access };
   b.warden = wardenOf(ctx, (w.crawl as Crawl).site);
   return b;
@@ -156,6 +165,7 @@ export function beginCrawlFight(ctx: WastesContext, w: WastesWorld, rng: Rng): B
 export function endCrawlFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng): void {
   const crawl = w.crawl as Crawl;
   const fight = crawl.fight as NonNullable<Crawl['fight']>;
+  if (crawl.raid) countLosses(w, crawl.raid, b);
   bringBackCrew(w, b, rng);
   // A party all dead left play to those at the rig (losses.ts).
   if (w.over || !w.crawl) return;
@@ -178,7 +188,8 @@ export function endCrawlFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng
       takeLoot(ctx, w, rng, rungOf(ctx, fight.rung).loot);
       beatBoss(ctx, w, fight.rung, rng);
     }
-    checkCleared(ctx, w, rng);
+    if (crawl.raid) afterRaidWin(ctx, w, rng, fight);
+    else checkCleared(ctx, w, rng);
     syncJobs(ctx, w, rng);
     return;
   }

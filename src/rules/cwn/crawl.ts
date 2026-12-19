@@ -1,4 +1,4 @@
-// Crawling a site in the Chrome Wastes, on the Cities Without Number SRD (vendor/cwn-srd/): 2.2.3
+// Crawling a site in the Chrome Wastes, on the Cities Without Number SRD (vendor/cwn-srd/): 2.1.3
 // mission time and 2.3.0 saves, with Sam's calls in docs/rules-adaptation.md (Chrome Wastes: Crawl
 // sites, Wandering foes, Traps).
 

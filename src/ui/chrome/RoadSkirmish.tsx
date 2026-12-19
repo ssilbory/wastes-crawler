@@ -10,7 +10,8 @@ import {
   roadSkirmishWorld,
   type RoadFoes,
 } from '../../game/cwn/wastes/road-skirmish.ts';
-import { crewLimit, rigDesign, type RigDesign } from '../../game/cwn/wastes/world.ts';
+import { builtSeats } from '../../game/cwn/wastes/rig-design.ts';
+import { rigDesign, type RigDesign } from '../../game/cwn/wastes/world.ts';
 import { roadScene, type ChaseScene } from '../../render/chase-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { Select } from '../builder/Field.tsx';
@@ -47,7 +48,8 @@ export function RoadSkirmish(props: {
   const [band, setBand] = useState<'close' | 'far'>('close');
   const [chase, setChase] = useState<Chase | null>(null);
   const ops = props.operators.filter((o) => picked.includes(o.id));
-  const limit = crewLimit(ctx, design);
+  // A skirmish rig is built to its design, with no factory mods: the stock one seats 6, not 10.
+  const limit = builtSeats(ctx, design);
 
   const fight = (w: WastesWorld, foes: readonly RoadFoes[], at: 'close' | 'far') => {
     setChase(null);

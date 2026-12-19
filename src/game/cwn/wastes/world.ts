@@ -23,7 +23,7 @@ import { isSummoner, summonEffortMaxOf } from '../summoning.ts';
 import { operatorSheet } from '../sheet.ts';
 import { around, viewOf } from './map.ts';
 import { rigCrew } from './party.ts';
-import { checkRig, chipIn } from './rig-design.ts';
+import { builtSeats, checkRig, chipIn, stockSeats } from './rig-design.ts';
 
 /** Everything the wastes read. */
 export interface WastesContext {
@@ -130,11 +130,6 @@ export function withDice<T>(w: WastesWorld, act: (w: WastesWorld, rng: Rng) => T
   return out;
 }
 
-/** The crew can't be more than the rig carries. */
-export function crewLimit(ctx: WastesContext, design: RigDesign | null = null): number {
-  return design ? vehicleStats(ctx.data, ctx.rules.vehicles, design).crew : rigStats(ctx).crew;
-}
-
 /** An operator's own bullets, taken out of their inventory for the rig's pool (Sam's call, Ammo). */
 export function poolBullets(o: Operator): { operator: Operator; bullets: number } {
   const isBullets = (i: Operator['inventory'][number]) => i.kind === 'gear' && i.id === BULLETS;
@@ -208,7 +203,7 @@ export function newWastesWorld(
   if (operators.length === 0) throw new Error('a crew needs at least one operator');
   const magical = operators.find((o) => o.magic);
   if (magical && !magic) throw new Error(`${magical.name} needs a game with magic on`);
-  const limit = crewLimit(ctx, design);
+  const limit = design ? builtSeats(ctx, design) : stockSeats(ctx);
   if (operators.length > limit) throw new Error(`the rig carries ${limit}`);
   const built = design ? checkRig(ctx, design, operators, unlimitedBudget) : null;
   if (built?.problem) throw new Error(built.problem);
@@ -255,6 +250,7 @@ export function newWastesWorld(
       implants: [],
       magic: [],
       grimoires: [],
+      vehicles: [],
     },
     stockSeed,
     crawl: null,
@@ -269,6 +265,8 @@ export function newWastesWorld(
     summonEffort: tracks.summonEffort,
     spirits: [],
     sites: {},
+    leads: [],
+    hideouts: {},
     frail: [],
     // 1.7.5: a month of lifestyle comes prepaid.
     living: { paidThrough: ctx.content.living.monthDays, squatting: false },
@@ -276,6 +274,7 @@ export function newWastesWorld(
     explored: {},
     siphoned: {},
     bartered: null,
+    searched: null,
     scouted: {},
     dronesFlown: [],
     encounter: null,

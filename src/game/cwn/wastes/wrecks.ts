@@ -8,7 +8,7 @@ import { meet, pickEncounter } from './meetings.ts';
 import { fuelSpace, storeFuel } from './fuel.ts';
 import { viewOf } from './map.ts';
 import { busy } from './sites.ts';
-import { addLog, type WastesContext } from './world.ts';
+import type { WastesContext } from './world.ts';
 
 /** Placed wrecks by content, then by stock seed and map, since placing rolls every hex. */
 const placed = new WeakMap<WastesContent, Map<string, ReadonlySet<string>>>();
@@ -52,7 +52,7 @@ export function unspentWrecks(content: WastesContent, w: WastesWorld, mapId = w.
   return new Set([...wrecksOn(content, w, mapId)].filter((k) => !spent.has(k)));
 }
 
-/** Whether the tank or the jerrycans have room for any fuel. */
+/** Whether the tank or the jerrycans, or what a party on foot carries, have room for any fuel. */
 export function roomForFuel(ctx: WastesContext, w: WastesWorld): boolean {
   const room = fuelSpace(ctx, w);
   return room.fuel + room.spare > 1e-9;
@@ -63,10 +63,7 @@ export function wreckAt(ctx: WastesContext, w: WastesWorld, h: Hex = w.position)
   return unspentWrecks(ctx.content, w).has(hexKey(h));
 }
 
-/**
- * Siphons the wreck where the rig stands: no time, fuel into the jerrycans first, and on a 1 in N
- * the noise brings the map's encounter as if the rig had just driven in.
- */
+/** Siphons the wreck here into the jerrycans, or the party's cans on foot; noise may bring foes. */
 export function siphonWreck(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
   const stop = busy(w);
   if (stop) return stop;
@@ -74,8 +71,14 @@ export function siphonWreck(ctx: WastesContext, w: WastesWorld, rng: Rng): strin
   if (!roomForFuel(ctx, w)) return 'no room for more fuel';
   w.siphoned[w.map] = [...(w.siphoned[w.map] ?? []), hexKey(w.position)];
   const rules = ctx.content.wrecks;
-  const found = storeFuel(ctx, w, Math.max(0, roll(rng, rules.fuel).total), 'spare');
-  addLog(w, `The crew siphons ${found} fuel from the wreck.`);
+  const who = w.away ? 'party' : 'crew';
+  storeFuel(
+    ctx,
+    w,
+    roll(rng, rules.fuel).total,
+    'spare',
+    (n) => `The ${who} siphons ${n} fuel from the wreck.`,
+  );
   if (rollDie(rng, rules.encounterOdds) === 1) meet(ctx, w, pickEncounter(ctx, w, rng), false, rng);
   return null;
 }

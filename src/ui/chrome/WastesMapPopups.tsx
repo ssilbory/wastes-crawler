@@ -1,11 +1,21 @@
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
+import { raidCamp } from '../../game/cwn/crawl/raid-camp.ts';
 import { enterSite } from '../../game/cwn/crawl/walk.ts';
+import {
+  hideoutAt,
+  hideoutState,
+  waitForDark,
+  waitProblem,
+} from '../../game/cwn/wastes/hideouts.ts';
+import { searchForScrap, searchProblem } from '../../game/cwn/wastes/foot-search.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
+import { leaveRide } from '../../game/cwn/wastes/ride-home.ts';
 import { needsRig } from '../../game/cwn/wastes/party.ts';
 import { scout, scouts } from '../../game/cwn/wastes/scout.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
 import { takeExit, type Payment } from '../../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
+import { roomForFuel, siphonWreck, wreckAt } from '../../game/cwn/wastes/wrecks.ts';
 import type { Hex } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { PagedCard } from './PagedCard.tsx';
@@ -46,10 +56,10 @@ function Legend(props: { ctx: WastesContext; world: WastesWorld }) {
           ? 'Cyan brackets mark your party on foot, and amber ones the parked rig.'
           : 'Cyan brackets mark your rig.'}{' '}
         Twin towers mark a gate, a water tower marks a settlement and a down arrow marks a crawl
-        site. Look for a gold drop over a wreck to siphon fuel. Highways have yellow center lines.
-        Follow the dashed outlines to your destination. A dotted green outline marks a settlement
-        with new work for you. Dark hexes are unexplored. Drag to pan, and use − and + (or Ctrl and
-        the wheel) to zoom.
+        site. Tents under a red flag mark a raider camp whose lead you bought. Look for a gold drop
+        over a wreck to siphon fuel. Highways have yellow center lines. Follow the dashed outlines
+        to your destination. A dotted green outline marks a settlement with new work for you. Dark
+        hexes are unexplored. Drag to pan, and use − and + (or Ctrl and the wheel) to zoom.
       </p>
     </div>
   );
@@ -72,6 +82,9 @@ function HereActions(props: {
   const parked = needsRig(world) !== null;
   const here = siteHere(ctx, world);
   const exit = viewOf(ctx.content, world.map).exit(world.position);
+  const found = hideoutAt(ctx, world, world.position);
+  const camp = found && !hideoutState(world, found).taken ? found : null;
+  const search = searchProblem(ctx, world);
   return (
     <>
       <div class="actions">
@@ -83,6 +96,41 @@ function HereActions(props: {
         {here?.kind === 'crawl' && (
           <button type="button" onClick={() => act((w) => enterSite(ctx, w))}>
             Go into {here.name}
+          </button>
+        )}
+        {camp && (
+          <button type="button" onClick={() => act((w) => raidCamp(ctx, w))}>
+            Raid the camp
+          </button>
+        )}
+        {camp && !waitProblem(ctx, world) && (
+          <button type="button" onClick={() => act((w) => waitForDark(ctx, w))}>
+            Wait for dark
+          </button>
+        )}
+        {world.away && (
+          <button
+            type="button"
+            disabled={search !== null}
+            title={search ?? undefined}
+            onClick={() => act((w, rng) => searchForScrap(ctx, w, rng))}
+          >
+            Search for scrap · {ctx.content.camp.searchSteps} eighths
+          </button>
+        )}
+        {world.away && wreckAt(ctx, world) && (
+          <button
+            type="button"
+            disabled={!roomForFuel(ctx, world)}
+            title={roomForFuel(ctx, world) ? undefined : 'The party can carry no more fuel'}
+            onClick={() => act((w, rng) => siphonWreck(ctx, w, rng))}
+          >
+            Siphon the wreck
+          </button>
+        )}
+        {world.away?.ride && (
+          <button type="button" onClick={() => act((w) => leaveRide(ctx, w))}>
+            Leave the vehicle
           </button>
         )}
         {exit && (

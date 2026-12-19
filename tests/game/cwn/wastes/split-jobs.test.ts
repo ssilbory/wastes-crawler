@@ -8,7 +8,7 @@ import { beginFight, endFight } from '../../../../src/game/cwn/wastes/encounters
 import { leaveRig, rejoinRig } from '../../../../src/game/cwn/wastes/leave.ts';
 import { putOff } from '../../../../src/game/cwn/wastes/parting.ts';
 import { joinProblem } from '../../../../src/game/cwn/wastes/recruit.ts';
-import { crewLimit } from '../../../../src/game/cwn/wastes/world.ts';
+import { stockSeats } from '../../../../src/game/cwn/wastes/rig-design.ts';
 import { at, crew, done, rng } from '../jobs/helpers.ts';
 import { ctx, operator } from './helpers.ts';
 import { crewOf, lineHolding, meetHolders, withCaptive } from './passenger-helpers.ts';
@@ -101,7 +101,7 @@ describe('captives and the parked rig', () => {
     expect(w.log).toContain(
       'Captured water hauler is free and heads for the rig, to ride to Sawtooth Market.',
     );
-    const full = leave(crewOf(crewLimit(ctx)), ['op2']);
+    const full = leave(crewOf(stockSeats(ctx)), ['op2']);
     win(full);
     expect([full.passengers, full.freedCaptive]).toEqual([[], null]);
     expect(full.log).toContain(
@@ -113,7 +113,7 @@ describe('captives and the parked rig', () => {
     const w = leave(crewOf(3), ['op2']);
     win(w, 'rig');
     expect(w.log.join()).toContain('Captured water hauler is free and rides with the crew');
-    const full = leave(crewOf(crewLimit(ctx)), ['op2']);
+    const full = leave(crewOf(stockSeats(ctx)), ['op2']);
     win(full, 'rig');
     expect(full.freedCaptive).toBe('water-hauler');
     expect(takeFreed(ctx, full, rng())).toMatch(/^the rig is parked/);

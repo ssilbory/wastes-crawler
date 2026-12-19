@@ -153,14 +153,15 @@ export function foeAt(ctx: WastesContext, e: WastesEncounter, i: number, band: B
   ];
 }
 
-/** Foes on foot: people, creatures, or rogue machines. */
+/** Foes on foot: people, creatures, or rogue machines, numbered from `from` so ids stay unique. */
 export function footFoes(
   ctx: WastesContext,
   e: WastesEncounter,
   count: number,
   band: Band,
+  from = 0,
 ): Combatant[] {
-  return Array.from({ length: count }, (_, i) => foeAt(ctx, e, i, band)).flat();
+  return Array.from({ length: count }, (_, i) => foeAt(ctx, e, from + i, band)).flat();
 }
 
 /** Foes on the road: each vehicle with its crew aboard, the first at the wheel. */

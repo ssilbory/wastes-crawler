@@ -1,6 +1,7 @@
 // What a Chrome Wastes crew holds in common: the rig's stash, and what a party on foot finds.
 import { z } from 'zod';
 import { IdSchema } from '../common.ts';
+import { RideSchema } from './hideouts.ts';
 
 /** Everything in common but bullets, which a party on foot counts apart. */
 const finds = {
@@ -49,4 +50,9 @@ const finds = {
 export const FindsSchema = z.strictObject(finds);
 export type Finds = z.infer<typeof FindsSchema>;
 
-export const StashSchema = z.strictObject({ bullets: z.int().min(0), ...finds });
+export const StashSchema = z.strictObject({
+  bullets: z.int().min(0),
+  ...finds,
+  /** Vehicles stolen from raider camps, waiting at the rig to be sold at a garage. */
+  vehicles: z.array(RideSchema).default([]),
+});

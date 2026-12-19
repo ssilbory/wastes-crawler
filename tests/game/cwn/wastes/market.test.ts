@@ -155,6 +155,7 @@ describe('a trade post (Sam’s calls: Trade, Prices)', () => {
       seen: {},
       hacker: null,
       link: null,
+      raid: null,
       fight: null,
     };
     expect(buy(townCtx, w, 'gear', 'x', 'a', 'scrap')).toBe('the crew is inside a site');

@@ -22,6 +22,7 @@ import { addLog, replaceOperator, type WastesContext } from '../wastes/world.ts'
 import { spend, springTrap, wanderCheck } from './hazards.ts';
 import { unlockedDevice } from '../net/effects.ts';
 import { featureKey, here, liveAt, lockKey, walkers, type Here } from './levels.ts';
+import { inVehicle, raiseAlert } from './raid.ts';
 
 const dice = (rng: Rng, d: CrawlLoot['bullets']) => (d ? Math.max(0, roll(rng, d).total) : 0);
 
@@ -63,14 +64,14 @@ export function takeLoot(ctx: WastesContext, w: WastesWorld, rng: Rng, loot: Cra
   );
 }
 
-function ready(w: WastesWorld): string | null {
+function ready(ctx: WastesContext, w: WastesWorld): string | null {
   if (!w.crawl) return 'the crew isn’t in a site';
-  return w.crawl.fight ? 'deal with the foes first' : null;
+  return w.crawl.fight ? 'deal with the foes first' : inVehicle(ctx, w);
 }
 
 /** Loots the cache where the crew stands. */
 export function lootCache(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
-  const why = ready(w);
+  const why = ready(ctx, w);
   if (why) return why;
   const h = here(ctx, w);
   // A cache, or a safe a hacker unlocked (net/apply.ts).
@@ -110,16 +111,16 @@ function lockHere(h: Here): Lockwork | null {
 
 const has = (o: Operator, id: string) => o.inventory.some((i) => i.kind === 'gear' && i.id === id);
 
-type Check = { o: Operator; skill: number | null; mod: number };
+export type Check = { o: Operator; skill: number | null; mod: number };
 const score = (c: Check) => (c.skill ?? -1) + c.mod;
 /** The best of some checks, or null if there are none. */
-const bestOf = (cs: readonly Check[]): Check | null => {
+export const bestOf = (cs: readonly Check[]): Check | null => {
   const top = Math.max(...cs.map(score));
   return cs.find((c) => score(c) === top) ?? null;
 };
 
 /** The crew's best check of a skill and attribute, among those carrying the tool (if any). */
-function bestCheck(
+export function bestCheck(
   ctx: WastesContext,
   w: WastesWorld,
   skill: string,
@@ -154,7 +155,7 @@ export function workLock(
   rng: Rng,
   how: 'pick' | 'force',
 ): string | null {
-  const why = ready(w);
+  const why = ready(ctx, w);
   if (why) return why;
   const h = here(ctx, w);
   const lock = lockHere(h);
@@ -179,6 +180,7 @@ export function workLock(
     takeLoot(ctx, w, rng, lock.loot);
     findJobItems(ctx, w, h.site.id);
   }
+  if (!opened && w.crawl?.raid) raiseAlert(ctx, w, 'Metal scrapes on metal.');
   if (how === 'force') wanderCheck(ctx, w, rng);
   spend(ctx, w, rng, ctx.crawl.rules.lockMinutes);
   return null;
@@ -186,7 +188,7 @@ export function workLock(
 
 /** Disarms the spotted trap ahead with Int/Fix; a failure sets it off on the one trying. */
 export function disarmTrap(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
-  const why = ready(w);
+  const why = ready(ctx, w);
   if (why) return why;
   const h = here(ctx, w);
   const trap = liveAt(h, ahead(h.crawl.at, h.crawl.facing)).find((f) => f.kind === 'trap');

@@ -54,6 +54,7 @@ export const tiny: WastesContent = {
       markup: 0,
       depth: 0,
       encounterOdds: { road: 6, ordinary: 2, dangerous: 1 },
+      hideouts: [],
       encounters: [
         {
           kind: 'npc',
@@ -85,6 +86,7 @@ export const tiny: WastesContent = {
       markup: 0,
       depth: 0,
       encounterOdds: { road: 6, ordinary: 6, dangerous: 6 },
+      hideouts: [],
       encounters: [
         {
           kind: 'npc',

@@ -263,7 +263,7 @@
     "supplementaryTankDays": 3
   },
   "rigBudget": {
-    "dollars": 30000,
+    "dollars": 40000,
     "models": ["car", "truck", "apc", "gev"]
   },
   "rig": {
@@ -277,6 +277,6 @@
       "ram-plate"
     ],
     "weapons": ["rifle"],
-    "mods": ["supplementary-tanks"]
+    "mods": ["supplementary-tanks", "extra-seating"]
   }
 }

@@ -9,7 +9,8 @@ import { accessOf } from '../../../../src/game/cwn/hacking.ts';
 import { effortMaxOf } from '../../../../src/game/cwn/magic.ts';
 import { joinCrew, joinLevel, joinProblem } from '../../../../src/game/cwn/wastes/recruit.ts';
 import { parseWastesWorld, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
-import { crewLimit, newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
+import { stockSeats } from '../../../../src/game/cwn/wastes/rig-design.ts';
+import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
 import { operatorSheet } from '../../../../src/game/cwn/sheet.ts';
 import { FAST_XP } from '../../../../src/rules/cwn/advancement.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
@@ -50,7 +51,7 @@ describe('who can join a game under way (Sam’s calls, Joining a game)', () => 
   });
 
   it('needs a seat in the rig', () => {
-    const limit = crewLimit(ctx);
+    const limit = stockSeats(ctx);
     const w = world(Array.from({ length: limit }, (_, i) => operator(`c${i}`)));
     expect(joinProblem(ctx, w, operator('b'))).toBe(`the rig carries ${limit}`);
     w.rig.mods.push('extra-seating');

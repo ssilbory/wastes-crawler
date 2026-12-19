@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { DiceSchema, IdSchema } from '../common.ts';
-import { WastesEncounterSchema } from './wastes-content.ts';
+import { WastesEncounterSchema } from './wastes-foes.ts';
 
 const CellSchema = z.strictObject({ x: z.int().min(0), y: z.int().min(0) });
 const FacingSchema = z.enum(['n', 'e', 's', 'w']);
@@ -40,6 +40,8 @@ export const CrawlFeatureSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('boss'), at: CellSchema, rung: IdSchema }),
   /** A terminal for hacking, which comes later. */
   z.strictObject({ kind: z.literal('terminal'), at: CellSchema }),
+  /** A raider camp's parked vehicle (hideouts.ts), on no network. */
+  z.strictObject({ kind: z.literal('vehicle'), at: CellSchema }),
 ]);
 export type CrawlFeature = z.infer<typeof CrawlFeatureSchema>;
 
@@ -104,6 +106,8 @@ export const CrawlProfileSchema = z.strictObject({
   safeLoot: CrawlLootSchema,
   /** The ladder rung whose boss holds the last level, in every stocking until beaten. */
   boss: IdSchema.optional(),
+  /** A raider camp's vehicle, parked on the last level's farthest square. */
+  vehicle: z.boolean().optional(),
 });
 export type CrawlProfile = z.infer<typeof CrawlProfileSchema>;
 
@@ -130,7 +134,7 @@ export type CrawlViewStyle = NonNullable<CrawlSite['view']>['style'];
 /** The Chrome Wastes' crawl content (data/content/chrome/crawl.json). */
 export const CrawlContentSchema = z.strictObject({
   rules: z.strictObject({
-    /** 2.2.3: mission time ticks a minute a step. */
+    /** 2.1.3: mission time ticks a minute a step. */
     minutesPerStep: z.int().min(1),
     /** A wandering-foe check every so many minutes, 1 in N, or 1 in M once alerted. */
     checkEveryMinutes: z.int().min(1),

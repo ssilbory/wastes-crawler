@@ -607,6 +607,374 @@
           "fuel": null,
           "captive": "rig-mechanic"
         }
+      ],
+      "hideouts": [
+        {
+          "id": "chrome-jackals-camp",
+          "name": "The Chrome Jackals' camp",
+          "col": 16,
+          "row": 4,
+          "layout": {
+            "width": 6,
+            "height": 6,
+            "foes": 3,
+            "caches": 1,
+            "safes": 1,
+            "traps": 1,
+            "cameras": 1,
+            "sentries": 0,
+            "locks": 1,
+            "lockDifficulty": [8],
+            "trapKinds": ["tripwire-shotgun"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 1,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": null,
+              "fuel": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "heavy-pistol",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "npc",
+            "id": "veteran-gang-bruiser",
+            "count": {
+              "count": 1,
+              "sides": 2,
+              "modifier": 0
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 1,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 10,
+          "vehicle": "motorcycle",
+          "lead": 100,
+          "loot": {
+            "bullets": {
+              "count": 4,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 3,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 1,
+              "sides": 2,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 2,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "weapon",
+                "id": "rifle",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
+        },
+        {
+          "id": "rust-saints-yard",
+          "name": "The Rust Saints' yard",
+          "col": 3,
+          "row": 15,
+          "layout": {
+            "width": 6,
+            "height": 6,
+            "foes": 3,
+            "caches": 1,
+            "safes": 1,
+            "traps": 1,
+            "cameras": 1,
+            "sentries": 0,
+            "locks": 1,
+            "lockDifficulty": [8],
+            "trapKinds": ["tripwire-shotgun"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 1,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": null,
+              "fuel": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "heavy-pistol",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "npc",
+            "id": "veteran-gang-bruiser",
+            "count": {
+              "count": 1,
+              "sides": 2,
+              "modifier": 0
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 1,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 10,
+          "vehicle": "car",
+          "lead": 100,
+          "loot": {
+            "bullets": {
+              "count": 4,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 3,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 1,
+              "sides": 2,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 2,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "weapon",
+                "id": "rifle",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
+        },
+        {
+          "id": "scrapjaw-camp",
+          "name": "The Scrapjaw camp",
+          "col": 29,
+          "row": 15,
+          "layout": {
+            "width": 6,
+            "height": 6,
+            "foes": 3,
+            "caches": 1,
+            "safes": 1,
+            "traps": 1,
+            "cameras": 1,
+            "sentries": 0,
+            "locks": 1,
+            "lockDifficulty": [8],
+            "trapKinds": ["tripwire-shotgun"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 1,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": null,
+              "fuel": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "heavy-pistol",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "npc",
+            "id": "veteran-gang-bruiser",
+            "count": {
+              "count": 1,
+              "sides": 2,
+              "modifier": 0
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 1,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 10,
+          "vehicle": "car",
+          "lead": 100,
+          "loot": {
+            "bullets": {
+              "count": 4,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 3,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 1,
+              "sides": 2,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 2,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "weapon",
+                "id": "rifle",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
+        }
       ]
     },
     {
@@ -1154,6 +1522,374 @@
           "fuel": { "count": 1, "sides": 3, "modifier": 0 },
           "captive": "stallkeeper"
         }
+      ],
+      "hideouts": [
+        {
+          "id": "mallrats-hideout",
+          "name": "The Mallrats' hideout",
+          "col": 11,
+          "row": 2,
+          "layout": {
+            "width": 7,
+            "height": 7,
+            "foes": 4,
+            "caches": 1,
+            "safes": 1,
+            "traps": 2,
+            "cameras": 1,
+            "sentries": 0,
+            "locks": 1,
+            "lockDifficulty": [8, 10],
+            "trapKinds": ["tripwire-shotgun", "buried-mine"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": null,
+              "fuel": {
+                "count": 1,
+                "sides": 4,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "combat-rifle",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "npc",
+            "id": "veteran-gang-gunman",
+            "count": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 0
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 2,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 13,
+          "vehicle": "car",
+          "lead": 200,
+          "loot": {
+            "bullets": {
+              "count": 6,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 6,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 3,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "weapon",
+                "id": "combat-rifle",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
+        },
+        {
+          "id": "pale-riders-camp",
+          "name": "The Pale Riders' camp",
+          "col": 28,
+          "row": 9,
+          "layout": {
+            "width": 7,
+            "height": 7,
+            "foes": 4,
+            "caches": 1,
+            "safes": 1,
+            "traps": 2,
+            "cameras": 1,
+            "sentries": 0,
+            "locks": 1,
+            "lockDifficulty": [8, 10],
+            "trapKinds": ["tripwire-shotgun", "buried-mine"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": null,
+              "fuel": {
+                "count": 1,
+                "sides": 4,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "combat-rifle",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "npc",
+            "id": "veteran-gang-gunman",
+            "count": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 0
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 2,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 13,
+          "vehicle": "truck",
+          "lead": 200,
+          "loot": {
+            "bullets": {
+              "count": 6,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 6,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 3,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "weapon",
+                "id": "combat-rifle",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
+        },
+        {
+          "id": "gutter-kings-lot",
+          "name": "The Gutter Kings' lot",
+          "col": 2,
+          "row": 15,
+          "layout": {
+            "width": 7,
+            "height": 7,
+            "foes": 4,
+            "caches": 1,
+            "safes": 1,
+            "traps": 2,
+            "cameras": 1,
+            "sentries": 0,
+            "locks": 1,
+            "lockDifficulty": [8, 10],
+            "trapKinds": ["tripwire-shotgun", "buried-mine"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": null,
+              "fuel": {
+                "count": 1,
+                "sides": 4,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "combat-rifle",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "npc",
+            "id": "veteran-gang-bruiser",
+            "count": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 0
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 2,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 13,
+          "vehicle": "car",
+          "lead": 200,
+          "loot": {
+            "bullets": {
+              "count": 6,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 6,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 3,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "weapon",
+                "id": "combat-rifle",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
+        }
       ]
     },
     {
@@ -1684,6 +2420,386 @@
           "fuel": null,
           "captive": "salt-miner"
         }
+      ],
+      "hideouts": [
+        {
+          "id": "dust-wolves-camp",
+          "name": "The Dust Wolves' camp",
+          "col": 2,
+          "row": 9,
+          "layout": {
+            "width": 8,
+            "height": 8,
+            "foes": 4,
+            "caches": 2,
+            "safes": 1,
+            "traps": 2,
+            "cameras": 2,
+            "sentries": 0,
+            "locks": 2,
+            "lockDifficulty": [8, 10, 12],
+            "trapKinds": ["tripwire-shotgun", "buried-mine", "demo-charge"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": {
+                "count": 1,
+                "sides": 4,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 3,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "combat-rifle",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "npc",
+            "id": "veteran-gang-gunman",
+            "count": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 1
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 3,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 19,
+          "vehicle": "truck",
+          "lead": 300,
+          "loot": {
+            "bullets": {
+              "count": 12,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 20,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 2,
+              "sides": 3,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 4,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "armor",
+                "id": "impact-jacket",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
+        },
+        {
+          "id": "saltmen-fort",
+          "name": "The Saltmen's fort",
+          "col": 12,
+          "row": 9,
+          "layout": {
+            "width": 8,
+            "height": 8,
+            "foes": 4,
+            "caches": 2,
+            "safes": 1,
+            "traps": 2,
+            "cameras": 2,
+            "sentries": 0,
+            "locks": 2,
+            "lockDifficulty": [8, 10, 12],
+            "trapKinds": ["tripwire-shotgun", "buried-mine", "demo-charge"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": {
+                "count": 1,
+                "sides": 4,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 3,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "combat-rifle",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "npc",
+            "id": "veteran-gang-gunman",
+            "count": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 1
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 3,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 19,
+          "vehicle": "apc",
+          "lead": 300,
+          "loot": {
+            "bullets": {
+              "count": 12,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 20,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 2,
+              "sides": 3,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 4,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "armor",
+                "id": "impact-jacket",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
+        },
+        {
+          "id": "bone-choir-camp",
+          "name": "The Bone Choir's camp",
+          "col": 21,
+          "row": 14,
+          "layout": {
+            "width": 8,
+            "height": 8,
+            "foes": 4,
+            "caches": 2,
+            "safes": 1,
+            "traps": 2,
+            "cameras": 2,
+            "sentries": 0,
+            "locks": 2,
+            "lockDifficulty": [8, 10, 12],
+            "trapKinds": ["tripwire-shotgun", "buried-mine", "demo-charge"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": {
+                "count": 1,
+                "sides": 4,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 3,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "combat-rifle",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "npc",
+            "id": "veteran-gang-bruiser",
+            "count": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 1
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 3,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 19,
+          "vehicle": "truck",
+          "lead": 300,
+          "loot": {
+            "bullets": {
+              "count": 12,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 20,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 2,
+              "sides": 3,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 4,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "armor",
+                "id": "impact-jacket",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
+        }
       ]
     }
   ],
@@ -1749,6 +2865,7 @@
       "large": 10
     },
     "spareUnits": 30,
+    "footUnits": 2,
     "rideSiphonPercent": 50,
     "barter": {
       "unitsPerDay": 10,
@@ -1822,11 +2939,53 @@
     "scrap": { "count": 1, "sides": 4, "modifier": 0 },
     "fuelAt": 12,
     "fuel": 0.5,
+    "searchSteps": 2,
     "failBy": 3,
     "machineSneak": 8
   },
   "thieves": { "spare": 100, "tank": 50, "bullets": 50, "scrap": 50 },
   "thievesGuarded": 50,
+  "raids": {
+    "nightStep": 6,
+    "dayAlert": 2,
+    "patrols": [
+      {
+        "odds": 6,
+        "count": 1
+      },
+      {
+        "odds": 4,
+        "count": 2
+      },
+      {
+        "odds": 2,
+        "count": {
+          "count": 1,
+          "sides": 3,
+          "modifier": 1
+        }
+      }
+    ],
+    "waves": {
+      "size": 4,
+      "every": 2
+    },
+    "runnerRound": 3,
+    "vehicleCheck": 8,
+    "vehicleMinutes": 1,
+    "rideTenths": {
+      "count": 1,
+      "sides": 4,
+      "modifier": 0
+    },
+    "rideHexes": {
+      "count": 1,
+      "sides": 4,
+      "modifier": 0
+    },
+    "salePercent": 25,
+    "xp": 1
+  },
   "guards": [
     {
       "id": "street-muscle",

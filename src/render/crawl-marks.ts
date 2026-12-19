@@ -3,6 +3,7 @@
 // yet taken, spotted traps, and locked doors.
 import { levelReach } from '../data/level-reach.ts';
 import { featureKey, lockKey, stairsAt, type Here } from '../game/cwn/crawl/levels.ts';
+import { vehicleParked } from '../game/cwn/crawl/raid.ts';
 import { cellKey, type Cell } from '../rules/grid.ts';
 import {
   drawnKinds,
@@ -19,7 +20,7 @@ import { mapLegend, type MapLegend } from './map-legend.ts';
 export type { LockMark };
 export type StairKind = 'out' | 'up' | 'down';
 export type MarkKind =
-  'hacker' | 'link' | 'terminal' | 'sentry' | 'camera' | 'safe' | 'cache' | 'trap';
+  'hacker' | 'link' | 'terminal' | 'sentry' | 'camera' | 'safe' | 'cache' | 'vehicle' | 'trap';
 export type KeyKind = StairKind | MarkKind | 'lock';
 
 /** Each kind's glyph and name, in the order the map key lists them. */
@@ -34,6 +35,7 @@ export const MAP_KEY: Record<KeyKind, KeyEntry> = {
   camera: { glyph: '◉', title: 'Camera' },
   safe: { glyph: '▦', title: 'Safe' },
   cache: { glyph: '□', title: 'Cache of salvage' },
+  vehicle: { glyph: '◘', title: 'Vehicle' },
   trap: SHARED_KEY.trap,
   lock: SHARED_KEY.lock,
 };
@@ -69,6 +71,7 @@ export function squareMarks(h: Here): SquareMark<MarkKind>[] {
     if (h.state.done.includes(key)) continue;
     if (f.kind === 'trap' && !h.state.spotted.includes(key)) continue;
     if (f.kind === 'foes' || f.kind === 'boss') continue;
+    if (f.kind === 'vehicle' && !vehicleParked(h.crawl)) continue;
     found.push({ ...f.at, kind: f.kind });
   }
   return gatherMarks(
@@ -77,7 +80,15 @@ export function squareMarks(h: Here): SquareMark<MarkKind>[] {
   );
 }
 
-const MINIMAP_KINDS = new Set<MarkKind>(['hacker', 'link', 'terminal', 'safe', 'cache', 'trap']);
+const MINIMAP_KINDS = new Set<MarkKind>([
+  'hacker',
+  'link',
+  'terminal',
+  'safe',
+  'cache',
+  'vehicle',
+  'trap',
+]);
 
 /** The marks the minimap draws: the crew's own and the finds, no sentries or cameras. */
 export const minimapMarks = (marks: SquareMark<MarkKind>[]): SquareMark<MarkKind>[] =>

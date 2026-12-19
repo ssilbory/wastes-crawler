@@ -1238,6 +1238,374 @@
           "fuel": { "count": 1, "sides": 4, "modifier": 3 },
           "captive": "shroud-sewer"
         }
+      ],
+      "hideouts": [
+        {
+          "id": "rotfang-camp",
+          "name": "The Rotfang camp",
+          "col": 2,
+          "row": 9,
+          "layout": {
+            "width": 6,
+            "height": 6,
+            "foes": 3,
+            "caches": 1,
+            "safes": 1,
+            "traps": 1,
+            "cameras": 1,
+            "sentries": 0,
+            "locks": 1,
+            "lockDifficulty": [8],
+            "trapKinds": ["tripwire-shotgun"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 1,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": null,
+              "fuel": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "heavy-pistol",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "creature",
+            "id": "orc-veteran",
+            "count": {
+              "count": 1,
+              "sides": 2,
+              "modifier": 0
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 1,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 9,
+          "vehicle": "motorcycle",
+          "lead": 100,
+          "loot": {
+            "bullets": {
+              "count": 4,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 3,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 1,
+              "sides": 2,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 2,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "weapon",
+                "id": "rifle",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
+        },
+        {
+          "id": "ashgrin-camp",
+          "name": "The Ashgrin camp",
+          "col": 15,
+          "row": 9,
+          "layout": {
+            "width": 6,
+            "height": 6,
+            "foes": 3,
+            "caches": 1,
+            "safes": 1,
+            "traps": 1,
+            "cameras": 1,
+            "sentries": 0,
+            "locks": 1,
+            "lockDifficulty": [8],
+            "trapKinds": ["tripwire-shotgun"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 1,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": null,
+              "fuel": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "heavy-pistol",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "creature",
+            "id": "orc-veteran",
+            "count": {
+              "count": 1,
+              "sides": 2,
+              "modifier": 0
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 1,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 9,
+          "vehicle": "car",
+          "lead": 100,
+          "loot": {
+            "bullets": {
+              "count": 4,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 3,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 1,
+              "sides": 2,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 2,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "weapon",
+                "id": "rifle",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
+        },
+        {
+          "id": "mire-raiders-camp",
+          "name": "The Mire Raiders' camp",
+          "col": 28,
+          "row": 9,
+          "layout": {
+            "width": 6,
+            "height": 6,
+            "foes": 3,
+            "caches": 1,
+            "safes": 1,
+            "traps": 1,
+            "cameras": 1,
+            "sentries": 0,
+            "locks": 1,
+            "lockDifficulty": [8],
+            "trapKinds": ["tripwire-shotgun"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 1,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": null,
+              "fuel": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "heavy-pistol",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "creature",
+            "id": "orc-warrior",
+            "count": {
+              "count": 1,
+              "sides": 2,
+              "modifier": 0
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 1,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 9,
+          "vehicle": "car",
+          "lead": 100,
+          "loot": {
+            "bullets": {
+              "count": 4,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 3,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 1,
+              "sides": 2,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 2,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "weapon",
+                "id": "rifle",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
+        }
       ]
     },
     {
@@ -1691,6 +2059,374 @@
           "fuel": { "count": 1, "sides": 2, "modifier": 0 },
           "captive": "grain-buyer"
         }
+      ],
+      "hideouts": [
+        {
+          "id": "bloodtusk-camp",
+          "name": "The Bloodtusk camp",
+          "col": 2,
+          "row": 9,
+          "layout": {
+            "width": 7,
+            "height": 7,
+            "foes": 4,
+            "caches": 1,
+            "safes": 1,
+            "traps": 2,
+            "cameras": 1,
+            "sentries": 0,
+            "locks": 1,
+            "lockDifficulty": [8, 10],
+            "trapKinds": ["tripwire-shotgun", "buried-mine"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": null,
+              "fuel": {
+                "count": 1,
+                "sides": 4,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "combat-rifle",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "creature",
+            "id": "orc-veteran",
+            "count": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 0
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 2,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 10,
+          "vehicle": "car",
+          "lead": 200,
+          "loot": {
+            "bullets": {
+              "count": 6,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 6,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 3,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "weapon",
+                "id": "combat-rifle",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
+        },
+        {
+          "id": "hollow-kin-camp",
+          "name": "The Hollow Kin's camp",
+          "col": 16,
+          "row": 9,
+          "layout": {
+            "width": 7,
+            "height": 7,
+            "foes": 4,
+            "caches": 1,
+            "safes": 1,
+            "traps": 2,
+            "cameras": 1,
+            "sentries": 0,
+            "locks": 1,
+            "lockDifficulty": [8, 10],
+            "trapKinds": ["tripwire-shotgun", "buried-mine"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": null,
+              "fuel": {
+                "count": 1,
+                "sides": 4,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "combat-rifle",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "creature",
+            "id": "orc-veteran",
+            "count": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 0
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 2,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 10,
+          "vehicle": "truck",
+          "lead": 200,
+          "loot": {
+            "bullets": {
+              "count": 6,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 6,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 3,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "weapon",
+                "id": "combat-rifle",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
+        },
+        {
+          "id": "splitjaw-camp",
+          "name": "The Splitjaw camp",
+          "col": 29,
+          "row": 9,
+          "layout": {
+            "width": 7,
+            "height": 7,
+            "foes": 4,
+            "caches": 1,
+            "safes": 1,
+            "traps": 2,
+            "cameras": 1,
+            "sentries": 0,
+            "locks": 1,
+            "lockDifficulty": [8, 10],
+            "trapKinds": ["tripwire-shotgun", "buried-mine"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": null,
+              "fuel": {
+                "count": 1,
+                "sides": 4,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 3,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "combat-rifle",
+                  "odds": 4
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "creature",
+            "id": "orc-veteran",
+            "count": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 0
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 2,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 10,
+          "vehicle": "car",
+          "lead": 200,
+          "loot": {
+            "bullets": {
+              "count": 6,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 6,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 3,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "weapon",
+                "id": "combat-rifle",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
+        }
       ]
     },
     {
@@ -2115,6 +2851,386 @@
           "scrap": { "count": 1, "sides": 4, "modifier": 0 },
           "fuel": null,
           "captive": "signal-runner"
+        }
+      ],
+      "hideouts": [
+        {
+          "id": "black-banner-camp",
+          "name": "The Black Banner camp",
+          "col": 2,
+          "row": 9,
+          "layout": {
+            "width": 8,
+            "height": 8,
+            "foes": 4,
+            "caches": 2,
+            "safes": 1,
+            "traps": 2,
+            "cameras": 2,
+            "sentries": 0,
+            "locks": 2,
+            "lockDifficulty": [8, 10, 12],
+            "trapKinds": ["tripwire-shotgun", "buried-mine", "demo-charge"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": {
+                "count": 1,
+                "sides": 4,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 3,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "combat-rifle",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "creature",
+            "id": "orc-veteran",
+            "count": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 1
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 3,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 14,
+          "vehicle": "truck",
+          "lead": 300,
+          "loot": {
+            "bullets": {
+              "count": 12,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 20,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 2,
+              "sides": 3,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 4,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "armor",
+                "id": "impact-jacket",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
+        },
+        {
+          "id": "saltskull-camp",
+          "name": "The Saltskull camp",
+          "col": 28,
+          "row": 9,
+          "layout": {
+            "width": 8,
+            "height": 8,
+            "foes": 4,
+            "caches": 2,
+            "safes": 1,
+            "traps": 2,
+            "cameras": 2,
+            "sentries": 0,
+            "locks": 2,
+            "lockDifficulty": [8, 10, 12],
+            "trapKinds": ["tripwire-shotgun", "buried-mine", "demo-charge"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": {
+                "count": 1,
+                "sides": 4,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 3,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "combat-rifle",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "creature",
+            "id": "orc-veteran",
+            "count": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 1
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 3,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 14,
+          "vehicle": "truck",
+          "lead": 300,
+          "loot": {
+            "bullets": {
+              "count": 12,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 20,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 2,
+              "sides": 3,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 4,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "armor",
+                "id": "impact-jacket",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
+        },
+        {
+          "id": "emberhide-camp",
+          "name": "The Emberhide camp",
+          "col": 15,
+          "row": 15,
+          "layout": {
+            "width": 8,
+            "height": 8,
+            "foes": 4,
+            "caches": 2,
+            "safes": 1,
+            "traps": 2,
+            "cameras": 2,
+            "sentries": 0,
+            "locks": 2,
+            "lockDifficulty": [8, 10, 12],
+            "trapKinds": ["tripwire-shotgun", "buried-mine", "demo-charge"],
+            "sentryKinds": ["sentry-rifle"],
+            "loot": {
+              "bullets": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 2,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 2,
+                "modifier": 0
+              },
+              "fuel": {
+                "count": 1,
+                "sides": 4,
+                "modifier": 0
+              },
+              "items": [
+                {
+                  "kind": "gear",
+                  "id": "kit-medkit",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            },
+            "safeLoot": {
+              "bullets": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "scrap": {
+                "count": 4,
+                "sides": 6,
+                "modifier": 0
+              },
+              "components": {
+                "count": 1,
+                "sides": 3,
+                "modifier": 0
+              },
+              "fuel": null,
+              "items": [
+                {
+                  "kind": "weapon",
+                  "id": "combat-rifle",
+                  "odds": 3
+                }
+              ],
+              "implants": []
+            }
+          },
+          "foes": {
+            "kind": "creature",
+            "id": "orc-veteran",
+            "count": {
+              "count": 1,
+              "sides": 3,
+              "modifier": 1
+            },
+            "weight": 1,
+            "bullets": {
+              "count": 3,
+              "sides": 6,
+              "modifier": 0
+            },
+            "scrap": null,
+            "fuel": null
+          },
+          "defenders": 14,
+          "vehicle": "apc",
+          "lead": 300,
+          "loot": {
+            "bullets": {
+              "count": 12,
+              "sides": 20,
+              "modifier": 0
+            },
+            "scrap": {
+              "count": 20,
+              "sides": 6,
+              "modifier": 0
+            },
+            "components": {
+              "count": 2,
+              "sides": 3,
+              "modifier": 0
+            },
+            "fuel": {
+              "count": 4,
+              "sides": 4,
+              "modifier": 0
+            },
+            "items": [
+              {
+                "kind": "armor",
+                "id": "impact-jacket",
+                "odds": 3
+              }
+            ],
+            "implants": []
+          }
         }
       ]
     }

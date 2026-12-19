@@ -47,16 +47,18 @@ describe('leaving the rig', () => {
 
   it('says why the crew can’t leave', () => {
     const w = crewOut();
-    expect(leaveProblem(w, { stay: ['a', 'b', 'c'] })).toBe('someone has to go');
-    expect(leaveProblem(w, { stay: ['z'] })).toBe('no such operator');
+    expect(leaveProblem(calm, w, { stay: ['a', 'b', 'c'] })).toBe('someone has to go');
+    expect(leaveProblem(calm, w, { stay: ['z'] })).toBe('no such operator');
     for (const bullets of [-1, 91, 1.5])
-      expect(leaveProblem(w, { stay: [], bullets })).toBe('take from 0 to 90 bullets');
-    for (const fuel of [-1, 11, NaN])
-      expect(leaveProblem(w, { stay: [], fuel })).toBe('take from 0 to 10 fuel');
+      expect(leaveProblem(calm, w, { stay: [], bullets })).toBe('take from 0 to 90 bullets');
+    for (const fuel of [-1, 7, NaN])
+      expect(leaveProblem(calm, w, { stay: [], fuel })).toBe('take from 0 to 6 fuel');
+    expect(leaveProblem(calm, w, { stay: ['c'], fuel: 5 })).toBe('take from 0 to 4 fuel');
+    expect(leaveProblem(calm, w, { stay: [], fuel: 6 })).toBeNull();
     expect(evenShare(w, ['a', 'b'])).toBe(30);
     w.encounter = thugs();
     expect(leaveRig(calm, w, { stay: [] })).toBe('deal with the encounter first');
-    expect(leaveProblem(splitCrew([]), { stay: [] })).toBe('the rig is already parked');
+    expect(leaveProblem(calm, splitCrew([]), { stay: [] })).toBe('the rig is already parked');
   });
 
   it('sends linked items and the files on a deck with their owners', () => {

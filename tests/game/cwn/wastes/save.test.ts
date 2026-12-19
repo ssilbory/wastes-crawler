@@ -7,6 +7,7 @@ import {
 import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { nth } from '../combat/helpers.ts';
+import { raiding } from '../crawl/raid-helpers.ts';
 import { ctx, operator, tinyCtx } from './helpers.ts';
 
 const world = () => newWastesWorld(tinyCtx, [operator('a')], createRng('save'));
@@ -38,6 +39,45 @@ describe('a Chrome Wastes save slot', () => {
     delete old.modProjects;
     delete old.modWork;
     delete old.cyberdocMods;
+    expect(readWastesSlot(JSON.stringify(old))).toEqual({ kind: 'world', world: w });
+  });
+
+  it('loads a save from before raider camps with no leads, raids, or stolen vehicles', () => {
+    const w = world();
+    const old: Partial<typeof w> = { ...w, stash: { ...w.stash } };
+    delete old.leads;
+    delete old.hideouts;
+    delete old.searched;
+    delete (old.stash as Partial<typeof w.stash>).vehicles;
+    expect(readWastesSlot(JSON.stringify(old))).toEqual({ kind: 'world', world: w });
+    const inside = world();
+    inside.crawl = {
+      site: 'x',
+      level: 0,
+      at: { x: 0, y: 0 },
+      facing: 'n',
+      minutes: 0,
+      alerted: false,
+      seen: {},
+      hacker: null,
+      link: null,
+      fight: null,
+      raid: null,
+    };
+    const crawl: Record<string, unknown> = { ...inside.crawl };
+    delete crawl.raid;
+    expect(readWastesSlot(JSON.stringify({ ...inside, crawl }))).toEqual({
+      kind: 'world',
+      world: inside,
+    });
+  });
+
+  it('loads a raid saved with a begun-by-day flag, and a party with no vehicle field', () => {
+    const w = raiding();
+    const crawl = w.crawl as NonNullable<typeof w.crawl>;
+    const away: Record<string, unknown> = { ...w.away };
+    delete away.ride;
+    const old = { ...w, away, crawl: { ...crawl, raid: { ...crawl.raid, byDay: true } } };
     expect(readWastesSlot(JSON.stringify(old))).toEqual({ kind: 'world', world: w });
   });
 

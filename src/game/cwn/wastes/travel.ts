@@ -16,6 +16,7 @@ import { addLog, explore, rigDaily, type WastesContext } from './world.ts';
 import { fuelPrice, fuelSpace, noRoomForFuel, storeFuel } from './fuel.ts';
 import { needsRig, onFoot } from './party.ts';
 import { blocked, passDay } from './day.ts';
+import { rigBarred } from './hideouts.ts';
 import { spendNight } from './night.ts';
 
 export type { Payment } from './money.ts';
@@ -54,7 +55,8 @@ export function step(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): str
   const who = away ? 'party' : 'rig';
   const view = viewOf(ctx.content, w.map);
   if (distance(w.position, to) !== 1 || !view.passable(to)) return `the ${who} can’t go there`;
-  const stopped = away ? null : rigStopped(ctx, w);
+  if (away?.ride) return 'the party is in the vehicle: drive it to the rig, or leave it';
+  const stopped = away ? null : (rigBarred(ctx, w, to) ?? rigStopped(ctx, w));
   if (stopped) return stopped;
   const steps = hexSteps(view.danger(to) === 'road', paceOf(ctx, w));
   if (w.steps + steps > ctx.content.travel.stepsPerDay) return DAY_SPENT;
@@ -108,7 +110,14 @@ export function driveTo(
   trail?: Hex[],
 ): string | null {
   const { away } = w;
-  const path = route(viewOf(ctx.content, w.map), w.position, to, paceOf(ctx, w));
+  const barred = away ? null : rigBarred(ctx, w, to);
+  if (barred) return barred;
+  const view = viewOf(ctx.content, w.map);
+  // The rig goes round the camps it knows of.
+  const open = away
+    ? view
+    : { ...view, passable: (h: Hex) => view.passable(h) && !rigBarred(ctx, w, h) };
+  const path = route(open, w.position, to, paceOf(ctx, w));
   if (!path) return 'there’s no way there';
   for (const h of path) {
     const why = step(ctx, w, h, rng);
@@ -158,7 +167,7 @@ export function refuel(
   if (!site?.services.fuel) return 'there’s no fuel for sale here';
   const room = fuelSpace(ctx, w);
   const capacity = room.fuel + room.spare;
-  if (capacity <= 1e-9) return noRoomForFuel(w);
+  if (capacity <= 1e-9) return noRoomForFuel(ctx, w);
   if (amount !== undefined && (!Number.isFinite(amount) || amount <= 0))
     return 'enter a positive amount of fuel';
   if (amount !== undefined && amount > capacity + 1e-9) return 'that much fuel won’t fit';
