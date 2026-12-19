@@ -227,7 +227,7 @@ export function unitFx(
     Math.floor((bottom - FLOAT_TOP) / FLOAT_LINE) + 1,
   );
   const column = spots.flatMap((s, i) =>
-    (lists[i] as Float[]).map((f, j) => ({ i, f, delay: j * 0.25, y: s.y })),
+    (lists[i] as Float[]).map((f, j) => ({ i, f, delay: f.delay ?? j * 0.25, y: s.y })),
   );
   // Down the column, each number at its own line or just below the last; then up from the bottom.
   let last = -Infinity;

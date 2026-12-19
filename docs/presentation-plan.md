@@ -334,6 +334,21 @@ On the road, dust trails sit behind vehicles and brake lights flash as they drop
 The road keeps its range labels at a readable size on phones and scrolls to the selected
 target when needed. Reduced-motion mode holds the dust still and skips the brake flash.
 
+### V15. Living encounters
+
+In Chrome Wastes fights a cyan mark identifies each attacker, including a
+rider or a fighter whose picture has given way to a name on a small screen.
+The target reacts as the result appears. A dodge, a blocked blow and Shock
+each have their own movement. Blows in a volley start 180 ms apart. The
+fifth and later blows start together so a long auto-resolve finishes quickly.
+Giving another order replaces the effects immediately.
+
+People shift their stance, machines scan, drones hover and vehicles ride
+on their suspension. Dust rolls up behind moving vehicles. Lamps over a
+crawl fight follow the Torch flicker setting. Reduced motion leaves the
+marks and results still until the next order. The effects read resolved
+blows and HP changes and stay out of saves.
+
 ### V6: Chrome crawl portraits
 
 The Chrome crawl encounter card shows a generated pixel-art portrait when `wastes.json`

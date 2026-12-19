@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { FieldChip, FieldSide } from '../../render/cwn-field.ts';
-import type { Float } from '../../render/fight-fx.ts';
+import { flashDelay, type BattleEffects } from '../../render/cwn-fx.ts';
 import { fitStrip, placeAt, xOf, type Place } from '../../render/road-fit.ts';
 import { unitFx, type Strip } from '../../render/road-strip.ts';
 import { usePan } from '../use-pan.ts';
@@ -20,8 +20,7 @@ export function RoadStrip(props: {
   enemy: FieldSide;
   actor: string | null;
   target: string | null;
-  /** Numbers to float up off each combatant from the last step; `stamp` keys that step. */
-  floats: ReadonlyMap<string, Float[]>;
+  fx: BattleEffects;
   stamp: number;
   canPick: (c: FieldChip) => boolean;
   onPick: (c: FieldChip) => void;
@@ -136,6 +135,7 @@ export function RoadStrip(props: {
           <RoadUnit
             key={unit.chip.id}
             unit={unit}
+            cues={props.fx.cues}
             letters={strip.letters}
             braking={braking.has(unit.chip.id)}
             stamp={props.stamp}
@@ -150,9 +150,13 @@ export function RoadStrip(props: {
             class={`rs-unit rs-${unit.chip.side}`}
             style={{ transform: `translate(${unit.x}px, ${unit.y}px)` }}
           >
-            {unitFx(unit, props.floats).map((fx) => (
+            {unitFx(unit, props.fx.numbers).map((fx) => (
               // Keyed by the step, so each step plays its flash and numbers afresh.
-              <RoadFx key={`${fx.id}-${props.stamp}`} fx={fx} />
+              <RoadFx
+                key={`${fx.id}-${props.stamp}`}
+                fx={fx}
+                delay={flashDelay(props.fx.numbers.get(fx.id), fx.flash)}
+              />
             ))}
           </g>
         ))}

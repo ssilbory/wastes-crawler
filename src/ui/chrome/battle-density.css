@@ -177,3 +177,39 @@
     clip-path: inset(50%);
   }
 }
+
+/* A token has room for one result. Show each until the next replaces it. */
+:is([data-density='slim'], [data-density='name'], [data-density='token'], [data-density='tiny']) {
+  & .bf .fx {
+    padding: 0 2px;
+    container-type: inline-size;
+  }
+
+  & .bf .float {
+    position: absolute;
+    top: 1px;
+    right: 2px;
+    padding: 0;
+    font-size: min(0.8rem, 36cqi);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    & .bf .float {
+      opacity: 0;
+      animation: compact-result var(--until-next, 1.6s) linear;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & .bf .float:not(:last-child) {
+      display: none;
+    }
+  }
+}
+
+@keyframes compact-result {
+  from,
+  to {
+    opacity: 1;
+  }
+}

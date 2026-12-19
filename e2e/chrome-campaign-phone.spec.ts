@@ -122,6 +122,14 @@ test('drives, fights in a crawl, returns to town and carries the campaign to ano
   await page.keyboard.press('Tab');
   await expect(foes.getByRole('button', { name: 'Jack in' })).toBeFocused();
   await fight.tap();
+  const lamp = page.locator('.bf[data-lamps="normal"] .bf-side h2').first();
+  await expect(lamp).toBeVisible();
+  await expect(page.locator('.bf-enemy .attack-mark')).toBeAttached();
+  await expect(page.locator('.bf-party .float.miss')).toHaveText('miss');
+  expect(await lamp.evaluate((el) => getComputedStyle(el, '::after').animationName)).toBe(
+    'lamp-dip',
+  );
+  await page.screenshot({ path: info.outputPath('underground-fight.png') });
   await menu.tap();
   await windows.getByRole('button', { name: 'Road log' }).tap();
   const latest = page.locator('.battle-note');
