@@ -1,14 +1,9 @@
 // A split Chrome Wastes crew in words (docs/rules-adaptation.md, Chrome Wastes: Leaving the rig):
 // what leaving the rig offers and costs, where it is parked, who is where, and its last night. Pure.
 import type { RigNight, WastesEncounter, WastesWorld } from '../data/schemas/cwn/index.ts';
+import { footFuelMost } from '../game/cwn/wastes/fuel.ts';
 import { foeName } from '../game/cwn/wastes/meetings.ts';
-import {
-  evenShare,
-  footFuelMost,
-  leaveProblem,
-  rejoinProblem,
-  type Leaving,
-} from '../game/cwn/wastes/leave.ts';
+import { evenShare, leaveProblem, rejoinProblem, type Leaving } from '../game/cwn/wastes/leave.ts';
 import { route, viewOf } from '../game/cwn/wastes/map.ts';
 import {
   guardsOf,

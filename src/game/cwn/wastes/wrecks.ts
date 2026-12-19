@@ -1,12 +1,11 @@
 // Roadside wrecks (Sam's call, docs/rules-adaptation.md, Chrome Wastes: Fuel): some open hexes of
 // each map hold a wreck, placed from the game's stock seed. The crew can siphon each one once.
-import type { Away, WastesContent, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import type { WastesContent, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { roll, rollDie } from '../../../rules/dice.ts';
 import { hexKey, type Hex } from '../../../rules/hex.ts';
 import { createRng, type Rng } from '../../../rules/rng.ts';
 import { meet, pickEncounter } from './meetings.ts';
 import { fuelSpace, storeFuel } from './fuel.ts';
-import { footFuelMost } from './leave.ts';
 import { viewOf } from './map.ts';
 import { busy } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
@@ -53,13 +52,8 @@ export function unspentWrecks(content: WastesContent, w: WastesWorld, mapId = w.
   return new Set([...wrecksOn(content, w, mapId)].filter((k) => !spent.has(k)));
 }
 
-/** Fuel a party on foot can still carry. */
-const partyRoom = (ctx: WastesContext, w: WastesWorld, away: Away): number =>
-  Math.max(0, footFuelMost(ctx, w) - away.fuel);
-
-/** Whether the tank or the jerrycans, or a party on foot, have room for any fuel. */
+/** Whether the tank or the jerrycans, or what a party on foot carries, have room for any fuel. */
 export function roomForFuel(ctx: WastesContext, w: WastesWorld): boolean {
-  if (w.away) return partyRoom(ctx, w, w.away) > 1e-9;
   const room = fuelSpace(ctx, w);
   return room.fuel + room.spare > 1e-9;
 }
@@ -77,13 +71,8 @@ export function siphonWreck(ctx: WastesContext, w: WastesWorld, rng: Rng): strin
   if (!roomForFuel(ctx, w)) return 'no room for more fuel';
   w.siphoned[w.map] = [...(w.siphoned[w.map] ?? []), hexKey(w.position)];
   const rules = ctx.content.wrecks;
-  const fuel = Math.max(0, roll(rng, rules.fuel).total);
-  const { away } = w;
-  if (away) {
-    const found = Math.min(fuel, partyRoom(ctx, w, away));
-    away.fuel += found;
-    addLog(w, `The party siphons ${found} fuel from the wreck.`);
-  } else addLog(w, `The crew siphons ${storeFuel(ctx, w, fuel, 'spare')} fuel from the wreck.`);
+  const found = storeFuel(ctx, w, Math.max(0, roll(rng, rules.fuel).total), 'spare');
+  addLog(w, `The ${w.away ? 'party' : 'crew'} siphons ${found} fuel from the wreck.`);
   if (rollDie(rng, rules.encounterOdds) === 1) meet(ctx, w, pickEncounter(ctx, w, rng), false, rng);
   return null;
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { WastesContent } from '../../../../src/data/schemas/cwn/index.ts';
-import { footFuelMost, leaveRig } from '../../../../src/game/cwn/wastes/leave.ts';
+import { footFuelMost } from '../../../../src/game/cwn/wastes/fuel.ts';
+import { leaveRig } from '../../../../src/game/cwn/wastes/leave.ts';
 import { parseWastesWorld, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
 import { newWastesWorld, type WastesContext } from '../../../../src/game/cwn/wastes/world.ts';
 import {
@@ -151,6 +152,7 @@ describe('siphoning a wreck on foot', () => {
     expect(siphonWreck(c, w, scriptedRng([]))).toBe('no room for more fuel');
     const loud = everywhere(1);
     const near = fresh(loud);
+    near.rig.spare = 0;
     expect(leaveRig(loud, near, { stay: [] })).toBeNull();
     expect(siphonWreck(loud, near, createRng('noise'))).toBeNull();
     expect(near.encounter).not.toBeNull();

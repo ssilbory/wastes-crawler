@@ -76,18 +76,23 @@ describe('a party on foot', () => {
     expect(threatKey(together)).not.toContain('"away"');
   });
 
-  it('carries fuel in jerrycans it shares with the rig', () => {
-    const w = splitCrew([], { fuel: 4 });
-    const most = calm.content.fuel.spareUnits;
-    expect(fuelSpace(calm, w)).toEqual({ fuel: 0, spare: most - 10 });
-    expect(storeFuel(calm, w, 5, 'fuel')).toBe(5);
-    expect([away(w).fuel, w.rig.spare]).toEqual([9, 6]);
+  it('carries fuel in jerrycans it shares with the rig, up to what it can carry', () => {
+    const w = splitCrew([], { fuel: 1 });
+    const most = calm.content.fuel.footUnits * 3;
+    expect(fuelSpace(calm, w)).toEqual({ fuel: 0, spare: most - 1 });
+    expect(storeFuel(calm, w, 2, 'fuel')).toBe(2);
+    expect([away(w).fuel, w.rig.spare]).toEqual([3, 9]);
     w.position = { col: 1, row: 1 };
     w.crew = w.crew.map((o) => ({ ...o, cash: 5000 }));
     expect(refuel(calm, w, 'credits')).toBeNull();
-    expect(away(w).fuel + w.rig.spare).toBeCloseTo(most);
+    expect(away(w).fuel).toBeCloseTo(most);
     expect(w.log.at(-1)).toMatch(/^The party fills up at The Gate/);
     expect(refuel(calm, w, 'credits')).toBe('the jerrycans are full');
+    expect(storeFuel(calm, w, 2.25, 'spare')).toBe(0);
+    expect(w.log.at(-1)).toBe('The party can carry no more fuel and leaves 2.3 behind.');
+    w.rig.spare = calm.content.fuel.spareUnits - 1;
+    away(w).fuel = 0.5;
+    expect(fuelSpace(calm, w)).toEqual({ fuel: 0, spare: 0.5 });
     expect(barterFuel(calm, w, 1)).toBe('no one here trades fuel');
   });
 

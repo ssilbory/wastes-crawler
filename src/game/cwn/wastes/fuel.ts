@@ -1,14 +1,27 @@
 import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
-import { onFoot } from './party.ts';
+import { guardsOf, onFoot, party, partyGuards } from './party.ts';
 import { priceHere } from './sites.ts';
-import { fittedTank, type WastesContext } from './world.ts';
+import { addLog, fittedTank, type WastesContext } from './world.ts';
 
-/** Room for fuel: the tank, out of a party's reach, and the jerrycans both groups share out. */
+/** The most fuel a party on foot can carry: so much for each operator and guard (Sam's call). */
+export function footFuelMost(ctx: WastesContext, w: WastesWorld, stay?: readonly string[]): number {
+  const goers = stay
+    ? [...w.crew, ...guardsOf(w)].filter((x) => !stay.includes(x.id)).length
+    : party(w).length + partyGuards(w).length;
+  return goers * ctx.content.fuel.footUnits;
+}
+
+/**
+ * Room for fuel: the tank, out of a party's reach, and the jerrycans both groups share out. A
+ * party on foot also stops at what it can carry.
+ */
 export function fuelSpace(ctx: WastesContext, w: WastesWorld): { fuel: number; spare: number } {
   const carried = w.away?.fuel ?? 0;
+  const shared = Math.max(0, ctx.content.fuel.spareUnits - w.rig.spare - carried);
+  const foot = onFoot(w);
   return {
-    fuel: onFoot(w) ? 0 : Math.max(0, fittedTank(ctx, w) - w.rig.fuel),
-    spare: Math.max(0, ctx.content.fuel.spareUnits - w.rig.spare - carried),
+    fuel: foot ? 0 : Math.max(0, fittedTank(ctx, w) - w.rig.fuel),
+    spare: foot ? Math.min(shared, Math.max(0, footFuelMost(ctx, w) - carried)) : shared,
   };
 }
 
@@ -25,7 +38,7 @@ export const noRoomForFuel = (w: WastesWorld): string =>
 
 /**
  * Purchases, barter, and scavenging fill the tank first; salvage fills the jerrycans first. A
- * party on foot has only jerrycans.
+ * party on foot has only the jerrycans it can carry, and leaves the rest behind.
  */
 export function storeFuel(
   ctx: WastesContext,
@@ -38,6 +51,8 @@ export function storeFuel(
   if (w.away && onFoot(w)) {
     const poured = Math.min(units, room.spare);
     w.away.fuel += poured;
+    const left = Math.round((units - poured) * 10) / 10;
+    if (left > 0) addLog(w, `The party can carry no more fuel and leaves ${left} behind.`);
     return poured;
   }
   const second = first === 'fuel' ? 'spare' : 'fuel';
