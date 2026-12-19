@@ -1,7 +1,7 @@
 import type { ChaseArt } from '../../render/chase-art.ts';
 import { shorten } from '../../render/chip-name.ts';
 import type { FieldChip } from '../../render/cwn-field.ts';
-import type { Cue } from '../../render/cwn-fx.ts';
+import type { Cue } from '../../render/fight-cues.ts';
 import { CombatArt, attacks } from './CombatArt.tsx';
 import {
   chipBox,

@@ -95,7 +95,8 @@
   background: var(--hp-low);
 }
 
-.slot.gone {
+/* A finishing blow stays as bright as any other result. */
+.slot.gone > :not(.fx, .strike-mark) {
   opacity: 0.45;
 }
 
@@ -259,7 +260,7 @@
 }
 
 /* Room at the right of a slot for its combatant's silhouette (fight-fx.css), behind the text. */
-.slot > :not(.figure, .fx) {
+.slot > :not(.figure, .fx, .strike-mark) {
   position: relative;
 }
 

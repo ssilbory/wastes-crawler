@@ -1,4 +1,4 @@
-import type { BattleEvent } from '../game/cwn/combat/events.ts';
+import type { BattleEvent } from '../game/combat/types.ts';
 import { flash, floats, type Float } from './fight-fx.ts';
 
 export interface Cue {
@@ -12,8 +12,9 @@ export interface BattleEffects {
   numbers: Map<string, Float[]>;
 }
 
+/** Both games record the same blows. Older saves and unlogged fights can lack events. */
 interface Source {
-  events?: readonly BattleEvent[];
+  events?: readonly BattleEvent[] | null;
   combatants: readonly { id: string; hp: number }[];
 }
 

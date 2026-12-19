@@ -111,6 +111,17 @@ Reach and log filters, last of V3:
 
 Reach marks instead of drawn lines: the field is laid out as a grid of slots, so a mark on each foe in reach says the same without measuring the page.
 
+### F1a. Attacks and reactions
+
+In fantasy fights a gold arrow marks the attacker as the figure steps
+forward. The target recoils, dodges, blocks or shakes from Shock 90 ms
+later, when the flash and result appear. A change in HP without a recorded
+blow marks only the recipient.
+
+The arena, spectator mode and campaign use the same timing as Chrome
+Wastes V15. Reduced motion keeps the arrows and each target's last result
+still until the next order. The battle log keeps the full exchange.
+
 ## V5: combat mechanics
 
 Each with Sam's ruling in `docs/rules-adaptation.md` (Formation rules) before code.

@@ -99,8 +99,14 @@ export function FightScreen(props: {
   // Auto-resolve plays out at the speed in the settings: all at once, or a round at a time.
   const [autoPlaying, setAutoPlaying] = useState(false);
   const [xpLine, setXpLine] = useState<string | null>(null);
+  // Clear the previous exchange even when the next order waits for a target or a timer.
+  const select = (key: string | null) => {
+    setSelected(key);
+    setSession({ ...session, changes: { logFrom: changes.logFrom, ids: new Set() } });
+  };
   const auto = () => {
     if (roundDelay(data, getSettings()) > 0) {
+      select(null);
       setAutoPlaying(true);
       return;
     }
@@ -193,7 +199,7 @@ export function FightScreen(props: {
           activeId={actor?.id ?? null}
           targetIds={targetIds}
           changedIds={changes.ids}
-          floats={changes.floats}
+          effects={changes.effects}
           batchKey={changes.logFrom}
           notes={notes}
           reach={actor && !current && !result ? reachOf(b, actor) : undefined}
@@ -207,7 +213,7 @@ export function FightScreen(props: {
               commands={commands}
               selected={selected}
               preset={p.preset(actor.id)}
-              onSelect={setSelected}
+              onSelect={select}
               onChoose={choose}
               odds={odds}
               onPreset={setPreset}

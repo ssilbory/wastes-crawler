@@ -14,7 +14,7 @@ import { monsterAction } from '../../game/combat/ai.ts';
 import { answersCall } from '../../game/combat/companions.ts';
 import { defaultAction } from '../../game/combat/defaults.ts';
 import type { Action, Battle, Combatant } from '../../game/combat/types.ts';
-import { floats, type Float } from '../../render/fight-fx.ts';
+import { battleEffects, type BattleEffects } from '../../render/fight-cues.ts';
 import { createRng } from '../../rules/rng.ts';
 import { data, freshRng } from '../builder/data.ts';
 import type { Rival } from './RivalPicker.tsx';
@@ -74,8 +74,8 @@ export interface Changes {
   logFrom: number;
   /** Combatants whose HP or status changed. */
   ids: Set<string>;
-  /** The numbers to float over each slot. */
-  floats: Map<string, Float[]>;
+  /** Attacks and results to replay until the next command. */
+  effects?: BattleEffects;
 }
 
 const snapshot = (b: Battle) => new Map(b.combatants.map((c) => [c.id, `${c.hp}:${c.status}`]));
@@ -96,7 +96,7 @@ export function batch(
   // player can choose.
   const done = b.outcome !== null && !awaitsRescue(b) && !awaitsMending(b);
   return {
-    changes: { logFrom, ids, floats: floats(b, eventsFrom, hpBefore) },
+    changes: { logFrom, ids, effects: battleEffects(b, eventsFrom, hpBefore) },
     result: done ? concludeBattle(b) : null,
   };
 }

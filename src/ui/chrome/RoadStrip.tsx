@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { FieldChip, FieldSide } from '../../render/cwn-field.ts';
-import { flashDelay, type BattleEffects } from '../../render/cwn-fx.ts';
+import { flashDelay, type BattleEffects } from '../../render/fight-cues.ts';
 import { fitStrip, placeAt, xOf, type Place } from '../../render/road-fit.ts';
 import { unitFx, type Strip } from '../../render/road-strip.ts';
 import { usePan } from '../use-pan.ts';

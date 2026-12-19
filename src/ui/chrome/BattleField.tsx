@@ -4,7 +4,7 @@ import { useSettings } from '../settings-store.ts';
 import { nameParts, token } from '../../render/chip-name.ts';
 import { outOf, type FieldChip, type FieldSide } from '../../render/cwn-field.ts';
 import { flash } from '../../render/fight-fx.ts';
-import { flashDelay, type BattleEffects } from '../../render/cwn-fx.ts';
+import { flashDelay, type BattleEffects } from '../../render/fight-cues.ts';
 import type { Band } from '../../rules/cwn/bands.ts';
 
 const BAND_NAME: Record<Band, string> = {

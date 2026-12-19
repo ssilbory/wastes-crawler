@@ -1,5 +1,6 @@
 import type { SideView, SlotView } from '../../render/arena-view.ts';
-import { flash, type Float } from '../../render/fight-fx.ts';
+import { flash } from '../../render/fight-fx.ts';
+import type { BattleEffects } from '../../render/fight-cues.ts';
 import { logLines, type LogFilter } from '../../render/fight-log.ts';
 import { hpLevel } from '../../render/hp-level.ts';
 import type { Reach } from '../../render/fight-reach.ts';
@@ -18,8 +19,8 @@ interface FieldProps {
   targetIds?: ReadonlySet<string>;
   /** Slots changed by the last batch of turns. */
   changedIds?: ReadonlySet<string>;
-  /** Numbers to float up off each slot from the last batch, and that batch's key. */
-  floats?: ReadonlyMap<string, Float[]>;
+  /** Attacker and target cues from the last batch of turns. */
+  effects: BattleEffects | undefined;
   batchKey?: number;
   /** A line under each target's name, such as the odds of the attack chosen. */
   notes?: ReadonlyMap<string, string>;
@@ -36,7 +37,7 @@ function Slot(props: {
   active: boolean;
   target: boolean;
   changed: boolean;
-  floats: Float[] | undefined;
+  effects: BattleEffects | undefined;
   batchKey: number;
   note: string | undefined;
   reach: Reach | undefined;
@@ -55,21 +56,50 @@ function Slot(props: {
   ]
     .filter(Boolean)
     .join(' ');
-  const hit = flash(props.floats);
+  const cues = props.effects?.cues.get(slot.id);
+  const numbers = props.effects?.numbers.get(slot.id);
+  const motion = cues
+    ?.map(({ kind, delay }) => `strike-${kind} 240ms var(--pace) ${delay}s`)
+    .join(',');
   const down = slot.status === 'dying' || slot.status === 'stable' || slot.status === 'dead';
   const body = (
     <>
-      {slot.figure && <Figure figure={slot.figure} down={down} far={props.far} />}
-      {hit && (
-        // Keyed by the batch, so each batch plays its flash and numbers afresh.
-        <span class={`fx ${hit}`} key={props.batchKey} aria-hidden="true">
-          {props.floats?.map((f, i) => (
-            <span key={i} class={`float ${f.kind}`} style={{ animationDelay: `${i * 0.25}s` }}>
-              {f.text}
-            </span>
-          ))}
-        </span>
+      {slot.figure && (
+        <Figure
+          key={cues ? props.batchKey : undefined}
+          figure={slot.figure}
+          down={down}
+          far={props.far}
+        />
       )}
+      {cues?.map(
+        ({ kind, delay }, i) =>
+          kind === 'attack' && (
+            <span
+              class="strike-mark"
+              aria-hidden="true"
+              key={`mark-${props.batchKey}-${i}`}
+              style={{ animationDelay: `${delay}s` }}
+            />
+          ),
+      )}
+      {numbers?.map((f, i) => {
+        const delay = f.delay ?? 0;
+        const next = numbers[i + 1]?.delay;
+        return (
+          <span
+            class={`fx ${flash([f])}`}
+            key={`result-${props.batchKey}-${i}`}
+            aria-hidden="true"
+            style={{
+              '--land': `${delay}s`,
+              '--until-next': next === undefined ? undefined : `${next - delay}s`,
+            }}
+          >
+            <span class={`float ${f.kind}`}>{f.text}</span>
+          </span>
+        );
+      })}
       <span class="slot-name">{slot.label}</span>
       {props.reach && (
         <span class="reach-tag">{props.reach === 'melee' ? 'in reach' : 'in range'}</span>
@@ -97,6 +127,7 @@ function Slot(props: {
       type="button"
       class={classes}
       data-slot={slot.id}
+      style={{ '--motion': motion }}
       aria-label={`Target ${slot.label}${props.note ? `, ${props.note}` : ''}`}
       title={props.note}
       onClick={() => props.onPick?.(slot.id)}
@@ -104,7 +135,7 @@ function Slot(props: {
       {body}
     </button>
   ) : (
-    <div class={classes} data-slot={slot.id}>
+    <div class={classes} data-slot={slot.id} style={{ '--motion': motion }}>
       {body}
     </div>
   );
@@ -131,7 +162,7 @@ function Side(props: SideProps) {
                   active={s !== null && s.id === props.activeId}
                   target={s !== null && (props.targetIds?.has(s.id) ?? false)}
                   changed={s !== null && (props.changedIds?.has(s.id) ?? false)}
-                  floats={s ? props.floats?.get(s.id) : undefined}
+                  effects={props.effects}
                   batchKey={props.batchKey ?? 0}
                   note={s && props.targetIds?.has(s.id) ? props.notes?.get(s.id) : undefined}
                   reach={s ? props.reach?.get(s.id) : undefined}

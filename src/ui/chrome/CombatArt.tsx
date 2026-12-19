@@ -1,5 +1,5 @@
 import type { FieldChip } from '../../render/cwn-field.ts';
-import type { Cue } from '../../render/cwn-fx.ts';
+import type { Cue } from '../../render/fight-cues.ts';
 import { FIELD_ART, FIELD_TRIM, type FigureArt } from '../../render/field-art.ts';
 import type { ChaseArt } from '../../render/chase-art.ts';
 import { VehicleArt } from './VehicleArt.tsx';

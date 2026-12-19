@@ -1,0 +1,162 @@
+/* The two sides face across the gap between rows. Only the drawing moves. */
+.battlefield .slot {
+  --forward: -1;
+  --pace: ease-out;
+}
+
+.battlefield .far .slot {
+  --forward: 1;
+}
+
+.strike-mark {
+  position: absolute;
+  pointer-events: none;
+  right: 5px;
+  top: 5px;
+  width: 16px;
+  height: 12px;
+  background: var(--gold);
+  clip-path: polygon(0 55%, 50% 0, 100% 55%, 100% 100%, 50% 50%, 0 100%);
+}
+
+/* A fighter who also takes a blow needs room for the result above the arrow. */
+.slot:has(> .fx) .strike-mark {
+  top: 2rem;
+}
+
+.far .strike-mark {
+  transform: rotate(180deg);
+}
+
+/* Each blow gets its own flash. Results share the space over the figure. */
+.battlefield .float {
+  top: 3px;
+  right: 3px;
+  padding: 1px 3px;
+  background: #100e0ce6;
+  font-size: 1.35rem;
+  white-space: nowrap;
+}
+
+.battlefield :is(.shock, .turned).float {
+  font-size: min(1.15rem, 16px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .battlefield .figure {
+    transform-origin: center bottom;
+    animation: var(--motion, none);
+  }
+
+  .battlefield .slot:has(> .figure.pixel) {
+    --pace: steps(5);
+  }
+
+  .strike-mark {
+    opacity: 0;
+    animation: strike-signal 180ms ease-out;
+  }
+
+  .battlefield .fx {
+    animation: fx-flash 180ms var(--pace) var(--land);
+  }
+
+  .battlefield .float {
+    opacity: 0;
+    animation: strike-result 1.6s var(--pace) var(--land);
+  }
+
+  .battlefield .fx:has(+ .fx) .float {
+    animation: strike-hold var(--until-next) linear var(--land);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battlefield .fx:has(+ .fx) {
+    display: none;
+  }
+
+  .battlefield .slot.changed {
+    animation: none;
+  }
+}
+
+@keyframes strike-signal {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes strike-result {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes strike-hold {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes strike-attack {
+  38% {
+    transform: translateY(calc(var(--forward) * 6px)) skewX(-6deg);
+    filter: brightness(1.65);
+  }
+}
+
+@keyframes strike-hit {
+  30% {
+    transform: translateY(calc(var(--forward) * -5px)) rotate(8deg);
+    filter: brightness(1.85);
+  }
+}
+
+@keyframes strike-miss {
+  40% {
+    transform: translateX(-5px) skewX(12deg) scaleY(0.86);
+  }
+}
+
+@keyframes strike-turned {
+  40% {
+    transform: scaleY(0.9);
+    filter: drop-shadow(0 0 3px #b9eaff);
+  }
+}
+
+@keyframes strike-shock {
+  20%,
+  65% {
+    transform: translateX(-2px);
+    filter: brightness(1.65);
+  }
+  42% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes strike-harm {
+  40% {
+    transform: scaleY(0.84);
+    filter: brightness(1.6);
+  }
+}
+
+@keyframes strike-heal {
+  45% {
+    transform: translateY(-2px);
+    filter: drop-shadow(0 0 3px #aaff91);
+  }
+}

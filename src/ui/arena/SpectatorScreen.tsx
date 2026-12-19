@@ -23,7 +23,7 @@ export function SpectatorScreen(props: {
 }) {
   const [session, setSession] = useState<Session>(() => ({
     battle: startBattle(props.setup),
-    changes: { logFrom: 0, ids: new Set(), floats: new Map() },
+    changes: { logFrom: 0, ids: new Set() },
     result: null,
   }));
   const [playing, setPlaying] = useState(false);
@@ -89,7 +89,7 @@ export function SpectatorScreen(props: {
           far={sideView(b, 'enemy')}
           near={sideView(b, 'party')}
           changedIds={changes.ids}
-          floats={changes.floats}
+          effects={changes.effects}
           batchKey={changes.logFrom}
         />
         <div class="fight-side">

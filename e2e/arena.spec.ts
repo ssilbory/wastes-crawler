@@ -75,6 +75,8 @@ test('watches a monster vs monster fight to the end', async ({ page }, testInfo)
   // Step once, then play the rest at speed, unless the first round already settled it.
   await page.getByRole('button', { name: 'Step round' }).click();
   await expect(page.getByRole('region', { name: 'Battle log' })).toContainText('Round 1:');
+  await expect(page.locator('.battlefield .strike-mark').first()).toBeAttached();
+  await expect(page.locator('.battlefield .float').first()).toBeAttached();
   const play = page.getByRole('button', { name: 'Play' });
   if (await play.isVisible()) {
     await page.getByRole('combobox', { name: 'Speed' }).selectOption({ label: 'Fast' });
