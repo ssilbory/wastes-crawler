@@ -75,6 +75,12 @@ test('fights a bout in the town arena for the prize', async ({ page }, testInfo)
     .click();
   await page.getByRole('button', { name: 'Auto-resolve' }).click();
   await expect(page.getByRole('status')).toBeVisible();
+  const party = page.locator('.near .strike-mark');
+  const hits = page.locator('.far .slot.gone .float.hit');
+  await expect(party).toHaveCount(2);
+  await expect(hits).toHaveCount(2);
+  await expect(party.nth(1)).toHaveCSS('animation-delay', '0.18s');
+  await expect(hits.nth(1)).toHaveCSS('animation-delay', '0.27s');
   await page.screenshot({ path: testInfo.outputPath('arena-bout.png'), fullPage: true });
   await page.getByRole('button', { name: 'Back to town' }).click();
   await expect(page.getByRole('heading', { name: 'Rubblegate' })).toBeVisible();

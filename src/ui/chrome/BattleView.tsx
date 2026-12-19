@@ -8,7 +8,7 @@ import { answerRoadExit, roadExit } from '../../game/cwn/combat/driving.ts';
 import type { Battle } from '../../game/cwn/combat/types.ts';
 import { roundDelay } from '../../game/settings.ts';
 import { commandsFor, inHand, ordersFor, weaponsOf } from '../../render/cwn-commands.ts';
-import { battleEffects } from '../../render/cwn-fx.ts';
+import { battleEffects } from '../../render/fight-cues.ts';
 import {
   actorsOf,
   fieldSide,

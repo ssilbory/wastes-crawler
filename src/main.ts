@@ -13,6 +13,7 @@ import './ui/arena/setup.css';
 import './ui/arena/fight.css';
 import './ui/arena/fight-fx.css';
 import './ui/arena/fight-pixel.css';
+import './ui/arena/fight-motion.css';
 import './ui/world/layout.css';
 import './ui/world/world.css';
 import './ui/world/map-key.css';

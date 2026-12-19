@@ -1,3 +1,4 @@
+import defaults from '../data/content/settings-defaults.json' with { type: 'json' };
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 // docs/presentation-plan.md, V3: the fight shows its odds before every attack, the turns left in
@@ -11,7 +12,12 @@ async function addMonster(picker: Locator, monster: string, row: string) {
   await picker.getByRole('button', { name: `Add to ${row}` }).click();
 }
 
-async function startFight(page: Page) {
+async function startFight(
+  page: Page,
+  seed = 'fight-fx',
+  front = 'Thug or Militia (HD 1, AC 13)',
+  rear = 'Veteran Soldier (HD 1, AC 13)',
+) {
   await page.goto('/#/arena');
   await page.getByLabel('Import character files').setInputFiles(starters);
   const slots: [string, string][] = [
@@ -23,10 +29,10 @@ async function startFight(page: Page) {
   for (const [slot, name] of slots)
     await page.getByRole('combobox', { name: slot }).selectOption({ label: name });
   const enemies = page.getByRole('region', { name: 'Enemies' });
-  await addMonster(enemies, 'Thug or Militia (HD 1, AC 13)', 'front row');
-  await addMonster(enemies, 'Thug or Militia (HD 1, AC 13)', 'front row');
-  await addMonster(enemies, 'Veteran Soldier (HD 1, AC 13)', 'second row');
-  await page.getByRole('textbox', { name: 'Seed (optional)' }).fill('fight-fx');
+  await addMonster(enemies, front, 'front row');
+  await addMonster(enemies, front, 'front row');
+  if (rear) await addMonster(enemies, rear, 'second row');
+  await page.getByRole('textbox', { name: 'Seed (optional)' }).fill(seed);
   await page.getByRole('button', { name: 'Start fight' }).click();
 }
 
@@ -54,7 +60,14 @@ test('shows the odds and turn order, and floats each blow', async ({ page }, tes
 
   // The blow, and every turn after it up to the next command, floats off the slots it lands on.
   await target.click();
-  await expect(page.locator('.slot .float').first()).toBeAttached();
+  const snag = page.locator('.near .slot').filter({ hasText: 'Snag' });
+  await expect(snag.locator('.strike-mark')).toHaveCSS('animation-delay', '0s');
+  await expect(snag.locator('canvas.figure')).toHaveCSS('animation-name', 'strike-attack');
+  const landing = page.locator('.far .slot.gone').filter({ hasText: 'Thug or Militia [1-1]' });
+  await expect(landing.locator('.figure')).toHaveCSS('animation-name', 'strike-hit');
+  await expect(landing.locator('.fx.struck')).toHaveCSS('animation-delay', '0.09s');
+  await expect(landing.locator('.float.hit')).toHaveCSS('animation-delay', '0.09s');
+  await expect(landing.locator('.float.hit')).toHaveText('-6');
   await page.screenshot({ path: testInfo.outputPath('fight-floats.png'), fullPage: true });
 
   // The log shows one side's turns at a time.
@@ -96,4 +109,74 @@ test('trades places with an ally, and holds a turn until after another', async (
   await expect(menu.getByRole('heading')).toHaveText('Snag’s turn');
   // Snag can't hold twice in one round.
   await expect(menu.getByRole('button', { name: /Hold$/ })).toHaveCount(0);
+});
+
+test('interrupts the last exchange when picking the next attack on a phone', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.addInitScript(
+    (settings) => {
+      localStorage.setItem('wastes-crawler.settings', JSON.stringify(settings));
+    },
+    { ...defaults.settings, graphics: 'vector' },
+  );
+  await startFight(page);
+  const grukk = page.locator('.near .slot').filter({ hasText: 'Grukk' });
+  await expect(grukk.locator('.float')).toHaveText(['-4', 'miss']);
+  await expect(grukk.locator('.figure')).toHaveCSS('animation-name', 'strike-hit, strike-miss');
+  await expect(grukk.locator('.fx.missed')).toHaveCSS('animation-delay', '0.27s');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(grukk.locator('.float:visible')).toHaveText(['miss']);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const menu = page.getByRole('region', { name: 'Commands' });
+  await menu.locator('button.cmd.attack').first().click();
+  await page
+    .getByRole('button', { name: /^Target / })
+    .first()
+    .click();
+  const actor = page.locator('.near .slot:has(.strike-mark)').first();
+  await expect(actor.locator('svg.figure')).toHaveCSS('animation-name', /strike-attack/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(actor.locator('.strike-mark').first()).toHaveCSS('opacity', '1');
+  await expect(actor.locator('svg.figure')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.far .float:visible').first()).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.far .slot.gone:has(.float)')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.far .float.hit')).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: testInfo.outputPath('phone-results.png'), fullPage: true });
+  await menu.locator('button.cmd.attack').first().click();
+  await expect(page.locator('.slot .strike-mark, .slot .fx')).toHaveCount(0);
+  await page.keyboard.press('Backspace');
+  await expect(page.locator('.slot .strike-mark, .slot .fx')).toHaveCount(0);
+});
+
+test('clears the opening blows while auto-resolve waits for its first round', async ({ page }) => {
+  await page.addInitScript(
+    (settings) => {
+      localStorage.setItem('wastes-crawler.settings', JSON.stringify(settings));
+    },
+    { ...defaults.settings, combatSpeed: 'slow' },
+  );
+  await startFight(page);
+  const effects = page.locator('.slot .strike-mark, .slot .fx');
+  await expect(effects.first()).toBeAttached();
+  await page.getByRole('button', { name: 'Auto-resolve' }).click();
+  await expect(effects).toHaveCount(0);
+  await expect(effects.first()).toBeAttached();
+});
+
+test('shows the shield block before the second blow deals Shock', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await startFight(page, 'block-0', 'Barbarian Warlord (HD 8, AC 16)', '');
+  const snag = page.locator('.near .slot').filter({ hasText: 'Snag' });
+  await expect(snag.locator('.figure')).toHaveCSS('animation-name', 'strike-turned, strike-shock');
+  await expect(snag.locator('.float.turned')).toHaveCSS('animation-delay', '0.45s');
+  await expect(snag.locator('.fx.struck')).toHaveCSS('animation-delay', '0.63s');
+  await expect(snag.locator('.float.shock')).toHaveCSS('animation-delay', '0.63s');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(snag.locator('.float:visible')).toHaveText(['-7 Shock']);
+  await expect(page.getByRole('region', { name: 'Battle log' })).toContainText(
+    "Snag's shield turns",
+  );
+  await page.screenshot({ path: testInfo.outputPath('phone-shock.png') });
 });
