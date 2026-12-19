@@ -56,11 +56,17 @@ test('shows installed mods through damage, camp repairs and stripping', async ({
   await openTab(page, 'Garage');
   await expect(inGarage).toBeInViewport();
   expect(await pixels(inGarage)).toBe(stock);
+  const stripSeats = async () => {
+    const installed = await pickRow(page, /^On the rig: Extra Seating/);
+    await installed.getByRole('button', { name: 'Strip it' }).click();
+  };
+  await stripSeats();
+  const withoutSeats = await pixels(inGarage);
+  expect(withoutSeats).not.toBe(stock);
   await mods.getByLabel('Pay the garage in').selectOption('credits');
   const seating = await pickRow(page, /^Build: Extra Seating/);
   await seating.getByRole('button', { name: 'Build' }).click();
-  const fitted = await pixels(inGarage);
-  expect(fitted).not.toBe(stock);
+  expect(await pixels(inGarage)).toBe(stock);
   async function damage(hp: number) {
     await page.evaluate((hp) => {
       const key = 'wastes-crawler.chrome.world';
@@ -73,7 +79,7 @@ test('shows installed mods through damage, camp repairs and stripping', async ({
     await button('Crew and rig').click();
     await openTab(page, 'Rig');
     await expect(sheet).toContainText(`${hp}/35`);
-    expect(await pixels(truck)).not.toBe(fitted);
+    expect(await pixels(truck)).not.toBe(stock);
   }
   await damage(4);
   await page.setViewportSize({ width: 320, height: 568 });
@@ -89,11 +95,10 @@ test('shows installed mods through damage, camp repairs and stripping', async ({
   await button('Crew and rig').click();
   await openTab(page, 'Rig');
   await expect(sheet).toContainText('35/35');
-  expect(await pixels(truck)).toBe(fitted);
+  expect(await pixels(truck)).toBe(stock);
   await openTab(page, 'Garage');
-  const installed = await pickRow(page, /^On the rig: Extra Seating/);
-  await installed.getByRole('button', { name: 'Strip it' }).click();
-  expect(await pixels(inGarage)).toBe(stock);
+  await stripSeats();
+  expect(await pixels(inGarage)).toBe(withoutSeats);
 
   // An Ace Driver's free mod is saved separately from the garage-built copies.
   await page.evaluate(() => {
@@ -107,7 +112,7 @@ test('shows installed mods through damage, camp repairs and stripping', async ({
   await button('Crew and rig').click();
   await openTab(page, 'Rig');
   await expect(sheet).toContainText('Extra Seating (an Ace Driver’s free mod');
-  expect(await pixels(truck)).toBe(fitted);
+  expect(await pixels(truck)).toBe(stock);
 });
 
 test.describe('on a short phone with large text', () => {

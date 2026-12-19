@@ -48,7 +48,8 @@ describe('garage side views', () => {
     );
     expect(draw({ fittings, mods: all }).equals(before)).toBe(true);
     expect(draw({ mods: [] }).equals(draw())).toBe(false);
-    expect(draw({ mods: [...stock.mods, 'extra-seating'] }).equals(draw())).toBe(false);
+    const withoutSeats = stock.mods.filter((id) => id !== 'extra-seating');
+    expect(draw({ mods: withoutSeats }).equals(draw())).toBe(false);
     expect(draw({ fittings: stock.fittings.filter((x) => x !== 'ram-plate') }).equals(draw())).toBe(
       false,
     );
