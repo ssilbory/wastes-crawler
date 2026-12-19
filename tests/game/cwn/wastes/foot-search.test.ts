@@ -95,4 +95,19 @@ describe('searching a hex for scrap on foot', () => {
     expect(searchForScrap(ctx, w, s([]))).toBeNull();
     expect(w.over).toBe(true);
   });
+
+  it('has the next best search if the hours kill the best searcher', () => {
+    const w = onFoot();
+    w.infected = ['scout'];
+    w.strain = { scout: 100 };
+    expect(searchForScrap(ctx, w, s([6, 6, 1]))).toBeNull();
+    expect(w.over).toBe(false);
+    expect(w.log.at(-1)).toMatch(/^a searches the hex for scrap/);
+    const down = onFoot();
+    down.infected = ['scout'];
+    down.strain = { scout: 100 };
+    down.crew = down.crew.map((o) => (o.id === 'a' ? { ...o, hp: 0 } : o));
+    expect(searchForScrap(ctx, down, s([]))).toBeNull();
+    expect(down.log.at(-1)).toBe('No one in the party is left on their feet to search.');
+  });
 });

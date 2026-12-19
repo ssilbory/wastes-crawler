@@ -23,14 +23,16 @@ export function raidProblem(ctx: WastesContext, w: WastesWorld): string | null {
   const h = hideoutAt(ctx, w, w.position);
   if (!h) return 'there’s no known camp here';
   if (hideoutState(w, h).taken) return `${campName(h)} has fallen already`;
+  if (w.away?.ride) return 'the party is in a vehicle: drive it to the rig, or leave it';
   return onFoot(w) ? null : 'park the rig and go on foot';
 }
 
-/** An earlier raid's survivors go back to bed and cameras forget; sprung traps stay gone. */
+/** An earlier raid's survivors go back to bed and cameras forget; traps stay as they were. */
 function resettle(w: WastesWorld, id: string): void {
   const site = w.sites[id] as SiteState;
   const done = site.done.filter((k) => !k.endsWith(':foes'));
-  w.sites = { ...w.sites, [id]: { ...site, done, spotted: [] } };
+  const spotted = site.spotted.filter((k) => !k.endsWith(':camera'));
+  w.sites = { ...w.sites, [id]: { ...site, done, spotted } };
 }
 
 /** Goes into the camp here on foot: by night it sleeps, and by day it's awake. */

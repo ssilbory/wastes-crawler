@@ -146,7 +146,10 @@ describe('siphoning a wreck on foot', () => {
     expect(footFuelMost(c, w)).toBe(c.content.fuel.footUnits);
     expect(siphonWreck(c, w, scriptedRng([5, 2]))).toBeNull();
     expect([w.away?.fuel, w.rig.spare, w.siphoned]).toEqual([2, 0, { tiny: ['2,1'] }]);
-    expect(w.log.at(-1)).toBe('The party siphons 2 fuel from the wreck.');
+    expect(w.log.slice(-2)).toEqual([
+      'The party siphons 2 fuel from the wreck.',
+      'The party can carry no more fuel and leaves 3 behind.',
+    ]);
     w.position = { col: 3, row: 1 };
     expect(roomForFuel(c, w)).toBe(false);
     expect(siphonWreck(c, w, scriptedRng([]))).toBe('no room for more fuel');

@@ -45,7 +45,7 @@ export function barterFuel(ctx: WastesContext, w: WastesWorld, units: number): s
   if (!site) return 'no one here trades fuel';
   if (!Number.isFinite(units) || units <= 0) return 'enter a positive amount of fuel';
   const room = fuelSpace(ctx, w);
-  if (room.fuel + room.spare <= 1e-9) return noRoomForFuel(w);
+  if (room.fuel + room.spare <= 1e-9) return noRoomForFuel(ctx, w);
   const left = barterLeft(ctx, w) as number;
   if (left <= 1e-9) return 'they won’t trade more fuel today';
   if (units > left + 1e-9) return `they’ll trade ${shownUnits(left)} units at most`;

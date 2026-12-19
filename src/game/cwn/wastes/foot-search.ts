@@ -42,12 +42,17 @@ export function searchForScrap(ctx: WastesContext, w: WastesWorld, rng: Rng): st
   const why = searchProblem(ctx, w);
   if (why) return why;
   const { away } = w;
-  const o = searcher(ctx, w) as Operator;
   const key = here(w);
   const hexes = w.searched?.day === w.day ? w.searched.hexes : [];
   w.searched = { day: w.day, hexes: [...hexes, key] };
   passSteps(ctx, w, ctx.content.camp.searchSteps);
   if (w.over || w.away !== away) return null;
+  // The hours searching can kill the one who would have searched.
+  const o = searcher(ctx, w);
+  if (!o) {
+    addLog(w, 'No one in the party is left on their feet to search.');
+    return null;
+  }
   const dc = jobDifficulty(ctx, w);
   const score = jobCheck(ctx, o, 'scavenge', rng);
   const { scrap } = scavengeFind(rng, score, dc, ctx.content.camp);

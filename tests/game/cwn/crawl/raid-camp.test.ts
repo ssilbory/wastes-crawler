@@ -55,6 +55,16 @@ describe('going into a camp', () => {
     const busy = byCamp();
     busy.encounter = { entry: 0, count: 1, hostile: true, scouted: false, caught: false };
     expect(raidProblem(ctx, busy)).toBe('deal with the encounter first');
+    const riding = byCamp();
+    (riding.away as NonNullable<typeof riding.away>).ride = {
+      model: 'car',
+      hp: 3,
+      fuel: 1,
+      fault: true,
+    };
+    expect(raidProblem(ctx, riding)).toBe(
+      'the party is in a vehicle: drive it to the rig, or leave it',
+    );
   });
 
   it('goes in by night with the camp asleep, its vehicle parked', () => {
@@ -88,11 +98,12 @@ describe('going back into a camp', () => {
   it('finds the survivors back in their bunks and the cameras watching anew', () => {
     const w = raiding();
     const site = w.sites[JACKALS] as NonNullable<(typeof w.sites)[string]>;
-    w.sites[JACKALS] = { ...site, done: ['0:1,1:foes', '0:2,2:trap'], spotted: ['0:3,3:camera'] };
+    const spotted = ['0:3,3:camera', '0:4,4:trap'];
+    w.sites[JACKALS] = { ...site, done: ['0:1,1:foes', '0:2,2:trap'], spotted };
     w.crawl = null;
     w.hideouts = { [JACKALS]: { taken: false, defendersLeft: 3, ran: false } };
     expect(raidCamp(ctx, w)).toBeNull();
-    expect(w.sites[JACKALS]).toMatchObject({ done: ['0:2,2:trap'], spotted: [] });
+    expect(w.sites[JACKALS]).toMatchObject({ done: ['0:2,2:trap'], spotted: ['0:4,4:trap'] });
     expect(raidOf(w).pool).toBe(3);
   });
 });

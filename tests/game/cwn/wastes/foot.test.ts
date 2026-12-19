@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { barterFuel } from '../../../../src/game/cwn/wastes/barter.ts';
-import { storeFuel, fuelSpace } from '../../../../src/game/cwn/wastes/fuel.ts';
+import { fuelSpace, noRoomForFuel, storeFuel } from '../../../../src/game/cwn/wastes/fuel.ts';
 import { travelTo } from '../../../../src/game/cwn/wastes/journey.ts';
 import { lowFuel } from '../../../../src/game/cwn/wastes/low-fuel.ts';
 import { roadMapOffer } from '../../../../src/game/cwn/wastes/road-maps.ts';
@@ -87,12 +87,14 @@ describe('a party on foot', () => {
     expect(refuel(calm, w, 'credits')).toBeNull();
     expect(away(w).fuel).toBeCloseTo(most);
     expect(w.log.at(-1)).toMatch(/^The party fills up at The Gate/);
-    expect(refuel(calm, w, 'credits')).toBe('the jerrycans are full');
+    expect(refuel(calm, w, 'credits')).toBe('the party can carry no more fuel');
     expect(storeFuel(calm, w, 2.25, 'spare')).toBe(0);
     expect(w.log.at(-1)).toBe('The party can carry no more fuel and leaves 2.3 behind.');
     w.rig.spare = calm.content.fuel.spareUnits - 1;
     away(w).fuel = 0.5;
     expect(fuelSpace(calm, w)).toEqual({ fuel: 0, spare: 0.5 });
+    w.rig.spare += 0.5;
+    expect(noRoomForFuel(calm, w)).toBe('the jerrycans are full');
     expect(barterFuel(calm, w, 1)).toBe('no one here trades fuel');
   });
 

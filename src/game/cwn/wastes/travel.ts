@@ -167,7 +167,7 @@ export function refuel(
   if (!site?.services.fuel) return 'there’s no fuel for sale here';
   const room = fuelSpace(ctx, w);
   const capacity = room.fuel + room.spare;
-  if (capacity <= 1e-9) return noRoomForFuel(w);
+  if (capacity <= 1e-9) return noRoomForFuel(ctx, w);
   if (amount !== undefined && (!Number.isFinite(amount) || amount <= 0))
     return 'enter a positive amount of fuel';
   if (amount !== undefined && amount > capacity + 1e-9) return 'that much fuel won’t fit';

@@ -124,7 +124,7 @@ export const WastesWorldSchema = z.strictObject({
             .optional(),
         })
         .nullable(),
-      /** A raid: alert 0-3, defenders left, the runner's round, the vehicle; drops old byDay. */
+      /** A raid: alert 0-3, defenders left, the runner's round, the vehicle. */
       raid: z
         .object({
           hideout: IdSchema,
