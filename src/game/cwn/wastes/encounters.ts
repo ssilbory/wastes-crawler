@@ -10,10 +10,11 @@ import { bringBackPassengers } from './parting.ts';
 import { syncJobs } from '../jobs/progress.ts';
 import { encounterKey, noteBeaten } from './known-foes.ts';
 import { onFoot, partyRides, rigCrew, rigGuards } from './party.ts';
-import { tableOf } from './meetings.ts';
+import { raidedCamp, tableOf } from './meetings.ts';
 import { beaten, defendersFell, nextFight } from './rig-fights.ts';
 import { salvage, spoils } from './spoils.ts';
 import { shedFuel } from './fuel.ts';
+import { endVehicleRaid } from './vehicle-raid.ts';
 import { addLog, type WastesContext } from './world.ts';
 
 export { beginFight } from './begin-fight.ts';
@@ -46,17 +47,21 @@ const guardsLeft = (w: WastesWorld, away: WastesWorld['away'], foot: boolean): b
  * Brings a finished fight back to the world (aftermath.ts). Beaten foes leave bullets, scrap,
  * and fuel, and free whoever they held. A beaten crew ends the game, but a split one may go on
  * (rig-night.ts); guards left at a rig whose operators all died fight on alone (rig-fights.ts).
+ * A vehicle raid settles with its camp (vehicle-raid.ts).
  */
 export function endFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng): void {
   const { away } = w;
   const enc = w.encounter as NonNullable<WastesWorld['encounter']>;
   const foot = onFoot(w);
+  const camp = raidedCamp(ctx, enc);
   const e = tableOf(ctx, w)[enc.entry] as WastesRoadLine;
   bringBackCrew(w, b, rng);
   bringBackPassengers(ctx, w, b, rng);
   shedFuel(ctx, w);
   // A party all dead left play, and the loot, to those at the rig (losses.ts).
-  if (b.winner === 'party' && !b.escaped && !w.over && w.away === away) {
+  const won = b.winner === 'party' && !b.escaped && !w.over && w.away === away;
+  if (camp) endVehicleRaid(ctx, w, b, camp, won, rng);
+  else if (won) {
     noteBeaten(w, [encounterKey(e)]);
     spoils(ctx, w, b, e, rng);
     salvage(ctx, w, b, rng);

@@ -2,13 +2,13 @@
 // src/game/world/difficulty.ts): the crew as it stands fights it many times on auto-resolve. Each
 // trial runs on its own copy of the parts of the world a fight reads, and a stream seeded from
 // them, never the world or its RNG. The trials run a slice at a time, so the page can paint between.
-import type { WastesEncounter, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { createRng } from '../../../rules/rng.ts';
 import { autoResolve, toPartyTurn } from '../combat/ai.ts';
 import { answerRoadExit, roadExit } from '../combat/driving.ts';
 import type { Status } from '../combat/types.ts';
 import { beginFight } from './begin-fight.ts';
-import { viewOf } from './map.ts';
+import { encounterLine } from './meetings.ts';
 import { groupRides } from './party-side.ts';
 import type { WastesContext } from './world.ts';
 
@@ -67,6 +67,7 @@ export function threatKey(w: WastesWorld): string | null {
     enc.scouted,
     ...(enc.ambush ? [enc.ambush] : []),
     ...(enc.group ? [enc.group] : []),
+    ...(enc.raid ? [enc.raid] : []),
   ];
   return JSON.stringify({ ...fightInputs(w), encounter });
 }
@@ -77,13 +78,15 @@ export const threatSeed = (key: string): string =>
 
 /**
  * The fights the encounter panel offers (EncounterPanel.tsx): on foot or from the working rig or
- * kept vehicle against foes on foot, else the one fight, as when foes hit the camp unseen (Camp).
+ * kept vehicle against foes on foot, else the one fight, as when foes hit the camp unseen (Camp)
+ * or the crew drives into a camp (Vehicle raids).
  */
 export function fightWays(ctx: WastesContext, w: WastesWorld): FightWay[] {
   const enc = w.encounter;
   if (!enc) return [];
-  const line = viewOf(ctx.content, w.map).map.encounters[enc.entry] as WastesEncounter;
-  return !line.ride && groupRides(w) && enc.ambush !== 'surprised' ? ['foot', 'rig'] : ['only'];
+  const line = encounterLine(ctx, w, enc);
+  const either = !line.ride && !enc.raid && groupRides(w) && enc.ambush !== 'surprised';
+  return either ? ['foot', 'rig'] : ['only'];
 }
 
 /** Trial fights under way: a copy of what they read, each way's tally, and how many have run. */

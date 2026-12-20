@@ -37,7 +37,7 @@ export function paceOf(ctx: WastesContext, w: WastesWorld) {
 }
 
 /** What stops the vehicles of the group being played from driving, or null. */
-function rigStopped(ctx: WastesContext, w: WastesWorld): string | null {
+export function rigStopped(ctx: WastesContext, w: WastesWorld): string | null {
   const v = partyVehicle(w);
   if (v && onFoot(w)) {
     if (v.hp === 0) return `${theVehicle(ctx, v)} is disabled: leave it behind to go on on foot`;

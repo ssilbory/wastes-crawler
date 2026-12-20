@@ -12,19 +12,16 @@ import { vehicleStats } from '../vehicles.ts';
 import { hired } from '../combat/harm.ts';
 import { bringBackCrew } from './aftermath.ts';
 import { bringBackPassengers } from './parting.ts';
-import { viewOf } from './map.ts';
 import { partyRides, present, walking } from './party.ts';
-import { foeSkill } from './meetings.ts';
+import { encounterLine, foeSkill } from './meetings.ts';
 import { defendersFell, nextFight } from './rig-fights.ts';
 import { footFoes } from './road-fight.ts';
 import { crewSide, groupRides, guardSide, passengerSide, RIG, rigFights } from './party-side.ts';
 import { slowest } from '../../../rules/cwn/convoy.ts';
 import { addLog, type WastesContext } from './world.ts';
 
-const lineOf = (ctx: WastesContext, w: WastesWorld) =>
-  viewOf(ctx.content, w.map).map.encounters[
-    (w.encounter as NonNullable<WastesWorld['encounter']>).entry
-  ] as WastesEncounter;
+const lineOf = (ctx: WastesContext, w: WastesWorld): WastesEncounter =>
+  encounterLine(ctx, w, w.encounter as NonNullable<WastesWorld['encounter']>);
 
 /** Why the rig, or a party's kept vehicle, can't get away now, if it can't. */
 function stuck(w: WastesWorld): string | null {

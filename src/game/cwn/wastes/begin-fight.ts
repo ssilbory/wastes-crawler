@@ -4,20 +4,23 @@ import type { WastesEncounter, WastesWorld } from '../../../data/schemas/cwn/ind
 import type { Rng } from '../../../rules/rng.ts';
 import { startBattle } from '../combat/round.ts';
 import type { Battle } from '../combat/types.ts';
-import { tableOf } from './meetings.ts';
+import { raidedCamp, tableOf } from './meetings.ts';
 import { footFoes, riders } from './road-fight.ts';
 import { crewSide, groupRides, guardSide, passengerSide } from './party-side.ts';
+import { beginVehicleRaid } from './vehicle-raid.ts';
 import type { WastesContext } from './world.ts';
 
 /**
  * The fight with the waiting encounter, at far range if a scout saw them coming, close otherwise.
  * The crew can ride in a working rig and kept vehicles, or a party in its own (vendor/cwn-srd/
  * 2.4.8), and yields initiative when choosing to attack foes on foot from them (Sam's call,
- * changes 2.4.2).
+ * changes 2.4.2). A vehicle raid is the camp's own fight (vehicle-raid.ts).
  */
 export function beginFight(ctx: WastesContext, w: WastesWorld, rng: Rng, fromRig = false): Battle {
   const enc = w.encounter;
   if (!enc) throw new Error('no encounter');
+  const camp = raidedCamp(ctx, enc);
+  if (camp) return beginVehicleRaid(ctx, w, rng, camp);
   const band = enc.scouted ? 'far' : 'close';
   const e = tableOf(ctx, w)[enc.entry] as WastesEncounter;
   const foes = e.ride ? riders(ctx, e, e.ride, enc.count, band) : footFoes(ctx, e, enc.count, band);

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { takeVehicle } from '../../src/game/cwn/crawl/raid-camp.ts';
 import { newWastesWorld } from '../../src/game/cwn/wastes/world.ts';
-import { driveLine, leadRows } from '../../src/render/raid-view.ts';
+import { driveInRows, driveLine, leadRows, raidDo } from '../../src/render/raid-view.ts';
 import { createRng } from '../../src/rules/rng.ts';
 import { scriptedThen } from '../helpers/scripted-rng.ts';
-import { featuresOf, JACKALS, raiding } from '../game/cwn/crawl/raid-helpers.ts';
-import { ctx, operator } from '../game/cwn/wastes/helpers.ts';
+import { byCamp, featuresOf, JACKALS, raiding } from '../game/cwn/crawl/raid-helpers.ts';
+import { ctx, kept, operator } from '../game/cwn/wastes/helpers.ts';
 
 const town = (at = { col: 2, row: 12 }) => {
   const w = newWastesWorld(ctx, [operator('a')], createRng('rows'));
@@ -58,5 +58,66 @@ describe('the drive to the rig', () => {
     (w.away as { rigAt: { col: number; row: number } }).rigAt = { col: 3, row: 15 };
     w.leads = [...w.leads, 'rust-saints-yard'];
     expect(driveLine(ctx, w)).toBe('No way to the rig keeps clear of the camps.');
+  });
+});
+
+describe('driving into a camp', () => {
+  const beside = () => {
+    const w = town({ col: 15, row: 4 });
+    w.leads = [JACKALS];
+    return w;
+  };
+
+  it('offers each held camp beside the crew, with who goes in and why it can’t', () => {
+    const w = beside();
+    expect(driveInRows(ctx, w)).toEqual([
+      {
+        key: JACKALS,
+        name: "The Chrome Jackals' camp",
+        detail: expect.stringMatching(
+          /^At 16,4, with a motorcycle parked and about \d+ holding it\.$/,
+        ) as string,
+        who: 'The rig goes in alone.',
+        problem: null,
+      },
+    ]);
+    w.fleet = [{ ...kept({ model: 'car', hp: 30, fuel: 5, fault: false }), driver: 'a' }];
+    expect(driveInRows(ctx, w)[0]).toMatchObject({
+      who: 'The crew fights from the car.',
+      problem: expect.stringMatching(/wheel/) as string,
+    });
+    w.crew.push(operator('b'));
+    expect(driveInRows(ctx, w)[0]).toMatchObject({
+      who: 'The rig and the car fight side by side.',
+      problem: null,
+    });
+    w.rig.fuel = w.rig.spare = 0;
+    expect(driveInRows(ctx, w)[0]?.problem).toMatch(/^[A-Z].*fuel.*\.$/);
+    w.position = { col: 2, row: 12 };
+    expect(driveInRows(ctx, w)).toEqual([]);
+  });
+
+  it('names no one going in for a party on foot', () => {
+    const w = byCamp();
+    expect(driveInRows(ctx, w)[0]).toMatchObject({
+      who: null,
+      problem: 'The party is on foot: raid the camp on foot, or bring a vehicle.',
+    });
+  });
+
+  it('says on the encounter card how the camp comes at the crew', () => {
+    const w = beside();
+    expect(raidDo(ctx, w)).toBeNull();
+    w.encounter = { entry: 0, count: 6, hostile: true, scouted: false, caught: true };
+    expect(raidDo(ctx, w)).toBeNull();
+    w.encounter.raid = JACKALS;
+    expect(raidDo(ctx, w)).toBe(
+      "hold the Chrome Jackals' camp, and come at the rig in waves, the first in their motorcycle.",
+    );
+    w.hideouts[JACKALS] = { taken: false, defendersLeft: 2, ran: true };
+    expect(raidDo(ctx, w)).toBe("hold the Chrome Jackals' camp, and come at the rig in waves.");
+    const party = byCamp();
+    party.encounter = { ...w.encounter };
+    expect(raidDo(ctx, party)).toMatch(/come at the party in waves/);
   });
 });

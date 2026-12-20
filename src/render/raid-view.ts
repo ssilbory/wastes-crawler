@@ -1,7 +1,12 @@
-// Raider camps in words: leads and the drive to the rig (rules-adaptation.md).
-import type { WastesWorld } from '../data/schemas/cwn/index.ts';
+// Raider camps in words: leads, the drive to the rig, and driving in (rules-adaptation.md).
+import type { Hideout, WastesWorld } from '../data/schemas/cwn/index.ts';
+import { campsInReach, driveInProblem } from '../game/cwn/wastes/drive-in.ts';
+import { walking } from '../game/cwn/wastes/party.ts';
+import { fightVehicles } from './fleet-view.ts';
 import { rideNeeds } from '../game/cwn/wastes/ride-home.ts';
+import { raidedCamp } from '../game/cwn/wastes/meetings.ts';
 import {
+  campName,
   defendersTold,
   hideoutState,
   leadPrice,
@@ -39,14 +44,17 @@ export interface LeadRow {
   problem: string | null;
 }
 
+/** What's parked at a camp: its vehicle, or none if a runner drove it off. */
+const parkedAt = (ctx: WastesContext, w: WastesWorld, h: Hideout): string =>
+  hideoutState(w, h).ran
+    ? 'with its vehicle driven off'
+    : `with a ${rideName(ctx, { model: h.vehicle }).toLowerCase()} parked`;
+
 /** The camp leads a town sells, each with what buying it tells. */
 export function leadRows(ctx: WastesContext, w: WastesWorld): LeadRow[] {
   return leadsForSale(ctx, w).map((h) => {
     const known = w.leads.includes(h.id);
-    const { taken, ran } = hideoutState(w, h);
-    const parked = ran
-      ? 'with its vehicle driven off'
-      : `with a ${rideName(ctx, { model: h.vehicle }).toLowerCase()} parked`;
+    const { taken } = hideoutState(w, h);
     const state = taken ? 'taken' : known ? 'known' : dollars(leadPrice(ctx, w, h));
     const why = leadProblem(ctx, w, h.id);
     return {
@@ -54,8 +62,42 @@ export function leadRows(ctx: WastesContext, w: WastesWorld): LeadRow[] {
       name: h.name,
       line: `${h.name} · ${state}`,
       detail: known
-        ? `At ${hexKey(h)}, ${parked} and about ${defendersTold(w, h)} holding it.`
+        ? `At ${hexKey(h)}, ${parkedAt(ctx, w, h)} and about ${defendersTold(w, h)} holding it.`
         : 'The lead tells where the camp is, what it has parked, and about how many hold it.',
+      problem: why && sentence(why),
+    };
+  });
+}
+
+/** What a camp driven into does, on the encounter card, or null for a meeting on the road. */
+export function raidDo(ctx: WastesContext, w: WastesWorld): string | null {
+  const camp = w.encounter && raidedCamp(ctx, w.encounter);
+  if (!camp) return null;
+  const vehicle = rideName(ctx, { model: camp.vehicle }).toLowerCase();
+  const first = hideoutState(w, camp).ran ? '' : `, the first in their ${vehicle}`;
+  return `hold ${campName(camp)}, and come at the ${w.away ? 'party' : 'rig'} in waves${first}.`;
+}
+
+export interface DriveInRow {
+  key: string;
+  name: string;
+  /** Where it is, what's parked there, and about how many hold it. */
+  detail: string;
+  /** Which of the crew's vehicles go in, or null for a party on foot. */
+  who: string | null;
+  /** Why the crew can't drive in now, as a sentence, or null. */
+  problem: string | null;
+}
+
+/** The held camps the crew can drive into from here, each with why it can't now. */
+export function driveInRows(ctx: WastesContext, w: WastesWorld): DriveInRow[] {
+  return campsInReach(ctx, w).map((h) => {
+    const why = driveInProblem(ctx, w, h.id);
+    return {
+      key: h.id,
+      name: h.name,
+      detail: `At ${hexKey(h)}, ${parkedAt(ctx, w, h)} and about ${defendersTold(w, h)} holding it.`,
+      who: walking(w) ? null : (fightVehicles(ctx, w) ?? 'The rig goes in alone.'),
       problem: why && sentence(why),
     };
   });

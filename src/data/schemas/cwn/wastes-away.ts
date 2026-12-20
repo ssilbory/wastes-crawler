@@ -19,6 +19,8 @@ export const EncounterSchema = z.strictObject({
   ambush: z.enum(['spotted', 'surprised']).optional(),
   /** Whose it is while the crew is split; missing means the party's. */
   group: z.enum(['party', 'rig']).optional(),
+  /** A vehicle raid: the held camp driven into, whose defenders these are (Vehicle raids). */
+  raid: IdSchema.optional(),
 });
 export type Encounter = z.infer<typeof EncounterSchema>;
 
