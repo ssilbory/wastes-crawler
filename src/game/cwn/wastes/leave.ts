@@ -6,7 +6,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { syncJobs } from '../jobs/progress.ts';
 import { partWithFreed } from './captives.ts';
 import { footFuelMost } from './fuel.ts';
-import { addRide, modelOf, seat, theVehicle } from './fleet.ts';
+import { addRide, fleetStats, seat, theVehicle } from './fleet.ts';
 import { guardsOf, needsRig, party } from './party.ts';
 import { driveScore } from './party-side.ts';
 import { operatorCombatant } from '../combat/setup.ts';
@@ -48,7 +48,7 @@ export function leaveProblem(
   if (v === undefined) return 'there’s no such vehicle';
   if (v?.hp === 0) return `${theVehicle(ctx, v)} is disabled: a garage repairs it`;
   const goers = [...w.crew, ...guardsOf(w)].filter((x) => !stay.includes(x.id)).length;
-  const seats = v && modelOf(ctx, v).crew;
+  const seats = v && fleetStats(ctx, w, v).crew;
   if (v && goers > (seats as number)) return `${theVehicle(ctx, v)} seats ${seats}`;
   const most = v ? w.rig.spare : Math.min(w.rig.spare, footFuelMost(ctx, w, stay));
   return fuel >= 0 && fuel <= most ? null : `take from 0 to ${most} fuel`;

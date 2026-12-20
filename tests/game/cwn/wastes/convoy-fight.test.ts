@@ -50,6 +50,18 @@ function convoy(entry = ROAD) {
 }
 
 describe('a convoy in a road fight', () => {
+  it('fights a kept vehicle with its guns and working mods (CWN 3.9.4)', () => {
+    const w = convoy();
+    const v = nth(w.fleet, 0);
+    v.weapons = ['rifle'];
+    v.mods = ['augmented-armor', 'reinforced-chassis'];
+    v.backlog = { 'reinforced-chassis': 1 };
+    const fought = crewSide(ctx, w, 'close', true).find((c) => c.id === 'fleet-vehicle-1');
+    // Augmented Armor's +3 works; Reinforced Chassis is out of upkeep and adds no hit points.
+    expect(fought).toMatchObject({ armor: 6 + 3, maxHp: 30 });
+    expect(fought?.weapons?.map((x) => x.id)).toEqual(['rifle']);
+  });
+
   it('puts each driven kept vehicle in beside the rig, its driver and riders aboard', () => {
     const w = convoy();
     expect(fleetInFight(w).map((v) => v.uid)).toEqual(['vehicle-1']);

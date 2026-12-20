@@ -2,8 +2,8 @@
 // Cities_Without_Number_SRD_v1.0.txt 3.9.0): who drives and rides in each, towing, leaving one.
 import type { FleetVehicle, Operator, Ride, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { overTow, towRoom } from '../../../rules/cwn/convoy.ts';
-import { vehicleStats, type VehicleStats } from '../vehicles.ts';
-import { brokenDownOf, modelOf, theVehicle } from './chassis.ts';
+import type { VehicleStats } from '../vehicles.ts';
+import { brokenDownOf, fittedTankOf, hostStats, modelOf, theVehicle } from './chassis.ts';
 import { onFoot, party, partyVehicle, rigCrew } from './party.ts';
 import { busy } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
@@ -14,17 +14,17 @@ export { modelOf, theVehicle };
 export const fleetName = (ctx: WastesContext, v: Pick<FleetVehicle, 'model'>): string =>
   modelOf(ctx, v).name;
 
-/** Its numbers (3.9.0), with whatever fittings, guns, and mods it has. */
-export const fleetStats = (ctx: WastesContext, v: FleetVehicle): VehicleStats =>
-  vehicleStats(ctx.data, ctx.rules.vehicles, v);
+/** Its numbers (3.9.0), with its fittings, guns, and working mods (3.9.4). */
+export const fleetStats = (ctx: WastesContext, w: WastesWorld, v: FleetVehicle): VehicleStats =>
+  hostStats(ctx, w, v.uid);
 
 /** Fuel a day of driving burns it: a tank for a vehicle its size (Sam's call, Fuel). */
 export const fleetDaily = (ctx: WastesContext, v: Pick<FleetVehicle, 'model'>): number =>
   ctx.content.fuel.tankUnits[modelOf(ctx, v).size];
 
-/** Its tank: a day of driving, or more with Supplementary Tanks (3.9.4). */
-export const fleetTank = (ctx: WastesContext, v: FleetVehicle): number =>
-  fleetDaily(ctx, v) * fleetStats(ctx, v).tankDays;
+/** Its tank: a day of driving, or more with Supplementary Tanks (3.9.4), out of upkeep or not. */
+export const fleetTank = (ctx: WastesContext, w: WastesWorld, v: FleetVehicle): number =>
+  fittedTankOf(ctx, w, v.uid);
 
 /** Its combatant id in a fight. */
 export const fleetId = (v: Pick<FleetVehicle, 'uid'>): string => `fleet-${v.uid}`;
@@ -121,7 +121,7 @@ function seatProblem(
   const seats = [driver, ...riders];
   if (new Set(seats).size !== seats.length || seats.some((id) => !group.some((o) => o.id === id)))
     return 'pick operators who are with it';
-  const crew = modelOf(ctx, v).crew;
+  const { crew } = fleetStats(ctx, w, v);
   if (seats.length > crew) return `${theVehicle(ctx, v)} seats ${crew}`;
   if (v.uid === w.away?.vehicle) return null;
   // 3.9.0: someone has to stay at the rig's wheel.

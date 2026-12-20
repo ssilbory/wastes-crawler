@@ -47,7 +47,7 @@ function fuelChip(ctx: WastesContext, w: WastesWorld): { fuel: string; fuelTitle
   const v = partyVehicle(w);
   if (away && onFoot(w) && v)
     return {
-      fuel: `Fuel ${fuelText(v.fuel)}/${fleetTank(ctx, v)} + ${fuelText(away.fuel)}`,
+      fuel: `Fuel ${fuelText(v.fuel)}/${fleetTank(ctx, w, v)} + ${fuelText(away.fuel)}`,
       fuelTitle: `Fuel in ${theVehicle(ctx, v)}’s tank, and in the party’s jerrycans`,
     };
   if (away && onFoot(w))

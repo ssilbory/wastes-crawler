@@ -13,7 +13,7 @@ import { addLog, type WastesContext } from './world.ts';
 
 /** What a garage here asks to bring a vehicle back to full hit points. */
 export const repairPrice = (ctx: WastesContext, w: WastesWorld, v: FleetVehicle): number =>
-  priceHere(ctx, w, repairBill(fleetStats(ctx, v).hp - v.hp, ctx.content.fleet.repairPerHp));
+  priceHere(ctx, w, repairBill(fleetStats(ctx, w, v).hp - v.hp, ctx.content.fleet.repairPerHp));
 
 /** What a garage here asks to mend the fault. */
 export const mendPrice = (ctx: WastesContext, w: WastesWorld, v: FleetVehicle): number =>
@@ -35,7 +35,7 @@ export function repairProblem(ctx: WastesContext, w: WastesWorld, uid: string): 
   const why = garageProblem(ctx, w, uid);
   if (why) return why;
   const v = kept(w, uid);
-  return v.hp < fleetStats(ctx, v).hp ? null : `${theVehicle(ctx, v)} has no damage`;
+  return v.hp < fleetStats(ctx, w, v).hp ? null : `${theVehicle(ctx, v)} has no damage`;
 }
 
 /** Why this vehicle's fault can't be mended now, or null. */
@@ -63,7 +63,7 @@ export function repairVehicle(
   const dollars = repairPrice(ctx, w, v);
   const unpaid = payGarage(ctx, w, dollars, pay);
   if (unpaid) return unpaid;
-  v.hp = fleetStats(ctx, v).hp;
+  v.hp = fleetStats(ctx, w, v).hp;
   addLog(w, `The garage repairs ${theVehicle(ctx, v)} for $${dollars} in ${pay}.`);
   return null;
 }

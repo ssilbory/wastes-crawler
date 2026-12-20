@@ -76,7 +76,7 @@ function seatsText(w: WastesWorld, v: FleetVehicle): string {
 /** The crew's kept vehicles, with what each can have done to it now. */
 export function fleetRows(ctx: WastesContext, w: WastesWorld): FleetRow[] {
   return w.fleet.map((v) => {
-    const max = fleetStats(ctx, v).hp;
+    const max = fleetStats(ctx, w, v).hp;
     const name = fleetName(ctx, v);
     const blocked = busy(w);
     const where =
@@ -92,7 +92,7 @@ export function fleetRows(ctx: WastesContext, w: WastesWorld): FleetRow[] {
       line: `${name} · ${v.hp}/${max} HP · ${state(w, v)}`,
       text: [
         `${v.hp}/${max} HP${v.hp === 0 ? ': disabled until a garage repairs it' : ''}.`,
-        `Fuel ${tenthDown(v.fuel).toFixed(1)}/${fleetTank(ctx, v)}${v.fault ? ', with a fault that burns double fuel' : ''}.`,
+        `Fuel ${tenthDown(v.fuel).toFixed(1)}/${fleetTank(ctx, w, v)}${v.fault ? ', with a fault that burns double fuel' : ''}.`,
         where,
         seatsText(w, v),
       ],

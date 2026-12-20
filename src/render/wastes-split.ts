@@ -1,7 +1,7 @@
 // A split Chrome Wastes crew in words (docs/rules-adaptation.md, Chrome Wastes: Leaving the rig):
 // what leaving the rig offers and costs, where it is parked, who is where, and its last night. Pure.
 import type { RigNight, WastesEncounter, WastesWorld } from '../data/schemas/cwn/index.ts';
-import { fleetName, fleetTank, modelOf, theVehicle } from '../game/cwn/wastes/fleet.ts';
+import { fleetName, fleetStats, fleetTank, theVehicle } from '../game/cwn/wastes/fleet.ts';
 import { footFuelMost, tenthDown } from '../game/cwn/wastes/fuel.ts';
 import { foeName } from '../game/cwn/wastes/meetings.ts';
 import { evenShare, leaveProblem, rejoinProblem, type Leaving } from '../game/cwn/wastes/leave.ts';
@@ -75,8 +75,8 @@ export function leaveView(ctx: WastesContext, w: WastesWorld, leaving: Leaving):
     notes: [
       ...(car
         ? [
-            `In ${theVehicle(ctx, car)} the party drives at the rig’s pace on its tank (${tenthDown(car.fuel)}/${fleetTank(ctx, car)}), then the fuel it takes, and fights from it and sleeps in it.`,
-            `${fleetName(ctx, car)} seats ${modelOf(ctx, car).crew}, and if the party is beaten it is lost.`,
+            `In ${theVehicle(ctx, car)} the party drives at the rig’s pace on its tank (${tenthDown(car.fuel)}/${fleetTank(ctx, w, car)}), then the fuel it takes, and fights from it and sleeps in it.`,
+            `${fleetName(ctx, car)} seats ${fleetStats(ctx, w, car).crew}, and if the party is beaten it is lost.`,
           ]
         : [
             `On foot a hex takes ${footSteps} eighths of a day, ${Math.floor(stepsPerDay / footSteps)} hexes a day, and burns no fuel.`,

@@ -50,11 +50,16 @@ function seat(w: WastesWorld, mounted: boolean): string | null {
   return w.rig.hp > 0 ? RIG : null;
 }
 
-/** A kept vehicle as a combatant, named for its model. */
-function fleetCombatant(ctx: WastesContext, v: FleetVehicle, band: Band): Combatant {
+/** A kept vehicle as a combatant, named for its model, with its guns and working mods. */
+function fleetCombatant(
+  ctx: WastesContext,
+  w: WastesWorld,
+  v: FleetVehicle,
+  band: Band,
+): Combatant {
   const car = vehicleCombatant(
     ctx.data,
-    fleetStats(ctx, v),
+    fleetStats(ctx, w, v),
     v.weapons,
     v.hp,
     fleetId(v),
@@ -92,7 +97,7 @@ function boardAll(ctx: WastesContext, w: WastesWorld, band: Band, ops: Combatant
   const vehicles: Combatant[] = [];
   let left = ops;
   for (const v of fleetInFight(w)) {
-    const car = fleetCombatant(ctx, v, band);
+    const car = fleetCombatant(ctx, w, v, band);
     const driver = left.find((o) => o.id === v.driver);
     const seats = onFoot(w) ? left : left.filter((o) => v.riders.includes(o.id));
     const aboard = driver
