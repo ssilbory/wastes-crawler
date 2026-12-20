@@ -21,6 +21,7 @@ export type FigureView =
       garb: 'armor' | 'robe' | 'cloak';
       held: Held;
       shield: boolean;
+      mount?: MonsterFigure;
     };
 
 /** Armor at this AC or better reads as armor rather than clothes (medium and heavy, SRD 3.4.1). */

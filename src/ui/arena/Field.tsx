@@ -100,7 +100,13 @@ function Slot(props: {
           </span>
         );
       })}
-      <span class="slot-name">{slot.label}</span>
+      <span class="fighter-name">
+        {props.active && <span class="acting" role="img" aria-label="Current turn" />}
+        {slot.ally && <span class="ally-flag" role="img" aria-label="Ally" title="Ally" />}
+        <span class="slot-name" title={slot.label}>
+          {slot.label}
+        </span>
+      </span>
       {props.reach && (
         <span class="reach-tag">{props.reach === 'melee' ? 'in reach' : 'in range'}</span>
       )}
@@ -109,7 +115,10 @@ function Slot(props: {
         <span style={{ width: `${slot.hpPercent}%` }} />
       </span>
       <span class="slot-stats">
-        HP {Math.max(0, slot.hp)}/{slot.maxHp} · AC {slot.ac}
+        <span>
+          HP {Math.max(0, slot.hp)}/{slot.maxHp}
+        </span>{' '}
+        <span>AC {slot.ac}</span>
       </span>
       {slot.conditions.length > 0 && (
         <span class="conditions">
@@ -129,13 +138,19 @@ function Slot(props: {
       data-slot={slot.id}
       style={{ '--motion': motion }}
       aria-label={`Target ${slot.label}${props.note ? `, ${props.note}` : ''}`}
+      aria-current={props.active ? 'step' : undefined}
       title={props.note}
       onClick={() => props.onPick?.(slot.id)}
     >
       {body}
     </button>
   ) : (
-    <div class={classes} data-slot={slot.id} style={{ '--motion': motion }}>
+    <div
+      class={classes}
+      data-slot={slot.id}
+      aria-current={props.active ? 'step' : undefined}
+      style={{ '--motion': motion }}
+    >
       {body}
     </div>
   );

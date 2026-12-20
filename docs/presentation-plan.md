@@ -122,6 +122,18 @@ The arena, spectator mode and campaign use the same timing as Chrome
 Wastes V15. Reduced motion keeps the arrows and each target's last result
 still until the next order. The battle log keeps the full exchange.
 
+### F1b. Fighter silhouettes
+
+Pixel and smooth fights share the same weapon profiles, stances and
+creature outlines. A rider sits on the mount while both are active.
+The linked cards keep separate HP bars, conditions and targets.
+
+A triangle beside the name marks the current turn. A pennant marks a
+party ally such as a hireling or companion. Names wrap so matching foes
+keep their row and column numbers visible. When space is tight, the
+portrait shrinks to 32 pixels or moves below the numbers so the HP bar,
+reach and attack odds have room.
+
 ## V5: combat mechanics
 
 Each with Sam's ruling in `docs/rules-adaptation.md` (Formation rules) before code.

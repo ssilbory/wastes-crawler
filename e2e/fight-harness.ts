@@ -5,7 +5,7 @@ import { seedRoster } from './chrome-fighters.ts';
 /** The harness page, built once for each worker that opens it. */
 let built: Promise<string> | undefined;
 
-async function pack(): Promise<string> {
+export async function pack(input: string): Promise<string> {
   const out = await build({
     configFile: false,
     logLevel: 'error',
@@ -14,7 +14,7 @@ async function pack(): Promise<string> {
       write: false,
       assetsInlineLimit: Infinity,
       cssCodeSplit: false,
-      rollupOptions: { input: 'e2e/harness/fight.tsx', output: { codeSplitting: false } },
+      rollupOptions: { input, output: { codeSplitting: false } },
     },
   });
   const files = [out].flat().flatMap((b) => ('output' in b ? b.output : []));
@@ -31,7 +31,7 @@ async function pack(): Promise<string> {
 
 /** Opens a fight of harness/fight.tsx: one with foes still to come, or machines to hack. */
 export async function openFight(page: Page, kind: 'waves' | 'machines', operators: object[]) {
-  built ??= pack();
+  built ??= pack('e2e/harness/fight.tsx');
   const body = await built;
   await seedRoster(page, operators);
   await page.route('**/fight-harness', (route) =>

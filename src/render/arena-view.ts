@@ -19,6 +19,8 @@ export interface SlotView {
   conditions: string[];
   /** Out of the fight for good: dead, fled, or enthralled. */
   gone: boolean;
+  /** NPC fighting alongside the party, including companions and summons. */
+  ally?: boolean;
   /** The war mount fighting from this slot under its rider (docs/rules-adaptation.md, Mounts). */
   mount?: SlotView;
   /** How it is drawn (src/render/figure-view.ts); set by sideView. */
@@ -102,8 +104,20 @@ export function sideView(b: Battle, side: SideId): SideView {
       const here = members.filter((c) => c.row === row && c.column === column && inSlot(c));
       const shown = here.find((c) => c.status === 'active' || c.status === 'asleep') ?? here[0];
       if (!shown) return null;
+      const slot = seen(shown);
+      if (side === 'party' && formation && shown.kind === 'monster') slot.ally = true;
       const mount = members.find((c) => c.rider === shown.id);
-      return mount ? { ...seen(shown), mount: seen(mount) } : seen(shown);
+      if (mount) {
+        slot.mount = seen(mount);
+        if (
+          shown.status === 'active' &&
+          mount.status === 'active' &&
+          slot.figure?.kind === 'person' &&
+          slot.mount.figure?.kind === 'monster'
+        )
+          slot.figure.mount = slot.mount.figure.shape;
+      }
+      return slot;
     }),
   );
   const rowNames = formation ? ['Front', 'Rear'] : ['Front', 'Second', 'Third'];
