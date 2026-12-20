@@ -96,6 +96,18 @@ describe('foes held out of a won fight by magic', () => {
     expect(a).toMatchObject({ status: 'fled', surrendered: true });
   });
 
+  it("a dispel wakes the Hemicycle's senseless, who then fight on", () => {
+    const b = standardBattle([['thug-or-militia', 'thug-or-militia']]);
+    const [a] = foes(b) as [Combatant];
+    Object.assign(a, { hp: 40, maxHp: 40 });
+    const f = mage(b, ['the-dazzling-prismatic-hemicycle'], 9);
+    b.rng = scriptedThen([1, 3, 20], createRng('captives'));
+    castMagic(b, f, 'the-dazzling-prismatic-hemicycle', undefined, undefined);
+    expect([a.status, a.spellbound]).toEqual(['out', true]);
+    dispel(b, a);
+    expect([a.status, a.spellbound]).toEqual(['active', false]);
+  });
+
   it('those cowering from Turn False Life are taken only if they could surrender', () => {
     const snag = starter('snag');
     const priest: Character = {
