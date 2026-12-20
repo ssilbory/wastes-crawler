@@ -86,6 +86,36 @@ test('shows the odds and turn order, and floats each blow', async ({ page }, tes
   await expect(log.getByRole('listitem')).toHaveCount(all);
 });
 
+test('keeps the archer marked when choosing a rear target on a phone', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await startFight(page);
+  const menu = page.getByRole('region', { name: 'Commands' });
+  const wait = menu.getByRole('button', { name: /Wait$/ });
+  await wait.click();
+  await wait.click();
+  const actor = page.locator('.battlefield [aria-current="step"] .slot-name');
+  await expect(actor).toHaveText('Lirael');
+  const rear = page.locator('.far .slot').filter({ hasText: 'Veteran Soldier' });
+  await expect(rear.locator('.reach-tag')).toHaveText('in range');
+  await menu.locator('button.cmd.attack').filter({ hasText: /bow/i }).first().click();
+  await expect(actor).toHaveText('Lirael');
+  await expect(rear.locator('.odds')).toContainText('% to hit');
+  const overlaps = await page.locator('.far .target').evaluateAll((cards) =>
+    cards.some((card) => {
+      const bar = card.querySelector('.hp-bar')?.getBoundingClientRect();
+      const art = card.querySelector('.figure')?.getBoundingClientRect();
+      return bar && art && bar.right > art.left && bar.bottom > art.top;
+    }),
+  );
+  expect(overlaps).toBe(false);
+  await page.locator('.battlefield').screenshot({ path: testInfo.outputPath('phone-bow.png') });
+  await rear.press('Enter');
+  await expect(rear.locator('.float').first()).toBeAttached();
+  await expect(actor).toHaveText('Fizzwick');
+});
+
 // docs/rules-adaptation.md, Swapping and Holding.
 test('trades places with an ally, and holds a turn until after another', async ({ page }) => {
   await startFight(page);

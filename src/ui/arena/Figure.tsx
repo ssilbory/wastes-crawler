@@ -15,7 +15,7 @@ export function Figure(props: { figure: FigureView; down: boolean; far?: boolean
     return <PixelFigure figure={props.figure} down={props.down} far={props.far ?? false} />;
   return (
     <svg class="figure" viewBox="0 0 48 48" aria-hidden="true">
-      <FigureParts figure={props.figure} down={props.down} />
+      <FigureParts figure={props.figure} down={props.down} fight />
     </svg>
   );
 }
@@ -65,13 +65,9 @@ export function FigureParts(props: {
   light?: Relief;
   /** Turns a beast to face right (figure-draw.ts). */
   mirror?: boolean;
+  fight?: boolean;
 }) {
-  const { parts, transform, relief } = drawFigure(
-    props.figure,
-    props.down,
-    props.light,
-    props.mirror,
-  );
+  const { parts, transform, relief } = drawFigure(props.figure, props.down, props);
   return (
     <g transform={transform}>
       {parts.map((p, i) =>
