@@ -35,6 +35,7 @@ export const FIGHT_FIELDS = [
   'encounter',
   'fleet',
   'frail',
+  'hideouts',
   'living',
   'map',
   'passengers',
