@@ -24,6 +24,7 @@
     "economy": "tsx tools/economy.ts",
     "balance": "tsx tools/balance.ts",
     "raids": "tsx tools/raids.ts",
+    "vehicle-raids": "tsx tools/vehicle-raids.ts",
     "factions": "tsx tools/factions.ts",
     "playtest": "tsx tools/playtest.ts",
     "validate:levels": "tsx tools/validate-levels.ts"
