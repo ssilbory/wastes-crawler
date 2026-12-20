@@ -8,6 +8,7 @@ import { stabilizeDifficulty } from '../../rules/combat.ts';
 import { addStrain, type StrainState } from '../../rules/strain.ts';
 import { act, stabilize } from './actions.ts';
 import { say } from './damage.ts';
+import { yields } from './morale.ts';
 import { endOfRound, MAX_ROUNDS, runRound } from './round.ts';
 import { targetStrainLabel } from './magic-commands.ts';
 import { canUse, magicName } from './spells.ts';
@@ -165,6 +166,23 @@ function reassemble(b: Battle): void {
   }
 }
 
+// Spell-held foes who could surrender are taken captive (SRD 5.3.1, vendor/wwn-srd/5.0 Monsters and Foes/Morale Checks and Fleeing.md).
+function takeCaptives(b: Battle): void {
+  const held = b.combatants.filter(
+    (c) =>
+      c.side === 'enemy' &&
+      c.status === 'out' &&
+      c.spellbound &&
+      !c.petrified &&
+      !c.summoned &&
+      yields(b, c),
+  );
+  if (held.length === 0) return;
+  for (const c of held) Object.assign(c, { status: 'fled', surrendered: true });
+  const who = held.map((c) => c.name).join(', ');
+  say(b, `${who} ${held.length === 1 ? 'is' : 'are'} taken captive.`);
+}
+
 export interface BattleResult {
   outcome: Outcome;
   rounds: number;
@@ -179,6 +197,7 @@ export function concludeBattle(b: Battle, decide: RescueDecider = firstRescue): 
   if (safe(b)) tendDying(b, decide);
   thaw(b);
   if (outcome !== 'enemy') reassemble(b);
+  if (outcome === 'party') takeCaptives(b);
   // A summoned servant's end is no death in the party.
   const deaths = b.combatants.filter(
     (c) => c.side === 'party' && c.status === 'dead' && !c.summoned,

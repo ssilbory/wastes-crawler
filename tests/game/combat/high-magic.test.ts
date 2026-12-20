@@ -376,7 +376,7 @@ describe('High Magic on every foe, or everyone', () => {
     expect(foes.map((x) => [x.status, x.berserk, x.spellbound])).toEqual([
       ['active', false, false],
       ['dead', false, false],
-      ['out', false, false],
+      ['out', false, true],
       ['active', true, false],
       ['out', false, false],
       ['out', false, true],
