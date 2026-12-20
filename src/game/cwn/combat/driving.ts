@@ -75,7 +75,8 @@ export function moveForRange(b: Battle, mine: Combatant, target: Combatant, band
 
 /**
  * A vehicle gets away with everyone aboard, unless a ladder boss is one of them. The crew has
- * escaped once none of its vehicles is left in the fight (Kept vehicles).
+ * escaped once none of its vehicles, and none of its operators, is left in the fight (Kept
+ * vehicles).
  */
 export function escape(b: Battle, v: Combatant): void {
   const aboard = b.combatants.filter((x) => x.aboard === v.id && isUp(x));
@@ -85,7 +86,9 @@ export function escape(b: Battle, v: Combatant): void {
     return;
   }
   for (const c of [v, ...aboard]) flee(c);
-  if (v.side === 'party') b.escaped = !hasWorkingVehicle(b, 'party');
+  // Crew still up outside the vehicles that left, on foot after a wreck, keep the fight going.
+  const behind = b.combatants.some((c) => c.side === 'party' && c.kind === 'operator' && isUp(c));
+  if (v.side === 'party') b.escaped = !hasWorkingVehicle(b, 'party') && !behind;
   b.log.push(`${v.name} gets away.`);
 }
 
