@@ -1,4 +1,4 @@
-// Stripping mods off the rig and the crew's gear (vendor/cwn-srd/ 2.8.2, 3.9.2): a day's work, which
+// Stripping mods off the vehicles and the crew's gear (vendor/cwn-srd/ 2.8.2, 3.9.2): a day's work, which
 // in the wild ends in a night's camp, with foes about (Sam's calls, docs/rules-adaptation.md, Chrome
 // Wastes: Gear mods, Camp).
 import type { AceMod, CampPlan, FittedMod, WastesWorld } from '../../../data/schemas/cwn/index.ts';
@@ -6,6 +6,7 @@ import { stripRefund } from '../../../rules/cwn/mods.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { playedMods } from '../gear-mods.ts';
 import { aceStripProblem, rigModName, takeAceOff } from './ace-mod.ts';
+import { factorySlotsOf, hostName, hostOf, type VehicleRef } from './chassis.ts';
 import { planFor, sanitizePlan } from './camp-plan.ts';
 import { paidAt, rigStripProblem, takeOff } from './garage.ts';
 import { refit, stripProblem } from './gear-build.ts';
@@ -15,7 +16,7 @@ import { spendNight } from './night.ts';
 import { pack } from './party.ts';
 import { passDays } from './rig-fights.ts';
 import { siteHere } from './sites.ts';
-import { addLog, factorySlots, type WastesContext } from './world.ts';
+import { addLog, type WastesContext } from './world.ts';
 
 /**
  * The night after a day's stripping in the wild: the watch of the plan given, else of the last or
@@ -34,34 +35,45 @@ function endDay(ctx: WastesContext, w: WastesWorld, rng: Rng, night: CampPlan | 
 }
 
 /**
- * Strips a mod off the rig at a garage or with its Tool Rack, which serves as a makeshift workshop
+ * Strips a mod off a vehicle at a garage or with a Tool Rack, which serves as a makeshift workshop
  * (3.9.2), giving back half the special components paid for it, rounded up, and none for a factory
  * mod (Sam's call). A tier the next one needs stays until that one goes.
  */
-export function removeMod(ctx: WastesContext, w: WastesWorld, id: string, rng: Rng): string | null {
-  const why = rigStripProblem(ctx, w, id);
+export function removeMod(
+  ctx: WastesContext,
+  w: WastesWorld,
+  id: string,
+  rng: Rng,
+  ref: VehicleRef = 'rig',
+): string | null {
+  const why = rigStripProblem(ctx, w, id, ref);
   if (why) return why;
   const night = stripNight(ctx, w);
-  const at = w.rig.mods.lastIndexOf(id);
-  const back = factorySlots(w).has(at) ? 0 : stripRefund(paidAt(ctx, w, at));
-  takeOff(ctx, w, at);
-  w.stash.components += back;
-  addLog(
-    w,
-    `The crew spends the day stripping ${rigModName(ctx, id)} off the rig${savedText(back)}.`,
-  );
+  const h = hostOf(w, ref);
+  const at = h.mods.lastIndexOf(id);
+  const back = factorySlotsOf(h).has(at) ? 0 : stripRefund(paidAt(ctx, w, at, ref));
+  takeOff(ctx, w, at, ref);
+  pack(w).components += back;
+  const off = `${rigModName(ctx, id)} off ${hostName(ctx, w, ref)}`;
+  addLog(w, `The crew spends the day stripping ${off}${savedText(back)}.`);
   endDay(ctx, w, rng, night);
   return null;
 }
 
-/** Strips an Ace Driver's free mod off, as any of the rig's, with no components to save. */
-export function stripAceMod(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
-  const why = aceStripProblem(ctx, w);
+/** Strips an Ace Driver's free mod off a vehicle, as any other, with no components to save. */
+export function stripAceMod(
+  ctx: WastesContext,
+  w: WastesWorld,
+  rng: Rng,
+  ref: VehicleRef = 'rig',
+): string | null {
+  const why = aceStripProblem(ctx, w, ref);
   if (why) return why;
   const night = stripNight(ctx, w);
-  const { mod } = w.rig.ace as AceMod;
-  takeAceOff(ctx, w);
-  addLog(w, `The crew spends the day stripping ${rigModName(ctx, mod)} off the rig.`);
+  const { mod } = hostOf(w, ref).ace as AceMod;
+  takeAceOff(ctx, w, ref);
+  const off = `${rigModName(ctx, mod)} off ${hostName(ctx, w, ref)}`;
+  addLog(w, `The crew spends the day stripping ${off}.`);
   endDay(ctx, w, rng, night);
   return null;
 }

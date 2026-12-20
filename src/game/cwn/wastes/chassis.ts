@@ -83,21 +83,24 @@ export const fittedOf = (h: Pick<ModHost, 'ace' | 'mods'>): string[] => [
   ...(h.ace ? [h.ace.mod] : []),
 ];
 
+/** Who sits in a kept vehicle: its driver and riders, and no one while it's towed. */
+const seatsOf = (v: FleetVehicle): string[] => (v.driver ? [v.driver, ...v.riders] : []);
+
 /**
- * The operators aboard a vehicle, by id: with the rig, everyone with it; a party's vehicle, the
- * party; another kept vehicle, its driver and riders, and no one while it's towed.
+ * The operators aboard a vehicle, by id: in the rig, those with it but in no kept vehicle's seat;
+ * in a party's vehicle, the party; in another kept vehicle, its driver and riders.
  */
 export function aboardOf(w: WastesWorld, ref: VehicleRef): string[] {
-  if (ref === 'rig') return rigCrew(w).map((o) => o.id);
   if (ref === w.away?.vehicle) return party(w).map((o) => o.id);
-  const v = kept(w, ref);
-  return v.driver ? [v.driver, ...v.riders] : [];
+  if (ref !== 'rig') return seatsOf(kept(w, ref));
+  const seated = new Set(w.fleet.filter((v) => v.uid !== w.away?.vehicle).flatMap(seatsOf));
+  return rigCrew(w).flatMap((o) => (seated.has(o.id) ? [] : [o.id]));
 }
 
 /**
  * A vehicle's mods that work (2.8.3): factory mods, the rest unless their id is backlogged, and
- * Ace Driver 2's free one while its driver is aboard. The backlog names built mods only, so a
- * factory copy of a backlogged id still works.
+ * Ace Driver 2's free one while its driver is aboard (1.6.1; Sam's call). The backlog names built
+ * mods only, so a factory copy of a backlogged id still works.
  */
 export function workingOf(w: WastesWorld, ref: VehicleRef): string[] {
   const h = hostOf(w, ref);
