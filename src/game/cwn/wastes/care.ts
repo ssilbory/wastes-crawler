@@ -17,7 +17,9 @@ import { addLog, type WastesContext } from './world.ts';
 
 export const careKey = (operatorId: string, systemId: string) => `${operatorId}:${systemId}`;
 
-const scrounger = (o: Operator) => o.foci.some((f) => f.id === 'ace-driver' || f.id === 'roamer');
+/** An Ace Driver or Roamer, who scrounges vehicle parts and lives well in one (3.9.1, 3.9.2). */
+export const scrounger = (o: Operator) =>
+  o.foci.some((f) => f.id === 'ace-driver' || f.id === 'roamer');
 
 /** 3.2.1 and 3.9.2: the change to an operator's max System Strain from life in the rig. */
 export function livingStrain(ctx: WastesContext, w: WastesWorld, o: Operator): number {

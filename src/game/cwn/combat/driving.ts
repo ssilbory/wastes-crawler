@@ -86,6 +86,7 @@ export function escape(b: Battle, v: Combatant): void {
     return;
   }
   for (const c of [v, ...aboard]) flee(c);
+  if (v.side === 'party' && aboard.some((c) => c.kind === 'operator')) b.droveAway = true;
   // Crew still up outside the vehicles that left, on foot after a wreck, keep the fight going.
   const behind = b.combatants.some((c) => c.side === 'party' && c.kind === 'operator' && isUp(c));
   if (v.side === 'party') b.escaped = !hasWorkingVehicle(b, 'party') && !behind;

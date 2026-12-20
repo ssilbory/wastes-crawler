@@ -4,8 +4,8 @@ import { IdSchema } from '../common.ts';
 
 /**
  * A kept vehicle: its SRD model, hit points (0 is disabled), fuel in its tank, its fault, and who
- * drives it and rides in it, by operator id. One with no driver is towed. Fittings, guns, mods,
- * and their upkeep are held for the garage work to come, empty until then.
+ * drives it and rides in it, by operator id. One with no driver is towed. Its fittings, guns, mods,
+ * and their upkeep lists stay empty: nothing fits them to a kept vehicle.
  */
 export const FleetVehicleSchema = z.strictObject({
   uid: IdSchema,

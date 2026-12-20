@@ -6,7 +6,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { syncJobs } from '../jobs/progress.ts';
 import { partWithFreed } from './captives.ts';
 import { footFuelMost } from './fuel.ts';
-import { addRide, modelOf, seat, theVehicle } from './fleet.ts';
+import { addRide, modelOf, seat, theVehicle, unseat } from './fleet.ts';
 import { guardsOf, needsRig, party } from './party.ts';
 import { driveScore } from './party-side.ts';
 import { operatorCombatant } from '../combat/setup.ts';
@@ -96,6 +96,8 @@ export function leaveRig(ctx: WastesContext, w: WastesWorld, leaving: Leaving): 
   stash.magic = stash.magic.filter((m) => !going(m.linked));
   w.rig.spare -= fuel;
   w.away = away;
+  // Those who go give up their seats in the kept vehicles left with the rig.
+  for (const o of w.crew.filter((x) => going(x.id))) leaveSeats(w, o.id, vehicle);
   w.passengers = w.passengers.map((p) =>
     p.kind === 'guard' ? { ...p, post: stay.includes(p.id) ? 'rig' : 'party' } : p,
   );
@@ -112,6 +114,13 @@ export function leaveRig(ctx: WastesContext, w: WastesWorld, leaving: Leaving): 
     `The rig is parked at ${at} with ${names(true) || 'no one in it'}. ${how} with ${bullets} bullets: ${names(false)}.`,
   );
   return null;
+}
+
+/** Takes an operator out of every kept vehicle's seats but one's; one who drove leaves it towed. */
+function leaveSeats(w: WastesWorld, id: string, keep: string | null): void {
+  const kept = w.fleet.find((v) => v.uid === keep);
+  unseat(w, id);
+  if (kept) w.fleet = w.fleet.map((v) => (v.uid === keep ? kept : v));
 }
 
 const rideModel = (w: WastesWorld, uid: string): string =>

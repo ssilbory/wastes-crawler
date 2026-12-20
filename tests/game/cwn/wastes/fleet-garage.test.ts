@@ -42,6 +42,15 @@ describe('a garage’s work on a kept vehicle', () => {
     expect(repairVehicle(ctx, w, 'vehicle-1', 'scrap')).toBe('the car has no damage');
   });
 
+  it('repairs it for free with an Ace Driver or Roamer in the group (3.9.1)', () => {
+    const w = garage();
+    w.crew.push(operator('r', { name: 'Rook', foci: [{ id: 'roamer', level: 1 }] }));
+    expect(repairPrice(ctx, w, v(w))).toBe(0);
+    expect(repairVehicle(ctx, w, 'vehicle-1', 'credits')).toBeNull();
+    expect([v(w).hp, w.stash.scrap]).toEqual([30, 1000]);
+    expect(w.log.at(-1)).toBe('The garage repairs the car with parts Rook scrounges.');
+  });
+
   it('repairs a disabled one too, and mends its fault for a share of list', () => {
     const w = garage();
     v(w).hp = 0;

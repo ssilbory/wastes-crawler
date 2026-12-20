@@ -338,6 +338,8 @@ export interface Battle {
   sabotaged: string[];
   /** The crew's vehicle got away (Driving for range): the fight is over for those aboard. */
   escaped?: boolean;
+  /** One of the crew's vehicles left the fight with some of them aboard (Kept vehicles). */
+  droveAway?: boolean;
   /** The crew has answered the offer to leave the remaining foot foes. */
   roadExitAnswered?: boolean;
   /** End-of-turn effects still to run after a road exit choice. */

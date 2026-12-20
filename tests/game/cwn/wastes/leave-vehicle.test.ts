@@ -35,6 +35,23 @@ describe('leaving the rig in a kept vehicle', () => {
     expect(w.fleet[0]).toMatchObject({ driver: 'b', riders: ['c'] });
   });
 
+  it('takes those who go out of the seats of the vehicles left with the rig', () => {
+    const foot = convoy();
+    foot.fleet = [
+      { ...kept(car), driver: 'b', riders: ['a'] },
+      { ...kept(car, 'vehicle-2'), driver: 'a', riders: ['c'] },
+    ];
+    expect(leaveRig(calm, foot, { stay: ['a'] })).toBeNull();
+    expect(foot.fleet.map((v) => [v.driver, v.riders])).toEqual([
+      [null, []],
+      ['a', []],
+    ]);
+    const car2 = convoy();
+    car2.fleet = [kept(car), { ...kept(bike, 'vehicle-2'), driver: 'b' }];
+    expect(leaveRig(calm, car2, { stay: ['a'], vehicle: 'vehicle-1' })).toBeNull();
+    expect(car2.fleet.map((v) => v.driver)).toEqual(['b', null]);
+  });
+
   it('says why the party can’t go in it', () => {
     const w = convoy();
     expect(leaveProblem(calm, w, { stay: ['a'], vehicle: 'vehicle-9' })).toBe(
