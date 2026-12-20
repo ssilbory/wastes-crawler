@@ -7,16 +7,15 @@ import { hexKey, type Hex } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { planFor } from './camp-plan.ts';
 import { camp, DAY_SPENT, driveTo } from './travel.ts';
-import { addLog, rigDaily, type WastesContext } from './world.ts';
+import { addLog, type WastesContext } from './world.ts';
+import { dayShort } from './convoy-fuel.ts';
+import { walking } from './party.ts';
 
 /** How many nights the crew will camp on one journey before it waits for the player. */
 export const MAX_NIGHTS = 14;
 export const LOW_FUEL = 'fuel is running low: refuel before travelling on';
 
 const there = (w: WastesWorld, to: Hex) => hexKey(w.position) === hexKey(to);
-
-/** The fuel the rig carries, tank and jerrycans. */
-const fuelLeft = (w: WastesWorld) => w.rig.fuel + w.rig.spare;
 
 /**
  * Travels to the hex: why it stopped short, or null on arrival or an encounter. Before setting out
@@ -39,8 +38,8 @@ export function travelTo(
     // The day ran out on the open road, so nothing stands in the way of camping.
     camp(ctx, w, rng, planFor(ctx, w));
     if (w.over || w.encounter || w.away !== away) return null;
-    if (!away && fuelLeft(w) < rigDaily(ctx, w)) {
-      addLog(w, 'The rig stops: the fuel won’t last another day’s driving.');
+    if (!walking(w) && dayShort(ctx, w)) {
+      addLog(w, `The ${away ? 'party' : 'rig'} stops: the fuel won’t last another day’s driving.`);
       return LOW_FUEL;
     }
   }

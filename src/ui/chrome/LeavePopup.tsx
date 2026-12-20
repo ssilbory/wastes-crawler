@@ -26,7 +26,8 @@ export function LeavePopup(props: {
   /** Null follows the even share for those who go. */
   const [bullets, setBullets] = useState<number | null>(null);
   const [fuel, setFuel] = useState(0);
-  const leaving = { stay, fuel, ...(bullets === null ? {} : { bullets }) };
+  const [vehicle, setVehicle] = useState<string | null>(null);
+  const leaving = { stay, fuel, vehicle, ...(bullets === null ? {} : { bullets }) };
   const view = leaveView(ctx, world, leaving);
   const taken = bullets ?? view.bullets.share;
   const toggle = (id: string) =>
@@ -74,6 +75,22 @@ export function LeavePopup(props: {
             );
           })}
         </div>
+        {view.vehicles.length > 0 && (
+          <div class="leave-takes" role="radiogroup" aria-label="How the party goes">
+            <h3>How the party goes</h3>
+            {[{ uid: null, name: null }, ...view.vehicles].map((v) => (
+              <label key={v.uid ?? 'foot'}>
+                <input
+                  type="radio"
+                  name="leave-vehicle"
+                  checked={vehicle === v.uid}
+                  onChange={() => setVehicle(v.uid)}
+                />
+                {v.name === null ? 'On foot' : `In the ${v.name.toLowerCase()}`}
+              </label>
+            ))}
+          </div>
+        )}
         <div class="leave-takes" role="group" aria-label="What the party takes">
           <h3>What the party takes</h3>
           <Stepper

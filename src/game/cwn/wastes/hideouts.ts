@@ -3,11 +3,10 @@ import type { Hideout, Ride, Vehicle, WastesWorld } from '../../../data/schemas/
 import { salePrice } from '../../../rules/cwn/raids.ts';
 import { hexKey, type Hex } from '../../../rules/hex.ts';
 import { createRng } from '../../../rules/rng.ts';
-import { garageHere } from './garage.ts';
 import { passSteps } from './infection.ts';
 import { viewOf } from './map.ts';
 import { payFromStash, purseWorth } from './money.ts';
-import { needsRig, onFoot } from './party.ts';
+import { onFoot, partyVehicle } from './party.ts';
 import { busy, priceHere, siteHere } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
 
@@ -72,12 +71,17 @@ export function defendersTold(w: WastesWorld, h: Hideout): number {
   return Math.max(1, h.defenders + off);
 }
 
-/** Why the rig can't be driven onto a hex, or null: it can't drive into a known camp still held. */
+/**
+ * Why the rig, or a party's kept vehicle, can't be driven onto a hex, or null: no vehicle drives
+ * into a known camp still held.
+ */
 export function rigBarred(ctx: WastesContext, w: WastesWorld, hex: Hex): string | null {
   const h = hideoutAt(ctx, w, hex);
-  return h && !hideoutState(w, h).taken
-    ? `the rig can’t drive into ${campName(h)}: park it and go on foot`
-    : null;
+  if (!h || hideoutState(w, h).taken) return null;
+  const v = onFoot(w) ? partyVehicle(w) : null;
+  return v
+    ? `the ${rideName(ctx, v).toLowerCase()} can’t drive into ${campName(h)}`
+    : `the rig can’t drive into ${campName(h)}: park it and go on foot`;
 }
 
 /** Why the party can't wait for dark here, or null. */
@@ -86,6 +90,7 @@ export function waitProblem(ctx: WastesContext, w: WastesWorld): string | null {
   if (why) return why;
   const h = hideoutAt(ctx, w, w.position);
   if (!h || hideoutState(w, h).taken) return 'there’s no camp to watch here';
+  if (w.away?.ride) return 'the party is in a vehicle: drive it to the rig, or leave it';
   if (!onFoot(w)) return 'the rig can’t wait here unseen: park it and go on foot';
   return w.steps >= ctx.content.raids.nightStep ? 'it’s already dark' : null;
 }
@@ -110,29 +115,4 @@ export const rideName = (ctx: WastesContext, ride: Pick<Ride, 'model'>): string 
 export function ridePrice(ctx: WastesContext, ride: Ride): number {
   const v = model(ctx, ride);
   return salePrice(v.cost, ctx.content.raids.salePercent, ride.hp, v.hp);
-}
-
-/** Why this stolen vehicle can't be sold now, or null. */
-export function saleProblem(ctx: WastesContext, w: WastesWorld, index: number): string | null {
-  const why = busy(w) ?? needsRig(w);
-  if (why) return why;
-  if (!w.stash.vehicles[index]) return 'there’s no such vehicle at the rig';
-  return garageHere(ctx, w) ? null : 'a garage buys it';
-}
-
-/** Sells a stolen vehicle at the garage here, for scrap and the rest in bullets. */
-export function sellVehicle(ctx: WastesContext, w: WastesWorld, index: number): string | null {
-  const why = saleProblem(ctx, w, index);
-  if (why) return why;
-  const ride = w.stash.vehicles[index] as Ride;
-  const price = ridePrice(ctx, ride);
-  const scrap = Math.floor(price / ctx.content.currency.scrap);
-  const bullets = Math.floor(
-    (price - scrap * ctx.content.currency.scrap) / ctx.content.currency.bullet,
-  );
-  w.stash.vehicles = w.stash.vehicles.filter((_, i) => i !== index);
-  w.stash.scrap += scrap;
-  w.stash.bullets += bullets;
-  addLog(w, `The garage buys the ${rideName(ctx, ride).toLowerCase()} for $${price}.`);
-  return null;
 }

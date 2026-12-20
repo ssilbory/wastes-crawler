@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { WastesWorld } from '../../../../src/data/schemas/cwn/index.ts';
 import {
   driveHome,
+  driveProblem,
   leaveRide,
   rideNeeds,
   rideOf,
@@ -9,7 +10,7 @@ import {
 import { DAY_SPENT, step } from '../../../../src/game/cwn/wastes/travel.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { byCamp } from '../crawl/raid-helpers.ts';
-import { ctx } from './helpers.ts';
+import { ctx, kept } from './helpers.ts';
 
 const rng = () => createRng('home');
 const BURN = 0.5;
@@ -44,7 +45,7 @@ describe('the vehicle out on the map', () => {
     const w = withRide(2, 0.75);
     expect(driveHome(ctx, w, rng())).toBeNull();
     expect([w.away, w.position, w.steps]).toEqual([null, { col: 16, row: 6 }, 2]);
-    expect(w.stash.vehicles).toEqual([{ model: 'motorcycle', hp: 4, fuel: 0, fault: true }]);
+    expect(w.fleet).toEqual([kept({ model: 'motorcycle', hp: 4, fuel: 0, fault: true })]);
     expect(w.log.slice(-2)).toEqual([
       'The party drives the motorcycle to the rig at 16,6.',
       'The party is back at the rig.',
@@ -64,6 +65,33 @@ describe('the vehicle out on the map', () => {
     w.steps = 0;
     expect(driveHome(ctx, w, rng())).toBeNull();
     expect(w.away).toBeNull();
+  });
+
+  it('keeps clear of the other camps, and says so when no way does', () => {
+    const w = withRide(2);
+    (w.away as NonNullable<WastesWorld['away']>).rigAt = { col: 3, row: 15 };
+    expect(rideNeeds(ctx, w)?.path).not.toBeNull();
+    w.leads = [...w.leads, 'rust-saints-yard'];
+    expect(rideNeeds(ctx, w)?.path).toBeNull();
+    expect(driveProblem(ctx, w)).toBe('there’s no way to the rig that keeps clear of the camps');
+    expect(driveHome(ctx, w, rng())).toBe(
+      'there’s no way to the rig that keeps clear of the camps',
+    );
+  });
+
+  it('is towed home by the party’s kept vehicle, on its tank', () => {
+    const w = withRide(2, 0);
+    const away = w.away as NonNullable<WastesWorld['away']>;
+    w.fleet = [{ ...kept({ model: 'car', hp: 30, fuel: 3, fault: false }), driver: 'b' }];
+    away.vehicle = 'vehicle-1';
+    const needs = rideNeeds(ctx, w);
+    expect(needs).toMatchObject({ have: 4 });
+    expect(driveHome(ctx, w, rng())).toBeNull();
+    expect(w.away).toBeNull();
+    expect(w.fleet.map((v) => [v.uid, v.model, v.fuel])).toEqual([
+      ['vehicle-1', 'car', 3 - 2 * (needs?.burn ?? 0)],
+      ['vehicle-2', 'motorcycle', 0],
+    ]);
   });
 
   it('waits on an encounter, and stops if the road ends the game', () => {

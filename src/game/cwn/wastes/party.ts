@@ -2,6 +2,7 @@
 // the party on foot, those with the parked rig, and what the group being played holds. Together,
 // everyone is in both groups and the rig's stash is the one purse.
 import type {
+  FleetVehicle,
   Finds,
   Guard,
   Operator,
@@ -28,6 +29,20 @@ export const withRig = (w: Split, id: string): boolean => !w.away || stayed(w, i
 /** Whether the group being played is away from the rig: not when foes are at the rig itself. */
 export const onFoot = (w: Pick<WastesWorld, 'away' | 'encounter'>): boolean =>
   Boolean(w.away) && w.encounter?.group !== 'rig';
+
+type Fleeted = Pick<WastesWorld, 'away' | 'fleet'>;
+
+/** The kept vehicle the party left the rig in, or null for a party on foot (Kept vehicles). */
+export const partyVehicle = (w: Fleeted): FleetVehicle | null =>
+  w.fleet.find((v) => v.uid === w.away?.vehicle) ?? null;
+
+/** Whether the group being played is a party out in a kept vehicle. */
+export const partyRides = (w: Fleeted & Pick<WastesWorld, 'encounter'>): boolean =>
+  onFoot(w) && partyVehicle(w) !== null;
+
+/** Whether the group being played is a party on foot, with no vehicle. */
+export const walking = (w: Fleeted & Pick<WastesWorld, 'encounter'>): boolean =>
+  onFoot(w) && !partyRides(w);
 
 /** The group being played: the party, or those at the rig while its fight is on. */
 export const present = (w: Split & Pick<WastesWorld, 'encounter'>): Operator[] =>

@@ -10,10 +10,14 @@ import {
   needsRig,
   onFoot,
   pack,
+  partyVehicle,
   present,
   presentGuards,
+  partyRides,
   rigHex,
 } from '../game/cwn/wastes/party.ts';
+import { fleetTank, rigFleet, theVehicle } from '../game/cwn/wastes/fleet.ts';
+import { tenthDown } from '../game/cwn/wastes/fuel.ts';
 import { guardType } from '../game/cwn/wastes/guards.ts';
 import { statLine } from '../game/cwn/wastes/passengers.ts';
 import { siteAt } from '../game/cwn/wastes/sites.ts';
@@ -34,34 +38,62 @@ const placeOf = (ctx: WastesContext, w: WastesWorld, at: Hex): string => {
   return name ? `${name} (${hexKey(at)})` : hexKey(at);
 };
 
+/** Fuel to a tenth, never rounded up past what there is. */
+const fuelText = (n: number): string => tenthDown(n).toFixed(1);
+
+/** The fuel the group being played has, and what the figures are, for the status bars. */
+function fuelChip(ctx: WastesContext, w: WastesWorld): { fuel: string; fuelTitle: string } {
+  const { away } = w;
+  const v = partyVehicle(w);
+  if (away && onFoot(w) && v)
+    return {
+      fuel: `Fuel ${fuelText(v.fuel)}/${fleetTank(ctx, v)} + ${fuelText(away.fuel)}`,
+      fuelTitle: `Fuel in ${theVehicle(ctx, v)}’s tank, and in the party’s jerrycans`,
+    };
+  if (away && onFoot(w))
+    return {
+      fuel: `Fuel ${fuelText(away.fuel)} carried`,
+      fuelTitle: 'Fuel the party carries in jerrycans',
+    };
+  const { fuel, spare } = w.rig;
+  const kept = rigFleet(w).reduce((n, x) => n + x.fuel, 0);
+  const rig = `Fuel ${fuelText(fuel)}/${fittedTank(ctx, w)} + ${fuelText(spare)}`;
+  return rigFleet(w).length > 0
+    ? {
+        fuel: `${rig}, kept ${fuelText(kept)}`,
+        fuelTitle: 'Fuel in the rig’s tank, in jerrycans, and in the kept vehicles’ tanks',
+      }
+    : { fuel: rig, fuelTitle: 'Fuel in the tank, and in jerrycans' };
+}
+
 /** Where the group being played is, and what it holds, for the status bars. */
 export function holdings(ctx: WastesContext, w: WastesWorld) {
-  const party = onFoot(w) ? w.away : null;
-  const foot = party !== null;
-  const { fuel, spare } = w.rig;
+  const foot = onFoot(w);
   return {
     at: foot ? w.position : rigHex(w),
-    dayTitle: `Eighths of the day left for ${w.away ? 'walking' : 'driving'}`,
+    dayTitle: `Eighths of the day left for ${w.away && !partyRides(w) ? 'walking' : 'driving'}`,
     bullets: ammo(w).bullets,
     scrap: pack(w).scrap,
     cash: present(w).reduce((sum, o) => sum + o.cash, 0),
-    fuel: party
-      ? `Fuel ${party.fuel.toFixed(1)} carried`
-      : `Fuel ${fuel.toFixed(1)}/${fittedTank(ctx, w)} + ${spare.toFixed(1)}`,
-    fuelTitle: foot ? 'Fuel the party carries in jerrycans' : 'Fuel in the tank, and in jerrycans',
+    ...fuelChip(ctx, w),
   };
 }
 
 /** Where an operator is when not with the group being played, or null. */
 export const placeTag = (w: WastesWorld, id: string): string | null =>
-  elsewhere(w, id) && (onFoot(w) ? 'at the rig' : 'on foot');
+  elsewhere(w, id) && (onFoot(w) ? 'at the rig' : partyVehicle(w) ? 'with the party' : 'on foot');
 
 /** Who the group being played is without, for lists that show only it; null with no one missing. */
 export function absentNote(w: WastesWorld): string | null {
   const gone = w.crew.filter((o) => placeTag(w, o.id)).map((o) => o.name);
   if (gone.length === 0) return null;
   const who = gone.length > 3 ? count(gone.length, 'operator') : list.format(gone);
-  return `${onFoot(w) ? 'With the rig' : 'Away on foot'}, and not shown here: ${who}.`;
+  const where = onFoot(w)
+    ? 'With the rig'
+    : partyVehicle(w)
+      ? 'Out with the party'
+      : 'Away on foot';
+  return `${where}, and not shown here: ${who}.`;
 }
 
 /** Who and what of one kind the other group has, for lists of this one's; null with nothing there. */
@@ -190,6 +222,12 @@ export function foesDo(w: WastesWorld, vehicles: boolean): string {
     : `watch the ${us} pass.`;
 }
 
+/** How the party went: "on foot", or "in the car". */
+function goes(ctx: WastesContext, w: WastesWorld): string {
+  const v = partyVehicle(w);
+  return v ? `in ${theVehicle(ctx, v)}` : 'on foot';
+}
+
 /** A fight at the parked rig: where it is and who is there for it, or null for any other. */
 export function rigFight(ctx: WastesContext, w: WastesWorld): { at: string; who: string } | null {
   if (!w.away || onFoot(w)) return null;
@@ -203,7 +241,7 @@ export function rigFight(ctx: WastesContext, w: WastesWorld): { at: string; who:
   const who = list.format(names.length > 3 ? many : names);
   return {
     at: `At the parked rig, ${placeOf(ctx, w, rigHex(w))}`,
-    who: `${who} ${names.length === 1 ? 'is' : 'are'} there to fight. The party is away on foot at ${placeOf(ctx, w, w.position)}.`,
+    who: `${who} ${names.length === 1 ? 'is' : 'are'} there to fight. The party is away ${goes(ctx, w)} at ${placeOf(ctx, w, w.position)}.`,
   };
 }
 
@@ -214,7 +252,7 @@ export function handoverView(
 ): { title: string; lines: string[] } | null {
   const { handover } = w;
   if (!handover) return null;
-  const { brought, guardsLost, ...h } = handover;
+  const { brought, guardsLost, vehicle, ...h } = handover;
   const lost = [
     ...some(h.bullets, count(h.bullets, 'bullet')),
     ...some(h.scrap, `${h.scrap} scrap`),
@@ -227,13 +265,14 @@ export function handoverView(
     ...some(h.grimoires, count(h.grimoires, 'grimoire')),
     ...some(h.paydata, `${h.paydata} paydata`),
     ...h.cargo,
+    ...(vehicle ? [`${theVehicle(ctx, { model: vehicle })} it went in`] : []),
   ];
   return {
     title: brought.length > 0 ? 'The party was beaten' : 'The party is lost',
     lines: [
       brought.length > 0
         ? `Those at the rig spent a day bringing in ${list.format(brought)}.`
-        : 'No one who left on foot is alive.',
+        : `No one who left ${vehicle ? `in ${theVehicle(ctx, { model: vehicle })}` : 'on foot'} is alive.`,
       ...(guardsLost.length > 0 ? [`Gone with the party: ${list.format(guardsLost)}.`] : []),
       lost.length > 0
         ? `What the party carried is lost: ${list.format(lost)}.`

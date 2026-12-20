@@ -7,7 +7,7 @@ import { bringBackCrew } from '../../../../src/game/cwn/wastes/aftermath.ts';
 import { therapy, treatFrailty } from '../../../../src/game/cwn/wastes/clinic.ts';
 import { install, removeCyber, sellImplant } from '../../../../src/game/cwn/wastes/doc.ts';
 import { buy, sell, stockHere, worth } from '../../../../src/game/cwn/wastes/market.ts';
-import { crewSide } from '../../../../src/game/cwn/wastes/road-fight.ts';
+import { crewSide } from '../../../../src/game/cwn/wastes/party-side.ts';
 import { newWastesWorld, type WastesContext } from '../../../../src/game/cwn/wastes/world.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { scriptedRng } from '../../../helpers/scripted-rng.ts';

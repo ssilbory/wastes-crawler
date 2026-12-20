@@ -1,7 +1,7 @@
 // Driving the rig across the wastes (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Speed,
 // Fuel), camping (CWN 2.5.3 natural healing), highways between maps, and refueling at a gate.
 import type { CampPlan, WastesWorld } from '../../../data/schemas/cwn/index.ts';
-import { fuelForSteps, hexSteps } from '../../../rules/cwn/wastes.ts';
+import { hexSteps } from '../../../rules/cwn/wastes.ts';
 import { distance, hexKey, neighbors, type Hex } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { syncJobs } from '../jobs/progress.ts';
@@ -12,9 +12,11 @@ import { passSteps } from './infection.ts';
 import { payFor, type Payment } from './money.ts';
 import { paymentProblem, siteHere } from './sites.ts';
 import { brokenDown } from './upkeep.ts';
-import { addLog, explore, rigDaily, type WastesContext } from './world.ts';
+import { addLog, explore, type WastesContext } from './world.ts';
 import { fuelPrice, fuelSpace, noRoomForFuel, storeFuel } from './fuel.ts';
-import { needsRig, onFoot } from './party.ts';
+import { needsRig, onFoot, partyVehicle, walking } from './party.ts';
+import { burnHex, hexShort } from './convoy-fuel.ts';
+import { driven, rigFleet, theVehicle, towProblem } from './fleet.ts';
 import { blocked, passDay } from './day.ts';
 import { rigBarred } from './hideouts.ts';
 import { spendNight } from './night.ts';
@@ -29,19 +31,25 @@ export const DAY_SPENT = 'the day is spent: make camp';
 /** Eighths of a day each kind of hex takes the group being played: walking is slower, and the same. */
 export function paceOf(ctx: WastesContext, w: WastesWorld) {
   const { travel } = ctx.content;
-  return onFoot(w)
+  return walking(w)
     ? { ...travel, roadSteps: travel.footSteps, offroadSteps: travel.footSteps }
     : travel;
 }
 
-/** What stops the rig itself from driving, or null. */
+/** What stops the vehicles of the group being played from driving, or null. */
 function rigStopped(ctx: WastesContext, w: WastesWorld): string | null {
+  const v = partyVehicle(w);
+  if (v && onFoot(w)) {
+    if (v.hp === 0) return `${theVehicle(ctx, v)} is disabled: leave it behind to go on on foot`;
+    return v.driver ? null : `the party needs someone at the wheel of ${theVehicle(ctx, v)}`;
+  }
   if (w.rig.hp === 0) {
     return canFieldFix(ctx, w)
       ? 'the rig is disabled: make camp to fix it'
       : 'the rig is disabled and needs a Tool Rack or a workshop to be fixed';
   }
-  return brokenDown(w) ? 'the rig has broken down: a mod went a week without upkeep' : null;
+  if (brokenDown(w)) return 'the rig has broken down: a mod went a week without upkeep';
+  return towProblem(ctx, w);
 }
 
 /**
@@ -56,18 +64,15 @@ export function step(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): str
   const view = viewOf(ctx.content, w.map);
   if (distance(w.position, to) !== 1 || !view.passable(to)) return `the ${who} can’t go there`;
   if (away?.ride) return 'the party is in the vehicle: drive it to the rig, or leave it';
-  const stopped = away ? null : (rigBarred(ctx, w, to) ?? rigStopped(ctx, w));
+  const stopped = walking(w) ? null : (rigBarred(ctx, w, to) ?? rigStopped(ctx, w));
   if (stopped) return stopped;
   const steps = hexSteps(view.danger(to) === 'road', paceOf(ctx, w));
   if (w.steps + steps > ctx.content.travel.stepsPerDay) return DAY_SPENT;
-  const fuel = away ? 0 : fuelForSteps(rigDaily(ctx, w), steps, ctx.content.travel.stepsPerDay);
-  if (w.rig.fuel + w.rig.spare + 1e-9 < fuel) return NO_FUEL;
+  if (hexShort(ctx, w, steps) > 0) return NO_FUEL;
   w.position = { col: to.col, row: to.row };
+  // Each tank empties first; then the crew pours in the jerrycans.
+  burnHex(ctx, w, steps);
   passSteps(ctx, w, steps);
-  // The tank empties first; then the crew pours in the jerrycans.
-  const fromSpare = Math.max(0, fuel - w.rig.fuel);
-  w.rig.fuel = Math.max(0, w.rig.fuel - fuel);
-  w.rig.spare = Math.max(0, w.rig.spare - fromSpare);
   if (w.over || w.away !== away) return null;
   explore(w, ctx);
   const key = hexKey(to);
@@ -84,16 +89,12 @@ export function step(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): str
 // Driving can still be possible when another neighbor is too expensive.
 // Scavenging eligibility stays with fuelShortfall.
 export function fuelExit(ctx: WastesContext, w: WastesWorld, next?: Hex) {
-  if (onFoot(w) || w.rig.hp === 0 || brokenDown(w)) return null;
+  if (walking(w) || rigStopped(ctx, w)) return null;
   const view = viewOf(ctx.content, w.map);
   const adjacent = neighbors(w.position).filter(view.passable);
   if (adjacent.length === 0) return null;
   const travel = ctx.content.travel;
-  const daily = rigDaily(ctx, w);
-  const canDrive = (h: Hex) => {
-    const steps = hexSteps(view.danger(h) === 'road', travel);
-    return fuelForSteps(daily, steps, travel.stepsPerDay) <= w.rig.fuel + w.rig.spare + 1e-9;
-  };
+  const canDrive = (h: Hex) => hexShort(ctx, w, hexSteps(view.danger(h) === 'road', travel)) === 0;
   return {
     reachable: adjacent.find(canDrive),
     routeBlocked: next !== undefined && !canDrive(next),
@@ -110,11 +111,12 @@ export function driveTo(
   trail?: Hex[],
 ): string | null {
   const { away } = w;
-  const barred = away ? null : rigBarred(ctx, w, to);
+  const afoot = walking(w);
+  const barred = afoot ? null : rigBarred(ctx, w, to);
   if (barred) return barred;
   const view = viewOf(ctx.content, w.map);
-  // The rig goes round the camps it knows of.
-  const open = away
+  // Vehicles go round the camps the crew knows of.
+  const open = afoot
     ? view
     : { ...view, passable: (h: Hex) => view.passable(h) && !rigBarred(ctx, w, h) };
   const path = route(open, w.position, to, paceOf(ctx, w));
@@ -145,6 +147,8 @@ export function takeExit(ctx: WastesContext, w: WastesWorld, rng: Rng): string |
   if (stop) return stop;
   const exit = viewOf(ctx.content, w.map).exit(w.position);
   if (!exit) return 'no highway leaves the map here';
+  const tows = towProblem(ctx, w);
+  if (tows) return tows;
   w.map = exit.to.map;
   w.position = { col: exit.to.col, row: exit.to.row };
   w.scouted = {};
@@ -186,17 +190,13 @@ export function refuel(
  * reach them all. A highway hex in reach doesn't hide the shortfall for open ground beside it.
  */
 export function fuelShortfall(ctx: WastesContext, w: WastesWorld): number {
-  if (onFoot(w) || w.rig.hp === 0 || brokenDown(w)) return 0;
+  if (onFoot(w) || rigStopped(ctx, w)) return 0;
   const view = viewOf(ctx.content, w.map);
   const travel = ctx.content.travel;
-  const carried = w.rig.fuel + w.rig.spare;
   const missing = neighbors(w.position)
     .filter(view.passable)
-    .map((h) => {
-      const steps = hexSteps(view.danger(h) === 'road', travel);
-      return fuelForSteps(rigDaily(ctx, w), steps, travel.stepsPerDay) - carried;
-    })
-    .filter((m) => m > 1e-9);
+    .map((h) => hexShort(ctx, w, hexSteps(view.danger(h) === 'road', travel)))
+    .filter((m) => m > 0);
   return missing.length > 0 ? Math.min(...missing) : 0;
 }
 
@@ -208,7 +208,8 @@ export function scavengeFuel(ctx: WastesContext, w: WastesWorld, rng: Rng): stri
   if (missing === 0) return 'the rig is not stranded for fuel';
   passDay(ctx, w, rng);
   if (!w.over) {
-    const found = storeFuel(ctx, w, missing, 'fuel');
+    // The jerrycans first, where any vehicle short of fuel can draw on it.
+    const found = storeFuel(ctx, w, missing, rigFleet(w).some(driven) ? 'spare' : 'fuel');
     addLog(w, `The crew spends the day scavenging and finds ${found} fuel.`);
   }
   return null;

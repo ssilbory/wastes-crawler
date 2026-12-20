@@ -7,7 +7,8 @@ import { gainXp } from '../advance.ts';
 import { seatFree } from './passengers.ts';
 import { busy, siteHere } from './sites.ts';
 import { needsRig } from './party.ts';
-import { addLog, crewTracks, poolBullets, rigStats, type WastesContext } from './world.ts';
+import { addLog, rigStats, type WastesContext } from './world.ts';
+import { crewTracks, poolBullets } from './crew-tracks.ts';
 
 /** The crew's average level, rounded down, less one; never below 1 or the operator's own level. */
 export function joinLevel(w: WastesWorld, o: Operator): number {

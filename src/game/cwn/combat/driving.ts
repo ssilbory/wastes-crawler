@@ -74,8 +74,8 @@ export function moveForRange(b: Battle, mine: Combatant, target: Combatant, band
 }
 
 /**
- * A vehicle gets away with everyone aboard, unless a ladder boss is one of them; when it's the
- * crew's, the fight may end for them.
+ * A vehicle gets away with everyone aboard, unless a ladder boss is one of them. The crew has
+ * escaped once none of its vehicles is left in the fight (Kept vehicles).
  */
 export function escape(b: Battle, v: Combatant): void {
   const aboard = b.combatants.filter((x) => x.aboard === v.id && isUp(x));
@@ -85,17 +85,13 @@ export function escape(b: Battle, v: Combatant): void {
     return;
   }
   for (const c of [v, ...aboard]) flee(c);
-  if (v.side === 'party') b.escaped = true;
+  if (v.side === 'party') b.escaped = !hasWorkingVehicle(b, 'party');
   b.log.push(`${v.name} gets away.`);
 }
 
-/** The rig can leave when the vehicle fight gives way to a fight against foot foes. */
-export function roadExit(b: Battle): Combatant | undefined {
-  if (b.winner || b.turn !== 'party' || b.roadExitAnswered) return;
-  if (hasWorkingVehicle(b, 'enemy')) return;
-  if (!b.combatants.some((c) => c.kind === 'vehicle' && c.side === 'enemy')) return;
-  if (!b.combatants.some((c) => c.side === 'enemy' && isUp(c))) return;
-  return b.combatants.find(
+/** The crew's vehicles that can leave: running, and with one of the crew aboard. */
+const exits = (b: Battle): Combatant[] =>
+  b.combatants.filter(
     (v) =>
       v.side === 'party' &&
       v.kind === 'vehicle' &&
@@ -103,14 +99,25 @@ export function roadExit(b: Battle): Combatant | undefined {
       !stalled(b, v) &&
       b.combatants.some((c) => c.kind === 'operator' && c.aboard === v.id && isUp(c)),
   );
+
+/** The rig can leave when the vehicle fight gives way to a fight against foot foes. */
+export function roadExit(b: Battle): Combatant | undefined {
+  if (b.winner || b.turn !== 'party' || b.roadExitAnswered) return;
+  if (hasWorkingVehicle(b, 'enemy')) return;
+  if (!b.combatants.some((c) => c.kind === 'vehicle' && c.side === 'enemy')) return;
+  if (!b.combatants.some((c) => c.side === 'enemy' && isUp(c))) return;
+  return exits(b)[0];
 }
 
-/** Sam's call, Wreck survivors: leave without a pursuer (CWN SRD 2.6.2), or fight on. */
+/**
+ * Sam's call, Wreck survivors: leave without a pursuer (CWN SRD 2.6.2), every running party vehicle
+ * with one of the crew aboard, or fight on.
+ */
 export function answerRoadExit(b: Battle, leave: boolean): void {
-  const v = roadExit(b);
-  if (!v) return;
+  if (!roadExit(b)) return;
+  const going = leave ? exits(b) : [];
   b.roadExitAnswered = true;
-  if (leave) escape(b, v);
+  for (const v of going) escape(b, v);
 }
 
 /** How well a vehicle's guns, mounted and in hand, do at a band: 2 a gun in range, 1 at -2. */

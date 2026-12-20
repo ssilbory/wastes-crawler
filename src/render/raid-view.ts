@@ -1,5 +1,5 @@
-// Raider camps in words: leads, the drive to the rig, vehicles for sale (rules-adaptation.md).
-import type { Vehicle, WastesWorld } from '../data/schemas/cwn/index.ts';
+// Raider camps in words: leads and the drive to the rig (rules-adaptation.md).
+import type { WastesWorld } from '../data/schemas/cwn/index.ts';
 import { rideNeeds } from '../game/cwn/wastes/ride-home.ts';
 import {
   defendersTold,
@@ -7,9 +7,7 @@ import {
   leadPrice,
   leadProblem,
   leadsForSale,
-  ridePrice,
   rideName,
-  saleProblem,
 } from '../game/cwn/wastes/hideouts.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { hexKey } from '../rules/hex.ts';
@@ -24,6 +22,7 @@ const tenths = (n: number, up: boolean): string =>
 export function driveLine(ctx: WastesContext, w: WastesWorld): string | null {
   const needs = rideNeeds(ctx, w);
   if (!needs) return null;
+  if (!needs.path) return 'No way to the rig keeps clear of the camps.';
   const n = needs.path.length;
   const hexes = `${n} hex${n === 1 ? '' : 'es'}`;
   return `${hexes} to the rig: ${tenths(needs.need, true)} fuel of ${tenths(needs.have, false)}`;
@@ -58,34 +57,6 @@ export function leadRows(ctx: WastesContext, w: WastesWorld): LeadRow[] {
       detail: known
         ? `At ${hexKey(h)}, with a ${vehicle} parked and about ${defendersTold(w, h)} holding it.`
         : 'The lead tells where the camp is, what it has parked, and about how many hold it.',
-      problem: why && sentence(why),
-    };
-  });
-}
-
-export interface RideRow {
-  key: string;
-  index: number;
-  name: string;
-  /** "Car · $375". */
-  line: string;
-  /** Its hit points of the model's, and its fault. */
-  detail: string;
-  problem: string | null;
-}
-
-/** The stolen vehicles waiting at the rig, with what a garage pays for each. */
-export function rideRows(ctx: WastesContext, w: WastesWorld): RideRow[] {
-  return w.stash.vehicles.map((ride, index) => {
-    const v = ctx.data.vehicles.find((x) => x.id === ride.model) as Vehicle;
-    const name = rideName(ctx, ride);
-    const why = saleProblem(ctx, w, index);
-    return {
-      key: `${index}`,
-      index,
-      name,
-      line: `${name} · ${dollars(ridePrice(ctx, ride))}`,
-      detail: `${ride.hp}/${v.hp} HP${ride.fault ? ', with a fault that burns double fuel' : ''}.`,
       problem: why && sentence(why),
     };
   });

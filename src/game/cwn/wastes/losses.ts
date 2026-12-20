@@ -2,7 +2,8 @@
 // Spirits: vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt 6.2.3, gone when the summoner dies.
 import type { Away, Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { livePicks } from './mod-crew.ts';
-import { packs, party, partyGuards } from './party.ts';
+import { unseat } from './fleet.ts';
+import { packs, party, partyGuards, partyVehicle } from './party.ts';
 import { removePassenger } from './passengers.ts';
 import { addLog } from './world.ts';
 
@@ -31,6 +32,7 @@ export function loseOperator(w: WastesWorld, id: string): void {
     p.magic = p.magic.map((m) => (m.linked === id ? { ...m, linked: null } : m));
   }
   if (w.away) w.away.stayed = w.away.stayed.filter((x) => x !== id);
+  unseat(w, id);
   w.spirits = w.spirits.filter((s) => s.summoner !== id);
   // Mod work on their gear goes with it; work on someone else's waits for another tech.
   const serials = w.crew.flatMap((o) => o.inventory.map((i) => i.serial));
@@ -74,7 +76,10 @@ export function playFromRig(w: WastesWorld, away: Away): void {
     grimoires: finds.grimoires.length,
     paydata: finds.paydata.length - held.length,
     cargo: finds.cargo.map((c) => c.item),
+    vehicle: partyVehicle(w)?.model ?? null,
   };
+  // A party beaten or lost out in a kept vehicle loses it (Kept vehicles).
+  w.fleet = w.fleet.filter((v) => v.uid !== away.vehicle);
   w.stash.magic = [...w.stash.magic, ...linked];
   w.stash.paydata = [...w.stash.paydata, ...held];
   w.away = null;

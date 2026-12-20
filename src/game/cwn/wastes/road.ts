@@ -13,27 +13,34 @@ import { hired } from '../combat/harm.ts';
 import { bringBackCrew } from './aftermath.ts';
 import { bringBackPassengers } from './parting.ts';
 import { viewOf } from './map.ts';
-import { onFoot, present } from './party.ts';
+import { partyRides, present, walking } from './party.ts';
 import { foeSkill } from './meetings.ts';
 import { defendersFell, nextFight } from './rig-fights.ts';
-import { crewSide, footFoes, guardSide, passengerSide } from './road-fight.ts';
-import { addLog, rigStats, type WastesContext } from './world.ts';
+import { footFoes } from './road-fight.ts';
+import { crewSide, groupRides, guardSide, passengerSide, RIG } from './party-side.ts';
+import { slowest } from '../../../rules/cwn/convoy.ts';
+import { addLog, type WastesContext } from './world.ts';
 
 const lineOf = (ctx: WastesContext, w: WastesWorld) =>
   viewOf(ctx.content, w.map).map.encounters[
     (w.encounter as NonNullable<WastesWorld['encounter']>).entry
   ] as WastesEncounter;
 
-/** Why the rig can't get away now, if it can't. */
+/** Why the rig, or a party's kept vehicle, can't get away now, if it can't. */
 function stuck(w: WastesWorld): string | null {
   if (w.over) return 'the game is over';
   if (!w.encounter) return 'there is no one here';
   if (!w.encounter.hostile) return 'they mean no harm: drive on';
-  if (onFoot(w)) return 'the rig is parked out of reach: fight on foot';
+  if (walking(w)) return 'the rig is parked out of reach: fight on foot';
   if (w.encounter.caught) return 'they have the rig: fight';
   if (w.encounter.ambush === 'surprised') return 'they have the camp: fight';
+  if (partyRides(w)) return groupRides(w) ? null : 'the party’s vehicle is disabled';
   return w.rig.hp > 0 ? null : 'the rig is disabled';
 }
+
+/** The crew's vehicles in a fight, the rig first. */
+const vehiclesOf = (side: readonly Combatant[]): Combatant[] =>
+  side.filter((c) => c.kind === 'vehicle' && c.side === 'party');
 
 /** A chase's dice (2.6.2), for the chase screen: who drove, the pace, and each pursuer's roll. */
 export interface ChaseResult {
@@ -49,9 +56,10 @@ export function run(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null
 }
 
 /**
- * 2.6.2: the rig's best driver sets the pace with 2d6 + Drive + Dex + the rig's Speed; each foe
- * vehicle's driver rolls the same with their skill. All left behind: the rig gets away. Otherwise
- * those who caught up fight, with no more running. Gives the dice, or why the rig can't run.
+ * 2.6.2: the driver of the convoy's slowest vehicle (Kept vehicles), the rig's best driver when it
+ * runs alone, sets the pace with 2d6 + Drive + Dex + its Speed; each foe vehicle's driver rolls
+ * the same with their skill. All left behind: the crew gets away. Otherwise those who caught up
+ * fight, with no more running. Gives the dice, or why the crew can't run.
  */
 export function chase(ctx: WastesContext, w: WastesWorld, rng: Rng): ChaseResult | string {
   const why = stuck(w);
@@ -59,8 +67,12 @@ export function chase(ctx: WastesContext, w: WastesWorld, rng: Rng): ChaseResult
   const e = lineOf(ctx, w);
   if (!e.ride) return 'they’re on foot: drive off';
   const enc = w.encounter as NonNullable<WastesWorld['encounter']>;
-  const at = crewSide(ctx, w, 'close', true).find((c) => c.driving) as Combatant;
-  const pace = chaseRoll(rng, at.skills.drive ?? null, at.dexModifier, rigStats(ctx, w).speed);
+  const side = crewSide(ctx, w, 'close', true);
+  const cars = vehiclesOf(side);
+  const car = cars[slowest(cars.map((c) => c.speed))] as Combatant;
+  const at = side.find((c) => c.driving && c.aboard === car.id) as Combatant;
+  const pace = chaseRoll(rng, at.skills.drive ?? null, at.dexModifier, car.speed);
+  const them = cars.length > 1 ? 'the convoy' : car.id === RIG ? 'the rig' : `the ${car.name}`;
   const skill = foeSkill(ctx, e);
   const speed = vehicleStats(ctx.data, ctx.rules.vehicles, e.ride).speed;
   const rolls = Array.from({ length: enc.count }, () => chaseRoll(rng, skill, 0, speed));
@@ -68,13 +80,13 @@ export function chase(ctx: WastesContext, w: WastesWorld, rng: Rng): ChaseResult
   const result = { driver: at.name, pace, rolls };
   if (caught === 0) {
     w.encounter = null;
-    addLog(w, `${at.name} floors it, and the rig leaves them behind.`);
+    addLog(w, `${at.name} floors it, and ${them.toLowerCase()} leaves them behind.`);
     nextFight(ctx, w, rng);
     return result;
   }
   enc.count = caught;
   enc.caught = true;
-  addLog(w, `${at.name} floors it, but ${caught} of them catch the rig.`);
+  addLog(w, `${at.name} floors it, but ${caught} of them catch ${them.toLowerCase()}.`);
   return result;
 }
 
@@ -111,16 +123,18 @@ export function driveOff(ctx: WastesContext, w: WastesWorld, rng: Rng): string |
     w.encounter = null;
     return null;
   }
-  if (isUp(b.combatants[0] as Combatant)) {
+  const down = vehiclesOf(b.combatants).find((c) => !isUp(c));
+  if (!down) {
     w.encounter = null;
-    addLog(w, 'The rig drives off.');
+    addLog(w, partyRides(w) ? 'The party drives off.' : 'The rig drives off.');
     nextFight(ctx, w, rng);
   } else if (present(w).length === 0) {
     defendersFell(ctx, w, enc);
     nextFight(ctx, w, rng);
   } else {
     enc.caught = true;
-    addLog(w, 'The rig is stopped, and the crew must fight on foot.');
+    const name = down.id === RIG ? 'rig' : down.name.toLowerCase();
+    addLog(w, `The ${name} is stopped, and the crew must fight on foot.`);
   }
   return null;
 }

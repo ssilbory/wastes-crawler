@@ -20,6 +20,7 @@ import {
 } from '../../src/render/split-view.ts';
 import { nth } from '../game/cwn/combat/helpers.ts';
 import { withCaptive } from '../game/cwn/wastes/passenger-helpers.ts';
+import { kept } from '../game/cwn/wastes/helpers.ts';
 import {
   away,
   calm,
@@ -230,6 +231,57 @@ describe('foes, and what they are at', () => {
     w.crew.push(...['d', 'e', 'f'].map((id) => ({ ...nth(w.crew, 0), id, name: id })));
     away(w).stayed = ['c', 'd', 'e', 'f'];
     expect(rigFight(calm, w)?.who).toMatch(/^4 of the crew are there to fight\./);
+  });
+});
+
+describe('a party out in a kept vehicle', () => {
+  const inCar = () => {
+    const w = crewOut();
+    w.fleet = [{ ...kept({ model: 'car', hp: 30, fuel: 4, fault: false }), driver: 'b' }];
+    return w;
+  };
+
+  it('shows the kept vehicles’ fuel with the rig’s, and the party’s car and cans away', () => {
+    const w = inCar();
+    expect(holdings(calm, w)).toMatchObject({
+      fuel: expect.stringMatching(/^Fuel [\d.]+\/\d+ \+ 10\.0, kept 4\.0$/) as string,
+      fuelTitle: 'Fuel in the rig’s tank, in jerrycans, and in the kept vehicles’ tanks',
+    });
+    splitCrew(['a'], { fuel: 2, vehicle: 'vehicle-1' }, w);
+    expect(holdings(calm, w)).toMatchObject({
+      dayTitle: 'Eighths of the day left for driving',
+      fuel: 'Fuel 4.0/5 + 2.0',
+      fuelTitle: 'Fuel in the car’s tank, and in the party’s jerrycans',
+    });
+    w.encounter = thugs('rig');
+    expect(rigFight(calm, w)?.who).toMatch(/The party is away in the car at /);
+    expect([placeTag(w, 'b'), absentNote(w)]).toEqual([
+      'with the party',
+      'Out with the party, and not shown here: b and c.',
+    ]);
+  });
+
+  it('offers the running vehicles when leaving, and tells what going in one means', () => {
+    const w = inCar();
+    w.fleet.push({ ...kept({ model: 'motorcycle', hp: 0, fuel: 0, fault: false }, 'vehicle-2') });
+    const view = leaveView(calm, w, { stay: ['a'], vehicle: 'vehicle-1' });
+    expect(view.vehicles).toEqual([{ uid: 'vehicle-1', name: 'Car' }]);
+    expect(view.fuel).toBe(10);
+    expect(view.notes.slice(0, 2)).toEqual([
+      'In the car the party drives at the rig’s pace on its tank (4/5), then the fuel it takes, and fights from it and sleeps in it.',
+      'Car seats 5, and if the party is beaten it is lost.',
+    ]);
+  });
+
+  it('is lost with the party, as the handover tells', () => {
+    const w = inCar();
+    splitCrew(['c'], { vehicle: 'vehicle-1' }, w);
+    w.encounter = thugs();
+    fightTo(calm, w, 'enemy', { a: 'dead', b: 'dead' });
+    expect(handoverView(calm, w)?.lines.slice(0, 2)).toEqual([
+      'No one who left in the car is alive.',
+      'What the party carried is lost: 60 bullets and the car it went in.',
+    ]);
   });
 });
 
