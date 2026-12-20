@@ -166,7 +166,7 @@ const PRISMATIC: Record<number, (b: Battle, t: Combatant) => void> = {
     say(b, `${t.name} goes violently mad.`);
   },
   5: (b, t) => {
-    t.status = 'out';
+    Object.assign(t, { status: 'out', petrified: true });
     say(b, `${t.name} turns to stone.`);
   },
   6: (b, t) => {

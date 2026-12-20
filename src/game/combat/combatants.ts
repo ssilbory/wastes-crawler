@@ -110,6 +110,7 @@ export function base(
     echo: null,
     torment: null,
     spellbound: false,
+    petrified: false,
     returnsRound: 0,
     berserk: false,
     revives: null,
