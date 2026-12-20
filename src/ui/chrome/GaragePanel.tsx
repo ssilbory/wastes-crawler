@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { buildMod, garageHere } from '../../game/cwn/wastes/garage.ts';
 import type { Payment } from '../../game/cwn/wastes/money.ts';
@@ -29,6 +29,11 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
   const parked = needsRig(world);
   const [view, setView] = useState<'mods' | 'vehicles'>('mods');
   const cars = view === 'vehicles' && world.fleet.length > 0;
+  const none = world.fleet.length === 0;
+  // The last vehicle sold or left: the next one kept opens on the mods again.
+  useEffect(() => {
+    if (none) setView('mods');
+  }, [none]);
   const run = ({ does }: GarageRow) =>
     play((w, rng) =>
       does.kind === 'build'
@@ -40,9 +45,9 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
   return (
     <section
       class={`panel wastes-panel ${cars ? 'rig-fleet' : 'rig-garage'}`}
-      aria-label="Rig mods"
+      aria-label={cars ? 'Kept vehicles' : 'Rig mods'}
     >
-      <h2 class="sr-only">Rig mods</h2>
+      <h2 class="sr-only">{cars ? 'Kept vehicles' : 'Rig mods'}</h2>
       {!cars && <InstalledRig ctx={ctx} world={world} />}
       <div class="wastes-panel-head">
         {world.fleet.length > 0 && (
