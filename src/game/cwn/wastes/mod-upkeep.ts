@@ -1,6 +1,6 @@
-// Who keeps up which mods (vendor/cwn-srd/ 2.8.3 Maintaining Mods, 1.6.1 Tinker): the rig's and
-// the crew's gear mods share the techs, the newest going without when there are too many (Sam's
-// calls, docs/rules-adaptation.md, Chrome Wastes: Gear mods, Mod upkeep).
+// Who keeps up which mods (vendor/cwn-srd/ 2.8.3 Maintaining Mods, 1.6.1 Tinker): the rig's, the kept
+// vehicles', and the crew's gear mods share the techs, the newest going without when there are too
+// many (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Gear mods, Mod upkeep).
 import type { Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import {
   canBuildMod,
@@ -14,14 +14,17 @@ import { operatorSheet } from '../sheet.ts';
 import { modsOf } from '../vehicle-mods.ts';
 import { crewGear, type GearPlace } from './modded-gear.ts';
 import { party, rigCrew, withRig } from './party.ts';
-import { factorySlots, type WastesContext } from './world.ts';
+import { factorySlotsOf, hostName, hostOf, type VehicleRef } from './chassis.ts';
+import type { WastesContext } from './world.ts';
 
-/** A mod that needs upkeep: one built onto the rig, or fitted to the crew's gear. */
+/** A mod that needs upkeep: one built onto a vehicle, or fitted to the crew's gear. */
 export interface UpkeepMod {
   name: string;
-  /** "the rig", or "Ana's Rifle". */
+  /** "the rig", "the car", or "Ana's Rifle". */
   on: string;
-  /** What it's on: the rig (null) or a piece of gear, and its slot there. */
+  /** The vehicle it's on, or null for gear. */
+  vehicle: VehicleRef | null;
+  /** The piece of gear it's on, or null for a vehicle; and its slot there. */
   place: GearPlace | null;
   slot: number;
   /** Null for a mod the data doesn't know: no one can keep it up. */
@@ -47,19 +50,29 @@ interface Keeper {
   held: UpkeepMod[];
 }
 
-/** Every mod that needs upkeep, oldest first: rig mods from before gear mods count as oldest. */
-function needingUpkeep(ctx: WastesContext, w: WastesWorld): UpkeepMod[] {
-  const factory = factorySlots(w);
+/** A vehicle's built mods that need upkeep: all but its factory ones. */
+function vehicleMods(ctx: WastesContext, w: WastesWorld, ref: VehicleRef): UpkeepMod[] {
+  const h = hostOf(w, ref);
+  const factory = factorySlotsOf(h);
   const all = modsOf(ctx.data, ctx.rules.vehicles);
-  const rig = w.rig.mods.flatMap((id, slot): UpkeepMod[] => {
+  const on = hostName(ctx, w, ref);
+  return h.mods.flatMap((id, slot): UpkeepMod[] => {
     if (factory.has(slot)) return [];
     const needs = all.find((m) => m.id === id) ?? null;
-    const seq = w.rig.seq?.[slot] ?? 0;
-    const days = w.rig.backlog[id] ?? 0;
-    return [
-      { name: needs?.name ?? id, on: 'the rig', place: null, slot, needs, seq, days, tech: null },
-    ];
+    const seq = h.seq?.[slot] ?? 0;
+    const days = h.backlog[id] ?? 0;
+    const name = needs?.name ?? id;
+    return [{ name, on, vehicle: ref, place: null, slot, needs, seq, days, tech: null }];
   });
+}
+
+/**
+ * Every mod that needs upkeep, oldest first: vehicle mods from before gear mods count as oldest,
+ * the rig's before the kept vehicles'.
+ */
+function needingUpkeep(ctx: WastesContext, w: WastesWorld): UpkeepMod[] {
+  const refs = ['rig', ...w.fleet.map((v) => v.uid)];
+  const vehicles = refs.flatMap((ref) => vehicleMods(ctx, w, ref));
   const gear = crewGear(ctx, w)
     .filter((g) => !g.wrecked)
     .flatMap(({ place, owner, target }) =>
@@ -68,6 +81,7 @@ function needingUpkeep(ctx: WastesContext, w: WastesWorld): UpkeepMod[] {
         return {
           name: played?.name ?? m.id,
           on: `${owner}'s ${target.item.name}`,
+          vehicle: null,
           place,
           slot,
           needs: played?.needs ?? null,
@@ -77,7 +91,7 @@ function needingUpkeep(ctx: WastesContext, w: WastesWorld): UpkeepMod[] {
         };
       }),
     );
-  return [...rig, ...gear].sort((a, b) => a.seq - b.seq);
+  return [...vehicles, ...gear].sort((a, b) => a.seq - b.seq);
 }
 
 const canKeep = (k: Keeper, m: UpkeepMod): boolean =>
@@ -102,7 +116,7 @@ function makeRoom(m: UpkeepMod, keepers: readonly Keeper[], tried: Set<Keeper>):
 
 /**
  * One group's upkeep: each mod, oldest first, goes to the least-capable tech who could build it, so
- * specialists stay free, swapping mods between techs to fit one more. A rig with no gear mods
+ * specialists stay free, swapping mods between techs to fit one more. Vehicles with no gear mods
  * aboard keeps its own order: the first such tech in the crew with room.
  */
 function keepUp(
@@ -137,8 +151,9 @@ function keepUp(
 }
 
 /**
- * Tonight's upkeep, and the techs who do it. With the crew split, the rig's mods are kept up by
- * those with it, and each group's gear by its own techs.
+ * Tonight's upkeep, and the techs who do it. With the crew split, the party's vehicle is kept up by
+ * the party, the rig and the other kept vehicles by those with the rig, and each group's gear by
+ * its own techs.
  */
 export function upkeepPlan(
   ctx: WastesContext,
@@ -146,7 +161,9 @@ export function upkeepPlan(
 ): { mods: UpkeepMod[]; techs: UpkeepTech[] } {
   const mods = needingUpkeep(ctx, w);
   if (!w.away) return { mods, techs: keepUp(ctx, w.crew, mods) };
-  const atRig = (m: UpkeepMod) => m.place === null || withRig(w, m.place.owner);
+  const { away } = w;
+  const atRig = (m: UpkeepMod) =>
+    m.place ? withRig(w, m.place.owner) : m.vehicle !== away.vehicle;
   return {
     mods,
     techs: [

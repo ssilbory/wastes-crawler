@@ -3,7 +3,7 @@
 import type { FleetVehicle, Operator, Ride, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { overTow, towRoom } from '../../../rules/cwn/convoy.ts';
 import { vehicleStats, type VehicleStats } from '../vehicles.ts';
-import { modelOf, theVehicle } from './chassis.ts';
+import { brokenDownOf, modelOf, theVehicle } from './chassis.ts';
 import { onFoot, party, partyVehicle, rigCrew } from './party.ts';
 import { busy } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
@@ -63,8 +63,11 @@ export function fleetHere(w: WastesWorld): FleetVehicle[] {
   return v ? [v] : [];
 }
 
-/** Whether a vehicle has someone at the wheel. */
-export const driven = (v: FleetVehicle): boolean => v.driver !== null;
+/**
+ * Whether a vehicle runs under its own power: someone at the wheel, and no mod a week without
+ * upkeep (2.8.3). One that doesn't is towed.
+ */
+export const driven = (v: FleetVehicle): boolean => v.driver !== null && !brokenDownOf(v);
 
 /** Who can drive or ride a vehicle: the operators of its group. */
 export const groupOf = (w: WastesWorld, v: FleetVehicle): Operator[] =>

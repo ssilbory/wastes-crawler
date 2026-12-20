@@ -2,6 +2,7 @@
 // rig and each kept vehicle, named by a ref, with what they share: hit points, fuel, and mods with
 // their upkeep (docs/rules-adaptation.md, Chrome Wastes: Rig mods, Kept vehicles).
 import type { FleetVehicle, Vehicle, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import { ITEM_FAILS_AFTER_DAYS } from '../../../rules/cwn/mods.ts';
 import { vehicleStats, type VehicleStats } from '../vehicles.ts';
 import { party, rigCrew } from './party.ts';
 import type { WastesContext } from './world.ts';
@@ -132,3 +133,7 @@ export const tankOf = (
 /** The tank as built, every fitted mod counted: one out of upkeep still holds what it held. */
 export const fittedTankOf = (ctx: WastesContext, w: WastesWorld, ref: VehicleRef): number =>
   tankOf(ctx, w, ref, fittedOf(hostOf(w, ref)));
+
+/** 2.8.3: a mod a week without upkeep stops the vehicle it's on. */
+export const brokenDownOf = (h: Pick<ModHost, 'backlog'>): boolean =>
+  Object.values(h.backlog).some((d) => d >= ITEM_FAILS_AFTER_DAYS);

@@ -41,6 +41,8 @@ function rigStopped(ctx: WastesContext, w: WastesWorld): string | null {
   const v = partyVehicle(w);
   if (v && onFoot(w)) {
     if (v.hp === 0) return `${theVehicle(ctx, v)} is disabled: leave it behind to go on on foot`;
+    if (brokenDown(w, v.uid))
+      return `${theVehicle(ctx, v)} has broken down: a mod went a week without upkeep`;
     return v.driver ? null : `the party needs someone at the wheel of ${theVehicle(ctx, v)}`;
   }
   if (w.rig.hp === 0) {

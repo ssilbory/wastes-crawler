@@ -9,7 +9,8 @@ import type { Combatant } from '../combat/types.ts';
 import { board, vehicleCombatant } from '../combat/vehicles.ts';
 import { possess } from '../combat/possession.ts';
 import { operatorSheet } from '../sheet.ts';
-import { fleetId, fleetName, fleetStats, rigFleet } from './fleet.ts';
+import { brokenDownOf } from './chassis.ts';
+import { driven, fleetId, fleetName, fleetStats, rigFleet } from './fleet.ts';
 import { effortLeft, strainRoom, usesOf } from './magic.ts';
 import { equipMagic } from './magic-gear.ts';
 import { ammo, onFoot, partyVehicle, present, presentGuards } from './party.ts';
@@ -29,10 +30,10 @@ type Fighters = Pick<WastesWorld, 'away' | 'encounter' | 'fleet' | 'rig'>;
 export function fleetInFight(w: Fighters & Pick<WastesWorld, 'crew'>): FleetVehicle[] {
   if (onFoot(w)) {
     const v = partyVehicle(w);
-    return v && v.hp > 0 ? [v] : [];
+    return v && v.hp > 0 && !brokenDownOf(v) ? [v] : [];
   }
   const here = new Set(present(w).map((o) => o.id));
-  return rigFleet(w).filter((v) => v.hp > 0 && v.driver !== null && here.has(v.driver));
+  return rigFleet(w).filter((v) => v.hp > 0 && driven(v) && here.has(v.driver as string));
 }
 
 /** Whether the group being played has a working vehicle to ride. */
