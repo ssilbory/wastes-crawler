@@ -2971,6 +2971,11 @@
       "every": 2
     },
     "runnerRound": 3,
+    "drive": {
+      "aboard": 2,
+      "waveSize": 2,
+      "waveEvery": 3
+    },
     "vehicleCheck": 8,
     "vehicleMinutes": 1,
     "rideTenths": {

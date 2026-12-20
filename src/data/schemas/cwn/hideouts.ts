@@ -44,6 +44,15 @@ export const RaidRulesSchema = z.strictObject({
   waves: z.strictObject({ size: z.int().min(1), every: z.int().min(1) }),
   /** The round a defender drives the vehicle off at, at full alert. */
   runnerRound: z.int().min(1),
+  /**
+   * A vehicle raid: up to `aboard` defenders ride the camp's vehicle in round 1, with the rest of
+   * a first wave of `waveSize` on foot; then waves of `waveSize` on foot every `waveEvery` rounds.
+   */
+  drive: z.strictObject({
+    aboard: z.int().min(1),
+    waveSize: z.int().min(1),
+    waveEvery: z.int().min(1),
+  }),
   /** The Fix or Sneak check to take the vehicle. */
   vehicleCheck: z.int().min(6).max(14),
   /** Minutes the try takes: hotwiring a car is a minute (2.1.3). */

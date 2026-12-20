@@ -1,4 +1,5 @@
 // Raid numbers on the CWN SRD (vendor/cwn-srd/), with Sam's calls (rules-adaptation.md).
+import type { RaidRules } from '../../data/schemas/cwn/index.ts';
 
 /** The highest alert: the whole camp is up and coming. */
 export const FULL_ALERT = 3;
@@ -25,6 +26,27 @@ export function waves(
   for (let left = pool, i = 0; left > 0; left -= size, i++)
     out.push({ round: 1 + i * every, count: Math.min(size, left) });
   return out;
+}
+
+/**
+ * A vehicle raid's foes (2.4.8; Sam's call): round 1, the camp's vehicle with up to `aboard`
+ * defenders, no more than it seats, and the rest of the first wave on foot; later waves on foot.
+ */
+export function driveWaves(
+  pool: number,
+  seats: number,
+  drive: RaidRules['drive'],
+): { aboard: number; foot: { round: number; count: number }[] } {
+  const aboard = Math.min(drive.aboard, seats, pool);
+  const first = Math.min(pool, Math.max(aboard, drive.waveSize));
+  const later = waves(pool - first, drive.waveSize, drive.waveEvery).map((w) => ({
+    round: w.round + drive.waveEvery,
+    count: w.count,
+  }));
+  return {
+    aboard,
+    foot: [...(first > aboard ? [{ round: 1, count: first - aboard }] : []), ...later],
+  };
 }
 
 /** A stolen vehicle's hit points: tenths of its maximum, rounded up, at least 1 (3.9.1). */
