@@ -125,15 +125,14 @@ describe('foes held out of a won fight by magic', () => {
       data,
       rng: createRng('captives'),
       party: [{ character: priest, row: 0, column: 0 }],
-      enemies: [['zombie', 'zombie', 'thug-or-militia']],
+      enemies: [['zombie', 'ghoul', 'thug-or-militia']],
       log: true,
     });
-    // 2d6 = 2 + 2, plus level 2: both zombies fail their saves.
+    // 2d6 = 2 + 2, plus level 2: the zombie and the ghoul fail their saves.
     b.rng = scriptedRng([2, 2, 1, 1]);
     act(b, who(b, 'Snag'), { kind: 'cast', magic: 'turn-false-life' });
     const [z1, z2] = foes(b) as [Combatant, Combatant];
     expect([z1.status, z2.status]).toEqual(['out', 'out']);
-    z2.mind = 'sapient';
     end(b, 'party');
     expect([z1, z2].map((x) => [x.status, x.surrendered])).toEqual([
       ['out', false],

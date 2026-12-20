@@ -166,12 +166,7 @@ function reassemble(b: Battle): void {
   }
 }
 
-/**
- * Sam's call (docs/rules-adaptation.md, Morale, escape, and surrender): with the fight won, foes
- * held out of it by enthrallment, cowering, or a spell's unconsciousness are taken captive with the surrendered
- * if they could surrender (SRD 5.3.1, vendor/wwn-srd/5.0 Monsters and Foes/Morale Checks and
- * Fleeing.md); the petrified are not.
- */
+// Spell-held foes who could surrender are taken captive (SRD 5.3.1, vendor/wwn-srd/5.0 Monsters and Foes/Morale Checks and Fleeing.md).
 function takeCaptives(b: Battle): void {
   const held = b.combatants.filter(
     (c) =>
