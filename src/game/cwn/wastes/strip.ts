@@ -1,6 +1,6 @@
-// Stripping mods off the vehicles and the crew's gear (vendor/cwn-srd/ 2.8.2, 3.9.2): a day's work, which
-// in the wild ends in a night's camp, with foes about (Sam's calls, docs/rules-adaptation.md, Chrome
-// Wastes: Gear mods, Camp).
+// Stripping mods off the vehicles and the crew's gear (vendor/cwn-srd/ 2.8.2, 3.9.2): a day's work,
+// which in the wild ends in a night's camp, with foes about (Sam's calls, docs/rules-adaptation.md,
+// Chrome Wastes: Gear mods, Camp).
 import type { AceMod, CampPlan, FittedMod, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { stripRefund } from '../../../rules/cwn/mods.ts';
 import type { Rng } from '../../../rules/rng.ts';

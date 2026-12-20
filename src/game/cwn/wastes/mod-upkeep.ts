@@ -1,6 +1,6 @@
-// Who keeps up which mods (vendor/cwn-srd/ 2.8.3 Maintaining Mods, 1.6.1 Tinker): the rig's, the kept
-// vehicles', and the crew's gear mods share the techs, the newest going without when there are too
-// many (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Gear mods, Mod upkeep).
+// Who keeps up which mods (vendor/cwn-srd/ 2.8.3 Maintaining Mods, 1.6.1 Tinker): the rig's, the
+// kept vehicles', and the crew's gear mods share the techs, the newest going without when there are
+// too many (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Gear mods, Mod upkeep).
 import type { Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import {
   canBuildMod,

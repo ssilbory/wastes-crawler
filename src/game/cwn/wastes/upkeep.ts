@@ -1,5 +1,5 @@
 // A day's upkeep of the crew's mods (vendor/cwn-srd/ 2.8.3 Maintaining Mods): those mod-upkeep.ts
-// finds a tech for are kept up, and the rest go another day without, the vehicles' and gear's alike.
+// finds a tech for are kept up, and the rest go another day without, vehicles' and gear's alike.
 import type { FittedMod, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { ITEM_FAILS_AFTER_DAYS } from '../../../rules/cwn/mods.ts';
 import { brokenDownOf, factorySlotsOf, hostOf, type VehicleRef } from './chassis.ts';
