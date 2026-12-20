@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   byNight,
   canSurprise,
+  driveAt,
   driveWaves,
   FULL_ALERT,
   fuelPerHex,
@@ -73,6 +74,11 @@ describe('a vehicle raid’s foes', () => {
       aboard: 6,
       foot: [{ round: 2, count: 3 }],
     });
+  });
+
+  it('takes a depth’s own numbers, or the last for deeper depths', () => {
+    const deep = { aboard: 1, waveSize: 1, waveEvery: 2 };
+    expect([0, 1, 5].map((d) => driveAt([drive, deep], d))).toEqual([drive, deep, deep]);
   });
 
   it('has only those left, and none when the camp is empty', () => {

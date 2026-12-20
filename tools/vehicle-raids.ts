@@ -1,7 +1,7 @@
 // pnpm vehicle-raids: the starter crew drives the rig into each depth's camps, many seeds, at
 // levels 1, 3, and 5; APC camps apart (Raider camps, vehicle raids).
-//   pnpm vehicle-raids -- --runs 500 --seed vehicle-raids [--aboard 4 --size 4 --every 2]
-import type { Hideout, Operator } from '../src/data/schemas/cwn/index.ts';
+//   pnpm vehicle-raids -- --runs 500 --seed vehicle-raids [--plain 2,2,2/2,2,2/2,2,2 --magic …] [--own]
+import type { Drive, Hideout, Operator } from '../src/data/schemas/cwn/index.ts';
 import { gainXp } from '../src/game/cwn/advance.ts';
 import { autoResolve, toPartyTurn } from '../src/game/cwn/combat/ai.ts';
 import { answerRoadExit, roadExit } from '../src/game/cwn/combat/driving.ts';
@@ -22,13 +22,18 @@ const RUNS = Number(arg('runs', '500'));
 const SEED = arg('seed', 'vehicle-raids');
 const LEVELS = [1, 3, 5];
 const APC = 'apc';
-// Trial numbers in place of the content's, for tuning.
-const drive = ctx.content.raids.drive;
-ctx.content.raids.drive = {
-  aboard: Number(arg('aboard', String(drive.aboard))),
-  waveSize: Number(arg('size', String(drive.waveSize))),
-  waveEvery: Number(arg('every', String(drive.waveEvery))),
+// Trial numbers in place of the content's, for tuning: "aboard,size,every" a depth, "/" between.
+const numbers = (world: 'plain' | 'magic'): Drive[] => {
+  const given = arg(world, '');
+  if (!given) return ctx.content.raids.drive[world];
+  return given.split('/').map((d) => {
+    const [aboard, waveSize, waveEvery] = d.split(',').map(Number);
+    return { aboard, waveSize, waveEvery } as Drive;
+  });
 };
+ctx.content.raids.drive = { plain: numbers('plain'), magic: numbers('magic') };
+// Only each depth's own level (1, 3, 5), for tuning.
+const OWN = process.argv.includes('--own');
 
 const crews = new Map<string, Operator[]>();
 const crewAt = (level: number, magic: boolean): Operator[] => {
@@ -78,9 +83,10 @@ function raid(h: Hideout, mapId: string, level: number, n: number): Outcome {
 }
 
 const pct = (n: number, of: number) => `${Math.round((100 * n) / of)}%`;
-const d = ctx.content.raids.drive;
+const told = (ds: Drive[]) => ds.map((d) => `${d.aboard},${d.waveSize},${d.waveEvery}`).join('/');
+const { plain, magic } = ctx.content.raids.drive;
 console.log(
-  `${RUNS} vehicle raids per row, seed "${SEED}", ${d.aboard} aboard, waves of ${d.waveSize} every ${d.waveEvery}.\n`,
+  `${RUNS} vehicle raids per row, seed "${SEED}"; aboard,size,every by depth: plain ${told(plain)}, magic ${told(magic)}.\n`,
 );
 console.log('| World | Depth | Camps | Level | Won | Lost | Fled | Stalled |');
 console.log('| --- | --- | --- | --- | --- | --- | --- | --- |');
@@ -100,7 +106,7 @@ for (const world of ['wastes', 'magic'] as const) {
       .flatMap((m) => m.hideouts.map((h) => ({ h, map: m.id })))
       .filter(({ h }) => (h.vehicle === APC) === apc);
     if (camps.length === 0) continue;
-    for (const level of LEVELS) {
+    for (const level of OWN ? [LEVELS[depth] as number] : LEVELS) {
       const tally: Record<Outcome, number> = { won: 0, lost: 0, fled: 0, stalled: 0 };
       for (let n = 0; n < RUNS; n++) {
         const c = camps[n % camps.length] as (typeof camps)[number];

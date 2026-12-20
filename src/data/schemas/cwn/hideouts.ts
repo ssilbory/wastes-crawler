@@ -32,6 +32,17 @@ const PatrolSchema = z.strictObject({
   count: z.union([z.int().min(1), DiceSchema]),
 });
 
+/**
+ * A vehicle raid at one depth: up to `aboard` defenders ride the camp's vehicle in round 1, with
+ * the rest of a first wave of `waveSize` on foot; then waves of `waveSize` every `waveEvery` rounds.
+ */
+export const DriveSchema = z.strictObject({
+  aboard: z.int().min(1),
+  waveSize: z.int().min(1),
+  waveEvery: z.int().min(1),
+});
+export type Drive = z.infer<typeof DriveSchema>;
+
 /** The numbers of a raid (Sam's calls, 2026-12-15 and 2026-12-18). */
 export const RaidRulesSchema = z.strictObject({
   /** Eighths of the day spent by dusk: a raid begun then or later is by night. */
@@ -44,14 +55,10 @@ export const RaidRulesSchema = z.strictObject({
   waves: z.strictObject({ size: z.int().min(1), every: z.int().min(1) }),
   /** The round a defender drives the vehicle off at, at full alert. */
   runnerRound: z.int().min(1),
-  /**
-   * A vehicle raid: up to `aboard` defenders ride the camp's vehicle in round 1, with the rest of
-   * a first wave of `waveSize` on foot; then waves of `waveSize` on foot every `waveEvery` rounds.
-   */
+  /** A vehicle raid's numbers by depth, from 0, in a plain game and with magic on. */
   drive: z.strictObject({
-    aboard: z.int().min(1),
-    waveSize: z.int().min(1),
-    waveEvery: z.int().min(1),
+    plain: z.array(DriveSchema).min(1),
+    magic: z.array(DriveSchema).min(1),
   }),
   /** The Fix or Sneak check to take the vehicle. */
   vehicleCheck: z.int().min(6).max(14),

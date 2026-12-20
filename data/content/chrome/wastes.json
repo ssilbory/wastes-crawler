@@ -2972,9 +2972,16 @@
     },
     "runnerRound": 3,
     "drive": {
-      "aboard": 2,
-      "waveSize": 2,
-      "waveEvery": 3
+      "plain": [
+        { "aboard": 1, "waveSize": 10, "waveEvery": 2 },
+        { "aboard": 2, "waveSize": 2, "waveEvery": 2 },
+        { "aboard": 2, "waveSize": 1, "waveEvery": 2 }
+      ],
+      "magic": [
+        { "aboard": 5, "waveSize": 2, "waveEvery": 2 },
+        { "aboard": 5, "waveSize": 2, "waveEvery": 2 },
+        { "aboard": 2, "waveSize": 1, "waveEvery": 2 }
+      ]
     },
     "vehicleCheck": 8,
     "vehicleMinutes": 1,
