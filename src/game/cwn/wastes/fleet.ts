@@ -57,6 +57,7 @@ export function addRide(w: WastesWorld, ride: Ride): FleetVehicle {
     weapons: [],
     mods: [],
     backlog: {},
+    factory: [],
   };
   w.fleet = [...w.fleet, v];
   return v;

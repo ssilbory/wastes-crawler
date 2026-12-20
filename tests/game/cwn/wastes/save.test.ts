@@ -105,7 +105,15 @@ describe('a Chrome Wastes save slot', () => {
     const car = { model: 'car', hp: 9, fuel: 0, fault: true };
     const old = { ...w, version: 6, stash: { ...w.stash, vehicles: [car, car] } };
     delete (old as Partial<typeof w>).fleet;
-    const kept = { driver: null, riders: [], fittings: [], weapons: [], mods: [], backlog: {} };
+    const kept = {
+      driver: null,
+      riders: [],
+      fittings: [],
+      weapons: [],
+      mods: [],
+      backlog: {},
+      factory: [],
+    };
     expect(readWastesSlot(JSON.stringify(old))).toEqual({
       kind: 'world',
       world: {
@@ -119,6 +127,26 @@ describe('a Chrome Wastes save slot', () => {
     const none: Partial<typeof w> = { ...w, version: 6 as unknown as 7 };
     delete none.fleet;
     expect(readWastesSlot(JSON.stringify(none))).toEqual({ kind: 'world', world: w });
+  });
+
+  it('loads a kept vehicle saved before fleet mods with no factory mods, payments, or free mod', () => {
+    const w = world();
+    const car = { uid: 'vehicle-1', model: 'car', hp: 9, fuel: 0, fault: false };
+    const old = { ...w, fleet: [{ ...car, mods: ['engine-1'], backlog: { 'engine-1': 2 } }] };
+    const loaded = readWastesSlot(JSON.stringify(old));
+    expect(loaded).toMatchObject({ kind: 'world' });
+    const [v] = (loaded as { world: typeof w }).world.fleet;
+    expect(v).toEqual({
+      ...car,
+      driver: null,
+      riders: [],
+      fittings: [],
+      weapons: [],
+      mods: ['engine-1'],
+      backlog: { 'engine-1': 2 },
+      factory: [],
+    });
+    expect(v && 'paid' in v).toBe(false);
   });
 
   it('gives a fourth-version save no passengers', () => {

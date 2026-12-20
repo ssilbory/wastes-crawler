@@ -1,11 +1,12 @@
 // The crew's vehicles besides the rig (docs/rules-adaptation.md, Chrome Wastes: Kept vehicles).
 import { z } from 'zod';
 import { IdSchema } from '../common.ts';
+import { AceModSchema } from './wastes-mods.ts';
 
 /**
  * A kept vehicle: its SRD model, hit points (0 is disabled), fuel in its tank, its fault, and who
- * drives it and rides in it, by operator id. One with no driver is towed. Fittings, guns, mods,
- * and their upkeep are held for the garage work to come, empty until then.
+ * drives it and rides in it, by operator id. One with no driver is towed. Its mods and their
+ * upkeep are kept as the rig's are; fittings and guns are as it came.
  */
 export const FleetVehicleSchema = z.strictObject({
   uid: IdSchema,
@@ -20,6 +21,14 @@ export const FleetVehicleSchema = z.strictObject({
   weapons: z.array(IdSchema).default([]),
   mods: z.array(IdSchema).default([]),
   backlog: z.record(IdSchema, z.int().min(1)).default({}),
+  /** Mods it came with, which need no upkeep: as the rig's factory mods. */
+  factory: z.array(IdSchema).default([]),
+  /** Special components paid for each mod, in mods' order. */
+  paid: z.array(z.int().min(0)).optional(),
+  /** When each mod went on, in mods' order (see FittedMod's seq). */
+  seq: z.array(z.int().min(0)).optional(),
+  /** Ace Driver 2's free mod on this vehicle (1.6.1). */
+  ace: AceModSchema.optional(),
 });
 export type FleetVehicle = z.infer<typeof FleetVehicleSchema>;
 

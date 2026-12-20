@@ -127,4 +127,5 @@ export const kept = (ride: Ride, uid = 'vehicle-1'): FleetVehicle => ({
   weapons: [],
   mods: [],
   backlog: {},
+  factory: [],
 });
