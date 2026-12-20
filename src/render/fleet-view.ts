@@ -1,6 +1,7 @@
 // The kept vehicles in words (docs/rules-adaptation.md, Chrome Wastes: Kept vehicles): each one's
 // state, its seats, and why a garage or the crew can't do something with it now.
 import type { FleetVehicle, Operator, WastesWorld } from '../data/schemas/cwn/index.ts';
+import { brokenDownOf } from '../game/cwn/wastes/chassis.ts';
 import {
   abandonProblem,
   driven,
@@ -59,9 +60,10 @@ export interface FleetRow {
 const said = (why: string | null): string | null => why && sentence(why);
 
 /** Where a vehicle is, and how it moves. */
-function state(w: WastesWorld, v: FleetVehicle): string {
+export function vehicleState(w: WastesWorld, v: FleetVehicle): string {
   if (v.hp === 0) return 'disabled';
   if (v.uid === w.away?.vehicle) return 'with the party';
+  if (brokenDownOf(v)) return 'broken down, towed';
   return driven(v) ? 'driven' : 'towed';
 }
 
@@ -89,7 +91,7 @@ export function fleetRows(ctx: WastesContext, w: WastesWorld): FleetRow[] {
       key: v.uid,
       uid: v.uid,
       name,
-      line: `${name} · ${v.hp}/${max} HP · ${state(w, v)}`,
+      line: `${name} · ${v.hp}/${max} HP · ${vehicleState(w, v)}`,
       text: [
         `${v.hp}/${max} HP${v.hp === 0 ? ': disabled until a garage repairs it' : ''}.`,
         `Fuel ${tenthDown(v.fuel).toFixed(1)}/${fleetTank(ctx, w, v)}${v.fault ? ', with a fault that burns double fuel' : ''}.`,

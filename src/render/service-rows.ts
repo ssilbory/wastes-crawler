@@ -1,18 +1,14 @@
-// What a street doc can do for a patient, and what a garage can do to the rig, a row each, with
-// what picking it does (vendor/cwn-srd/ 2.5.1, 2.8.2, 3.6.1, 3.6.2, 3.6.8.1, 3.9.4). Pure.
+// What a street doc can do for a patient, a row each, with what picking it does (vendor/cwn-srd/
+// 2.5.1, 2.8.2, 3.6.1, 3.6.2, 3.6.8.1); a garage's rows are in garage-rows.ts. Pure.
 import type { Cyberware, Operator, WastesWorld } from '../data/schemas/cwn/index.ts';
-import { modsOf } from '../game/cwn/vehicle-mods.ts';
-import { aceOffers, aceStripProblem } from '../game/cwn/wastes/ace-mod.ts';
 import { cyberShelf, quote } from '../game/cwn/wastes/doc.ts';
-import { garageHere, modOffers, rigStripProblem } from '../game/cwn/wastes/garage.ts';
 import { crewGear } from '../game/cwn/wastes/modded-gear.ts';
-import { needsRig, pack, present } from '../game/cwn/wastes/party.ts';
-import { keptUp, modSlots } from '../game/cwn/wastes/upkeep.ts';
+import { pack, present } from '../game/cwn/wastes/party.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
-import { modSuffix, stripNote } from './mod-view.ts';
+import { modSuffix } from './mod-view.ts';
 import { dollars } from './money-text.ts';
 
-interface Row<Does> {
+export interface Row<Does> {
   key: string;
   name: string;
   line: string;
@@ -117,79 +113,5 @@ export function docRows(ctx: WastesContext, w: WastesWorld, patient: Operator): 
     ...rows,
     ...carried,
     ...cyberShelf(ctx, w).map((s) => offer('install', s, `install-${s.id}`)),
-  ];
-}
-
-export type GarageRow = Row<
-  | { kind: 'strip' | 'build'; id: string; problem: string | null }
-  | { kind: 'strip-ace' | 'ace'; problem: string | null }
->;
-
-/** The rig's mods to strip, then, at a garage, the ones to build. */
-export function garageRows(ctx: WastesContext, w: WastesWorld): GarageRow[] {
-  const all = modsOf(ctx.data, ctx.rules.vehicles);
-  const mod = (id: string) => all.find((m) => m.id === id);
-  const kept = keptUp(ctx, w);
-  const note = stripNote(ctx, w);
-  const strip = (problem: string | null) => (problem === null && note ? [note] : []);
-  const parked = needsRig(w);
-  const rows = modSlots(w).map(({ id, factory, days }, i): GarageRow => {
-    const name = mod(id)?.name ?? id;
-    const state = factory
-      ? 'factory-fitted, no upkeep'
-      : days
-        ? `not kept up for ${days} day${days > 1 ? 's' : ''}`
-        : kept.has(`${i}`)
-          ? 'kept up'
-          : 'no one to keep it up';
-    const problem = rigStripProblem(ctx, w, id);
-    return {
-      key: `on-${id}-${i}`,
-      name,
-      line: `On the rig: ${name} · ${state}`,
-      text: [state, mod(id)?.text ?? '', ...strip(problem)],
-      does: { kind: 'strip', id, problem },
-    };
-  });
-  const ace = w.rig.ace;
-  if (ace) {
-    const driver = w.crew.find((o) => o.id === ace.driver);
-    const name = mod(ace.mod)?.name ?? ace.mod;
-    const state = driver
-      ? `${driver.name}’s free mod, no upkeep`
-      : 'not working: its Ace Driver is gone';
-    const problem = aceStripProblem(ctx, w);
-    rows.push({
-      key: 'ace-fitted',
-      name,
-      line: `On the rig: ${name} · ${state}`,
-      text: [state, mod(ace.mod)?.text ?? '', ...strip(problem)],
-      does: { kind: 'strip-ace', problem },
-    });
-  }
-  if (!garageHere(ctx, w)) return rows;
-  if (aceOffers(ctx, w).length > 0)
-    rows.push({
-      key: 'ace',
-      name: 'Ace Driver’s free mod',
-      line: 'Build: an Ace Driver’s free mod',
-      text: [],
-      does: { kind: 'ace', problem: null },
-    });
-  return [
-    ...rows,
-    ...modOffers(ctx, w).map((o): GarageRow => {
-      const needs = `Fix-${o.mod.fix}/Drive-${o.mod.drive}`;
-      return {
-        key: `build-${o.mod.id}`,
-        name: o.mod.name,
-        line: `Build: ${o.mod.name} · ${dollars(o.dollars)}${o.problem && o.problem !== parked ? ` · ${o.problem}` : ''}`,
-        text: [
-          `${needs} · ${o.components} components · ${o.days} days · ${dollars(o.dollars)}`,
-          o.mod.text,
-        ],
-        does: { kind: 'build', id: o.mod.id, problem: o.problem },
-      };
-    }),
   ];
 }

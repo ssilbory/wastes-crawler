@@ -6,7 +6,7 @@ import { removeMod, stripAceMod } from '../../game/cwn/wastes/strip.ts';
 import { needsRig } from '../../game/cwn/wastes/party.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { rigReason } from '../../render/split-view.ts';
-import { garageRows, type GarageRow } from '../../render/service-rows.ts';
+import { garageRows, type GarageRow } from '../../render/garage-rows.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { cueDone } from '../sound.ts';
 import { AceModPicker } from './AceMod.tsx';
