@@ -44,7 +44,7 @@ const battle = createBattle({
       'saber-toothed-tiger',
       'barbarian-fighter',
       'cave-bear',
-      'sand-drake',
+      'manticore',
     ],
   ],
 });
