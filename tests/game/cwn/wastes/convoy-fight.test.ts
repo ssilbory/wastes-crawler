@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { WastesContent, WastesEncounter } from '../../../../src/data/schemas/cwn/index.ts';
+import { spellTurn } from '../../../../src/game/cwn/combat/conditions.ts';
+import { gotAway } from '../../../../src/game/cwn/combat/harm.ts';
+import { checkWinner } from '../../../../src/game/cwn/combat/round.ts';
+import type { Combatant } from '../../../../src/game/cwn/combat/types.ts';
 import { beginFight, endFight } from '../../../../src/game/cwn/wastes/encounters.ts';
 import { leaveRig } from '../../../../src/game/cwn/wastes/leave.ts';
 import {
@@ -95,6 +99,19 @@ describe('a convoy in a road fight', () => {
     b2.winner = 'party';
     endFight(ctx, again, b2, createRng('loot'));
     expect(nth(again.fleet, 0)).toMatchObject({ hp: 0, driver: null, riders: [] });
+  });
+
+  it('is lost when the last one standing ran under a spell, not in a vehicle', () => {
+    const w = convoy();
+    const b = beginFight(ctx, w, createRng('road'));
+    const [runner, ...rest] = b.combatants.filter((c) => c.kind === 'operator');
+    for (const c of rest) c.status = 'down';
+    (runner as Combatant).spell.compelled = 'flee';
+    spellTurn(b, scriptedRng([]), runner as Combatant);
+    checkWinner(b);
+    expect([runner?.status, b.winner, gotAway(b)]).toEqual(['fled', 'enemy', false]);
+    endFight(ctx, w, b, scriptedRng([]));
+    expect([w.over, w.log.at(-1)]).toEqual([true, 'The crew is lost in the wastes.']);
   });
 
   it('runs at the slowest vehicle’s pace, its driver at the wheel', () => {

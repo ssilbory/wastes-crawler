@@ -11,9 +11,8 @@ import type { Battle, Combatant, Side } from './types.ts';
 
 export const isUp = (c: Combatant) => c.status === 'up';
 
-/** Whether one of the crew got away in a vehicle that left the fight (Kept vehicles). */
-export const gotAway = (b: Battle): boolean =>
-  b.combatants.some((c) => c.side === 'party' && c.kind === 'operator' && c.status === 'fled');
+/** Whether some of the crew got away in a vehicle that left the fight, not just ran (Kept vehicles). */
+export const gotAway = (b: Battle): boolean => b.droveAway === true;
 
 /** An NPC fighting for the crew: the game plays them, not the player (Sam's call). */
 export const hired = (c: Combatant) => c.side === 'party' && c.kind === 'npc';
