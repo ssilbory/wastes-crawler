@@ -3,7 +3,9 @@
 // Cities_Without_Number_SRD_v1.0.txt 3.9.0 Crew).
 import type { Npc, Passenger, Rider, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { naturalHealing } from '../../../rules/cwn/wastes.ts';
-import { fittedMods, rigStats, type WastesContext } from './world.ts';
+import { aboardOf, fittedOf, hostName, hostOf, hostStats, type VehicleRef } from './chassis.ts';
+import { partyGuards } from './party.ts';
+import { rigStats, type WastesContext } from './world.ts';
 
 /** A passenger's stat line; content checks keep every escort's and captive's real. */
 export const statLine = (ctx: WastesContext, p: Pick<Passenger, 'npc'>): Npc =>
@@ -15,16 +17,25 @@ export const aboard = (w: WastesWorld): number => w.crew.length + w.passengers.l
 export const seatFree = (ctx: WastesContext, w: WastesWorld): boolean =>
   aboard(w) < rigStats(ctx, w).crew;
 
-/** Why the rig can't go down to these mods, or null: someone aboard would lose their seat. */
+/** Those in a vehicle's seats: the rig's crew and passengers, or a kept vehicle's riders. */
+function seated(w: WastesWorld, ref: VehicleRef): number {
+  if (ref === 'rig') return aboard(w);
+  const guards = ref === w.away?.vehicle ? partyGuards(w).length : 0;
+  return aboardOf(w, ref).length + guards;
+}
+
+/** Why a vehicle can't go down to these mods, or null: someone aboard would lose their seat. */
 export function seatsProblem(
   ctx: WastesContext,
   w: WastesWorld,
   mods: readonly string[],
+  ref: VehicleRef = 'rig',
 ): string | null {
-  const left = rigStats(ctx, w, [...mods]).crew;
-  const fewer = left < rigStats(ctx, w, fittedMods(w)).crew;
-  return fewer && left < aboard(w)
-    ? `${aboard(w)} ride in the rig, and it would seat ${left}`
+  const left = hostStats(ctx, w, ref, [...mods]).crew;
+  const fewer = left < hostStats(ctx, w, ref, fittedOf(hostOf(w, ref))).crew;
+  const n = seated(w, ref);
+  return fewer && left < n
+    ? `${n} ride in ${hostName(ctx, w, ref)}, and it would seat ${left}`
     : null;
 }
 

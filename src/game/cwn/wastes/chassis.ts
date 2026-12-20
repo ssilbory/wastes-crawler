@@ -3,7 +3,7 @@
 // their upkeep (docs/rules-adaptation.md, Chrome Wastes: Rig mods, Kept vehicles).
 import type { FleetVehicle, Vehicle, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { vehicleStats, type VehicleStats } from '../vehicles.ts';
-import { rigCrew } from './party.ts';
+import { party, rigCrew } from './party.ts';
 import type { WastesContext } from './world.ts';
 
 /** The rig, or a kept vehicle by its uid. */
@@ -83,9 +83,16 @@ export const fittedOf = (h: Pick<ModHost, 'ace' | 'mods'>): string[] => [
   ...(h.ace ? [h.ace.mod] : []),
 ];
 
-/** The operators aboard a vehicle, by id: with the rig, everyone with it. */
-export const aboardOf = (w: WastesWorld, ref: VehicleRef): string[] =>
-  ref === 'rig' ? rigCrew(w).map((o) => o.id) : [];
+/**
+ * The operators aboard a vehicle, by id: with the rig, everyone with it; a party's vehicle, the
+ * party; another kept vehicle, its driver and riders, and no one while it's towed.
+ */
+export function aboardOf(w: WastesWorld, ref: VehicleRef): string[] {
+  if (ref === 'rig') return rigCrew(w).map((o) => o.id);
+  if (ref === w.away?.vehicle) return party(w).map((o) => o.id);
+  const v = kept(w, ref);
+  return v.driver ? [v.driver, ...v.riders] : [];
+}
 
 /**
  * A vehicle's mods that work (2.8.3): factory mods, the rest unless their id is backlogged, and
