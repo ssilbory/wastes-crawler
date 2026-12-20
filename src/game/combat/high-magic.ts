@@ -158,7 +158,7 @@ const PRISMATIC: Record<number, (b: Battle, t: Combatant) => void> = {
     harm(b, t, t.hp);
   },
   3: (b, t) => {
-    t.status = 'out';
+    Object.assign(t, { status: 'out', spellbound: true });
     say(b, `${t.name} falls unconscious.`);
   },
   4: (b, t) => {

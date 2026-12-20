@@ -8,6 +8,7 @@ import { stabilizeDifficulty } from '../../rules/combat.ts';
 import { addStrain, type StrainState } from '../../rules/strain.ts';
 import { act, stabilize } from './actions.ts';
 import { say } from './damage.ts';
+import { yields } from './morale.ts';
 import { endOfRound, MAX_ROUNDS, runRound } from './round.ts';
 import { targetStrainLabel } from './magic-commands.ts';
 import { canUse, magicName } from './spells.ts';
@@ -167,12 +168,19 @@ function reassemble(b: Battle): void {
 
 /**
  * Sam's call (docs/rules-adaptation.md, Morale, escape, and surrender): with the fight won, foes
- * held out of it by enthrallment or cowering are taken captive with the surrendered (SRD 5.3.1,
- * vendor/wwn-srd/5.0 Monsters and Foes/Morale Checks and Fleeing.md); the petrified are not.
+ * held out of it by enthrallment, cowering, or a spell's sleep are taken captive with the surrendered
+ * if they could surrender (SRD 5.3.1, vendor/wwn-srd/5.0 Monsters and Foes/Morale Checks and
+ * Fleeing.md); the petrified are not.
  */
 function takeCaptives(b: Battle): void {
   const held = b.combatants.filter(
-    (c) => c.side === 'enemy' && c.status === 'out' && c.spellbound && !c.petrified && !c.summoned,
+    (c) =>
+      c.side === 'enemy' &&
+      c.status === 'out' &&
+      c.spellbound &&
+      !c.petrified &&
+      !c.summoned &&
+      yields(b, c),
   );
   if (held.length === 0) return;
   for (const c of held) Object.assign(c, { status: 'fled', surrendered: true });

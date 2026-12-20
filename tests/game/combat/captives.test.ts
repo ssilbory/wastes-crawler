@@ -54,7 +54,7 @@ describe('foes held out of a won fight by magic', () => {
     expect(log(b)).toContain(`${a.name} is taken captive.`);
   });
 
-  it("the Prismatic Hemicycle's enthralled are taken captive, its stone and senseless are not", () => {
+  it("the Prismatic Hemicycle's enthralled and senseless are taken captive, its stone is not", () => {
     const b = standardBattle([['thug-or-militia', 'thug-or-militia', 'thug-or-militia']]);
     const [a, c, d] = foes(b) as [Combatant, Combatant, Combatant];
     for (const x of [a, c, d]) Object.assign(x, { hp: 40, maxHp: 40 });
@@ -65,13 +65,13 @@ describe('foes held out of a won fight by magic', () => {
     expect([a, c, d].map((x) => [x.status, x.spellbound, x.petrified])).toEqual([
       ['out', true, false],
       ['out', false, true],
-      ['out', false, false],
+      ['out', true, false],
     ]);
     end(b, 'party');
     expect([a, c, d].map((x) => [x.status, x.surrendered])).toEqual([
       ['fled', true],
       ['out', false],
-      ['out', false],
+      ['fled', true],
     ]);
   });
 
@@ -96,7 +96,7 @@ describe('foes held out of a won fight by magic', () => {
     expect(a).toMatchObject({ status: 'fled', surrendered: true });
   });
 
-  it('those cowering from Turn False Life are taken captive, named together', () => {
+  it('those cowering from Turn False Life are taken only if they could surrender', () => {
     const snag = starter('snag');
     const priest: Character = {
       ...snag,
@@ -121,12 +121,26 @@ describe('foes held out of a won fight by magic', () => {
     act(b, who(b, 'Snag'), { kind: 'cast', magic: 'turn-false-life' });
     const [z1, z2] = foes(b) as [Combatant, Combatant];
     expect([z1.status, z2.status]).toEqual(['out', 'out']);
+    z2.mind = 'sapient';
     end(b, 'party');
     expect([z1, z2].map((x) => [x.status, x.surrendered])).toEqual([
-      ['fled', true],
+      ['out', false],
       ['fled', true],
     ]);
-    expect(log(b)).toContain(`${z1.name}, ${z2.name} are taken captive.`);
+    expect(log(b)).toContain(`${z2.name} is taken captive.`);
+  });
+
+  it('takes a held beast only with a talker, and takes a boss', () => {
+    for (const talks of [false, true]) {
+      const b = standardBattle([['thug-or-militia', 'thug-or-militia', 'thug-or-militia']]);
+      const [beast, boss] = foes(b) as [Combatant, Combatant];
+      beast.mind = 'animal';
+      b.talksToBeasts.party = talks;
+      b.boss = boss.id;
+      for (const x of [beast, boss]) Object.assign(x, { status: 'out', spellbound: true });
+      end(b, 'party');
+      expect([beast.surrendered, boss.surrendered]).toEqual([talks, true]);
+    }
   });
 
   it('a lost or broken-off fight takes no one', () => {
