@@ -1,12 +1,15 @@
 // Leaving the rig parked and getting back in (docs/rules-adaptation.md, Chrome Wastes: Leaving the
 // rig): who goes on foot, and the bullets and fuel they take.
-import type { Away, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import type { Away, FleetVehicle, Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { hexKey } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { syncJobs } from '../jobs/progress.ts';
 import { partWithFreed } from './captives.ts';
 import { footFuelMost } from './fuel.ts';
-import { guardsOf, needsRig } from './party.ts';
+import { addRide, modelOf, seat, theVehicle } from './fleet.ts';
+import { guardsOf, needsRig, party } from './party.ts';
+import { driveScore } from './party-side.ts';
+import { operatorCombatant } from '../combat/setup.ts';
 import { busy, siteHere } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
 
@@ -17,6 +20,8 @@ export interface Leaving {
   bullets?: number;
   /** Fuel it takes from the jerrycans; none if not given. */
   fuel?: number;
+  /** The kept vehicle it goes in, by uid (Kept vehicles); on foot if not given. */
+  vehicle?: string | null;
 }
 
 /** An even share of the bullets for each who goes. */
@@ -29,7 +34,7 @@ export function evenShare(w: WastesWorld, stay: readonly string[]): number {
 export function leaveProblem(
   ctx: WastesContext,
   w: WastesWorld,
-  { stay, bullets = 0, fuel = 0 }: Leaving,
+  { stay, bullets = 0, fuel = 0, vehicle = null }: Leaving,
 ): string | null {
   const why = busy(w);
   if (why) return why;
@@ -39,7 +44,13 @@ export function leaveProblem(
   if (w.crew.every((o) => stay.includes(o.id))) return 'someone has to go';
   if (!Number.isInteger(bullets) || bullets < 0 || bullets > w.stash.bullets)
     return `take from 0 to ${w.stash.bullets} bullets`;
-  const most = Math.min(w.rig.spare, footFuelMost(ctx, w, stay));
+  const v = vehicle === null ? null : w.fleet.find((x) => x.uid === vehicle);
+  if (v === undefined) return 'there’s no such vehicle';
+  if (v?.hp === 0) return `${theVehicle(ctx, v)} is disabled: a garage repairs it`;
+  const goers = [...w.crew, ...guardsOf(w)].filter((x) => !stay.includes(x.id)).length;
+  const seats = v && modelOf(ctx, v).crew;
+  if (v && goers > (seats as number)) return `${theVehicle(ctx, v)} seats ${seats}`;
+  const most = v ? w.rig.spare : Math.min(w.rig.spare, footFuelMost(ctx, w, stay));
   return fuel >= 0 && fuel <= most ? null : `take from 0 to ${most} fuel`;
 }
 
@@ -47,7 +58,7 @@ export function leaveProblem(
 export function leaveRig(ctx: WastesContext, w: WastesWorld, leaving: Leaving): string | null {
   const why = leaveProblem(ctx, w, leaving);
   if (why) return why;
-  const { stay, bullets = evenShare(w, stay), fuel = 0 } = leaving;
+  const { stay, bullets = evenShare(w, stay), fuel = 0, vehicle = null } = leaving;
   // Someone waiting on a seat can't wait with no one to put off.
   partWithFreed(ctx, w);
   const { stash } = w;
@@ -78,6 +89,7 @@ export function leaveRig(ctx: WastesContext, w: WastesWorld, leaving: Leaving): 
     trouble: null,
     newsRead: 0,
     ride: null,
+    vehicle,
   };
   stash.bullets -= bullets;
   stash.paydata = stash.paydata.filter((d) => !going(d.holder));
@@ -92,12 +104,32 @@ export function leaveRig(ctx: WastesContext, w: WastesWorld, leaving: Leaving): 
       .filter((o) => stay.includes(o.id) === stays)
       .map((o) => o.name)
       .join(', ');
+  if (vehicle) boardParty(ctx, w, vehicle);
   const at = siteHere(ctx, w)?.name ?? hexKey(w.position);
+  const how = vehicle ? `In ${theVehicle(ctx, { model: rideModel(w, vehicle) })}` : 'On foot';
   addLog(
     w,
-    `The rig is parked at ${at} with ${names(true) || 'no one in it'}. On foot with ${bullets} bullets: ${names(false)}.`,
+    `The rig is parked at ${at} with ${names(true) || 'no one in it'}. ${how} with ${bullets} bullets: ${names(false)}.`,
   );
   return null;
+}
+
+const rideModel = (w: WastesWorld, uid: string): string =>
+  (w.fleet.find((v) => v.uid === uid) as FleetVehicle).model;
+
+/** The party's operators take the vehicle's seats: its driver if going, else the best driver. */
+function boardParty(ctx: WastesContext, w: WastesWorld, uid: string): void {
+  const v = w.fleet.find((x) => x.uid === uid) as FleetVehicle;
+  const ops = party(w);
+  const score = (o: Operator) => driveScore(operatorCombatant(ctx.data, ctx.rules, o, 'close'));
+  const best = [...ops].sort((a, z) => score(z) - score(a));
+  const driver = ops.find((o) => o.id === v.driver) ?? (best[0] as Operator);
+  seat(
+    w,
+    uid,
+    driver.id,
+    ops.filter((o) => o !== driver).map((o) => o.id),
+  );
 }
 
 /** Why the party can't get back in the rig now, or null. */
@@ -128,8 +160,8 @@ export function rejoinRig(ctx: WastesContext, w: WastesWorld, rng: Rng): string 
     implants: [...stash.implants, ...finds.implants],
     magic: [...stash.magic, ...finds.magic],
     grimoires: [...stash.grimoires, ...finds.grimoires],
-    vehicles: ride ? [...stash.vehicles, ride] : stash.vehicles,
   };
+  if (ride) addRide(w, ride);
   addLog(w, 'The party is back at the rig.');
   syncJobs(ctx, w, rng);
   return null;

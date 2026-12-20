@@ -4,7 +4,8 @@ import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { route, viewOf } from '../../game/cwn/wastes/map.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
 import { rigDesign, type WastesContext } from '../../game/cwn/wastes/world.ts';
-import { rigCar } from '../../render/chase-view.ts';
+import { partyArt, rigCar } from '../../render/chase-view.ts';
+import { partyVehicle } from '../../game/cwn/wastes/party.ts';
 import { jobTargets } from '../../render/job-view.ts';
 import { nextPlaces } from '../../render/next-jobs.ts';
 import { wastesHexInfo } from '../../render/wastes-info.ts';
@@ -116,7 +117,7 @@ export function WastesMapScreen(props: {
     if (busy) setPopup((p) => (p === 'here' || p === 'camp' ? null : p));
   }, [busy]);
   // Split, the party walks at its hex even while foes at the parked rig are being fought.
-  const foot = world.away !== null;
+  const foot = world.away !== null && partyVehicle(world) === null;
   const per = ctx.content.travel.stepsPerDay;
   const light = drivingLight(world.steps, per);
   const hexes = path ? `${path.length} hex${path.length === 1 ? '' : 'es'}` : 'no route';
@@ -167,6 +168,8 @@ export function WastesMapScreen(props: {
                       westUp={westUp}
                       foot={foot}
                       art={rigCar(ctx, rigDesign(ctx, world)).art}
+                      ride={partyArt(ctx, world)}
+                      convoy={world.away ? 0 : world.fleet.length}
                     />
                   ),
                 }}

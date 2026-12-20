@@ -8,7 +8,7 @@ import { autoResolve, toPartyTurn } from '../src/game/cwn/combat/ai.ts';
 import { answerRoadExit, roadExit } from '../src/game/cwn/combat/driving.ts';
 import { startBattle } from '../src/game/cwn/combat/round.ts';
 import { recruitStarterCrew } from '../src/game/cwn/starter-crew.ts';
-import { crewSide, guardSide } from '../src/game/cwn/wastes/road-fight.ts';
+import { crewSide, guardSide } from '../src/game/cwn/wastes/party-side.ts';
 import { drivePlan } from '../src/game/cwn/wastes/vehicle-raid.ts';
 import { newWastesWorld } from '../src/game/cwn/wastes/world.ts';
 import { FAST_XP } from '../src/rules/cwn/advancement.ts';

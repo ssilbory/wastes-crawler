@@ -41,6 +41,7 @@ test('shows the odds and turn order, and floats each blow', async ({ page }, tes
 
   // Whose turn it is leads the strip, and the next round closes it.
   const strip = page.getByRole('list', { name: /^Turn order, round 1/ });
+  await expect(page.locator('.arena')).not.toHaveAttribute('data-air');
   await expect(strip.locator('[aria-current="step"]')).toHaveCount(1);
   await expect(strip.getByRole('listitem').last()).toHaveText('Round 2');
 
@@ -62,7 +63,10 @@ test('shows the odds and turn order, and floats each blow', async ({ page }, tes
   await target.click();
   const snag = page.locator('.near .slot').filter({ hasText: 'Snag' });
   await expect(snag.locator('.strike-mark')).toHaveCSS('animation-delay', '0s');
-  await expect(snag.locator('canvas.figure')).toHaveCSS('animation-name', 'strike-attack');
+  await expect(snag.locator('canvas.figure')).toHaveCSS(
+    'animation-name',
+    'idle-shift, strike-attack',
+  );
   const landing = page.locator('.far .slot.gone').filter({ hasText: 'Thug or Militia [1-1]' });
   await expect(landing.locator('.figure')).toHaveCSS('animation-name', 'strike-hit');
   await expect(landing.locator('.fx.struck')).toHaveCSS('animation-delay', '0.09s');
@@ -84,6 +88,36 @@ test('shows the odds and turn order, and floats each blow', async ({ page }, tes
   await expect(log.locator('ol')).toContainText('Snag');
   await log.getByRole('button', { name: 'All' }).click();
   await expect(log.getByRole('listitem')).toHaveCount(all);
+});
+
+test('keeps the archer marked when choosing a rear target on a phone', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await startFight(page);
+  const menu = page.getByRole('region', { name: 'Commands' });
+  const wait = menu.getByRole('button', { name: /Wait$/ });
+  await wait.click();
+  await wait.click();
+  const actor = page.locator('.battlefield [aria-current="step"] .slot-name');
+  await expect(actor).toHaveText('Lirael');
+  const rear = page.locator('.far .slot').filter({ hasText: 'Veteran Soldier' });
+  await expect(rear.locator('.reach-tag')).toHaveText('in range');
+  await menu.locator('button.cmd.attack').filter({ hasText: /bow/i }).first().click();
+  await expect(actor).toHaveText('Lirael');
+  await expect(rear.locator('.odds')).toContainText('% to hit');
+  const overlaps = await page.locator('.far .target').evaluateAll((cards) =>
+    cards.some((card) => {
+      const bar = card.querySelector('.hp-bar')?.getBoundingClientRect();
+      const art = card.querySelector('.figure')?.getBoundingClientRect();
+      return bar && art && bar.right > art.left && bar.bottom > art.top;
+    }),
+  );
+  expect(overlaps).toBe(false);
+  await page.locator('.battlefield').screenshot({ path: testInfo.outputPath('phone-bow.png') });
+  await rear.press('Enter');
+  await expect(rear.locator('.float').first()).toBeAttached();
+  await expect(actor).toHaveText('Fizzwick');
 });
 
 // docs/rules-adaptation.md, Swapping and Holding.
@@ -124,7 +158,10 @@ test('interrupts the last exchange when picking the next attack on a phone', asy
   await startFight(page);
   const grukk = page.locator('.near .slot').filter({ hasText: 'Grukk' });
   await expect(grukk.locator('.float')).toHaveText(['-4', 'miss']);
-  await expect(grukk.locator('.figure')).toHaveCSS('animation-name', 'strike-hit, strike-miss');
+  await expect(grukk.locator('.figure')).toHaveCSS(
+    'animation-name',
+    'idle-shift, strike-hit, strike-miss',
+  );
   await expect(grukk.locator('.fx.missed')).toHaveCSS('animation-delay', '0.27s');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(grukk.locator('.float:visible')).toHaveText(['miss']);
@@ -169,7 +206,10 @@ test('shows the shield block before the second blow deals Shock', async ({ page 
   await page.setViewportSize({ width: 320, height: 568 });
   await startFight(page, 'block-0', 'Barbarian Warlord (HD 8, AC 16)', '');
   const snag = page.locator('.near .slot').filter({ hasText: 'Snag' });
-  await expect(snag.locator('.figure')).toHaveCSS('animation-name', 'strike-turned, strike-shock');
+  await expect(snag.locator('.figure')).toHaveCSS(
+    'animation-name',
+    'idle-shift, strike-turned, strike-shock',
+  );
   await expect(snag.locator('.float.turned')).toHaveCSS('animation-delay', '0.45s');
   await expect(snag.locator('.fx.struck')).toHaveCSS('animation-delay', '0.63s');
   await expect(snag.locator('.float.shock')).toHaveCSS('animation-delay', '0.63s');

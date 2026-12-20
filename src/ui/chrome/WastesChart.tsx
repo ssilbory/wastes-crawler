@@ -198,12 +198,18 @@ export function WastesMarkers({
   westUp,
   art,
   foot,
+  ride = art,
+  convoy = 0,
   trail,
   onStop,
 }: Pick<ChartProps, 'cells' | 'westUp'> & {
   art: ChaseArt;
   /** The party is on foot, with the rig parked where its cell says. */
   foot: boolean;
+  /** What the group being played drives: the rig, or a party's kept vehicle. */
+  ride?: ChaseArt;
+  /** How many kept vehicles go with the rig. */
+  convoy?: number;
   trail: Hex[] | null;
   onStop: () => void;
 }) {
@@ -252,8 +258,13 @@ export function WastesMarkers({
             )}
             {c.party && !trail && (
               <g transform={c.rig ? 'translate(9 6) scale(.74)' : place ? PARKED : undefined}>
-                {foot ? <Walkers /> : <Rig art={art} />}
+                {foot ? <Walkers /> : <Rig art={ride} />}
               </g>
+            )}
+            {c.party && !c.rig && convoy > 0 && (
+              <text class="chart-name chart-convoy" y={place ? 24 : 18}>
+                +{convoy}
+              </text>
             )}
             {c.rig && (
               <text class="chart-name" y={place ? 24 : 18}>
@@ -270,7 +281,7 @@ export function WastesMarkers({
       })}
       {trail && (
         <DriveMotion cells={cells} trail={trail} westUp={westUp} onStop={onStop}>
-          {foot ? <Walkers /> : <Rig art={art} />}
+          {foot ? <Walkers /> : <Rig art={ride} />}
         </DriveMotion>
       )}
     </g>

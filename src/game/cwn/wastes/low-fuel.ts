@@ -1,24 +1,26 @@
-// Whether the rig carries the fuel to reach a pump (Sam's call, docs/rules-adaptation.md, Chrome
-// Wastes: Fuel): the quickest drive on this map to the nearest settlement that sells fuel.
+// Whether the vehicles carry the fuel to reach a pump (Sam's call, docs/rules-adaptation.md, Chrome
+// Wastes: Fuel, Kept vehicles): the quickest drive on this map to the nearest settlement that sells
+// fuel, for the rig and its driven kept vehicles, or a party's vehicle.
 import type { WastesSite, WastesWorld } from '../../../data/schemas/cwn/index.ts';
-import { fuelForSteps } from '../../../rules/cwn/wastes.ts';
 import { hexKey } from '../../../rules/hex.ts';
 import { stepsFrom, viewOf } from './map.ts';
-import { onFoot } from './party.ts';
+import { driveFuel } from './convoy-fuel.ts';
 import { siteAt } from './sites.ts';
-import { rigDaily, type WastesContext } from './world.ts';
+import type { WastesContext } from './world.ts';
 
 export interface PumpReach {
   site: WastesSite;
   /** Fuel units the drive there burns. */
   need: number;
-  /** Fuel in the tank and the jerrycans. */
+  /** Fuel in the tanks and the jerrycans. */
   carried: number;
+  /** Fuel the vehicles still lack, each tank first and then the jerrycans; 0 when they get there. */
+  short: number;
 }
 
 /**
- * The settlement the crew has seen on this map selling fuel that the rig reaches on the least fuel,
- * or null. Uncharted settlements stay secret.
+ * The settlement the crew has seen on this map selling fuel that the vehicles reach on the least
+ * fuel, or null, as for a party on foot. Uncharted settlements stay secret.
  */
 export function nearestPump(ctx: WastesContext, w: WastesWorld): PumpReach | null {
   const view = viewOf(ctx.content, w.map);
@@ -32,14 +34,12 @@ export function nearestPump(ctx: WastesContext, w: WastesWorld): PumpReach | nul
     if (!site?.services.fuel || away === undefined || !seen.has(hexKey(s))) continue;
     if (!best || away < best.steps) best = { site, steps: away };
   }
-  if (!best) return null;
-  const need = fuelForSteps(rigDaily(ctx, w), best.steps, travel.stepsPerDay);
-  return { site: best.site, need, carried: w.rig.fuel + w.rig.spare };
+  const fuel = best && driveFuel(ctx, w, best.steps);
+  return best && fuel ? { site: best.site, ...fuel } : null;
 }
 
-/** The nearest pump, when the tank and the jerrycans won't carry the rig there; never on foot. */
+/** The nearest pump, when the tanks and the jerrycans won't carry the vehicles there. */
 export function lowFuel(ctx: WastesContext, w: WastesWorld): PumpReach | null {
-  if (onFoot(w)) return null;
   const pump = nearestPump(ctx, w);
-  return pump && pump.carried + 1e-9 < pump.need ? pump : null;
+  return pump && pump.short > 0 ? pump : null;
 }

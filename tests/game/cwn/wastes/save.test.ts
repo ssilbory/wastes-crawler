@@ -48,7 +48,7 @@ describe('a Chrome Wastes save slot', () => {
     delete old.leads;
     delete old.hideouts;
     delete old.searched;
-    delete (old.stash as Partial<typeof w.stash>).vehicles;
+    delete old.fleet;
     expect(readWastesSlot(JSON.stringify(old))).toEqual({ kind: 'world', world: w });
     const inside = world();
     inside.crawl = {
@@ -83,14 +83,42 @@ describe('a Chrome Wastes save slot', () => {
 
   it('brings a first-version save up to date with no known foes or level-ups', () => {
     const w = world();
-    const old: Partial<typeof w> = { ...w, version: 1 as unknown as 6 };
+    const old: Partial<typeof w> = { ...w, version: 1 as unknown as 7 };
     delete old.foes;
     delete old.levelUps;
     expect(readWastesSlot(JSON.stringify(old))).toEqual({ kind: 'world', world: w });
     expect(migrateWastesWorld(null)).toBeNull();
-    const now = { version: 6, passengers: [], freedCaptive: null, away: null };
-    expect(migrateWastesWorld({ version: 6 })).toEqual({ version: 6 });
+    const now = {
+      version: 7,
+      passengers: [],
+      freedCaptive: null,
+      away: null,
+      stash: {},
+      fleet: [],
+    };
+    expect(migrateWastesWorld({ version: 7 })).toEqual({ version: 7 });
     expect(migrateWastesWorld({ version: 3 })).toEqual(now);
+  });
+
+  it('keeps a sixth-version save’s stolen vehicles in the fleet, each with a uid', () => {
+    const w = world();
+    const car = { model: 'car', hp: 9, fuel: 0, fault: true };
+    const old = { ...w, version: 6, stash: { ...w.stash, vehicles: [car, car] } };
+    delete (old as Partial<typeof w>).fleet;
+    const kept = { driver: null, riders: [], fittings: [], weapons: [], mods: [], backlog: {} };
+    expect(readWastesSlot(JSON.stringify(old))).toEqual({
+      kind: 'world',
+      world: {
+        ...w,
+        fleet: [
+          { ...car, ...kept, uid: 'vehicle-1' },
+          { ...car, ...kept, uid: 'vehicle-2' },
+        ],
+      },
+    });
+    const none: Partial<typeof w> = { ...w, version: 6 as unknown as 7 };
+    delete none.fleet;
+    expect(readWastesSlot(JSON.stringify(none))).toEqual({ kind: 'world', world: w });
   });
 
   it('gives a fourth-version save no passengers', () => {

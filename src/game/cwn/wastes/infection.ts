@@ -11,6 +11,7 @@ import { restMods } from './mod-charges.ts';
 import { strainSlack } from './strain.ts';
 import { addLog, type WastesContext } from './world.ts';
 import { afterLoss, loseOperator } from './losses.ts';
+import { shedFuel } from './fuel.ts';
 
 /** After a fight: each bitten operator still alive saves or is Infected. */
 export function catchInfections(w: WastesWorld, b: Battle, rng: Rng): void {
@@ -34,6 +35,7 @@ function turn(ctx: WastesContext, w: WastesWorld): void {
     addLog(w, `${o.name} succumbs to the infection and turns.`);
   }
   afterLoss(w);
+  shedFuel(ctx, w);
 }
 
 /** Says that the operator an action was for turned before its end; true if they did. */

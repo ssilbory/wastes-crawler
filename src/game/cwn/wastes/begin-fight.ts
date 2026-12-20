@@ -5,14 +5,15 @@ import type { Rng } from '../../../rules/rng.ts';
 import { startBattle } from '../combat/round.ts';
 import type { Battle } from '../combat/types.ts';
 import { tableOf } from './meetings.ts';
-import { onFoot } from './party.ts';
-import { crewSide, footFoes, guardSide, passengerSide, riders } from './road-fight.ts';
+import { footFoes, riders } from './road-fight.ts';
+import { crewSide, groupRides, guardSide, passengerSide } from './party-side.ts';
 import type { WastesContext } from './world.ts';
 
 /**
  * The fight with the waiting encounter, at far range if a scout saw them coming, close otherwise.
- * The crew can ride in a working rig (vendor/cwn-srd/ 2.4.8) and yields initiative when
- * choosing to attack foes on foot from the rig (Sam's call, changes 2.4.2).
+ * The crew can ride in a working rig and kept vehicles, or a party in its own (vendor/cwn-srd/
+ * 2.4.8), and yields initiative when choosing to attack foes on foot from them (Sam's call,
+ * changes 2.4.2).
  */
 export function beginFight(ctx: WastesContext, w: WastesWorld, rng: Rng, fromRig = false): Battle {
   const enc = w.encounter;
@@ -22,7 +23,7 @@ export function beginFight(ctx: WastesContext, w: WastesWorld, rng: Rng, fromRig
   const foes = e.ride ? riders(ctx, e, e.ride, enc.count, band) : footFoes(ctx, e, enc.count, band);
   // 2.4.2.2 (Sam's call, Camp): foes who hit the camp unseen find the crew in the rig, if it runs.
   const surprised = enc.ambush === 'surprised';
-  const mounted = w.rig.hp > 0 && !onFoot(w) && (Boolean(e.ride) || fromRig || surprised);
+  const mounted = groupRides(w) && (Boolean(e.ride) || fromRig || surprised);
   const b = startBattle(
     rng,
     [

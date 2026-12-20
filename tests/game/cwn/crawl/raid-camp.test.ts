@@ -11,7 +11,7 @@ import { leaveSite, stepCrew } from '../../../../src/game/cwn/crawl/walk.ts';
 import { lootCache } from '../../../../src/game/cwn/crawl/act.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { scriptedThen } from '../../../helpers/scripted-rng.ts';
-import { ctx, operator } from '../wastes/helpers.ts';
+import { ctx, kept, operator } from '../wastes/helpers.ts';
 import { lead } from './helpers.ts';
 import {
   byCamp,
@@ -200,9 +200,7 @@ describe('driving the vehicle to the rig', () => {
     expect(driveToRig(ctx, w, s([]))).toBeNull();
     expect([w.crawl, w.away, w.position]).toEqual([null, null, rigAt]);
     const burn = 2 * (ctx.content.fuel.tankUnits.small / ctx.content.travel.stepsPerDay);
-    expect(w.stash.vehicles).toEqual([
-      { model: 'motorcycle', hp: 4, fuel: fuel - burn, fault: true },
-    ]);
+    expect(w.fleet).toEqual([kept({ model: 'motorcycle', hp: 4, fuel: fuel - burn, fault: true })]);
     expect(w.steps).toBe(steps + 1 + ctx.content.travel.roadSteps);
     expect(w.log).toContain(
       `The party drives the motorcycle to the rig at ${rigAt.col},${rigAt.row}.`,
@@ -217,7 +215,7 @@ describe('driving the vehicle to the rig', () => {
     const burn = 2 * (ctx.content.fuel.tankUnits.small / ctx.content.travel.stepsPerDay);
     const spare = w.rig.spare;
     expect(driveToRig(ctx, w, s([]))).toBeNull();
-    expect(w.stash.vehicles[0]?.fuel).toBe(0);
+    expect(w.fleet[0]?.fuel).toBe(0);
     expect(w.rig.spare).toBe(spare + cans - (burn - 0.25));
   });
 
@@ -232,7 +230,7 @@ describe('driving the vehicle to the rig', () => {
     const { fuel } = ride;
     expect(driveToRig(ctx, w, s([]))).toBeNull();
     expect(w.over).toBe(true);
-    expect([w.stash.vehicles, ride.fuel]).toEqual([[], fuel]);
+    expect([w.fleet, ride.fuel]).toEqual([[], fuel]);
   });
 
   it('gets out of the camp with it as night falls, and drives on another day', () => {
@@ -253,7 +251,7 @@ describe('leaving the vehicle', () => {
     expect(leaveVehicle(ctx, w)).toBe('deal with the foes first');
     crawlOf(w).fight = null;
     expect(leaveVehicle(ctx, w)).toBeNull();
-    expect([w.crawl, w.stash.vehicles, w.away === null]).toEqual([null, [], false]);
+    expect([w.crawl, w.fleet, w.away === null]).toEqual([null, [], false]);
     expect(w.log.at(-1)).toBe(
       "The party leaves the motorcycle and walks out of the Chrome Jackals' camp.",
     );

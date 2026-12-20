@@ -2,17 +2,18 @@
 // (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Encounters).
 import type { WastesRoadLine, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { hired } from '../combat/harm.ts';
+import { gotAway, hired } from '../combat/harm.ts';
 import type { Battle } from '../combat/types.ts';
 import { bringBackCrew } from './aftermath.ts';
 import { freeCaptive, heldBy } from './captives.ts';
 import { bringBackPassengers } from './parting.ts';
 import { syncJobs } from '../jobs/progress.ts';
 import { encounterKey, noteBeaten } from './known-foes.ts';
-import { onFoot, rigCrew, rigGuards } from './party.ts';
+import { onFoot, partyRides, rigCrew, rigGuards } from './party.ts';
 import { tableOf } from './meetings.ts';
 import { beaten, defendersFell, nextFight } from './rig-fights.ts';
 import { salvage, spoils } from './spoils.ts';
+import { shedFuel } from './fuel.ts';
 import { addLog, type WastesContext } from './world.ts';
 
 export { beginFight } from './begin-fight.ts';
@@ -24,7 +25,10 @@ export function passBy(ctx: WastesContext, w: WastesWorld, rng: Rng): string | n
   const { away } = w;
   if (w.encounter.hostile) return `they won’t let the ${away ? 'party' : 'rig'} pass`;
   w.encounter = null;
-  addLog(w, away ? 'The party walks on.' : 'The rig drives on.');
+  addLog(
+    w,
+    !away ? 'The rig drives on.' : partyRides(w) ? 'The party drives on.' : 'The party walks on.',
+  );
   nextFight(ctx, w, rng);
   return null;
 }
@@ -50,6 +54,7 @@ export function endFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng
   const e = tableOf(ctx, w)[enc.entry] as WastesRoadLine;
   bringBackCrew(w, b, rng);
   bringBackPassengers(ctx, w, b, rng);
+  shedFuel(ctx, w);
   // A party all dead left play, and the loot, to those at the rig (losses.ts).
   if (b.winner === 'party' && !b.escaped && !w.over && w.away === away) {
     noteBeaten(w, [encounterKey(e)]);
@@ -64,7 +69,7 @@ export function endFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng
   const guarded = enc.guarded === true || b.combatants.some(hired);
   if (b.winner === 'enemy' && !b.escaped) {
     if (guardsLeft(w, away, foot)) defendersFell(ctx, w, enc);
-    else beaten(ctx, w, away, foot, guarded);
+    else beaten(ctx, w, away, foot, guarded, gotAway(b));
   }
   nextFight(ctx, w, rng);
 }

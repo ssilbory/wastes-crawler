@@ -13,6 +13,8 @@ import {
 import { castHealInjury, strainRoom } from '../../../../src/game/cwn/wastes/magic.ts';
 import { drink, stow } from '../../../../src/game/cwn/wastes/magic-items.ts';
 import { camp } from '../../../../src/game/cwn/wastes/travel.ts';
+import { footFuelMost } from '../../../../src/game/cwn/wastes/fuel.ts';
+import { leaveRig } from '../../../../src/game/cwn/wastes/leave.ts';
 import { newWastesWorld, type WastesContext } from '../../../../src/game/cwn/wastes/world.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { scriptedRng, scriptedThen } from '../../../helpers/scripted-rng.ts';
@@ -107,6 +109,22 @@ describe('an infection', () => {
     expect(w.crew.map((o) => o.id)).toEqual(['b']);
     expect(w.infected).toEqual([]);
     expect(w.log.at(-1)).toBe('a succumbs to the infection and turns.');
+  });
+
+  it('leaves a party on foot the fuel it can still carry when one of it turns', () => {
+    const w = newWastesWorld(
+      zctx,
+      ['a', 'b', 'c'].map((id) => operator(id)),
+      createRng('z'),
+      true,
+    );
+    w.rig.spare = 30;
+    expect(leaveRig(zctx, w, { stay: ['c'], fuel: footFuelMost(zctx, w, ['c']) })).toBeNull();
+    w.infected = ['a'];
+    w.strain = { a: 99 };
+    worsen(zctx, w, 0, 8);
+    expect([w.crew.map((o) => o.id), w.away?.fuel]).toEqual([['b', 'c'], footFuelMost(zctx, w)]);
+    expect(w.log.at(-1)).toMatch(/^The party can carry only [\d.]+ fuel now/);
   });
 
   it('can lose the whole crew, on the road or overnight', () => {

@@ -47,7 +47,7 @@ const ARMS = 'M17.6,16.5L14,28M30.4,16.5L34,27';
 const LEGS = 'M18.5,29L29.5,29L29,46L25.5,46L24,34L22.5,46L19,46Z';
 
 /** The marks a people carries on its head. */
-const HEADS: Record<PeopleLook['head'], Part[]> = {
+export const HEADS: Record<PeopleLook['head'], Part[]> = {
   plain: [],
   ears: [fill('M20.2,8L14.5,5L20.4,11ZM27.8,8L33.5,5L27.6,11Z')],
   horns: [
@@ -116,7 +116,7 @@ const HORSE: Part[] = [
 const RIDER = { dx: -7, dy: -2 };
 
 /** The parts of a person, back to front. */
-export function personParts(v: PersonView): Part[] {
+export function personParts(v: PersonView, legs = LEGS): Part[] {
   const garb = GARB[v.garb];
   const upper = [
     ...garb.back,
@@ -132,7 +132,7 @@ export function personParts(v: PersonView): Part[] {
   // A cloak would hang over the horse.
   if (v.body === 'centaur')
     return [...HORSE, ...upper.slice(garb.back.length).map((p) => shift(p, RIDER.dx, RIDER.dy))];
-  return [...upper.slice(0, garb.back.length), fill(LEGS), ...upper.slice(garb.back.length)];
+  return [...upper.slice(0, garb.back.length), fill(legs), ...upper.slice(garb.back.length)];
 }
 
 /** How much smaller a small people stands, scaled about its feet. */

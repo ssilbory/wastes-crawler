@@ -21,6 +21,7 @@ import { afterLoss, loseOperator } from '../wastes/losses.ts';
 import { crawlSite, walkers, type Crawl } from './levels.ts';
 import { sealedLevel } from '../net/effects.ts';
 import { patrolCheck, raiseAlert } from './raid.ts';
+import { shedFuel } from '../wastes/fuel.ts';
 
 /** Mission time passes; each wandering-foe check that falls due may bring the site's wanderers. */
 export function spend(ctx: WastesContext, w: WastesWorld, rng: Rng, minutes: number): void {
@@ -120,6 +121,7 @@ export function harm(
   loseOperator(w, id);
   addLog(w, `${o.name} is dead.`);
   afterLoss(w);
+  shedFuel(ctx, w);
 }
 
 /** A trap goes off on an operator: its damage, an Evasion save for half (2.3.0). */

@@ -2,7 +2,8 @@
 // it by range band (src/rules/cwn/bands.ts), moved by the chase's dice (vendor/cwn-srd/ 2.6.2
 // Vehicle Chases: those under the pace are lost, the rest catch up).
 import type { Vehicle, WastesEncounter, WastesWorld } from '../data/schemas/cwn/index.ts';
-import { onFoot } from '../game/cwn/wastes/party.ts';
+import { onFoot, partyVehicle, walking } from '../game/cwn/wastes/party.ts';
+import { fleetInFight } from '../game/cwn/wastes/party-side.ts';
 import { viewOf } from '../game/cwn/wastes/map.ts';
 import type { ChaseResult } from '../game/cwn/wastes/road.ts';
 import { rigDesign, type RigDesign, type WastesContext } from '../game/cwn/wastes/world.ts';
@@ -12,7 +13,10 @@ import { chaseArt, type ChaseArt } from './chase-art.ts';
 
 /** Who is on the road before the dice: the rig, each pursuing vehicle, and how far. */
 export interface ChaseScene {
+  /** The crew's lead vehicle: the rig, or a party's kept vehicle. */
   rig: { name: string; art: ChaseArt };
+  /** The crew's kept vehicles driving beside the rig (Kept vehicles). */
+  convoy: { name: string; art: ChaseArt }[];
   pursuers: { vehicle: string; art: ChaseArt }[];
   band: Band;
   caught: boolean;
@@ -54,6 +58,8 @@ const FAR_GAP = 360;
 const STAGGER = 60;
 /** The lost stay in sight at the left edge, falling behind. */
 const LEFT = 50;
+/** How far ahead of the rig each kept vehicle drives. */
+const CONVOY_GAP = 70;
 
 const vehicleArt = (ctx: WastesContext, id: string) => {
   // Rides and rig chassis are checked against the SRD's vehicles (src/data/cwn-check.ts).
@@ -61,15 +67,24 @@ const vehicleArt = (ctx: WastesContext, id: string) => {
   return { name: v.name, art: chaseArt(v) };
 };
 
-/** The chase on the road now: a hostile encounter in vehicles with the rig there, or null. */
+/** What the party drives on the map: its kept vehicle when out in one, else the rig. */
+export function partyArt(ctx: WastesContext, w: WastesWorld): ChaseArt {
+  const v = partyVehicle(w);
+  return v ? vehicleArt(ctx, v.model).art : rigCar(ctx, rigDesign(ctx, w)).art;
+}
+
+/** The chase on the road now: a hostile encounter in vehicles with the crew's there, or null. */
 export function chaseScene(ctx: WastesContext, w: WastesWorld): ChaseScene | null {
   const enc = w.encounter;
-  if (!enc?.hostile || onFoot(w)) return null;
+  if (!enc?.hostile || walking(w)) return null;
   const line = viewOf(ctx.content, w.map).map.encounters[enc.entry] as WastesEncounter;
   if (!line.ride) return null;
   const ride = vehicleArt(ctx, line.ride.model);
+  const cars = fleetInFight(w).map((v) => vehicleArt(ctx, v.model));
+  if (onFoot(w) && cars.length === 0) return null;
   return {
-    rig: rigCar(ctx, rigDesign(ctx, w)),
+    rig: onFoot(w) ? (cars[0] as ChaseScene['rig']) : rigCar(ctx, rigDesign(ctx, w)),
+    convoy: onFoot(w) ? [] : cars,
     pursuers: Array.from({ length: enc.count }, () => ({ vehicle: ride.name, art: ride.art })),
     band: enc.scouted ? 'far' : 'close',
     caught: enc.caught,
@@ -90,6 +105,7 @@ export function roadScene(
 ): ChaseScene {
   return {
     rig: rigCar(ctx, design),
+    convoy: [],
     pursuers: groups.flatMap((g) => {
       const v = vehicleArt(ctx, g.ride.model);
       return Array.from({ length: g.count }, () => ({ vehicle: v.name, art: v.art }));
@@ -113,6 +129,16 @@ export function chaseStrip(scene: ChaseScene, result: ChaseResult | null): Chase
       state: 'rig',
       roll: null,
     },
+    // The kept vehicles drive on ahead of the rig, by turns in each lane.
+    ...scene.convoy.map((c, i) => ({
+      key: `convoy-${i}`,
+      label: c.name,
+      art: c.art,
+      x: Math.min(STRIP_WIDTH - LEFT, RIG_X + CONVOY_GAP * (i + 1)),
+      y: LANES[(i + 1) % 2] as number,
+      state: 'rig' as const,
+      roll: null,
+    })),
   ];
   const lines: string[] = [];
   if (result) lines.push(`${result.driver} floors it: a pace of ${result.pace}.`);

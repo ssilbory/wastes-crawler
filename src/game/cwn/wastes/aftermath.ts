@@ -6,7 +6,8 @@ import { cwnSkillCheck } from '../../../rules/cwn/core.ts';
 import { cwnStabilizeDifficulty } from '../../../rules/cwn/injury.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import type { Battle, Combatant } from '../combat/types.ts';
-import { RIG } from './road-fight.ts';
+import { RIG } from './party-side.ts';
+import { disable, fleetId } from './fleet.ts';
 import { artCheck } from '../combat/arts.ts';
 import { modsAfterFight } from './mod-charges.ts';
 import { magicAfterFight } from './magic.ts';
@@ -41,19 +42,29 @@ export function tendDying(w: WastesWorld, b: Battle, fallen: readonly Combatant[
 
 /**
  * The dying are stabilized by the best medic or die; the stabilized and the knocked out come to
- * on 1 HP, the stabilized Frail (2.5.1). Guns, the rig's mounts too, are topped up from the
- * bullets left. The rig keeps its damage; the dead leave the crew.
+ * on 1 HP, the stabilized Frail (2.5.1). Guns, the vehicles' mounts too, are topped up from the
+ * bullets left. The rig and kept vehicles keep their damage; the dead leave the crew.
  */
 export function bringBackCrew(w: WastesWorld, b: Battle, rng: Rng): void {
   const ops = b.combatants.filter((c) => c.kind === 'operator');
   tendDying(w, b, ops, rng);
   const rig = b.combatants.find((c) => c.id === RIG);
+  const cars = w.fleet.flatMap((v) => {
+    const c = b.combatants.find((x) => x.id === fleetId(v));
+    return c ? [{ v, c }] : [];
+  });
   // Operators always carry a count of spare rounds; only foes have none.
   const spare = ops.reduce((s, c) => s + (c.spareRounds as number), 0);
-  const used = ops.reduce((s, c) => s + emptied(c), rig ? emptied(rig) : 0);
+  const mounts = [...(rig ? [rig] : []), ...cars.map((x) => x.c)];
+  const used = [...ops, ...mounts].reduce((s, c) => s + emptied(c), 0);
   // With no operator in it, the fight never drew on the bullets, so there's no count to bring back.
   if (ops.length > 0) ammo(w).bullets = Math.max(0, spare - used);
   if (rig) w.rig.hp = Math.max(0, rig.hp);
+  // A kept vehicle at 0 HP is disabled like the rig, and towed until a garage repairs it.
+  for (const { v, c } of cars) {
+    if (c.hp > 0) v.hp = c.hp;
+    else disable(w, v.uid);
+  }
   // Access spent hacking in the fight is gone for the day (4.1.3).
   w.access = { ...w.access, ...b.access };
   // The bitten save or are Infected (Sam's call, 8f2).

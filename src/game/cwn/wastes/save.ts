@@ -36,10 +36,17 @@ function movedLines(w: Record<string, unknown>): Record<string, unknown> {
   };
 }
 
+/** Stolen vehicles waiting at the rig, kept in the fleet from version 7 (Kept vehicles). */
+function fleetFromStash(w: Record<string, unknown>): Record<string, unknown> {
+  const { vehicles = [], ...stash } = (w.stash ?? {}) as { vehicles?: object[] };
+  const fleet = vehicles.map((v, i) => ({ ...v, uid: `vehicle-${i + 1}` }));
+  return { ...w, version: 7, stash, fleet };
+}
+
 /**
  * Brings a world saved by an older version up to date: 1 kept no known foes or level-ups, 2 kept a
  * contract flag, or none, in place of jobs, 3 numbered the Dragon Wastes' encounters otherwise,
- * 4 had no passengers, and 5 never split the crew.
+ * 4 had no passengers, 5 never split the crew, and 6 kept stolen vehicles in the stash.
  */
 export function migrateWastesWorld(raw: unknown): unknown {
   if (typeof raw !== 'object' || raw === null) return raw;
@@ -52,6 +59,7 @@ export function migrateWastesWorld(raw: unknown): unknown {
   if (w.version === 3) w = { ...w, ...(w.map === DROPPED.map ? movedLines(w) : {}), version: 4 };
   if (w.version === 4) w = { ...w, version: 5, passengers: [], freedCaptive: null };
   if (w.version === 5) w = { ...w, version: 6, away: null };
+  if (w.version === 6) w = fleetFromStash(w);
   return w;
 }
 

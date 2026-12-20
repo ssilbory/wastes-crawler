@@ -20,7 +20,9 @@ import { spoils } from '../wastes/spoils.ts';
 import { creatureGroup } from '../combat/creatures.ts';
 import { npcCombatant } from '../combat/foes.ts';
 import { bringBackPassengers } from '../wastes/parting.ts';
-import { crewSide, footFoes, guardSide } from '../wastes/road-fight.ts';
+import { footFoes } from '../wastes/road-fight.ts';
+import { shedFuel } from '../wastes/fuel.ts';
+import { crewSide, guardSide } from '../wastes/party-side.ts';
 import { crawlFightKeys, noteBeaten, noteMet } from '../wastes/known-foes.ts';
 import { takeLoot } from './act.ts';
 import { beatBoss, checkCleared, rungOf } from './ladder.ts';
@@ -170,6 +172,7 @@ export function endCrawlFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng
   // A party all dead left play to those at the rig (losses.ts).
   if (w.over || !w.crawl) return;
   bringBackPassengers(ctx, w, b, rng);
+  shedFuel(ctx, w);
   crawl.fight = null;
   if (b.winner === 'party') {
     if (!b.escaped) noteBeaten(w, crawlFightKeys(ctx, fight));

@@ -105,7 +105,7 @@ describe('figure art (docs/presentation-plan.md, V3)', () => {
     // A standing figure is shaded from the upper left; a fallen one lies flat.
     expect(drawFigure(person(), false).relief).toEqual(FIGHT_LIGHT);
     expect(FIGHT_LIGHT).toEqual([RELIEF, RELIEF]);
-    expect(drawFigure(beast, false, [1, 2]).relief).toEqual([1, 2]);
+    expect(drawFigure(beast, false, { light: [1, 2] }).relief).toEqual([1, 2]);
     expect(drawFigure(person(), true).relief).toBeNull();
     expect(RELIEF).toBeGreaterThan(0);
     // In the corridor, the party's light catches the top and the side toward the middle.
@@ -122,10 +122,14 @@ describe('figure art (docs/presentation-plan.md, V3)', () => {
     expect(facesMiddle(40)).toBe(true);
     expect(facesMiddle(160)).toBe(false);
     expect(facesMiddle(280)).toBe(false);
-    const turned = drawFigure(beast, false, [1, 2], true);
+    const turned = drawFigure(beast, false, { light: [1, 2], mirror: true });
     expect(turned.transform.startsWith('translate(48,0) scale(-1,1) ')).toBe(true);
     expect(turned.relief).toEqual([-1, 2]);
-    expect(drawFigure(beast, false, [1, 2], false).transform).not.toContain('scale(-1');
-    expect(drawFigure(person(), false, [1, 2], true)).toEqual(drawFigure(person(), false, [1, 2]));
+    expect(drawFigure(beast, false, { light: [1, 2], mirror: false }).transform).not.toContain(
+      'scale(-1',
+    );
+    expect(drawFigure(person(), false, { light: [1, 2], mirror: true })).toEqual(
+      drawFigure(person(), false, { light: [1, 2] }),
+    );
   });
 });

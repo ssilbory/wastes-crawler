@@ -1,6 +1,7 @@
 // A fight slot's figure as drawing data: its parts and its transform (docs/presentation-plan.md,
 // V3). Ties the figure chosen in figure-view.ts to the art in figure-art.ts and monster-art.ts.
 import { VIEW_WIDTH } from './dungeon-geometry.ts';
+import { fighterParts } from './fighter-art.ts';
 import { figureTransform, personParts, type Part } from './figure-art.ts';
 import type { FigureView } from './figure-view.ts';
 import { monsterParts, UPRIGHT } from './monster-art.ts';
@@ -47,13 +48,26 @@ export interface FigureDrawing {
 export function drawFigure(
   v: FigureView,
   down: boolean,
-  light = FIGHT_LIGHT,
-  mirror = false,
+  {
+    light = FIGHT_LIGHT,
+    mirror = false,
+    fight = false,
+  }: {
+    light?: Relief;
+    mirror?: boolean;
+    fight?: boolean;
+  } = {},
 ): FigureDrawing {
-  const parts = v.kind === 'person' ? personParts(v) : monsterParts(v.shape);
+  const parts = fight
+    ? fighterParts(v)
+    : v.kind === 'person'
+      ? personParts(v)
+      : monsterParts(v.shape);
   const upright = v.kind === 'person' || UPRIGHT.has(v.shape);
   const turned = mirror && !upright;
-  const transform = figureTransform(v, down, upright);
+  // A small rider still sits on a full-size mount.
+  const mounted = fight && v.kind === 'person' && v.mount && !down;
+  const transform = mounted ? '' : figureTransform(v, down, upright);
   return {
     parts,
     transform: turned ? `translate(48,0) scale(-1,1) ${transform}` : transform,

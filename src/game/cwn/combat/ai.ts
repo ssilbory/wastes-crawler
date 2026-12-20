@@ -47,7 +47,8 @@ function roadTurn(b: Battle, c: Combatant, tryAct: (a: Action) => boolean): void
 
 /**
  * The driver's stunt (Driving for range): ram a vehicle no heavier than their own (2.4.8.4) from
- * close range, else close in or pull back toward the range their guns like best.
+ * close range, the heaviest such of the foe's vehicles first, else close in or pull back toward
+ * the range their guns like best.
  */
 function driverTurn(
   b: Battle,
@@ -56,9 +57,11 @@ function driverTurn(
   tryAct: (a: Action) => boolean,
 ): void {
   const foes = foesOf(b, c).filter((f) => isUp(f) && !f.aboard);
-  const prey = foes.find((f) =>
-    f.kind === 'vehicle' ? f.maxHp <= vehicle.maxHp : canRunOver(b, f),
-  );
+  // A bigger vehicle is worth more to wreck; the order among equals and people on foot stands.
+  const worth = (f: Combatant) => (f.kind === 'vehicle' ? f.maxHp : 0);
+  const prey = [...foes]
+    .sort((x, y) => worth(y) - worth(x))
+    .find((f) => (f.kind === 'vehicle' ? f.maxHp <= vehicle.maxHp : canRunOver(b, f)));
   const target = prey ?? foes.find((f) => f.kind === 'vehicle') ?? foes[0];
   if (!target) return;
   const gap = gapTo(vehicle, target);

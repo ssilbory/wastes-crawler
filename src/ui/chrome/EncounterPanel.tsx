@@ -3,7 +3,9 @@ import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { foeName } from '../../game/cwn/wastes/meetings.ts';
 import { passBy } from '../../game/cwn/wastes/encounters.ts';
 import { heldBy } from '../../game/cwn/wastes/captives.ts';
-import { onFoot } from '../../game/cwn/wastes/party.ts';
+import { walking } from '../../game/cwn/wastes/party.ts';
+import { groupRides } from '../../game/cwn/wastes/party-side.ts';
+import { fightFrom, fightVehicles } from '../../render/fleet-view.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
 import { fightWays } from '../../game/cwn/wastes/threat.ts';
 import { driveOff, run } from '../../game/cwn/wastes/road.ts';
@@ -61,9 +63,10 @@ export function EncounterText({ ctx, world }: Pick<Props, 'ctx' | 'world'>) {
         </strong>{' '}
         {foesDo(world, Boolean(line.ride))}
       </p>
-      {onFoot(world) && enc.hostile && (
+      {walking(world) && enc.hostile && (
         <p>The rig is out of reach: the party must fight on foot.</p>
       )}
+      {enc.hostile && fightVehicles(ctx, world) && <p>{fightVehicles(ctx, world)}</p>}
       {held && <p>{held.text}</p>}
       <div class="threat" aria-live="polite">
         {!enc.hostile && asked !== enc ? (
@@ -97,14 +100,14 @@ export function EncounterActions(props: Props) {
       </button>
       {rigChoice && (
         <button type="button" onClick={() => onFight(true)}>
-          {attack} from the rig
+          {attack} from {fightFrom(ctx, world)}
         </button>
       )}
       {enc.hostile &&
         !enc.caught &&
         enc.ambush !== 'surprised' &&
-        world.rig.hp > 0 &&
-        !onFoot(world) && (
+        !walking(world) &&
+        groupRides(world) && (
           <button
             type="button"
             onClick={() =>
@@ -122,7 +125,7 @@ export function EncounterActions(props: Props) {
         )}
       {!enc.hostile && (
         <button type="button" onClick={() => play((w, rng) => passBy(ctx, w, rng))}>
-          {onFoot(world) ? 'Walk on' : 'Drive on'}
+          {walking(world) ? 'Walk on' : 'Drive on'}
         </button>
       )}
     </div>

@@ -32,6 +32,7 @@ export function searchProblem(ctx: WastesContext, w: WastesWorld): string | null
   const why = busy(w);
   if (why) return why;
   if (!w.away) return 'only a party on foot searches for scrap';
+  if (w.away.ride) return 'the party is in a vehicle: drive it to the rig, or leave it';
   if (searchedHere(w)) return 'the party searched this hex today';
   if (w.steps + ctx.content.camp.searchSteps > ctx.content.travel.stepsPerDay) return DAY_SPENT;
   return searcher(ctx, w) ? null : 'no one in the party is on their feet';

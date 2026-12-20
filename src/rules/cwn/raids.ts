@@ -69,13 +69,13 @@ export function driveWaves(
 export const rideHp = (maxHp: number, tenths: number): number =>
   Math.max(1, Math.ceil((maxHp * tenths) / 10));
 
-/** Fuel a road hex takes a vehicle with this tank, doubled by a fault (Sam's call, Fuel). */
+/** Fuel a hex of `steps` eighths takes a vehicle with this tank; a fault doubles it on any hex. */
 export const fuelPerHex = (
   tankUnits: number,
-  roadSteps: number,
+  steps: number,
   stepsPerDay: number,
   fault: boolean,
-): number => ((tankUnits * roadSteps) / stepsPerDay) * (fault ? 2 : 1);
+): number => ((tankUnits * steps) / stepsPerDay) * (fault ? 2 : 1);
 
 /** What a garage pays for a vehicle: a percent of list, times its share of its hit points. */
 export const salePrice = (list: number, percent: number, hp: number, maxHp: number): number =>

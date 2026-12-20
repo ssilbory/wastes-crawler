@@ -14,16 +14,12 @@ import type {
 import { WASTES_SCHEMA_VERSION } from '../../../data/schemas/cwn/index.ts';
 import { hexKey } from '../../../rules/hex.ts';
 import { rngFromState, type Rng } from '../../../rules/rng.ts';
-import { BULLETS } from '../combat/setup.ts';
 import type { ChromeRules } from '../evaluate.ts';
 import { vehicleStats, type VehicleStats } from '../vehicles.ts';
-import { accessOf } from '../hacking.ts';
-import { effortMaxOf, isMage } from '../magic.ts';
-import { isSummoner, summonEffortMaxOf } from '../summoning.ts';
-import { operatorSheet } from '../sheet.ts';
 import { around, viewOf } from './map.ts';
 import { rigCrew } from './party.ts';
 import { builtSeats, checkRig, chipIn, stockSeats } from './rig-design.ts';
+import { crewTracks, poolBullets } from './crew-tracks.ts';
 
 /** Everything the wastes read. */
 export interface WastesContext {
@@ -130,58 +126,6 @@ export function withDice<T>(w: WastesWorld, act: (w: WastesWorld, rng: Rng) => T
   return out;
 }
 
-/** An operator's own bullets, taken out of their inventory for the rig's pool (Sam's call, Ammo). */
-export function poolBullets(o: Operator): { operator: Operator; bullets: number } {
-  const isBullets = (i: Operator['inventory'][number]) => i.kind === 'gear' && i.id === BULLETS;
-  return {
-    operator: { ...o, inventory: o.inventory.filter((i) => !isBullets(i)) },
-    bullets: o.inventory.filter(isBullets).reduce((s, i) => s + i.quantity, 0),
-  };
-}
-
-type CrewTracks = Pick<WastesWorld, 'access' | 'effort' | 'summonEffort' | 'cyberCare'>;
-
-/** What the world tracks for operators new to the crew on this day: Access, Effort, cyber upkeep. */
-export function crewTracks(ctx: WastesContext, crew: readonly Operator[], day: number): CrewTracks {
-  const care = ctx.content.cyberCare;
-  return {
-    access: Object.fromEntries(crew.map((o) => [o.id, accessOf(ctx.data, ctx.rules, o)])),
-    effort: Object.fromEntries(
-      crew
-        .filter(isMage)
-        .map((o) => [
-          o.id,
-          effortMaxOf(ctx.data, o, operatorSheet(ctx.data, ctx.rules, o).modifiers, ctx.rules.mods),
-        ]),
-    ),
-    summonEffort: Object.fromEntries(
-      crew
-        .filter(isSummoner)
-        .map((o) => [
-          o.id,
-          summonEffortMaxOf(
-            ctx.data,
-            o,
-            operatorSheet(ctx.data, ctx.rules, o).modifiers,
-            ctx.rules.mods,
-          ),
-        ]),
-    ),
-    // 1.5.2: Wired's starting cyber is maintained for two months; other cyber for one.
-    cyberCare: Object.fromEntries(
-      crew.flatMap((o) =>
-        o.cyber.map((c) => [
-          `${o.id}:${c.id}`,
-          {
-            due: day + (o.edges.includes('wired') ? care.wiredFirstDays : care.intervalDays),
-            malfunction: null,
-          },
-        ]),
-      ),
-    ),
-  };
-}
-
 /**
  * A new game at the start hex with a full tank. The crew's own bullets go into the rig's pool
  * (Sam's call, Ammo), and the world keeps its own copies of the operators. Magic is set here for
@@ -250,8 +194,8 @@ export function newWastesWorld(
       implants: [],
       magic: [],
       grimoires: [],
-      vehicles: [],
     },
+    fleet: [],
     stockSeed,
     crawl: null,
     infected: [],

@@ -106,3 +106,4 @@ export * from './wastes-content.ts';
 export * from './wastes-camp.ts';
 export * from './wastes-mods.ts';
 export * from './hideouts.ts';
+export * from './fleet.ts';

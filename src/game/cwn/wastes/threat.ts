@@ -9,7 +9,7 @@ import { answerRoadExit, roadExit } from '../combat/driving.ts';
 import type { Status } from '../combat/types.ts';
 import { beginFight } from './begin-fight.ts';
 import { viewOf } from './map.ts';
-import { onFoot } from './party.ts';
+import { groupRides } from './party-side.ts';
 import type { WastesContext } from './world.ts';
 
 /** On foot or from the rig, when the encounter panel offers both; else its one fight. */
@@ -33,6 +33,7 @@ export const FIGHT_FIELDS = [
   'crew',
   'effort',
   'encounter',
+  'fleet',
   'frail',
   'living',
   'map',
@@ -75,16 +76,14 @@ export const threatSeed = (key: string): string =>
   `wastes-threat-${createRng(key).state().join('-')}`;
 
 /**
- * The fights the encounter panel offers (EncounterPanel.tsx): on foot or from a working rig
- * against foes on foot, else the one fight, as when foes hit the camp unseen (Camp).
+ * The fights the encounter panel offers (EncounterPanel.tsx): on foot or from the working rig or
+ * kept vehicle against foes on foot, else the one fight, as when foes hit the camp unseen (Camp).
  */
 export function fightWays(ctx: WastesContext, w: WastesWorld): FightWay[] {
   const enc = w.encounter;
   if (!enc) return [];
   const line = viewOf(ctx.content, w.map).map.encounters[enc.entry] as WastesEncounter;
-  return !line.ride && w.rig.hp > 0 && !onFoot(w) && enc.ambush !== 'surprised'
-    ? ['foot', 'rig']
-    : ['only'];
+  return !line.ride && groupRides(w) && enc.ambush !== 'surprised' ? ['foot', 'rig'] : ['only'];
 }
 
 /** Trial fights under way: a copy of what they read, each way's tally, and how many have run. */
@@ -121,7 +120,7 @@ function trialFight(ctx: WastesContext, g: Weighing, at: number, i: number): voi
   toPartyTurn(b, rng);
   autoResolve(b, rng);
   // With the last foe vehicle wrecked and foes left on foot, the trial fights on.
-  if (roadExit(b)) {
+  while (roadExit(b)) {
     tally.foughtOn = true;
     answerRoadExit(b, false);
     autoResolve(b, rng);

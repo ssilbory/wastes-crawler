@@ -68,6 +68,8 @@ export const AwaySchema = z.strictObject({
   newsRead: z.int().min(0).default(0),
   /** A vehicle taken from a raider camp, on its way to the rig with the party. */
   ride: RideSchema.nullable().default(null),
+  /** The kept vehicle the party left the rig in, by uid; null on foot (Kept vehicles). */
+  vehicle: IdSchema.nullable().default(null),
 });
 export type Away = z.infer<typeof AwaySchema>;
 
@@ -92,5 +94,7 @@ export const HandoverSchema = z.strictObject({
   /** Paydata no survivor holds. */
   paydata: z.int().min(0).default(0),
   cargo: z.array(z.string()),
+  /** The kept vehicle the party was in, by SRD model, lost with it. */
+  vehicle: IdSchema.nullable().default(null),
 });
 export type Handover = z.infer<typeof HandoverSchema>;

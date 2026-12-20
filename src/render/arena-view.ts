@@ -1,9 +1,11 @@
 // Read-only views of a battle for the arena UI: each side's slots with HP and conditions. Nothing
 // here changes the battle.
 import { describe } from '../game/combat/commands.ts';
+import { canAct, flying } from '../game/combat/targeting.ts';
 import { inSlot } from '../game/combat/mounted.ts';
 import type { Battle, Combatant, Outcome, SideId } from '../game/combat/types.ts';
 import { ROW_SLOTS } from '../rules/formation.ts';
+import { hash01 } from './dungeon-quad.ts';
 import { figureOf, type FigureView } from './figure-view.ts';
 
 export interface SlotView {
@@ -19,10 +21,13 @@ export interface SlotView {
   conditions: string[];
   /** Out of the fight for good: dead, fled, or enthralled. */
   gone: boolean;
+  /** NPC fighting alongside the party, including companions and summons. */
+  ally?: boolean;
   /** The war mount fighting from this slot under its rider (docs/rules-adaptation.md, Mounts). */
   mount?: SlotView;
   /** How it is drawn (src/render/figure-view.ts); set by sideView. */
   figure?: FigureView;
+  idle?: { pose: 'hover' | 'breathe' | 'shift'; offset: number };
 }
 
 export interface SideView {
@@ -86,6 +91,35 @@ export function slotView(c: Combatant): SlotView {
   };
 }
 
+function fighter(b: Battle, c: Combatant): SlotView {
+  const figure = figureOf(b.data, c);
+  const slot = { ...slotView(c), figure };
+  if (
+    b.outcome ||
+    !canAct(c) ||
+    c.stunned ||
+    c.rootedRounds > 0 ||
+    c.webbed > 0 ||
+    c.heldBy !== null
+  )
+    return slot;
+  const offset = Math.round(hash01(c.id + '/idle') * 4000);
+  if (flying(c)) return { ...slot, idle: { pose: 'hover', offset } };
+  if (
+    figure.kind === 'person' ||
+    c.tags.has('humanoid') ||
+    figure.shape === 'giant' ||
+    figure.shape === 'brute'
+  )
+    return { ...slot, idle: { pose: 'shift', offset } };
+  if (
+    (c.beast || figure.shape === 'beast' || figure.shape === 'great-beast') &&
+    !c.tags.has('unliving')
+  )
+    return { ...slot, idle: { pose: 'breathe', offset } };
+  return slot;
+}
+
 /**
  * A side's grid. The party formation is always two rows of four; monster rows show three rows as
  * wide as the widest one, so empty rows keep their place as the rows advance.
@@ -94,7 +128,6 @@ export function sideView(b: Battle, side: SideId): SideView {
   const members = b.combatants.filter((c) => c.side === side);
   const formation = b.layout[side] === 'formation';
   const rowCount = formation ? 2 : 3;
-  const seen = (c: Combatant): SlotView => ({ ...slotView(c), figure: figureOf(b.data, c) });
   const width = formation ? ROW_SLOTS : Math.max(1, ...members.map((c) => c.column + 1));
   const rows = Array.from({ length: rowCount }, (_, row) =>
     Array.from({ length: width }, (_, column) => {
@@ -102,8 +135,20 @@ export function sideView(b: Battle, side: SideId): SideView {
       const here = members.filter((c) => c.row === row && c.column === column && inSlot(c));
       const shown = here.find((c) => c.status === 'active' || c.status === 'asleep') ?? here[0];
       if (!shown) return null;
+      const slot = fighter(b, shown);
+      if (side === 'party' && formation && shown.kind === 'monster') slot.ally = true;
       const mount = members.find((c) => c.rider === shown.id);
-      return mount ? { ...seen(shown), mount: seen(mount) } : seen(shown);
+      if (mount) {
+        slot.mount = fighter(b, mount);
+        if (
+          shown.status === 'active' &&
+          mount.status === 'active' &&
+          slot.figure?.kind === 'person' &&
+          slot.mount.figure?.kind === 'monster'
+        )
+          slot.figure.mount = slot.mount.figure.shape;
+      }
+      return slot;
     }),
   );
   const rowNames = formation ? ['Front', 'Rear'] : ['Front', 'Second', 'Third'];
