@@ -1,19 +1,30 @@
 // A garage's work on kept vehicles (docs/rules-adaptation.md, Chrome Wastes: Kept vehicles, Stolen
 // vehicles): repairing hit points (vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt 3.9.1, at the
-// house price), mending the fault, and buying the vehicle.
-import type { FleetVehicle, WastesSite, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+// house price, free with an Ace Driver or Roamer), mending the fault, and buying the vehicle.
+import type {
+  FleetVehicle,
+  Operator,
+  WastesSite,
+  WastesWorld,
+} from '../../../data/schemas/cwn/index.ts';
+import { scrounger } from './care.ts';
 import { mendBill, repairBill } from '../../../rules/cwn/convoy.ts';
 import { fleetHere, fleetStats, modelOf, theVehicle } from './fleet.ts';
 import { garageHere } from './garage.ts';
 import { ridePrice } from './hideouts.ts';
 import { payFor, type Payment } from './money.ts';
-import { gain } from './party.ts';
+import { gain, present } from './party.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
 
-/** What a garage here asks to bring a vehicle back to full hit points. */
+/** 3.9.1: the Ace Driver or Roamer with the group, who scrounges the parts for free, if any. */
+const scrounging = (w: WastesWorld): Operator | undefined => present(w).find(scrounger);
+
+/** What a garage here asks to bring a vehicle back to full hit points: nothing with a scrounger. */
 export const repairPrice = (ctx: WastesContext, w: WastesWorld, v: FleetVehicle): number =>
-  priceHere(ctx, w, repairBill(fleetStats(ctx, v).hp - v.hp, ctx.content.fleet.repairPerHp));
+  scrounging(w)
+    ? 0
+    : priceHere(ctx, w, repairBill(fleetStats(ctx, v).hp - v.hp, ctx.content.fleet.repairPerHp));
 
 /** What a garage here asks to mend the fault. */
 export const mendPrice = (ctx: WastesContext, w: WastesWorld, v: FleetVehicle): number =>
@@ -60,6 +71,12 @@ export function repairVehicle(
   const why = repairProblem(ctx, w, uid);
   if (why) return why;
   const v = kept(w, uid);
+  const free = scrounging(w);
+  if (free) {
+    v.hp = fleetStats(ctx, v).hp;
+    addLog(w, `The garage repairs ${theVehicle(ctx, v)} with parts ${free.name} scrounges.`);
+    return null;
+  }
   const dollars = repairPrice(ctx, w, v);
   const unpaid = payGarage(ctx, w, dollars, pay);
   if (unpaid) return unpaid;
