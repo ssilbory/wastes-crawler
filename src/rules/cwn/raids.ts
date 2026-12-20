@@ -10,7 +10,7 @@ export const byNight = (steps: number, nightStep: number): boolean => steps >= n
 /** The alert after something rouses the camp. */
 export const roused = (alert: number): number => Math.min(FULL_ALERT, alert + 1);
 
-/** 2.3.1: a stirring camp is a hostile circumstance, -1 to Sneak; awake, it's a fight anyway. */
+/** 2.3.1: a stirring camp is a hostile circumstance, -1 to Sneak; awake, sneaking is at +0. */
 export const sneakModifier = (alert: number): number => (alert === 1 ? -1 : 0);
 
 /** 2.4.2.2: only a camp not yet awake can be caught unawares by a party it hasn't seen. */

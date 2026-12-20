@@ -44,19 +44,18 @@ export interface LeadRow {
 export function leadRows(ctx: WastesContext, w: WastesWorld): LeadRow[] {
   return leadsForSale(ctx, w).map((h) => {
     const known = w.leads.includes(h.id);
-    const vehicle = rideName(ctx, { model: h.vehicle }).toLowerCase();
-    const state = hideoutState(w, h).taken
-      ? 'taken'
-      : known
-        ? 'known'
-        : dollars(leadPrice(ctx, w, h));
+    const { taken, ran } = hideoutState(w, h);
+    const parked = ran
+      ? 'with its vehicle driven off'
+      : `with a ${rideName(ctx, { model: h.vehicle }).toLowerCase()} parked`;
+    const state = taken ? 'taken' : known ? 'known' : dollars(leadPrice(ctx, w, h));
     const why = leadProblem(ctx, w, h.id);
     return {
       key: h.id,
       name: h.name,
       line: `${h.name} · ${state}`,
       detail: known
-        ? `At ${hexKey(h)}, with a ${vehicle} parked and about ${defendersTold(w, h)} holding it.`
+        ? `At ${hexKey(h)}, ${parked} and about ${defendersTold(w, h)} holding it.`
         : 'The lead tells where the camp is, what it has parked, and about how many hold it.',
       problem: why && sentence(why),
     };

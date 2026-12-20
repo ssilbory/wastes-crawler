@@ -33,6 +33,10 @@ describe('camp leads in town', () => {
       ),
       problem: 'The crew already knows where it is.',
     });
+    w.hideouts = { [JACKALS]: { taken: false, defendersLeft: 4, ran: true } };
+    expect(leadRows(ctx, w)[0]?.detail).toMatch(
+      /^At 16,4, with its vehicle driven off and about \d+ holding it\.$/,
+    );
     w.hideouts = { [JACKALS]: { taken: true, defendersLeft: 0, ran: false } };
     expect(leadRows(ctx, w)[0]?.line).toBe("The Chrome Jackals' camp · taken");
   });

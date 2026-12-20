@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Guard, WastesWorld } from '../../../../src/data/schemas/cwn/index.ts';
-import { here } from '../../../../src/game/cwn/crawl/levels.ts';
+import { featureKey, here } from '../../../../src/game/cwn/crawl/levels.ts';
 import {
   ALERT_WORDS,
   bunkAt,
@@ -156,6 +156,15 @@ describe('striking first or slipping past', () => {
     expect(raidOf(w).alert).toBe(2);
   });
 
+  it('lets an unseen party slip past an awake camp, still awake', () => {
+    const w = raiding();
+    raidOf(w).alert = 2;
+    bunkAt(ctx, w, s([2, 6, 6, 1, 1]), here(ctx, w), bunk(w));
+    expect(crawlOf(w).fight?.raid).toEqual({ kind: 'bunk', sneaked: true, first: false });
+    expect(slipPast(w)).toBeNull();
+    expect([crawlOf(w).fight, raidOf(w).alert]).toEqual([null, 2]);
+  });
+
   it('turns into the whole camp’s fight when striking brings full alert', () => {
     const w = raiding();
     raidOf(w).alert = 2;
@@ -177,6 +186,8 @@ describe('striking first or slipping past', () => {
     expect(slipPast(w)).toBeNull();
     expect([crawlOf(w).fight, raidOf(w).alert]).toEqual([null, 0]);
     expect(w.log.at(-1)).toBe('The party slips past the bunks.');
+    // The bunk slipped past is done with, so it isn't met again.
+    expect(here(ctx, w).state.done).toContain(featureKey(0, bunk(w)));
     patrolCheck(ctx, w, s([1, 6, 6, 1, 1]));
     expect(slipPast(w)).toBeNull();
     expect(w.log.at(-1)).toBe('The patrol goes by.');

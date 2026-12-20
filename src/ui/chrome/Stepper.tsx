@@ -38,7 +38,7 @@ export function Stepper(props: {
         step="any"
         value={shown(value)}
         onChange={(e) => {
-          // What was typed past the limit stays in the box if the number kept is the same as before.
+          // The kept number is written back: Preact skips an unchanged value, leaving what was typed.
           e.currentTarget.value = shown(set(Number(e.currentTarget.value)));
         }}
       />

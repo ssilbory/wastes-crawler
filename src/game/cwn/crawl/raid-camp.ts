@@ -1,4 +1,5 @@
-// In and out of a raider camp, and its vehicle (docs/rules-adaptation.md, Raider camps).
+// In and out of a raider camp, and its vehicle (docs/rules-adaptation.md, Raider camps, Stolen
+// vehicles; vendor/cwn-srd/ 2.1.3 mission time, 2.3.1 skill checks).
 import type { Away, Ride, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { cwnSkillCheck } from '../../../rules/cwn/core.ts';
 import { byNight } from '../../../rules/cwn/raids.ts';
