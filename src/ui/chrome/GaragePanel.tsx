@@ -1,49 +1,92 @@
 import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
-import { buildMod, garageHere } from '../../game/cwn/wastes/garage.ts';
+import { hasVehicle, type VehicleRef } from '../../game/cwn/wastes/chassis.ts';
+import { buildMod, garageHere, hostProblem } from '../../game/cwn/wastes/garage.ts';
 import type { Payment } from '../../game/cwn/wastes/money.ts';
 import { removeMod, stripAceMod } from '../../game/cwn/wastes/strip.ts';
-import { needsRig } from '../../game/cwn/wastes/party.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
-import { rigReason } from '../../render/split-view.ts';
-import { garageRows, type GarageRow } from '../../render/garage-rows.ts';
+import {
+  garageReason,
+  garageRows,
+  garageTargets,
+  roomLine,
+  type GarageRow,
+} from '../../render/garage-rows.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { cueDone } from '../sound.ts';
 import { AceModPicker } from './AceMod.tsx';
 import { FleetPanel } from './FleetPanel.tsx';
 import { ListDetail, lines } from './ListDetail.tsx';
-import { InstalledRig } from './RigView.tsx';
+import { InstalledVehicle } from './RigView.tsx';
 import { PaySelect } from './PaySelect.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
+/** Which vehicle the garage works on: the rig, then each kept vehicle by model and state. */
+function VehiclePick(props: {
+  ctx: WastesContext;
+  world: WastesWorld;
+  value: VehicleRef;
+  onChange: (ref: VehicleRef) => void;
+}) {
+  return (
+    <label>
+      <span>Work on</span>
+      <select
+        aria-label="Vehicle to work on"
+        value={props.value}
+        onChange={(e) => props.onChange(e.currentTarget.value)}
+      >
+        {garageTargets(props.ctx, props.world).map((t) => (
+          <option key={t.ref} value={t.ref}>
+            {t.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 /**
- * The rig's mods (CWN 3.9.4, and the house chassis and engine tiers): what's on it and whether
- * it's kept up (2.8.3), stripping one off, and, at a garage, building new ones (2.8.2); and the
- * kept vehicles (FleetPanel).
+ * The mods of the rig or a kept vehicle (CWN 3.9.4, and the house chassis and engine tiers):
+ * what's on it and whether it's kept up (2.8.3), stripping one off, and, at a garage, building new
+ * ones (2.8.2); and the kept vehicles (FleetPanel).
  */
 export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; play: Play }) {
   const { ctx, world, play } = props;
   const [pay, setPay] = useState<Payment>('scrap');
+  const [picked, setPicked] = useState<VehicleRef>('rig');
+  const target = hasVehicle(world, picked) ? picked : 'rig';
   const garage = garageHere(ctx, world) !== null;
-  const parked = needsRig(world);
+  const parked = hostProblem(world, target);
+  const blocked = garageReason(world, target);
   const [view, setView] = useState<'mods' | 'vehicles'>('mods');
   const run = ({ does }: GarageRow) =>
     play((w, rng) =>
       does.kind === 'build'
-        ? cueDone(buildMod(ctx, w, does.id, pay, rng), 'coin')
+        ? cueDone(buildMod(ctx, w, does.id, pay, rng, target), 'coin')
         : does.kind === 'strip'
-          ? removeMod(ctx, w, does.id, rng)
-          : stripAceMod(ctx, w, rng),
+          ? removeMod(ctx, w, does.id, rng, target)
+          : stripAceMod(ctx, w, rng, target),
     );
+  const openMods = (uid: string) => {
+    setPicked(uid);
+    setView('mods');
+  };
+  const vehicles = view === 'vehicles' && world.fleet.length > 0;
   return (
     <section class="panel wastes-panel rig-garage" aria-label="Rig mods">
       <h2 class="sr-only">Rig mods</h2>
-      <InstalledRig ctx={ctx} world={world} />
+      <InstalledVehicle
+        ctx={ctx}
+        world={world}
+        target={target}
+        detail={roomLine(ctx, world, target)}
+      />
       <div class="wastes-panel-head">
         <span>{world.stash.components} special components</span>
-        {parked ? (
-          <span class="hint">{rigReason(world)}</span>
+        {blocked && !vehicles ? (
+          <span class="hint">{blocked}</span>
         ) : garage ? (
           <PaySelect
             label="Pay in"
@@ -60,22 +103,23 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
         <div class="wastes-panel-head" role="group" aria-label="Show">
           {(['mods', 'vehicles'] as const).map((v) => (
             <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
-              {v === 'mods' ? 'Rig mods' : `Vehicles · ${world.fleet.length}`}
+              {v === 'mods' ? 'Mods' : `Vehicles · ${world.fleet.length}`}
             </button>
           ))}
+          {!vehicles && <VehiclePick ctx={ctx} world={world} value={target} onChange={setPicked} />}
         </div>
       )}
-      {view === 'vehicles' && world.fleet.length > 0 ? (
-        <FleetPanel ctx={ctx} world={world} play={play} pay={pay} />
+      {vehicles ? (
+        <FleetPanel ctx={ctx} world={world} play={play} pay={pay} onMods={openMods} />
       ) : (
         <ListDetail
           label="Rig mods"
-          items={garageRows(ctx, world)}
+          items={garageRows(ctx, world, target)}
           empty="No mods yet."
-          note="Each tech keeps up Int + Con + 3 × Fix mods they could build, the rig's and the crew's gear together; a Tinker keeps up twice as many, and factory-fitted mods need no upkeep. A mod without upkeep stops working, and a week without stops the rig."
+          note="Each tech keeps up Int + Con + 3 × Fix mods they could build, the vehicles' and the crew's gear together; a Tinker keeps up twice as many, and factory-fitted mods need no upkeep. A mod without upkeep stops working, and a week without stops the vehicle."
           text={(row) =>
             row.does.kind === 'ace' ? (
-              <AceModPicker ctx={ctx} world={world} play={play} pay={pay} />
+              <AceModPicker ctx={ctx} world={world} play={play} pay={pay} target={target} />
             ) : (
               <>
                 {lines(row.text)}

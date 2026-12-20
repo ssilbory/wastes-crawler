@@ -9,6 +9,8 @@ import {
   hasVehicle,
   hostName,
   hostOf,
+  hostStats,
+  loadoutOf,
   type VehicleRef,
 } from '../game/cwn/wastes/chassis.ts';
 import { fleetName } from '../game/cwn/wastes/fleet.ts';
@@ -16,6 +18,7 @@ import { garageHere, hostProblem, modOffers, rigStripProblem } from '../game/cwn
 import { keptUp, modSlots } from '../game/cwn/wastes/upkeep.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { vehicleState } from './fleet-view.ts';
+import { sentence } from './job-view.ts';
 import { stripNote } from './mod-view.ts';
 import { dollars } from './money-text.ts';
 import type { Row } from './service-rows.ts';
@@ -42,6 +45,19 @@ export function garageTargets(ctx: WastesContext, w: WastesWorld): GarageTarget[
     return { ref: v.uid, name, problem: hostProblem(w, v.uid) };
   });
   return [{ ref: 'rig', name: 'The rig', problem: hostProblem(w, 'rig') }, ...kept];
+}
+
+/** Why the crew can't work on this vehicle now, as a sentence, or null. */
+export function garageReason(w: WastesWorld, ref: VehicleRef): string | null {
+  const why = hostProblem(w, ref);
+  return why && sentence(why);
+}
+
+/** A vehicle's room for more, in a line: "Power 3/5 · Mass 7/14 · Hardpoints 1/1". */
+export function roomLine(ctx: WastesContext, w: WastesWorld, ref: VehicleRef): string {
+  const s = hostStats(ctx, w, ref);
+  const guns = loadoutOf(ctx, w, ref).weapons.length;
+  return `Power ${s.powerUsed}/${s.power} · Mass ${s.massUsed}/${s.mass} · Hardpoints ${guns}/${s.hardpoints}`;
 }
 
 /** How a mod on a vehicle is kept up. */

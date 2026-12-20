@@ -14,14 +14,14 @@ import { rigReason } from '../../render/split-view.ts';
 import { lowFuelWarning } from '../../render/wastes-info.ts';
 import { useMedia } from '../media.ts';
 import { Pages } from '../Pages.tsx';
-import { InstalledRig } from './RigView.tsx';
+import { InstalledVehicle } from './RigView.tsx';
 import './rig-forms.css';
 
 /** The rig in full (Sam's call, phase 9c): its chassis, numbers, fittings, guns, mods, and fuel. */
 export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
   const { ctx, world: w } = props;
   const narrow = useMedia('(width < 600px) and (orientation: portrait)');
-  const picture = <InstalledRig ctx={ctx} world={w} />;
+  const picture = <InstalledVehicle ctx={ctx} world={w} />;
   const d = rigDesign(ctx, w);
   const s = rigStats(ctx, w);
   // The tank as fitted: a mod out of upkeep still holds its fuel.

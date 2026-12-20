@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { WastesWorld } from '../../src/data/schemas/cwn/index.ts';
 import { leaveRig } from '../../src/game/cwn/wastes/leave.ts';
-import { garageRows, garageTargets } from '../../src/render/garage-rows.ts';
+import { garageReason, garageRows, garageTargets, roomLine } from '../../src/render/garage-rows.ts';
 import { kept, tinyCtx } from '../game/cwn/wastes/helpers.ts';
 import { shop, tech } from '../game/cwn/wastes/mod-helpers.ts';
 
@@ -43,6 +43,8 @@ describe('the vehicles a garage can work on', () => {
     ]);
     const rows = garageRows(tinyCtx, w, 'vehicle-2');
     expect(rows.filter((r) => r.line.includes('go back to it first'))).toEqual([]);
+    expect(garageReason(w, 'vehicle-2')).toBe('It’s with the rig: go back to it first.');
+    expect(garageReason(w, 'vehicle-1')).toBeNull();
   });
 });
 
@@ -58,6 +60,9 @@ describe('a garage’s rows for a kept vehicle', () => {
     const chassis = rows.find((r) => r.key === 'build-chassis-1');
     expect(chassis?.line).toBe('Build: Chassis I · $3,250');
     expect(garageRows(tinyCtx, w).some((r) => r.line.startsWith('On the car'))).toBe(false);
+    carOf(w).weapons = ['rifle'];
+    // Engine I adds 2 Power to the car's 3; a rifle mount takes 1 Mass.
+    expect(roomLine(tinyCtx, w, 'vehicle-1')).toBe('Power 0/5 · Mass 1/7 · Hardpoints 1/1');
   });
 
   it('falls back to the rig for a vehicle the crew no longer has', () => {

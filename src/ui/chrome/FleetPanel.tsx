@@ -62,16 +62,18 @@ function Seats(props: { ctx: WastesContext; row: FleetRow; play: Play }) {
 }
 
 /**
- * The crew's kept vehicles (Kept vehicles): each one's state and seats, and the garage's repair,
- * mending, and purchase, or leaving one behind.
+ * The crew's kept vehicles (Kept vehicles): each one's state and seats, its mods, and the garage's
+ * repair, mending, and purchase, or leaving one behind.
  */
 export function FleetPanel(props: {
   ctx: WastesContext;
   world: WastesWorld;
   play: Play;
   pay: Payment;
+  /** Opens the garage's mods on this vehicle. */
+  onMods: (uid: string) => void;
 }) {
-  const { ctx, world, play, pay } = props;
+  const { ctx, world, play, pay, onMods } = props;
   return (
     <ListDetail
       label="Vehicles"
@@ -86,6 +88,9 @@ export function FleetPanel(props: {
       )}
       actions={(row) => (
         <>
+          <button type="button" onClick={() => onMods(row.uid)}>
+            Mods
+          </button>
           <button
             type="button"
             disabled={row.repair.problem !== null}
