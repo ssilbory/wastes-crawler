@@ -10,8 +10,8 @@ import { footFoes, riders } from './road-fight.ts';
 import type { WastesContext } from './world.ts';
 
 /**
- * The camp's foes in waves, by its map's depth and world: its vehicle and the first wave in round
- * 1, the rest on foot; no runner.
+ * The camp's foes in waves, by its vehicle or its map's depth, and its world: its vehicle and the
+ * first wave in round 1, the rest on foot; no runner.
  */
 export function drivePlan(
   ctx: WastesContext,
@@ -22,9 +22,9 @@ export function drivePlan(
   const ride: WastesRide = { model: h.vehicle, fittings: [], weapons: [], crew: 1 };
   const stats = vehicleStats(ctx.data, ctx.rules.vehicles, ride);
   const { map } = findHideout(ctx, h.id) as NonNullable<ReturnType<typeof findHideout>>;
-  const { drive } = ctx.content.raids;
-  const byDepth = ctx.content.magicMaps.includes(map.id) ? drive.magic : drive.plain;
-  const { aboard, foot } = driveWaves(pool, stats.crew, driveAt(byDepth, map.depth));
+  const world = ctx.content.magicMaps.includes(map.id) ? 'magic' : 'plain';
+  const drive = driveAt(ctx.content.raids.drive, world, map.depth, h.vehicle);
+  const { aboard, foot } = driveWaves(pool, stats.crew, drive);
   if (aboard === 0) return { waves: [] };
   const car = riders(ctx, h.foes, { ...ride, crew: aboard }, 1, band);
   (car[0] as (typeof car)[number]).name = stats.name;

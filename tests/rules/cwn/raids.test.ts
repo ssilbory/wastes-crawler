@@ -78,7 +78,21 @@ describe('a vehicle raid’s foes', () => {
 
   it('takes a depth’s own numbers, or the last for deeper depths', () => {
     const deep = { aboard: 1, waveSize: 1, waveEvery: 2 };
-    expect([0, 1, 5].map((d) => driveAt([drive, deep], d))).toEqual([drive, deep, deep]);
+    const by = { plain: [drive, deep], magic: [deep], byVehicle: {} };
+    expect([0, 1, 5].map((d) => driveAt(by, 'plain', d, 'car'))).toEqual([drive, deep, deep]);
+    expect(driveAt(by, 'magic', 0, 'car')).toEqual(deep);
+  });
+
+  it('takes a vehicle’s own numbers over the depth’s, in each world', () => {
+    const apc = { aboard: 6, waveSize: 6, waveEvery: 3 };
+    const by = {
+      plain: [drive],
+      magic: [drive],
+      byVehicle: { apc: { plain: apc, magic: { ...apc, aboard: 2 } } },
+    };
+    expect(driveAt(by, 'plain', 2, 'apc')).toEqual(apc);
+    expect(driveAt(by, 'magic', 0, 'apc')).toEqual({ ...apc, aboard: 2 });
+    expect(driveAt(by, 'plain', 2, 'truck')).toEqual(drive);
   });
 
   it('has only those left, and none when the camp is empty', () => {

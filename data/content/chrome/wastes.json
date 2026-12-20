@@ -2975,13 +2975,19 @@
       "plain": [
         { "aboard": 1, "waveSize": 10, "waveEvery": 2 },
         { "aboard": 2, "waveSize": 2, "waveEvery": 2 },
-        { "aboard": 2, "waveSize": 1, "waveEvery": 2 }
+        { "aboard": 2, "waveSize": 2, "waveEvery": 3 }
       ],
       "magic": [
         { "aboard": 5, "waveSize": 2, "waveEvery": 2 },
         { "aboard": 5, "waveSize": 2, "waveEvery": 2 },
-        { "aboard": 2, "waveSize": 1, "waveEvery": 2 }
-      ]
+        { "aboard": 2, "waveSize": 2, "waveEvery": 3 }
+      ],
+      "byVehicle": {
+        "apc": {
+          "plain": { "aboard": 3, "waveSize": 2, "waveEvery": 3 },
+          "magic": { "aboard": 6, "waveSize": 6, "waveEvery": 3 }
+        }
+      }
     },
     "vehicleCheck": 8,
     "vehicleMinutes": 1,

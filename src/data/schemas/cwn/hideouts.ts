@@ -55,10 +55,16 @@ export const RaidRulesSchema = z.strictObject({
   waves: z.strictObject({ size: z.int().min(1), every: z.int().min(1) }),
   /** The round a defender drives the vehicle off at, at full alert. */
   runnerRound: z.int().min(1),
-  /** A vehicle raid's numbers by depth, from 0, in a plain game and with magic on. */
+  /**
+   * A vehicle raid's numbers by depth, from 0, in a plain game and with magic on; a camp whose
+   * vehicle is in `byVehicle` goes by that instead.
+   */
   drive: z.strictObject({
     plain: z.array(DriveSchema).min(1),
     magic: z.array(DriveSchema).min(1),
+    byVehicle: z
+      .record(IdSchema, z.strictObject({ plain: DriveSchema, magic: DriveSchema }))
+      .default({}),
   }),
   /** The Fix or Sneak check to take the vehicle. */
   vehicleCheck: z.int().min(6).max(14),

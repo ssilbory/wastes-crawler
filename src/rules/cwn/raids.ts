@@ -1,5 +1,5 @@
 // Raid numbers on the CWN SRD (vendor/cwn-srd/), with Sam's calls (rules-adaptation.md).
-import type { Drive } from '../../data/schemas/cwn/index.ts';
+import type { Drive, RaidRules } from '../../data/schemas/cwn/index.ts';
 
 /** The highest alert: the whole camp is up and coming. */
 export const FULL_ALERT = 3;
@@ -28,9 +28,21 @@ export function waves(
   return out;
 }
 
-/** A depth's vehicle raid numbers: its own entry, or the last for deeper ones (Sam's call). */
-export const driveAt = (byDepth: readonly Drive[], depth: number): Drive =>
-  byDepth[Math.min(depth, byDepth.length - 1)] as Drive;
+/**
+ * A camp's vehicle raid numbers (Sam's calls): its vehicle's own, if it has them, else its depth's,
+ * or the last depth's for deeper camps.
+ */
+export function driveAt(
+  drive: RaidRules['drive'],
+  world: 'plain' | 'magic',
+  depth: number,
+  vehicle: string,
+): Drive {
+  const own = drive.byVehicle[vehicle];
+  if (own) return own[world];
+  const byDepth = drive[world];
+  return byDepth[Math.min(depth, byDepth.length - 1)] as Drive;
+}
 
 /**
  * A vehicle raid's foes (2.4.8; Sam's call): round 1, the camp's vehicle with up to `aboard`

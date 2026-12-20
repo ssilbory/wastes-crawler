@@ -6,9 +6,17 @@ import { ctx } from './helpers.ts';
 
 const camp = (patch: Partial<Hideout> = {}): Hideout => ({ ...campOf(JACKALS).hideout, ...patch });
 const drive = { aboard: 4, waveSize: 4, waveEvery: 2 };
-const numbers = (plain: (typeof drive)[], magic: (typeof drive)[]) => ({
+type Drive = typeof drive;
+const numbers = (
+  plain: Drive[],
+  magic: Drive[],
+  byVehicle: Record<string, { plain: Drive; magic: Drive }> = {},
+) => ({
   ...ctx,
-  content: { ...ctx.content, raids: { ...ctx.content.raids, drive: { plain, magic } } },
+  content: {
+    ...ctx.content,
+    raids: { ...ctx.content.raids, drive: { plain, magic, byVehicle } },
+  },
 });
 const withDrive = numbers([drive], [drive]);
 
@@ -50,10 +58,10 @@ describe('a vehicle raid’s foes', () => {
     expect([second?.round, second?.combatants.length]).toEqual([3, 2]);
   });
 
-  it('goes by the camp’s depth and world, the last depth’s numbers for deeper camps', () => {
+  it('goes by the camp’s vehicle, else its depth, in its world; deeper camps by the last', () => {
     const one = { aboard: 1, waveSize: 1, waveEvery: 1 };
     const three = { aboard: 3, waveSize: 3, waveEvery: 3 };
-    const by = numbers([one, three], [drive]);
+    const by = numbers([one, three], [drive], { apc: { plain: drive, magic: one } });
     const aboardIn = (id: string) => {
       const first = (drivePlan(by, campOf(id).hideout, 6).waves ?? [])[0];
       return first?.combatants.filter((c) => c.aboard !== null).length;
@@ -63,6 +71,9 @@ describe('a vehicle raid’s foes', () => {
     expect(aboardIn('dust-wolves-camp')).toBe(2);
     expect(aboardIn('mallrats-hideout')).toBe(3);
     expect(aboardIn('ashgrin-camp')).toBe(4);
+    // APC camps go by the APC's numbers, not their depth's, in each world.
+    expect(aboardIn('saltmen-fort')).toBe(4);
+    expect(aboardIn('emberhide-camp')).toBe(1);
   });
 
   it('has no fight with no one left', () => {
