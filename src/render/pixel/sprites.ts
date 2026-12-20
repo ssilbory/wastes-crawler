@@ -112,13 +112,13 @@ type Size = { width: number; height: number };
 /** A figure in a 48-unit box at (x, y): standing, or lying down when `down`. */
 export function figureSprite(
   figure: FigureView,
-  at: { x: number; y: number; size: number; light: Relief; mirror: boolean },
+  at: { x: number; y: number; size: number; light: Relief; mirror: boolean; fight?: boolean },
   look: Look,
   depth: number,
   f: Size,
   down = false,
 ): Sprite {
-  const drawn = drawFigure(figure, down, at.light, at.mirror);
+  const drawn = drawFigure(figure, down, at);
   const place = compose(translate(at.x, at.y), scale(at.size / 48));
   const matrix = compose(place, parseTransform(drawn.transform));
   const box = boxOf(at.x, at.y, at.size, f);

@@ -234,6 +234,8 @@ export interface Combatant {
   echo: { until: number; strain: number } | null;
   torment: { damage: number; lasting: boolean; tried: boolean; round: number } | null;
   spellbound: boolean;
+  /** Turned to stone: out of the fight, but never taken captive when the fight is won. */
+  petrified: boolean;
   returnsRound: number;
   berserk: boolean;
   revives: { hp: number; strain: number } | null;
