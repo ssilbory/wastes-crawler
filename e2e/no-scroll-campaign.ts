@@ -38,6 +38,27 @@ async function walkTabs(page: Page, tabs: readonly string[]) {
   }
 }
 
+/** A car with a mod and a motorcycle kept beside the rig, both towed. */
+const FLEET = `
+  const bare = { hp: 30, fuel: 5, fault: false, driver: null, riders: [], fittings: [], weapons: [], backlog: {} };
+  w.fleet = [
+    { ...bare, uid: 'vehicle-1', model: 'car', mods: ['engine-1'] },
+    { ...bare, uid: 'vehicle-2', model: 'motorcycle', hp: 10, mods: [] },
+  ];
+`;
+
+/** The garage's vehicle picker, a kept car's mods, and the kept vehicles' list. */
+async function walkFleetGarage(page: Page) {
+  await editWorld(page, FLEET);
+  await toScreen(page, /^Crew and rig/);
+  await openTab(page, 'Garage');
+  const pick = page.getByRole('combobox', { name: 'Vehicle to work on' });
+  await pick.selectOption({ label: 'Car · towed' });
+  await walkList(page, page, 'Garage tab, a kept car', /^Build: Chassis I/);
+  await page.getByRole('button', { name: 'Vehicles · 2', exact: true }).click();
+  await walkList(page, page, 'Garage tab, the kept vehicles', /^Motorcycle/);
+}
+
 /** The town and crew pages with sixteen crew and over 80 items, then the bar with six. */
 export async function walkCampaign(page: Page): Promise<void> {
   await openHeavyCampaign(page, 16);
@@ -49,6 +70,7 @@ export async function walkCampaign(page: Page): Promise<void> {
   await expectNoScroll(page, 'Trade tab, selling');
   await toScreen(page, /^Crew and rig/);
   await walkTabs(page, CREW_TABS);
+  await walkFleetGarage(page);
   await openTab(page, 'Crew');
   await walkList(page, page, 'a guard on the Crew tab', /^Wilhelmina Castellanos-Stroud, guard/);
   await page.getByRole('button', { name: /^Crew 19, \d+ hurt/ }).click();

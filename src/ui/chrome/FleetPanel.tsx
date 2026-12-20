@@ -88,7 +88,7 @@ export function FleetPanel(props: {
       )}
       actions={(row) => (
         <>
-          <button type="button" onClick={() => onMods(row.uid)}>
+          <button type="button" aria-label={`Mods: ${row.name}`} onClick={() => onMods(row.uid)}>
             Mods
           </button>
           <button

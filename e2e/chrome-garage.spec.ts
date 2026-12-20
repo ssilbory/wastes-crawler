@@ -115,6 +115,52 @@ test('shows installed mods through damage, camp repairs and stripping', async ({
   expect(await pixels(truck)).toBe(stock);
 });
 
+test('builds and strips a mod on a kept car, apart from the rig', async ({ page }) => {
+  await setup(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('Roll out').click();
+  await page.evaluate(() => {
+    const key = 'wastes-crawler.chrome.world';
+    const world = JSON.parse(localStorage.getItem(key) as string);
+    const bare = { driver: null, riders: [], fittings: [], weapons: [], mods: [], backlog: {} };
+    world.fleet = [{ uid: 'vehicle-1', model: 'car', hp: 30, fuel: 5, fault: false, ...bare }];
+    localStorage.setItem(key, JSON.stringify(world));
+  });
+  await page.reload();
+  await button('Crew and rig').click();
+  await openTab(page, 'Garage');
+  const mods = page.getByRole('region', { name: 'Rig mods' });
+  const pick = mods.getByRole('combobox', { name: 'Vehicle to work on' });
+  await expect(pick.locator('option')).toHaveText(['The rig', 'Car · towed']);
+  await pick.selectOption({ label: 'Car · towed' });
+  await expect(mods.getByRole('img', { name: 'Car side view' })).toBeAttached();
+  await mods.getByLabel('Pay the garage in').selectOption('credits');
+  const seating = await pickRow(page, /^Build: Extra Seating/);
+  await seating.getByRole('button', { name: 'Build' }).click();
+  await pickRow(page, /^On the car: Extra Seating/);
+  await pick.selectOption({ label: 'The rig' });
+  await expect(mods.getByRole('option', { name: /^On the car/ })).toHaveCount(0);
+  await expect(
+    mods.getByRole('option', { name: /^On the rig: Extra Seating · factory/ }),
+  ).toHaveCount(1);
+  await pick.selectOption({ label: 'Car · towed' });
+  const fitted = await pickRow(page, /^On the car: Extra Seating/);
+  await fitted.getByRole('button', { name: 'Strip it' }).click();
+  await expect(mods.getByRole('option', { name: /^On the car/ })).toHaveCount(0);
+
+  // A kept vehicle's row opens the garage on it.
+  await pick.selectOption({ label: 'The rig' });
+  await button('Vehicles · 1').click();
+  const car = await pickRow(page, /^Car/);
+  await car.getByRole('button', { name: 'Mods: Car' }).click();
+  await expect(pick).toHaveValue('vehicle-1');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(pick).toBeInViewport();
+  await expectNoScrollPaged(page, 'the garage picker on a phone');
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expectNoScroll(page, 'the garage picker in landscape');
+});
+
 test.describe('on a short phone with large text', () => {
   test.use({ viewport: { width: 568, height: 320 }, isMobile: true, hasTouch: true });
 
