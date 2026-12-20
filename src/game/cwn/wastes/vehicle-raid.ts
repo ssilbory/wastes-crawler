@@ -75,7 +75,7 @@ export function beginVehicleRaid(ctx: WastesContext, w: WastesWorld, rng: Rng, h
 /**
  * What a vehicle raid leaves the camp: its defenders beaten or fled are gone for good. Won, it
  * is taken: the beaten foes' spoils, the camp's loot and experience as a raid on foot pays, and
- * the crew on its hex; its vehicle is wrecked. Lost or fled, it still holds.
+ * the crew on its hex; its vehicle is wrecked. Lost or fled, it still holds unless none is left.
  */
 export function endVehicleRaid(
   ctx: WastesContext,
@@ -90,9 +90,14 @@ export function endVehicleRaid(
     (c) => c.side === 'enemy' && c.kind !== 'vehicle' && !c.spirit && !isUp(c),
   ).length;
   const left = Math.max(0, state.defendersLeft - gone);
-  w.hideouts = { ...w.hideouts, [h.id]: { ...state, defendersLeft: left, taken: won } };
+  // With no defender left the camp falls, even to a crew that drove off or was beaten.
+  w.hideouts = {
+    ...w.hideouts,
+    [h.id]: { ...state, defendersLeft: left, taken: won || left === 0 },
+  };
   if (!won) {
-    if (b.escaped) addLog(w, `${h.name} still holds.`);
+    if (left === 0) addLog(w, `${h.name} falls: none of its defenders is left.`);
+    else if (b.escaped) addLog(w, `${h.name} still holds.`);
     return;
   }
   noteBeaten(w, [encounterKey(h.foes)]);

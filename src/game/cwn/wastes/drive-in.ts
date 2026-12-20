@@ -33,6 +33,7 @@ export function driveInProblem(ctx: WastesContext, w: WastesWorld, id: string): 
   if (stop) return stop;
   const h = campsInReach(ctx, w).find((x) => x.id === id);
   if (!h) return 'there’s no held camp beside the crew to drive into';
+  if (hideoutState(w, h).defendersLeft === 0) return 'no one is left holding the camp';
   if (w.away?.ride) return 'the party is in a stolen vehicle: drive it to the rig, or leave it';
   if (walking(w)) return 'the party is on foot: raid the camp on foot, or bring a vehicle';
   const stopped = rigStopped(ctx, w);
