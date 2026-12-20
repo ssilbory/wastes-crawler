@@ -44,6 +44,44 @@ for (const graphics of ['pixel', 'vector']) {
     await expect(field.locator('.ally-flag')).toHaveCount(2);
     await expect(field.locator('.gone .conditions')).toHaveText('dead');
     await page.evaluate(() => document.fonts.ready);
+    await expect(field.locator('.gone .figure')).toHaveCSS('animation-name', 'none');
+    await expect(actor.locator('.figure')).toHaveCSS('animation-name', 'idle-shift');
+    const wolf = field.locator('[data-slot="foe-0-1"] .figure');
+    const flyer = field.locator('[data-slot="foe-0-7"] .figure');
+    await expect(wolf).toHaveCSS('animation-name', 'idle-breathe');
+    await expect(flyer).toHaveCSS('animation-name', 'idle-hover');
+    await expect(flyer).toHaveCSS(
+      'animation-timing-function',
+      graphics === 'pixel' ? 'steps(3)' : 'ease-in-out',
+    );
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const labelBoxes = () =>
+      field
+        .locator('.slot-name,.hp-bar')
+        .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
+    const boxes = await labelBoxes();
+    // Hold each pose at its peak, accounting for its staggered start.
+    await field.evaluate((el) => {
+      for (const a of el.getAnimations({ subtree: true })) {
+        if (!(a instanceof CSSAnimation) || !a.effect) continue;
+        const timing = a.effect.getComputedTiming();
+        const peak =
+          a.animationName === 'idle-hover' ? 0.5 : a.animationName === 'idle-shift' ? 0.54 : 0.36;
+        a.pause();
+        a.currentTime = (timing.delay ?? 0) + Number(timing.duration) * (1 + peak);
+      }
+    });
+    const top = () => flyer.evaluate((node) => node.getBoundingClientRect().top);
+    const raised = await top();
+    await expect(wolf).not.toHaveCSS('transform', 'none');
+    await expect(actor.locator('.figure')).not.toHaveCSS('transform', 'none');
+    await field.screenshot({ path: testInfo.outputPath(graphics + '-moving.png') });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(flyer).toHaveCSS('animation-name', 'none');
+    expect((await top()) - raised).toBeCloseTo(3);
+    expect(await labelBoxes()).toEqual(boxes);
+    await field.screenshot({ path: testInfo.outputPath(graphics + '-still.png') });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     for (const [width, height] of [
       [1280, 900],
       [1024, 576],

@@ -58,9 +58,14 @@ function Slot(props: {
     .join(' ');
   const cues = props.effects?.cues.get(slot.id);
   const numbers = props.effects?.numbers.get(slot.id);
-  const motion = cues
-    ?.map(({ kind, delay }) => `strike-${kind} 240ms var(--pace) ${delay}s`)
-    .join(',');
+  const animations =
+    cues?.map(({ kind, delay }) => `strike-${kind} 240ms var(--pace) ${delay}s`) ?? [];
+  // Later animations own the transform during a blow. The idle cycle continues underneath.
+  if (slot.idle) {
+    const { pose, offset } = slot.idle;
+    animations.unshift(`idle-${pose} var(--${pose}-cycle) var(--idle-pace) -${offset}ms infinite`);
+  }
+  const motion = animations.join(',') || undefined;
   const down = slot.status === 'dying' || slot.status === 'stable' || slot.status === 'dead';
   const body = (
     <>

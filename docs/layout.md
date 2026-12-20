@@ -164,7 +164,7 @@ One `*-view.ts` per screen or panel that turns game state into text or drawing d
 
 `fight-cues.ts` pairs attacks with reactions and floating numbers in both games. Fantasy draws them in `src/ui/arena/Field.tsx` and `fight-motion.css`. Chrome Wastes uses `src/ui/chrome/CombatArt.tsx` and `battle-motion.css` on the field and the road.
 
-`src/render/fighter-art.ts` draws fantasy combat silhouettes for both pixel and smooth portraits. `src/ui/arena/fighters.css` fits them to the cards. `e2e/harness/formation.tsx` sets up a crowded fight with a rider and allies for browser tests.
+`src/render/fighter-art.ts` draws fantasy combat silhouettes for both pixel and smooth portraits. `src/ui/arena/fighters.css` fits them to the cards. `arena-view.ts` selects each idle pose. `src/ui/arena/fight-idle.css` animates the figures and the dust or firelight chosen by `WorldFight`. `e2e/harness/formation.tsx` sets up a crowded fight with a rider and allies for browser tests.
 
 `pixel/operator-art.ts` holds the hand-drawn layers for Chrome Wastes portraits. `pixel/operator.ts` combines them for the crew strip and character sheets in `ui/chrome/OperatorPortrait.tsx`.
 

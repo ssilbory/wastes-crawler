@@ -41,6 +41,7 @@ test('shows the odds and turn order, and floats each blow', async ({ page }, tes
 
   // Whose turn it is leads the strip, and the next round closes it.
   const strip = page.getByRole('list', { name: /^Turn order, round 1/ });
+  await expect(page.locator('.arena')).not.toHaveAttribute('data-air');
   await expect(strip.locator('[aria-current="step"]')).toHaveCount(1);
   await expect(strip.getByRole('listitem').last()).toHaveText('Round 2');
 
@@ -62,7 +63,10 @@ test('shows the odds and turn order, and floats each blow', async ({ page }, tes
   await target.click();
   const snag = page.locator('.near .slot').filter({ hasText: 'Snag' });
   await expect(snag.locator('.strike-mark')).toHaveCSS('animation-delay', '0s');
-  await expect(snag.locator('canvas.figure')).toHaveCSS('animation-name', 'strike-attack');
+  await expect(snag.locator('canvas.figure')).toHaveCSS(
+    'animation-name',
+    'idle-shift, strike-attack',
+  );
   const landing = page.locator('.far .slot.gone').filter({ hasText: 'Thug or Militia [1-1]' });
   await expect(landing.locator('.figure')).toHaveCSS('animation-name', 'strike-hit');
   await expect(landing.locator('.fx.struck')).toHaveCSS('animation-delay', '0.09s');
@@ -154,7 +158,10 @@ test('interrupts the last exchange when picking the next attack on a phone', asy
   await startFight(page);
   const grukk = page.locator('.near .slot').filter({ hasText: 'Grukk' });
   await expect(grukk.locator('.float')).toHaveText(['-4', 'miss']);
-  await expect(grukk.locator('.figure')).toHaveCSS('animation-name', 'strike-hit, strike-miss');
+  await expect(grukk.locator('.figure')).toHaveCSS(
+    'animation-name',
+    'idle-shift, strike-hit, strike-miss',
+  );
   await expect(grukk.locator('.fx.missed')).toHaveCSS('animation-delay', '0.27s');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(grukk.locator('.float:visible')).toHaveText(['miss']);
@@ -199,7 +206,10 @@ test('shows the shield block before the second blow deals Shock', async ({ page 
   await page.setViewportSize({ width: 320, height: 568 });
   await startFight(page, 'block-0', 'Barbarian Warlord (HD 8, AC 16)', '');
   const snag = page.locator('.near .slot').filter({ hasText: 'Snag' });
-  await expect(snag.locator('.figure')).toHaveCSS('animation-name', 'strike-turned, strike-shock');
+  await expect(snag.locator('.figure')).toHaveCSS(
+    'animation-name',
+    'idle-shift, strike-turned, strike-shock',
+  );
   await expect(snag.locator('.float.turned')).toHaveCSS('animation-delay', '0.45s');
   await expect(snag.locator('.fx.struck')).toHaveCSS('animation-delay', '0.63s');
   await expect(snag.locator('.float.shock')).toHaveCSS('animation-delay', '0.63s');
