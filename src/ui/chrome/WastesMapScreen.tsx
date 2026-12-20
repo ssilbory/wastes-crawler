@@ -114,7 +114,7 @@ export function WastesMapScreen(props: {
   const error = !low && props.message !== NO_FUEL && props.message;
   // Nothing can be done here once the road or the game's end takes over.
   useEffect(() => {
-    if (busy) setPopup((p) => (p === 'here' || p === 'camp' ? null : p));
+    if (busy) setPopup((p) => (p === 'here' || p === 'camp' || p === 'drive' ? null : p));
   }, [busy]);
   // Split, the party walks at its hex even while foes at the parked rig are being fought.
   const foot = world.away !== null && partyVehicle(world) === null;
@@ -260,6 +260,7 @@ export function WastesMapScreen(props: {
             onClose={closePopup}
             onTown={props.onTown}
             onLeave={props.onLeave}
+            onDrive={() => setPopup('drive')}
             hex={info}
           />
         </div>

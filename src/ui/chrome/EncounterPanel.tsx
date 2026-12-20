@@ -1,16 +1,16 @@
 import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
-import { foeName } from '../../game/cwn/wastes/meetings.ts';
+import { encounterLine, foeName } from '../../game/cwn/wastes/meetings.ts';
 import { passBy } from '../../game/cwn/wastes/encounters.ts';
 import { heldBy } from '../../game/cwn/wastes/captives.ts';
 import { walking } from '../../game/cwn/wastes/party.ts';
 import { groupRides } from '../../game/cwn/wastes/party-side.ts';
 import { fightFrom, fightVehicles } from '../../render/fleet-view.ts';
-import { viewOf } from '../../game/cwn/wastes/map.ts';
 import { fightWays } from '../../game/cwn/wastes/threat.ts';
 import { driveOff, run } from '../../game/cwn/wastes/road.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { foesDo, rigFight } from '../../render/split-view.ts';
+import { raidDo } from '../../render/raid-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { play as playSound } from '../sound.ts';
 import { Pages } from '../Pages.tsx';
@@ -35,11 +35,6 @@ interface Props {
   onRun?: () => void;
 }
 
-type Line = WastesContext['content']['maps'][number]['encounters'][number];
-
-const lineOf = (ctx: WastesContext, w: WastesWorld, entry: number) =>
-  viewOf(ctx.content, w.map).map.encounters[entry] as Line;
-
 /** What waits on the road: who, whether they mean harm, and how a fight looks. */
 export function EncounterText({ ctx, world }: Pick<Props, 'ctx' | 'world'>) {
   const enc = world.encounter;
@@ -47,7 +42,7 @@ export function EncounterText({ ctx, world }: Pick<Props, 'ctx' | 'world'>) {
   const [asked, setAsked] = useState<WastesWorld['encounter']>(null);
   const threat = useWastesThreat(ctx, world, Boolean(enc && (enc.hostile || asked === enc)));
   if (!enc) return null;
-  const line = lineOf(ctx, world, enc.entry);
+  const line = encounterLine(ctx, world, enc);
   const held = heldBy(ctx, world, line);
   const atRig = rigFight(ctx, world);
   return (
@@ -61,7 +56,7 @@ export function EncounterText({ ctx, world }: Pick<Props, 'ctx' | 'world'>) {
         <strong>
           {enc.count} × {foeName(ctx, line)}
         </strong>{' '}
-        {foesDo(world, Boolean(line.ride))}
+        {raidDo(ctx, world) ?? foesDo(world, Boolean(line.ride))}
       </p>
       {walking(world) && enc.hostile && (
         <p>The rig is out of reach: the party must fight on foot.</p>
@@ -90,7 +85,7 @@ export function EncounterActions(props: Props) {
   const { ctx, world, play, onFight } = props;
   const enc = world.encounter;
   if (!enc) return null;
-  const line = lineOf(ctx, world, enc.entry);
+  const line = encounterLine(ctx, world, enc);
   const rigChoice = fightWays(ctx, world).includes('rig');
   const attack = enc.hostile ? 'Fight' : 'Attack';
   return (

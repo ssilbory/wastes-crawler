@@ -63,6 +63,20 @@ export async function walkMap(page: Page): Promise<void> {
   await button(page, 'Run').click();
   await expect(button(page, /^(Fight|Drive on)$/)).toBeVisible();
   await expectNoScroll(page, 'a chase, run');
+
+  // Beside the Jackals' camp at 16,4, its lead bought: the card for driving in.
+  await editWorld(
+    page,
+    "w.encounter = null; w.position = { col: 16, row: 5 }; w.leads = [...w.leads, 'chrome-jackals-camp'];",
+  );
+  await button(page, 'Here').click();
+  await page
+    .getByRole('dialog', { name: 'Here' })
+    .getByRole('button', { name: 'Drive in…' })
+    .click();
+  await expect(page.getByRole('dialog', { name: 'Drive in' })).toBeVisible();
+  await expectNoScroll(page, 'the Drive in card');
+  await page.keyboard.press('Escape');
 }
 
 const BOSS = `
