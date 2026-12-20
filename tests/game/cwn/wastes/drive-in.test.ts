@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { WastesWorld } from '../../../../src/data/schemas/cwn/index.ts';
 import { beginFight, endFight } from '../../../../src/game/cwn/wastes/encounters.ts';
 import { encounterLine, raidedCamp } from '../../../../src/game/cwn/wastes/meetings.ts';
-import { fightWays, threatKey } from '../../../../src/game/cwn/wastes/threat.ts';
+import { fightWays, threatKey, weighEncounter } from '../../../../src/game/cwn/wastes/threat.ts';
 import { step } from '../../../../src/game/cwn/wastes/travel.ts';
 import { campsInReach, driveIn, driveInProblem } from '../../../../src/game/cwn/wastes/drive-in.ts';
 import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { byCamp, campOf, JACKALS } from '../crawl/raid-helpers.ts';
 import { ctx, kept, operator } from './helpers.ts';
+import { withCaptive } from './passenger-helpers.ts';
 import { away } from './split-helpers.ts';
 
 const { hideout: jackals } = campOf();
@@ -66,6 +67,13 @@ describe('whether the crew can drive into a camp', () => {
     w.hideouts = {};
     w.leads = [];
     expect(driveInProblem(ctx, w, JACKALS)).toBe(none);
+  });
+
+  it('is refused at a camp no one is left to hold', () => {
+    const w = beside();
+    w.hideouts[JACKALS] = { taken: false, defendersLeft: 0, ran: false };
+    expect(driveIn(ctx, w, JACKALS)).toBe('no one is left holding the camp');
+    expect(w.encounter).toBeNull();
   });
 
   it('keeps plain travel out: driving in is the deliberate act', () => {
@@ -199,6 +207,22 @@ describe('the end of a vehicle raid', () => {
     expect(w.over).toBe(false);
   });
 
+  it('lets the camp fall when no defender is left, the crew driven off', () => {
+    const w = beside();
+    w.hideouts[JACKALS] = { taken: false, defendersLeft: 1, ran: false };
+    fight(w, 'enemy', ['veteran-gang-bruiser-0'], true);
+    expect(w.hideouts[JACKALS]).toEqual({ taken: true, defendersLeft: 0, ran: false });
+    expect(w.log.at(-1)).toBe("The Chrome Jackals' camp falls: none of its defenders is left.");
+    expect(w.position).toEqual(BESIDE);
+  });
+
+  it('moves jobs on from the camp’s hex once it is won', () => {
+    const w = withCaptive(beside());
+    w.explored = {};
+    fight(w, 'party');
+    expect(Object.values(w.explored).flat()).not.toEqual([]);
+  });
+
   it('counts the defenders beaten in a fight lost, and the crew is beaten', () => {
     const w = beside();
     driveIn(ctx, w, JACKALS);
@@ -225,6 +249,15 @@ describe('a raid’s line of foes', () => {
     const table = encounterLine(ctx, w, { entry: 0 });
     expect(encounterLine(ctx, w, { entry: 0, raid: 'nowhere' })).toEqual(table);
     expect(raidedCamp(ctx, { raid: 'nowhere' })).toBeNull();
+  });
+
+  it('is weighed by trial fights to the end', () => {
+    const w = beside();
+    expect(driveIn(ctx, w, JACKALS)).toBeNull();
+    const [only, ...rest] = weighEncounter(ctx, w, 3);
+    expect(rest).toEqual([]);
+    expect(only).toMatchObject({ way: 'only' });
+    expect(only?.winRate).toBeGreaterThanOrEqual(0);
   });
 
   it('keys its threat apart from a meeting on the road', () => {

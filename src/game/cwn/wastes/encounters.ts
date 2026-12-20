@@ -60,8 +60,11 @@ export function endFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng
   shedFuel(ctx, w);
   // A party all dead left play, and the loot, to those at the rig (losses.ts).
   const won = b.winner === 'party' && !b.escaped && !w.over && w.away === away;
-  if (camp) endVehicleRaid(ctx, w, b, camp, won, rng);
-  else if (won) {
+  if (camp) {
+    endVehicleRaid(ctx, w, b, camp, won, rng);
+    // The crew is on the camp's hex now.
+    if (won) syncJobs(ctx, w, rng);
+  } else if (won) {
     noteBeaten(w, [encounterKey(e)]);
     spoils(ctx, w, b, e, rng);
     salvage(ctx, w, b, rng);
