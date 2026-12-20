@@ -244,8 +244,8 @@ describe('a party out in a kept vehicle', () => {
   it('shows the kept vehicles’ fuel with the rig’s, and the party’s car and cans away', () => {
     const w = inCar();
     expect(holdings(calm, w)).toMatchObject({
-      fuel: expect.stringMatching(/^Fuel [\d.]+\/\d+ \+ 10\.0, kept 4\.0$/) as string,
-      fuelTitle: 'Fuel in the rig’s tank, in jerrycans, and in the kept vehicles’ tanks',
+      fuel: expect.stringMatching(/^Fuel [\d.]+\/\d+ \+ 10\.0$/) as string,
+      fuelTitle: 'Fuel in the rig’s tank, and in jerrycans; the kept vehicles’ tanks hold 4.0 more',
     });
     splitCrew(['a'], { fuel: 2, vehicle: 'vehicle-1' }, w);
     expect(holdings(calm, w)).toMatchObject({

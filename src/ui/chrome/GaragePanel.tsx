@@ -28,6 +28,7 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
   const garage = garageHere(ctx, world) !== null;
   const parked = needsRig(world);
   const [view, setView] = useState<'mods' | 'vehicles'>('mods');
+  const cars = view === 'vehicles' && world.fleet.length > 0;
   const run = ({ does }: GarageRow) =>
     play((w, rng) =>
       does.kind === 'build'
@@ -37,12 +38,24 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
           : stripAceMod(ctx, w, rng),
     );
   return (
-    <section class="panel wastes-panel rig-garage" aria-label="Rig mods">
+    <section
+      class={`panel wastes-panel ${cars ? 'rig-fleet' : 'rig-garage'}`}
+      aria-label="Rig mods"
+    >
       <h2 class="sr-only">Rig mods</h2>
-      <InstalledRig ctx={ctx} world={world} />
+      {!cars && <InstalledRig ctx={ctx} world={world} />}
       <div class="wastes-panel-head">
-        <span>{world.stash.components} special components</span>
-        {parked ? (
+        {world.fleet.length > 0 && (
+          <span role="group" aria-label="Show">
+            {(['mods', 'vehicles'] as const).map((v) => (
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+                {v === 'mods' ? 'Rig mods' : `Vehicles · ${world.fleet.length}`}
+              </button>
+            ))}
+          </span>
+        )}
+        {!cars && <span>{world.stash.components} special components</span>}
+        {parked && !cars ? (
           <span class="hint">{rigReason(world)}</span>
         ) : garage ? (
           <PaySelect
@@ -53,19 +66,10 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
             onChange={setPay}
           />
         ) : (
-          <span class="hint">New mods are built at a garage.</span>
+          !cars && <span class="hint">New mods are built at a garage.</span>
         )}
       </div>
-      {world.fleet.length > 0 && (
-        <div class="wastes-panel-head" role="group" aria-label="Show">
-          {(['mods', 'vehicles'] as const).map((v) => (
-            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
-              {v === 'mods' ? 'Rig mods' : `Vehicles · ${world.fleet.length}`}
-            </button>
-          ))}
-        </div>
-      )}
-      {view === 'vehicles' && world.fleet.length > 0 ? (
+      {cars ? (
         <FleetPanel ctx={ctx} world={world} play={play} pay={pay} />
       ) : (
         <ListDetail

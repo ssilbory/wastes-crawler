@@ -9,17 +9,22 @@ import type { Rng } from '../../rules/rng.ts';
 import { ConfirmButton } from '../confirm.tsx';
 import { cueDone } from '../sound.ts';
 import { ListDetail, lines } from './ListDetail.tsx';
+import './fleet.css';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
-/** Who drives a vehicle and who rides in it, picked from the operators of its group. */
+/**
+ * Who drives a vehicle and who rides in it, picked from the operators of its group: each a block
+ * of its own, so a long crew turns onto the next page.
+ */
 function Seats(props: { ctx: WastesContext; row: FleetRow; play: Play }) {
   const { ctx, row, play } = props;
   const riders = row.picks.filter((p) => p.id !== row.driver);
+  const blocked = row.seats ?? row.ride;
   return (
-    <div class="fleet-seats">
-      <label>
-        <span>Driver</span>
+    <>
+      <label class="fleet-seat">
+        <span>Driver </span>
         <select
           aria-label={`Driver: ${row.name}`}
           disabled={row.seats !== null}
@@ -37,27 +42,25 @@ function Seats(props: { ctx: WastesContext; row: FleetRow; play: Play }) {
           ))}
         </select>
       </label>
-      {riders.length > 0 && (
-        <fieldset disabled={(row.seats ?? row.ride) !== null} title={row.ride ?? undefined}>
-          <legend>Riders</legend>
-          {riders.map((p) => (
-            <label key={p.id}>
-              <input
-                type="checkbox"
-                checked={row.riders.includes(p.id)}
-                onChange={(e) => {
-                  const on = e.currentTarget.checked;
-                  const next = on ? [...row.riders, p.id] : row.riders.filter((id) => id !== p.id);
-                  play((w) => setRiders(ctx, w, row.uid, next));
-                }}
-              />
-              {p.name}
-            </label>
-          ))}
-        </fieldset>
-      )}
-      {(row.seats ?? row.ride) && <p class="hint">{row.seats ?? row.ride}</p>}
-    </div>
+      {blocked && <p class="hint">{blocked}</p>}
+      {riders.length > 0 && <p>Riders:</p>}
+      {riders.map((p) => (
+        <label key={p.id} class="fleet-seat">
+          <input
+            type="checkbox"
+            aria-label={`Rides in the ${row.name.toLowerCase()}: ${p.name}`}
+            disabled={blocked !== null}
+            checked={row.riders.includes(p.id)}
+            onChange={(e) => {
+              const on = e.currentTarget.checked;
+              const next = on ? [...row.riders, p.id] : row.riders.filter((id) => id !== p.id);
+              play((w) => setRiders(ctx, w, row.uid, next));
+            }}
+          />{' '}
+          {p.name}
+        </label>
+      ))}
+    </>
   );
 }
 
@@ -81,47 +84,51 @@ export function FleetPanel(props: {
       text={(row) => (
         <>
           {lines(row.text)}
-          <Seats ctx={ctx} row={row} play={play} />
-        </>
-      )}
-      actions={(row) => (
-        <>
-          <button
-            type="button"
-            disabled={row.repair.problem !== null}
-            title={row.repair.problem ?? undefined}
-            onClick={() => play((w) => cueDone(repairVehicle(ctx, w, row.uid, pay), 'coin'))}
-          >
-            Repair · {dollars(row.repair.price)}
-          </button>
-          <button
-            type="button"
-            disabled={row.mend.problem !== null}
-            title={row.mend.problem ?? undefined}
-            onClick={() => play((w) => cueDone(mendVehicle(ctx, w, row.uid, pay), 'coin'))}
-          >
-            Mend · {dollars(row.mend.price)}
-          </button>
-          <ConfirmButton
-            label={`Sell vehicle: ${row.name}`}
-            confirm={`Sell it for ${dollars(row.sell.price)}`}
-            disabled={row.sell.problem !== null}
-            title={row.sell.problem ?? undefined}
-            onConfirm={() => play((w) => cueDone(sellVehicle(ctx, w, row.uid), 'coin'))}
-          >
-            Sell · {dollars(row.sell.price)}
-          </ConfirmButton>
-          <ConfirmButton
-            class="secondary"
-            label={`Leave behind: ${row.name}`}
-            confirm="Leave it for good"
-            disabled={row.leave !== null}
-            title={row.leave ?? undefined}
-            onConfirm={() => play((w) => abandonVehicle(ctx, w, row.uid))}
-          >
-            Leave behind
-          </ConfirmButton>
           {(row.sell.problem ?? row.leave) && <p class="hint">{row.sell.problem ?? row.leave}</p>}
+          <p class="fleet-seat">
+            <button
+              type="button"
+              disabled={row.repair.problem !== null}
+              title={row.repair.problem ?? undefined}
+              onClick={() => play((w) => cueDone(repairVehicle(ctx, w, row.uid, pay), 'coin'))}
+            >
+              Repair · {dollars(row.repair.price)}
+            </button>
+          </p>
+          <p class="fleet-seat">
+            <button
+              type="button"
+              disabled={row.mend.problem !== null}
+              title={row.mend.problem ?? undefined}
+              onClick={() => play((w) => cueDone(mendVehicle(ctx, w, row.uid, pay), 'coin'))}
+            >
+              Mend · {dollars(row.mend.price)}
+            </button>
+          </p>
+          <p class="fleet-seat">
+            <ConfirmButton
+              label={`Sell vehicle: ${row.name}`}
+              confirm={`Sell it for ${dollars(row.sell.price)}`}
+              disabled={row.sell.problem !== null}
+              title={row.sell.problem ?? undefined}
+              onConfirm={() => play((w) => cueDone(sellVehicle(ctx, w, row.uid), 'coin'))}
+            >
+              Sell · {dollars(row.sell.price)}
+            </ConfirmButton>
+          </p>
+          <Seats ctx={ctx} row={row} play={play} />
+          <p class="fleet-seat">
+            <ConfirmButton
+              class="secondary"
+              label={`Leave behind: ${row.name}`}
+              confirm="Leave it for good"
+              disabled={row.leave !== null}
+              title={row.leave ?? undefined}
+              onConfirm={() => play((w) => abandonVehicle(ctx, w, row.uid))}
+            >
+              Leave behind
+            </ConfirmButton>
+          </p>
         </>
       )}
     />
