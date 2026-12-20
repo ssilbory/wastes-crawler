@@ -1,29 +1,18 @@
 // The crew's kept vehicles (docs/rules-adaptation.md, Chrome Wastes: Kept vehicles; vendor/cwn-srd/
 // Cities_Without_Number_SRD_v1.0.txt 3.9.0): who drives and rides in each, towing, leaving one.
-import type {
-  FleetVehicle,
-  Operator,
-  Ride,
-  Vehicle,
-  WastesWorld,
-} from '../../../data/schemas/cwn/index.ts';
+import type { FleetVehicle, Operator, Ride, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { overTow, towRoom } from '../../../rules/cwn/convoy.ts';
 import { vehicleStats, type VehicleStats } from '../vehicles.ts';
+import { modelOf, theVehicle } from './chassis.ts';
 import { onFoot, party, partyVehicle, rigCrew } from './party.ts';
 import { busy } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
 
-/** A kept vehicle's SRD model; stolen ones are checked against the SRD's vehicles. */
-export const modelOf = (ctx: WastesContext, v: Pick<FleetVehicle, 'model'>): Vehicle =>
-  ctx.data.vehicles.find((x) => x.id === v.model) as Vehicle;
+export { modelOf, theVehicle };
 
 /** Its name, the model's: "Car". */
 export const fleetName = (ctx: WastesContext, v: Pick<FleetVehicle, 'model'>): string =>
   modelOf(ctx, v).name;
-
-/** Its name mid-sentence: "the car". */
-export const theVehicle = (ctx: WastesContext, v: Pick<FleetVehicle, 'model'>): string =>
-  `the ${fleetName(ctx, v).toLowerCase()}`;
 
 /** Its numbers (3.9.0), with whatever fittings, guns, and mods it has. */
 export const fleetStats = (ctx: WastesContext, v: FleetVehicle): VehicleStats =>
