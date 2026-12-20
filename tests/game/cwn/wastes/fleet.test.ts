@@ -120,6 +120,9 @@ describe('drivers and riders', () => {
     expect(fleetOf(w, 'vehicle-1')).toMatchObject({ driver: 'c', riders: ['b', 'd'] });
     expect(setRiders(calm, w, 'vehicle-1', [])).toBeNull();
     expect(w.log.at(-1)).toBe('No one rides in the car.');
+    expect(setRiders(calm, w, 'vehicle-1', ['d'])).toBeNull();
+    expect(assignDriver(calm, w, 'vehicle-1', null)).toBeNull();
+    expect(fleetOf(w, 'vehicle-1')).toMatchObject({ driver: null, riders: [] });
   });
 
   it('says why the seats can’t change', () => {

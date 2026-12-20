@@ -21,7 +21,8 @@ import {
 } from '../game/cwn/wastes/fleet-garage.ts';
 import { ridePrice } from '../game/cwn/wastes/hideouts.ts';
 import { tenthDown } from '../game/cwn/wastes/fuel.ts';
-import { fleetInFight } from '../game/cwn/wastes/party-side.ts';
+import { fleetInFight, rigFights } from '../game/cwn/wastes/party-side.ts';
+import { partyRides } from '../game/cwn/wastes/party.ts';
 import { busy } from '../game/cwn/wastes/sites.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { sentence } from './job-view.ts';
@@ -126,7 +127,8 @@ export const convoyProblem = (ctx: WastesContext, w: WastesWorld): string | null
 export function fightVehicles(ctx: WastesContext, w: WastesWorld): string | null {
   const cars = fleetInFight(w).map((v) => theVehicle(ctx, v));
   if (cars.length === 0) return null;
-  if (w.away) return `The party fights from ${cars[0] as string}.`;
+  if (partyRides(w)) return `The party fights from ${cars[0] as string}.`;
+  if (!rigFights(w)) return `The crew fights from ${list.format(cars)}.`;
   const all = ['the rig', ...cars];
   return `${list.format(all).replace(/^t/, 'T')} fight side by side.`;
 }
@@ -135,5 +137,6 @@ export function fightVehicles(ctx: WastesContext, w: WastesWorld): string | null
 export function fightFrom(ctx: WastesContext, w: WastesWorld): string {
   const cars = fleetInFight(w);
   if (cars.length === 0) return 'the rig';
-  return w.away ? theVehicle(ctx, cars[0] as FleetVehicle) : 'the vehicles';
+  const one = partyRides(w) || (!rigFights(w) && cars.length === 1);
+  return one ? theVehicle(ctx, cars[0] as FleetVehicle) : 'the vehicles';
 }

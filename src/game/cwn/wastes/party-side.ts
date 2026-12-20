@@ -9,7 +9,7 @@ import type { Combatant } from '../combat/types.ts';
 import { board, vehicleCombatant } from '../combat/vehicles.ts';
 import { possess } from '../combat/possession.ts';
 import { operatorSheet } from '../sheet.ts';
-import { fleetId, fleetName, fleetStats, rigFleet } from './fleet.ts';
+import { fleetId, fleetName, fleetStats, rigFleet, rigHands } from './fleet.ts';
 import { effortLeft, strainRoom, usesOf } from './magic.ts';
 import { equipMagic } from './magic-gear.ts';
 import { ammo, onFoot, partyVehicle, present, presentGuards } from './party.ts';
@@ -35,9 +35,13 @@ export function fleetInFight(w: Fighters & Pick<WastesWorld, 'crew'>): FleetVehi
   return rigFleet(w).filter((v) => v.hp > 0 && v.driver !== null && here.has(v.driver));
 }
 
+/** Whether the rig is in a fight with the group being played: running, with someone at its wheel. */
+export const rigFights = (w: Fighters & Pick<WastesWorld, 'crew'>): boolean =>
+  !onFoot(w) && w.rig.hp > 0 && rigHands(w).length > 0;
+
 /** Whether the group being played has a working vehicle to ride. */
 export const groupRides = (w: Fighters & Pick<WastesWorld, 'crew'>): boolean =>
-  fleetInFight(w).length > 0 || (!onFoot(w) && w.rig.hp > 0);
+  fleetInFight(w).length > 0 || rigFights(w);
 
 /** Where the guards and passengers ride: the rig, the party's vehicle, or on foot. */
 function seat(w: WastesWorld, mounted: boolean): string | null {
@@ -46,7 +50,7 @@ function seat(w: WastesWorld, mounted: boolean): string | null {
     const v = fleetInFight(w)[0];
     return v ? fleetId(v) : null;
   }
-  return w.rig.hp > 0 ? RIG : null;
+  return rigFights(w) ? RIG : null;
 }
 
 /** A kept vehicle as a combatant, named for its model. */
@@ -83,8 +87,9 @@ function rigCombatant(ctx: WastesContext, w: WastesWorld, band: Band): Combatant
 
 /**
  * Puts the operators in the vehicles: each kept vehicle's driver and riders in it, the driver at
- * the wheel, and the rest in the rig, the best driver at its wheel. A party out in a kept vehicle
- * all ride in it, its driver at the wheel. Those with no running vehicle fight on foot.
+ * the wheel, and the rest in the rig, the best driver at its wheel; with no one left for it, the
+ * rig sits out. A party out in a kept vehicle all ride in it, its driver at the wheel. Those with
+ * no running vehicle fight on foot.
  */
 function boardAll(ctx: WastesContext, w: WastesWorld, band: Band, ops: Combatant[]): Combatant[] {
   const byScore = (list: Combatant[]) => [...list].sort((x, y) => driveScore(y) - driveScore(x));
@@ -101,7 +106,7 @@ function boardAll(ctx: WastesContext, w: WastesWorld, band: Band, ops: Combatant
     left = left.filter((o) => !aboard.includes(o));
     vehicles.push(car);
   }
-  if (!onFoot(w) && w.rig.hp > 0) {
+  if (rigFights(w)) {
     const rig = rigCombatant(ctx, w, band);
     board(rig, byScore(left));
     vehicles.unshift(rig);

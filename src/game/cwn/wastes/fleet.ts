@@ -81,12 +81,23 @@ export const groupOf = (w: WastesWorld, v: FleetVehicle): Operator[] =>
   v.uid === w.away?.vehicle ? party(w) : rigCrew(w);
 
 /** Operators of the rig's group with a seat in a kept vehicle there. */
-const seatedAtRig = (w: WastesWorld): Set<string> =>
+const seatedAtRig = (w: Pick<WastesWorld, 'away' | 'fleet'>): Set<string> =>
   new Set(rigFleet(w).flatMap((v) => (v.driver ? [v.driver, ...v.riders] : [])));
 
-/** Why the convoy can't move: more vehicles with no driver than it can tow, or null. */
+/** The rig's group with no seat in a kept vehicle: who can take the rig's wheel. */
+export const rigHands = (w: Pick<WastesWorld, 'away' | 'crew' | 'fleet'>): Operator[] => {
+  const seated = seatedAtRig(w);
+  return rigCrew(w).filter((o) => !seated.has(o.id));
+};
+
+/**
+ * Why the convoy can't move, or null: no one at the rig's wheel, or more vehicles with no driver
+ * than it can tow.
+ */
 export function towProblem(ctx: WastesContext, w: WastesWorld): string | null {
   if (onFoot(w)) return null;
+  if (rigHands(w).length === 0)
+    return 'no one is at the rig’s wheel: take someone out of a kept vehicle';
   const fleet = rigFleet(w);
   const towed = fleet.filter((v) => !driven(v)).length;
   const drivers = fleet.length - towed;
@@ -137,7 +148,7 @@ function seatProblem(
   return left.length > 0 ? null : 'someone has to drive the rig';
 }
 
-/** Why this driver can't take this vehicle now, or null; null takes its driver out. */
+/** Why this driver can't take this vehicle now, or null; null takes its driver and riders out. */
 export const driverProblem = (
   ctx: WastesContext,
   w: WastesWorld,
@@ -145,7 +156,8 @@ export const driverProblem = (
   driver: string | null,
 ): string | null => {
   const v = find(w, uid);
-  return seatProblem(ctx, w, v, driver, v?.riders.filter((r) => r !== driver) ?? []);
+  const riders = driver ? (v?.riders.filter((r) => r !== driver) ?? []) : [];
+  return seatProblem(ctx, w, v, driver, riders);
 };
 
 /** Why these riders can't ride in this vehicle now, or null. */

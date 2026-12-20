@@ -17,7 +17,7 @@ import { partyRides, present, walking } from './party.ts';
 import { foeSkill } from './meetings.ts';
 import { defendersFell, nextFight } from './rig-fights.ts';
 import { footFoes } from './road-fight.ts';
-import { crewSide, groupRides, guardSide, passengerSide, RIG } from './party-side.ts';
+import { crewSide, groupRides, guardSide, passengerSide, RIG, rigFights } from './party-side.ts';
 import { slowest } from '../../../rules/cwn/convoy.ts';
 import { addLog, type WastesContext } from './world.ts';
 
@@ -35,7 +35,8 @@ function stuck(w: WastesWorld): string | null {
   if (w.encounter.caught) return 'they have the rig: fight';
   if (w.encounter.ambush === 'surprised') return 'they have the camp: fight';
   if (partyRides(w)) return groupRides(w) ? null : 'the party’s vehicle is disabled';
-  return w.rig.hp > 0 ? null : 'the rig is disabled';
+  if (w.rig.hp === 0) return 'the rig is disabled';
+  return rigFights(w) ? null : 'no one is at the rig’s wheel: fight';
 }
 
 /** The crew's vehicles in a fight, the rig first. */
