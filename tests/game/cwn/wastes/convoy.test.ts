@@ -114,6 +114,19 @@ describe('a party out in a kept vehicle', () => {
     );
   });
 
+  it('scavenges for its own tank when it and its cans run dry', () => {
+    const w = inCar();
+    expect(scavengeFuel(calm, w, dice())).toBe('the car is not stranded for fuel');
+    fleetOf(w).fuel = 0;
+    (w.away as NonNullable<WastesWorld['away']>).fuel = 0;
+    expect(fuelShortfall(calm, w)).toBe(0.625);
+    expect(scavengeFuel(calm, w, dice())).toBeNull();
+    expect([fleetOf(w).fuel, w.log.at(-1)]).toEqual([
+      0.625,
+      'The party spends the day scavenging and finds 0.625 fuel.',
+    ]);
+  });
+
   it('stops its journey short of a day’s fuel', () => {
     const w = inCar();
     fleetOf(w).fuel = 4;

@@ -101,7 +101,7 @@ export function storeFuel(
 /** A party on foot that lost hands drops the fuel it can no longer carry (Sam's call). */
 export function shedFuel(ctx: WastesContext, w: WastesWorld): void {
   const { away } = w;
-  if (!away || !walking(w)) return;
+  if (!away || w.over || !walking(w)) return;
   const most = footFuelMost(ctx, w);
   if (away.fuel <= most + 1e-9) return;
   const left = tenthDown(away.fuel - most);

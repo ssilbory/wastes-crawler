@@ -1,18 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import type { WastesWorld } from '../../../../src/data/schemas/cwn/index.ts';
+import type { WastesContext } from '../../../../src/game/cwn/wastes/world.ts';
 import { lostRest } from '../../../../src/game/cwn/wastes/day.ts';
 import { passBy } from '../../../../src/game/cwn/wastes/encounters.ts';
 import { searchProblem } from '../../../../src/game/cwn/wastes/foot-search.ts';
 import { footFuelMost, noRoomForFuel, shedFuel } from '../../../../src/game/cwn/wastes/fuel.ts';
-import { rigBarred, waitProblem } from '../../../../src/game/cwn/wastes/hideouts.ts';
+import { raidProblem } from '../../../../src/game/cwn/crawl/raid-camp.ts';
+import { exitCrawl } from '../../../../src/game/cwn/crawl/walk.ts';
+import { rigBarred, waitForDark, waitProblem } from '../../../../src/game/cwn/wastes/hideouts.ts';
+import { partyRides } from '../../../../src/game/cwn/wastes/party.ts';
+import { beaten, nextFight } from '../../../../src/game/cwn/wastes/rig-fights.ts';
+import { driveTo, step } from '../../../../src/game/cwn/wastes/travel.ts';
 import { afterLoss, loseOperator } from '../../../../src/game/cwn/wastes/losses.ts';
 import { putOff } from '../../../../src/game/cwn/wastes/parting.ts';
 import { rejoinRig } from '../../../../src/game/cwn/wastes/leave.ts';
-import { beaten } from '../../../../src/game/cwn/wastes/rig-fights.ts';
 import { siphonWreck } from '../../../../src/game/cwn/wastes/wrecks.ts';
-import { byCamp } from '../crawl/raid-helpers.ts';
+import { byCamp, raiding } from '../crawl/raid-helpers.ts';
 import { withGuard } from './guard-helpers.ts';
-import { ctx, kept } from './helpers.ts';
+import { ctx, kept, operator } from './helpers.ts';
 import { away, calm, crewOut, dice, splitCrew, thugs } from './split-helpers.ts';
 
 const car = { model: 'car', hp: 30, fuel: 5, fault: false };
@@ -59,12 +64,12 @@ describe('a party out in a kept vehicle', () => {
     expect([searchProblem(calm, w), siphonWreck(calm, w, dice())]).toEqual([why, why]);
   });
 
-  it('can’t drive into a known camp still held', () => {
+  it('can drive into a known camp still held, and wait there for dark', () => {
     const w = byCamp();
     w.fleet = [{ ...kept(car), driver: 'b' }];
     away(w).vehicle = 'vehicle-1';
     const camp = { col: 16, row: 4 };
-    expect(rigBarred(ctx, w, camp)).toBe("the car can’t drive into the Chrome Jackals' camp");
+    expect(rigBarred(ctx, w, camp)).toBeNull();
     expect(waitProblem(ctx, w)).toBe('it’s already dark');
     away(w).ride = { model: 'motorcycle', hp: 4, fuel: 0, fault: false };
     expect(waitProblem(ctx, w)).toBe('the party is in a vehicle: drive it to the rig, or leave it');
@@ -87,6 +92,69 @@ describe('a party out in a kept vehicle', () => {
   });
 });
 
+/** The shipped maps with nothing ever coming. */
+const still: WastesContext = {
+  ...ctx,
+  content: {
+    ...ctx.content,
+    maps: ctx.content.maps.map((m) => ({
+      ...m,
+      encounterOdds: { road: 1e9, ordinary: 1e9, dangerous: 1e9 },
+    })),
+  },
+};
+
+/** The party in the car beside the Chrome Jackals' camp, a at the wheel and b aboard. */
+function carAtCamp(opts: Parameters<typeof byCamp>[0] = {}): WastesWorld {
+  const w = byCamp(opts);
+  w.fleet = [{ ...kept(car), driver: 'a', riders: ['b'] }];
+  away(w).vehicle = 'vehicle-1';
+  return w;
+}
+
+describe('a party’s vehicle at a raider camp', () => {
+  it('drives up to the camp, though the rig can’t', () => {
+    const w = carAtCamp({ night: false });
+    const camp = { ...w.position };
+    w.position = { ...away(w).rigAt };
+    expect(step(still, w, camp, dice())).toBeNull();
+    expect(w.position).toEqual(camp);
+    w.position = { ...away(w).rigAt };
+    expect(driveTo(still, w, camp, dice())).toBeNull();
+    expect(w.position).toEqual(camp);
+    const rig = byCamp();
+    rig.away = null;
+    expect(rigBarred(ctx, rig, camp)).toBe(
+      "the rig can’t drive into the Chrome Jackals' camp: park it and go on foot",
+    );
+  });
+
+  it('waits there for dark, and the party raids on foot, still in the car after', () => {
+    const w = carAtCamp({ night: false });
+    expect(waitForDark(still, w)).toBeNull();
+    expect(w.steps).toBe(ctx.content.raids.nightStep);
+    expect(raidProblem(ctx, w)).toBeNull();
+    const inside = raiding();
+    inside.fleet = [{ ...kept(car), driver: 'a', riders: ['b'] }];
+    away(inside).vehicle = 'vehicle-1';
+    expect(exitCrawl(ctx, inside)).toBe(true);
+    expect([partyRides(inside), away(inside).vehicle]).toEqual([true, 'vehicle-1']);
+  });
+
+  it('is lost with a party beaten in the camp, brought in by those at the rig', () => {
+    const w = carAtCamp({ ops: [operator('a'), operator('b'), operator('c')] });
+    w.fleet = [{ ...kept(car), driver: 'a', riders: ['b'] }, kept(car, 'vehicle-2')];
+    away(w).stayed = ['c'];
+    beaten(ctx, w, w.away, true, false);
+    nextFight(still, w, dice());
+    expect([w.away, w.fleet.map((v) => v.uid), w.handover?.vehicle]).toEqual([
+      null,
+      ['vehicle-2'],
+      'car',
+    ]);
+  });
+});
+
 describe('a party on foot that shrinks', () => {
   it('drops the fuel it can no longer carry', () => {
     const w = splitCrew(['a'], { fuel: 4 });
@@ -98,6 +166,10 @@ describe('a party on foot that shrinks', () => {
     shedFuel(calm, w);
     expect(w.log).toHaveLength(w.log.length);
     shedFuel(calm, inCar());
+    w.over = true;
+    away(w).fuel = most + 1;
+    shedFuel(calm, w);
+    expect(away(w).fuel).toBe(most + 1);
   });
 
   it('drops fuel when a guard is let go', () => {

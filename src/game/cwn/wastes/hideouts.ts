@@ -6,7 +6,7 @@ import { createRng } from '../../../rules/rng.ts';
 import { passSteps } from './infection.ts';
 import { viewOf } from './map.ts';
 import { payFromStash, purseWorth } from './money.ts';
-import { onFoot, partyVehicle } from './party.ts';
+import { onFoot } from './party.ts';
 import { busy, priceHere, siteHere } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
 
@@ -71,25 +71,26 @@ export function defendersTold(w: WastesWorld, h: Hideout): number {
   return Math.max(1, h.defenders + off);
 }
 
+/** The known camp on a hex that still holds out, or null. */
+export const heldAt = (ctx: WastesContext, w: WastesWorld, hex: Hex): Hideout | null => {
+  const h = hideoutAt(ctx, w, hex);
+  return h && !hideoutState(w, h).taken ? h : null;
+};
+
 /**
- * Why the rig, or a party's kept vehicle, can't be driven onto a hex, or null: no vehicle drives
- * into a known camp still held.
+ * Why the rig can't be driven onto a hex, or null: not into a known camp still held. A party's
+ * kept vehicle can, and waits there while the party raids on foot.
  */
 export function rigBarred(ctx: WastesContext, w: WastesWorld, hex: Hex): string | null {
-  const h = hideoutAt(ctx, w, hex);
-  if (!h || hideoutState(w, h).taken) return null;
-  const v = onFoot(w) ? partyVehicle(w) : null;
-  return v
-    ? `the ${rideName(ctx, v).toLowerCase()} can’t drive into ${campName(h)}`
-    : `the rig can’t drive into ${campName(h)}: park it and go on foot`;
+  const h = onFoot(w) ? null : heldAt(ctx, w, hex);
+  return h ? `the rig can’t drive into ${campName(h)}: park it and go on foot` : null;
 }
 
 /** Why the party can't wait for dark here, or null. */
 export function waitProblem(ctx: WastesContext, w: WastesWorld): string | null {
   const why = busy(w);
   if (why) return why;
-  const h = hideoutAt(ctx, w, w.position);
-  if (!h || hideoutState(w, h).taken) return 'there’s no camp to watch here';
+  if (!heldAt(ctx, w, w.position)) return 'there’s no camp to watch here';
   if (w.away?.ride) return 'the party is in a vehicle: drive it to the rig, or leave it';
   if (!onFoot(w)) return 'the rig can’t wait here unseen: park it and go on foot';
   return w.steps >= ctx.content.raids.nightStep ? 'it’s already dark' : null;
