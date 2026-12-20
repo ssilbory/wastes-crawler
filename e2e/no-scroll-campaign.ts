@@ -13,6 +13,12 @@ const ROWS: Record<string, string | RegExp> = {
   Doc: /^Mod Jin Park/,
 };
 
+/** Three kept vehicles: a car with a driver and riders, a towed motorcycle, and a wreck. */
+const FLEET = `
+  const kept = (uid, model, hp, driver, riders) => ({ uid, model, hp, fuel: 2, fault: true, driver, riders, fittings: [], weapons: [], mods: [], backlog: {} });
+  w.fleet = [kept('vehicle-1', 'car', 9, w.crew[1].id, [w.crew[2].id, w.crew[3].id]), kept('vehicle-2', 'motorcycle', 10, null, []), kept('vehicle-3', 'car', 0, null, [])];
+`;
+
 /** A list, its first row, and the row that has the most to show. */
 async function walkList(page: Page, within: Page | Locator, where: string, row?: string | RegExp) {
   await expectNoScroll(page, where);
@@ -62,6 +68,11 @@ export async function walkCampaign(page: Page): Promise<void> {
     await expectNoScroll(page, 'the road log');
     await page.keyboard.press('Escape');
   }
+  await editWorld(page, FLEET);
+  await toScreen(page, /^Crew and rig/);
+  await openTab(page, 'Garage');
+  await page.getByRole('button', { name: 'Vehicles · 3', exact: true }).click();
+  await walkList(page, page, 'Vehicles on the Garage tab', /^Car · 9\/30 HP · driven/);
   await editWorld(page, 'w.crew.length = 6; w.enlisted.length = 6;');
   await toScreen(page, /^Crew and rig/);
   await expectNoScroll(page, 'the crew page with six');
