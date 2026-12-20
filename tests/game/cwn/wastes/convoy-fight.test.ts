@@ -95,7 +95,6 @@ describe('a convoy in a road fight', () => {
     b2.winner = 'party';
     endFight(ctx, again, b2, createRng('loot'));
     expect(nth(again.fleet, 0)).toMatchObject({ hp: 0, driver: null, riders: [] });
-    expect(again.log).toContain('The car is disabled: it needs a tow and a garage.');
   });
 
   it('runs at the slowest vehicle’s pace, its driver at the wheel', () => {

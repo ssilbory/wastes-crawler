@@ -63,10 +63,7 @@ export function bringBackCrew(w: WastesWorld, b: Battle, rng: Rng): void {
   // A kept vehicle at 0 HP is disabled like the rig, and towed until a garage repairs it.
   for (const { v, c } of cars) {
     if (c.hp > 0) v.hp = c.hp;
-    else {
-      disable(w, v.uid);
-      addLog(w, `The ${c.name.toLowerCase()} is disabled: it needs a tow and a garage.`);
-    }
+    else disable(w, v.uid);
   }
   // Access spent hacking in the fight is gone for the day (4.1.3).
   w.access = { ...w.access, ...b.access };

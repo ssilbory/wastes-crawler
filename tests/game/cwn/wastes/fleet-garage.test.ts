@@ -83,5 +83,11 @@ describe('selling a party’s own vehicle', () => {
     const home = garage();
     expect(sellVehicle(ctx, home, 'vehicle-1')).toBeNull();
     expect([home.fleet, home.stash.scrap]).toEqual([[], 1000 + scrap]);
+    const wreck = garage();
+    v(wreck).hp = 0;
+    expect(sellVehicle(ctx, wreck, 'vehicle-1')).toBe(
+      'the car is disabled: repair it first, or leave it behind',
+    );
+    expect(wreck.fleet).toHaveLength(1);
   });
 });

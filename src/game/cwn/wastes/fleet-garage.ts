@@ -86,9 +86,13 @@ export function mendVehicle(
   return null;
 }
 
-/** Why this vehicle can't be sold now, or null. */
-export const saleProblem = (ctx: WastesContext, w: WastesWorld, uid: string): string | null =>
-  garageProblem(ctx, w, uid);
+/** Why this vehicle can't be sold now, or null: a disabled one is worth nothing as it is. */
+export function saleProblem(ctx: WastesContext, w: WastesWorld, uid: string): string | null {
+  const why = garageProblem(ctx, w, uid);
+  if (why) return why;
+  const v = kept(w, uid);
+  return v.hp > 0 ? null : `${theVehicle(ctx, v)} is disabled: repair it first, or leave it behind`;
+}
 
 /** Sells a kept vehicle at the garage here, for scrap and the rest in bullets. */
 export function sellVehicle(ctx: WastesContext, w: WastesWorld, uid: string): string | null {
