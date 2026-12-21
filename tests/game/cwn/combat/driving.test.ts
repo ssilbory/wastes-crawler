@@ -306,11 +306,12 @@ describe('after the enemy vehicles are gone', () => {
       'up',
       'up',
     ]);
-    expect(b.escaped).toBe(true);
+    // With one of the crew still fighting on foot, the fight isn't escaped: it's won or lost.
+    expect(b.escaped).toBe(false);
     expect(b.winner).toBeNull();
     onFoot.status = 'down';
     checkWinner(b);
     expect(b.winner).toBe('enemy');
-    expect(b.log.at(-1)).toBe('The crew gets away.');
+    expect(b.log.at(-1)).toBe('The party falls.');
   });
 });

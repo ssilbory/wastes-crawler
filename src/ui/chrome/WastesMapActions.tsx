@@ -1,12 +1,13 @@
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { MAX_NIGHTS, travelTo } from '../../game/cwn/wastes/journey.ts';
 import { driveTo, fuelShortfall, scavengeFuel } from '../../game/cwn/wastes/travel.ts';
-import { onFoot, rigHex } from '../../game/cwn/wastes/party.ts';
+import { rigHex, walking } from '../../game/cwn/wastes/party.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { roomForFuel, siphonWreck, wreckAt } from '../../game/cwn/wastes/wrecks.ts';
 import { driveHome } from '../../game/cwn/wastes/ride-home.ts';
 import { driveLine } from '../../render/raid-view.ts';
 import { lowFuelWarning } from '../../render/wastes-info.ts';
+import { convoyProblem } from '../../render/fleet-view.ts';
 import { hexKey, type Hex } from '../../rules/hex.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { BackInRig } from './RigPopup.tsx';
@@ -41,7 +42,7 @@ export function WastesMapActions(props: {
       if (trail.length > 1 && !w.over && !w.encounter) props.onDrive(trail);
       return why;
     });
-  const warning = world.over ? null : lowFuelWarning(ctx, world);
+  const warning = world.over ? null : (convoyProblem(ctx, world) ?? lowFuelWarning(ctx, world));
   const home = driveLine(ctx, world);
   return (
     <div class="exploration-actions wastes-actions">
@@ -60,7 +61,7 @@ export function WastesMapActions(props: {
       )}
       {!busy && to && (
         <button type="button" onClick={() => drive(to, true)}>
-          {onFoot(world) ? 'Walk' : 'Drive'} today only
+          {walking(world) ? 'Walk' : 'Drive'} today only
         </button>
       )}
       {props.alternative && (

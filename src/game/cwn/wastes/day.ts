@@ -15,7 +15,7 @@ import { VITALITY_HEALING } from '../../../rules/cwn/graced.ts';
 import { upkeep } from './upkeep.ts';
 import { restPassengers } from './passengers.ts';
 import { faceRigFoes } from './losses.ts';
-import { onFoot, ridesWithRig, withRig } from './party.ts';
+import { onFoot, partyVehicle, ridesWithRig, withRig } from './party.ts';
 import { rigNight } from './rig-night.ts';
 import { siteHere } from './sites.ts';
 import type { WastesContext } from './world.ts';
@@ -28,11 +28,13 @@ export function blocked(w: WastesWorld): string | null {
 }
 
 /**
- * 2.5.3: why tonight brings no rest, as the night begins: unfed (squatting), no rig to sleep in, or
- * a party on foot camping cold, away from any bed.
+ * 2.5.3: why tonight brings no rest, as the night begins: unfed (squatting), no working vehicle to
+ * sleep in, or a party on foot camping cold, away from any bed.
  */
 export function lostRest(ctx: WastesContext, w: WastesWorld): string | null {
   if (w.living.squatting) return 'the crew is squatting';
+  const v = partyVehicle(w);
+  if (v && onFoot(w)) return v.hp === 0 ? 'the party’s vehicle is disabled' : null;
   if (onFoot(w)) {
     const site = siteHere(ctx, w);
     return site && site.kind !== 'crawl' ? null : 'the camp is cold';

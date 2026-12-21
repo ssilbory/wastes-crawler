@@ -20,6 +20,7 @@ import { spend } from '../crawl/hazards.ts';
 import { crawlSite, type Crawl, type SiteState } from '../crawl/levels.ts';
 import { defendersOf, netAlerted, networkOf, SERVER, type Defender } from './graph.ts';
 import { hackerPenalty, jackOut } from './session.ts';
+import { shedFuel } from '../wastes/fuel.ts';
 
 const session = (w: WastesWorld) => w.net as NonNullable<WastesWorld['net']>;
 const netState = (w: WastesWorld): SiteState['net'] => (w.sites[session(w).site] as SiteState).net;
@@ -93,6 +94,7 @@ export function attackHacker(
       `The ${d.name} runs Kill Avatar on ${o.name}, helpless in the net. ${o.name} is dead.`,
     );
     afterLoss(w);
+    shedFuel(ctx, w);
     return;
   }
   if (opposedRoll(rng, d.skill + d.int) <= hackerRoll(ctx, w, rng)) {

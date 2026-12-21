@@ -3,10 +3,16 @@ import type { WastesContent, WastesEncounter } from '../../src/data/schemas/cwn/
 import { leaveRig } from '../../src/game/cwn/wastes/leave.ts';
 import { newWastesWorld, type WastesContext } from '../../src/game/cwn/wastes/world.ts';
 import { CHASE_ART, chaseArt } from '../../src/render/chase-art.ts';
-import { chaseScene, chaseStrip, roadScene, type ChaseScene } from '../../src/render/chase-view.ts';
+import {
+  chaseScene,
+  chaseStrip,
+  partyArt,
+  roadScene,
+  type ChaseScene,
+} from '../../src/render/chase-view.ts';
 import { createRng } from '../../src/rules/rng.ts';
 import { nth } from '../game/cwn/combat/helpers.ts';
-import { operator, tiny, tinyCtx } from '../game/cwn/wastes/helpers.ts';
+import { kept, operator, tiny, tinyCtx } from '../game/cwn/wastes/helpers.ts';
 
 // The chase screen's road strip (Sam's call, phase 9d; vendor/cwn-srd/ 2.6.2 Vehicle Chases).
 const bikers: WastesEncounter = {
@@ -37,6 +43,7 @@ const world = (entry: number, hostile = true) => {
 const bike = { vehicle: 'Motorcycle', art: 'bike' } as const;
 const scene: ChaseScene = {
   rig: { name: 'The Rig', art: 'truck' },
+  convoy: [],
   pursuers: [bike, bike, bike],
   band: 'close',
   caught: false,
@@ -64,6 +71,36 @@ describe('the chase scene', () => {
     w.encounter = null;
     expect(leaveRig(ctx, w, { stay: [] })).toBeNull();
     w.encounter = encounter;
+    expect(chaseScene(ctx, w)).toBeNull();
+  });
+});
+
+describe('the chase scene with kept vehicles', () => {
+  const car = { model: 'car', hp: 30, fuel: 5, fault: false };
+
+  it('puts the driven ones in beside the rig', () => {
+    const w = world(RIDE);
+    w.crew.push(operator('b'));
+    w.fleet = [{ ...kept(car), driver: 'b' }, kept(car, 'vehicle-2')];
+    const art = { name: 'Car', art: 'car' };
+    expect(chaseScene(ctx, w)).toMatchObject({ convoy: [art] });
+    const strip = chaseStrip(chaseScene(ctx, w) as ChaseScene, null);
+    expect(strip.cars.slice(0, 2).map((c) => [c.key, c.label, c.state])).toEqual([
+      ['rig', 'The Rig', 'rig'],
+      ['convoy-0', art.name, 'rig'],
+    ]);
+  });
+
+  it('leads with the party’s car when it is out in one', () => {
+    const w = world(RIDE);
+    const { encounter } = w;
+    w.encounter = null;
+    w.fleet = [kept(car)];
+    expect(leaveRig(ctx, w, { stay: [], vehicle: 'vehicle-1' })).toBeNull();
+    w.encounter = encounter;
+    expect(chaseScene(ctx, w)).toMatchObject({ rig: { name: 'Car', art: 'car' }, convoy: [] });
+    expect([partyArt(ctx, w), partyArt(ctx, world(RIDE))]).toEqual(['car', 'truck']);
+    (w.fleet[0] as { hp: number }).hp = 0;
     expect(chaseScene(ctx, w)).toBeNull();
   });
 });
@@ -125,6 +162,7 @@ describe('the road strip', () => {
     const design = { model: 'car', fittings: [], weapons: [] };
     expect(roadScene(ctx, design, groups, 'far')).toEqual({
       rig: { name: 'The Rig', art: 'car' },
+      convoy: [],
       pursuers: [bike, bike, { vehicle: 'Truck', art: 'truck' }],
       band: 'far',
       caught: false,

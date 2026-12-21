@@ -13,18 +13,17 @@ import {
   ridePrice,
   rideName,
   rigBarred,
-  saleProblem,
-  sellVehicle,
   waitForDark,
   waitProblem,
 } from '../../../../src/game/cwn/wastes/hideouts.ts';
+import { saleProblem, sellVehicle } from '../../../../src/game/cwn/wastes/fleet-garage.ts';
 import { driveTo, step } from '../../../../src/game/cwn/wastes/travel.ts';
 import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
 import { wastesCells, type WastesCell } from '../../../../src/render/wastes-view.ts';
 import { distance } from '../../../../src/rules/hex.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { byCamp, campOf, JACKALS } from '../crawl/raid-helpers.ts';
-import { ctx, operator } from './helpers.ts';
+import { ctx, kept, operator } from './helpers.ts';
 
 const { hideout: jackals } = campOf();
 const GATE = { col: 2, row: 12 };
@@ -166,23 +165,23 @@ describe('selling a stolen vehicle', () => {
 
   it('sells at a garage for scrap and bullets, and only there', () => {
     const w = inTown(TOWN);
-    w.stash.vehicles = [car, { ...car, model: 'motorcycle', hp: 1 }];
+    w.fleet = [kept(car), kept({ ...car, model: 'motorcycle', hp: 1 }, 'vehicle-2')];
     const price = ridePrice(ctx, car);
-    expect(sellVehicle(ctx, w, 0)).toBeNull();
+    expect(sellVehicle(ctx, w, 'vehicle-1')).toBeNull();
     const { scrap, bullet } = ctx.content.currency;
     expect([w.stash.scrap, w.stash.bullets]).toEqual([
       Math.floor(price / scrap),
       500 + Math.floor((price % scrap) / bullet),
     ]);
-    expect(w.stash.vehicles.map((v) => v.model)).toEqual(['motorcycle']);
+    expect(w.fleet.map((v) => v.model)).toEqual(['motorcycle']);
     expect(w.log.at(-1)).toBe(`The garage buys the car for $${price}.`);
-    expect(saleProblem(ctx, w, 3)).toBe('there’s no such vehicle at the rig');
+    expect(saleProblem(ctx, w, 'vehicle-9')).toBe('there’s no such vehicle');
     const far = inTown(MARKET);
-    far.stash.vehicles = [car];
-    expect(sellVehicle(ctx, far, 0)).toBe('a garage buys it');
+    far.fleet = [kept(car)];
+    expect(sellVehicle(ctx, far, 'vehicle-1')).toBe('that takes a garage');
     const parked = byCamp();
-    parked.stash.vehicles = [car];
-    expect(saleProblem(ctx, parked, 0)).not.toBeNull();
+    parked.fleet = [kept(car)];
+    expect(saleProblem(ctx, parked, 'vehicle-1')).not.toBeNull();
   });
 });
 

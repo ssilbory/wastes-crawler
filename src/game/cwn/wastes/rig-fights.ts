@@ -25,8 +25,9 @@ function lost(w: WastesWorld): void {
 }
 
 /**
- * A fight lost. Together, or with no one at the rig to help, that ends the game. A party beaten on
- * foot waits for those at the rig to bring it in; a rig whose defenders are beaten is robbed.
+ * A fight lost. Together, or with no one at the rig to help, that ends the game, unless some of the
+ * crew got away in a vehicle and come back for the rest (Kept vehicles). A party beaten away from
+ * the rig waits for those at the rig to bring it in; a rig whose defenders are beaten is robbed.
  */
 export function beaten(
   ctx: WastesContext,
@@ -36,6 +37,8 @@ export function beaten(
   foot: boolean,
   /** Whether a hired guard was there as it began. */
   guarded: boolean,
+  /** Whether some of the crew got away from the fight in a vehicle. */
+  gotAway = false,
 ): void {
   // With the whole crew dead the game is already over, and with the party dead play has moved on.
   if (w.over || w.away !== away) return;
@@ -43,7 +46,8 @@ export function beaten(
   else if (away && rigManned(w)) {
     away.beaten = true;
     addLog(w, 'The party is beaten, and its survivors wait for those at the rig.');
-  } else lost(w);
+  } else if (gotAway) addLog(w, 'The fight is lost; those who got away come back for the rest.');
+  else lost(w);
 }
 
 /**

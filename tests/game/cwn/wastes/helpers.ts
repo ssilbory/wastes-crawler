@@ -5,7 +5,12 @@ import {
   loadNetworks,
   loadWastes,
 } from '../../../../src/data/cwn.ts';
-import type { Operator, WastesContent } from '../../../../src/data/schemas/cwn/index.ts';
+import type {
+  FleetVehicle,
+  Operator,
+  Ride,
+  WastesContent,
+} from '../../../../src/data/schemas/cwn/index.ts';
 import { createOperator } from '../../../../src/game/cwn/finalize.ts';
 import type { WastesContext } from '../../../../src/game/cwn/wastes/world.ts';
 import { scriptedRng } from '../../../helpers/scripted-rng.ts';
@@ -111,3 +116,15 @@ export const tinyCtx: WastesContext = {
   jobs,
   networks,
 };
+
+/** A kept vehicle as the fleet holds it: a stolen ride with no one aboard. */
+export const kept = (ride: Ride, uid = 'vehicle-1'): FleetVehicle => ({
+  ...ride,
+  uid,
+  driver: null,
+  riders: [],
+  fittings: [],
+  weapons: [],
+  mods: [],
+  backlog: {},
+});

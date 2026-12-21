@@ -1,7 +1,8 @@
 // A split Chrome Wastes crew in words (docs/rules-adaptation.md, Chrome Wastes: Leaving the rig):
 // what leaving the rig offers and costs, where it is parked, who is where, and its last night. Pure.
 import type { RigNight, WastesEncounter, WastesWorld } from '../data/schemas/cwn/index.ts';
-import { footFuelMost } from '../game/cwn/wastes/fuel.ts';
+import { fleetName, fleetTank, modelOf, theVehicle } from '../game/cwn/wastes/fleet.ts';
+import { footFuelMost, tenthDown } from '../game/cwn/wastes/fuel.ts';
 import { foeName } from '../game/cwn/wastes/meetings.ts';
 import { evenShare, leaveProblem, rejoinProblem, type Leaving } from '../game/cwn/wastes/leave.ts';
 import { route, viewOf } from '../game/cwn/wastes/map.ts';
@@ -23,8 +24,7 @@ import { hexKey, type Hex } from '../rules/hex.ts';
 /** Tenths are enough to read fuel by. */
 export const tenths = (n: number): string => `${Math.round(n * 10) / 10}`;
 
-/** Fuel down to a tenth, as the party takes it, and never past `n` by float error. */
-export const tenthDown = (n: number): number => Math.min(n, Math.floor(n * 10 + 1e-9) / 10);
+export { tenthDown };
 
 export interface LeaveView {
   /** Why the crew can't leave this way, or null. */
@@ -35,6 +35,8 @@ export interface LeaveView {
   bullets: { share: number; most: number };
   /** The most fuel there is to take from the jerrycans, in tenths. */
   fuel: number;
+  /** The kept vehicles the party may go in: running ones with the rig. */
+  vehicles: { uid: string; name: string }[];
   notes: string[];
 }
 
@@ -57,6 +59,7 @@ export function leaveView(ctx: WastesContext, w: WastesWorld, leaving: Leaving):
   const odds = nightOdds(ctx, w, w.position);
   const { spare, tank, bullets, scrap } = ctx.content.thieves;
   const crewStays = w.crew.some((o) => leaving.stay.includes(o.id));
+  const car = w.fleet.find((v) => v.uid === leaving.vehicle);
   const risk = crewStays
     ? 'and those who stay must fight them.'
     : staying.length > 0
@@ -67,10 +70,18 @@ export function leaveView(ctx: WastesContext, w: WastesWorld, leaving: Leaving):
     going: names(false),
     staying,
     bullets: { share: evenShare(w, leaving.stay), most: w.stash.bullets },
-    fuel: tenthDown(Math.min(w.rig.spare, footFuelMost(ctx, w, leaving.stay))),
+    fuel: tenthDown(car ? w.rig.spare : Math.min(w.rig.spare, footFuelMost(ctx, w, leaving.stay))),
+    vehicles: w.fleet.filter((v) => v.hp > 0).map((v) => ({ uid: v.uid, name: fleetName(ctx, v) })),
     notes: [
-      `On foot a hex takes ${footSteps} eighths of a day, ${Math.floor(stepsPerDay / footSteps)} hexes a day, and burns no fuel.`,
-      'A party on foot fights on foot, and rests only in a settlement or at a gate.',
+      ...(car
+        ? [
+            `In ${theVehicle(ctx, car)} the party drives at the rig’s pace on its tank (${tenthDown(car.fuel)}/${fleetTank(ctx, car)}), then the fuel it takes, and fights from it and sleeps in it.`,
+            `${fleetName(ctx, car)} seats ${modelOf(ctx, car).crew}, and if the party is beaten it is lost.`,
+          ]
+        : [
+            `On foot a hex takes ${footSteps} eighths of a day, ${Math.floor(stepsPerDay / footSteps)} hexes a day, and burns no fuel.`,
+            'A party on foot fights on foot, and rests only in a settlement or at a gate.',
+          ]),
       odds === null
         ? 'The rig is safe parked here.'
         : `Foes come at the rig 1 night in ${odds} here, ${risk}`,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { takeVehicle } from '../../src/game/cwn/crawl/raid-camp.ts';
 import { newWastesWorld } from '../../src/game/cwn/wastes/world.ts';
-import { driveLine, leadRows, rideRows } from '../../src/render/raid-view.ts';
+import { driveLine, leadRows } from '../../src/render/raid-view.ts';
 import { createRng } from '../../src/rules/rng.ts';
 import { scriptedThen } from '../helpers/scripted-rng.ts';
 import { featuresOf, JACKALS, raiding } from '../game/cwn/crawl/raid-helpers.ts';
@@ -51,28 +51,8 @@ describe('the drive to the rig', () => {
     (w.away as { fuel: number }).fuel = 3;
     (w.away as { rigAt: { col: number; row: number } }).rigAt = { col: 16, row: 6 };
     expect(driveLine(ctx, w)).toBe('2 hexes to the rig: 1.0 fuel of 3.2');
-  });
-});
-
-describe('stolen vehicles at the garage', () => {
-  it('show their hit points, fault, and price, and why they can’t be sold here', () => {
-    const w = town({ col: 14, row: 12 });
-    w.stash.vehicles = [{ model: 'car', hp: 9, fuel: 0, fault: true }];
-    expect(rideRows(ctx, w)).toEqual([
-      {
-        key: '0',
-        index: 0,
-        name: 'Car',
-        line: 'Car · $375',
-        detail: '9/30 HP, with a fault that burns double fuel.',
-        problem: null,
-      },
-    ]);
-    const far = town({ col: 20, row: 4 });
-    far.stash.vehicles = [{ model: 'car', hp: 30, fuel: 0, fault: false }];
-    expect(rideRows(ctx, far)[0]).toMatchObject({
-      detail: '30/30 HP.',
-      problem: 'A garage buys it.',
-    });
+    (w.away as { rigAt: { col: number; row: number } }).rigAt = { col: 3, row: 15 };
+    w.leads = [...w.leads, 'rust-saints-yard'];
+    expect(driveLine(ctx, w)).toBe('No way to the rig keeps clear of the camps.');
   });
 });

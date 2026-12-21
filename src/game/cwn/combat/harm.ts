@@ -11,6 +11,9 @@ import type { Battle, Combatant, Side } from './types.ts';
 
 export const isUp = (c: Combatant) => c.status === 'up';
 
+/** Whether some of the crew got away in a vehicle that left the fight, not just ran (Kept vehicles). */
+export const gotAway = (b: Battle): boolean => b.droveAway === true;
+
 /** An NPC fighting for the crew: the game plays them, not the player (Sam's call). */
 export const hired = (c: Combatant) => c.side === 'party' && c.kind === 'npc';
 
@@ -63,7 +66,8 @@ function wreck(b: Battle, rng: Rng, vehicle: Combatant, damage: number): void {
       fall(b, rng, c, false, c.hp, true);
     }
     if (!isUp(c)) continue;
-    if (hasWorkingVehicle(b, vehicle.side) && flee(c))
+    // Foes drop out while they have a vehicle; the crew fights on on foot (Wreck survivors).
+    if (vehicle.side === 'enemy' && hasWorkingVehicle(b, 'enemy') && flee(c))
       b.log.push(`${c.name} is left behind at the wreck.`);
     else b.log.push(`${c.name} crawls out of the wreck.`);
   }

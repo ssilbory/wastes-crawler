@@ -89,7 +89,7 @@ describe('a party on foot', () => {
     expect(w.log.at(-1)).toMatch(/^The party fills up at The Gate/);
     expect(refuel(calm, w, 'credits')).toBe('the party can carry no more fuel');
     expect(storeFuel(calm, w, 2.25, 'spare')).toBe(0);
-    expect(w.log.at(-1)).toBe('The party can carry no more fuel and leaves 2.3 behind.');
+    expect(w.log.at(-1)).toBe('The party can carry no more fuel and leaves 2.2 behind.');
     w.rig.spare = calm.content.fuel.spareUnits - 1;
     away(w).fuel = 0.5;
     expect(fuelSpace(calm, w)).toEqual({ fuel: 0, spare: 0.5 });

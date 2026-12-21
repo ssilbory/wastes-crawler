@@ -3,10 +3,11 @@
 // ends their job for good, and losing a captive their rescue.
 import type { Passenger, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { hired } from '../combat/harm.ts';
+import { gotAway, hired } from '../combat/harm.ts';
 import type { Battle } from '../combat/types.ts';
 import { loseEscort } from '../jobs/progress.ts';
 import { tendDying } from './aftermath.ts';
+import { shedFuel } from './fuel.ts';
 import { takeFreed } from './captives.ts';
 import { dismissGuard } from './guards.ts';
 import { needsRig } from './party.ts';
@@ -17,7 +18,11 @@ import { addLog, type WastesContext } from './world.ts';
 /** Puts a passenger off the rig where it stands, or dismisses a guard, wherever they are. */
 export function putOff(ctx: WastesContext, w: WastesWorld, id: string): string | null {
   const p = w.passengers.find((x) => x.id === id);
-  if (p?.kind === 'guard') return dismissGuard(w, id);
+  if (p?.kind === 'guard') {
+    const why = dismissGuard(w, id);
+    if (!why) shedFuel(ctx, w);
+    return why;
+  }
   const why = busy(w) ?? needsRig(w);
   if (why) return why;
   if (!p) return 'no one by that name is aboard';
@@ -52,7 +57,8 @@ function killed(ctx: WastesContext, w: WastesWorld, p: Passenger): void {
  */
 export function bringBackPassengers(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng): void {
   if (w.over) return;
-  const lost = b.winner === 'enemy' && !b.escaped;
+  // A guard who got away with the crew is no deserter.
+  const lost = b.winner === 'enemy' && !b.escaped && !gotAway(b);
   // Guards gone with a party that died are out of the crew's reach.
   const fought = b.combatants.filter(
     (c) => (c.kind === 'passenger' || hired(c)) && w.passengers.some((p) => p.id === c.id),

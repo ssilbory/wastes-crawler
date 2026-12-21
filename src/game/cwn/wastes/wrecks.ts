@@ -67,6 +67,7 @@ export function wreckAt(ctx: WastesContext, w: WastesWorld, h: Hex = w.position)
 export function siphonWreck(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
   const stop = busy(w);
   if (stop) return stop;
+  if (w.away?.ride) return 'the party is in a vehicle: drive it to the rig, or leave it';
   if (!wreckAt(ctx, w)) return 'there’s no wreck to siphon here';
   if (!roomForFuel(ctx, w)) return 'no room for more fuel';
   w.siphoned[w.map] = [...(w.siphoned[w.map] ?? []), hexKey(w.position)];

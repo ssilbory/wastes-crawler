@@ -10,11 +10,12 @@ import { CampPlanSchema } from './wastes-camp.ts';
 import { PassengerSchema } from './passengers.ts';
 import { AceModSchema, modWorkFields } from './wastes-mods.ts';
 import { RideSchema } from './hideouts.ts';
+import { FleetVehicleSchema } from './fleet.ts';
 
 const CellSchema = z.strictObject({ x: z.int().min(0), y: z.int().min(0) });
 
 /** The save's shape; src/game/cwn/wastes/save.ts brings older saves up to it. */
-export const WASTES_SCHEMA_VERSION = 6;
+export const WASTES_SCHEMA_VERSION = 7;
 
 /** A Chrome Wastes game in progress, as saved. Operators are the world's own copies. */
 export const WastesWorldSchema = z.strictObject({
@@ -65,6 +66,8 @@ export const WastesWorldSchema = z.strictObject({
   }),
   /** The party's bullets and scrap, kept in the rig. */
   stash: StashSchema,
+  /** The crew's vehicles besides the rig (Kept vehicles); stolen ones join it at the rig. */
+  fleet: z.array(FleetVehicleSchema).default([]),
   /** Seeds each site's weekly stock. */
   stockSeed: z.int().default(0),
   /** Operators who came back from Mortal Injury and are Frail (2.5.1), and whether a physician has had their one try at curing it. */

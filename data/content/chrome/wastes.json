@@ -2986,6 +2986,10 @@
     "salePercent": 25,
     "xp": 1
   },
+  "fleet": {
+    "repairPerHp": 50,
+    "mendPercent": 5
+  },
   "guards": [
     {
       "id": "street-muscle",

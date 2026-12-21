@@ -7,6 +7,7 @@ import { CampContentSchema } from './wastes-camp.ts';
 import { CaptiveSchema, GuardTypeSchema } from './passengers.ts';
 import { WastesEncounterSchema } from './wastes-foes.ts';
 import { HideoutSchema, RaidRulesSchema } from './hideouts.ts';
+import { FleetRulesSchema } from './fleet.ts';
 
 export * from './wastes-foes.ts';
 
@@ -222,6 +223,8 @@ export const WastesContentSchema = z.strictObject({
   thievesGuarded: PercentSchema,
   /** Raids on raider camps. */
   raids: RaidRulesSchema,
+  /** What garages charge for kept vehicles. */
+  fleet: FleetRulesSchema,
   /** The encounter panel's threat readout (Sam's call, Threat readout). */
   threat: z.strictObject({
     /** Trial fights per way of fighting: enough that the odds hold steady. */

@@ -121,13 +121,13 @@ function raid(h: Hideout, mapId: string, level: number, night: boolean, n: numbe
     if (!stepToward(w, rng, target.at)) break;
   }
   const won = w.hideouts[h.id]?.taken === true;
-  const rides = w.stash.vehicles.reduce((n, v) => n + ridePrice(ctx, v), 0);
+  const rides = w.fleet.reduce((n, v) => n + ridePrice(ctx, v), 0);
   return {
     won,
     lost: !won && !w.crawl,
     profit: purseWorth(ctx, w) + rides - before,
     fights,
-    ride: w.stash.vehicles.length > 0,
+    ride: w.fleet.length > 0,
   };
 }
 

@@ -77,14 +77,18 @@ test('buys a lead, raids the camp by night, and drives the motorcycle home to se
 
   await toScreen(page, /^Crew and rig/);
   await openTab(page, 'Garage');
+  await button(page, 'Vehicles · 1').click();
+  await pickRow(page, /^Motorcycle · \d+\/10 HP · towed$/);
   const sell = button(page, 'Sell vehicle: Motorcycle');
   await expect(sell).toBeDisabled();
-  await expect(page.getByText('A garage buys it.')).toBeVisible();
+  await expect(page.getByText('That takes a garage.')).toBeVisible();
   await editWorld(page, 'w.position = { col: 14, row: 12 };');
   await toScreen(page, /^Crew and rig/);
   await openTab(page, 'Garage');
+  await button(page, 'Vehicles · 1').click();
   await expect(sell).toBeEnabled();
   await sell.click();
+  await page.getByRole('button', { name: /^Sell it for \$\d+$/ }).click();
   await expect(sell).toHaveCount(0);
   await expectRoadLog(page, /The garage buys the motorcycle for \$\d+\./);
 });
