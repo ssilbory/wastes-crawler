@@ -19,6 +19,21 @@ const line = (d: string, width = 2, tone?: Part['tone']): Part => ({
 });
 const cut = (d: string, width = 1): Part => ({ kind: 'cut', d, width });
 
+/** A broken rib cage and scattered long bones at the crypt's first turn. */
+export const CRYPT_BONES: Part[] = [
+  fill('M5,45L14,42L27,41L42,44L33,46H10Z', 'shadow'),
+  line('M24,40L35,37M8,44L14,41M27,45L40,42', 1.2),
+  fill(ring(27, 45, 1.1) + ring(40, 42, 1.1) + ring(8, 44, 1)),
+  line(
+    'M23,44Q21,39 25,39Q29,39 29,43M26,43Q25,38 28,38Q32,38 32,42M30,41Q29,37 31,37Q34,37 35,40',
+    1,
+  ),
+  fill('M12,39Q12,34 17,34Q22,34 22,39L21,42L19,43V45H15L14,42L12,41Z'),
+  fill(ring(15.2, 39.6, 1.3) + ring(19, 39.4, 1.3) + 'M16,42L17,40L18,42Z', 'shadow'),
+  cut('M16,45V44M17.5,45V44M18.5,34.5L17,35.5L18,36L17.5,37', 0.55),
+  line('M13.5,37Q15,34 17.5,35', 0.7, 'enamel'),
+];
+
 export type FurnitureKind =
   | Furniture['kind']
   | 'terminal'

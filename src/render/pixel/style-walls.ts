@@ -26,34 +26,66 @@ export function cryptMasonry(u: number, v: number, seed: number): number {
   return texel(MAT.chalk, 0.5 + b.tone * 0.14 + lit - foot + fine(seed, x, y));
 }
 
-const NICHE_ROWS = [
-  [10, 24],
-  [36, 50],
-] as const;
-const NICHE_COLS = [
-  [6, 28],
-  [36, 58],
-] as const;
+// From crown to jaw, light falls off towards the shelf.
+const SKULL = [
+  '  +++  ',
+  ' +++++ ',
+  ' ++=== ',
+  ' ==-== ',
+  ' ..=.. ',
+  ' =.=.= ',
+  '  =.=  ',
+  '  -=-  ',
+];
 
-/** Two rows of burial niches, most holding a skull and long bones, the rest only dust. */
+function remains(x: number, h: number, pick: number) {
+  const dx = pick < 0.4 ? x + 5 : 5 - x;
+  const face = SKULL[8 - h]?.[dx + 3];
+  if (face && face !== ' ') {
+    if (face === '.') return texel(MAT.stone, 0.04);
+    return texel(MAT.chalk, face === '+' ? 0.9 : face === '=' ? 0.71 : 0.47);
+  }
+  if (dx >= 4 && dx <= 13) {
+    if (h === 2 || (h === 3 && (dx === 4 || dx === 13))) return texel(MAT.chalk, 0.68);
+    if (h === 1 || (h === 4 && dx >= 8 && dx <= 11)) return texel(MAT.chalk, 0.44);
+  }
+  return null;
+}
+
+/** Recessed niches with radial joints, worn sills and two rows of bones. */
 export function cryptWall(u: number, v: number, seed: number): number {
   const [x, y] = [grid(u), grid(v)];
-  const row = NICHE_ROWS.findIndex(([a, b]) => y >= a && y <= b);
-  const col = NICHE_COLS.findIndex(([a, b]) => x >= a && x <= b);
-  if (row < 0 || col < 0) return cryptMasonry(u, v, seed);
-  const [x0, x1] = NICHE_COLS[col] as readonly [number, number];
-  const [y0, y1] = NICHE_ROWS[row] as readonly [number, number];
-  if (y === y0) return texel(MAT.chalk, 0.74);
-  if (y === y1) return texel(MAT.chalk, 0.34);
-  const bones = noise(seed, row, col, 3);
-  if (bones < 0.8) {
-    const sx = bones < 0.4 ? x0 + 5 : x1 - 5;
-    const sy = y1 - 5;
-    const d = Math.hypot(x - sx, (y - sy) * 1.15);
-    if (d < 3.6) return texel(MAT.chalk, y === sy - 1 && Math.abs(x - sx) === 1 ? 0.1 : 0.82);
-    if (y >= y1 - 2 && x > x0 + 1 && x < x1 - 1) return texel(MAT.chalk, y === y1 - 2 ? 0.7 : 0.5);
+  const row = Math.floor(y / 28);
+  const col = x >> 5;
+  const dx = (x % 32) - 16;
+  const a = Math.abs(dx);
+  const h = 24 - (y % 28);
+  const wear = fine(seed, x, y);
+  if (row === 2) {
+    if (y === 56) return texel(MAT.chalk, 0.55);
+    if (y < 59) return texel(MAT.mortar, 0.32);
+    return cryptMasonry(u, v, seed);
   }
-  return texel(MAT.stone, 0.08 + (y - y0) * 0.005);
+  if (h <= 0 && a <= 14) {
+    const chip = noise(seed, x, row, 6) < 0.12;
+    return texel(MAT.chalk, (h === 0 && !chip ? 0.78 : h === -1 ? 0.48 : 0.25) + wear);
+  }
+  const rise = Math.max(0, h - 7);
+  const radius = Math.hypot(dx, rise);
+  if (h > 0 && radius < 11) {
+    const pick = noise(seed, row, col, 3);
+    const bone = pick < 0.8 ? remains(dx, h, pick) : null;
+    return bone ?? texel(MAT.stone, 0.055 + Math.max(0, 7 - h) * 0.024 + wear);
+  }
+  if (h > 0 && radius < 15) {
+    if (h < 7) return texel(MAT.chalk, a === 11 ? 0.3 : a === 12 ? 0.63 : 0.46);
+    const segment = (Math.atan2(rise, dx) * 7) / Math.PI;
+    if (segment % 1 < 0.085 || h === 7) return texel(MAT.mortar, 0.32);
+    const stone = noise(seed, Math.floor(segment), row, col) * 0.12;
+    const bevel = radius < 12 ? -0.22 : radius > 14 ? 0.14 : 0;
+    return texel(MAT.chalk, 0.49 + stone + bevel + wear + (a < 3 ? 0.12 : 0));
+  }
+  return cryptMasonry(u, v, seed);
 }
 
 /** Dressed blocks in tight courses under a timber wall plate. */

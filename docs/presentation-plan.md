@@ -147,6 +147,20 @@ flicker off keeps the glow steady. Darkness hides it. Both arenas keep
 their usual backgrounds. Reduced motion stops the idle poses, dust and
 firelight pulse.
 
+### F2a. The Old Barrow
+
+Carved stone arches frame the crypt niches in both graphics modes.
+The party's light catches worn sills and the ribs of the vault. Shallow
+leaf carvings run along the grave slabs. Wear and the placement of bones
+stay with the cell when the party turns.
+
+At the first door, turn left to see the broken ribs and skull on the
+floor. The bones cast a shadow and give off no light. The other crypts
+share this treatment. Plain dungeons and editor walks keep their own art.
+The minimap sits under the right end of the status bar, independent of
+the dungeon image. It shrinks on narrow screens to leave the middle of
+the view clear. Tap it to expand the map.
+
 ## V5: combat mechanics
 
 Each with Sam's ruling in `docs/rules-adaptation.md` (Formation rules) before code.

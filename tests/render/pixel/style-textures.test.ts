@@ -61,6 +61,16 @@ describe('styled dungeon textures (src/render/pixel/style-*.ts)', () => {
     expect(levels.some((l) => l < 0.2)).toBe(true);
   });
 
+  it('lights the keystone and chipped sill above the dark recess without an emitter', () => {
+    const at = (x: number, y: number) =>
+      walls.cryptWall((x + 0.5) / 64, (y + 0.5) / 64, SEEDS[0] as number);
+    expect(matOf(at(16, 4))).toBe(MAT.chalk);
+    expect(levelOf(at(16, 4))).toBeGreaterThan(levelOf(at(16, 8)));
+    expect(levelOf(at(16, 24))).toBeGreaterThan(levelOf(at(16, 26)));
+    expect(matOf(at(6, 8))).toBe(MAT.chalk);
+    expect(matOf(at(6, 16))).toBe(MAT.stone);
+  });
+
   it('glows embers in the shrine alcove and runs water out of the culvert', () => {
     expect(matOf(walls.shrineWall(0.5, 44 / 64, 1))).toBe(MAT.flame);
     expect(matOf(walls.waterWall(0.5, 55 / 64, 1))).toBe(MAT.water);

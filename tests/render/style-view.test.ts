@@ -8,6 +8,7 @@ import type { World } from '../../src/game/world/types.ts';
 import { FACINGS, type Cell, type Facing } from '../../src/rules/grid.ts';
 import { inQuad, type Quad } from '../../src/render/dungeon-quad.ts';
 import { dungeonView, viewPanels, type Panel } from '../../src/render/dungeon-view.ts';
+import { lampsOf } from '../../src/render/dungeon-lamps.ts';
 import { drawSurface, newFrame } from '../../src/render/pixel/frame.ts';
 import { emptyMask } from '../../src/render/pixel/mask.ts';
 import { MAT, type Mat } from '../../src/render/pixel/palette.ts';
@@ -92,6 +93,45 @@ describe('styled dungeons (src/render/style-view.ts)', () => {
       expect(mats).toContain(SIGNS[style]);
       expect(mats).not.toEqual(pixels(plain));
     }
+  });
+
+  it('keeps the east wall’s occupied niches at the same end through a right turn', () => {
+    const east = (facing: Facing) =>
+      dungeonView(at('old-barrow', facing, { x: 1, y: 4 }), data).find(
+        (p) => p.seed === '1,4:e',
+      ) as Panel;
+    const side = east('n');
+    const front = east('e');
+    expect(side.key).toContain('right-');
+    expect(front.key).toContain('front-');
+    // Compare the two projections at equal size, with the near edge first on the right.
+    const right = stylePanel('crypt', { ...side, quad: [UNIT[1], UNIT[0], UNIT[3], UNIT[2]] }, 0);
+    const ahead = stylePanel('crypt', { ...front, quad: UNIT }, 1);
+    expect(right.accent).toBeTruthy();
+    expect(right.accent).toEqual(ahead.accent);
+    const [a, b] = [newFrame(64, 64), newFrame(64, 64)];
+    drawSurface(a, right);
+    drawSurface(b, ahead);
+    expect(a.mat).toEqual(b.mat);
+    expect(a.depth[0]).toBeGreaterThan(a.depth[63] as number);
+  });
+
+  it('keeps the first turn and its unlit bones fixed to the Barrow room', () => {
+    const w = at('old-barrow', 'w', { x: 1, y: 2 });
+    const plain = dungeonView(w, data);
+    const west = styledView(w, data);
+    const pile = (panels: Panel[]) => panels.find((p) => p.furniture?.kind === 'bones')?.furniture;
+    const bones = pile(west);
+    expect(bones).toMatchObject({ depth: 1, lateral: 0 });
+    expect(bones?.parts.length).toBeGreaterThan(pile(plain)?.parts.length ?? 0);
+    expect(lampsOf(west)).toEqual([]);
+    expect(pile(stylePanels('keep', plain, 'w'))).toEqual(pile(plain));
+    const s = w.dungeon as DungeonState;
+    s.facing = 'e';
+    expect(pile(styledView(w, data))).toBeUndefined();
+    s.facing = 'w';
+    expect(styledView(w, data)).toEqual(west);
+    expect(pixels(styledView(w, data))).toEqual(pixels(west));
   });
 
   it('leaves traps, dug holes, darkness, stairs, and furniture as they were', () => {

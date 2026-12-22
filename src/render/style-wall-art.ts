@@ -4,50 +4,77 @@
 import { hash01, inQuad, inset, line, pt, shape, type Quad } from './dungeon-quad.ts';
 import { NO_RELIEF, relief, type Stone } from './dungeon-relief.ts';
 import { arch, coursed, deep, rock, TIMBER, type Art } from './style-art.ts';
+import { noise, seedOf } from './pixel/texel.ts';
 
-const NICHE_ROWS = [
-  [0.16, 0.38],
-  [0.56, 0.78],
-] as const;
-const NICHE_COLS = [
-  [0.09, 0.44],
-  [0.56, 0.91],
-] as const;
 function cryptMasonry(q: Quad, key: string): Art {
   const c = coursed(q, key, [0, 1 / 3, 2 / 3, 1], 2);
   const r = relief(q, c.stones, { lit: 'top', grime: true, cracks: true });
   return { detail: { lines: c.lines, patches: '', relief: r } };
 }
 
-/** Two rows of burial niches, most holding a skull and long bones, the rest only dust. */
+/** The same niche positions and remains as the pixel view, in the wall's own coordinates. */
 function cryptWall(q: Quad, key: string): Art {
+  const seed = seedOf(key);
   const niches: string[] = [];
-  const lintels: string[] = [];
+  const rims: string[] = [];
   const bones: string[] = [];
-  NICHE_ROWS.forEach(([v0, v1], r) =>
-    NICHE_COLS.forEach(([u0, u1], c) => {
-      niches.push(shape(inset(q, u0, u1, v0, v1)));
-      lintels.push(shape(inset(q, u0, u1, v0 - 0.025, v0)));
-      const pick = hash01(`${key}:niche${r}${c}`);
-      if (pick >= 0.8) return;
-      const skull = pick < 0.4 ? u0 + 0.08 : u1 - 0.08;
-      bones.push(shape(inset(q, skull - 0.04, skull + 0.04, v1 - 0.12, v1 - 0.02)));
-      bones.push(shape(inset(q, u0 + 0.03, u1 - 0.03, v1 - 0.035, v1 - 0.01)));
-    }),
-  );
-  const lines = [0.47, 0.88].map((v) => line(q, 0, v, 1, v));
-  for (const [v0, v1] of [
-    [0, 0.16],
-    [0.38, 0.56],
-    [0.78, 1],
-  ] as const)
-    lines.push(line(q, 0.5, v0, 0.5, v1));
+  const lines: string[] = [];
+  const shadows: string[] = [];
+  const box = (x: number, y: number, w: number, h: number) =>
+    shape(inset(q, x / 64, (x + w) / 64, y / 64, (y + h) / 64));
+  const point = (x: number, y: number) => pt(inQuad(q, x / 64, y / 64));
+  for (const row of [0, 1]) {
+    const base = 24 + row * 28;
+    const spring = base - 7;
+    lines.push(line(q, 0, (base + 3) / 64, 1, (base + 3) / 64));
+    lines.push(line(q, 0.5, (base - 24) / 64, 0.5, (base + 3) / 64));
+    for (const col of [0, 1]) {
+      const mid = 16 + col * 32;
+      const opening = (r: number) => arch(q, mid / 64, r / 64, spring / 64, r / 64, base / 64);
+      const hollow = opening(11);
+      niches.push(hollow);
+      lines.push(hollow, opening(15));
+      shadows.push(opening(12), box(mid - 14, base + 1, 28, 1.5));
+      rims.push(box(mid - 14, base, 28, 1), box(mid - 3, spring - 15, 6, 3));
+      for (let i = 0; i <= 7; i++) {
+        const a = (i * Math.PI) / 7;
+        const edge = (r: number) => point(mid + r * Math.cos(a), spring - r * Math.sin(a));
+        lines.push('M' + edge(11) + 'L' + edge(15));
+      }
+      const pick = noise(seed, row, col, 3);
+      if (pick >= 0.8) continue;
+      const skull = mid + (pick < 0.4 ? -5 : 5);
+      const bundle = mid + (pick < 0.4 ? -1 : -8);
+      bones.push(box(bundle, base - 2, 9, 1), box(bundle + 2, base - 4, 5, 1));
+      const outline = [
+        [-3, 3],
+        [-3, 7],
+        [-2, 8],
+        [2, 8],
+        [3, 7],
+        [3, 3],
+        [1.7, 2],
+        [1.7, 0.6],
+        [-1.7, 0.6],
+        [-1.7, 2],
+      ] as const;
+      bones.push('M' + outline.map(([x, h]) => point(skull + x, base - h)).join('L') + 'Z');
+      // Opposite winding cuts the eye sockets and nose out of the pale silhouette.
+      for (const offset of [-2.25, 0.65]) bones.push(box(skull + offset, base - 3, 1.6, -1.8));
+      bones.push(box(skull - 0.4, base - 1.8, 0.8, -1.2));
+    }
+  }
   const hollows = niches.join('');
   return {
     detail: {
       lines: lines.join(''),
       patches: hollows,
-      relief: { ...NO_RELIEF, undersides: hollows, bevels: lintels.join(''), grime: deep(hollows) },
+      relief: {
+        ...NO_RELIEF,
+        undersides: shadows.join(''),
+        bevels: rims.join(''),
+        grime: [...deep(hollows), hollows, box(0, 56, 64, 8)],
+      },
     },
     accent: bones.join(''),
     accentColor: '#d8ccae',

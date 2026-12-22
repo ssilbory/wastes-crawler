@@ -430,9 +430,10 @@ test.describe('on a phone', () => {
     const stage = await page.locator('.dungeon-main').boundingBox();
     if (!view || !mapButton || !stage) throw new Error('Dungeon scene did not render');
     expect(view.width).toBeCloseTo(stage.width, 0);
-    expect(mapButton.width).toBeGreaterThanOrEqual(150);
+    expect(mapButton.width).toBeGreaterThanOrEqual(90);
+    expect(mapButton.x).toBeGreaterThan(view.x + view.width * 0.65);
     expect(mapButton.x).toBeLessThan(view.x + view.width);
-    expect(mapButton.y).toBeGreaterThan(view.y);
+    expect(mapButton.y).toBeCloseTo(stage.y, 0);
     expect(mapButton.y + mapButton.height).toBeLessThan(view.y + view.height);
     const forward = page.getByRole('button', { name: 'Forward' });
     const pad = await forward.boundingBox();
