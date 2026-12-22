@@ -131,6 +131,14 @@
 .exploration button.map-preview {
   position: absolute;
   z-index: 1;
+  top: 0;
+  right: 0;
+  width: max(44px, min(168px, 31cqw, 100cqh));
+  padding: 3px;
+  background: rgb(24 26 29 / 80%);
+}
+
+.wastes-exploration button.map-preview {
   top: calc((100cqh - var(--scene-width) * 3 / 4) / 2 + var(--minimap-gap));
   /* Use the open space beside the view when it fits. On narrow screens, overlay its corner. */
   right: max(
@@ -138,12 +146,10 @@
     calc((100cqw - var(--scene-width)) / 2 - var(--minimap-width) - var(--minimap-gap))
   );
   width: var(--minimap-width);
-  padding: 3px;
-  background: rgb(24 26 29 / 80%);
 }
 
 .exploration .map-preview .automap {
-  max-height: 150px;
+  max-height: max(34px, min(150px, 100cqh - 10px));
   background: transparent;
 }
 

@@ -65,6 +65,7 @@
   fill: #bbb7a6;
 }
 
+.dungeon-view .bones .line.enamel,
 .dungeon-view :is(.transit-display, .shop-display, .relay-display) .line.enamel {
   fill: none;
   stroke: #bbb7a6;
@@ -78,6 +79,7 @@
   fill: #ac874b;
 }
 
+.dungeon-view .bones .shadow,
 .dungeon-view :is(.transit-display, .shop-display, .relay-display) .shadow {
   fill: #191e21;
 }

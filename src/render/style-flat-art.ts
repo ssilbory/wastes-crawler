@@ -1,6 +1,6 @@
 // The smooth-shapes view's floors and ceilings for styled dungeons (style-view.ts), laid in a quad
 // turned to the world (`turned`), so a channel or a runner keeps its way as the party turns.
-import { hash01, inset, line, shape, type Quad } from './dungeon-quad.ts';
+import { hash01, inQuad, inset, line, shape, type Quad } from './dungeon-quad.ts';
 import { grain, NO_RELIEF, relief, type Stone } from './dungeon-relief.ts';
 import type { DungeonViewStyle } from '../data/schemas/index.ts';
 import { rock, TIMBER, type Art } from './style-art.ts';
@@ -48,14 +48,34 @@ function cryptFloor(q: Quad, key: string, turn = 0): Art {
     shape(inset(q, 0.06, 0.44, 0.06, 0.94)),
     shape(inset(q, 0.56, 0.94, 0.06, 0.94)),
   ];
+  const leaves: string[] = [];
+  for (const slab of slabs) {
+    const u = slab.u0 + 0.25;
+    leaves.push(shape(inset(q, u - 0.006, u + 0.006, 0.2, 0.77)));
+    for (let i = 0; i < 4; i++) {
+      const v = (21 + i * 9) / 64;
+      for (const side of [-1, 1]) {
+        if (hash01(slab.key + ':leaf' + i + ':' + side) < 0.18) continue;
+        const tip = u + side * 0.11;
+        leaves.push(
+          shape([
+            inQuad(q, u, v),
+            inQuad(q, tip, v - 0.11),
+            inQuad(q, tip, v - 0.08),
+            inQuad(q, u, v + 0.03),
+          ]),
+        );
+      }
+    }
+  }
   return {
     detail: {
       lines: lines.join(''),
-      patches: '',
+      patches: leaves.join(''),
       relief: relief(
         turned(q, (4 - (turn % 4)) % 4),
         slabs.map((s) => unturned(s, turn)),
-        { lit: 'near', grime: false, cracks: true },
+        { lit: 'near', grime: false, cracks: false },
       ),
     },
   };
@@ -63,10 +83,17 @@ function cryptFloor(q: Quad, key: string, turn = 0): Art {
 
 /** A ribbed vault: two ribs crossing corner to corner, a boss where they meet. */
 const cryptCeiling = (q: Quad): Art => ({
-  detail: plain(
-    [line(q, 0, 0, 1, 1), line(q, 1, 0, 0, 1)],
-    [shape(inset(q, 0.44, 0.56, 0.44, 0.56))],
-  ),
+  detail: {
+    lines: line(q, 0, 0, 1, 1) + line(q, 1, 0, 0, 1) + shape(inset(q, 0.41, 0.59, 0.41, 0.59)),
+    patches: shape(inset(q, 0.46, 0.54, 0.46, 0.54)),
+    relief: {
+      ...NO_RELIEF,
+      bevels:
+        [q, turned(q, 1)]
+          .map((r) => shape([r[0], inQuad(r, 0.06, 0), r[2], inQuad(r, 0.94, 1)]))
+          .join('') + shape(inset(q, 0.41, 0.59, 0.41, 0.59)),
+    },
+  },
 });
 
 /** Boards running the length of the cell, butt-jointed, one now and then darker. */

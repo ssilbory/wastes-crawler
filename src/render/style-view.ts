@@ -1,6 +1,6 @@
 // Styled dungeons' first-person look (docs/presentation-plan.md, Dungeon looks): a dungeon's `view`
 // style restyles its walls, floors, ceilings, and the wall round each door, in both graphics modes.
-// Traps, dug holes, darkness, stairs, occupants, furniture, and the light stay as dungeonView draws
+// Traps, dug holes, darkness, stairs, occupants, and the light stay as dungeonView draws
 // them. The pixel textures are in pixel/style-walls.ts and pixel/style-flats.ts.
 import type { EdgeKind } from '../data/dungeon-map.ts';
 import type { DungeonViewStyle } from '../data/schemas/index.ts';
@@ -11,6 +11,7 @@ import type { World } from '../game/world/types.ts';
 import { FACINGS, type Cell, type Facing } from '../rules/grid.ts';
 import { lightness, type Panel } from './dungeon-panel.ts';
 import { dungeonView } from './dungeon-view.ts';
+import { CRYPT_BONES } from './furniture-art.ts';
 import { FLAT_ART, turned } from './style-flat-art.ts';
 import type { Art } from './style-art.ts';
 import { WALL_ART } from './style-wall-art.ts';
@@ -46,14 +47,21 @@ const paint = (p: Panel, art: Art): Panel => ({
 export function stylePanel(style: DungeonViewStyle, p: Panel, turn: number): Panel {
   const q = p.quad;
   const tone = TONES[style];
+  if (style === 'crypt' && p.furniture?.kind === 'bones')
+    return { ...p, fill: '#cfbd98', furniture: { ...p.furniture, parts: CRYPT_BONES } };
   if (!q) return p;
   switch (p.kind) {
-    case 'wall':
+    case 'wall': {
+      // On the right the near edge comes first, but the niches start at the far edge.
+      const flip = style === 'crypt' && q[0][0] > q[1][0];
+      const art = WALL_ART[style].wall(flip ? [q[1], q[0], q[3], q[2]] : q, p.seed);
       return {
-        ...paint(p, WALL_ART[style].wall(q, p.seed)),
+        ...paint(p, art),
+        ...(flip ? { surfaceFlipX: true } : {}),
         surface: `${style}-wall`,
         fill: fill(p, tone.wall),
       };
+    }
     case 'door':
       return {
         ...paint(p, WALL_ART[style].masonry(q, p.seed)),

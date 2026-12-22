@@ -39,6 +39,8 @@ export interface Panel {
     | 'relay-door';
   /** View rotation in quarter turns for world-aligned floors and ceilings. */
   surfaceTurn?: number;
+  /** Reverse the texture across a wall without reversing its depth. */
+  surfaceFlipX?: boolean;
   /** Paint, a strip light, or a door indicator in the smooth-shapes view. */
   accent?: string;
   accentColor?: string;

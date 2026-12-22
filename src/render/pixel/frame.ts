@@ -93,7 +93,7 @@ export function drawSurface(f: Frame, p: Panel): void {
   const seed = surfaceSeed(p);
   const turn = p.surfaceTurn ?? 0;
   const swapAxes = turn % 2 !== 0;
-  const flipU = turn === 1 || turn === 2;
+  const flipU = p.surfaceFlipX || turn === 1 || turn === 2;
   const flipV = turn === 2 || turn === 3;
   const shade = facing(p);
   const uv: [number, number] = [0, 0];
