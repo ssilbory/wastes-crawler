@@ -1,3 +1,4 @@
+import defaults from '../data/content/settings-defaults.json' with { type: 'json' };
 import { checkAtmosphere } from './atmosphere.ts';
 import { expect, test } from '@playwright/test';
 import { edit, startAtBarrow } from './barrow.ts';
@@ -30,3 +31,51 @@ for (const [style, dungeon, level, x, y, facing] of LOOKS) {
     if (style === 'waterworks') await checkAtmosphere(page, view, style);
   });
 }
+
+test.describe('returning to a dungeon entrance', () => {
+  test.use({ hasTouch: true, reducedMotion: 'reduce' });
+  for (const graphics of ['pixel', 'vector']) {
+    for (const [style, dungeon, level, x, y, facing] of LOOKS.slice(1)) {
+      test(`${style} survives turns and a reload in ${graphics}`, async ({ page }, info) => {
+        await page.addInitScript(
+          (s) => localStorage.setItem('wastes-crawler.settings', JSON.stringify(s)),
+          { ...defaults.settings, graphics, flicker: 'off', textSize: 'large' },
+        );
+        await startAtBarrow(page);
+        await page.getByRole('button', { name: 'Enter The Old Barrow' }).click();
+        await edit(
+          page,
+          `Object.assign(save.dungeon, ${JSON.stringify({ dungeon, level, at: { x, y }, facing })});`,
+        );
+        const view = page.getByRole('img', { name: 'Dungeon view' });
+        const turn = page.getByRole('button', { name: 'Turn left', exact: true });
+        const entry = await view.screenshot({ path: info.outputPath('entry.png') });
+        await turn.tap();
+        for (const key of 'aaddd') await page.keyboard.press(key);
+        expect(await view.screenshot()).toEqual(entry);
+        await page.reload();
+        await page.getByRole('button', { name: 'Continue journey' }).click();
+        expect(await view.screenshot()).toEqual(entry);
+        if (graphics === 'vector')
+          await expect(view).toHaveScreenshot('look-' + style + '-vector.png');
+        for (const [width, height] of [
+          [1024, 576],
+          [320, 568],
+          [568, 320],
+          [667, 375],
+        ] as const) {
+          await page.setViewportSize({ width, height });
+          await expect(view).toBeInViewport({ ratio: 1 });
+          await expect(turn).toBeInViewport({ ratio: 1 });
+          const scene = await view.boundingBox();
+          const map = await page.getByRole('button', { name: 'Expand dungeon map' }).boundingBox();
+          const controls = await page.locator('.dungeon-controls').boundingBox();
+          if (!scene || !map || !controls) throw new Error('Missing dungeon controls');
+          expect(scene.height).toBeGreaterThanOrEqual(44);
+          expect(map.y + map.height).toBeLessThanOrEqual(controls.y);
+          await page.screenshot({ path: info.outputPath(String(width) + '.png') });
+        }
+      });
+    }
+  }
+});

@@ -1,13 +1,12 @@
 // Helpers the styled dungeons' smooth-shapes art shares (style-wall-art.ts, style-flat-art.ts):
 // coursed blocks, arches, a hollow's shadow, and rough rock, laid inside a panel's quad.
+import type { Panel } from './dungeon-panel.ts';
 import { hash01, inQuad, line, pt, type Quad } from './dungeon-quad.ts';
 import { NO_RELIEF, type Relief, type Stone } from './dungeon-relief.ts';
 
 /** A surface's lines, patches, and relief, and the paint in its own colour over them. */
-export interface Art {
+export interface Art extends Pick<Panel, 'accent' | 'accentColor' | 'trim'> {
   detail: { lines: string; patches: string; relief: Relief };
-  accent?: string;
-  accentColor?: string;
 }
 
 export const TIMBER = '#5e4027';
@@ -90,4 +89,14 @@ export function rock(q: Quad, key: string): Art['detail'] {
       undersides: dark.join(''),
     },
   };
+}
+
+/** Place smooth details on the same 64-unit grid as the pixel textures. */
+export function face(q: Quad) {
+  const at = (x: number, y: number) => pt(inQuad(q, x / 64, y / 64));
+  const polygon = (...points: [number, number][]) =>
+    'M' + points.map(([x, y]) => at(x, y)).join('L') + 'Z';
+  const box = (x: number, y: number, w: number, h: number) =>
+    polygon([x, y], [x + w, y], [x + w, y + h], [x, y + h]);
+  return { box, polygon, at };
 }

@@ -20,11 +20,11 @@ describe('styled dungeon textures (src/render/pixel/style-*.ts)', () => {
     ['crypt masonry', walls.cryptMasonry, [MAT.chalk, MAT.mortar]],
     ['crypt niches', walls.cryptWall, [MAT.chalk, MAT.mortar, MAT.stone]],
     ['keep masonry', walls.keepMasonry, [MAT.wood, MAT.stone, MAT.mortar]],
-    ['keep posts', walls.keepWall, [MAT.wood, MAT.stone, MAT.mortar]],
+    ['keep posts', walls.keepWall, [MAT.wood, MAT.stone, MAT.mortar, MAT.iron]],
     ['wet bricks', walls.waterMasonry, [MAT.moss, MAT.mortar, MAT.water, MAT.stone]],
-    ['culvert', walls.waterWall, [MAT.moss, MAT.mortar, MAT.water, MAT.stone]],
+    ['culvert', walls.waterWall, [MAT.moss, MAT.mortar, MAT.water, MAT.stone, MAT.iron]],
     ['rock', walls.mineMasonry, [MAT.stone, MAT.dirt]],
-    ['pit props', walls.mineWall, [MAT.stone, MAT.dirt, MAT.wood]],
+    ['pit props', walls.mineWall, [MAT.stone, MAT.dirt, MAT.wood, MAT.chalk]],
     ['wainscot', walls.libraryMasonry, [MAT.wood]],
     [
       'shelves',
@@ -36,8 +36,8 @@ describe('styled dungeon textures (src/render/pixel/style-*.ts)', () => {
     ['grave slabs', flats.cryptFloor, [MAT.mortar, MAT.stone, MAT.chalk]],
     ['ribbed vault', flats.cryptCeiling, [MAT.chalk, MAT.stone, MAT.ceiling]],
     ['floorboards', flats.keepFloor, [MAT.wood, MAT.iron]],
-    ['joists', flats.keepCeiling, [MAT.wood, MAT.ceiling]],
-    ['channel', flats.waterFloor, [MAT.water, MAT.stone, MAT.flag, MAT.mortar]],
+    ['joists', flats.keepCeiling, [MAT.wood, MAT.ceiling, MAT.iron]],
+    ['channel', flats.waterFloor, [MAT.water, MAT.stone, MAT.flag, MAT.mortar, MAT.moss]],
     ['brick vault', flats.waterCeiling, [MAT.mortar, MAT.moss, MAT.ceiling]],
     ['earth', flats.mineFloor, [MAT.dirt, MAT.stone]],
     ['cap beam', flats.mineCeiling, [MAT.wood, MAT.stone, MAT.dirt]],
@@ -75,6 +75,20 @@ describe('styled dungeon textures (src/render/pixel/style-*.ts)', () => {
     expect(matOf(walls.shrineWall(0.5, 44 / 64, 1))).toBe(MAT.flame);
     expect(matOf(walls.waterWall(0.5, 55 / 64, 1))).toBe(MAT.water);
     expect(matOf(walls.waterWall(36 / 64, 55 / 64, 1))).toBe(MAT.stone);
+  });
+
+  it('keeps the iron straps above the path and the channel open between the curbs', () => {
+    const at = (tex: Tex, x: number, y: number) => tex((x + 0.5) / 64, (y + 0.5) / 64, 1);
+    expect(matOf(at(flats.keepCeiling, 13, 15))).toBe(MAT.iron);
+    expect(matOf(at(flats.keepCeiling, 13, 22))).toBe(MAT.wood);
+    expect(matOf(at(walls.waterWall, 25, 55))).toBe(MAT.iron);
+    for (let y = 0; y < 64; y++) {
+      expect(matOf(at(flats.waterFloor, 32, y))).toBe(MAT.water);
+      for (const x of [20, 43])
+        expect(levelOf(at(flats.mineFloor, x, y))).toBeLessThan(
+          levelOf(at(flats.mineFloor, 32, y)),
+        );
+    }
   });
 
   it('sets each look’s door leaf in its masonry', () => {

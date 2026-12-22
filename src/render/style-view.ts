@@ -37,11 +37,7 @@ function fill(p: Panel, [h, s, dl]: Tone): string {
   return `hsl(${h} ${s}% ${lightness(depth, side && !flat) + dl}%)`;
 }
 
-const paint = (p: Panel, art: Art): Panel => ({
-  ...p,
-  detail: art.detail,
-  ...(art.accent ? { accent: art.accent, accentColor: art.accentColor } : {}),
-});
+const paint = (p: Panel, art: Art): Panel => ({ ...p, ...art });
 
 /** A panel in a look; one the look leaves alone comes back as it was. */
 export function stylePanel(style: DungeonViewStyle, p: Panel, turn: number): Panel {
@@ -52,8 +48,8 @@ export function stylePanel(style: DungeonViewStyle, p: Panel, turn: number): Pan
   if (!q) return p;
   switch (p.kind) {
     case 'wall': {
-      // On the right the near edge comes first, but the niches start at the far edge.
-      const flip = style === 'crypt' && q[0][0] > q[1][0];
+      // Right walls start at the near edge. Keep their features in the same order as head-on.
+      const flip = q[0][0] > q[1][0];
       const art = WALL_ART[style].wall(flip ? [q[1], q[0], q[3], q[2]] : q, p.seed);
       return {
         ...paint(p, art),

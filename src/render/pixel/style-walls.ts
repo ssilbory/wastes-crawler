@@ -1,6 +1,7 @@
 // Pixel textures for the walls of styled dungeons (src/render/style-view.ts). Each look has its
 // masonry, which is also the wall round a door, and its wall: the masonry with its features. Each
 // takes the texel's fractions across (u) and down (v) and the face's seed, as walls.ts does.
+import { saltHeight, volume } from '../style-patterns.ts';
 import { MAT, type Mat } from './palette.ts';
 import { grid, noise, texel } from './texel.ts';
 
@@ -105,10 +106,15 @@ export function keepMasonry(u: number, v: number, seed: number): number {
 
 /** The keep's masonry between two timber posts at the cell's corners. */
 export function keepWall(u: number, v: number, seed: number): number {
-  const x = grid(u);
-  if (grid(v) >= 8 && (x < 4 || x > 59)) {
+  const [x, y] = [grid(u), grid(v)];
+  const side = Math.min(x, 63 - x);
+  if (side < 5 && (y < 8 || (y >= 47 && y < 52))) {
+    const rivet = side === 2 && (y === 3 || y === 49);
+    return texel(MAT.iron, rivet ? 0.87 : y === 7 || y === 51 ? 0.13 : 0.42);
+  }
+  if (y >= 8 && side < 4) {
     const edge = x === 0 || x === 63 || x === 3 || x === 60;
-    return texel(MAT.wood, edge ? 0.18 : 0.44 + (noise(seed, x, grid(v) >> 2, 6) - 0.5) * 0.1);
+    return texel(MAT.wood, edge ? 0.18 : 0.44 + (noise(seed, x, y >> 2, 6) - 0.5) * 0.1);
   }
   return keepMasonry(u, v, seed);
 }
@@ -130,10 +136,15 @@ export function waterWall(u: number, v: number, seed: number): number {
   const [x, y] = [grid(u), grid(v)];
   const d = Math.hypot(x - 31.5, Math.min(0, y - 50));
   if (d < 9 && y < 61) {
+    if (Math.min(x, 63 - x) % 4 === 1) return texel(MAT.iron, y < 50 ? 0.25 : 0.56);
     if (Math.abs(x - 31.5) < 2) return texel(MAT.water, 0.4 + noise(seed, y, 0, 9) * 0.3);
     return texel(MAT.stone, 0.06);
   }
-  if (d < 11.5 && y < 61) return texel(MAT.stone, 0.58 - (y > 50 ? 0.1 : 0));
+  if (d < 12 && y < 61) {
+    if (y > 55) return texel(MAT.moss, 0.45 + fine(seed, x, y));
+    const joint = y === 50 || (y < 50 && ((Math.atan2(50 - y, x - 31.5) * 7) / Math.PI) % 1 < 0.16);
+    return texel(MAT.stone, joint ? 0.2 : d > 11 ? 0.72 : 0.48);
+  }
   return waterMasonry(u, v, seed);
 }
 
@@ -168,6 +179,18 @@ export function mineWall(u: number, v: number, seed: number): number {
   if (y < 6) return timber(seed, x, y, y === 0 || y === 5);
   if ((x >= 2 && x <= 8) || (x >= 55 && x <= 61))
     return timber(seed, y, x, x === 2 || x === 8 || x === 55 || x === 61);
+  const dx = Math.min(x, 63 - x);
+  const brace = dx + y;
+  if (dx >= 9 && brace >= 22 && brace <= 27)
+    return timber(seed, y, brace, brace === 22 || brace === 27);
+  if (dx >= 9) {
+    const i = (x - 8) >> 3;
+    const t = ((x - 8) % 8) / 8;
+    const vein = saltHeight(seed, i) * (1 - t) + saltHeight(seed, i + 1) * t;
+    const d = Math.abs(vein - y);
+    if (d < 1.2 + noise(seed, x, y, 39))
+      return texel(MAT.chalk, 0.71 - d * 0.16 + fine(seed, x, y));
+  }
   return mineMasonry(u, v, seed);
 }
 
@@ -188,16 +211,17 @@ export function libraryWall(u: number, v: number, seed: number): number {
   const [x, y] = [grid(u), grid(v)];
   const shelf = Math.floor(y / SHELF);
   const ly = y % SHELF;
-  if (x < 3 || x > 60 || ly < 3) return texel(MAT.wood, ly === 2 || x === 2 ? 0.52 : 0.3);
-  const width = (n: number) => 2 + Math.floor(noise(seed, shelf, n, 15) * 3);
-  let [from, book] = [3, 0];
-  for (let w = width(0); from + w <= x; w = width(++book)) from += w;
-  const pick = noise(seed, shelf, book, 16);
-  const top = 4 + Math.floor(noise(seed, shelf, book, 17) * 6);
-  if (pick > 0.92 || ly < top) return texel(MAT.wood, 0.07);
-  if (x === from) return texel(MAT.wood, 0.1);
-  if (ly === top + 2 || ly === SHELF - 3) return texel(MAT.gold, 0.62);
-  return texel(SPINES[Math.floor(pick * SPINES.length)] as Mat, 0.3 + fine(seed, x, y));
+  const col = (x % 32) - 3;
+  if (ly < 3 || col < 0 || col >= 25) {
+    const edge = ly === 0 || col === -3;
+    return texel(MAT.wood, edge ? 0.61 : ly === 2 ? 0.13 : 0.32 + fine(seed, x, y));
+  }
+  const { pick, top, gilt } = volume(seed, shelf, Math.floor(col / 5) + 5 * (x >> 5));
+  const side = col % 5;
+  if (pick > 0.92 || ly < top || side === 0) return texel(MAT.wood, 0.065);
+  if (gilt && (ly === top + 2 || ly === 18)) return texel(MAT.gold, side === 1 ? 0.85 : 0.53);
+  const tone = side === 1 ? 0.54 : side === 4 ? 0.22 : 0.39;
+  return texel(SPINES[Math.floor(pick * SPINES.length)] as Mat, tone + fine(seed, x, y));
 }
 
 /** Carved stone: a frieze of chevrons, smooth blocks, and a moulded plinth. */
@@ -216,11 +240,22 @@ export function shrineMasonry(u: number, v: number, seed: number): number {
 /** The carved masonry with an arched alcove where embers glow in a bowl. */
 export function shrineWall(u: number, v: number, seed: number): number {
   const [x, y] = [grid(u), grid(v)];
-  const d = Math.hypot(x - 31.5, Math.min(0, y - 32));
-  if (y > 52 || y < 20 || d > 12) return shrineMasonry(u, v, seed);
-  if (d > 10 || y > 50) return texel(MAT.ochre, 0.6);
-  if (y >= 46 && Math.abs(x - 31.5) < 6) return texel(MAT.iron, y === 46 ? 0.5 : 0.3);
-  if (y >= 43 && Math.abs(x - 31.5) < 5)
-    return texel(MAT.flame, 0.6 + noise(seed, x, y, 18) * 0.35);
-  return texel(MAT.ochre, 0.08 + Math.max(0, y - 30) * 0.018);
+  const dx = x - 31.5;
+  const a = Math.abs(dx);
+  const d = Math.hypot(dx, Math.min(0, y - 32));
+  if (y >= 51 && y <= 54 && a < 17)
+    return texel(MAT.stone, y === 51 ? 0.78 : y === 54 ? 0.19 : 0.44);
+  if (y > 50 || d > 16) return shrineMasonry(u, v, seed);
+  if (d >= 10) {
+    const joint = y === 32 || (y < 32 && ((Math.atan2(32 - y, dx) * 9) / Math.PI) % 1 < 0.12);
+    if (joint) return texel(MAT.mortar, 0.4);
+    if (d < 11 || d > 15) return texel(MAT.ochre, d < 11 ? 0.32 : 0.75);
+    const key = y < 32 && a < 3;
+    return texel(MAT.stone, (key ? 0.79 : d < 12 ? 0.36 : 0.56) + fine(seed, x, y));
+  }
+  if (y >= 46 && a < Math.max(3, 8 - (y - 46))) return texel(MAT.iron, y === 46 ? 0.57 : 0.22);
+  const coal = noise(seed, x, y, 18);
+  if (y < 46 && y >= 43 && a < 6 && (y > 43 || coal > 0.36))
+    return texel(MAT.flame, 0.49 + coal * 0.45);
+  return texel(MAT.ochre, 0.07 + Math.max(0, 14 - Math.hypot(dx, y - 45)) * 0.028);
 }

@@ -161,6 +161,20 @@ The minimap sits under the right end of the status bar, independent of
 the dungeon image. It shrinks on narrow screens to leave the middle of
 the view clear. Tap it to expand the map.
 
+### F2b. Five more dungeon entrances
+
+In both graphics modes, iron straps fasten the joists in Ashgate Keep.
+At the Mire Vats, water runs through barred drains and between chipped
+curbs stained green at the waterline. In the Salt Mines of Karsh, pale
+salt seams cross the rock between rough timber braces. Paired wheel ruts
+cut into the dirt. The Night Archive has gilt book spines and a worn,
+woven runner. Carved arches and raised sills frame the existing ember
+bowls at Ember Shrine. The bowls add no light to the path.
+
+These details follow each dungeon's style. Turning towards a wall keeps
+its shelves, seams and masonry in place. The entrance comparisons in
+`e2e/dungeon-looks.spec.ts` cover both graphics modes.
+
 ## V5: combat mechanics
 
 Each with Sam's ruling in `docs/rules-adaptation.md` (Formation rules) before code.
@@ -343,7 +357,7 @@ Pixel textures are in `src/render/pixel/style-walls.ts` and `style-flats.ts`, an
 its cell and side as its seed, so each wall of a square differs. Floors and ceilings follow the
 world as the party turns, and in an east-west corridor they turn a quarter so a channel, a
 runner, ruts, or boards run along it. The embers glow on their own and leave the light's tint
-alone. `e2e/dungeon-looks.spec.ts` holds one entrance screenshot per look.
+alone. `e2e/dungeon-looks.spec.ts` holds entrance screenshots for all six looks.
 
 ## Chrome Wastes: Old Transit Hub prototype
 

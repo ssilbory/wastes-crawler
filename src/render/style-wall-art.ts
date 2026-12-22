@@ -3,7 +3,8 @@
 // recede with it. Variation comes from a hash of the cell and side, so a cell's walls differ.
 import { hash01, inQuad, inset, line, pt, shape, type Quad } from './dungeon-quad.ts';
 import { NO_RELIEF, relief, type Stone } from './dungeon-relief.ts';
-import { arch, coursed, deep, rock, TIMBER, type Art } from './style-art.ts';
+import { ironwork, libraryWall, mineWall, shrineAlcove } from './style-fixtures.ts';
+import { arch, coursed, deep, face, rock, TIMBER, type Art } from './style-art.ts';
 import { noise, seedOf } from './pixel/texel.ts';
 
 function cryptMasonry(q: Quad, key: string): Art {
@@ -20,9 +21,7 @@ function cryptWall(q: Quad, key: string): Art {
   const bones: string[] = [];
   const lines: string[] = [];
   const shadows: string[] = [];
-  const box = (x: number, y: number, w: number, h: number) =>
-    shape(inset(q, x / 64, (x + w) / 64, y / 64, (y + h) / 64));
-  const point = (x: number, y: number) => pt(inQuad(q, x / 64, y / 64));
+  const { box, at: point } = face(q);
   for (const row of [0, 1]) {
     const base = 24 + row * 28;
     const spring = base - 7;
@@ -93,6 +92,7 @@ function keepMasonry(q: Quad, key: string, posts = ''): Art {
     },
     accent: shape(inset(q, 0, 1, 0, PLATE)) + posts,
     accentColor: TIMBER,
+    ...(posts ? { trim: ironwork(q, false) } : {}),
   };
 }
 
@@ -132,30 +132,28 @@ function waterMasonry(q: Quad, key: string): Art {
 /** The wet masonry with a culvert's arched mouth at its foot. */
 function waterWall(q: Quad, key: string): Art {
   const m = waterMasonry(q, key);
-  const mouth = arch(q, 0.5, 0.14, 0.78, 0.14, 0.95);
-  const r = m.detail.relief;
+  const { box } = face(q);
+  const mouth = arch(q, 0.5, 9 / 64, 50 / 64, 9 / 64, 61 / 64);
+  const rim = arch(q, 0.5, 12 / 64, 50 / 64, 12 / 64, 61 / 64);
+  const bars = [25, 29, 34, 38]
+    .map((x) => {
+      const y = Math.abs(x - 32) > 4 ? 44 : 42;
+      return box(x, y, 1.3, 61 - y);
+    })
+    .join('');
   return {
     ...m,
     detail: {
       ...m.detail,
-      patches: m.detail.patches + mouth,
-      relief: {
-        ...r,
-        bevels: r.bevels + arch(q, 0.5, 0.18, 0.78, 0.18, 0.95),
-        undersides: r.undersides + mouth,
-        grime: [...r.grime, ...deep(mouth)],
-      },
+      lines: m.detail.lines + rim + mouth,
+      relief: { ...m.detail.relief, bevels: m.detail.relief.bevels + rim },
     },
+    trim: [
+      { color: '#141b1b', path: mouth },
+      { color: '#376b76', path: box(30, 46, 4, 15) },
+      { color: '#797971', path: bars },
+    ],
   };
-}
-/** The rock propped by two timber posts under a cap beam. */
-function mineWall(q: Quad, key: string): Art {
-  const props = [
-    inset(q, 0, 1, 0, 0.09),
-    inset(q, 0.03, 0.13, 0.09, 1),
-    inset(q, 0.87, 0.97, 0.09, 1),
-  ];
-  return { detail: rock(q, key), accent: props.map(shape).join(''), accentColor: TIMBER };
 }
 
 /** Wainscot: framed panels of dark wood, each field raised and lit along its top. */
@@ -170,40 +168,6 @@ function libraryMasonry(q: Quad, key: string): Art {
     }
   const r = relief(q, fields, { lit: 'top', grime: false, cracks: false });
   return { detail: { lines: lines.join(''), patches: '', relief: r } };
-}
-
-const SHELVES = [0, 1, 2].map((k) => [(21 * k + 3) / 64, (21 * k + 21) / 64] as const);
-const [SIDE, OTHER_SIDE] = [0.047, 0.953];
-
-/** Shelves of books, spines of many heights, a few paler and the odd one missing. */
-function libraryWall(q: Quad, key: string): Art {
-  const lines = [line(q, SIDE, 0, SIDE, 1), line(q, OTHER_SIDE, 0, OTHER_SIDE, 1)];
-  const backs: string[] = [];
-  const books: string[] = [];
-  const pale: string[] = [];
-  SHELVES.forEach(([v0, v1], s) => {
-    lines.push(line(q, 0, v0, 1, v0), line(q, 0, v1, 1, v1));
-    backs.push(shape(inset(q, SIDE, OTHER_SIDE, v0, v1)));
-    for (let u = SIDE, b = 0; u < 0.92; b++) {
-      const width = 0.03 + hash01(`${key}:w${s}:${b}`) * 0.035;
-      const pick = hash01(`${key}:b${s}:${b}`);
-      const top = v0 + 0.02 + hash01(`${key}:t${s}:${b}`) * 0.08;
-      const spine = shape(inset(q, u, Math.min(u + width, OTHER_SIDE), top, v1));
-      if (pick < 0.92) books.push(spine);
-      if (pick < 0.35) pale.push(spine);
-      lines.push(line(q, u, top, u, v1));
-      u += width;
-    }
-  });
-  return {
-    detail: {
-      lines: lines.join(''),
-      patches: backs.join(''),
-      relief: { ...NO_RELIEF, lights: pale.join('') },
-    },
-    accent: books.join(''),
-    accentColor: '#6d3326',
-  };
 }
 
 /** Carved stone: a frieze of chevrons, smooth blocks, and a moulded plinth. */
@@ -221,30 +185,14 @@ function shrineMasonry(q: Quad, key: string): Art {
   };
 }
 
-/** The carved masonry with an arched alcove where embers glow in a bowl. */
-function shrineWall(q: Quad, key: string): Art {
-  const m = shrineMasonry(q, key);
-  const alcove = arch(q, 0.5, 0.16, 0.5, 0.18, 0.8);
-  return {
-    detail: {
-      ...m.detail,
-      patches: alcove + shape(inset(q, 0.4, 0.6, 0.72, 0.78)),
-      relief: {
-        ...m.detail.relief,
-        undersides: m.detail.relief.undersides + alcove,
-        grime: deep(alcove),
-      },
-    },
-    accent: shape(inset(q, 0.42, 0.58, 0.67, 0.73)),
-    accentColor: '#e8742f',
-  };
-}
-
 export const WALL_ART = {
   crypt: { masonry: cryptMasonry, wall: cryptWall },
   keep: { masonry: (q: Quad, key: string) => keepMasonry(q, key), wall: keepWall },
   waterworks: { masonry: waterMasonry, wall: waterWall },
   mine: { masonry: (q: Quad, key: string): Art => ({ detail: rock(q, key) }), wall: mineWall },
   library: { masonry: libraryMasonry, wall: libraryWall },
-  shrine: { masonry: shrineMasonry, wall: shrineWall },
+  shrine: {
+    masonry: shrineMasonry,
+    wall: (q: Quad, key: string) => shrineAlcove(q, shrineMasonry(q, key)),
+  },
 } as const;
