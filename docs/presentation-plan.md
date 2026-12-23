@@ -12,7 +12,7 @@ read.
   generated in code: SVG geometry from `src/render/`, drawn by `src/ui/`. If
   generated art doesn't hold up, the fallback is images made from prompts to
   an image model, checked into the repo with their prompts. The Chrome crawl
-  portraits follow [ADR 0006](decisions/0006-generated-encounter-art.md).
+  and fantasy encounter portraits follow [ADR 0006](decisions/0006-generated-encounter-art.md).
   No third-party art packs.
 - **Layers stay as they are.** `src/render/` returns plain drawing data
   (points, path strings, colors) and stays covered at 100%. `src/ui/` only
@@ -174,6 +174,28 @@ bowls at Ember Shrine. The bowls add no light to the path.
 These details follow each dungeon's style. Turning towards a wall keeps
 its shelves, seams and masonry in place. The entrance comparisons in
 `e2e/dungeon-looks.spec.ts` cover both graphics modes.
+
+### F3a. Fantasy encounter portraits and formations
+
+The 69 wandering tables use 118 distinct monster IDs. Fixed dungeon
+guards and garrisons add 16 more. Seven of the 118 had portraits.
+The two most frequent gaps were the Beastman Trooper (25 group entries)
+and Predator Beastman (10). Both now have full-body portraits, bringing
+the table total to nine. The trooper carries a war axe and has a ram's
+horns. The predator carries a longsword and has a mountain lion's profile.
+These are examples of herd and predator stock. The remaining creatures
+keep their silhouettes.
+
+The dungeon shows up to five foes per row. A lone figure behind three
+or five stands in a gap between shoulders. When a group exceeds the
+display limit, the encounter text gives the number out of view and the
+total. Pitch darkness hides both the figures and this additional count.
+
+The overland card tries each distinct portrait in formation order until
+one loads. The description stands alone if all fail. In a dungeon, a
+missing image leaves the creature's silhouette in its original slot.
+The main choices and Journal stay together below the description.
+On short landscape screens the dungeon view sits beside the choices.
 
 ## V5: combat mechanics
 

@@ -54,6 +54,62 @@
   opacity: 0.5;
 }
 
+@media (max-width: 760px), (max-height: 600px) {
+  .map-screen .pop-out:has(> .pop-out-card > .encounter) {
+    padding: 2px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .pop-out-card > .encounter {
+    padding: 4px;
+  }
+
+  .pop-out-card .encounter-body > h2 {
+    display: none;
+  }
+
+  /* Leave room for the decision even when all eight members have conditions. */
+  .exploration:has(.encounter) .exploration-party .party-strip ul {
+    max-height: 24dvh;
+    overflow-y: auto;
+    grid-template-columns: repeat(auto-fit, minmax(min(8rem, 48%), 1fr));
+  }
+
+  .encounter .encounter-choice > button {
+    flex: 1 1 0;
+    line-height: 1.1;
+    padding: 2px 5px;
+  }
+
+  .encounter-body p {
+    margin: 0;
+  }
+
+  .encounter-body .encounter-illustrated {
+    display: flow-root;
+  }
+
+  .encounter-illustrated img {
+    float: left;
+    margin-right: 8px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 440px) {
+  .pop-out-card > .encounter:has(.encounter-illustrated) {
+    position: relative;
+    padding-left: 108px;
+  }
+
+  .encounter-illustrated img {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    max-height: calc(100% - 8px);
+    object-fit: contain;
+  }
+}
+
 .encounter p {
   font-weight: 600;
 }
