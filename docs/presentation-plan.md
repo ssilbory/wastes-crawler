@@ -210,6 +210,22 @@ Reduced motion hides that layer. Figures, trap marks and magical
 darkness mask the effects. See `e2e/encounter-light.spec.ts` for
 the three scenes in both graphics modes.
 
+### F4a. Dungeon map and key
+
+Sam’s choices for the fantasy map apply to both graphics modes.
+
+- Tap explored floor to walk. Tap a mark to inspect it. Walk here
+  appears only for a known route to a different explored square.
+- One symbol and a small plus mark overlapping discoveries. Inspecting
+  the square lists them all. Traps take priority. The party arrow stays
+  visible over a marked square.
+- The expanded map frames explored squares, the party, named stairs,
+  located caches and sensed magic. These discoveries reveal no passages.
+  The minimap leaves out furniture and plain floor.
+- The key lists known places with their symbols and directions from the
+  party. On phones, Key opens the list beside the selected details.
+  Choosing a place brings it into view. Party returns to the party.
+
 ## V5: combat mechanics
 
 Each with Sam's ruling in `docs/rules-adaptation.md` (Formation rules) before code.

@@ -34,7 +34,7 @@ import { getSettings } from '../settings-store.ts';
 import { isShortcut } from '../keys.ts';
 import { keysFor, MOVES } from './dungeon-keys.ts';
 import { play } from '../sound.ts';
-import { nearestStairs, walkStep } from '../../game/dungeon/walk.ts';
+import { nearestStairs, walkPath, walkStep } from '../../game/dungeon/walk.ts';
 import { useWalk } from './useWalk.ts';
 import { KeyHelp } from './KeyHelp.tsx';
 import { dungeonKeys } from '../../render/key-help.ts';
@@ -232,6 +232,7 @@ export function DungeonScreen(props: {
               at={s.at}
               dark={dark}
               onClose={closeMap}
+              distance={(cell) => walkPath(w, data, cell)?.length ?? Infinity}
               onPick={walk.walkTo}
             />
           )}
