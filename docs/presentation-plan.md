@@ -259,6 +259,18 @@ A lock or disarm attempt repeats its journal result beside the dungeon
 controls and in the lock prompt if it stays open. If the trap springs
 during an attempt or a deliberate step, include that warning too.
 
+### F5a. Grimcairn
+
+A lantern-lit stair climbs between the cottages to a stepped burial
+cairn. Smaller cairns mark the ridge against blue mountains and mist.
+The pass comes from the Grimcairn coach project and the burial cairns
+from the pilgrimage quest.
+
+The heading keeps the village name as text over the lower left of the
+320 × 72 scene. Phones crop seven pixels from the top and bottom so
+the cairn stays visible above the stairs. The lanterns use Rubblegate's
+glow and stay still with reduced motion.
+
 ## V5: combat mechanics
 
 Each with Sam's ruling in `docs/rules-adaptation.md` (Formation rules) before code.
