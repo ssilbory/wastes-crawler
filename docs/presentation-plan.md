@@ -197,6 +197,19 @@ missing image leaves the creature's silhouette in its original slot.
 The main choices and Journal stay together below the description.
 On short landscape screens the dungeon view sits beside the choices.
 
+### F3b. Creature shadows, channel reflections and embers
+
+In the fantasy pixel view the floor carries the shadow. It tightens
+where the feet meet the ground and breaks into dark bands and glints
+on exposed water in the Mire Vats. The torch still warms the figure
+as it breathes. The smooth view keeps its own shadows and lighting.
+
+In the Ember Shrine a few sparks rise from visible coals within each
+alcove. They share the four-second cycle with the dust and ripples.
+Reduced motion hides that layer. Figures, trap marks and magical
+darkness mask the effects. See `e2e/encounter-light.spec.ts` for
+the three scenes in both graphics modes.
+
 ## V5: combat mechanics
 
 Each with Sam's ruling in `docs/rules-adaptation.md` (Formation rules) before code.

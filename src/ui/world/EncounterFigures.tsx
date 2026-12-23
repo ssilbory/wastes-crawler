@@ -34,7 +34,12 @@ function standingArt(img: HTMLImageElement, foe: PortraitFigure, light: LightVie
   return { url: canvas.toDataURL(), bottom };
 }
 
-function StandingFoe(props: { foe: PortraitFigure; light: LightView; lamps: Lamp[] }) {
+function StandingFoe(props: {
+  foe: PortraitFigure;
+  light: LightView;
+  lamps: Lamp[];
+  pixel: boolean;
+}) {
   const { foe, light, lamps } = props;
   const img = usePortrait(foe.portrait);
   const art = useMemo(
@@ -47,22 +52,26 @@ function StandingFoe(props: { foe: PortraitFigure; light: LightView; lamps: Lamp
   const rise = motion === 'hover' ? Math.round(size * 0.29) : 0;
   return (
     <g class="foe" transform={`translate(${Math.round(x)} ${y + size})`}>
-      <ellipse
-        cx={size / 2}
-        cy={0}
-        rx={size * 0.34}
-        ry={size * 0.048}
-        fill="#070509"
-        opacity={rise ? 0.34 : 0.64}
-      />
-      <ellipse
-        cx={size / 2}
-        cy={0}
-        rx={size * 0.21}
-        ry={size * 0.025}
-        fill="#070509"
-        opacity={rise ? 0.2 : 0.68}
-      />
+      {(!props.pixel || foe.campaign === 'chrome' || rise > 0) && (
+        <>
+          <ellipse
+            cx={size / 2}
+            cy={0}
+            rx={size * 0.34}
+            ry={size * 0.048}
+            fill="#070509"
+            opacity={rise ? 0.34 : 0.64}
+          />
+          <ellipse
+            cx={size / 2}
+            cy={0}
+            rx={size * 0.21}
+            ry={size * 0.025}
+            fill="#070509"
+            opacity={rise ? 0.2 : 0.68}
+          />
+        </>
+      )}
       {art ? (
         <g transform={flip ? `translate(${size} 0) scale(-1 1)` : undefined}>
           <image
@@ -94,6 +103,7 @@ export function EncounterFigures(props: {
   foes: PortraitFigure[];
   light: LightView;
   panels: Panel[];
+  pixel?: boolean;
 }) {
   const lamps = lampsOf(props.panels);
   return (
@@ -104,6 +114,7 @@ export function EncounterFigures(props: {
           foe={foe}
           light={props.light}
           lamps={lamps}
+          pixel={!!props.pixel}
         />
       ))}
     </>
