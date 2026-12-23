@@ -41,13 +41,23 @@ export function LadenPopOut(props: { world: World; hidden: boolean; onChange: ()
 }
 
 /** The freed captive, Too laden, and lock prompts, one at a time, once no earlier ask is open. */
-export function ChoicePopOuts(props: { world: World; blocked: boolean; onChange: () => void }) {
+export function ChoicePopOuts(props: {
+  world: World;
+  blocked: boolean;
+  onChange: () => void;
+  onReport?: (text: string) => void;
+}) {
   const { world: w, blocked, onChange } = props;
   return (
     <>
       {freedOpen(w) && !blocked && <FreedPopOut world={w} onChange={onChange} />}
       <LadenPopOut world={w} hidden={blocked || freedOpen(w)} onChange={onChange} />
-      <LockPopOut world={w} hidden={blocked || ladenOpen(w)} onChange={onChange} />
+      <LockPopOut
+        onReport={props.onReport}
+        world={w}
+        hidden={blocked || ladenOpen(w)}
+        onChange={onChange}
+      />
     </>
   );
 }

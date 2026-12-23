@@ -5,6 +5,7 @@ import type { TownResult } from '../../game/world/services.ts';
 import type { World } from '../../game/world/types.ts';
 import { lockView, type LockAction } from '../../render/lock-view.ts';
 import { data } from '../builder/data.ts';
+import { workResult } from './work-result.ts';
 import { LockArt } from './LockArt.tsx';
 import { PopOut } from './PopOut.tsx';
 
@@ -16,7 +17,12 @@ const by = (a: LockAction) => [a.hand ?? 'no one', a.gear].filter(Boolean).join(
  * popping out on reaching it: disarm its spotted trap, pick the lock, force it, or leave it until
  * the party comes back. Each try takes a turn below ground.
  */
-export function LockPopOut(props: { world: World; hidden: boolean; onChange: () => void }) {
+export function LockPopOut(props: {
+  world: World;
+  hidden: boolean;
+  onChange: () => void;
+  onReport?: ((text: string) => void) | undefined;
+}) {
   const w = props.world;
   const [left, setLeft] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -24,13 +30,20 @@ export function LockPopOut(props: { world: World; hidden: boolean; onChange: () 
   // Walking off it lets it pop out again on coming back.
   useEffect(() => {
     if (view?.at !== left) setLeft(null);
+    setMessage(null);
   }, [view?.at]);
   if (!view || props.hidden || w.encounter || left === view.at) return null;
   const door = view.kind === 'door';
   const turn = w.dungeon ? ', 1 turn' : '';
   const run = (action: () => TownResult) => {
+    const start = w.log.length;
     const r = action();
-    setMessage(r.ok ? null : r.reason);
+    if (!r.ok) setMessage(r.reason);
+    else {
+      const result = props.onReport && workResult(w.log, start, 'check');
+      setMessage(result || null);
+      if (result) props.onReport?.(result);
+    }
     props.onChange();
   };
   const leave = () => {

@@ -199,6 +199,9 @@ test('searches out the secret closet and works on a known trap', async ({ page }
   ]);
   await explore.screenshot({ path: testInfo.outputPath('trap-first.png') });
   await page.getByRole('button', { name: 'Disarm the dart trap (1 turn)' }).click();
+  await expect(page.locator('.work-result')).toHaveText(
+    /(disarms|can't work out|fumbles) the dart trap/,
+  );
   expect(await readJournal(page)).toMatch(/(disarms|can't work out|fumbles) the dart trap/);
 });
 

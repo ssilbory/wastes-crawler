@@ -1,5 +1,6 @@
 // Arena fight sessions: battle setup from the picker screens, and the state the fight screens keep
 // between the player's commands. The game layer does all the rules; this file only sequences them.
+import { fightResults } from '../../render/fight-results.ts';
 import type { DefaultPreset } from '../../data/schemas/index.ts';
 import type { RosterEntry } from '../../game/character/roster.ts';
 import {
@@ -76,6 +77,7 @@ export interface Changes {
   ids: Set<string>;
   /** Attacks and results to replay until the next command. */
   effects?: BattleEffects;
+  results?: ReturnType<typeof fightResults>;
 }
 
 const snapshot = (b: Battle) => new Map(b.combatants.map((c) => [c.id, `${c.hp}:${c.status}`]));
@@ -88,6 +90,7 @@ export function batch(
   const before = snapshot(b);
   const hpBefore = new Map(b.combatants.map((c) => [c.id, c.hp]));
   const logFrom = b.log?.length ?? 0;
+  const reportsFrom = b.reports?.length ?? 0;
   const eventsFrom = b.events?.length ?? 0;
   run();
   const after = snapshot(b);
@@ -95,8 +98,18 @@ export function batch(
   // A win waits while healing magic could still save someone, or mend the wounded, so the
   // player can choose.
   const done = b.outcome !== null && !awaitsRescue(b) && !awaitsMending(b);
+  // Keep the opening result even if several NPCs act before the next command.
+  const reports = b.reports?.slice(reportsFrom) ?? [];
+  const results = fightResults(
+    b,
+    reports.length > 4 ? [...reports.slice(0, 1), ...reports.slice(-3)] : reports,
+  );
+  const effects = battleEffects(b, eventsFrom, hpBefore);
+  effects.signals = new Map(
+    results.flatMap((r) => r.lines.map((line) => [line.id, line.tone] as const)),
+  );
   return {
-    changes: { logFrom, ids, effects: battleEffects(b, eventsFrom, hpBefore) },
+    changes: { logFrom, ids, effects, results },
     result: done ? concludeBattle(b) : null,
   };
 }

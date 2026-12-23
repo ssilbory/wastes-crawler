@@ -6,7 +6,7 @@
 import type { CombatEffect } from '../../data/schemas/index.ts';
 import { roll2d6WithEdge } from '../../rules/advantage.ts';
 import { pcWinsOpposed } from '../../rules/checks.ts';
-import { save } from './saves.ts';
+import type { Resists } from './high-magic.ts';
 import { say } from './log.ts';
 import { bearsHealing, takeHealingStrain } from './healing-strain.ts';
 import { artReady, spendDay, worksNow } from './reactions.ts';
@@ -24,6 +24,7 @@ export function artEffect(
   actor: Combatant,
   e: CombatEffect,
   target: Combatant | undefined,
+  direct: Resists,
 ): boolean {
   const c = actor.caster as CasterState;
   switch (e.kind) {
@@ -36,7 +37,7 @@ export function artEffect(
       if (target) target.flyingRounds = e.scene ? SCENE_ROUNDS : c.level;
       return true;
     case 'petrify':
-      if (target && !save(b, target, e.save).success) {
+      if (target && !direct(target, e.save)) {
         target.tags.delete('flying');
         target.rootedRounds = Math.ceil(c.level / 2);
         say(b, `${target.name}'s limbs turn to stone.`);

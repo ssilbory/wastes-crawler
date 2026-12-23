@@ -260,6 +260,7 @@ export function createBattle(s: BattleSetup): Battle {
     logSides: s.log ? [] : null,
     acting: null,
     events: s.log ? [] : null,
+    reports: s.log ? [] : null,
     outcome: null,
   };
   // Characters roll with their best Dex and Alert; monsters roll flat.

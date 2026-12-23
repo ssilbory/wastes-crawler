@@ -63,6 +63,7 @@ function Slot(props: {
   ]
     .filter(Boolean)
     .join(' ');
+  const signal = props.effects?.signals?.get(slot.id);
   const cues = props.effects?.cues.get(slot.id);
   const numbers = props.effects?.numbers.get(slot.id);
   const animations =
@@ -82,6 +83,13 @@ function Slot(props: {
           figure={slot.figure}
           down={down}
           far={props.far}
+        />
+      )}
+      {signal && (
+        <span
+          key={'resolution-' + props.batchKey}
+          class={'resolution ' + signal}
+          aria-hidden="true"
         />
       )}
       {cues?.map(

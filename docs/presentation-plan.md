@@ -239,6 +239,26 @@ A preview spends no turn, ammunition, item or magic. The game checks
 the action again before committing it. Turn order and formation changes
 keep their existing controls.
 
+### F4c. Resolved effects
+
+A strip above the battle log keeps the last command's results until
+the next command. Affected fighters light up briefly when motion is
+enabled. For a group, expand the counts to see each name and result.
+A fighter who saves and still takes damage counts in both categories.
+If more than four effects resolve together, show the first and the
+last three. The battle log stays available below.
+
+Each cast records visible HP changes, successful saves, sleep and
+wards before the next fighter acts. Turned blows identify a ward only
+when the attack reports one. Costs appear separately, including scrolls,
+device charges and System Strain. Effects without one of these outcomes,
+including countered spells and changes to other conditions, keep their
+existing log text.
+
+A lock or disarm attempt repeats its journal result beside the dungeon
+controls and in the lock prompt if it stays open. If the trap springs
+during an attempt or a deliberate step, include that warning too.
+
 ## V5: combat mechanics
 
 Each with Sam's ruling in `docs/rules-adaptation.md` (Formation rules) before code.

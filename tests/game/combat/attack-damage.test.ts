@@ -106,6 +106,7 @@ describe('battle events (docs/presentation-plan.md, V3)', () => {
     b.rng = scriptedRng([19, 5]);
     snag.wardRounds = 1;
     resolveAttack(b, thug, thugSpear, snag);
+    expect(b.reports?.map((r) => r.impacts[0]?.tags)).toEqual([['turned'], ['ward']]);
     expect(b.events).toEqual([
       { kind: 'hit', actor: snag.id, target: thug.id, amount: 7 },
       { kind: 'shock', actor: snag.id, target: thug.id, amount: 5 },

@@ -1,0 +1,34 @@
+import { expect, test } from '@playwright/test';
+import { edit, startAtBarrow } from './barrow.ts';
+
+test('keeps lock results in the prompt on failure and by the pad after opening', async ({
+  page,
+}) => {
+  await startAtBarrow(page);
+  await page.getByRole('button', { name: 'Enter The Old Barrow' }).click();
+  await edit(
+    page,
+    `const d=save.dungeon;
+   save.chests.push({at:d.dungeon+'/'+d.level+'/'+d.at.x+','+d.at.y,difficulty:100,
+     trap:null,trapState:'hidden',looked:true,heavy:false,vault:false,spoils:null,cache:null,loot:null,animated:null});`,
+  );
+  const lock = page.getByRole('dialog', { name: 'A locked chest' });
+  const pick = lock.getByRole('button', { name: /Pick the lock/ });
+  await pick.click();
+  await expect(lock).toContainText("can't pick the chest's lock.");
+  // Keep the hit small so rescue does not replace the controls.
+  await edit(
+    page,
+    `save.encounter=null; Object.assign(save.chests.at(-1), {difficulty:1, trapState:'noticed',
+    trap:{name:'spring blade',save:'evasion',effect:{kind:'damage',dice:{count:1,sides:2,modifier:0}}}});`,
+  );
+  await page.setViewportSize({ width: 320, height: 568 });
+  await lock.getByRole('button', { name: /Force it open/ }).click();
+  await expect(lock).toHaveCount(0);
+  await expect(page.locator('.work-result')).toContainText(
+    'forces the chest open. The spring blade springs!',
+  );
+  await expect(page.locator('.work-result')).toBeInViewport();
+  await page.getByRole('button', { name: 'Turn left', exact: true }).click();
+  await expect(page.locator('.work-result')).toHaveCount(0);
+});

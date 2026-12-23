@@ -36,6 +36,7 @@ import { keysFor, MOVES } from './dungeon-keys.ts';
 import { play } from '../sound.ts';
 import { nearestStairs, walkPath, walkStep } from '../../game/dungeon/walk.ts';
 import { useWalk } from './useWalk.ts';
+import { workResult } from './work-result.ts';
 import { KeyHelp } from './KeyHelp.tsx';
 import { dungeonKeys } from '../../render/key-help.ts';
 
@@ -64,7 +65,7 @@ export function DungeonScreen(props: {
   const [campOpen, setCampOpen] = useState(false);
   const closeMap = useCallback(() => setMapOpen(false), []);
   const closeCamp = useCallback(() => setCampOpen(false), []);
-  const [bump, setBump] = useState<string | null>(null);
+  const [bump, setBump] = useState<string | { result: string } | null>(null);
   // The view's motion after each move, numbered so the same motion twice plays twice.
   const [motion, setMotion] = useState<{ kind: Motion; n: number } | null>(null);
   const move = (m: Move) => {
@@ -96,9 +97,11 @@ export function DungeonScreen(props: {
     props.onChange();
   };
   /** Runs an action and shows why it was refused, if it was. */
-  const act = (action: () => TownResult) => {
+  const act = (action: () => TownResult, report?: 'check' | 'step') => {
+    const start = w.log.length;
     const r = action();
-    setBump(r.ok ? null : r.reason);
+    const result = r.ok && report && workResult(w.log, start, report);
+    setBump(!r.ok ? r.reason : result ? { result } : null);
     props.onChange();
   };
   // Walking to a square: each step plays as a step forward; a stop says why, if it needs saying.
@@ -179,10 +182,13 @@ export function DungeonScreen(props: {
               )}
               {trap && !w.encounter && (
                 <>
-                  <button type="button" onClick={() => act(() => disarm(w, data))}>
+                  <button type="button" onClick={() => act(() => disarm(w, data), 'check')}>
                     Disarm the {trap.name} (1 turn)
                   </button>
-                  <button type="button" onClick={() => act(() => step(w, data, 'forward', true))}>
+                  <button
+                    type="button"
+                    onClick={() => act(() => step(w, data, 'forward', true), 'step')}
+                  >
                     Step onto the {trap.name}
                   </button>
                 </>
@@ -271,7 +277,12 @@ export function DungeonScreen(props: {
             <SurrenderPopOut world={w} onChange={props.onChange} />
           )}
           {deadOpen && <DeadPopOut world={w} ask={dead} onChange={props.onChange} />}
-          <ChoicePopOuts world={w} blocked={blocked} onChange={props.onChange} />
+          <ChoicePopOuts
+            world={w}
+            blocked={blocked}
+            onChange={props.onChange}
+            onReport={(result) => setBump({ result })}
+          />
           {/* Everything but the camp is a window from the ☰ menu (Sam's call). */}
           <ScreenWindows
             world={w}

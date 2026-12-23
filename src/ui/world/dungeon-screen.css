@@ -62,6 +62,21 @@
   text-align: center;
 }
 
+.dungeon .work-result {
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dungeon .work-result {
+    animation: work-result 400ms ease-out;
+  }
+  @keyframes work-result {
+    from {
+      background: #184345;
+    }
+  }
+}
+
 .dungeon .moves {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

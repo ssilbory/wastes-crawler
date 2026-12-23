@@ -1,0 +1,69 @@
+.fight-results {
+  padding: 6px 10px;
+  background: var(--panel-sunk);
+  border-left: 3px solid #91d6de;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+.fight-results strong,
+.fight-results small {
+  display: block;
+}
+.fight-results strong {
+  color: var(--gold);
+}
+.fight-results small {
+  color: var(--muted);
+}
+.fight-results .harm {
+  color: #ffab8f;
+}
+.fight-results .heal {
+  color: #a6efbc;
+}
+.fight-results .magic,
+.fight-results summary {
+  color: #a8e5ef;
+}
+.fight-results summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+.fight-results ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.fight-results > div + div {
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding-top: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .battlefield .slot > .resolution {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: #91d6de;
+    animation: resolution-glow 540ms ease-out both;
+  }
+  .battlefield .slot > .resolution.harm {
+    color: #ff825e;
+  }
+  .battlefield .slot > .resolution.heal {
+    color: #71ecaa;
+  }
+  @keyframes resolution-glow {
+    from {
+      box-shadow:
+        inset 0 0 0 3px,
+        inset 0 0 22px;
+      opacity: 0.95;
+    }
+    to {
+      box-shadow:
+        inset 0 0 0 1px,
+        inset 0 0 6px;
+      opacity: 0;
+    }
+  }
+}
