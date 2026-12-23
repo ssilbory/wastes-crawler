@@ -168,30 +168,8 @@
   stroke-width: 3;
 }
 
-.automap .sensed {
-  fill: #8f6fd6;
-  opacity: 0.85;
-}
-
 .automap.pickable {
   cursor: pointer;
-}
-
-.automap .located {
-  fill: #e0b84a;
-}
-
-.automap .located.boss {
-  fill: #e8e1d2;
-}
-
-/* A group seen standing on its cell: foes' red, paler than the party's arrow. */
-.automap .group {
-  fill: #e07a5f;
-}
-
-.automap .party {
-  fill: var(--error);
 }
 
 .automap .seen.trap {
@@ -269,20 +247,6 @@
 
 .inventory input[type='number'] {
   width: 4rem;
-}
-
-.automap .furniture .fill {
-  fill: #b8ad98;
-}
-
-.automap .furniture .line {
-  fill: none;
-  stroke: #b8ad98;
-}
-
-.automap .furniture .cut {
-  fill: none;
-  stroke: #4d463e;
 }
 
 .hardcore-options {

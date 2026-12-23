@@ -4,6 +4,7 @@ import type { GameData } from '../../src/game/character/context.ts';
 import { edgeKey } from '../../src/game/dungeon/secrets.ts';
 import type { World } from '../../src/game/world/types.ts';
 import { AUTOMAP_KEY } from '../../src/render/automap-marks.ts';
+import { mapPlaces } from '../../src/render/automap-places.ts';
 import { automap } from '../../src/render/automap-view.ts';
 import { keyText } from '../../src/render/map-key.ts';
 import { data, world } from '../game/world/helpers.ts';
@@ -98,10 +99,18 @@ describe('automap marks', () => {
     const guarded = seeing('harrowmere', 'hm-tower-6', ['0,0', '3,2']);
     expect(marks(guarded)).toEqual([]);
     expect(automap(guarded, data)?.groups).toHaveLength(1);
-    // Once the dead have said what waits there, their mark stands alone.
+    // The boss takes priority, and the seen guards stay in the details.
     const key = automap(guarded, data)?.groups[0]?.key as string;
     const s = state(guarded);
     s.located[s.level] = { [key]: 'boss' };
+    const overlap = automap(guarded, data);
+    if (!overlap) throw new Error('missing level');
+    expect(
+      mapPlaces(overlap)
+        .find((p) => p.key === key)
+        ?.entries.map((e) => e.kind),
+    ).toEqual(['boss', 'group']);
+    s.seen[s.level] = [];
     expect(automap(guarded, data)?.groups).toEqual([]);
     expect(automap(guarded, data)?.located).toMatchObject([{ key, what: 'boss' }]);
   });

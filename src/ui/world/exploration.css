@@ -156,13 +156,9 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* The minimap draws a dozen squares in under 170px, so its glyphs go up a size to stay legible. */
+/* The minimap draws a dozen squares in under 170px, so its marks stand out against translucent squares. */
 .exploration .automap.mini .seen {
   fill-opacity: 0.7;
-}
-
-.exploration .automap.mini .mark text {
-  font-size: 13px;
 }
 
 .exploration .pop-out:has(.dungeon-map) .pop-out-card {
