@@ -6,7 +6,7 @@ import { grid, noise } from './texel.ts';
 import { poweredStrip } from './transit.ts';
 
 export type Emitter = typeof MAT.strip | typeof MAT.signal | typeof MAT.flame;
-export const SURFACE = { backdrop: 1, floor: 2 } as const;
+export const SURFACE = { backdrop: 1, floor: 2, coals: 3 } as const;
 
 /** Reused across the torch frames. Only exposed floor pixels receive cast shadows. */
 export class LightField {
@@ -50,7 +50,10 @@ export function surfaceLight(
   u: number,
   v: number,
 ): number {
-  if (glows(mat)) return 1;
+  if (glows(mat)) {
+    if (mat === MAT.flame && panel.surface === 'shrine-wall') field.surface[i] = SURFACE.coals;
+    return 1;
+  }
   const { kind, surface } = panel;
   if (kind !== 'trap') field.surface[i] = SURFACE.backdrop;
   const across = Math.abs(2 * u - 1);
@@ -136,6 +139,35 @@ export function castShadow(f: Frame, field: LightField, cx: number, feet: number
         Math.max(0, 1 - Math.abs(t) * (t < 0 ? 6 : 1));
       f.level[i] = (f.level[i] as number) * (1 - 0.78 * shadow);
       field.intensity[i] = (field.intensity[i] as number) * (1 - shadow);
+    }
+  }
+}
+
+/** A narrow contact shadow, broken up by crosswise bands of reflected light on water. */
+export function groundFoe(f: Frame, field: LightField, cx: number, feet: number, size: number) {
+  const radius = 0.28 * size;
+  for (
+    let y = Math.max(0, Math.floor(feet - size * 0.04));
+    y <= Math.min(f.height - 1, feet + size * 0.31);
+    y++
+  ) {
+    const dy = (y - feet) / size;
+    const shift = (noise(17, y) - 0.5) * dy * size * 0.48;
+    for (
+      let x = Math.max(0, Math.floor(cx - radius));
+      x <= Math.min(f.width - 1, cx + radius);
+      x++
+    ) {
+      const i = y * f.width + x;
+      if (field.surface[i] !== SURFACE.floor) continue;
+      const contact = Math.max(0, 1 - ((x - cx) / radius) ** 4 - (dy / 0.037) ** 2);
+      let level = f.level[i] as number;
+      if (dy > 0.03 && f.mat[i] === MAT.water) {
+        const band = noise(31, Math.floor((x + shift) / 7), y);
+        const weight = Math.max(0, 1 - ((x - cx + shift) / radius) ** 2) * (1 - dy / 0.31);
+        level *= 1 + weight * (band > 0.81 ? 0.9 : -0.65);
+      }
+      f.level[i] = level * (1 - contact * 0.73);
     }
   }
 }

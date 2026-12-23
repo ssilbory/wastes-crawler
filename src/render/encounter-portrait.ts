@@ -16,6 +16,7 @@ interface Foe {
 }
 
 export interface PortraitFigure extends Foe {
+  campaign: 'fantasy' | 'chrome';
   key: string;
   x: number;
   y: number;
@@ -60,6 +61,7 @@ function formation(rows: Foe[][], campaign: 'fantasy' | 'chrome'): PortraitFigur
         const side = Math.round(sideLimit * scale);
         return {
           ...foe,
+          campaign,
           key: `${r}-${i}`,
           x: cx - side / 2,
           y: Math.round(feet - Math.abs(offset) * 5) - side,
