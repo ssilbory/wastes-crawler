@@ -1,0 +1,111 @@
+/* The same corners frame a preview on the battlefield and in the list. */
+.fight .slot.aimed::after,
+.fight .aim-choice[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 3px solid #85ebe4;
+  /* Keep only the ends of each border. */
+  mask:
+    linear-gradient(#000 0 0) top left,
+    linear-gradient(#000 0 0) top right,
+    linear-gradient(#000 0 0) bottom left,
+    linear-gradient(#000 0 0) bottom right;
+  mask-size: 13px 13px;
+  mask-repeat: no-repeat;
+}
+.fight .slot.target.active {
+  outline: 2px solid var(--accent);
+}
+.fight .slot.target.aimed,
+.fight .aim-choice[aria-pressed='true'] {
+  background: #143335;
+  box-shadow: inset 0 0 0 1px #469e9c;
+  color: #fff3d7;
+}
+.fight .aim-choice {
+  position: relative;
+  min-width: 0;
+  flex: 1 1 16rem;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 8px;
+  text-align: left;
+  padding: 8px;
+  min-height: 54px;
+}
+.aim-choice .key-hint {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+.aim-portraits {
+  grid-area: 1 / 2;
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 128px;
+  background: var(--panel-sunk);
+  box-shadow: var(--bevel-in);
+}
+.fight .aim-portraits .figure {
+  position: static;
+  width: 32px;
+  height: 32px;
+  --figure: #e9d4aa;
+}
+.aim-choice.foe .figure {
+  --figure: #f39a76;
+}
+.aim-name {
+  grid-area: 1 / 3;
+  overflow-wrap: anywhere;
+}
+.aim-name small {
+  display: block;
+  color: #c9c0ac;
+  font-size: 0.82rem;
+}
+.aim-choice .odds {
+  grid-column: 2 / -1;
+  overflow-wrap: anywhere;
+}
+.fight .aim-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  margin-top: 6px;
+  background: var(--panel-raised);
+  box-shadow: var(--bevel-out);
+  border-top: 2px solid #6cbdb8;
+}
+.aim-bar button {
+  min-height: 44px;
+}
+.aim-bar > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  max-height: 22dvh;
+  overflow: auto;
+  font-size: 0.9rem;
+}
+.aim-bar strong {
+  display: block;
+  color: var(--gold);
+}
+@media (max-width: 760px) {
+  .fight .aim-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    gap: 4px;
+  }
+  .aim-bar button {
+    padding: 4px 8px;
+  }
+  .fight:has(.aim-bar) :is(.slot.target, .aim-choice) {
+    scroll-margin-bottom: 28dvh;
+  }
+}

@@ -46,7 +46,8 @@ export function dungeonKeys(settings: Pick<Settings, 'keys'>): KeyRow[] {
 
 /** A fight's command keys (CommandMenu.tsx). */
 export const FIGHT_KEYS: readonly KeyRow[] = [
-  { keys: '1 to 9', does: 'Pick a command, then its target' },
+  { keys: '1 to 9', does: 'Pick a command or preview a target' },
+  { keys: 'Enter', does: 'Confirm the previewed target' },
   { keys: 'Backspace', does: 'Back out of a command' },
   { keys: 'D', does: 'Take the default action' },
   HELP,

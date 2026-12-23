@@ -38,6 +38,8 @@ test('overland dust stops for reduced motion and does not capture a target tap',
   await page.locator('button.cmd.attack').first().click();
   await page.locator('.battlefield').screenshot({ path: testInfo.outputPath('dust-phone.png') });
   await page.locator('.far .target').first().tap();
+  await expect(page.locator('.aim-confirm')).toBeInViewport({ ratio: 1 });
+  await page.locator('.aim-confirm').tap();
   await expect(page.locator('.battlefield .strike-mark').first()).toBeAttached();
 });
 
