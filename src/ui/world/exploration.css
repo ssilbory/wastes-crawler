@@ -324,3 +324,11 @@
     white-space: nowrap;
   }
 }
+
+/* Leave the entrance visible above long exit labels on short phones. */
+@media (orientation: landscape) and (max-height: 380px) {
+  .exploration:not(.wastes-exploration) .dungeon-controls :is(.moves, .actions) button {
+    min-height: 44px;
+    padding: 2px 4px;
+  }
+}
