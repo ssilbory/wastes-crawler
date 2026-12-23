@@ -35,7 +35,8 @@ const ROWS = [
 ];
 
 /** Back to front, with room between shoulders and a slight stagger at the feet. */
-function formation(rows: Foe[][]): PortraitFigure[] {
+function formation(rows: Foe[][], campaign: 'fantasy' | 'chrome'): PortraitFigure[] {
+  let gap = 0;
   let maxSize = Infinity;
   return rows
     .flatMap((row, r) => {
@@ -43,8 +44,15 @@ function formation(rows: Foe[][]): PortraitFigure[] {
       const pitch = Math.min(size * (r === 0 ? 0.84 : 1.13), width / row.length);
       const sideLimit = Math.min(size, pitch * 1.19, maxSize);
       maxSize = sideLimit * 0.75;
-      // A lone rear foe would disappear behind the one in front.
-      const shift = row.length === 1 && rows[r - 1]?.length === 1 ? (r === 1 ? -68 : 68) : 0;
+      // In an odd rank, the middle figure hides a lone foe directly behind it.
+      const shift = row.length === 1 ? gap : 0;
+      const direction = r === 0 ? -1 : 1;
+      gap =
+        row.length === 1
+          ? direction * 68
+          : campaign === 'fantasy' && row.length % 2 === 1
+            ? (direction * pitch) / 2
+            : 0;
       return row.map((foe, i) => {
         const offset = i - (row.length - 1) / 2;
         const cx = VIEW_WIDTH / 2 + shift + offset * pitch;
@@ -65,6 +73,17 @@ function formation(rows: Foe[][]): PortraitFigure[] {
     .reverse();
 }
 
+/** Candidates for the road card in encounter order, trying each image only once. */
+export function overlandPortraits(data: GameData, enemies: readonly string[][]): string[] {
+  const monsters = allMonsters(data.srd, data.content);
+  const ids = new Set<string>();
+  for (const enemy of enemies.flat()) {
+    const id = monsters.find((m) => m.id === enemy)?.portrait;
+    if (id) ids.add(id);
+  }
+  return [...ids];
+}
+
 export function encounterPortrait(data: GameData, enemies: readonly string[][]): PortraitFigure[] {
   const monsters = allMonsters(data.srd, data.content);
   return formation(
@@ -78,6 +97,7 @@ export function encounterPortrait(data: GameData, enemies: readonly string[][]):
         };
       }),
     ),
+    'fantasy',
   );
 }
 
@@ -132,5 +152,5 @@ export function crawlPortrait(ctx: WastesContext, fight: Here['crawl']['fight'])
   for (const { foes, count } of fightGroups(fight))
     for (let left = count; left > 0 && rows.length < ROWS.length; left -= ROW_SHOWN)
       rows.push(Array<Foe>(Math.min(ROW_SHOWN, left)).fill(crawlFoe(ctx, foes)));
-  return formation(rows);
+  return formation(rows, 'chrome');
 }

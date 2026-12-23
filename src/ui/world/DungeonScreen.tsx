@@ -129,6 +129,8 @@ export function DungeonScreen(props: {
     : 'surface' in stairs.to
       ? exitLabel(data, s.dungeon)
       : `Take the stairs to ${levelOf(data, s.dungeon, stairs.to.level).level.name}`;
+  const light = lightView(w, data);
+  const foes = w.encounter && light ? encounterPortrait(data, w.encounter.enemies) : [];
   const tools = (
     <>
       <JournalPanel world={w} compact />
@@ -144,9 +146,9 @@ export function DungeonScreen(props: {
             <DungeonView
               motion={motion?.kind ?? null}
               moves={motion?.n ?? 0}
-              foes={w.encounter ? encounterPortrait(data, w.encounter.enemies) : []}
+              foes={foes}
               panels={styledView(w, data)}
-              light={lightView(w, data)}
+              light={light}
               label="Dungeon view"
             />
             {map && (
@@ -252,12 +254,13 @@ export function DungeonScreen(props: {
           {w.encounter && (
             <PopOut label="Encounter" docked>
               <EncounterPanel
+                tools={tools}
+                behind={light ? w.encounter.enemies.flat().length - foes.length : 0}
                 world={w}
                 onFight={props.onFight}
                 onLeave={props.onLeave}
                 onChange={props.onChange}
               />
-              <div class="actions exploration-actions">{tools}</div>
             </PopOut>
           )}
           {revive.open && (

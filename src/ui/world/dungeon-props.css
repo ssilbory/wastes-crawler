@@ -173,7 +173,7 @@
 }
 
 .exploration .world-left:has(> .encounter-dock) :is(.moves, .map-preview, .crawl-notes),
-.encounter-dock .encounter h2 {
+.encounter-dock .encounter-body > h2 {
   display: none;
 }
 
@@ -190,4 +190,31 @@
 .encounter-dock .encounter p,
 .encounter-dock .pop-out-card .actions {
   margin: 3px 0;
+}
+
+@media (orientation: landscape) and (max-height: 440px) {
+  .exploration.dungeon .world-left:has(> .encounter-dock .encounter) {
+    grid-template: minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .exploration .world-left > .encounter-dock:has(.encounter) {
+    grid-area: 1 / 2;
+  }
+
+  .exploration .world-left:has(> .encounter-dock .encounter) .dungeon-side {
+    grid-area: 1 / 1;
+    align-self: end;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .world-left:has(> .encounter-dock .encounter) .bump:not(:empty) {
+    background: var(--panel);
+  }
+}
+
+@media (orientation: portrait) and (max-width: 760px) {
+  .exploration.dungeon .world-left:has(> .encounter-dock .encounter) {
+    grid-template-rows: minmax(0, 1fr) fit-content(58%) auto;
+  }
 }

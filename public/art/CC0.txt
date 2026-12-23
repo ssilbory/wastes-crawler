@@ -1,0 +1,11 @@
+Encounter portraits
+
+The project dedicates any rights it holds in these portraits under
+CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/).
+See docs/decisions/0006-generated-encounter-art.md.
+
+F3a used OpenAI ImageGen with transparent backgrounds. Each PNG was
+reduced to 192 × 192 pixels with nearest-neighbor sampling.
+
+beastman-trooper.png    beastman-trooper.prompt.txt
+predator-beastman.png   predator-beastman.prompt.txt

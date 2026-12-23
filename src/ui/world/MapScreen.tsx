@@ -120,6 +120,12 @@ export function MapScreen(props: {
             ? props.onEnter
             : undefined,
   });
+  const tools = (
+    <>
+      <JournalPanel world={w} compact />
+      <KeyHelp rows={MAP_KEYS} />
+    </>
+  );
   return (
     <div class="world map-screen exploration">
       <MapReadouts
@@ -199,8 +205,7 @@ export function MapScreen(props: {
                 Take {road.name}
               </button>
             )}
-            <JournalPanel world={w} compact />
-            <KeyHelp rows={MAP_KEYS} />
+            {!w.encounter && tools}
           </div>
           {travelled?.at === stamp && (
             <p class="exploration-feedback" role="status">
@@ -210,6 +215,7 @@ export function MapScreen(props: {
           {w.encounter && (
             <PopOut label="Encounter">
               <EncounterPanel
+                tools={tools}
                 world={w}
                 onFight={props.onFight}
                 onLeave={props.onLeave}
