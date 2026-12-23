@@ -10,8 +10,22 @@ export function say(b: Battle, text: string): void {
 /** Records a blow for the fight screen's numbers (docs/presentation-plan.md, V3), with the log. */
 export const recordBlow = (
   b: Battle,
-  kind: BattleEvent['kind'],
+  kind: BattleEvent['kind'] | 'ward',
   actor: Combatant,
   target: Combatant,
   amount = 0,
-) => b.events?.push({ kind, actor: actor.id, target: target.id, amount });
+) => {
+  b.events?.push({
+    kind: kind === 'ward' ? 'turned' : kind,
+    actor: actor.id,
+    target: target.id,
+    amount,
+  });
+  if (kind === 'ward' || kind === 'turned')
+    b.reports?.push({
+      source: actor.id,
+      title: 'Attack',
+      impacts: [{ id: target.id, hp: 0, tags: [kind] }],
+      cost: [],
+    });
+};

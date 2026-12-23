@@ -239,6 +239,38 @@ A preview spends no turn, ammunition, item or magic. The game checks
 the action again before committing it. Turn order and formation changes
 keep their existing controls.
 
+### F4c. Resolved effects
+
+A strip above the battle log keeps the last command's results until
+the next command. Affected fighters light up briefly when motion is
+enabled. For a group, expand the counts to see each name and result.
+A fighter who saves and still takes damage counts in both categories.
+If more than four effects resolve together, show the first and the
+last three. The battle log stays available below.
+
+Each cast records visible HP changes, successful saves, sleep and
+wards before the next fighter acts. Turned blows identify a ward only
+when the attack reports one. Costs appear separately, including scrolls,
+device charges and System Strain. Effects without one of these outcomes,
+including countered spells and changes to other conditions, keep their
+existing log text.
+
+A lock or disarm attempt repeats its journal result beside the dungeon
+controls and in the lock prompt if it stays open. If the trap springs
+during an attempt or a deliberate step, include that warning too.
+
+### F5a. Grimcairn
+
+A lantern-lit stair climbs between the cottages to a stepped burial
+cairn. Smaller cairns mark the ridge against blue mountains and mist.
+The pass comes from the Grimcairn coach project and the burial cairns
+from the pilgrimage quest.
+
+The heading keeps the village name as text over the lower left of the
+320 × 72 scene. Phones crop seven pixels from the top and bottom so
+the cairn stays visible above the stairs. The lanterns use Rubblegate's
+glow and stay still with reduced motion.
+
 ## V5: combat mechanics
 
 Each with Sam's ruling in `docs/rules-adaptation.md` (Formation rules) before code.

@@ -1,3 +1,4 @@
+import { scriptedThen } from '../../tests/helpers/scripted-rng.ts';
 import '../../src/main.ts';
 import { render } from 'preact';
 import snag from '../../tools/sim/parties/starter/snag.json';
@@ -26,7 +27,21 @@ battle.round = 1;
 battle.queue = battle.combatants.map((c) => c.id);
 const [actor, ally, first] = battle.combatants;
 if (!actor || !ally || !first) throw new Error('Missing fighters');
-if (!spell) ally.status = 'dying';
+if (!spell && !location.hash) ally.status = 'dying';
+if (location.hash === '#ward') {
+  first.wardRounds = 1;
+  battle.rng = scriptedThen([19, 1], battle.rng);
+}
+if (location.hash === '#scroll' && actor.character) {
+  actor.skills.magic = 0;
+  actor.character.inventory.push({
+    id: 'scroll',
+    location: 'readied',
+    quantity: 1,
+    spell: 'the-coruscating-coffin',
+    casterLevel: 3,
+  });
+}
 // Simulate a marked enemy leaving between selection and confirmation.
 addEventListener('lose-target', () => {
   first.status = 'fled';

@@ -1,3 +1,4 @@
+import { ResultStrip } from './ResultStrip.tsx';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { DefaultPreset } from '../../data/schemas/index.ts';
 import { holdTurn, takeTurn, type BattleResult } from '../../game/combat/battle.ts';
@@ -259,6 +260,7 @@ export function FightScreen(props: {
           )}
           {b.outcome && !result && <RescuePanel battle={b} onTend={tend} />}
           <KnownFoes foes={props.known ?? []} />
+          <ResultStrip key={changes.logFrom} changes={changes} />
           <BattleLog
             lines={[...(b.log ?? []), ...(xpLine ? [xpLine] : [])]}
             from={changes.logFrom}

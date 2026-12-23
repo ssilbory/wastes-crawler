@@ -1,3 +1,4 @@
+import { ResultStrip } from './ResultStrip.tsx';
 import { useEffect, useState } from 'preact/hooks';
 import { runRound, type BattleResult } from '../../game/combat/battle.ts';
 import type { Battle } from '../../game/combat/types.ts';
@@ -93,6 +94,7 @@ export function SpectatorScreen(props: {
           batchKey={changes.logFrom}
         />
         <div class="fight-side">
+          <ResultStrip key={changes.logFrom} changes={changes} />
           <BattleLog
             lines={b.log ?? []}
             from={changes.logFrom}
