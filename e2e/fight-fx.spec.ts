@@ -61,6 +61,9 @@ test('shows the odds and turn order, and floats each blow', async ({ page }, tes
 
   // The blow, and every turn after it up to the next command, floats off the slots it lands on.
   await target.click();
+  await expect(target).toHaveAttribute('aria-pressed', 'true');
+  await expect(menu.locator('.aim-choice').first()).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Attack', exact: true }).click();
   const snag = page.locator('.near .slot').filter({ hasText: 'Snag' });
   await expect(snag.locator('.strike-mark')).toHaveCSS('animation-delay', '0s');
   await expect(snag.locator('canvas.figure')).toHaveCSS(
@@ -115,6 +118,8 @@ test('keeps the archer marked when choosing a rear target on a phone', async ({
   );
   expect(overlaps).toBe(false);
   await page.locator('.battlefield').screenshot({ path: testInfo.outputPath('phone-bow.png') });
+  await rear.focus();
+  await expect(rear).toHaveAttribute('aria-pressed', 'true');
   await rear.press('Enter');
   await expect(rear.locator('.float').first()).toBeAttached();
   await expect(actor).toHaveText('Fizzwick');
@@ -172,6 +177,7 @@ test('interrupts the last exchange when picking the next attack on a phone', asy
     .getByRole('button', { name: /^Target / })
     .first()
     .click();
+  await page.locator('.aim-confirm').click();
   const actor = page.locator('.near .slot:has(.strike-mark)').first();
   await expect(actor.locator('svg.figure')).toHaveCSS('animation-name', /strike-attack/);
   await page.emulateMedia({ reducedMotion: 'reduce' });

@@ -226,6 +226,19 @@ Sam’s choices for the fantasy map apply to both graphics modes.
   party. On phones, Key opens the list beside the selected details.
   Choosing a place brings it into view. Party returns to the party.
 
+### F4b. Preview fight targets
+
+Tap a fighter on the field or in the list, use a number key, or focus
+a target to preview an attack, spell or aid action. Matching corners
+mark the selection. The picker repeats the battle figures, names,
+positions and available attack odds. A row choice brackets the fighters
+in that row and counts them without predicting saves or immunities.
+
+Use the action button or Enter to confirm. Back or Backspace cancels.
+A preview spends no turn, ammunition, item or magic. The game checks
+the action again before committing it. Turn order and formation changes
+keep their existing controls.
+
 ## V5: combat mechanics
 
 Each with Sam's ruling in `docs/rules-adaptation.md` (Formation rules) before code.
