@@ -3,6 +3,7 @@
     {
       "id": "riding-elk",
       "monster": "riding-elk",
+      "figure": "elk",
       "role": "riding",
       "price": 200,
       "riderSizes": ["small", "standard"],
@@ -13,6 +14,7 @@
     {
       "id": "riding-aurochs",
       "monster": "riding-aurochs",
+      "figure": "aurochs",
       "role": "riding",
       "price": 150,
       "riderSizes": ["small", "standard"],
@@ -23,6 +25,7 @@
     {
       "id": "riding-goat",
       "monster": "riding-goat",
+      "figure": "goat",
       "role": "riding",
       "price": 30,
       "riderSizes": ["small"],
@@ -33,6 +36,7 @@
     {
       "id": "war-boar",
       "monster": "war-boar",
+      "figure": "boar",
       "role": "war",
       "price": 2000,
       "riderSizes": ["small", "standard"],
@@ -43,6 +47,7 @@
     {
       "id": "pack-bison",
       "monster": "pack-bison",
+      "figure": "bison",
       "role": "pack",
       "price": 150,
       "riderSizes": [],

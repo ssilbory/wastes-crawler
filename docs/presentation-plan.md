@@ -280,6 +280,23 @@ between visits. With reduced motion the mist rests in the pass and
 the pilgrim stands on a lower step, clear of the name and the cairn.
 The scene is independent of the party and the pilgrimage quest.
 
+### F5c. Regional streets
+
+Each of the 21 named settlements has a 320 × 72 panorama. Cinderhold's
+anvil and hammer stand against the forge fire. Saltwick's white heaps
+overlook the brine pans. Dustwell has a gated well-house under a dead
+sun. The Warden's Tower rises beyond Lastward's roofs inside the ring
+of peaks.
+
+Other streets share regional scenery and show local landmarks such
+as Mirewatch's ferry and the ribs of Anchorage's sand-ship. The art
+shows the settlement before any building projects. A site without a
+panorama keeps its compact skyline.
+
+The stable draws the party's own riding mounts, war mounts and pack
+beasts beside their names. The market list stays text-only. These
+figures share a scale for reuse in F7c.
+
 ## V5: combat mechanics
 
 Each with Sam's ruling in `docs/rules-adaptation.md` (Formation rules) before code.

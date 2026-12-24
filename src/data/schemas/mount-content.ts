@@ -11,6 +11,7 @@ export const MountTypeSchema = z.strictObject({
   id: IdSchema,
   /** The monster it is drawn and fights as. */
   monster: IdSchema,
+  figure: z.enum(['elk', 'aurochs', 'goat', 'boar', 'bison']),
   role: z.enum(['riding', 'war', 'pack']),
   /** Crowns at the market. */
   price: z.number().positive(),

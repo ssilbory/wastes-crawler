@@ -1,11 +1,13 @@
 import type { Site } from '../../data/schemas/overland-content.ts';
 import { GrimcairnScene } from './GrimcairnScene.tsx';
+import { RegionalScene } from './RegionalScene.tsx';
 import { RubblegateScene } from './RubblegateScene.tsx';
 
 /** The skyline stays in the title row while the party uses the town's services. */
 export function TownSkyline({ town, region }: { town: Site; region: string }) {
-  if (town.id === 'westhold') return <RubblegateScene />;
-  if (region === 'borderlands' && town.id === 'highcairn') return <GrimcairnScene />;
+  if (town.panorama === 'gatehouse') return <RubblegateScene />;
+  if (town.panorama === 'cairns') return <GrimcairnScene />;
+  if (town.panorama) return <RegionalScene scene={town.panorama} />;
   const village = town.size === 'village';
   const desert = region.startsWith('wastes-');
   const dusk = region === 'dark-lands';

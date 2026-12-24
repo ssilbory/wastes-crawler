@@ -18,6 +18,13 @@ const elk = content.mountRules.mounts.find((t) => t.id === 'riding-elk') as Moun
 describe('mount content (docs/rules-adaptation.md, Mounts)', () => {
   it('has the riding, war, and pack mounts at SRD prices and loads', () => {
     expect(mountReferenceErrors(srd, content)).toEqual([]);
+    expect(content.mountRules.mounts.map((t) => t.figure)).toEqual([
+      'elk',
+      'aurochs',
+      'goat',
+      'boar',
+      'bison',
+    ]);
     expect(
       content.mountRules.mounts.map((t) => [t.id, t.role, t.price, t.loadRidden, t.loadUnridden]),
     ).toEqual([

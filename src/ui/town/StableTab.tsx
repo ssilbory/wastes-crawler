@@ -1,9 +1,17 @@
-import { buyMount, load, mountPrice, mountSellPrice, sellMount } from '../../game/world/mounts.ts';
+import {
+  buyMount,
+  load,
+  mountType,
+  mountPrice,
+  mountSellPrice,
+  sellMount,
+} from '../../game/world/mounts.ts';
 import { monsterOf } from '../../game/world/npcs.ts';
 import type { World } from '../../game/world/types.ts';
 import { crowns } from '../../render/town-view.ts';
 import { data } from '../builder/data.ts';
 import { cue } from '../sound.ts';
+import { MountFigure } from './MountFigure.tsx';
 import type { Act } from './TownScreen.tsx';
 
 const ROLES = {
@@ -50,9 +58,12 @@ export function StableTab(props: { world: World; act: Act }) {
           <ul class="tavern-list">
             {owned.map((m) => (
               <li key={m.id}>
-                <span>
-                  <strong>{m.name}</strong> · HP {m.hp}/{m.maxHp} · load {load(data, m)}
-                </span>{' '}
+                <span class="stable-animal">
+                  <MountFigure kind={mountType(data, m.type).figure} />
+                  <span>
+                    <strong>{m.name}</strong> · HP {m.hp}/{m.maxHp} · load {load(data, m)}
+                  </span>
+                </span>
                 <button type="button" onClick={() => props.act(() => sellMount(w, data, m.id))}>
                   Sell ({crowns(mountSellPrice(w, data, m.type))})
                 </button>

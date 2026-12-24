@@ -45,6 +45,7 @@
     "sites": [
       {
         "id": "westhold",
+        "panorama": "gatehouse",
         "name": "Rubblegate",
         "kind": "town",
         "col": 3,
@@ -53,6 +54,7 @@
       },
       {
         "id": "eastmarch",
+        "panorama": "caravan",
         "name": "Scrapmarch",
         "kind": "town",
         "col": 20,
@@ -61,6 +63,7 @@
       },
       {
         "id": "highcairn",
+        "panorama": "cairns",
         "name": "Grimcairn",
         "kind": "town",
         "col": 17,
@@ -142,6 +145,7 @@
     "sites": [
       {
         "id": "cinderhold",
+        "panorama": "forge",
         "name": "Cinderhold",
         "kind": "town",
         "size": "town",
@@ -150,6 +154,7 @@
       },
       {
         "id": "gutterwick",
+        "panorama": "workshops",
         "name": "Gutterwick",
         "kind": "town",
         "size": "town",
@@ -158,6 +163,7 @@
       },
       {
         "id": "lanternfall",
+        "panorama": "lanterns",
         "name": "Lanternfall",
         "kind": "town",
         "size": "village",
@@ -166,6 +172,7 @@
       },
       {
         "id": "mirewatch",
+        "panorama": "ferry",
         "name": "Mirewatch",
         "kind": "town",
         "size": "village",
@@ -270,6 +277,7 @@
     "sites": [
       {
         "id": "saltwick",
+        "panorama": "salt-pans",
         "name": "Saltwick",
         "kind": "town",
         "size": "town",
@@ -278,6 +286,7 @@
       },
       {
         "id": "thornwatch",
+        "panorama": "bakery",
         "name": "Thornwatch",
         "kind": "town",
         "size": "village",
@@ -383,6 +392,7 @@
     "sites": [
       {
         "id": "dustwell",
+        "panorama": "well-house",
         "name": "Dustwell",
         "kind": "town",
         "size": "village",
@@ -391,6 +401,7 @@
       },
       {
         "id": "cistern-rest",
+        "panorama": "cistern",
         "name": "Cistern Rest",
         "kind": "town",
         "size": "village",
@@ -399,6 +410,7 @@
       },
       {
         "id": "tinkers-oasis",
+        "panorama": "carts",
         "name": "Tinker's Oasis",
         "kind": "town",
         "size": "village",
@@ -489,6 +501,7 @@
     "sites": [
       {
         "id": "saltcross",
+        "panorama": "salt-road",
         "name": "Saltcross",
         "kind": "town",
         "size": "village",
@@ -497,6 +510,7 @@
       },
       {
         "id": "glasswater",
+        "panorama": "glass-pool",
         "name": "Glasswater",
         "kind": "town",
         "size": "village",
@@ -597,6 +611,7 @@
     "sites": [
       {
         "id": "last-palm",
+        "panorama": "grove",
         "name": "Last Palm",
         "kind": "town",
         "size": "village",
@@ -605,6 +620,7 @@
       },
       {
         "id": "anchorage",
+        "panorama": "sand-ship",
         "name": "Anchorage",
         "kind": "town",
         "size": "village",
@@ -705,6 +721,7 @@
     "sites": [
       {
         "id": "marrowgate",
+        "panorama": "ruined-gate",
         "name": "Marrowgate",
         "kind": "town",
         "size": "village",
@@ -713,6 +730,7 @@
       },
       {
         "id": "ash-hollow",
+        "panorama": "ash-well",
         "name": "Ash Hollow",
         "kind": "town",
         "size": "village",
@@ -813,6 +831,7 @@
     "sites": [
       {
         "id": "emberwatch",
+        "panorama": "signal-tower",
         "name": "Emberwatch",
         "kind": "town",
         "size": "village",
@@ -821,6 +840,7 @@
       },
       {
         "id": "final-well",
+        "panorama": "sunscar",
         "name": "Final Well",
         "kind": "town",
         "size": "village",
@@ -899,6 +919,7 @@
     "sites": [
       {
         "id": "lastward",
+        "panorama": "vale",
         "name": "Lastward",
         "kind": "town",
         "col": 5,
