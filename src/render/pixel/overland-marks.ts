@@ -1,12 +1,12 @@
 // The pixel overland's icons and its light (docs/presentation-plan.md, V8). Icons sit on a layer
 // of their own over the land: towns, dungeon mouths, groves, lairs, camps, roads off the map,
-// wrecks, the traveler, and the compass, so moving the party never redraws the land. Both
-// layers are lit by the hour (hex-art.ts's tint for the quarter of the day) through the material
+// wrecks, and the compass. The traveler has its own frame, so moving the party never redraws the land.
+// All are lit by the hour (hex-art.ts's tint for the quarter of the day) through the material
 // ramps: a warm morning, a plain day, a red evening, a dim blue night. Hexes only seen show paler,
 // as the chart's wash did, and fog dims less than the land, so the known world stands out at night.
 import type { DayTint } from '../hex-art.ts';
-import { placeIcons, type HexCell } from '../hex-view.ts';
-import { ICONS } from './bitmaps.ts';
+import { placeIcons, type HexCell, type PlaceArt } from '../hex-view.ts';
+import { heightOf, ICONS, widthOf } from './bitmaps.ts';
 import { blit } from './blit.ts';
 import { BEYOND, newFrame, type Frame } from './frame.ts';
 import { UNIT } from './hexgrid.ts';
@@ -14,15 +14,33 @@ import { FOG, SEEN } from './overland.ts';
 import { hex, step, type Mat, type Rgb } from './palette.ts';
 import { paletteFor } from './shade.ts';
 
-/** The icons over a map `w` by `h` map units, on a clear layer. */
+/** The places' icons over a map `w` by `h` map units, on a clear layer. */
 export function marksFrame(cells: readonly HexCell[], size: number, w: number, h: number): Frame {
   const f = newFrame(Math.ceil(w / UNIT), Math.ceil(h / UNIT));
   for (const c of cells) {
-    for (const { kind, dx, dy } of placeIcons(c))
-      blit(f, ICONS[kind], (c.cx + dx * size) / UNIT, (c.cy + dy * size) / UNIT, 0);
+    for (const { kind, art, dx, dy } of placeIcons(c))
+      if (kind !== 'party')
+        blit(f, ICONS[art], (c.cx + dx * size) / UNIT, (c.cy + dy * size) / UNIT, 0);
   }
   blit(f, ICONS.compass, (w - size * 1.9) / UNIT, (size * 1.9) / UNIT, 0);
   return f;
+}
+
+/** The width of the ordered dither's pattern, in pixels (palette.ts). */
+const DITHER = 4;
+
+/**
+ * The traveler alone with its top-left on the map's pixel (x, y), and the pixel its frame starts
+ * on. That start keeps step with the dither, so its shading matches the layers beneath. Clear
+ * pixels all round keep its outline sharp when scaled.
+ */
+export function travelerFrame(art: PlaceArt, x: number, y: number) {
+  const b = ICONS[art];
+  const left = (Math.floor(x / DITHER) - 1) * DITHER;
+  const top = (Math.floor(y / DITHER) - 1) * DITHER;
+  const frame = newFrame(widthOf(b) + 2 * DITHER + 1, heightOf(b) + 2 * DITHER + 1);
+  blit(frame, b, x - left + widthOf(b) / 2, y - top + heightOf(b) / 2, 0);
+  return { frame, left, top };
 }
 
 /** The colour the hour casts and how bright it leaves the land. */

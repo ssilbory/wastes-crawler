@@ -1,6 +1,7 @@
 import type { VNode } from 'preact';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { WastesCell } from '../../render/wastes-view.ts';
+import { course, distanceAt } from '../../render/map-course.ts';
 import { hexKey, type Hex } from '../../rules/hex.ts';
 
 const SETTLE = 320;
@@ -16,31 +17,14 @@ function parked(cell: WastesCell, westUp: boolean) {
   };
 }
 
-// Round the bends through the same edge midpoints as the highway in hex-art.ts.
-function course(cells: WastesCell[], trail: Hex[], westUp: boolean) {
+function drive(cells: WastesCell[], trail: Hex[], westUp: boolean) {
   const byKey = new Map(cells.map((c) => [c.key, c]));
   const stops = trail.map((h) => byKey.get(hexKey(h)) as WastesCell);
   const first = parked(stops[0] as WastesCell, westUp);
   const last = stops.at(-1) as WastesCell;
   const end = parked(last, westUp);
-  let d = `M${first.x} ${first.y}`;
-  for (let i = 1; i < stops.length; i++) {
-    const a = stops[i - 1] as WastesCell;
-    const b = stops[i] as WastesCell;
-    d += i === 1 ? 'L' : `Q${a.cx} ${a.cy} `;
-    d += `${(a.cx + b.cx) / 2} ${(a.cy + b.cy) / 2}`;
-  }
-  d += `L${end.x} ${end.y}`;
+  const d = course(stops, first, end);
   return { first, end, last, d, duration: Math.min(1180, 180 + 155 * (trail.length - 1)) };
-}
-
-// Ease into and out of a steady cruising speed.
-function distanceAt(t: number) {
-  const ramp = 0.15;
-  const speed = 1 / (1 - ramp);
-  if (t < ramp) return (speed * t * t) / (2 * ramp);
-  if (t > 1 - ramp) return 1 - (speed * (1 - t) * (1 - t)) / (2 * ramp);
-  return speed * (t - ramp / 2);
 }
 
 interface Frame {
@@ -67,7 +51,7 @@ export function DriveMotion({
 }) {
   const path = useRef<SVGPathElement>(null);
   const { d, first, end, last, duration } = useMemo(
-    () => course(cells, trail, westUp),
+    () => drive(cells, trail, westUp),
     [cells, trail, westUp],
   );
   const [frame, setFrame] = useState<Frame | null>(null);

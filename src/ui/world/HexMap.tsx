@@ -1,74 +1,24 @@
 import type { VNode } from 'preact';
 import { useId } from 'preact/hooks';
 import { scaleBar, type DayTint, type ScaleBar } from '../../render/hex-art.ts';
-import { landSignature, placeIcons, type HexCell } from '../../render/hex-view.ts';
+import { landSignature, partyArt, type HexCell } from '../../render/hex-view.ts';
 import { FogLayer, LandLayer } from './HexLand.tsx';
 import { HexArtDefs } from './HexArt.tsx';
+import { HexMarks } from './HexMarks.tsx';
 import { useMapKeys } from './map-keys.ts';
 import { useMapTip } from './MapTip.tsx';
+import { PartySprite } from './PartySprite.tsx';
 import { PixelLand } from './PixelLand.tsx';
+import { ArrivalPulse, Traveler, TravelTrail } from './TravelMotion.tsx';
+import type { Trip } from './trip.ts';
 import { useSettings } from '../settings-store.ts';
 import { cursorText } from '../../render/map-cursor.ts';
 import { mapDisplay, type MapDisplay } from '../../render/map-zoom.ts';
+import { markerSpot } from '../../render/travel-motion.ts';
 
 const SIZE = 18;
 
 export const HEX_SIZE = SIZE;
-
-/** Keep the marks upright even on the west-up phone chart. */
-function HexMarks({ cell: c, westUp }: { cell: HexCell; westUp: boolean }) {
-  const icons = placeIcons(c);
-  if (!icons.length && !c.quest && !c.rumor) return null;
-  return (
-    <g
-      class="place-icons"
-      transform={`translate(${c.cx} ${c.cy})${westUp ? ' rotate(-90)' : ''}`}
-      aria-hidden="true"
-    >
-      {icons.map(({ kind, dx, dy, name }) => {
-        const s = kind === 'party' || kind === 'town' || kind === 'dungeon' ? 19 : 15;
-        return (
-          <use
-            key={kind}
-            class={`place-icon ${kind === 'town' ? 'site' : kind}`}
-            href={'#hi-' + kind}
-            x={dx * SIZE - s / 2}
-            y={dy * SIZE - s / 2}
-            width={s}
-            height={s}
-          >
-            <title>{name}</title>
-          </use>
-        );
-      })}
-      {c.site && (
-        <text class="site-name" x="0" y={c.cy < SIZE ? -8 : -11.5}>
-          {c.site}
-        </text>
-      )}
-      {c.rumor && (
-        <use
-          class="rumor-badge"
-          href="#hi-rumor"
-          x={c.quest ? -10 : -5}
-          y="5.5"
-          width="10"
-          height="10"
-        />
-      )}
-      {c.quest && (
-        <use
-          class="quest-badge"
-          href="#hi-quest"
-          x={c.rumor ? 0 : -5}
-          y="5.5"
-          width="10"
-          height="10"
-        />
-      )}
-    </g>
-  );
-}
 
 /** The scale bar in the map's corner: alternating hex-long blocks and the distance they cover. */
 function ScaleBarMark(props: { bar: ScaleBar }) {
@@ -126,8 +76,10 @@ export function HexMap(props: {
   display?: MapDisplay;
   /** The light of the quarter of the day, over the land but under the icons. */
   tint?: DayTint;
+  /** The journey to play back, and what to call once it is over. */
+  travel?: { trip: Trip; onEnd: () => void } | null;
 }) {
-  const { onDrag, cells, tint, chart } = props;
+  const { onDrag, cells, tint, chart, travel } = props;
   const display = props.display ?? mapDisplay(props);
   const layer = {
     cells,
@@ -142,6 +94,19 @@ export function HexMap(props: {
   // Pixel art draws the land, fog, hour, and icons as images (PixelLand.tsx); the hexes over them
   // are the same either way.
   const pixel = useSettings().graphics === 'pixel';
+  // West-up, pixel maps leave the upright marks to the vector icons.
+  const sprites = pixel && !display.westUp;
+  const motion = travel && {
+    ...travel,
+    cells,
+    size: SIZE,
+    westUp: display.westUp,
+    pixel: sprites,
+  };
+  const moving = motion && motion.trip.path.length > 1;
+  const trail = moving ? <TravelTrail {...motion} /> : motion && <ArrivalPulse {...motion} />;
+  const traveler = moving && <Traveler {...motion} tint={tint} />;
+  const party = cells.find((c) => c.party);
   return (
     <>
       <svg
@@ -158,7 +123,16 @@ export function HexMap(props: {
         <g transform={display.transform}>
           {chart?.land ??
             (pixel ? (
-              <PixelLand {...layer} tint={tint} showMarks={!display.westUp} />
+              <PixelLand {...layer} tint={tint} showMarks={sprites} trail={trail}>
+                {traveler ||
+                  (party && (
+                    <PartySprite
+                      art={partyArt(party.form)}
+                      at={markerSpot(party, SIZE, false)}
+                      tint={tint}
+                    />
+                  ))}
+              </PixelLand>
             ) : (
               <>
                 <rect
@@ -184,6 +158,7 @@ export function HexMap(props: {
                   />
                 )}
                 <FogLayer {...layer} />
+                {trail}
               </>
             ))}
           {!chart && !pixel && (
@@ -226,9 +201,25 @@ export function HexMap(props: {
               }}
             >
               <polygon class="hit" points={c.points} />
-              {!chart && <HexMarks cell={c} westUp={display.westUp} />}
+              {!chart && (
+                <HexMarks
+                  cell={c}
+                  size={SIZE}
+                  westUp={display.westUp}
+                  away={Boolean(moving)}
+                  part={moving && !sprites ? 'icons' : undefined}
+                />
+              )}
             </g>
           ))}
+          {moving && !sprites && (
+            <>
+              {traveler}
+              {cells.map((c) => (
+                <HexMarks key={c.key} cell={c} size={SIZE} westUp={display.westUp} part="labels" />
+              ))}
+            </>
+          )}
           {chart?.markers}
         </g>
         <ScaleBarMark bar={scaleBar(display.height, SIZE * display.horizontalScale)} />

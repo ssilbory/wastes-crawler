@@ -6,6 +6,7 @@ import {
   hexPoints,
   landSignature,
   mapPixels,
+  partyArt,
   placeIcons,
 } from '../../src/render/hex-view.ts';
 import { data, world } from '../game/world/helpers.ts';
@@ -106,6 +107,23 @@ describe('hex map view', () => {
     expect(placeIcons({ ...c, party: false, quest: false, rumor: false })[0]?.dy).toBeGreaterThan(
       0,
     );
+  });
+
+  it('draws the party by how it travels, only on its own hex', () => {
+    const w = world();
+    const cells = (form?: 'rider' | 'coach') =>
+      hexCells(map, w, [], 18, [], [], [], [], [], [], form);
+    const art = (form?: 'rider' | 'coach') =>
+      cells(form).flatMap((c) =>
+        placeIcons(c)
+          .filter((i) => i.kind === 'party')
+          .map((i) => [i.art, i.name]),
+      );
+    expect(art()).toEqual([['party', 'Party']]);
+    expect(art('rider')).toEqual([['rider', 'Party']]);
+    expect(art('coach')).toEqual([['coach', 'Party']]);
+    expect(cells('coach').filter((c) => c.form)).toHaveLength(1);
+    expect(partyArt()).toBe('party');
   });
 
   it('marks found lairs not yet cleared', () => {

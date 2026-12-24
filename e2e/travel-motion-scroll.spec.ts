@@ -1,0 +1,160 @@
+import { expect, test, type Page } from '@playwright/test';
+import { at, hike, press, ready, settled, traveler, zoomIn } from './trips.ts';
+
+const WEST = { position: at(5, 9), destination: at(1, 7) };
+
+/** How far the map is scrolled, and the page about it. */
+const scrolls = (page: Page) =>
+  page.evaluate(() => {
+    const map = document.querySelector('.map-wrap') as HTMLElement;
+    let around = scrollX + scrollY;
+    for (let el = map.parentElement; el; el = el.parentElement)
+      around += el.scrollLeft + el.scrollTop;
+    return { left: map.scrollLeft, top: map.scrollTop, around };
+  });
+
+/** Whether the party's marker is all inside the map's frame. */
+const inView = (page: Page) =>
+  page.evaluate(() => {
+    const map = (document.querySelector('.map-wrap') as HTMLElement).getBoundingClientRect();
+    const party = (document.querySelector('.hex-map .party') as Element).getBoundingClientRect();
+    return (
+      party.left >= map.left &&
+      party.right <= map.right &&
+      party.top >= map.top &&
+      party.bottom <= map.bottom
+    );
+  });
+
+/** A phone on its side, zoomed in, so the hike to Rubblegate ends above the frame. */
+async function west(page: Page, change: object = WEST) {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await ready(page, change);
+  await zoomIn(page);
+  await zoomIn(page);
+  await page.mouse.move(0, 0);
+  return scrolls(page);
+}
+
+test('brings a stop outside the frame into view once the trip is over', async ({ page }) => {
+  const before = await west(page);
+  await hike(page);
+  await page.clock.runFor(850);
+  await expect(traveler(page)).toHaveCount(1);
+  expect(await scrolls(page)).toEqual(before);
+  await page.clock.runFor(1000);
+  await settled(page, '3,8');
+  const after = await scrolls(page);
+  expect(after.top).toBeLessThan(before.top);
+  expect(after.around).toBe(before.around);
+  expect(await inView(page)).toBe(true);
+  await page.clock.runFor(1000);
+  expect(await scrolls(page)).toEqual(after);
+});
+
+test('leaves the map alone when the stop already shows, and at Fit', async ({ page }) => {
+  const before = await west(page, { position: at(4, 9), destination: at(5, 10) });
+  await hike(page);
+  await page.clock.runFor(2000);
+  await settled(page, '5,10');
+  expect(await inView(page)).toBe(true);
+  expect(await scrolls(page)).toEqual(before);
+  await press(page, 'Fit');
+  await page.locator('[data-hex="7,9"]').dispatchEvent('click');
+  await hike(page);
+  await page.clock.runFor(2000);
+  // An arrival at Fit is not made up for on zooming in.
+  await zoomIn(page);
+  const zoomed = await scrolls(page);
+  await page.clock.runFor(1000);
+  expect(await scrolls(page)).toEqual(zoomed);
+});
+
+for (const input of ['wheel', 'pan', 'zoom', 'pick'] as const)
+  test('never scrolls against a ' + input + ' on the map during a trip', async ({ page }) => {
+    const before = await west(page);
+    await hike(page);
+    await page.clock.runFor(100);
+    await page.mouse.move(200, 150);
+    if (input === 'wheel') {
+      await page.mouse.wheel(0, 60);
+      await expect.poll(async () => (await scrolls(page)).top).toBe(before.top + 60);
+    } else if (input === 'pan') {
+      await page.mouse.down();
+      await page.mouse.move(200, 120);
+      await page.mouse.move(200, 100);
+      await page.mouse.up();
+    } else if (input === 'zoom') await zoomIn(page);
+    else await page.locator('[data-hex="5,10"]').click();
+    await expect(traveler(page)).toHaveCount(0);
+    const chosen = await scrolls(page);
+    if (input !== 'pick') expect(chosen).not.toEqual(before);
+    expect(await inView(page)).toBe(false);
+    await page.clock.runFor(2000);
+    expect(await scrolls(page)).toEqual(chosen);
+  });
+
+test('scrolls after a trip cut short, and stops for the next input', async ({ page }) => {
+  const before = await west(page);
+  await hike(page);
+  await page.clock.runFor(100);
+  await page.keyboard.press('Shift');
+  await settled(page, '3,8');
+  expect(await scrolls(page)).toEqual(before);
+  await page.clock.runFor(200);
+  const part = await scrolls(page);
+  expect(part.top).toBeLessThan(before.top);
+  await page.keyboard.press('Shift');
+  await page.clock.runFor(1000);
+  expect(await scrolls(page)).toEqual(part);
+});
+
+test('scrolls only for the newest of two trips', async ({ page }) => {
+  const before = await west(page, { position: at(5, 9), destination: at(10, 11) });
+  await hike(page);
+  await page.clock.runFor(100);
+  const button = page.getByRole('button', { name: 'Hike for the quarter' });
+  await button.hover();
+  await page.mouse.down();
+  await expect(traveler(page)).toHaveCount(0);
+  await page.clock.runFor(600);
+  expect(await scrolls(page)).toEqual(before);
+  await page.mouse.up();
+  await expect(traveler(page)).toHaveCount(1);
+  await page.clock.runFor(300);
+  expect(await scrolls(page)).toEqual(before);
+  await page.clock.runFor(1700);
+  expect(await scrolls(page)).not.toEqual(before);
+  expect(await inView(page)).toBe(true);
+});
+
+test('jumps to the stop with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const before = await west(page);
+  await hike(page);
+  await settled(page, '3,8');
+  expect((await scrolls(page)).top).toBeLessThan(before.top);
+  expect(await inView(page)).toBe(true);
+});
+
+test('does not scroll for an old trip when the map turns or opens again', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await ready(page, { destination: at(10, 11) });
+  await hike(page);
+  await page.clock.runFor(2000);
+  await hike(page);
+  await page.clock.runFor(100);
+  await expect(traveler(page)).toHaveCount(1);
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expect(page.locator('.hex-map')).toHaveAttribute('data-west-up', 'true');
+  await zoomIn(page);
+  await zoomIn(page);
+  await page.locator('.map-wrap').evaluate((el) => el.scrollTo(0, 0));
+  await page.clock.runFor(1000);
+  expect(await scrolls(page)).toMatchObject({ left: 0, top: 0 });
+  await page.reload();
+  await press(page, 'Continue journey');
+  const opened = await scrolls(page);
+  await page.clock.runFor(1000);
+  expect(await scrolls(page)).toEqual(opened);
+});

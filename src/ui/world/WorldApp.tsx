@@ -5,13 +5,14 @@ import { coachQuarter } from '../../game/world/coach.ts';
 import { difficultySeed } from '../../game/world/difficulty.ts';
 import { encounterBattle, xpText } from '../../game/world/fight.ts';
 import { passQuarter, settleByFighting, settleByLeaving } from '../../game/world/quarter.ts';
-import { travelOn } from '../../game/world/travel-on.ts';
+import { TRAVEL_LIMIT, travelOn } from '../../game/world/travel-on.ts';
 import { realmEnding, seeRealmEnd } from '../../game/world/realm-end.ts';
 import { addStarterParty } from '../../game/character/roster.ts';
 import { mergeRoster, parseSave, savedMap, serializeBundle } from '../../game/world/bundle.ts';
 import { serializeWorld } from '../../game/world/save.ts';
 import { slotSummary } from '../../render/save-view.ts';
 import type { World } from '../../game/world/types.ts';
+import type { Hex } from '../../rules/hex.ts';
 import { createRng } from '../../rules/rng.ts';
 import { data, freshRng } from '../builder/data.ts';
 import { loadPlayable } from '../playable-store.ts';
@@ -44,6 +45,7 @@ import { crossOver } from '../../game/world/crossing.ts';
 import { Toasts, useAlerts } from './Toasts.tsx';
 import { trapFallen } from '../../game/dungeon/trap-falls.ts';
 import { tending, type Fight } from './tending.ts';
+import { takeTrip } from './trip.ts';
 import { WorldFight } from './WorldFight.tsx';
 
 export function WorldApp() {
@@ -174,6 +176,11 @@ function WorldScreens(props: {
     });
     changed();
   };
+  const journey = <T,>(act: (trail: Hex[]) => T) => {
+    const made = takeTrip(w as World, data, act);
+    changed();
+    return made;
+  };
   const leave = () => {
     if (!w) return;
     settleByLeaving(w, data);
@@ -296,20 +303,13 @@ function WorldScreens(props: {
       world={w}
       version={version}
       onChange={changed}
-      onPass={(plan) => {
-        passQuarter(w, data, plan);
-        changed();
-      }}
+      onPass={(plan) => journey((trail) => passQuarter(w, data, plan, trail)).trip}
       onTravel={() => {
-        const { stop } = travelOn(w, data);
-        changed();
-        return stop;
+        const { trip, result } = journey((trail) => travelOn(w, data, TRAVEL_LIMIT, trail));
+        return { trip, stop: result.stop };
       }}
       onFight={startFight}
-      onRide={() => {
-        coachQuarter(w, data);
-        changed();
-      }}
+      onRide={() => journey((trail) => coachQuarter(w, data, trail)).trip}
       onCross={() => {
         crossOver(w, data);
         changed();
