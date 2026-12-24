@@ -85,7 +85,8 @@
       }
     ],
     "encounters": {},
-    "garrisons": []
+    "garrisons": [],
+    "weather": { "kind": "mist", "quarters": [3, 0] }
   },
   {
     "id": "dark-lands",

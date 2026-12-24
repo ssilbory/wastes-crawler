@@ -38,6 +38,8 @@ export const INK: Record<string, [Mat, number]> = {
   C: [MAT.cloth, 0.86],
   d: [MAT.dirt, 0.34],
   D: [MAT.dirt, 0.62],
+  e: [MAT.flame, 0.58],
+  E: [MAT.flame, 0.86],
 };
 
 export interface Bitmap {
@@ -145,6 +147,18 @@ export const ICONS = {
     '....c....',
   ),
 } satisfies Record<string, Bitmap>;
+
+/** The town's windows and gate with lamps behind them, laid over its icon after dark. */
+export const TOWN_LIGHTS = art(
+  false,
+  '.........',
+  '.........',
+  '.........',
+  '.E.....E.',
+  '.........',
+  '...eEe...',
+  '...eEe...',
+);
 
 export const widthOf = (b: Bitmap): number => (b.rows[0] as string).length;
 export const heightOf = (b: Bitmap): number => b.rows.length;

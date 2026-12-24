@@ -334,6 +334,23 @@ skip it. The trail stays out of the save. If a trip ends outside a zoomed
 map's frame, the map scrolls to the stop, unless the player ended playback
 by moving the map or picking a hex.
 
+### F6c. Light and weather
+
+In the evening and at night, the windows and gate of each town the party
+knows light up and a small pool of light falls outside. Evening is the
+dimmer of the two. Towns under fog stay dark, the party casts no light
+and the Key shows the town by day.
+
+Thin banks of mist drift over known land in the Borderlands at night and
+through the morning. Other regions have no weather yet. `weather` on a
+region in `data/content/regions.json` names the kind and its quarters.
+
+Mist and light lie above roads and rivers and below the trail, icons,
+names and traveler. The fog of the unknown covers both. The banks lie
+level on the screen in north-up and west-up maps, move by whole pixels in
+pixel art and stand still for reduced motion. Neither changes travel or
+the save.
+
 ## V5: combat mechanics
 
 Each with Sam's ruling in `docs/rules-adaptation.md` (Formation rules) before code.

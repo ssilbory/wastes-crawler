@@ -2,14 +2,17 @@
 // traveler stands at each moment and the dotted trail behind. Presentation only: the journey has
 // already happened and been saved.
 import { placeIcons, type HexCell } from './hex-view.ts';
+import { ICONS, widthOf } from './pixel/bitmaps.ts';
+import { UNIT } from './pixel/hexgrid.ts';
 import { distanceAt, pointAt, waypoints, type Point, type Waypoint } from './map-course.ts';
 
 const MOVE_MAX = 1000;
 /** Leaves room for a frame's wait at each end, so a trip is over within 1500 ms of the order. */
 export const TRAIL_FADE = 460;
 const BOB_MS = 125;
-/** How far the widest marker reaches from its middle, in map units. */
-export const MARKER_REACH = 11;
+/** How far the widest marker, a pixel sprite in its outline, reaches from its middle. */
+export const MARKER_REACH =
+  UNIT * (1 + Math.max(...[ICONS.party, ICONS.rider, ICONS.coach].map(widthOf)) / 2);
 
 /** How long the traveler takes to pass through this many hexes. */
 export const travelTime = (steps: number): number => Math.min(MOVE_MAX, 180 + 140 * steps);

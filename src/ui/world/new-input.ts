@@ -13,10 +13,12 @@ export function onNewInput(heard: (e: Event) => void): () => void {
   };
 }
 
-const MAP = '.zoom-scroll, .zoom-controls button:not([aria-haspopup])';
+const OPENER = '[aria-haspopup]';
+const MAP = `.zoom-scroll, .zoom-controls, .zoom-controls ${OPENER}`;
 
 /** Whether an input pans or zooms the map, or picks a hex on it. */
 export function movesMap(e: Event): boolean {
-  if (!(e.target instanceof Element && e.target.closest(MAP))) return false;
+  const part = e.target instanceof Element ? e.target.closest(MAP) : null;
+  if (!part || part.matches(OPENER)) return false;
   return !(e instanceof KeyboardEvent) || /^(Arrow|Page|Home|End|Enter| $)/.test(e.key);
 }

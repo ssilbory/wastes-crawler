@@ -2,11 +2,13 @@ import type { VNode } from 'preact';
 import { useId } from 'preact/hooks';
 import { scaleBar, type DayTint, type ScaleBar } from '../../render/hex-art.ts';
 import { landSignature, partyArt, type HexCell } from '../../render/hex-view.ts';
+import type { OverlandSky as Sky } from '../../render/overland-sky.ts';
 import { FogLayer, LandLayer } from './HexLand.tsx';
 import { HexArtDefs } from './HexArt.tsx';
 import { HexMarks } from './HexMarks.tsx';
 import { useMapKeys } from './map-keys.ts';
 import { useMapTip } from './MapTip.tsx';
+import { OverlandSky } from './OverlandSky.tsx';
 import { PartySprite } from './PartySprite.tsx';
 import { PixelLand } from './PixelLand.tsx';
 import { ArrivalPulse, Traveler, TravelTrail } from './TravelMotion.tsx';
@@ -76,10 +78,12 @@ export function HexMap(props: {
   display?: MapDisplay;
   /** The light of the quarter of the day, over the land but under the icons. */
   tint?: DayTint;
+  /** Towns' lit windows and the weather, over known land. */
+  sky?: Sky;
   /** The journey to play back, and what to call once it is over. */
   travel?: { trip: Trip; onEnd: () => void } | null;
 }) {
-  const { onDrag, cells, tint, chart, travel } = props;
+  const { onDrag, cells, tint, chart, travel, sky } = props;
   const display = props.display ?? mapDisplay(props);
   const layer = {
     cells,
@@ -88,6 +92,7 @@ export function HexMap(props: {
     height: props.height,
     signature: chart ? '' : landSignature(cells),
   };
+  const windows = sky?.windows ?? 0;
   const keys = useMapKeys(cells, props.onPick, display.westUp);
   const tip = useMapTip();
   const hint = useId();
@@ -107,6 +112,9 @@ export function HexMap(props: {
   const trail = moving ? <TravelTrail {...motion} /> : motion && <ArrivalPulse {...motion} />;
   const traveler = moving && <Traveler {...motion} tint={tint} />;
   const party = cells.find((c) => c.party);
+  const air = sky && (windows > 0 || sky.weather) && (
+    <OverlandSky {...layer} westUp={display.westUp} sky={sky} tint={tint} pixel={pixel} />
+  );
   return (
     <>
       <svg
@@ -123,7 +131,14 @@ export function HexMap(props: {
         <g transform={display.transform}>
           {chart?.land ??
             (pixel ? (
-              <PixelLand {...layer} tint={tint} showMarks={sprites} trail={trail}>
+              <PixelLand
+                {...layer}
+                tint={tint}
+                showMarks={sprites}
+                windows={windows}
+                sky={air}
+                trail={trail}
+              >
                 {traveler ||
                   (party && (
                     <PartySprite
@@ -157,6 +172,7 @@ export function HexMap(props: {
                     fill-opacity={tint.opacity}
                   />
                 )}
+                {air}
                 <FogLayer {...layer} />
                 {trail}
               </>
@@ -208,6 +224,7 @@ export function HexMap(props: {
                   westUp={display.westUp}
                   away={Boolean(moving)}
                   part={moving && !sprites ? 'icons' : undefined}
+                  windows={sprites ? 0 : windows}
                 />
               )}
             </g>

@@ -1,26 +1,35 @@
 // The pixel overland's icons and its light (docs/presentation-plan.md, V8). Icons sit on a layer
 // of their own over the land: towns, dungeon mouths, groves, lairs, camps, roads off the map,
 // wrecks, and the compass. The traveler has its own frame, so moving the party never redraws the land.
-// All are lit by the hour (hex-art.ts's tint for the quarter of the day) through the material
+// All but lamplit windows are lit by the hour (hex-art.ts's tint for the quarter) through the material
 // ramps: a warm morning, a plain day, a red evening, a dim blue night. Hexes only seen show paler,
 // as the chart's wash did, and fog dims less than the land, so the known world stands out at night.
 import type { DayTint } from '../hex-art.ts';
 import { placeIcons, type HexCell, type PlaceArt } from '../hex-view.ts';
-import { heightOf, ICONS, widthOf } from './bitmaps.ts';
+import { heightOf, ICONS, TOWN_LIGHTS, widthOf } from './bitmaps.ts';
 import { blit } from './blit.ts';
 import { BEYOND, newFrame, type Frame } from './frame.ts';
 import { UNIT } from './hexgrid.ts';
 import { FOG, SEEN } from './overland.ts';
-import { hex, step, type Mat, type Rgb } from './palette.ts';
+import { glows, hex, step, type Mat, type Rgb } from './palette.ts';
 import { paletteFor } from './shade.ts';
 
-/** The places' icons over a map `w` by `h` map units, on a clear layer. */
-export function marksFrame(cells: readonly HexCell[], size: number, w: number, h: number): Frame {
+/** The places' icons over a map `w` by `h` map units, on a clear layer; towns may have lamps lit. */
+export function marksFrame(
+  cells: readonly HexCell[],
+  size: number,
+  w: number,
+  h: number,
+  lit = false,
+): Frame {
   const f = newFrame(Math.ceil(w / UNIT), Math.ceil(h / UNIT));
   for (const c of cells) {
-    for (const { kind, art, dx, dy } of placeIcons(c))
-      if (kind !== 'party')
-        blit(f, ICONS[art], (c.cx + dx * size) / UNIT, (c.cy + dy * size) / UNIT, 0);
+    for (const { kind, art, dx, dy } of placeIcons(c)) {
+      if (kind === 'party') continue;
+      const [x, y] = [(c.cx + dx * size) / UNIT, (c.cy + dy * size) / UNIT];
+      blit(f, ICONS[art], x, y, 0);
+      if (lit && kind === 'town') blit(f, TOWN_LIGHTS, x, y, 0);
+    }
   }
   blit(f, ICONS.compass, (w - size * 1.9) / UNIT, (size * 1.9) / UNIT, 0);
   return f;
@@ -74,8 +83,15 @@ export function overlandLevel(level: number, depth: number, bright: number): num
   return level * bright;
 }
 
-/** A layer as RGBA under the hour's light; pixels never laid are clear. */
-export function overlandRGBA(f: Frame, light: OverlandLight): Uint8ClampedArray<ArrayBuffer> {
+/**
+ * A layer as RGBA under the hour's light; pixels never laid are clear. Lit windows keep their own
+ * color, at `lamps` of full brightness.
+ */
+export function overlandRGBA(
+  f: Frame,
+  light: OverlandLight,
+  lamps = 1,
+): Uint8ClampedArray<ArrayBuffer> {
   const pal = paletteFor(light.tint);
   const out = new Uint8ClampedArray(f.width * f.height * 4);
   for (let y = 0; y < f.height; y++)
@@ -83,8 +99,9 @@ export function overlandRGBA(f: Frame, light: OverlandLight): Uint8ClampedArray<
       const i = y * f.width + x;
       const depth = f.depth[i] as number;
       if (depth === BEYOND) continue;
-      const v = overlandLevel(f.level[i] as number, depth, light.bright);
-      out.set((pal[f.mat[i] as Mat] as Rgb[])[step(v, x, y)] as Rgb, i * 4);
+      const [mat, level] = [f.mat[i] as Mat, f.level[i] as number];
+      const v = glows(mat) ? level * lamps : overlandLevel(level, depth, light.bright);
+      out.set((pal[mat] as Rgb[])[step(v, x, y)] as Rgb, i * 4);
       out[i * 4 + 3] = 255;
     }
   return out;

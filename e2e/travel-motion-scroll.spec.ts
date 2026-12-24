@@ -70,7 +70,7 @@ test('leaves the map alone when the stop already shows, and at Fit', async ({ pa
   expect(await scrolls(page)).toEqual(zoomed);
 });
 
-for (const input of ['wheel', 'pan', 'zoom', 'pick'] as const)
+for (const input of ['wheel', 'pan', 'zoom', 'level', 'pick'] as const)
   test('never scrolls against a ' + input + ' on the map during a trip', async ({ page }) => {
     const before = await west(page);
     await hike(page);
@@ -85,10 +85,11 @@ for (const input of ['wheel', 'pan', 'zoom', 'pick'] as const)
       await page.mouse.move(200, 100);
       await page.mouse.up();
     } else if (input === 'zoom') await zoomIn(page);
+    else if (input === 'level') await page.locator('.zoom-level').click();
     else await page.locator('[data-hex="5,10"]').click();
     await expect(traveler(page)).toHaveCount(0);
     const chosen = await scrolls(page);
-    if (input !== 'pick') expect(chosen).not.toEqual(before);
+    if (input !== 'pick' && input !== 'level') expect(chosen).not.toEqual(before);
     expect(await inView(page)).toBe(false);
     await page.clock.runFor(2000);
     expect(await scrolls(page)).toEqual(chosen);
@@ -107,6 +108,21 @@ test('scrolls after a trip cut short, and stops for the next input', async ({ pa
   await page.keyboard.press('Shift');
   await page.clock.runFor(1000);
   expect(await scrolls(page)).toEqual(part);
+});
+
+test('forgets a held key once the window loses focus', async ({ page }) => {
+  const before = await west(page);
+  await hike(page);
+  await page.clock.runFor(100);
+  await page.keyboard.down('Shift');
+  await settled(page, '3,8');
+  await page.evaluate(() => {
+    dispatchEvent(new Event('blur'));
+    document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+  });
+  await page.clock.runFor(1000);
+  expect(await scrolls(page)).toEqual(before);
+  await page.keyboard.up('Shift');
 });
 
 test('scrolls only for the newest of two trips', async ({ page }) => {

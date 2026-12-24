@@ -1,0 +1,34 @@
+/* Mist and town lights over the overland map's land (OverlandSky.tsx). The mist drifts by whole map
+   pixels in pixel art and by quarters of one otherwise, so it repaints only a few times a second. */
+.overland-sky,
+.town-lights {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .overland-sky .mist {
+    --steps: 512;
+    animation: mist-drift 128s steps(var(--steps)) infinite;
+  }
+
+  .hex-map.pixel .overland-sky .mist {
+    --steps: 128;
+  }
+
+  .hex-map[data-west-up] .overland-sky .mist {
+    animation-name: mist-drift-west-up;
+  }
+}
+
+/* One loop of the mist (MIST_LOOP in src/render/overland-sky.ts), in map units. */
+@keyframes mist-drift {
+  to {
+    transform: translateX(256px);
+  }
+}
+
+@keyframes mist-drift-west-up {
+  to {
+    transform: translateY(-256px);
+  }
+}

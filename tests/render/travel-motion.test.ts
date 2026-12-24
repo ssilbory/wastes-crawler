@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hexCells, placeIcons, type HexCell } from '../../src/render/hex-view.ts';
 import {
+  MARKER_REACH,
   markerSpot,
   TRAIL_FADE,
   trailDots,
@@ -8,6 +9,9 @@ import {
   travelTime,
   voyage,
 } from '../../src/render/travel-motion.ts';
+import { BEYOND } from '../../src/render/pixel/frame.ts';
+import { UNIT } from '../../src/render/pixel/hexgrid.ts';
+import { travelerFrame } from '../../src/render/pixel/overland-marks.ts';
 import { regionMap } from '../../src/game/world/region.ts';
 import { data, world } from '../game/world/helpers.ts';
 
@@ -30,6 +34,18 @@ describe('the playback’s time', () => {
 });
 
 describe('the traveler', () => {
+  it('reaches as far as the widest marker drawn, stretched on a wide map or not', () => {
+    const vector = 19 / 2;
+    expect(MARKER_REACH).toBeGreaterThanOrEqual(vector * 1.2);
+    for (const art of ['party', 'rider', 'coach'] as const) {
+      const { frame } = travelerFrame(art, 0, 0);
+      const row = (y: number) =>
+        frame.depth.slice(y * frame.width, (y + 1) * frame.width).filter((d) => d !== BEYOND);
+      const widest = Math.max(...Array.from({ length: frame.height }, (_, y) => row(y).length));
+      expect(MARKER_REACH).toBeGreaterThanOrEqual((widest * UNIT) / 2);
+    }
+  });
+
   it('stands beside a landmark and in the middle of open land', () => {
     expect(markerSpot(at(5, 7), SIZE, false).x).toBe(at(5, 7).cx);
     const town = at(3, 8);

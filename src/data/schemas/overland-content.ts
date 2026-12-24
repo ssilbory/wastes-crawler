@@ -85,6 +85,13 @@ export const RegionExitSchema = z.strictObject({
 });
 export type RegionExit = z.infer<typeof RegionExitSchema>;
 
+/** What hangs over a region's known land on the map, and at which quarters (0 morning to 3 night). */
+export const RegionWeatherSchema = z.strictObject({
+  kind: z.enum(['mist']),
+  quarters: z.array(z.int().min(0).max(3)).min(1),
+});
+export type RegionWeather = z.infer<typeof RegionWeatherSchema>;
+
 /** An overland region as glyph rows in odd-q offset layout (src/rules/hex.ts). */
 export const RegionSchema = z.strictObject({
   id: IdSchema,
@@ -106,6 +113,8 @@ export const RegionSchema = z.strictObject({
   ),
   /** Encounter tables by terrain id, in place of each terrain's own. */
   encounters: z.record(IdSchema, IdSchema),
+  /** Weather drawn on the map; presentation only. */
+  weather: RegionWeatherSchema.optional(),
 });
 export type Region = z.infer<typeof RegionSchema>;
 
