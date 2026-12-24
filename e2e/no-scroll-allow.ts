@@ -27,7 +27,6 @@ export const STILL_SCROLLS: Readonly<Record<string, { pr: number; stopgap?: read
     'fight-overland': { pr: 5 },
     formation: { pr: 4 },
     'hint-sheet': { pr: 4 },
-    inventory: { pr: 4 },
     'keys-sheet': { pr: 4 },
     'level-editor': { pr: 6 },
     'level-up-fantasy': { pr: 4 },

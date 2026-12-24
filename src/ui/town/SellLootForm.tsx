@@ -3,6 +3,7 @@ import { exchangeLoot } from '../../game/world/shop.ts';
 import type { World } from '../../game/world/types.ts';
 import { crowns, lootText } from '../../render/town-view.ts';
 import { data } from '../builder/data.ts';
+import { ItemIcon } from '../world/ItemIcon.tsx';
 import type { Act } from './TownScreen.tsx';
 
 /** Sells the loot dice to the town's traders: all of them unless fewer of a size are picked. */
@@ -22,7 +23,9 @@ function Picker(props: { world: World; act: Act }) {
       <p>Loot carried: {lootText(w.loot)}</p>
       {w.loot.map((d, i) => (
         <label key={d.sides} class="field">
-          <span>d{d.sides} to sell</span>
+          <span>
+            <ItemIcon icon="die" /> d{d.sides} to sell
+          </span>
           <input
             type="number"
             min={0}

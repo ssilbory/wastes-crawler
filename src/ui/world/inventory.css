@@ -1,0 +1,291 @@
+/* The inventory (InventoryPanel.tsx) and the lines and icons it shares with the stash, the town and
+   the Too laden popup. Loaded after mobile.css: this screen fits its window at every size. */
+.item-icon,
+.place-mark {
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.item-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.place-mark {
+  width: 12px;
+  height: 12px;
+}
+
+/* Beside a name in running text, without making its line taller. */
+.item-icon {
+  margin-block: -4px;
+  vertical-align: middle;
+}
+
+.inventory-screen {
+  overflow: hidden;
+}
+
+.inventory-screen .tabs-fit {
+  flex: 1 1 9rem;
+}
+
+.inventory-screen .sub-screen {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 56rem;
+}
+
+.inventory-screen .gear-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.gear-panel > p {
+  flex: none;
+  margin: 0 6px 6px;
+}
+
+/* Kept in the page while empty, so that a message put in it is read out. */
+.gear-panel > p:empty {
+  margin: 0;
+}
+
+.warning {
+  color: var(--error);
+}
+
+/* A place's heading, its load in words, and its bar. */
+.place-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: center;
+  margin: 12px 0 4px;
+  break-inside: avoid;
+  break-after: avoid;
+}
+
+/* Past pages.css, which sets every section's first line flush. */
+.gear-panel .pages-text > section + section > .place-group {
+  margin-top: 14px;
+}
+
+.place-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.place-group > * {
+  margin: 0;
+}
+
+.place-head .place-mark {
+  width: 24px;
+  height: 24px;
+}
+
+.load-bar {
+  position: relative;
+  display: flex;
+  flex: 1 1 8rem;
+  min-width: 6rem;
+  max-width: 16rem;
+  height: 12px;
+  overflow: hidden;
+  background: var(--panel-sunk);
+  border: 1px solid var(--control-line);
+  border-radius: 3px;
+}
+
+.load-bar .own {
+  background: linear-gradient(180deg, var(--gold), #a07c2e);
+}
+
+/* Hatched as well as colored, here and in the key beside its note. */
+.load-bar .other,
+.load-key {
+  background: repeating-linear-gradient(135deg, #78b0ac 0 3px, #24435a 3px 6px);
+}
+
+.load-bar .own + .other {
+  border-left: 1px solid var(--bevel-lo);
+}
+
+.load-bar.over {
+  border-color: var(--error);
+}
+
+/* What the member should carry ends here. */
+.load-bar .limit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1px;
+  background: var(--error);
+  outline: 1px solid var(--bevel-lo);
+}
+
+.load-key {
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  border: 1px solid var(--control-line);
+  vertical-align: baseline;
+}
+
+/* The lines. */
+.item-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item-line {
+  padding-bottom: 3px;
+  break-inside: avoid;
+}
+
+/* Holds the words only a screen reader gets, which WebKit would else lay under the page. */
+.item-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 0 10px;
+  align-items: center;
+  align-content: center;
+  width: 100%;
+  min-height: 34px;
+  padding: 3px 8px;
+  text-align: left;
+  background: var(--panel-sunk);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+div.item-head {
+  border-color: transparent;
+}
+
+.item-name {
+  overflow-wrap: anywhere;
+}
+
+/* The picture stands beside both rows: the name, and what is said under it. */
+.item-head:has(small) .item-icon {
+  grid-row: 1 / span 2;
+}
+
+.item-head .item-icon {
+  margin: 0;
+}
+
+.item-head small {
+  grid-column: 2 / -1;
+  color: var(--muted);
+}
+
+.item-count {
+  white-space: nowrap;
+}
+
+.item-load {
+  color: var(--muted);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.item-line.open .item-head {
+  border-color: var(--accent);
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.item-actions {
+  padding: 6px 8px 8px;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-top: none;
+  border-radius: 0 0 var(--radius-control) var(--radius-control);
+}
+
+.item-moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.how-many {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  margin-right: 8px;
+}
+
+.how-many input {
+  width: 4rem;
+}
+
+.how-many button {
+  min-width: 34px;
+}
+
+.item-actions [aria-disabled='true'] {
+  opacity: 0.7;
+}
+
+.give-to > .hint {
+  margin: 6px 0 4px;
+  break-after: avoid;
+}
+
+.give-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 6px;
+}
+
+.give-choices button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 4px 8px 4px 5px;
+  text-align: left;
+}
+
+.give-choices small {
+  display: block;
+}
+
+@media (pointer: coarse) {
+  .item-head {
+    min-height: 44px;
+  }
+
+  .how-many button {
+    min-width: 44px;
+  }
+}
+
+/* A short window gives the height to the lines. */
+@media (max-height: 600px) {
+  .inventory-screen .world-bar {
+    min-height: 0;
+  }
+
+  .inventory-screen .gear-panel {
+    padding-block: 4px;
+  }
+
+  .inventory-screen .pages-foot {
+    padding-top: 4px;
+  }
+}

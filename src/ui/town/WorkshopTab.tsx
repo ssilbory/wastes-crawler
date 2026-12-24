@@ -26,6 +26,7 @@ import { ScribePanel } from './ScribePanel.tsx';
 import { EnchantPanel } from './EnchantPanel.tsx';
 import { ForgePanel } from './ForgePanel.tsx';
 import { goOnFlawed, restartForge } from '../../game/world/forging.ts';
+import { GearIcon } from '../world/ItemIcon.tsx';
 import type { Act } from './TownScreen.tsx';
 import { priceHere, townHere } from '../../game/world/town-prices.ts';
 
@@ -134,7 +135,7 @@ export function WorkshopTab(props: { world: World; act: Act }) {
               </select>
             </label>{' '}
             <label>
-              Make{' '}
+              Make <GearIcon of={item.id} />{' '}
               <select
                 value={item.id}
                 onChange={(e) => setItemId((e.target as HTMLSelectElement).value)}

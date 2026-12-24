@@ -277,6 +277,12 @@ describe('equipment content', () => {
           'large-shield': 'plate' as const,
           'rope-50': 'linen' as const,
         },
+        icons: {
+          ...Object.fromEntries(
+            Object.entries(content.equipmentRules.icons).filter(([id]) => id !== 'crowbar'),
+          ),
+          laser: 'wand' as const,
+        },
       },
       focusRules: [
         {
@@ -321,6 +327,11 @@ describe('equipment content', () => {
       'equipmentRules/garb: no look for armor war-robe',
       "equipmentRules/garb: large-shield can't be worn",
       "equipmentRules/garb: rope-50 can't be worn",
+      'equipmentRules/icons: no icon for crowbar',
+      'equipmentRules/icons: no icon for dagger',
+      ...content.shields.map((s) => `equipmentRules/icons: ${s.id} takes no icon here`),
+      'equipmentRules/icons: rope-50 takes no icon here',
+      'equipmentRules/icons: laser takes no icon here',
       'equipmentRules: unknown trait swarming',
       'foci/armsmaster: effect uses unknown skill fly',
       'foci/horned: effect uses unknown skill swish',

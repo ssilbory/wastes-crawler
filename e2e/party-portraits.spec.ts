@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import defaults from '../data/content/settings-defaults.json' with { type: 'json' };
 import { edit } from './barrow.ts';
 import { pack } from './fight-harness.ts';
+import { line, openInventory, openLine } from './inventory.ts';
 
 // Presentation F7a: the same face on the strip, the sheet, the Formation screen and in a fight.
 const pixels = (portrait: Locator) => portrait.getAttribute('src');
@@ -35,10 +36,11 @@ async function sheetFace(page: Page, name: string) {
 }
 
 /** Wears or stows a member's armor on the Inventory screen. */
-async function carry(page: Page, name: string, item: string, where: string) {
-  await open(page, 'Inventory');
-  await page.getByRole('tab', { name, exact: true }).click();
-  await page.getByRole('combobox', { name: `Where ${item} is carried` }).selectOption(where);
+async function carry(page: Page, name: string, item: string, how: 'Wear' | 'Stow') {
+  await openInventory(page, name);
+  await openLine(page, item);
+  await line(page, item).getByRole('button', { name: how, exact: true }).click();
+  await expect(line(page, item)).toContainText(how === 'Wear' ? 'worn' : 'stowed');
   await back(page);
 }
 
@@ -51,11 +53,11 @@ test('keeps a face through its sheet, gear, wounds, a new formation and a reload
   const original = await face(page, 'Marsan');
   expect(await sheetFace(page, 'Marsan')).toBe(original);
 
-  await carry(page, 'Marsan', ARMOR, 'stowed');
+  await carry(page, 'Marsan', ARMOR, 'Stow');
   const bare = await face(page, 'Marsan');
   expect(bare).not.toBe(original);
   expect(await sheetFace(page, 'Marsan')).toBe(bare);
-  await carry(page, 'Marsan', ARMOR, 'worn');
+  await carry(page, 'Marsan', ARMOR, 'Wear');
   expect(await face(page, 'Marsan')).toBe(original);
 
   const seen = new Set([original, bare]);

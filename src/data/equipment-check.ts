@@ -48,6 +48,20 @@ export function equipmentReferenceErrors(srd: SrdData, content: ContentData): st
     if (!(id in rules.garb)) errors.push(`equipmentRules/garb: no look for armor ${id}`);
   for (const id of Object.keys(rules.garb))
     if (!worn.has(id)) errors.push(`equipmentRules/garb: ${id} can't be worn`);
+  // Everything else has a picture; a weapon may have one in place of its shape's.
+  const pictured = [
+    ...srd.gear.filter((g) => !(g.id in rules.garb)).map((g) => g.id),
+    ...srd['gear-bundles'].map((b) => b.id),
+    ...content.shields.map((s) => s.id),
+    content.ailments.antidote.id,
+    content.craftingRules.tools.id,
+    content.alchemy.kit.id,
+  ];
+  for (const id of pictured)
+    if (!(id in rules.icons)) errors.push(`equipmentRules/icons: no icon for ${id}`);
+  for (const id of Object.keys(rules.icons))
+    if (!weapons.has(id) && !pictured.includes(id))
+      errors.push(`equipmentRules/icons: ${id} takes no icon here`);
   if (!srd['weapon-traits'].some((t) => t.id === rules.numerous.trait)) {
     errors.push(`equipmentRules: unknown trait ${rules.numerous.trait}`);
   }

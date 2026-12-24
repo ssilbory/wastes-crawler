@@ -38,10 +38,20 @@ export function useStripText(strip: boolean) {
     const el = list.current;
     if (!el || !strip || !large) return;
     fit(el);
-    const observer = new ResizeObserver(() => fit(el));
+    let frame = 0;
+    let gone = false;
+    // Fitting resizes the list it watches, so it waits for the next frame.
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => fit(el));
+    });
     observer.observe(el);
-    void document.fonts.ready.then(() => fit(el));
+    void document.fonts.ready.then(() => {
+      if (!gone) fit(el);
+    });
     return () => {
+      gone = true;
+      cancelAnimationFrame(frame);
       observer.disconnect();
       for (const li of el.children) delete (li as HTMLElement).dataset.fit;
     };

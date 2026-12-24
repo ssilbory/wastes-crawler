@@ -1,4 +1,5 @@
 // Inventory lines: joining like with like, and splitting part of a stack off (Phase 17).
+import type { ItemLocation } from '../../data/schemas/index.ts';
 import type { InventoryEntry } from './items.ts';
 
 /** Two lines of the same thing, alike in everything but how many and where they are. */
@@ -25,9 +26,42 @@ function sameKind(a: InventoryEntry, b: InventoryEntry): boolean {
   return kind(a) === kind(b);
 }
 
+/** The index of the line an entry would join, or -1. */
+export const lineLike = (inventory: readonly InventoryEntry[], entry: InventoryEntry): number =>
+  inventory.findIndex((e) => e.location === entry.location && sameKind(e, entry));
+
+/**
+ * Where a line went once some or all of it was moved or taken away and a turn may have burned a
+ * torch, which shifts the rest: the line itself, or in `moved` its new place, or else the nearest
+ * that is left in the `order` shown, later ones first. Null when none is.
+ */
+export function lineAfter(
+  before: readonly InventoryEntry[],
+  after: readonly InventoryEntry[],
+  order: readonly number[],
+  index: number,
+  went: { all: boolean; moved?: ItemLocation | undefined },
+): { index: number; same: boolean } | null {
+  const now = (at: number, location?: ItemLocation) => {
+    const entry = before[at] as InventoryEntry;
+    const there = after[at];
+    // Of two lines alike, the one still in its place.
+    if (!location && there && lineLike([there], entry) === 0) return at;
+    return lineLike(after, location ? { ...entry, location } : entry);
+  };
+  const same = went.all ? (went.moved ? now(index, went.moved) : -1) : now(index);
+  if (same >= 0) return { index: same, same: true };
+  const at = order.indexOf(index);
+  for (const near of [...order.slice(at + 1), ...order.slice(0, at).reverse()]) {
+    const found = now(near);
+    if (found >= 0) return { index: found, same: false };
+  }
+  return null;
+}
+
 /** Puts a line into an inventory, joining a matching line in the same place. */
 export function putLine(inventory: InventoryEntry[], entry: InventoryEntry): InventoryEntry[] {
-  const same = inventory.findIndex((e) => e.location === entry.location && sameKind(e, entry));
+  const same = lineLike(inventory, entry);
   if (same < 0) return [...inventory, entry];
   return inventory.map((e, i) =>
     i === same ? { ...e, quantity: e.quantity + entry.quantity } : e,

@@ -1,3 +1,5 @@
+import { tilePixels } from './tile.ts';
+
 // The sprites share a 16px tile. Shorter rows and columns are centered in the tile.
 export const TILE = 16;
 const ink: Record<string, number> = {
@@ -175,20 +177,4 @@ const sprites = {
 
 export type InventoryIcon = keyof typeof sprites;
 
-export function inventoryPixels(icon: InventoryIcon): Uint8ClampedArray<ArrayBuffer> {
-  const pixels = new Uint8ClampedArray(TILE * TILE * 4);
-  const rows = sprites[icon];
-  const top = Math.floor((TILE - rows.length) / 2);
-  rows.forEach((row, y) => {
-    const left = Math.floor((TILE - row.length) / 2);
-    [...row].forEach((key, x) => {
-      if (key === '.') return;
-      const color = ink[key] as number;
-      pixels.set(
-        [color >> 16, (color >> 8) & 255, color & 255, 255],
-        ((y + top) * TILE + x + left) * 4,
-      );
-    });
-  });
-  return pixels;
-}
+export const inventoryPixels = (icon: InventoryIcon) => tilePixels(TILE, sprites[icon], ink);
