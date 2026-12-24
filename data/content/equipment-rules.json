@@ -51,6 +51,24 @@
     "sword-short": "blade",
     "unarmed-attack": "fist"
   },
+  "garb": {
+    "no-armor": "tunic",
+    "war-shirt": "leather",
+    "buff-coat": "leather",
+    "linothorax": "linen",
+    "war-robe": "robe",
+    "pieced-armor": "pieced",
+    "mail-shirt": "mail",
+    "cuirass-and-greaves": "breastplate",
+    "scaled-armor": "scales",
+    "mail-hauberk": "hauberk",
+    "plate-armor": "plate",
+    "great-armor": "plate",
+    "grand-plate": "plate",
+    "clothes-common": "tunic",
+    "clothes-fine": "fine",
+    "clothes-noble": "noble"
+  },
   "startingCrowns": {
     "dice": {
       "count": 3,

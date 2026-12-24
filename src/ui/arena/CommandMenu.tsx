@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { DEFAULT_PRESETS, type DefaultPreset } from '../../data/schemas/index.ts';
 import type { Command } from '../../game/combat/commands.ts';
 import { PRESET_NAMES } from '../../game/combat/defaults.ts';
@@ -11,6 +12,7 @@ import { FIGHT_KEYS } from '../../render/key-help.ts';
 
 interface CommandMenuProps {
   actorName: string;
+  portrait?: ComponentChildren;
   commands: Command[];
   selected: string | null;
   targets: FightTarget[];
@@ -80,6 +82,7 @@ export function CommandMenu(props: CommandMenuProps) {
   return (
     <section class="commands" aria-label="Commands">
       <div class="log-head">
+        {props.portrait}
         <h3>{props.actorName}’s turn</h3>
         <KeyHelp rows={FIGHT_KEYS} />
       </div>

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PeopleLookSchema } from './figure-content.ts';
+import { FaceSchema, PeopleLookSchema } from './figure-content.ts';
 import { CharacterSchema } from './character.ts';
 import { AttributeSchema, IdSchema } from './common.ts';
 import {
@@ -112,26 +112,35 @@ export const LineageSchema = z.strictObject({
   attributeModifiers: Modifiers,
   /** Added to the people's signature foci. */
   signatureFoci: z.array(IdSchema),
+  /** The head its members' portraits draw; presentation only. */
+  face: FaceSchema,
 });
 export type Lineage = z.infer<typeof LineageSchema>;
 
 /** A playable people; see the Peoples rules in docs/rules-adaptation.md. */
-export const PeopleSchema = z.strictObject({
-  ...contentBase,
-  /** Added to generated scores; the result stays within 3–18. */
-  attributeModifiers: Modifiers,
-  size: z.enum(['small', 'standard', 'large']),
-  /** How its members are drawn in a fight; presentation only. */
-  look: PeopleLookSchema,
-  /** Racial foci every member gets for free (ids in racial-foci.json). */
-  signatureFoci: z.array(IdSchema),
-  /** SRD foci that fill the remaining racial focus slots, up to three in all. */
-  racialFocusPicks: z.array(IdSchema),
-  /** Wears barding in a second armor slot (docs/rules-adaptation.md, Centaur barding). */
-  barding: z.literal(true).optional(),
-  /** When present, every member must belong to one lineage. */
-  lineages: z.array(LineageSchema).min(2).optional(),
-});
+export const PeopleSchema = z
+  .strictObject({
+    ...contentBase,
+    /** Added to generated scores; the result stays within 3–18. */
+    attributeModifiers: Modifiers,
+    size: z.enum(['small', 'standard', 'large']),
+    /** How its members are drawn in a fight; presentation only. */
+    look: PeopleLookSchema,
+    /** The head its members' portraits draw, unless each lineage has its own. */
+    face: FaceSchema.optional(),
+    /** Racial foci every member gets for free (ids in racial-foci.json). */
+    signatureFoci: z.array(IdSchema),
+    /** SRD foci that fill the remaining racial focus slots, up to three in all. */
+    racialFocusPicks: z.array(IdSchema),
+    /** Wears barding in a second armor slot (docs/rules-adaptation.md, Centaur barding). */
+    barding: z.literal(true).optional(),
+    /** When present, every member must belong to one lineage. */
+    lineages: z.array(LineageSchema).min(2).optional(),
+  })
+  .refine((p) => (p.face === undefined) === (p.lineages !== undefined), {
+    message: 'a face goes on the people, or on each of its lineages',
+    path: ['face'],
+  });
 export type People = z.infer<typeof PeopleSchema>;
 
 export const AttributePoolSchema = z.enum(['any', 'physical', 'mental']);

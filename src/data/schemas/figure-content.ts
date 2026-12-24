@@ -41,6 +41,39 @@ export const PeopleLookSchema = z.strictObject({
 });
 export type PeopleLook = z.infer<typeof PeopleLookSchema>;
 
+/** The head a portrait draws (src/render/pixel/character/faces.ts): one to a people or a lineage. */
+export const FaceSchema = z.enum([
+  'goblin',
+  'orc',
+  'elf',
+  'gnome',
+  'deer',
+  'goat',
+  'lion',
+  'bison',
+  'herd',
+  'pack',
+  'predator',
+]);
+export type Face = z.infer<typeof FaceSchema>;
+
+/** How worn armor or clothes look at a portrait's collar and shoulders. */
+export const GarbSchema = z.enum([
+  'tunic',
+  'fine',
+  'noble',
+  'leather',
+  'linen',
+  'robe',
+  'pieced',
+  'mail',
+  'hauberk',
+  'breastplate',
+  'scales',
+  'plate',
+]);
+export type Garb = z.infer<typeof GarbSchema>;
+
 /** The shape of a weapon in hand. */
 export const HeldSchema = z.enum([
   'blade',

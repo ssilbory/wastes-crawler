@@ -43,6 +43,7 @@ import './ui/hint.css';
 import './ui/theme/mobile.css';
 import './ui/world/exploration.css';
 import './ui/world/overland-key.css';
+import './ui/world/character-portrait.css';
 
 watchInstallPrompt();
 registerServiceWorker();

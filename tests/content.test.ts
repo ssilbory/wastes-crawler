@@ -5,6 +5,7 @@ import { equipmentReferenceErrors } from '../src/data/equipment-check.ts';
 import { focusReferenceErrors } from '../src/data/focus-content.ts';
 import { magicReferenceErrors } from '../src/data/magic-check.ts';
 import { loadSrd } from '../src/data/load.ts';
+import { PeopleSchema } from '../src/data/schemas/content.ts';
 
 const srd = loadSrd();
 const content = loadContent();
@@ -147,6 +148,15 @@ describe('data/content', () => {
     );
   });
 
+  it('puts a portrait’s face on a people or on each of its lineages, not both or neither', () => {
+    const [goblin, , , centaur] = content.peoples;
+    const accepts = (p: unknown) => PeopleSchema.safeParse(p).success;
+    expect([goblin, centaur].map(accepts)).toEqual([true, true]);
+    expect(accepts({ ...goblin, face: undefined })).toBe(false);
+    expect(accepts({ ...goblin, face: 'dragon' })).toBe(false);
+    expect(accepts({ ...centaur, face: 'deer' })).toBe(false);
+  });
+
   it('reports unknown and unserved peoples and duplicate lineages', () => {
     const [goblin, , , centaur] = content.peoples;
     const [bg] = content.backgrounds;
@@ -260,6 +270,13 @@ describe('equipment content', () => {
           ),
           laser: 'gun' as const,
         },
+        garb: {
+          ...Object.fromEntries(
+            Object.entries(content.equipmentRules.garb).filter(([id]) => id !== 'war-robe'),
+          ),
+          'large-shield': 'plate' as const,
+          'rope-50': 'linen' as const,
+        },
       },
       focusRules: [
         {
@@ -301,6 +318,9 @@ describe('equipment content', () => {
       'equipmentRules: unknown weapon laser',
       'equipmentRules/held: no shape for weapon dagger',
       'equipmentRules/held: unknown weapon laser',
+      'equipmentRules/garb: no look for armor war-robe',
+      "equipmentRules/garb: large-shield can't be worn",
+      "equipmentRules/garb: rope-50 can't be worn",
       'equipmentRules: unknown trait swarming',
       'foci/armsmaster: effect uses unknown skill fly',
       'foci/horned: effect uses unknown skill swish',

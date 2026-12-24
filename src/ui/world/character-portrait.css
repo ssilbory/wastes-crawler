@@ -1,0 +1,235 @@
+/* The party's faces (CharacterPortrait.tsx), always at a whole multiple of their 32 pixels or
+   cropped to the face. Loaded after exploration.css, whose card sizes these work within. */
+.character-portrait {
+  display: block;
+  height: auto;
+  image-rendering: pixelated;
+  box-shadow: 0 0 0 1px var(--bevel-lo);
+}
+
+/* The sheet: the face beside the name (Sheet.tsx). */
+.character-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 14px;
+  align-items: center;
+  margin-bottom: 12px;
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+}
+
+.character-heading .character-portrait {
+  width: 96px;
+}
+
+.character-heading p {
+  margin: 4px 0 0;
+}
+
+.character-heading .character-state {
+  color: var(--accent-hi);
+  font-weight: 600;
+}
+
+/* The whole panel (FormationScreen.tsx): the face beside each member's lines. */
+.party-panel:not(.party-strip) li:has(> .character-portrait) {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+}
+
+.party-panel:not(.party-strip) li > .character-portrait ~ * {
+  grid-column: 2;
+}
+
+.party-panel:not(.party-strip) .character-portrait {
+  grid-row: 1 / span 4;
+  margin: 1px;
+}
+
+/* The acting fighter (CommandMenu.tsx): no taller than the Keys button's row. */
+.commands .log-head:has(> .character-portrait) {
+  justify-content: flex-start;
+}
+
+.commands .character-portrait {
+  margin-block: -4px;
+}
+
+.commands .character-portrait ~ .key-help-toggle {
+  margin-left: auto;
+}
+
+/* The strip. A card's own width sets its layout, and the face never adds to the card's height. */
+.party-strip li:has(> .character-portrait) {
+  container-type: inline-size;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: 2px 8px 2px 2px;
+}
+
+.party-strip .character-portrait {
+  grid-row: 1 / span 2;
+  width: 26px;
+  height: 26px;
+  margin-block: -2px;
+  object-fit: none;
+}
+
+.party-strip .character-portrait ~ .hp-bar {
+  grid-column: 2 / -1;
+}
+
+/* Under this the name and numbers don't fit side by side: they stack in the same height. */
+@container (width < 14rem) {
+  .party-strip .character-portrait {
+    grid-row: 1 / span 3;
+  }
+
+  .party-strip .character-portrait ~ .member-head > * {
+    grid-column: 2 / -1;
+  }
+
+  .party-strip .character-portrait ~ .member-head > strong {
+    margin-top: -2px;
+    font-size: 0.8rem;
+    line-height: 12px;
+  }
+
+  .party-strip .character-portrait ~ .member-head > .slot-stats {
+    position: relative;
+    top: -1px;
+    font-size: min(0.74rem, 13px, max(11.1px, (100cqi - 32px) / 7.8));
+    line-height: 11px;
+  }
+
+  /* The big F sits on its line without making it taller. */
+  .party-strip .character-portrait ~ .member-head .frail-mark {
+    line-height: 0;
+  }
+
+  .party-strip .character-portrait ~ .hp-bar {
+    height: 3px;
+    margin-bottom: -2px;
+  }
+}
+
+/* The most two lines of large text can take on a 28px card without touching. */
+@container (width < 14rem) {
+  html[data-text-size='large'] .party-strip li:not([data-fit]) .member-head > strong {
+    font-size: 14.5px;
+  }
+}
+
+/* Large text, back at full size where strip-text.ts finds it fits: on one line, or on two with any
+   conditions beside the name. */
+.party-strip li[data-fit] {
+  column-gap: 4px;
+}
+
+.party-strip li[data-fit] .member-head > strong {
+  grid-column: 2;
+  margin-top: 0;
+  font-size: 0.9rem;
+  line-height: 17px;
+}
+
+.party-strip li[data-fit] .member-head > .slot-stats {
+  grid-column: 3;
+  position: static;
+  font-size: 0.8rem;
+  line-height: 17px;
+}
+
+.party-strip li[data-fit] > .hp-bar {
+  height: 5px;
+  margin-bottom: 0;
+}
+
+/* As tall as a card with its conditions under the gauge, so the map keeps its height. */
+.party-strip li[data-fit='stack'] {
+  min-height: 47px;
+}
+
+.party-strip li[data-fit='stack'] .member-head > .slot-stats {
+  grid-column: 2 / -1;
+  line-height: 15px;
+}
+
+.party-strip li[data-fit='stack'] > .conditions {
+  grid-area: 1 / 3;
+  flex-wrap: nowrap;
+  margin-top: 0;
+}
+
+/* A town's smallest cards have room for the numbers or a face, not both. */
+@container (width < 110px) {
+  .world-bar .party-strip .character-portrait {
+    display: none;
+  }
+
+  .world-bar .party-strip .character-portrait ~ * {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The map's and the dungeon's strip on a phone has a line each for the name and numbers. */
+@media (max-width: 760px) {
+  .exploration-party .party-strip li:has(> .character-portrait) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 2px;
+    column-gap: 3px;
+  }
+
+  .exploration-party .party-strip .character-portrait {
+    grid-row: 1 / span 3;
+    height: 30px;
+  }
+
+  .exploration-party .party-strip .character-portrait ~ .member-head > :is(strong, .slot-stats) {
+    position: static;
+    grid-column: 2 / -1;
+    margin-top: 0;
+    font-size: 0.76rem;
+    line-height: 15px;
+  }
+
+  .exploration-party .party-strip .character-portrait ~ .hp-bar {
+    height: 5px;
+    margin-bottom: 0;
+  }
+
+  /* Too narrow for the numbers beside the face: they go under it, across the card. */
+  @container (width < 8.5rem) {
+    .exploration-party .party-strip .character-portrait {
+      grid-row: 1;
+      width: 20px;
+      height: 22px;
+    }
+
+    .exploration-party .party-strip .character-portrait ~ .member-head > .slot-stats {
+      grid-column: 1 / -1;
+      line-height: max(13px, 0.84rem);
+    }
+
+    /* The big F goes by the name, where it stays on the card. */
+    .exploration-party .party-strip .character-portrait ~ .member-head .frail-mark {
+      position: absolute;
+      top: 13px;
+      right: 4px;
+    }
+
+    .exploration-party .party-strip li:has(.frail-mark) strong {
+      padding-right: 14px;
+    }
+
+    .exploration-party .party-strip .character-portrait ~ .hp-bar {
+      grid-column: 1 / -1;
+      height: 4px;
+    }
+  }
+}
+
+@media (max-width: 760px), (orientation: landscape) and (max-height: 600px) {
+  .character-heading .character-portrait {
+    width: 64px;
+  }
+}
