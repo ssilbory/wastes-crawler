@@ -1,4 +1,4 @@
-import { Lamplight } from './StreetLife.tsx';
+import { Lamplight, Pilgrim } from './StreetLife.tsx';
 
 function HighPass() {
   return (
@@ -44,9 +44,10 @@ function HighPass() {
         d="M57 4 46 11 51 10 49 15 56 10 60 15 60 11 67 14z M279 6 264 18 274 14 273 17 280 11 286 15z"
       />
       <path
+        class="pass-mist"
         fill="#b7dce0"
         opacity=".56"
-        d="M0 28h38v-2h15v2h9v2h36v2H43v1H0z M60 36h23v-2h25v2h17v1h20v2H60z M236 33h16v-2h21v-2h31v1h16v5h-84z"
+        d="M-23 28h61v-2h15v2h9v2h36v2H43v1H-23z M60 36h23v-2h25v2h17v1h20v2H60z M236 33h16v-2h21v-2h31v1h43v5H236z"
       />
       <path
         fill="#304663"
@@ -211,6 +212,7 @@ export function GrimcairnScene() {
       <Cottages />
       <g transform="translate(14 0)">
         <Stair />
+        <Pilgrim />
       </g>
     </svg>
   );

@@ -271,6 +271,15 @@ The heading keeps the village name as text over the lower left of the
 the cairn stays visible above the stairs. The lanterns use Rubblegate's
 glow and stay still with reduced motion.
 
+### F5b. The pilgrimage
+
+Thin bands of mist drift behind Grimcairn's cairns. Every sixteen
+seconds a hooded pilgrim climbs the stairs carrying a lantern.
+The pilgrim recedes into the entrance and the steps stay empty
+between visits. With reduced motion the mist rests in the pass and
+the pilgrim stands on a lower step, clear of the name and the cairn.
+The scene is independent of the party and the pilgrimage quest.
+
 ## V5: combat mechanics
 
 Each with Sam's ruling in `docs/rules-adaptation.md` (Formation rules) before code.

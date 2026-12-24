@@ -1,8 +1,18 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import defaults from '../data/content/settings-defaults.json' with { type: 'json' };
-import { edit } from './barrow.ts';
+import { edit, WORLD_KEY } from './barrow.ts';
 
 test.use({ hasTouch: true, reducedMotion: 'reduce' });
+
+async function visitGrimcairn(page: Page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^New journey with the starter party/ }).click();
+  await page.getByRole('button', { name: 'Begin the journey' }).click();
+  await expect(page.getByRole('group', { name: 'Overland map' })).toBeVisible();
+  await edit(page, "save.position = {col:17, row:4}; save.visited.push('17,4');");
+  await page.getByRole('button', { name: 'Visit Grimcairn' }).tap();
+  return page.getByRole('heading', { level: 1, name: 'Grimcairn' });
+}
 
 for (const graphics of ['pixel', 'vector']) {
   test('Grimcairn above the town services in ' + graphics, async ({ page }, info) => {
@@ -12,13 +22,7 @@ for (const graphics of ['pixel', 'vector']) {
         { ...defaults.settings, graphics, textSize: 'large' },
       );
     }
-    await page.goto('/');
-    await page.getByRole('button', { name: /^New journey with the starter party/ }).click();
-    await page.getByRole('button', { name: 'Begin the journey' }).click();
-    await expect(page.getByRole('group', { name: 'Overland map' })).toBeVisible();
-    await edit(page, "save.position = {col:17, row:4}; save.visited.push('17,4');");
-    await page.getByRole('button', { name: 'Visit Grimcairn' }).tap();
-    const heading = page.getByRole('heading', { level: 1, name: 'Grimcairn' });
+    const heading = await visitGrimcairn(page);
     const inn = page.getByRole('tab', { name: 'Inn and healer' });
     await expect(heading).toBeVisible();
     const scene = heading.locator('svg[aria-hidden="true"]');
@@ -61,3 +65,65 @@ for (const graphics of ['pixel', 'vector']) {
     await expect(page.getByRole('tab', { name: 'Shop', exact: true })).toBeFocused();
   });
 }
+
+test('the pilgrim climbs through drifting mist and returns with a different party', async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const heading = await visitGrimcairn(page);
+  const scene = heading.locator('.town-panorama');
+  const pilgrim = scene.locator('.cairn-pilgrim');
+  const mist = scene.locator('.pass-mist');
+  const save = () => page.evaluate((key) => localStorage.getItem(key), WORLD_KEY);
+  const frame = async (time: number) => {
+    await scene.evaluate((el, ms) => {
+      for (const animation of el.getAnimations({ subtree: true })) {
+        animation.pause();
+        animation.currentTime = ms;
+      }
+    }, time);
+    await heading.screenshot({
+      path: info.outputPath('frame-' + time + '.png'),
+      animations: 'allow',
+    });
+    return {
+      feet: await pilgrim.evaluate((el) => el.getBoundingClientRect().bottom),
+      mist: await mist.evaluate((el) => getComputedStyle(el).transform),
+    };
+  };
+  await expect(pilgrim).toHaveCSS('animation-name', 'climb');
+  const before = await save();
+  expect(before).toBeTruthy();
+  const low = await frame(0);
+  const high = await frame(1920);
+  expect(high.feet).toBeLessThan(low.feet);
+  expect(high.mist).not.toBe(low.mist);
+  await expect(pilgrim).toHaveCSS('opacity', '1');
+  await frame(6400);
+  await expect(pilgrim).toHaveCSS('opacity', '0');
+  // At the loop boundary the hood should enter from below the frame.
+  await frame(14080);
+  const bottom = await scene.evaluate((el) => el.getBoundingClientRect().bottom);
+  expect(await pilgrim.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(
+    bottom,
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(heading).toHaveScreenshot('grimcairn-desktop.png');
+  expect(await save()).toBe(before);
+
+  const party = page.getByRole('region', { name: 'Party', exact: true }).getByRole('listitem');
+  await expect(party).toHaveCount(6);
+  await page.getByRole('tab', { name: 'Tavern' }).click();
+  await page.getByRole('button', { name: 'Leave at the tavern' }).first().click();
+  await page.getByRole('button', { name: 'Back to the map' }).click();
+  await page.getByRole('button', { name: 'Visit Grimcairn' }).tap();
+  await expect(party).toHaveCount(5);
+  await expect(heading).toHaveScreenshot('grimcairn-desktop.png');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  expect(await frame(0)).toEqual(low);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await frame(960);
+  await expect(pilgrim).toBeInViewport({ ratio: 1 });
+  const name = await heading.locator('span').evaluate((el) => el.getBoundingClientRect().right);
+  expect(await pilgrim.evaluate((el) => el.getBoundingClientRect().left)).toBeGreaterThan(name);
+});
