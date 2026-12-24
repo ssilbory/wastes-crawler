@@ -22,14 +22,21 @@
       crossing 9.6s linear -5.85s infinite,
       crossing-shadow 9.6s linear -5.85s infinite;
   }
-  .gate-walker .stride {
-    animation: footfall 0.4s step-end infinite;
+  .pass-mist {
+    animation: pass-drift 18s steps(40) -9s infinite alternate;
   }
-  .gate-walker .rest {
-    animation-delay: -0.2s;
+  .cairn-pilgrim {
+    animation: climb 16s steps(8) -1.92s infinite;
+    --stride-time: 0.64s;
+  }
+  :is(.gate-walker, .cairn-pilgrim) .stride {
+    animation: footfall var(--stride-time, 0.4s) step-end infinite;
+  }
+  :is(.gate-walker, .cairn-pilgrim) .rest {
+    animation-delay: calc(var(--stride-time, 0.4s) / -2);
   }
   .walker-coat {
-    animation: walking-bob 0.4s step-end infinite;
+    animation: walking-bob var(--stride-time, 0.4s) step-end infinite;
   }
 }
 
@@ -113,5 +120,41 @@
   25%,
   84% {
     opacity: 1;
+  }
+}
+
+@keyframes pass-drift {
+  from {
+    transform: translateX(-20px);
+    opacity: 0.38;
+  }
+  to {
+    transform: translateX(20px);
+    opacity: 0.67;
+  }
+}
+
+/* Each four percent is one stride. The steps get shorter in the distance. */
+@keyframes climb {
+  0% {
+    transform: translate(-9px, 42px) scale(1.45);
+    opacity: 1;
+    animation-timing-function: steps(42);
+  }
+  12% {
+    transform: translate(0, 0) scale(1);
+    animation-timing-function: steps(14);
+  }
+  24% {
+    transform: translate(5px, -14px) scale(0.68);
+  }
+  36% {
+    transform: translate(8px, -22px) scale(0.46);
+    opacity: 1;
+  }
+  44%,
+  100% {
+    transform: translate(9px, -26px) scale(0.36);
+    opacity: 0;
   }
 }
