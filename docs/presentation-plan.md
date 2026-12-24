@@ -315,6 +315,22 @@ west-up phone view keeps the symbols upright. On small phones the zoom
 controls sit below the chart in portrait and beside it in short landscape
 windows.
 
+### F6b. Travel
+
+After a hike, Travel on or a coach ride, the traveler glides through the
+hexes the party entered with a small step bob. A dark track with light
+dots follows, then fades once the party stops. The whole playback takes
+at most 1.5 seconds. The route ahead and the reason for stopping stay in
+view.
+
+The party's marker shows how it travels: on foot, mounted once everyone
+rides, or as a coach. The moving marker, the settled one and the
+Key match. Where the way there isn't known, the stopping hex pulses once.
+
+Travel and autosave resolve first. Any press, turning the map or a new
+order ends playback. Encounters, dungeons, endings and reduced motion
+skip it. The trail stays out of the save.
+
 ## V5: combat mechanics
 
 Each with Sam's ruling in `docs/rules-adaptation.md` (Formation rules) before code.

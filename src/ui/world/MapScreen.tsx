@@ -31,6 +31,8 @@ import type { QuarterPlan } from '../../game/world/types.ts';
 import { useMedia, PHONE_LANDSCAPE } from '../media.ts';
 import { useMapView } from './map-view.ts';
 import { MapReadouts } from './MapReadouts.tsx';
+import { travelForm, type Trip } from './trip.ts';
+import { useTrip } from './use-trip.ts';
 
 const stampOf = (w: World) => `${w.day}/${w.quarter}/${hexKey(w.position)}`;
 
@@ -38,14 +40,15 @@ export function MapScreen(props: {
   world: World;
   version: number;
   onChange: () => void;
-  onPass: (plan: QuarterPlan) => void;
-  /** Travels on toward the destination (travel-on.ts); returns why it stopped. */
-  onTravel: () => string;
+  /** These three return the trip they made, for the map to play back (trip.ts). */
+  onPass: (plan: QuarterPlan) => Trip | null;
+  /** Travels on toward the destination (travel-on.ts); also tells why it stopped. */
+  onTravel: () => { trip: Trip | null; stop: string };
   onFight: () => void;
   onLeave: () => void;
   onTown: () => void;
   onOpen: (screen: PartyScreen, memberId?: string) => void;
-  onRide: () => void;
+  onRide: () => Trip | null;
   onEnter: () => void;
   onCross: () => void;
   onExport: () => void;
@@ -72,7 +75,13 @@ export function MapScreen(props: {
   // Why Travel on stopped, shown until the party is somewhere else or time moves on.
   const [travelled, setTravelled] = useState<{ at: string; text: string } | null>(null);
   const stamp = stampOf(w);
-  const travel = () => setTravelled({ text: props.onTravel(), at: stampOf(w) });
+  const { trip, play, end } = useTrip(westUp);
+  const travel = () => {
+    const { trip: made, stop } = props.onTravel();
+    play(made);
+    setTravelled({ text: stop, at: stampOf(w) });
+  };
+  const ride = () => play(props.onRide());
   const nearestTown = () => {
     const name = headForTown(w, data);
     setTravelled({
@@ -100,7 +109,7 @@ export function MapScreen(props: {
   // visits the town or goes down the way here. Only while the quarter's plan is on show, so never
   // over an encounter or on a coach.
   const planning = !w.encounter && !w.coach;
-  const pass = () => props.onPass(current);
+  const pass = () => play(props.onPass(current));
   const canPlan = !w.encounter && !blocked && !ladenOpen(w);
   const target = destination
     ? (destination.dungeon ?? destination.lair ?? destination.label)
@@ -130,7 +139,9 @@ export function MapScreen(props: {
   );
   return (
     <div class="world map-screen exploration overland">
-      {showKey && <OverlandKey westUp={westUp} close={() => setShowKey(false)} />}
+      {showKey && (
+        <OverlandKey westUp={westUp} form={travelForm(w, data)} close={() => setShowKey(false)} />
+      )}
       <MapReadouts
         world={w}
         here={here}
@@ -167,7 +178,9 @@ export function MapScreen(props: {
               height={height}
               display={display}
               tint={dayTint(w.quarter)}
+              travel={trip && { trip, onEnd: end }}
               onPick={(col, row) => {
+                end();
                 if (!w.encounter && !w.coach && setDestination(w, data, { col, row }))
                   props.onChange();
               }}
@@ -180,7 +193,7 @@ export function MapScreen(props: {
               </button>
             )}
             {canPlan && w.coach && (
-              <button type="button" onClick={props.onRide}>
+              <button type="button" onClick={ride}>
                 Ride on
               </button>
             )}
@@ -261,7 +274,7 @@ export function MapScreen(props: {
                     world={w}
                     onRide={() => {
                       closePlan();
-                      props.onRide();
+                      ride();
                     }}
                   />
                 ) : (

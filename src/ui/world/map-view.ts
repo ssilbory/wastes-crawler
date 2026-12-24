@@ -12,6 +12,7 @@ import { questPlaces, revealedHexes } from '../../render/quest-view.ts';
 import { campMarkers } from '../../render/siege-view.ts';
 import { data } from '../builder/data.ts';
 import { HEX_SIZE } from './HexMap.tsx';
+import { travelForm } from './trip.ts';
 
 export function useMapView(
   w: World,
@@ -42,6 +43,7 @@ export function useMapView(
         revealedHexes(w, data),
         found.filter((s) => s.kind === 'lair'),
         campMarkers(w, data),
+        travelForm(w, data),
       ),
     [w, version],
   );

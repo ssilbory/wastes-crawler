@@ -4,6 +4,9 @@ import { knownHexes, type RegionMap } from '../game/world/region.ts';
 import type { World } from '../game/world/types.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
 
+/** How the party gets about: on its own feet, all of it riding, or aboard a coach. */
+export type TravelForm = 'foot' | 'rider' | 'coach';
+
 export interface HexCell {
   key: string;
   col: number;
@@ -21,6 +24,8 @@ export interface HexCell {
   visited: boolean;
   site: string | null;
   party: boolean;
+  /** How the party travels, on the hex where it stands. */
+  form?: TravelForm | undefined;
   destination: boolean;
   route: boolean;
   /** A quest step waits here; shown even under fog, since the giver said where. */
@@ -88,6 +93,7 @@ export function hexCells(
   lairs: readonly (Hex & { name: string })[] = [],
   /** Besieging armies' camps. */
   camps: readonly (Hex & { name: string })[] = [],
+  form: TravelForm = 'foot',
 ): HexCell[] {
   const tents = new Map(camps.map((c) => [hexKey(c), c.name]));
   const dens = new Map(lairs.map((l) => [hexKey(l), l.name]));
@@ -122,6 +128,7 @@ export function hexCells(
         visited: w.visited.has(key),
         site,
         party: key === hexKey(w.position),
+        form: key === hexKey(w.position) ? form : undefined,
         destination: w.destination !== null && key === hexKey(w.destination),
         route: onRoute.has(key),
         quest: quests.has(key),
@@ -155,16 +162,21 @@ export function landSignature(cells: HexCell[]): string {
 
 const PLACES = ['site', 'dungeon', 'grove', 'lair', 'camp', 'exit', 'wreck'] as const;
 export type PlaceIcon = 'town' | 'party' | Exclude<(typeof PLACES)[number], 'site'>;
+/** The drawing an icon uses: the party has one for each way it travels. */
+export type PlaceArt = PlaceIcon | 'rider' | 'coach';
+
+export const partyArt = (form: TravelForm = 'foot'): PlaceArt => (form === 'foot' ? 'party' : form);
 
 /** Both renderers leave the lower edge for badges. Step aside for the traveler only when sharing. */
 export function placeIcons(c: HexCell) {
-  const icons: { kind: PlaceIcon; dx: number; dy: number; name: string }[] = [];
+  const icons: { kind: PlaceIcon; art: PlaceArt; dx: number; dy: number; name: string }[] = [];
   const dy = c.quest || c.rumor ? -0.12 : 0.04;
   for (const key of PLACES) {
     const name = c[key];
-    if (name)
-      icons.push({ kind: key === 'site' ? 'town' : key, dx: c.party ? -0.32 : 0, dy, name });
+    const kind = key === 'site' ? 'town' : key;
+    if (name) icons.push({ kind, art: kind, dx: c.party ? -0.32 : 0, dy, name });
   }
-  if (c.party) icons.push({ kind: 'party', dx: icons.length ? 0.49 : 0, dy, name: 'Party' });
+  const dx = icons.length ? 0.49 : 0;
+  if (c.party) icons.push({ kind: 'party', art: partyArt(c.form), dx, dy, name: 'Party' });
   return icons;
 }

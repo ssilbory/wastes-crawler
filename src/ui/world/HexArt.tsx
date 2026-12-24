@@ -165,6 +165,34 @@ export function HexArtDefs() {
           <circle cx="16" cy="5" r="1.6" fill="#ffcd59" />
         </g>
       </symbol>
+      <symbol id="hi-rider" viewBox="0 0 20 20">
+        <g stroke="#240f0c" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.25">
+          <path fill="none" stroke-width="2" d="M4.5 13V18.5M7 13V17.5M12.5 13V17.5M14.5 13V18.5" />
+          <path fill="none" stroke-width="2.2" d="M3 11Q.8 12 1.2 16" />
+          <path
+            fill="#a8713f"
+            d="M2.5 10.5Q4 9 8 9.5L12 9.5L14.5 4.5L15.5 2.5L16.5 4L19.3 7L18.2 8.8L16 8.2L15.5 14H4Q2 13 2.5 10.5Z"
+          />
+          <path
+            fill="#e33526"
+            d="M3 12L4.5 5.5Q5 1.5 8.5 1Q11.5 2 10.5 5.5L12 8.5L9.5 9L10 12.5Q6 10.5 3 12Z"
+          />
+          <path fill="#ffcb7b" d="M7.5 4L11 3.5L10 6.5L7.5 6Z" />
+        </g>
+      </symbol>
+      <symbol id="hi-coach" viewBox="0 0 20 20">
+        <g stroke="#240f0c" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.25">
+          <path fill="#7a4a2a" d="M5 4V2H10V4Z" />
+          <path fill="#a8713f" d="M2.5 5H14.5V13H2.5Z" />
+          <path fill="#ffc744" d="M1 4H16V6H1Z" />
+          <path fill="#ffe9b8" d="M4.5 7.5H8V10.5H4.5Z" />
+          <path fill="none" d="M10 6V13M14.5 10H18.5V13M18.5 10V7" />
+          <path fill="#5a3520" d="M1 12.5H19V14.5H1Z" />
+          <circle cx="4.5" cy="15.5" r="3.4" fill="#d6c7a4" />
+          <circle cx="14.5" cy="15.5" r="3.4" fill="#d6c7a4" />
+          <path stroke-width=".9" d="M4.5 12.5V18.5M1.5 15.5H7.5M14.5 12.5V18.5M11.5 15.5H17.5" />
+        </g>
+      </symbol>
       <symbol id="hi-rumor" viewBox="0 0 12 12">
         <circle cx="6" cy="6" r="5.25" fill="#ffe093" stroke="#362012" stroke-width="1.3" />
         <path

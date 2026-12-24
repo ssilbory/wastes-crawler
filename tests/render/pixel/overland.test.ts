@@ -269,6 +269,13 @@ describe('pixel overland: icons and light', () => {
     expect([...rgba].some((v, i) => i % 4 === 3 && v === 255)).toBe(true);
   });
 
+  it('leaves the traveler off the icon layer, though its hex makes room', () => {
+    const [alone, shared] = [cell(1, 1, { party: true }), cell(1, 1, { site: 'A', party: true })];
+    const icons = (c: HexCell) => [...marksFrame([c], SIZE, W, H).mat];
+    expect(icons(alone)).toEqual(icons(cell(1, 1)));
+    expect(icons(shared)).not.toEqual(icons(cell(1, 1, { site: 'A' })));
+  });
+
   it('draws a wreck mark on a wreck hex', () => {
     const bare = marksFrame([cell(1, 1)], SIZE, W, H);
     const wreck = marksFrame([cell(1, 1, { wreck: 'A wreck' })], SIZE, W, H);

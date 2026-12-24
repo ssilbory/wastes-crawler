@@ -1,5 +1,5 @@
 import { useMemo } from 'preact/hooks';
-import type { PlaceIcon } from '../../render/hex-view.ts';
+import { partyArt, type PlaceArt, type TravelForm } from '../../render/hex-view.ts';
 import { ICONS, heightOf, widthOf } from '../../render/pixel/bitmaps.ts';
 import { blit } from '../../render/pixel/blit.ts';
 import { newFrame } from '../../render/pixel/frame.ts';
@@ -9,7 +9,7 @@ import { useSettings } from '../settings-store.ts';
 import { Road } from './HexLand.tsx';
 import { toURL } from './PixelLand.tsx';
 
-type Mark = PlaceIcon | 'quest' | 'rumor' | 'road' | 'destination' | 'route';
+type Mark = PlaceArt | 'quest' | 'rumor' | 'road' | 'destination' | 'route';
 const entries: [Mark, string][] = [
   ['party', 'Party'],
   ['town', 'Town'],
@@ -26,7 +26,7 @@ const entries: [Mark, string][] = [
 ];
 
 /** A single sprite from the map's icon layer, here in daylight. */
-function Sprite({ kind }: { kind: PlaceIcon }) {
+function Sprite({ kind }: { kind: PlaceArt }) {
   const bitmap = ICONS[kind];
   const w = widthOf(bitmap) + 2,
     h = heightOf(bitmap) + 2;
@@ -50,7 +50,13 @@ function Sample({ kind, pixel }: { kind: Mark; pixel: boolean }) {
   return <use href={'#hi-' + kind} x="-10" y="-10" width="20" height="20" />;
 }
 
-export function OverlandKey({ close, westUp }: { close: () => void; westUp: boolean }) {
+export function OverlandKey(props: {
+  close: () => void;
+  westUp: boolean;
+  /** How the party travels now, as its marker on the map shows. */
+  form: TravelForm;
+}) {
+  const { close, westUp, form } = props;
   // On west-up maps PixelLand leaves upright marks to the vector layer.
   const pixel = useSettings().graphics === 'pixel';
   return (
@@ -63,7 +69,7 @@ export function OverlandKey({ close, westUp }: { close: () => void; westUp: bool
               viewBox="-13 -13 26 26"
               aria-hidden="true"
             >
-              <Sample kind={kind} pixel={pixel && !westUp} />
+              <Sample kind={kind === 'party' ? partyArt(form) : kind} pixel={pixel && !westUp} />
             </svg>
             {label}
           </li>

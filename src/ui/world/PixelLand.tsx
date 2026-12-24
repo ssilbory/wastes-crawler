@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useMemo } from 'preact/hooks';
 import type { DayTint } from '../../render/hex-art.ts';
 import type { HexCell } from '../../render/hex-view.ts';
@@ -18,12 +19,10 @@ export function toURL(f: Frame, light: ReturnType<typeof overlandLight>): string
   return canvas.toDataURL('image/png');
 }
 
-/** What the icon layer draws from: each place's icons and where the party stands. */
+/** What the icon layer draws from: each place's icons, which step aside for the party. */
 const marksSignature = (cells: readonly HexCell[]) =>
   cells
-    .filter(
-      (c) => c.site || c.dungeon || c.grove || c.lair || c.camp || c.exit || c.wreck || c.party,
-    )
+    .filter((c) => c.site || c.dungeon || c.grove || c.lair || c.camp || c.exit || c.wreck)
     .map((c) =>
       [
         c.key,
@@ -44,8 +43,7 @@ const marksSignature = (cells: readonly HexCell[]) =>
 /**
  * The overland's land and icons as pixel art (docs/presentation-plan.md, V8), two images scaled
  * up whole pixels inside the map's SVG, under its clickable hexes. The land is drawn again only
- * when the land changes, the icons when a place or the party does, and either is relit when the
- * hour changes.
+ * when the land changes, the icons when a place does, and either is relit when the hour changes.
  */
 export function PixelLand(props: {
   cells: HexCell[];
@@ -56,6 +54,10 @@ export function PixelLand(props: {
   signature: string;
   tint?: DayTint | undefined;
   showMarks?: boolean;
+  /** Drawn over the land and under the icons. */
+  trail?: ComponentChildren;
+  /** The party's own marker, over the icons. */
+  children?: ComponentChildren;
 }) {
   const { cells, size, width, height, tint } = props;
   const marks = marksSignature(cells);
@@ -72,8 +74,12 @@ export function PixelLand(props: {
   return (
     <>
       <image class="pixel-land" href={landURL} {...box} preserveAspectRatio="none" />
+      {props.trail}
       {props.showMarks !== false && (
-        <image class="pixel-marks" href={iconsURL} {...box} preserveAspectRatio="none" />
+        <>
+          <image class="pixel-marks" href={iconsURL} {...box} preserveAspectRatio="none" />
+          {props.children}
+        </>
       )}
     </>
   );

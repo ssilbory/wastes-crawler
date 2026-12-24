@@ -114,7 +114,12 @@ function endCoachQuarter(w: World, data: GameData): void {
 }
 
 /** One quarter aboard the coach. Returns false if an encounter must be settled first. */
-export function coachQuarter(w: World, data: GameData): boolean {
+export function coachQuarter(
+  w: World,
+  data: GameData,
+  /** Gains each hex entered, in order. */
+  trail?: Hex[],
+): boolean {
   const trip = w.coach;
   if (!trip || w.encounter || ladenReason(w, data)) return false;
   const { hexesPerQuarter, travelQuarters } = data.content.coachRules;
@@ -128,6 +133,7 @@ export function coachQuarter(w: World, data: GameData): boolean {
     }
     for (let i = 0; i < hexesPerQuarter && trip.path.length > 0 && !w.encounter; i++) {
       w.position = trip.path.shift() as Hex;
+      trail?.push({ ...w.position });
       w.visited.add(hexKey(w.position));
       if (trip.path.length > 0) emit(w, data, { kind: 'hex-entered' });
     }
