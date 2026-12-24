@@ -122,6 +122,15 @@ export function HexArtDefs() {
           <path d="M4 9v3m12-3v3M1 17h18" />
         </g>
       </symbol>
+      <symbol id="hi-town-lights" viewBox="0 0 20 20">
+        <path
+          fill="#1d2a4a"
+          fill-opacity="0.45"
+          d="M2.1 7.6h3.8v8.8H2.1zM14.1 7.6h3.8v8.8h-3.8zM7 10.6h6v5.8H7z"
+        />
+        <path fill="#ffb13d" d="M8.5 16.5V14a1.5 1.5 0 0 1 3 0v2.5Z" />
+        <path stroke="#ffd54a" stroke-width="1.5" d="M4 8.8v3.4m12-3.4v3.4" />
+      </symbol>
       <symbol id="hi-dungeon" viewBox="0 0 20 20">
         <path fill="#ada99b" stroke="#2d2521" stroke-width="1.4" d="M1 17V9A9 8 0 0 1 19 9V17Z" />
         <path fill="#171319" d="M5 17V9A5 4.5 0 0 1 15 9V17Z" />

@@ -8,6 +8,7 @@ import { HexMap } from './HexMap.tsx';
 import { OverlandKey } from './OverlandKey.tsx';
 import { ZoomFrame } from './ZoomFrame.tsx';
 import { dayTint } from '../../render/hex-art.ts';
+import { overlandSky } from '../../render/overland-sky.ts';
 import { PartyPanel } from './PartyPanel.tsx';
 import { EncounterPanel } from './EncounterPanel.tsx';
 import { RevivePopOut, useReviveAsk } from './HealerPanel.tsx';
@@ -174,6 +175,7 @@ export function MapScreen(props: {
               height={height}
               display={display}
               tint={dayTint(w.quarter)}
+              sky={overlandSky(w.quarter, map.weather)}
               travel={trip && { trip, onEnd: arrive }}
               onPick={(col, row) => {
                 end();

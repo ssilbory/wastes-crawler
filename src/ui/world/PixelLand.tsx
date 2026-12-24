@@ -3,21 +3,14 @@ import { useMemo } from 'preact/hooks';
 import type { DayTint } from '../../render/hex-art.ts';
 import type { HexCell } from '../../render/hex-view.ts';
 import { UNIT } from '../../render/pixel/hexgrid.ts';
-import { landFrame } from '../../render/pixel/overland.ts';
+import { fogFrame, landFrame } from '../../render/pixel/overland.ts';
 import { marksFrame, overlandLight, overlandRGBA } from '../../render/pixel/overland-marks.ts';
 import type { Frame } from '../../render/pixel/frame.ts';
-import { rasterize } from './pixel-raster.ts';
+import { imageURL, rasterize } from './pixel-raster.ts';
 
 /** A lit layer as an image the SVG can scale with the map's zoom. */
-export function toURL(f: Frame, light: ReturnType<typeof overlandLight>): string {
-  const canvas = document.createElement('canvas');
-  canvas.width = f.width;
-  canvas.height = f.height;
-  canvas
-    .getContext('2d')
-    ?.putImageData(new ImageData(overlandRGBA(f, light), f.width, f.height), 0, 0);
-  return canvas.toDataURL('image/png');
-}
+export const toURL = (f: Frame, light: ReturnType<typeof overlandLight>, lamps?: number): string =>
+  imageURL(overlandRGBA(f, light, lamps), f.width, f.height);
 
 /** What the icon layer draws from: each place's icons, which step aside for the party. */
 const marksSignature = (cells: readonly HexCell[]) =>
@@ -55,26 +48,38 @@ export function PixelLand(props: {
   signature: string;
   tint?: DayTint | undefined;
   showMarks?: boolean;
+  /** How brightly the towns' windows shine, 0 to 1. */
+  windows?: number | undefined;
+  /** Light and weather over the land; the fog of the unknown is laid again on top. */
+  sky?: ComponentChildren;
   /** Drawn over the land and under the icons. */
   trail?: ComponentChildren;
   /** The party's own marker, over the icons. */
   children?: ComponentChildren;
 }) {
-  const { cells, size, width, height, tint } = props;
+  const { cells, size, width, height, tint, windows = 0 } = props;
+  const lit = windows > 0;
   const marks = marksSignature(cells);
   const land = useMemo(
     () => landFrame(cells, size, width, height, rasterize),
     [props.signature, size, width, height],
   );
-  const icons = useMemo(() => marksFrame(cells, size, width, height), [marks, size, width, height]);
+  const icons = useMemo(
+    () => marksFrame(cells, size, width, height, lit),
+    [marks, size, width, height, lit],
+  );
   const light = overlandLight(tint);
   const lightKey = `${light.tint}:${light.bright}`;
   const landURL = useMemo(() => toURL(land, light), [land, lightKey]);
-  const iconsURL = useMemo(() => toURL(icons, light), [icons, lightKey]);
+  const iconsURL = useMemo(() => toURL(icons, light, windows), [icons, lightKey, windows]);
+  const veiled = Boolean(props.sky);
+  const fogURL = useMemo(() => veiled && toURL(fogFrame(land), light), [land, lightKey, veiled]);
   const box = { width: land.width * UNIT, height: land.height * UNIT };
   return (
     <>
       <image class="pixel-land" href={landURL} {...box} preserveAspectRatio="none" />
+      {props.sky}
+      {fogURL && <image class="pixel-fog" href={fogURL} {...box} preserveAspectRatio="none" />}
       {props.trail}
       {props.showMarks !== false && (
         <>

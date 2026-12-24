@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadContent } from '../src/data/content.ts';
 import { loadSrd } from '../src/data/load.ts';
 import { overlandReferenceErrors } from '../src/data/overland-check.ts';
+import { RegionSchema } from '../src/data/schemas/index.ts';
 
 const srd = loadSrd();
 const content = loadContent();
@@ -22,6 +23,19 @@ describe('overland content', () => {
     const scenes = content.regions.flatMap((region) => region.sites.map((town) => town.panorama));
     expect(scenes).not.toContain(undefined);
     expect(new Set(scenes).size).toBe(scenes.length);
+  });
+
+  it('takes a region with weather or without, and hangs mist only over the Borderlands', () => {
+    const [region] = content.regions;
+    if (!region) throw new Error('missing content');
+    expect(region.weather).toEqual({ kind: 'mist', quarters: [3, 0] });
+    expect(content.regions.filter((r) => r.weather).map((r) => r.id)).toEqual(['borderlands']);
+    const accepts = (weather: unknown) => RegionSchema.safeParse({ ...region, weather }).success;
+    expect(accepts(undefined)).toBe(true);
+    expect(accepts({ kind: 'mist', quarters: [1] })).toBe(true);
+    expect(accepts({ kind: 'frogs', quarters: [1] })).toBe(false);
+    expect(accepts({ kind: 'mist', quarters: [] })).toBe(false);
+    expect(accepts({ kind: 'mist', quarters: [4] })).toBe(false);
   });
 
   it('checks roads between regions and regional encounter tables', () => {

@@ -53,10 +53,14 @@ export function useTrip(westUp: boolean) {
       if (e.type === 'click' || e.type === 'wheel') release();
     });
     for (const kind of RELEASES) addEventListener(kind, release, true);
+    // A key let go in another window sends no keyup.
+    const forget = () => (owed.current = false);
+    addEventListener('blur', forget);
     return () => {
       ignore();
       cancelAnimationFrame(frame);
       for (const kind of RELEASES) removeEventListener(kind, release, true);
+      removeEventListener('blur', forget);
     };
   }, []);
   const play = (next: Trip | null) => {

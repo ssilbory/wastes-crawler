@@ -11,7 +11,7 @@ import { bridges } from '../hex-water.ts';
 import { scale } from './affine.ts';
 import { GLYPHS, ICONS, type Bitmap } from './bitmaps.ts';
 import { blit, paint } from './blit.ts';
-import { newFrame, put, type Frame } from './frame.ts';
+import { BEYOND, newFrame, put, type Frame } from './frame.ts';
 import { at, ground, isWater } from './ground.ts';
 import { hexGrid, UNIT, type HexGrid } from './hexgrid.ts';
 import { bayer, MAT } from './palette.ts';
@@ -131,6 +131,11 @@ function fog(f: Frame, l: Layout): void {
       if ((d === 1 && bayer(x, y) < 0.6) || (d === 2 && bayer(x, y) < 0.25))
         put(f, i, MAT.fog, at(2), FOG);
     }
+}
+
+/** The fog alone, to lie again over anything drawn on the land. */
+export function fogFrame(land: Frame): Frame {
+  return { ...land, depth: land.depth.map((d) => (d === FOG ? d : BEYOND)) };
 }
 
 /** The land layer for a map `w` by `h` map units. */
