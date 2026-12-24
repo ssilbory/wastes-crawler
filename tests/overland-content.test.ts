@@ -18,6 +18,12 @@ describe('overland content', () => {
     expect(content.overlandRules.months.filter((m) => m.season === 'winter')).toHaveLength(3);
   });
 
+  it('gives each shipped settlement a distinct panorama', () => {
+    const scenes = content.regions.flatMap((region) => region.sites.map((town) => town.panorama));
+    expect(scenes).not.toContain(undefined);
+    expect(new Set(scenes).size).toBe(scenes.length);
+  });
+
   it('checks roads between regions and regional encounter tables', () => {
     const [region] = content.regions;
     if (!region) throw new Error('missing content');

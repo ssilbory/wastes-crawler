@@ -46,6 +46,8 @@ test('loads a world saved in the map editor', async ({ page }) => {
   await expect(world).toContainText('1 towns, no campaign story');
   await page.getByRole('button', { name: /Start a new world/ }).click();
   await expect(page.getByRole('group', { name: 'Overland map' })).toBeVisible();
+  await page.getByRole('button', { name: /^Visit / }).click();
+  await expect(page.locator('.town-title .town-skyline')).toHaveAttribute('viewBox', '0 0 150 32');
   await page.reload();
   await expect(page.getByText(/Slot 1: .* · Grey Fen · /)).toBeVisible();
 });

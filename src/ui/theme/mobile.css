@@ -206,7 +206,8 @@
     }
   }
 
-  .town-panorama.grimcairn {
+  .town-panorama.grimcairn,
+  .town-panorama.regional {
     aspect-ratio: 320 / 58;
   }
 
