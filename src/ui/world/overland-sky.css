@@ -1,5 +1,6 @@
 /* Mist and town lights over the overland map's land (OverlandSky.tsx). The mist drifts by whole map
-   pixels in pixel art and by quarters of one otherwise, so it repaints only a few times a second. */
+   pixels in pixel art and by quarters of a map pixel otherwise, so it repaints only a few times a
+   second. */
 .overland-sky,
 .town-lights {
   pointer-events: none;

@@ -6,6 +6,7 @@ import { RegionSchema } from '../src/data/schemas/index.ts';
 
 const srd = loadSrd();
 const content = loadContent();
+const borderlands = content.regions.find((r) => r.id === 'borderlands');
 
 /** These tests trim the regions; the hidden sites' dice table is checked in its own test. */
 const withoutSites = (errors: string[]) => errors.filter((e) => !e.startsWith('hiddenSites'));
@@ -13,7 +14,7 @@ const withoutSites = (errors: string[]) => errors.filter((e) => !e.startsWith('h
 describe('overland content', () => {
   it('loads a clean test region', () => {
     expect(overlandReferenceErrors(srd, content)).toEqual([]);
-    const [region] = content.regions;
+    const region = borderlands;
     expect(region?.terrain).toHaveLength(18);
     expect(region?.terrain[0]).toHaveLength(24);
     expect(content.overlandRules.months.filter((m) => m.season === 'winter')).toHaveLength(3);
@@ -26,7 +27,7 @@ describe('overland content', () => {
   });
 
   it('takes a region with weather or without, and hangs mist only over the Borderlands', () => {
-    const [region] = content.regions;
+    const region = borderlands;
     if (!region) throw new Error('missing content');
     expect(region.weather).toEqual({ kind: 'mist', quarters: [3, 0] });
     expect(content.regions.filter((r) => r.weather).map((r) => r.id)).toEqual(['borderlands']);
@@ -39,7 +40,7 @@ describe('overland content', () => {
   });
 
   it('checks roads between regions and regional encounter tables', () => {
-    const [region] = content.regions;
+    const region = borderlands;
     if (!region) throw new Error('missing content');
     const broken = {
       ...content,
@@ -69,7 +70,7 @@ describe('overland content', () => {
   });
 
   it('reports bad glyphs, grids, sites, tables, and monsters', () => {
-    const [region] = content.regions;
+    const region = borderlands;
     const [table] = content.encounterTables;
     const [plains] = content.terrains;
     if (!region || !table || !plains) throw new Error('missing content');
@@ -135,7 +136,7 @@ describe('overland content', () => {
 
   it("keeps each realm a world of its own (Sam's call)", () => {
     const [realm] = content.realms;
-    const [campaign] = content.regions;
+    const campaign = borderlands;
     if (!realm || !campaign) throw new Error('missing content');
     const first = content.regions.find((r) => r.id === realm.start);
     if (!first) throw new Error('missing content');

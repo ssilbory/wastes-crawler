@@ -85,6 +85,24 @@ test('keeps the smooth chart and the west-up phone lit, and still for reduced mo
   await expect(map(page)).toHaveScreenshot('sky-night-west-up.png');
 });
 
+test('pools the light under the town’s icon west-up, with the party in town', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await ready(page, { position: at(3, 8), visited, quarter: 3 }, 'vector');
+  await expect(page.locator('.hex-map')).toHaveAttribute('data-west-up', 'true');
+  await expect(page.locator('[data-hex="3,8"] .party')).toHaveCount(1);
+  const middle = async (part: string) => {
+    const box = await page.locator(part).boundingBox();
+    if (!box) throw new Error(`${part} isn't drawn`);
+    return { ...box, cx: box.x + box.width / 2, cy: box.y + box.height / 2 };
+  };
+  const icon = await middle('.place-icon.site');
+  const halo = await middle('.town-halo');
+  // Pixel snapping moves the halo by up to half a map pixel.
+  expect(Math.abs(halo.cx - icon.cx)).toBeLessThan(icon.width / 8);
+  expect(halo.cy).toBeGreaterThan(icon.cy);
+  expect(halo.cy).toBeLessThan(icon.y + icon.height);
+});
+
 test('shows the hour a trip ends at from its first step, and after a reload', async ({ page }) => {
   await ready(page, { destination: at(9, 11), quarter: 2 });
   expect(await sky(page)).toEqual({ ...DARK, halos: 1 });
