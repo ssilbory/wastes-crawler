@@ -43,7 +43,8 @@ const marksSignature = (cells: readonly HexCell[]) =>
 /**
  * The overland's land and icons as pixel art (docs/presentation-plan.md, V8), two images scaled
  * up whole pixels inside the map's SVG, under its clickable hexes. The land is drawn again only
- * when the land changes, the icons when a place does, and either is relit when the hour changes.
+ * when the land changes. The icons are drawn again when a place changes, or when the party arrives at
+ * or leaves one, since its icon steps aside. Either is relit when the hour changes.
  */
 export function PixelLand(props: {
   cells: HexCell[];

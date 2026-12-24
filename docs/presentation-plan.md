@@ -325,11 +325,14 @@ view.
 
 The party's marker shows how it travels: on foot, mounted once everyone
 rides, or as a coach. The moving marker, the settled one and the
-Key match. Where the way there isn't known, the stopping hex pulses once.
+Key match, and a party leaving its coach gets down as the trail fades.
+Where the way there isn't known, the stopping hex pulses once.
 
-Travel and autosave resolve first. Any press, turning the map or a new
+Travel and autosave resolve first. Any press or wheel, turning the map or a new
 order ends playback. Encounters, dungeons, endings and reduced motion
-skip it. The trail stays out of the save.
+skip it. The trail stays out of the save. If a trip ends outside a zoomed
+map's frame, the map scrolls to the stop, unless the player ended playback
+by moving the map or picking a hex.
 
 ## V5: combat mechanics
 

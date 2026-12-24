@@ -91,6 +91,24 @@ export interface MapBounds {
 }
 
 /**
+ * Where to scroll to bring a mark into view, with `centre` in the middle of the frame as far as the
+ * map's edges allow; null when all of the mark shows already.
+ */
+export function revealScroll(
+  box: ScrollBox,
+  mark: MapBounds,
+  centre: { x: number; y: number },
+): { left: number; top: number } | null {
+  // Scrolls round to whole pixels, so half of one doesn't count as cut off.
+  const within = (a: number, b: number, from: number, length: number) =>
+    a >= from - 0.5 && b <= from + length + 0.5;
+  const shown =
+    within(mark.x0 * box.scrollWidth, mark.x1 * box.scrollWidth, box.left, box.width) &&
+    within(mark.y0 * box.scrollHeight, mark.y1 * box.scrollHeight, box.top, box.height);
+  return shown ? null : refocus(box, box, centre, true);
+}
+
+/**
  * The box about the hexes the party knows, `margin` pixels wider each way, as fractions of the
  * map; null when everything is known, since Fit already shows it all.
  */

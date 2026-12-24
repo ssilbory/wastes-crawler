@@ -1,47 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
-import defaults from '../data/content/settings-defaults.json' with { type: 'json' };
+import { expect, test } from '@playwright/test';
 import { createRng } from '../src/rules/rng.ts';
-import { startAtBarrow, WORLD_KEY } from './barrow.ts';
-
-const at = (col: number, row: number) => ({ col, row });
-const known: string[] = [];
-for (let col = 0; col < 14; col++) for (let row = 6; row < 13; row++) known.push(`${col},${row}`);
-
-/** Snag and Grukk back in Rubblegate over known land, with the clock stopped before they set off. */
-async function ready(page: Page, change: object, graphics = 'pixel') {
-  await page.addInitScript(
-    (s) => localStorage.setItem('wastes-crawler.settings', JSON.stringify(s)),
-    { ...defaults.settings, graphics },
-  );
-  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
-  await startAtBarrow(page);
-  await page.evaluate(
-    ([key, visited, edits]) => {
-      const save = JSON.parse(localStorage.getItem(key) as string);
-      Object.assign(save, { position: { col: 3, row: 8 }, visited }, edits);
-      localStorage.setItem(key, JSON.stringify(save));
-    },
-    [WORLD_KEY, known, { rng: createRng('t1').state(), ...change }] as const,
-  );
-  await page.reload();
-  await page.getByRole('button', { name: 'Continue journey' }).click();
-  await expect(page.locator('.hex .party')).toHaveCount(1);
-  // A fixed time keeps the frames, and so the step bob, the same on every run.
-  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'));
-}
-
-const saved = (page: Page) => page.evaluate((k) => localStorage.getItem(k) as string, WORLD_KEY);
-const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
-const hike = (page: Page) => press(page, 'Hike for the quarter');
-const zoomIn = (page: Page) => press(page, 'Zoom in');
-const traveler = (page: Page) => page.locator('.traveler');
-
-/** The one marker stands settled on a hex, with nothing playing. */
-async function settled(page: Page, key: string) {
-  await expect(page.locator('.traveler, .travel-trail, .arrival-pulse')).toHaveCount(0);
-  await expect(page.locator('.hex-map .party')).toHaveCount(1);
-  await expect(page.locator(`[data-hex="${key}"] .party`)).toHaveCount(1);
-}
+import { WORLD_KEY } from './barrow.ts';
+import { at, boar, hike, known, press, ready, saved, settled, traveler, zoomIn } from './trips.ts';
 
 test('plays back a partial hike and leaves the route ahead on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
@@ -159,15 +119,6 @@ test('ends when the map turns west-up and never plays again', async ({ page }) =
 
 test('keeps a rider upright and under the names on the west-up chart', async ({ page }) => {
   await page.setViewportSize({ width: 568, height: 320 });
-  const boar = (n: number) => ({
-    id: 'mount-' + n,
-    type: 'war-boar',
-    name: 'Boar ' + n,
-    hp: 9,
-    maxHp: 9,
-    rider: 'm-' + n,
-    inventory: [],
-  });
   await ready(page, {
     position: at(5, 9),
     destination: at(1, 7),
@@ -238,10 +189,60 @@ for (const graphics of ['pixel', 'vector'])
     await expect(traveler(page)).toHaveAttribute('data-form', 'coach');
     await expect(traveler(page)).toHaveAttribute('data-stop', '20,8');
     await expect(page.locator('.hex-map .party')).toHaveCount(1);
-    await page.clock.runFor(1500);
+    await page.clock.runFor(600);
+    await expect(traveler(page)).toHaveAttribute('data-form', 'coach');
+    // Down from the coach at the stop, while the trail still fades.
+    await page.clock.runFor(250);
+    await expect(page.locator('.travel-trail')).toHaveCount(1);
+    await expect(traveler(page)).toHaveAttribute('data-form', 'foot');
+    const marker = page.locator(graphics === 'pixel' ? '.pixel-party' : '.party').first();
+    const look = () =>
+      marker.evaluate((el) => {
+        const use = el.querySelector('use') ?? el;
+        const { x, y, width, height } = use.getBoundingClientRect();
+        return { href: use.getAttribute('href'), box: [x, y, width, height].map(Math.round) };
+      });
+    const stop = await look();
+    await page.clock.runFor(650);
     await settled(page, '20,8');
     await expect(page.locator('.hex .party')).toHaveAttribute('href', '#hi-party');
+    expect(await look()).toEqual(stop);
   });
+
+test('mirrors the pixel marker about its middle on the way west', async ({ page }) => {
+  await ready(page, { position: at(5, 9), destination: at(1, 7) });
+  await hike(page);
+  await page.clock.runFor(260);
+  const image = page.locator('.pixel-party');
+  // How far the drawn pixels' middle moves when mirrored, in map units.
+  const slip = await image.evaluate(async (el: SVGImageElement) => {
+    const picture = new Image();
+    picture.src = el.href.baseVal;
+    await picture.decode();
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [picture.width, picture.height];
+    const ink = canvas.getContext('2d') as CanvasRenderingContext2D;
+    ink.drawImage(picture, 0, 0);
+    const { data } = ink.getImageData(0, 0, canvas.width, canvas.height);
+    const columns = [...Array(canvas.width).keys()].filter((x) =>
+      [...Array(canvas.height).keys()].some((y) => data[(y * canvas.width + x) * 4 + 3]),
+    );
+    const unit = el.width.baseVal.value / canvas.width;
+    const middle =
+      el.x.baseVal.value + (((columns.at(0) ?? 0) + (columns.at(-1) ?? 0) + 1) / 2) * unit;
+    const turn = el.transform.baseVal.consolidate()?.matrix;
+    return turn && { flip: turn.a, by: turn.a * middle + turn.e - middle };
+  });
+  expect(slip).toEqual({ flip: -1, by: 0 });
+  await page.clock.runFor(300);
+  await expect(traveler(page)).toHaveCount(1);
+  await expect(image).not.toHaveAttribute('transform');
+  const stop = await image.boundingBox();
+  await page.clock.runFor(700);
+  await settled(page, '3,8');
+  await expect(image).not.toHaveAttribute('transform');
+  expect(await image.boundingBox()).toEqual(stop);
+});
 
 test('forgets the trip on leaving the map or reloading', async ({ page }) => {
   await ready(page, { position: at(5, 8), destination: at(1, 7) });

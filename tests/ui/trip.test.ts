@@ -16,23 +16,27 @@ describe('the trip to play back', () => {
   it('follows every hex from the start to the stop', () => {
     const w = stopped(5, 8);
     const trail = [hex(4, 8), hex(5, 8)];
-    expect(tripOf(w, 'foot', START, trail)).toEqual({ form: 'foot', path: [START, ...trail] });
+    expect(tripOf(w, data, 'foot', START, trail)).toEqual({
+      form: 'foot',
+      arrival: 'foot',
+      path: [START, ...trail],
+    });
   });
 
   it('is nothing for a party that stayed put, but plays a loop back to the start', () => {
     const w = stopped(3, 8);
-    expect(tripOf(w, 'foot', START, [])).toBeNull();
+    expect(tripOf(w, data, 'foot', START, [])).toBeNull();
     const loop = [hex(4, 8), hex(3, 8)];
-    expect(tripOf(w, 'foot', START, loop)?.path).toEqual([START, ...loop]);
+    expect(tripOf(w, data, 'foot', START, loop)?.path).toEqual([START, ...loop]);
   });
 
   it('marks only the stop when the way there has a gap or ends elsewhere', () => {
-    const arrival = { form: 'foot', path: [hex(6, 8)] };
+    const arrival = { form: 'foot', arrival: 'foot', path: [hex(6, 8)] };
     const w = stopped(6, 8);
-    expect(tripOf(w, 'foot', START, [])).toEqual(arrival);
-    expect(tripOf(w, 'foot', START, [hex(4, 8), hex(6, 8)])).toEqual(arrival);
-    expect(tripOf(w, 'foot', START, [hex(4, 8), hex(4, 8), hex(6, 8)])).toEqual(arrival);
-    expect(tripOf(w, 'foot', START, [hex(4, 8), hex(5, 8)])).toEqual(arrival);
+    expect(tripOf(w, data, 'foot', START, [])).toEqual(arrival);
+    expect(tripOf(w, data, 'foot', START, [hex(4, 8), hex(6, 8)])).toEqual(arrival);
+    expect(tripOf(w, data, 'foot', START, [hex(4, 8), hex(4, 8), hex(6, 8)])).toEqual(arrival);
+    expect(tripOf(w, data, 'foot', START, [hex(4, 8), hex(5, 8)])).toEqual(arrival);
   });
 
   it('gives way to an encounter, a dungeon, a realm’s end or a lost party', () => {
@@ -44,9 +48,9 @@ describe('the trip to play back', () => {
       (w: World) => (w.members = []),
     ]) {
       const w = stopped(4, 8);
-      expect(tripOf(w, 'foot', START, trail)).not.toBeNull();
+      expect(tripOf(w, data, 'foot', START, trail)).not.toBeNull();
       change(w);
-      expect(tripOf(w, 'foot', START, trail)).toBeNull();
+      expect(tripOf(w, data, 'foot', START, trail)).toBeNull();
     }
   });
 
@@ -60,7 +64,7 @@ describe('the trip to play back', () => {
       return 'there';
     });
     expect(result).toBe('there');
-    expect(trip).toEqual({ form: 'coach', path: [START, hex(4, 8)] });
+    expect(trip).toEqual({ form: 'coach', arrival: 'foot', path: [START, hex(4, 8)] });
     expect(travelForm(w, data)).toBe('foot');
   });
 });

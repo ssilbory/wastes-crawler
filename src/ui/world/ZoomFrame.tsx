@@ -11,22 +11,15 @@ import {
   type ScrollBox,
 } from '../../render/map-zoom.ts';
 import { usePan } from '../use-pan.ts';
-
-const boxOf = (el: HTMLElement): ScrollBox => ({
-  left: el.scrollLeft,
-  top: el.scrollTop,
-  width: el.clientWidth,
-  height: el.clientHeight,
-  scrollWidth: el.scrollWidth,
-  scrollHeight: el.scrollHeight,
-});
+import { boxOf, useReveal, type Reveal } from './use-reveal.ts';
 
 /**
  * A map that zooms (src/render/map-zoom.ts): −, +, and Fit buttons in its corner, and Ctrl with
  * the wheel (or a trackpad pinch) about the pointer. Zoomed in, the map scrolls in its frame; at
  * Fit it is drawn as before, whole. Zooming in from Fit closes in on `focus`, such as the party.
  * With `start`, it opens as close in as shows all of that box, centred on it. With `pan`, a zoomed
- * map drags with the mouse; a drag picks no hex. Touch already scrolls it natively.
+ * map drags with the mouse; a drag picks no hex. Touch already scrolls it natively. With `reveal`, a
+ * zoomed map scrolls to that mark when asked, if it is out of view.
  */
 export function ZoomFrame(props: {
   /** The class the scrolling box takes, as the map's frame had before. */
@@ -40,6 +33,7 @@ export function ZoomFrame(props: {
   /** Drag to scroll when zoomed; off where a drag means something else, as painting in the editor. */
   pan?: boolean;
   finerZoom?: boolean;
+  reveal?: Reveal | null;
   controls?: ComponentChildren;
   overlay?: ComponentChildren;
   children: ComponentChildren;
@@ -51,6 +45,7 @@ export function ZoomFrame(props: {
     null,
   );
   const { panning, handlers } = usePan(scroller, Boolean(props.pan) && zoom > 1);
+  useReveal(scroller, props.reveal, zoom > 1);
   const zoomTo = (next: number, at?: { x: number; y: number }, centre = at === undefined) => {
     const el = scroller.current;
     if (!el || next === zoom) return;

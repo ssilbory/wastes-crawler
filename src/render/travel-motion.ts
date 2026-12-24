@@ -8,6 +8,8 @@ const MOVE_MAX = 1000;
 /** Leaves room for a frame's wait at each end, so a trip is over within 1500 ms of the order. */
 export const TRAIL_FADE = 460;
 const BOB_MS = 125;
+/** How far the widest marker reaches from its middle, in map units. */
+export const MARKER_REACH = 11;
 
 /** How long the traveler takes to pass through this many hexes. */
 export const travelTime = (steps: number): number => Math.min(MOVE_MAX, 180 + 140 * steps);

@@ -79,13 +79,14 @@ export function Traveler(props: TravelProps & { tint?: DayTint | undefined; onEn
   const v = useVoyage(props);
   const ms = useElapsed(trip, v.move + TRAIL_FADE, props.onEnd);
   const p = travelerAt(v, ms);
-  const art = partyArt(trip.form);
+  const form = ms < v.move ? trip.form : trip.arrival;
+  const art = partyArt(form);
   const home = v.way.at(-1);
   const s = 19;
   return (
     <g
       class="traveler party"
-      data-form={trip.form}
+      data-form={form}
       data-stop={v.stops.at(-1)?.key}
       aria-hidden="true"
       transform={pixel ? undefined : `translate(${p.x} ${p.y})${westUp ? ' rotate(-90)' : ''}`}

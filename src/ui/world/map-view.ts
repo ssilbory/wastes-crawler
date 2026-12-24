@@ -7,9 +7,10 @@ import type { World } from '../../game/world/types.ts';
 import { entrancesIn } from '../../game/dungeon/ruins.ts';
 import { grovesHere } from '../../game/world/groves.ts';
 import { hexCells, mapPixels } from '../../render/hex-view.ts';
-import { knownBounds, mapDisplay } from '../../render/map-zoom.ts';
+import { knownBounds, mapDisplay, type MapBounds } from '../../render/map-zoom.ts';
 import { questPlaces, revealedHexes } from '../../render/quest-view.ts';
 import { campMarkers } from '../../render/siege-view.ts';
+import { MARKER_REACH, markerSpot } from '../../render/travel-motion.ts';
 import { data } from '../builder/data.ts';
 import { HEX_SIZE } from './HexMap.tsx';
 import { travelForm } from './trip.ts';
@@ -56,12 +57,25 @@ export function useMapView(
       ? { x: 1 - party.cy / height, y: party.cx / width }
       : { x: party.cx / width, y: party.cy / height }
     : null;
+  const turned = (b: MapBounds): MapBounds =>
+    westUp ? { x0: 1 - b.y1, x1: 1 - b.y0, y0: b.x0, y1: b.x1 } : b;
+  const spot = party && markerSpot(party, HEX_SIZE, westUp);
+  // The marker, and the middle of its hex, for bringing a trip's end into view.
+  const partyStop =
+    spot && partyFocus
+      ? {
+          mark: turned({
+            x0: (spot.x - MARKER_REACH) / width,
+            x1: (spot.x + MARKER_REACH) / width,
+            y0: (spot.y - MARKER_REACH) / height,
+            y1: (spot.y + MARKER_REACH) / height,
+          }),
+          centre: partyFocus,
+        }
+      : null;
   const display = mapDisplay({ width, height }, wideOverlandMaps, westUp);
   // It opens on what the party knows, with a few hexes of fog about it, not the whole chart.
   const bounds = knownBounds(cells, { width, height }, HEX_SIZE * 3);
-  const known =
-    westUp && bounds
-      ? { x0: 1 - bounds.y1, x1: 1 - bounds.y0, y0: bounds.x0, y1: bounds.x1 }
-      : bounds;
-  return { cells, destination, routeLength, partyFocus, display, known, width, height };
+  const known = bounds && turned(bounds);
+  return { cells, destination, routeLength, partyFocus, partyStop, display, known, width, height };
 }

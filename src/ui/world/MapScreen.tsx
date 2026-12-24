@@ -75,7 +75,7 @@ export function MapScreen(props: {
   // Why Travel on stopped, shown until the party is somewhere else or time moves on.
   const [travelled, setTravelled] = useState<{ at: string; text: string } | null>(null);
   const stamp = stampOf(w);
-  const { trip, play, end } = useTrip(westUp);
+  const { trip, play, end, arrive, arrivals } = useTrip(westUp);
   const travel = () => {
     const { trip: made, stop } = props.onTravel();
     play(made);
@@ -93,13 +93,8 @@ export function MapScreen(props: {
   const able = w.members.filter((m) => !m.dead && m.character.hp.current > 0);
   const hike = () => choose(suggestPlan(w, data, 'hike'));
   const camp = () => choose(suggestPlan(w, data, 'camp'));
-  const { cells, destination, routeLength, partyFocus, display, known, width, height } = useMapView(
-    w,
-    map,
-    props.version,
-    westUp,
-    wideOverlandMaps,
-  );
+  const view = useMapView(w, map, props.version, westUp, wideOverlandMaps);
+  const { cells, destination, routeLength, partyFocus, partyStop, display, width, height } = view;
   const town = map.siteAt(w.position);
   const here = town?.name ?? map.terrainAt(w.position).name;
   const way = wayDownHere(w, data);
@@ -156,7 +151,8 @@ export function MapScreen(props: {
             class="map-wrap"
             pan
             focus={partyFocus}
-            start={known}
+            start={view.known}
+            reveal={partyStop && { ...partyStop, turn: arrivals, held: trip !== null }}
             size={display}
             finerZoom={finerMapZoom}
             overlay={
@@ -178,7 +174,7 @@ export function MapScreen(props: {
               height={height}
               display={display}
               tint={dayTint(w.quarter)}
-              travel={trip && { trip, onEnd: end }}
+              travel={trip && { trip, onEnd: arrive }}
               onPick={(col, row) => {
                 end();
                 if (!w.encounter && !w.coach && setDestination(w, data, { col, row }))
