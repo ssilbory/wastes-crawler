@@ -13,6 +13,7 @@
       "body": "small",
       "head": "ears"
     },
+    "face": "goblin",
     "signatureFoci": ["warren-born", "scrounger"],
     "racialFocusPicks": [
       "alert",
@@ -38,6 +39,7 @@
       "body": "standard",
       "head": "tusks"
     },
+    "face": "orc",
     "signatureFoci": ["war-bred", "iron-gut"],
     "racialFocusPicks": [
       "die-hard",
@@ -63,6 +65,7 @@
       "body": "standard",
       "head": "ears"
     },
+    "face": "elf",
     "signatureFoci": ["elder-sight"],
     "racialFocusPicks": [
       "deadeye",
@@ -108,7 +111,8 @@
           "dex": 1,
           "str": -1
         },
-        "signatureFoci": ["fleet"]
+        "signatureFoci": ["fleet"],
+        "face": "deer"
       },
       {
         "id": "goat",
@@ -118,7 +122,8 @@
           "con": 1,
           "cha": -1
         },
-        "signatureFoci": ["sure-footed"]
+        "signatureFoci": ["sure-footed"],
+        "face": "goat"
       },
       {
         "id": "lion",
@@ -128,7 +133,8 @@
           "str": 1,
           "wis": -1
         },
-        "signatureFoci": ["pounce"]
+        "signatureFoci": ["pounce"],
+        "face": "lion"
       },
       {
         "id": "bison",
@@ -138,7 +144,8 @@
           "con": 1,
           "dex": -1
         },
-        "signatureFoci": ["bulwark"]
+        "signatureFoci": ["bulwark"],
+        "face": "bison"
       }
     ]
   },
@@ -174,7 +181,8 @@
           "con": 1,
           "dex": -1
         },
-        "signatureFoci": ["horned", "herd-loyal"]
+        "signatureFoci": ["horned", "herd-loyal"],
+        "face": "herd"
       },
       {
         "id": "pack",
@@ -184,7 +192,8 @@
           "wis": 1,
           "cha": -1
         },
-        "signatureFoci": ["pack-sense"]
+        "signatureFoci": ["pack-sense"],
+        "face": "pack"
       },
       {
         "id": "predator",
@@ -194,7 +203,8 @@
           "dex": 1,
           "cha": -1
         },
-        "signatureFoci": ["pounce"]
+        "signatureFoci": ["pounce"],
+        "face": "predator"
       }
     ]
   },
@@ -212,6 +222,7 @@
       "body": "small",
       "head": "beard"
     },
+    "face": "gnome",
     "signatureFoci": ["hidden-lore"],
     "racialFocusPicks": [
       "artisan",

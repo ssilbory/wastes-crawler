@@ -46,7 +46,12 @@ if (location.hash === '#scroll' && actor.character) {
 addEventListener('lose-target', () => {
   first.status = 'fled';
 });
+// Hurts or heals the acting fighter mid-fight, to a share of their HP; their saved HP stays as it was.
+addEventListener('wound', (e) => {
+  actor.hp = Math.floor(actor.maxHp * (e as CustomEvent<number>).detail);
+});
 addEventListener('read-turn', () => {
+  document.body.dataset.saved = JSON.stringify(actor.character?.hp);
   document.body.dataset.turn = JSON.stringify([
     battle.queue,
     battle.log,

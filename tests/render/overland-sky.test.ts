@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { regionMap } from '../../src/game/world/region.ts';
 import { dayTint } from '../../src/render/hex-art.ts';
@@ -11,6 +12,7 @@ import {
   mistInk,
   overlandSky,
   townLights,
+  type Haze,
 } from '../../src/render/overland-sky.ts';
 import { ICONS, TOWN_LIGHTS } from '../../src/render/pixel/bitmaps.ts';
 import { BEYOND } from '../../src/render/pixel/frame.ts';
@@ -142,23 +144,37 @@ describe('mist', () => {
     expect(haze.at.some((v, i) => next(i) && v !== haze.at[i - MIST_LOOP])).toBe(false);
   });
 
+  it('drifts one whole loop in its stylesheet, by whole or quarter map pixels', () => {
+    const css = readFileSync(
+      new URL('../../src/ui/world/overland-sky.css', import.meta.url),
+      'utf8',
+    );
+    const drifts = [...css.matchAll(/translate[XY]\((-?\d+)px\)/g)].map((m) => Number(m[1]));
+    expect(drifts).toEqual([MIST_LOOP * UNIT, -MIST_LOOP * UNIT]);
+    const steps = [...css.matchAll(/--steps: (\d+)/g)].map((m) => Number(m[1]));
+    expect(steps).toEqual([MIST_LOOP * 4, MIST_LOOP]);
+  });
+
   it('is sparse, and lies across the screen either way up', () => {
     const share = haze.at.filter((v) => v > 0).length / haze.at.length;
     expect(share).toBeGreaterThan(0.1);
     expect(share).toBeLessThan(0.4);
-    const longest = (across: number, along: number, h = haze) => {
-      let [best, run] = [0, 0];
-      for (let y = 0; y < h.height; y++)
+    /** The longest unbroken stretch of mist along any one row. */
+    const longest = (h: Haze) => {
+      let best = 0;
+      for (let y = 0; y < h.height; y++) {
+        let run = 0;
         for (let x = 0; x < h.width; x++) {
-          run = x * across + y * along && (h.at[y * h.width + x] as number) > 0 ? run + 1 : 0;
+          run = (h.at[y * h.width + x] as number) > 0 ? run + 1 : 0;
           best = Math.max(best, run);
         }
+      }
       return best;
     };
     const west = mistHaze(width, height, true);
     expect(west.height).toBe(Math.ceil(height / UNIT) + MIST_LOOP);
-    expect(longest(1, 1)).toBeGreaterThan(30);
-    expect(longest(1, 1, west)).toBeLessThan(15);
+    expect(longest(haze)).toBeGreaterThan(30);
+    expect(longest(west)).toBeLessThan(15);
   });
 
   it('is covered by fog on every pixel but known land, the ragged edge included', () => {

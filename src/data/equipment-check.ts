@@ -41,6 +41,13 @@ export function equipmentReferenceErrors(srd: SrdData, content: ContentData): st
     if (!(id in rules.held)) errors.push(`equipmentRules/held: no shape for weapon ${id}`);
   for (const id of Object.keys(rules.held))
     if (!weapons.has(id)) errors.push(`equipmentRules/held: unknown weapon ${id}`);
+  // Every suit of armor has a look on a portrait, and nothing that can't be worn does.
+  const suits = srd.armor.filter((a) => a.category !== 'shield').map((a) => a.id);
+  const worn = new Set([...suits, ...srd.gear.filter((g) => g.freeWhenWorn).map((g) => g.id)]);
+  for (const id of suits)
+    if (!(id in rules.garb)) errors.push(`equipmentRules/garb: no look for armor ${id}`);
+  for (const id of Object.keys(rules.garb))
+    if (!worn.has(id)) errors.push(`equipmentRules/garb: ${id} can't be worn`);
   if (!srd['weapon-traits'].some((t) => t.id === rules.numerous.trait)) {
     errors.push(`equipmentRules: unknown trait ${rules.numerous.trait}`);
   }

@@ -5,6 +5,8 @@ import { data } from '../builder/data.ts';
 import { findDisease } from '../../game/world/ailing.ts';
 import { hpLevel } from '../../render/hp-level.ts';
 import type { Character } from '../../data/schemas/index.ts';
+import { CharacterPortrait, conditionOf } from './CharacterPortrait.tsx';
+import { useStripText } from './strip-text.ts';
 
 const percent = (c: Character) => Math.round((Math.max(0, c.hp.current) / c.hp.max) * 100);
 
@@ -35,10 +37,11 @@ export function PartyPanel(props: {
   onMember?: (id: string) => void;
 }) {
   const strip = props.strip === true;
+  const list = useStripText(strip);
   return (
     <section class={strip ? 'party-panel party-strip' : 'panel party-panel'} aria-label="Party">
       <h2 class={strip ? 'sr-only' : undefined}>Party</h2>
-      <ul>
+      <ul ref={list}>
         {props.members.map((m) => {
           const c = m.character;
           const conditions = tags(m);
@@ -54,6 +57,7 @@ export function PartyPanel(props: {
               class={m.dead ? 'gone' : undefined}
               title={strip ? details.join(' · ') : undefined}
             >
+              <CharacterPortrait character={c} now={conditionOf(m)} />
               <span class="member-head">
                 <strong>{c.name}</strong>
                 <span class="slot-stats">

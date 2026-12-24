@@ -34,9 +34,9 @@ describe('the playback’s time', () => {
 });
 
 describe('the traveler', () => {
-  it('reaches as far as the widest marker drawn, stretched on a wide map or not', () => {
-    const vector = 19 / 2;
-    expect(MARKER_REACH).toBeGreaterThanOrEqual(vector * 1.2);
+  it('reaches as far as the widest marker drawn, smooth or pixel', () => {
+    const smooth = 19 / 2;
+    expect(MARKER_REACH).toBeGreaterThanOrEqual(smooth);
     for (const art of ['party', 'rider', 'coach'] as const) {
       const { frame } = travelerFrame(art, 0, 0);
       const row = (y: number) =>

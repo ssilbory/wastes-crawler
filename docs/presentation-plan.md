@@ -351,6 +351,36 @@ level on the screen in north-up and west-up maps, move by whole pixels in
 pixel art and stand still for reduced motion. Neither changes travel or
 the save.
 
+### F7a. Party portraits
+
+Each character has a 32 × 32 pixel portrait on the party strip, the
+Formation screen's party panel, the character sheet and beside their name
+when they act in a fight. The same portrait shows in pixel art and smooth
+graphics. Allies with no character sheet have none.
+
+The people or lineage sets the head, and the character ID picks the skin,
+hair or horns, eyes and markings. Name, class, level, gear and party
+order don't change the face, and the save has no new data. `face` in
+`data/content/peoples.json` names the head.
+
+The collar shows worn armor, or clothes when there is no armor. `garb` in
+`data/content/equipment-rules.json` says how each looks. Weapons,
+shields, packs and barding don't show.
+
+Scratches appear at half HP, a bandage at a quarter and closed eyes at
+zero. Healing clears them. Frail pales the skin and hollows the cheeks,
+and the dead turn grey. HP, Frail and Dead are also written beside the
+portrait or, in a fight, on the fighter's card.
+
+Strip cards keep their height. A card too narrow for one line puts the
+numbers under the name. A town card with under 110 pixels inside its
+padding drops the face to leave room for the numbers. No window 320
+pixels wide or more has cards that narrow.
+
+Large text stays at its full size where a row of cards has room, on one
+line or on two. In a shorter row it shrinks to fit, and still tops normal
+text.
+
 ## V5: combat mechanics
 
 Each with Sam's ruling in `docs/rules-adaptation.md` (Formation rules) before code.

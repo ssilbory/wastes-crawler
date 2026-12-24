@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import type { Attribute, Character } from '../../data/schemas/index.ts';
 import { ATTRIBUTES } from '../../game/character/attributes.ts';
 import { characterSheet, type Preview } from '../../game/character/derived.ts';
@@ -108,20 +109,40 @@ export function PreviewSheet(props: {
 }
 
 /** The finished character, as saved. */
-export function CharacterSheet(props: { character: Character }) {
+export function CharacterSheet(props: {
+  character: Character;
+  portrait?: ComponentChildren;
+  /** What the portrait shows that the rest of the sheet doesn't say. */
+  state?: string | undefined;
+}) {
   const c = props.character;
   const sheet = characterSheet(c, data);
   const peopleRecord = data.content.peoples.find((p) => p.id === c.people);
   const lineage = peopleRecord?.lineages?.find((l) => l.id === c.lineage)?.name;
   const people = `${peopleRecord?.name ?? c.people}${lineage ? ` (${lineage})` : ''}`;
   const background = data.content.backgrounds.find((b) => b.id === c.background)?.name;
-  return (
-    <section class="sheet final" data-testid="character-sheet" aria-label="Character sheet">
+  const heading = (
+    <>
       <h2>{c.name}</h2>
       <p>
         {people} {className(c.classes.current)}, level {sheet.level}. Background:{' '}
         {background ?? c.background}.
       </p>
+    </>
+  );
+  return (
+    <section class="sheet final" data-testid="character-sheet" aria-label="Character sheet">
+      {props.portrait ? (
+        <div class="character-heading">
+          {props.portrait}
+          <div>
+            {heading}
+            {props.state && <p class="character-state">{props.state}</p>}
+          </div>
+        </div>
+      ) : (
+        heading
+      )}
       {c.goal && <p>Goal: {c.goal}</p>}
       <Attributes scores={sheet.scores} modifiers={sheet.modifiers} />
       <dl class="stats">

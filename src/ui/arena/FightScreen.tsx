@@ -27,6 +27,7 @@ import {
   type Presets,
 } from './fight.ts';
 import type { KnownFoe } from '../../render/bestiary-view.ts';
+import { CharacterPortrait } from '../world/CharacterPortrait.tsx';
 import { KnownFoes } from '../world/KnownFoes.tsx';
 
 interface Session {
@@ -244,6 +245,14 @@ export function FightScreen(props: {
           {actor && !result && (
             <CommandMenu
               actorName={actor.name}
+              portrait={
+                actor.character && (
+                  <CharacterPortrait
+                    character={actor.character}
+                    now={{ ...actor, dead: actor.status === 'dead' }}
+                  />
+                )
+              }
               commands={commands}
               selected={selected}
               targets={targets}
