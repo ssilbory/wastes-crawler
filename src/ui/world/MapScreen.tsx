@@ -5,6 +5,7 @@ import { regionMap } from '../../game/world/region.ts';
 import { hexKey } from '../../rules/hex.ts';
 import { data } from '../builder/data.ts';
 import { HexMap } from './HexMap.tsx';
+import { OverlandKey } from './OverlandKey.tsx';
 import { ZoomFrame } from './ZoomFrame.tsx';
 import { dayTint } from '../../render/hex-art.ts';
 import { PartyPanel } from './PartyPanel.tsx';
@@ -55,6 +56,7 @@ export function MapScreen(props: {
   const w = props.world;
   const westUp = useMedia(PHONE_LANDSCAPE);
   const { wideOverlandMaps, finerMapZoom } = useSettings();
+  const [showKey, setShowKey] = useState(false);
   const [showPlan, setShowPlan] = useState(false);
   const closePlan = useCallback(() => setShowPlan(false), []);
   // Asks about reviving the fallen before the party moves on (Sam's call).
@@ -127,7 +129,8 @@ export function MapScreen(props: {
     </>
   );
   return (
-    <div class="world map-screen exploration">
+    <div class="world map-screen exploration overland">
+      {showKey && <OverlandKey westUp={westUp} close={() => setShowKey(false)} />}
       <MapReadouts
         world={w}
         here={here}
@@ -145,6 +148,18 @@ export function MapScreen(props: {
             start={known}
             size={display}
             finerZoom={finerMapZoom}
+            overlay={
+              travelled?.at === stamp && (
+                <p class="exploration-feedback" role="status">
+                  {travelled.text}
+                </p>
+              )
+            }
+            controls={
+              <button type="button" aria-haspopup="dialog" onClick={() => setShowKey(true)}>
+                Key
+              </button>
+            }
           >
             <HexMap
               cells={cells}
@@ -207,11 +222,6 @@ export function MapScreen(props: {
             )}
             {!w.encounter && tools}
           </div>
-          {travelled?.at === stamp && (
-            <p class="exploration-feedback" role="status">
-              {travelled.text}
-            </p>
-          )}
           {w.encounter && (
             <PopOut label="Encounter">
               <EncounterPanel

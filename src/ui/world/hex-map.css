@@ -34,11 +34,8 @@
   pointer-events: none;
 }
 
-.hex-map .road {
+.map-road {
   fill: none;
-  stroke: #6b4a2a;
-  stroke-width: 1.6;
-  stroke-dasharray: 3 2;
   stroke-linecap: round;
   pointer-events: none;
 }
@@ -173,25 +170,6 @@
   stroke-dasharray: none;
 }
 
-.hex.quest .hit {
-  stroke: #6a2a8a;
-  stroke-width: 2.4;
-  stroke-dasharray: 4 2;
-}
-
-/* Icons. */
-.hex .site {
-  fill: #6e3b26;
-  stroke: #2a1d14;
-  stroke-width: 0.1;
-  pointer-events: none;
-}
-
-.hex .site .door,
-#hi-town .door {
-  fill: #2a1d14;
-}
-
 .hex .site-name {
   font-family: var(--font-body, sans-serif);
   font-size: 8.5px;
@@ -203,16 +181,6 @@
   stroke: #efe3c2;
   stroke-width: 2.5px;
   pointer-events: none;
-}
-
-#hi-dungeon .stone {
-  fill: #8c8172;
-  stroke: #2a1d14;
-  stroke-width: 0.1;
-}
-
-#hi-dungeon .mouth {
-  fill: #140f0b;
 }
 
 #hi-grove .ring {
@@ -245,29 +213,7 @@
   stroke-width: 0.1;
 }
 
-#hi-party .pole {
-  stroke: #2a1d14;
-  stroke-width: 0.14;
-}
-
-#hi-party .flag {
-  fill: #b3261e;
-  stroke: #2a1d14;
-  stroke-width: 0.08;
-}
-
-#hi-party .foot {
-  fill: #2a1d14;
-  fill-opacity: 0.45;
-}
-
-.hex .party,
-.hex .dungeon,
-.hex .grove,
-.hex .lair,
-.hex .camp,
-.hex .wreck,
-.hex .exit {
+.hex .place-icons {
   pointer-events: none;
 }
 

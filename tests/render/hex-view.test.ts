@@ -6,6 +6,7 @@ import {
   hexPoints,
   landSignature,
   mapPixels,
+  placeIcons,
 } from '../../src/render/hex-view.ts';
 import { data, world } from '../game/world/helpers.ts';
 
@@ -52,6 +53,9 @@ describe('hex map view', () => {
     w.destination = { col: 4, row: 8 };
     w.quarter = 2;
     expect(landSignature(hexCells(map, w, [{ col: 4, row: 8 }], 10))).toBe(land);
+    const hidden = { col: 4, row: 8, name: 'Lost stairs' };
+    expect(landSignature(hexCells(map, w, [], 10, [], [hidden]))).not.toBe(land);
+    expect(landSignature(hexCells(map, w, [], 10, [], [], [hidden]))).not.toBe(land);
     // Setting foot on a hex changes it: it is now visited, and its neighbours known.
     w.visited.add('4,8');
     expect(landSignature(hexCells(map, w, [], 10))).not.toBe(land);
@@ -67,6 +71,41 @@ describe('hex map view', () => {
     expect(cells.find((c) => c.key === '3,7')?.dungeon).toBe('The Old Barrow');
     expect(cells.find((c) => c.key === '20,8')?.dungeon).toBeNull();
     expect(cells.find((c) => c.key === '3,8')?.dungeon).toBeNull();
+  });
+
+  it('keeps a rumor, quest, landmark and traveler together on a route hex', () => {
+    const w = world();
+    const at = { col: 5, row: 10 };
+    w.position = at;
+    w.visited.add('5,10');
+    const c = hexCells(
+      map,
+      w,
+      [at],
+      18,
+      [{ ...at, name: 'Bones' }],
+      [{ ...at, name: 'Barrow', heard: true }],
+    ).find((x) => x.party);
+    if (!c) throw new Error('Missing party');
+    expect(c).toMatchObject({
+      dungeon: 'Barrow',
+      questName: 'Bones',
+      route: true,
+      rumor: true,
+      party: true,
+    });
+    const icons = placeIcons(c);
+    expect(icons.map((i) => i.kind)).toEqual(['dungeon', 'party']);
+    expect(icons[0]?.dx).toBeLessThan(0);
+    expect(icons[1]?.dx).toBeGreaterThan(0);
+    expect(icons.every((i) => i.dy < 0)).toBe(true);
+    expect(placeIcons({ ...c, dungeon: null, quest: false })[0]).toMatchObject({
+      dx: 0,
+      dy: icons[0]?.dy,
+    });
+    expect(placeIcons({ ...c, party: false, quest: false, rumor: false })[0]?.dy).toBeGreaterThan(
+      0,
+    );
   });
 
   it('marks found lairs not yet cleared', () => {

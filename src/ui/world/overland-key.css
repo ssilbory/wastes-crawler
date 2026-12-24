@@ -1,0 +1,98 @@
+.overland-key {
+  max-width: 38rem;
+}
+.overland-key ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  gap: 0.6rem;
+  padding: 0;
+  margin: 0;
+}
+.overland-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.key-icon {
+  width: 2rem;
+  flex: none;
+  background: #cfbc8e;
+  border-radius: 15%;
+  pointer-events: none;
+}
+.key-icon.pixel {
+  background: #44432d;
+  image-rendering: pixelated;
+}
+@media (max-width: 520px) {
+  .overland-key ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 660px), (max-height: 450px) {
+  .overland-key ul {
+    font-size: min(1rem, 4.4vw, 5vh);
+    gap: min(0.5rem, 1.6vh) 4px;
+  }
+  .overland-key li {
+    gap: 4px;
+  }
+  .key-icon {
+    width: min(2rem, 9vw, 10vh);
+  }
+}
+
+/* Keep the zoom tools out of the chart on phones, including when a long
+   destination adds a second line to the status bar. */
+@media (max-width: 760px), (max-height: 450px) {
+  .world.overland {
+    padding: 4px 6px;
+    gap: 4px;
+  }
+  .overland .map-wrap {
+    padding: 1px;
+  }
+  .overland .zoom-frame {
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 3px;
+  }
+  .overland .zoom-controls {
+    position: static;
+    justify-self: center;
+    padding: 0;
+  }
+  .overland .zoom-controls button {
+    min-width: 44px;
+    padding: 2px 5px;
+  }
+  .overland .exploration-actions button {
+    font-size: 0.85rem;
+    padding: 2px 5px;
+  }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  .overland .exploration-readouts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+    padding: 2px 4px 2px 54px;
+    font-size: min(0.8rem, 2.45vw);
+  }
+  .overland .exploration-readouts > div {
+    grid-column: auto;
+    display: grid;
+  }
+  .overland .zoom-frame {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+  }
+  .overland .zoom-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(44px, auto));
+    align-self: center;
+  }
+  .overland .zoom-level {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+  .overland .exploration-actions button {
+    font-size: min(0.9rem, 2.55vw);
+  }
+}

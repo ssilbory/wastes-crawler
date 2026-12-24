@@ -42,6 +42,7 @@ import './ui/hint.css';
 // Last: phone and touch overrides of every screen's layout, all in one file.
 import './ui/theme/mobile.css';
 import './ui/world/exploration.css';
+import './ui/world/overland-key.css';
 
 watchInstallPrompt();
 registerServiceWorker();

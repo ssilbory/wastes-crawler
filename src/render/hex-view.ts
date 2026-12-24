@@ -33,6 +33,8 @@ export interface HexCell {
   work?: string | null;
   /** A dungeon entrance's name, once the hex is known or a rumor has told of it. */
   dungeon: string | null;
+  /** A tavern rumor already heard about this entrance. */
+  rumor?: boolean;
   /** A road off the map, once the hex is known (Phase 12). */
   exit: string | null;
   /** A grove of walking trees not yet cleared, once the hex is known. */
@@ -124,6 +126,7 @@ export function hexCells(
         route: onRoute.has(key),
         quest: quests.has(key),
         questName: quests.get(key)?.join('; ') || null,
+        rumor: ways.get(key)?.heard === true,
         dungeon: known || ways.get(key)?.heard ? (ways.get(key)?.name ?? null) : null,
         exit: known ? (map.exitAt(h)?.name ?? null) : null,
         grove: known ? (woods.get(key) ?? null) : null,
@@ -136,12 +139,32 @@ export function hexCells(
 }
 
 /**
- * What the land layers draw from: each known hex's terrain, whether it is visited, a road or a
- * town. The party, its route and the hour change far more often, and none of them redraw the land.
+ * What the land layers draw from: each known hex's terrain, whether it is visited, a road, a
+ * town or a landmark that clears the centre for its icon. Party moves, route changes
+ * and new light leave the land alone.
  */
 export function landSignature(cells: HexCell[]): string {
   return cells
     .filter((c) => c.terrain)
-    .map((c) => `${c.key}:${c.terrain}${c.visited ? 'v' : ''}${c.road ? 'r' : ''}:${c.site ?? ''}`)
+    .map(
+      (c) =>
+        `${c.key}:${c.terrain}${c.visited ? 'v' : ''}${c.road ? 'r' : ''}:${c.site ?? ''}:${c.dungeon ?? ''}:${c.grove ?? ''}`,
+    )
     .join('|');
+}
+
+const PLACES = ['site', 'dungeon', 'grove', 'lair', 'camp', 'exit', 'wreck'] as const;
+export type PlaceIcon = 'town' | 'party' | Exclude<(typeof PLACES)[number], 'site'>;
+
+/** Both renderers leave the lower edge for badges. Step aside for the traveler only when sharing. */
+export function placeIcons(c: HexCell) {
+  const icons: { kind: PlaceIcon; dx: number; dy: number; name: string }[] = [];
+  const dy = c.quest || c.rumor ? -0.12 : 0.04;
+  for (const key of PLACES) {
+    const name = c[key];
+    if (name)
+      icons.push({ kind: key === 'site' ? 'town' : key, dx: c.party ? -0.32 : 0, dy, name });
+  }
+  if (c.party) icons.push({ kind: 'party', dx: icons.length ? 0.49 : 0, dy, name: 'Party' });
+  return icons;
 }

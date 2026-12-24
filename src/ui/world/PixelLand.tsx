@@ -8,7 +8,7 @@ import type { Frame } from '../../render/pixel/frame.ts';
 import { rasterize } from './pixel-raster.ts';
 
 /** A lit layer as an image the SVG can scale with the map's zoom. */
-function toURL(f: Frame, light: ReturnType<typeof overlandLight>): string {
+export function toURL(f: Frame, light: ReturnType<typeof overlandLight>): string {
   const canvas = document.createElement('canvas');
   canvas.width = f.width;
   canvas.height = f.height;
@@ -25,7 +25,19 @@ const marksSignature = (cells: readonly HexCell[]) =>
       (c) => c.site || c.dungeon || c.grove || c.lair || c.camp || c.exit || c.wreck || c.party,
     )
     .map((c) =>
-      [c.key, c.site, c.dungeon, c.grove, c.lair, c.camp, c.exit, c.wreck, c.party].join(':'),
+      [
+        c.key,
+        c.site,
+        c.dungeon,
+        c.grove,
+        c.lair,
+        c.camp,
+        c.exit,
+        c.wreck,
+        c.party,
+        c.quest,
+        c.rumor,
+      ].join(':'),
     )
     .join('|');
 
