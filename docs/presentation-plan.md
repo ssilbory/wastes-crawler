@@ -297,6 +297,24 @@ The stable draws the party's own riding mounts, war mounts and pack
 beasts beside their names. The market list stays text-only. These
 figures share a scale for reuse in F7c.
 
+### F6a. Overland terrain and landmarks
+
+On the fantasy chart, pale roads with dark edges run over the terrain
+and under bridges. Stronger boundaries separate different kinds of
+known land. Towns have twin red roofs over a gate. Steps descend into
+a dark stone arch at a dungeon entrance.
+
+A red-cloaked traveler stands beside the landmark. A round question
+mark records a tavern rumor and a diamond with an exclamation mark
+shows a quest. Both can sit below the same entrance, leaving the hex
+edge for the dashed route or solid destination. These marks use the
+existing discoveries and reveal no additional terrain.
+
+Key beside Fit shows the same sprites and symbols as the chart. The
+west-up phone view keeps the symbols upright. On small phones the zoom
+controls sit below the chart in portrait and beside it in short landscape
+windows.
+
 ## V5: combat mechanics
 
 Each with Sam's ruling in `docs/rules-adaptation.md` (Formation rules) before code.

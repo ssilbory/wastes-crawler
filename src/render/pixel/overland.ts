@@ -1,8 +1,8 @@
 // The overland map as pixel art (docs/presentation-plan.md, V8): the land layer, one pixel for
 // every two map units. Each pixel takes its hex's ground (ground.ts); hex edges are a step darker,
 // more so where the terrain changes; lakes get a pale shore line and the land beside them a sandy
-// one; rivers and roads follow the vector chart's own courses (hex-art.ts); each terrain's glyphs
-// and the bridges stand on top (bitmaps.ts); and the fog of the unknown eats a dithered edge into
+// one. Rivers and roads follow the vector chart's courses above the glyphs and under the
+// bridges. The fog of the unknown eats a dithered edge into
 // what the party knows. A pixel's depth says whether its hex is visited, only seen, or unknown,
 // for the light (overland-light.ts).
 import { glyphsFor, riverPath, roadPath } from '../hex-art.ts';
@@ -40,8 +40,8 @@ export function layout(cells: readonly HexCell[], size: number, w: number, h: nu
 }
 
 /** The ground's step darker along hex edges, and darker still where the terrain changes. */
-const EDGE = 0.07;
-const BORDER = 1 / 7;
+const EDGE = 0.045;
+const BORDER = 2 / 7;
 
 /** Hex edges, and the shore where a lake meets known land. */
 function edges(f: Frame, l: Layout): void {
@@ -86,10 +86,13 @@ function courses(f: Frame, cells: HexCell[], raster: Rasterize): void {
     paint(f, raster(course(river, 1.4, f)), MAT.water, at(6));
   }
   const road = roadPath(cells);
-  if (road) paint(f, raster(course(road, 2.2, f)), MAT.dirt, at(3));
+  if (road) {
+    paint(f, raster(course(road, 6, f)), MAT.dirt, at(1));
+    paint(f, raster(course(road, 2.6, f)), MAT.sand, at(6));
+  }
 }
 
-/** Each known hex's glyphs, nearer the bottom drawn last, then the bridges. */
+/** Each known hex's glyphs, nearer the bottom drawn last, before the roads. */
 function glyphs(f: Frame, cells: HexCell[], size: number): void {
   const all = cells.flatMap((c) =>
     // Every terrain with glyphs has a bitmap (tests/render/pixel/overland.test.ts).
@@ -97,6 +100,9 @@ function glyphs(f: Frame, cells: HexCell[], size: number): void {
   );
   all.sort((a, b) => a.y - b.y);
   for (const g of all) blit(f, g.bitmap, g.x / UNIT, g.y / UNIT);
+}
+
+function drawBridges(f: Frame, cells: HexCell[]): void {
   for (const b of bridges(cells)) {
     const across = Math.abs(Math.cos((b.angle * Math.PI) / 180)) > 0.5;
     blit(f, across ? ICONS.bridgeAcross : ICONS.bridgeAlong, b.x / UNIT, b.y / UNIT);
@@ -146,8 +152,9 @@ export function landFrame(
       put(f, i, matOf(t), levelOf(t), c.visited ? VISITED : SEEN);
     }
   edges(f, l);
-  courses(f, cells, raster);
   glyphs(f, cells, size);
+  courses(f, cells, raster);
+  drawBridges(f, cells);
   fog(f, l);
   return f;
 }

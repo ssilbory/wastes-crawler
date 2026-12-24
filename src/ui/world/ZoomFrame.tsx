@@ -40,6 +40,8 @@ export function ZoomFrame(props: {
   /** Drag to scroll when zoomed; off where a drag means something else, as painting in the editor. */
   pan?: boolean;
   finerZoom?: boolean;
+  controls?: ComponentChildren;
+  overlay?: ComponentChildren;
   children: ComponentChildren;
 }) {
   const [zoom, setZoom] = useState(1);
@@ -99,6 +101,7 @@ export function ZoomFrame(props: {
           {props.children}
         </div>
       </div>
+      {props.overlay}
       <div class="zoom-controls" role="group" aria-label="Zoom">
         <button
           type="button"
@@ -122,6 +125,7 @@ export function ZoomFrame(props: {
         <button type="button" disabled={zoom === 1} onClick={() => zoomTo(1)}>
           Fit
         </button>
+        {props.controls}
       </div>
     </div>
   );

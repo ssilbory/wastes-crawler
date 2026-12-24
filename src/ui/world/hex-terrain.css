@@ -7,8 +7,15 @@
 }
 
 .hex-map .ground polygon {
-  stroke: #5a462866;
-  stroke-width: 0.5;
+  stroke: #5a462848;
+  stroke-width: 0.45;
+}
+
+.hex-map .terrain-edge {
+  fill: none;
+  stroke: #50382199;
+  stroke-width: 1;
+  pointer-events: none;
 }
 
 .hex-map .ground .wash {

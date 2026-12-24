@@ -1,5 +1,6 @@
 // The keyboard's place on the overland map and the map editor: a hex the arrow keys move and
 // Enter picks, as a click would (src/ui/world/HexMap.tsx). Pure.
+import type { HexCell } from './hex-view.ts';
 import type { Hex } from '../rules/hex.ts';
 
 const STEPS: Record<string, Hex> = {
@@ -27,7 +28,25 @@ export function stepCursor(
 }
 
 /** What a screen reader hears as the cursor lands on a hex. */
-export function cursorText(cell: { label: string; party: boolean; destination: boolean }): string {
-  const marks = [cell.party && 'the party is here', cell.destination && 'destination'];
+export function cursorText(
+  cell: Pick<HexCell, 'label' | 'party' | 'destination'> & Partial<HexCell>,
+  fantasy = false,
+): string {
+  const marks = [
+    ...(fantasy
+      ? [
+          cell.dungeon,
+          cell.grove,
+          cell.lair,
+          cell.camp,
+          cell.exit,
+          cell.rumor && 'tavern rumor',
+          cell.quest && (cell.questName ?? 'quest'),
+          cell.route && 'on route',
+        ]
+      : []),
+    cell.party && 'the party is here',
+    cell.destination && 'destination',
+  ];
   return [cell.label, ...marks.filter(Boolean)].join(', ');
 }

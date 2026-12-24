@@ -25,6 +25,13 @@ describe('map cursor', () => {
 
   it('names the hex, and the party or the destination on it', () => {
     const cell = { label: 'Rubblegate (3,8)', party: false, destination: false };
+    expect(cursorText({ ...cell, quest: true, route: true, rumor: true }, true)).toBe(
+      'Rubblegate (3,8), tavern rumor, quest, on route',
+    );
+    expect(cursorText({ ...cell, quest: true, questName: 'Bones' }, true)).toBe(
+      'Rubblegate (3,8), Bones',
+    );
+    expect(cursorText(cell, true)).toBe(cell.label);
     expect(cursorText(cell)).toBe('Rubblegate (3,8)');
     expect(cursorText({ ...cell, party: true })).toBe('Rubblegate (3,8), the party is here');
     expect(cursorText({ ...cell, party: true, destination: true })).toBe(

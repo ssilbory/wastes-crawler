@@ -1,7 +1,7 @@
 import type { VNode } from 'preact';
 import { useId } from 'preact/hooks';
 import { scaleBar, type DayTint, type ScaleBar } from '../../render/hex-art.ts';
-import { landSignature, type HexCell } from '../../render/hex-view.ts';
+import { landSignature, placeIcons, type HexCell } from '../../render/hex-view.ts';
 import { FogLayer, LandLayer } from './HexLand.tsx';
 import { HexArtDefs } from './HexArt.tsx';
 import { useMapKeys } from './map-keys.ts';
@@ -15,25 +15,58 @@ const SIZE = 18;
 
 export const HEX_SIZE = SIZE;
 
-/** An icon symbol centred on a hex, `scale` hex radii across. */
-function Icon(props: {
-  cell: HexCell;
-  symbol: string;
-  class: string;
-  scale: number;
-  dx?: number;
-  dy?: number;
-}) {
-  const s = SIZE * props.scale;
+/** Keep the marks upright even on the west-up phone chart. */
+function HexMarks({ cell: c, westUp }: { cell: HexCell; westUp: boolean }) {
+  const icons = placeIcons(c);
+  if (!icons.length && !c.quest && !c.rumor) return null;
   return (
-    <use
-      class={props.class}
-      href={`#${props.symbol}`}
-      x={props.cell.cx - s / 2 + (props.dx ?? 0) * SIZE}
-      y={props.cell.cy - s / 2 + (props.dy ?? 0) * SIZE}
-      width={s}
-      height={s}
-    />
+    <g
+      class="place-icons"
+      transform={`translate(${c.cx} ${c.cy})${westUp ? ' rotate(-90)' : ''}`}
+      aria-hidden="true"
+    >
+      {icons.map(({ kind, dx, dy, name }) => {
+        const s = kind === 'party' || kind === 'town' || kind === 'dungeon' ? 19 : 15;
+        return (
+          <use
+            key={kind}
+            class={`place-icon ${kind === 'town' ? 'site' : kind}`}
+            href={'#hi-' + kind}
+            x={dx * SIZE - s / 2}
+            y={dy * SIZE - s / 2}
+            width={s}
+            height={s}
+          >
+            <title>{name}</title>
+          </use>
+        );
+      })}
+      {c.site && (
+        <text class="site-name" x="0" y={c.cy < SIZE ? -8 : -11.5}>
+          {c.site}
+        </text>
+      )}
+      {c.rumor && (
+        <use
+          class="rumor-badge"
+          href="#hi-rumor"
+          x={c.quest ? -10 : -5}
+          y="5.5"
+          width="10"
+          height="10"
+        />
+      )}
+      {c.quest && (
+        <use
+          class="quest-badge"
+          href="#hi-quest"
+          x={c.rumor ? 0 : -5}
+          y="5.5"
+          width="10"
+          height="10"
+        />
+      )}
+    </g>
   );
 }
 
@@ -179,7 +212,7 @@ export function HexMap(props: {
                 .join(' ')}
               data-hex={c.key}
               role="button"
-              aria-label={cursorText(c)}
+              aria-label={cursorText(c, !chart)}
               tabindex={c.key === keys.tabStop ? 0 : -1}
               {...tip.hexProps(c)}
               onFocus={(e: FocusEvent) => {
@@ -193,94 +226,7 @@ export function HexMap(props: {
               }}
             >
               <polygon class="hit" points={c.points} />
-              {!chart && c.site && (
-                <>
-                  <Icon cell={c} symbol="hi-town" class="site" scale={0.95} />
-                  <text
-                    class="site-name"
-                    x={c.cx}
-                    y={c.cy - SIZE * 0.62}
-                    transform={display.westUp ? `rotate(-90 ${c.cx} ${c.cy})` : undefined}
-                  >
-                    {c.site}
-                  </text>
-                </>
-              )}
-              {!chart && c.dungeon && (
-                <use
-                  class="dungeon"
-                  href="#hi-dungeon"
-                  x={c.cx - SIZE * 0.4}
-                  y={c.cy - SIZE * 0.4}
-                  width={SIZE * 0.8}
-                  height={SIZE * 0.8}
-                >
-                  <title>{c.dungeon}</title>
-                </use>
-              )}
-              {!chart && c.grove && (
-                <use
-                  class="grove"
-                  href="#hi-grove"
-                  x={c.cx - SIZE * 0.4}
-                  y={c.cy - SIZE * 0.2}
-                  width={SIZE * 0.8}
-                  height={SIZE * 0.8}
-                >
-                  <title>{c.grove}</title>
-                </use>
-              )}
-              {!chart && c.lair && (
-                <use
-                  class="lair"
-                  href="#hi-lair"
-                  x={c.cx - SIZE * 0.4}
-                  y={c.cy - SIZE * 0.4}
-                  width={SIZE * 0.8}
-                  height={SIZE * 0.8}
-                >
-                  <title>{c.lair}</title>
-                </use>
-              )}
-              {!chart && c.camp && (
-                <use
-                  class="camp"
-                  href="#hi-camp"
-                  x={c.cx - SIZE * 0.4}
-                  y={c.cy - SIZE * 0.4}
-                  width={SIZE * 0.8}
-                  height={SIZE * 0.8}
-                >
-                  <title>{c.camp}</title>
-                </use>
-              )}
-              {!chart && c.wreck && (
-                <use
-                  class="wreck"
-                  href="#hi-wreck"
-                  x={c.cx - SIZE * 0.4}
-                  y={c.cy - SIZE * 0.3}
-                  width={SIZE * 0.8}
-                  height={SIZE * 0.8}
-                >
-                  <title>{c.wreck}</title>
-                </use>
-              )}
-              {!chart && c.exit && (
-                <use
-                  class="exit"
-                  href="#hi-exit"
-                  x={c.cx - SIZE * 0.35}
-                  y={c.cy - SIZE * 0.45}
-                  width={SIZE * 0.8}
-                  height={SIZE * 0.8}
-                >
-                  <title>{c.exit}</title>
-                </use>
-              )}
-              {!chart && c.party && (
-                <Icon cell={c} symbol="hi-party" class="party" scale={1.05} dx={0.45} dy={-0.1} />
-              )}
+              {!chart && <HexMarks cell={c} westUp={display.westUp} />}
             </g>
           ))}
           {chart?.markers}

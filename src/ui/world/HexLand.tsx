@@ -25,7 +25,16 @@ abstract class Layer extends Component<LayerProps> {
   }
 }
 
-/** Terrain and its glyphs, shores, rivers, roads and bridges. */
+export function Road({ d }: { d: string }) {
+  return (
+    <g class="map-road">
+      <path d={d} stroke="#4f321e" stroke-width="4.6" />
+      <path d={d} stroke="#ffe1a0" stroke-width="2.35" />
+    </g>
+  );
+}
+
+/** The terrain and its glyphs, shores, rivers, roads and bridges. */
 export class LandLayer extends Layer {
   override render() {
     const { cells, size } = this.props;
@@ -51,10 +60,11 @@ export class LandLayer extends Layer {
             </g>
           ))}
         </g>
+        <path class="terrain-edge" d={shore.border} />
         <path class="shallows" d={shore.shallows} />
         <path class="shore" d={shore.line} />
         <path class="river" d={riverPath(cells)} />
-        <path class="road" d={roadPath(cells)} />
+        <Road d={roadPath(cells)} />
         {bridges(cells).map((b) => (
           <use
             key={b.key}
