@@ -6,7 +6,9 @@ import { FACES } from '../../../src/render/pixel/character/faces.ts';
 import { GARB } from '../../../src/render/pixel/character/garb.ts';
 import {
   characterLook,
+  bandage,
   characterPixels,
+  SCRATCHES,
   type CharacterLook,
   type Condition,
 } from '../../../src/render/pixel/character/portrait.ts';
@@ -145,7 +147,7 @@ describe('wounds', () => {
     expect(look(snag, { hp: 8, dead: true })).toMatchObject({ down: true, dead: true });
   });
 
-  it('leave a Frail face paler', () => {
+  it('leave a Frail face paler, and a dead one greyer still', () => {
     const vivid = (p: Uint8ClampedArray) => {
       let sum = 0;
       for (let i = 0; i < p.length; i += 4) {
@@ -154,8 +156,11 @@ describe('wounds', () => {
       }
       return sum;
     };
-    for (const f of folk)
-      expect(vivid(draw(one(f), { frail: true }))).toBeLessThan(vivid(draw(one(f))));
+    for (const f of folk) {
+      const frail = vivid(draw(one(f), { frail: true }));
+      expect(frail).toBeLessThan(vivid(draw(one(f))));
+      expect(vivid(draw(one(f), { dead: true })), `${f.people} ${f.lineage}`).toBeLessThan(frail);
+    }
   });
 });
 
@@ -164,7 +169,15 @@ describe('the art', () => {
   const layers = [
     ...Object.entries(GARB).map(([name, l]) => ({ name, l, drop: 0 })),
     ...Object.entries(FACES).flatMap(([name, f]) =>
-      [f.head, ...f.styles, ...f.marks, f.shut, f.drawn].map((l) => ({ name, l, drop: f.drop })),
+      [
+        f.head,
+        ...f.styles,
+        ...f.marks,
+        f.shut,
+        f.drawn,
+        { x: f.cheek[0], y: f.cheek[1], rows: SCRATCHES },
+        { x: f.brow[0], y: f.brow[1], rows: bandage(f.brow[2]) },
+      ].map((l) => ({ name, l, drop: f.drop })),
     ),
   ];
 
