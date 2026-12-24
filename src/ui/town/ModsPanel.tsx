@@ -6,6 +6,7 @@ import { canMod, craftLevel, modMisfit, startMod, startStrip } from '../../game/
 import type { World } from '../../game/world/types.ts';
 import { crowns, entryText } from '../../render/town-view.ts';
 import { data } from '../builder/data.ts';
+import { ComponentIcon, GearIcon } from '../world/ItemIcon.tsx';
 import type { Act } from './TownScreen.tsx';
 import { priceHere } from '../../game/world/town-prices.ts';
 
@@ -54,7 +55,7 @@ export function ModsPanel(props: { world: World; act: Act }) {
               </select>
             </label>{' '}
             <label>
-              Item{' '}
+              Item <GearIcon of={line.e} />{' '}
               <select
                 value={target}
                 onChange={(e) => setTarget((e.target as HTMLSelectElement).value)}
@@ -128,7 +129,7 @@ export function ModsPanel(props: { world: World; act: Act }) {
         <ul>
           {stash.map(([id, n]) => (
             <li key={id}>
-              {componentName(data, id)} ×{n}
+              <ComponentIcon id={id} /> {componentName(data, id)} ×{n}
             </li>
           ))}
         </ul>
@@ -146,7 +147,7 @@ export function ModsPanel(props: { world: World; act: Act }) {
           ))}
           {upkeep.map(({ m, e }) => (
             <li key={`${m.id}-${e.serial ?? e.id}`}>
-              {m.character.name}: {entryText(data, e)}
+              <GearIcon of={e} /> {m.character.name}: {entryText(data, e)}
             </li>
           ))}
         </ul>

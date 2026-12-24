@@ -14,6 +14,7 @@ import { daysText } from '../../game/world/wording.ts';
 import { brewText } from '../../render/brew-view.ts';
 import { crowns } from '../../render/town-view.ts';
 import { data } from '../builder/data.ts';
+import { GearIcon } from '../world/ItemIcon.tsx';
 import type { Act } from './TownScreen.tsx';
 import { priceHere } from '../../game/world/town-prices.ts';
 
@@ -45,7 +46,7 @@ export function BrewPanel(props: { world: World; act: Act }) {
             </select>
           </label>{' '}
           <label>
-            Brew{' '}
+            Brew <GearIcon of={item} />{' '}
             <select
               value={item}
               onChange={(e) => {

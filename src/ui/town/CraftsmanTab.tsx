@@ -17,8 +17,10 @@ import {
   wares,
 } from '../../game/world/craftsmen.ts';
 import type { World } from '../../game/world/types.ts';
+import { itemIcon } from '../../render/item-view.ts';
 import { crowns } from '../../render/town-view.ts';
 import { data } from '../builder/data.ts';
+import { ComponentIcon, ItemIcon } from '../world/ItemIcon.tsx';
 import type { Act } from './TownScreen.tsx';
 import { abilitiesFor } from '../../game/world/forging.ts';
 import { goodsPrice, modsFor } from '../../game/world/smith-mods.ts';
@@ -99,7 +101,7 @@ export function CraftsmanTab(props: { world: World; act: Act }) {
         <ul>
           {st.stock.map((s, i) => (
             <li key={`${s.weapon}-${i}`}>
-              {itemName(s.weapon)} +{s.bonus}
+              <PieceIcon piece={s} /> {itemName(s.weapon)} +{s.bonus}
               {sized(s.weapon)}{' '}
               <button type="button" onClick={() => props.act(() => buyMagic(w, data, i, m.id))}>
                 Buy ({crowns(magicStockPrice(data, s.weapon, s.bonus))})
@@ -114,7 +116,7 @@ export function CraftsmanTab(props: { world: World; act: Act }) {
         <ul>
           {st.goods.map((g, i) => (
             <li key={`${g.item}-${i}`}>
-              {pieceName(data, goodsPiece(g))}
+              <PieceIcon piece={goodsPiece(g)} /> {pieceName(data, goodsPiece(g))}
               {sized(g.item)}{' '}
               <button type="button" onClick={() => props.act(() => buyGoods(w, data, i, m.id))}>
                 Buy ({crowns(goodsPrice(data, goodsPiece(g)))})
@@ -126,7 +128,7 @@ export function CraftsmanTab(props: { world: World; act: Act }) {
       <section class="panel" aria-label="Commissions">
         <h2>Commissions</h2>
         <label>
-          Item{' '}
+          Item <PieceIcon piece={piece} />{' '}
           <select value={weapon} onChange={(e) => setWeapon((e.target as HTMLSelectElement).value)}>
             {wares(c).map((id) => (
               <option key={id} value={id}>
@@ -192,7 +194,7 @@ export function CraftsmanTab(props: { world: World; act: Act }) {
         <ul>
           {jobs.map(({ j, i }) => (
             <li key={`${j.weapon}-${i}`}>
-              {pieceName(data, j)}:{' '}
+              <PieceIcon piece={j} /> {pieceName(data, j)}:{' '}
               {w.day >= j.readyDay ? (
                 <button type="button" onClick={() => props.act(() => collect(w, data, i, m.id))}>
                   Collect for {m.character.name}
@@ -209,8 +211,8 @@ export function CraftsmanTab(props: { world: World; act: Act }) {
         <ul>
           {data.content.components.map((comp) => (
             <li key={comp.id}>
-              {componentName(data, comp.id)} ({comp.type}): carried {w.components[comp.id] ?? 0}, in
-              stock {st.parts[comp.id] ?? 0}{' '}
+              <ComponentIcon id={comp.id} /> {componentName(data, comp.id)} ({comp.type}): carried{' '}
+              {w.components[comp.id] ?? 0}, in stock {st.parts[comp.id] ?? 0}{' '}
               <button
                 type="button"
                 disabled={!w.components[comp.id]}
@@ -230,5 +232,19 @@ export function CraftsmanTab(props: { world: World; act: Act }) {
         </ul>
       </section>
     </>
+  );
+}
+
+/** The picture of a piece as it will be, marks and all. */
+function PieceIcon({
+  piece: { weapon, bonus, ability, quality },
+}: {
+  piece: Partial<Piece> & Pick<Piece, 'weapon'>;
+}) {
+  return (
+    <ItemIcon
+      icon={itemIcon(data, weapon)}
+      mark={{ quality: quality ?? null, magic: Boolean(bonus) || Boolean(ability) }}
+    />
   );
 }

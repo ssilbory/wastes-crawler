@@ -381,6 +381,43 @@ Large text stays at its full size where a row of cards has room, on one
 line or on two. In a shorter row it shrinks to fit, and still tops normal
 text.
 
+### F7b. Illustrated inventory
+
+The Inventory screen lists a member's gear under Worn, Readied and Stowed,
+with the party stash below. Each heading has a marker and an empty place
+says so. Every type of item has one 24 × 24 pixel icon beside its name.
+
+A spark at an icon's top corner marks magic. At the bottom corner a star
+marks mastercrafted gear and crossed patches mark jury-rigged gear. The
+line also says each in words.
+
+Weapons keep the shape they have in a fight and armor the look it has on
+a portrait. `icons` in `data/content/equipment-rules.json` names the
+picture for the rest, and a data check fails if an item has none.
+
+Readied and Stowed list weapons, then magic, then supplies, then the
+rest. The saved order doesn't change.
+
+The Readied and Stowed headings show load as "5 of 8, 3 free" with a bar.
+The hatched part of the bar is worn gear on Readied and the member's
+share of the stash on Stowed, and the text says how much that is. Past a
+limit the text says Overloaded or Too heavy to move and by how much, and
+a red line on the bar marks the limit.
+
+Tapping a line opens it in place, one at a time, to move, give, drop or
+salvage all or part of it. Wear shows only on what is made to be worn.
+Drop and Salvage ask first, and for a stack say how many they take. Give
+shows each living member's portrait and their load with the gift. It
+warns of an overload and gives the game's reason when they can't take it.
+The focus follows a moved line, or goes to the next one when the line is
+gone.
+
+The screen never scrolls. A long list turns by pages, and stays on the
+page that holds the focused control.
+
+The stash, the Too laden popup, the shop, pack animals' loads, the
+workshop, the craftsman and the alchemist use the same icons.
+
 ## V5: combat mechanics
 
 Each with Sam's ruling in `docs/rules-adaptation.md` (Formation rules) before code.

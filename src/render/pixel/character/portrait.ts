@@ -10,7 +10,7 @@ import { noise, seedOf } from '../texel.ts';
 import { FACES } from './faces.ts';
 import { GARB } from './garb.ts';
 import type { Layer } from './heads.ts';
-import { CLOTH, PAINT, WALL, type Shades } from './inks.ts';
+import { CLOTH, MATERIAL, PAINT, WALL, type Shades } from './inks.ts';
 
 export { BUST };
 
@@ -59,29 +59,7 @@ export function characterLook(
   };
 }
 
-const INK = {
-  k: 0x120d12,
-  W: 0xfff3d0,
-  R: 0x96222a,
-  F: 0xe2523f,
-  x: 0x4b3a34,
-  y: 0x94806a,
-  z: 0xe4d7b2,
-  g: 0x272b38,
-  h: 0x525c6c,
-  i: 0x8d99a3,
-  j: 0xdfe3d8,
-  l: 0x2b1a17,
-  m: 0x5a3524,
-  n: 0x8f5b35,
-  o: 0xc78f52,
-  t: 0x4f4338,
-  u: 0x8f7f66,
-  v: 0xc6b691,
-  w: 0xf0e4c0,
-  G: 0x8a5a1e,
-  H: 0xe8b64a,
-};
+const INK = { ...MATERIAL, x: 0x4b3a34, y: 0x94806a, z: 0xe4d7b2 };
 
 const channels = (c: number) => [c >> 16, (c >> 8) & 255, c & 255] as const;
 const grey = (c: number) => {
@@ -102,8 +80,8 @@ function drain(skin: Shades, share: number, lift: number): Shades {
   });
 }
 
-const SCRATCHES = ['..F..F', '.RF.RF', 'RF.RF', 'R..R'];
-const bandage = (width: number) => [
+export const SCRATCHES = ['..F..F', '.RF.RF', 'RF.RF', 'R..R'];
+export const bandage = (width: number) => [
   '.' + 'k'.repeat(width - 2),
   'kww' + 'w'.repeat(width - 8) + 'vvvuk',
   'kwvvFRv' + 'v'.repeat(width - 11) + 'uutk',

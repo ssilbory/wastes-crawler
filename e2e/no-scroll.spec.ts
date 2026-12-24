@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { STILL_SCROLLS } from './no-scroll-allow.ts';
 import { walkCampaign, walkWindows } from './no-scroll-campaign.ts';
 import { FIGHT_WALKS } from './no-scroll-fights.ts';
+import { walkInventory } from './no-scroll-inventory.ts';
 import { walkNetwork } from './no-scroll-net.ts';
 import { walkSplit } from './no-scroll-split.ts';
 import { walkCrawl, walkMap } from './no-scroll-wastes.ts';
@@ -116,6 +117,7 @@ const WALKS: Record<string, (page: Page) => Promise<void>> = {
     await open(page, 'settings');
     await walkTopics(page, 'settings');
   },
+  inventory: walkInventory,
   // One journey for the title, the introduction, and the full journal.
   title: async (page) => {
     await open(page, 'title');

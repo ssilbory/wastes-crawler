@@ -11,6 +11,7 @@ import type { World } from '../../game/world/types.ts';
 import { daysText } from '../../game/world/wording.ts';
 import { crowns } from '../../render/town-view.ts';
 import { data } from '../builder/data.ts';
+import { GearIcon } from '../world/ItemIcon.tsx';
 import type { Act } from './TownScreen.tsx';
 import { priceHere } from '../../game/world/town-prices.ts';
 
@@ -53,7 +54,7 @@ export function EnchantPanel(props: { world: World; act: Act }) {
         </select>
       </label>{' '}
       <label>
-        Make{' '}
+        Make <GearIcon of={d.id} />{' '}
         <select
           value={d.id}
           onChange={(e) => {

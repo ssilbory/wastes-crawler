@@ -40,6 +40,12 @@ function resolve(data: GameData, entries: readonly InventoryEntry[]): Resolved[]
   });
 }
 
+/** Whether an item is made to be worn, by whoever it fits. */
+export const canBeWorn = (item: CatalogItem): boolean =>
+  item.kind === 'armor' ||
+  item.kind === 'shield' ||
+  (item.kind === 'gear' && item.gear.freeWhenWorn);
+
 /** Problems with what a character carries and wears; empty when the inventory is valid. */
 export function inventoryErrors(
   data: GameData,
@@ -74,7 +80,7 @@ export function inventoryErrors(
       }
     } else if (item.kind === 'shield') {
       worn.shield += entry.quantity;
-    } else if (!(item.kind === 'gear' && item.gear.freeWhenWorn)) {
+    } else if (!canBeWorn(item)) {
       errors.push(`${item.name} can't be worn`);
     }
   }

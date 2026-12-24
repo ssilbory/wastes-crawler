@@ -22,6 +22,7 @@ import { data } from '../builder/data.ts';
 import { cue } from '../sound.ts';
 import { ConfirmButton } from '../confirm.tsx';
 import { SellLootForm } from './SellLootForm.tsx';
+import { GearIcon } from '../world/ItemIcon.tsx';
 import type { Act } from './TownScreen.tsx';
 
 const KINDS: Record<CatalogItem['kind'], string> = {
@@ -87,7 +88,7 @@ export function ShopTab(props: { world: World; act: Act }) {
           </select>
         </label>{' '}
         <label>
-          Item{' '}
+          Item <GearIcon of={item} />{' '}
           <select value={item} onChange={(e) => setItem((e.target as HTMLSelectElement).value)}>
             {(Object.keys(KINDS) as CatalogItem['kind'][])
               .filter((kind) => stock.some((i) => i.kind === kind))
@@ -145,7 +146,9 @@ export function ShopTab(props: { world: World; act: Act }) {
         <ul class="pack">
           {m.character.inventory.map((entry, i) => (
             <li key={`${entry.id}-${i}`}>
-              <span>{entryText(data, entry)}</span>
+              <span>
+                <GearIcon of={entry} /> {entryText(data, entry)}
+              </span>
               <select
                 aria-label={`Where ${entry.id} is carried`}
                 value={entry.location}
@@ -214,7 +217,9 @@ export function ShopTab(props: { world: World; act: Act }) {
           <ul class="pack">
             {p.inventory.map((entry, i) => (
               <li key={`${entry.id}-${i}`}>
-                <span>{entryText(data, entry)}</span>
+                <span>
+                  <GearIcon of={entry} /> {entryText(data, entry)}
+                </span>
                 <button
                   type="button"
                   onClick={() => props.act(() => takeFrom(w, data, p.id, i, m.id))}

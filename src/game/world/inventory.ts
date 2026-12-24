@@ -3,11 +3,13 @@
 // Encumbrance.md), handing them to another member, and dropping them, a whole line or part of a
 // stack. Anywhere out of combat; underground each change takes an exploration turn.
 import type { ItemLocation } from '../../data/schemas/index.ts';
+import type { Load } from '../../rules/encumbrance.ts';
 import type { GameData } from '../character/context.ts';
 import { findItem, type InventoryEntry } from '../character/items.ts';
 import { putLine, takeLine } from '../character/stacks.ts';
 import { passTurn } from '../dungeon/time.ts';
 import { note } from './members.ts';
+import { memberLoad } from './party-load.ts';
 import type { TownResult } from './services.ts';
 import { inventoryProblem } from './shop.ts';
 import type { Member, World } from './types.ts';
@@ -57,6 +59,33 @@ export function moveGear(
   return done(w, data);
 }
 
+interface Gift {
+  from: Member;
+  to: Member;
+  /** Each one's gear once the receiver has stowed it. */
+  rest: InventoryEntry[];
+  received: InventoryEntry[];
+}
+
+/** What handing over some or all of a line comes to, or why it can't be done. Changes nothing. */
+function giftOf(
+  w: World,
+  data: GameData,
+  fromId: string,
+  index: number,
+  toId: string,
+  quantity: number,
+): Gift | string {
+  const found = check(w, fromId, index, quantity);
+  if (typeof found === 'string') return found;
+  const { m: from } = found;
+  const to = w.members.find((x) => x.id === toId);
+  if (!to || to.dead || to === from) return 'Choose someone else in the party.';
+  const { taken, rest } = takeLine(from.character.inventory, index, quantity);
+  const received = putLine(to.character.inventory, { ...taken, location: 'stowed' });
+  return inventoryProblem(data, to, received) ?? { from, to, rest, received };
+}
+
 /** Hands some or all of a line to another living member, who stows it. */
 export function giveGear(
   w: World,
@@ -66,18 +95,37 @@ export function giveGear(
   toId: string,
   quantity: number,
 ): TownResult {
-  const found = check(w, fromId, index, quantity);
-  if (typeof found === 'string') return no(found);
-  const { m: from } = found;
-  const to = w.members.find((x) => x.id === toId);
-  if (!to || to.dead || to === from) return no('Choose someone else in the party.');
-  const { taken, rest } = takeLine(from.character.inventory, index, quantity);
-  const received = putLine(to.character.inventory, { ...taken, location: 'stowed' });
-  const problem = inventoryProblem(data, to, received);
-  if (problem) return no(problem);
+  const gift = giftOf(w, data, fromId, index, toId, quantity);
+  if (typeof gift === 'string') return no(gift);
+  const { from, to, rest, received } = gift;
   from.character = { ...from.character, inventory: rest };
   to.character = { ...to.character, inventory: received };
   return done(w, data);
+}
+
+/**
+ * The receiver's load once they had a gift, or why it would be refused. The party stash settles
+ * around both packs, as it will when the gift is made. Changes nothing.
+ */
+export function loadAfterGift(
+  w: World,
+  data: GameData,
+  fromId: string,
+  index: number,
+  toId: string,
+  quantity: number,
+): Load | string {
+  const gift = giftOf(w, data, fromId, index, toId, quantity);
+  if (typeof gift === 'string') return gift;
+  const holding = (m: Member, inventory: InventoryEntry[]): Member => ({
+    ...m,
+    character: { ...m.character, inventory },
+  });
+  const to = holding(gift.to, gift.received);
+  const members = w.members.map((m) =>
+    m === gift.to ? to : m === gift.from ? holding(m, gift.rest) : m,
+  );
+  return memberLoad({ ...w, members }, data, to);
 }
 
 /** Leaves some or all of a line behind for good. */

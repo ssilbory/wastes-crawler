@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GarbSchema, HeldSchema } from './figure-content.ts';
+import { GarbSchema, HeldSchema, ItemIconSchema } from './figure-content.ts';
 import { AttributeSchema, CostSchema, DiceSchema, IdSchema } from './common.ts';
 
 const Level = z.int().min(1).max(2);
@@ -174,6 +174,8 @@ export const EquipmentRulesSchema = z.strictObject({
   held: z.record(IdSchema, HeldSchema),
   /** How each suit of armor and set of clothes looks on its wearer's portrait; presentation only. */
   garb: z.record(IdSchema, GarbSchema),
+  /** The picture of each other item, and of any weapon its shape alone would misdraw; presentation only. */
+  icons: z.record(IdSchema, ItemIconSchema),
   /** SRD 1.7.7: 3d6 x 10 silver, paid in crowns. */
   startingCrowns: z.strictObject({ dice: DiceSchema, multiplier: z.int().min(1) }),
   /** Stowed items each loot die and each component in the party stash weighs (Party stash). */

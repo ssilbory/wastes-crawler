@@ -1,6 +1,28 @@
 // The colors the party's portraits draw from, each a ramp from dark to light.
 export type Shades = readonly number[];
 
+/** What gear is made of, on portraits and item icons: g-j shade steel, l-o leather, t-w linen, G and H brass. */
+export const MATERIAL = {
+  k: 0x120d12,
+  W: 0xfff3d0,
+  R: 0x96222a,
+  F: 0xe2523f,
+  g: 0x272b38,
+  h: 0x525c6c,
+  i: 0x8d99a3,
+  j: 0xdfe3d8,
+  l: 0x2b1a17,
+  m: 0x5a3524,
+  n: 0x8f5b35,
+  o: 0xc78f52,
+  t: 0x4f4338,
+  u: 0x8f7f66,
+  v: 0xc6b691,
+  w: 0xf0e4c0,
+  G: 0x8a5a1e,
+  H: 0xe8b64a,
+};
+
 export const GOBLIN: readonly Shades[] = [
   [0x22301f, 0x455c2b, 0x718a3c, 0xa0b451, 0xd3d67c],
   [0x1f3131, 0x37584f, 0x5a806b, 0x8bab86, 0xc4d2a8],
