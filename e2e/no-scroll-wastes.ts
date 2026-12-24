@@ -64,10 +64,10 @@ export async function walkMap(page: Page): Promise<void> {
   await expect(button(page, /^(Fight|Drive on)$/)).toBeVisible();
   await expectNoScroll(page, 'a chase, run');
 
-  // Beside the Jackals' camp at 16,4, its lead bought: the card for driving in.
+  // Beside the Saltmen's fort at 12,9 on the Deep Wastes, its lead bought: the card for driving in.
   await editWorld(
     page,
-    "w.encounter = null; w.position = { col: 16, row: 5 }; w.leads = [...w.leads, 'chrome-jackals-camp'];",
+    "w.encounter = null; w.position = { col: 12, row: 10 }; w.leads = [...w.leads, 'saltmen-fort'];",
   );
   await button(page, 'Here').click();
   await page

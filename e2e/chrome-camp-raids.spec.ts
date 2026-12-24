@@ -127,10 +127,11 @@ test('drives the rig into a camp, wins, and takes it with no vehicle handed over
     /The rig drives into the Chrome Jackals' camp: 1 × .+ and their motorcycle come at it\./,
   );
 
-  const encounter = page.getByRole('group', { name: 'Encounter' });
-  await expect(encounter).toContainText(
+  // Foes in a vehicle meet the crew on the chase strip, the encounter's buttons under it.
+  await expect(page.getByRole('region', { name: 'Chase' })).toContainText(
     "hold the Chrome Jackals' camp, and come at the rig in waves, the first in their motorcycle.",
   );
+  const encounter = page.getByRole('group', { name: 'Encounter' });
   await expect(button(encounter, /^(Run|Drive off)$/)).toHaveCount(0);
   await button(encounter, 'Fight').click();
   await expect(page.getByRole('heading', { name: /Fight, round/ })).toBeVisible();
