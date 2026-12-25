@@ -2,17 +2,9 @@ import { useState } from 'preact/hooks';
 import { toTenths } from '../../rules/economy.ts';
 import type { ItemLocation } from '../../data/schemas/index.ts';
 import type { CatalogItem } from '../../game/character/items.ts';
-import { carriers, stowWith, takeFrom, type Carrier } from '../../game/world/loads.ts';
+import { carriers, takeFrom } from '../../game/world/loads.ts';
 import type { Size } from '../../game/character/gear.ts';
-import {
-  buy,
-  fitSizeOf,
-  giveItem,
-  sell,
-  sellPrice,
-  setLocation,
-  shopPrice,
-} from '../../game/world/shop.ts';
+import { buy, fitSizeOf, sell, sellPrice, setLocation, shopPrice } from '../../game/world/shop.ts';
 import { load } from '../../game/world/mounts.ts';
 import { shopStock } from '../../game/world/shop-stock.ts';
 import type { World } from '../../game/world/types.ts';
@@ -21,6 +13,7 @@ import { crowns, entryText } from '../../render/town-view.ts';
 import { data } from '../builder/data.ts';
 import { cue } from '../sound.ts';
 import { ConfirmButton } from '../confirm.tsx';
+import { GiveSelect } from './GiveSelect.tsx';
 import { SellLootForm } from './SellLootForm.tsx';
 import { GearIcon } from '../world/ItemIcon.tsx';
 import type { Act } from './TownScreen.tsx';
@@ -34,11 +27,6 @@ const KINDS: Record<CatalogItem['kind'], string> = {
   scroll: 'Scrolls',
   device: 'Devices',
   bundle: 'Bundles',
-};
-const CARRIER: Record<Carrier['kind'], string> = {
-  porter: 'porter',
-  pack: 'pack beast',
-  mount: 'mount',
 };
 const LOCATIONS: ItemLocation[] = ['worn', 'readied', 'stowed'];
 
@@ -57,7 +45,6 @@ export function ShopTab(props: { world: World; act: Act }) {
   if (!m) return <p class="hint">No one living can shop.</p>;
   const armor = stock.find((i) => i.id === item)?.kind === 'armor';
   const shownSize: Size = size ?? fitSizeOf(data, m);
-  const others = living.filter((x) => x !== m);
   const porters = carriers(w, data);
   return (
     <>
@@ -180,30 +167,15 @@ export function ShopTab(props: { world: World; act: Act }) {
                 ask={entry.location !== 'stowed'}
                 onSell={(n) => props.act(() => sell(w, data, m.id, i, n))}
               />
-              {others.length + porters.length > 0 && (
-                <select
-                  aria-label={`Give ${entry.id} to`}
-                  value=""
-                  onChange={(e) => {
-                    const to = (e.target as HTMLSelectElement).value;
-                    if (porters.some((p) => p.holder.id === to))
-                      props.act(() => stowWith(w, data, m.id, i, to));
-                    else if (to) props.act(() => giveItem(w, data, m.id, i, to));
-                  }}
-                >
-                  <option value="">Give to…</option>
-                  {others.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.character.name}
-                    </option>
-                  ))}
-                  {porters.map((p) => (
-                    <option key={p.holder.id} value={p.holder.id}>
-                      {p.holder.name} ({CARRIER[p.kind]})
-                    </option>
-                  ))}
-                </select>
-              )}
+              <GiveSelect
+                // Another pack's line, or a changed one, asks afresh.
+                key={`give-${m.id}-${entry.id}-${entry.quantity}`}
+                world={w}
+                from={m}
+                entry={entry}
+                index={i}
+                act={props.act}
+              />
             </li>
           ))}
         </ul>

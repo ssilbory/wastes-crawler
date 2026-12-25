@@ -72,7 +72,27 @@ describe('who could take a gift', () => {
       name: 'Lirael',
       load: `Readied 0/${readiedLimit}, Stowed ${stowedLimit + 1}/${stowedLimit}`,
       warning: 'Overloaded by 1',
+      ask: null,
     });
-    expect(choice(900)).toMatchObject({ load: null, warning: "Lirael can't carry that much" });
+    expect(choice(900)).toMatchObject({
+      load: null,
+      warning: "Lirael can't carry that much",
+      ask: null,
+    });
+  });
+
+  it('asks first when the party stash would leave the taker unable to move', () => {
+    const w = world();
+    w.rations = 0;
+    const from = hold(w, 'Snag', line('torch', 60));
+    for (const name of ['Grukk', 'Fizzwick']) member(w, name).dead = true;
+    const lirael = hold(w, 'Lirael');
+    const { stowedLimit } = memberLoad(w, data, lirael);
+    const choice = () => giftChoices(w, data, from.id, 0, 9).find((g) => g.id === lirael.id);
+    expect(choice()?.ask).toBeNull();
+    w.loot = [{ count: stowedLimit * 9, sides: 6 }];
+    expect(choice()?.warning).toMatch(/^Too heavy to move by /);
+    expect(choice()?.ask).toBe('Lirael will be too heavy to move. Give anyway?');
+    expect(giveGear(w, data, from.id, 0, lirael.id, 9)).toEqual({ ok: true });
   });
 });

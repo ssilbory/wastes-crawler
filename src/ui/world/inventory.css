@@ -265,6 +265,16 @@ div.item-head {
   display: block;
 }
 
+.give-choices .confirm {
+  padding: 4px 5px;
+  border: 1px solid var(--error);
+}
+
+.give-choices .confirm button {
+  display: block;
+  text-align: center;
+}
+
 @media (pointer: coarse) {
   .item-head {
     min-height: 44px;

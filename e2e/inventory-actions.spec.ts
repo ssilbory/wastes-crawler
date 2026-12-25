@@ -83,6 +83,57 @@ test('says how many a drop or salvage is for, and asks again when that changes',
   expect(await saved(page, 'Marsan')).toContain('crowbar 2 stowed');
 });
 
+// Loot enough that the party stash alone pins the taker down.
+const LADEN = `${PACKS} save.loot = [{ count: 60, sides: 6 }];`;
+
+test('asks before a gift the party stash makes too heavy, for that one gift', async ({ page }) => {
+  await beginWith(page, LADEN);
+  await openInventory(page, 'Gretar');
+  await openLine(page, 'Torch');
+  const torch = line(page, 'Torch');
+  const to = (who: string) => torch.getByRole('button', { name: new RegExp(`^${who} Readied`) });
+  const asked = (who: string) =>
+    torch.getByRole('group', { name: `${who} will be too heavy to move. Give anyway?` });
+  const torches = async () =>
+    (await saved(page, 'Gretar')).filter((x: string) => x.startsWith('torch'));
+  const mine = await torches();
+  await expect(to('Marsan')).toContainText('Too heavy to move by');
+  await to('Marsan').press('Enter');
+  await expect(asked('Marsan').getByRole('button', { name: 'Keep' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(to('Marsan')).toBeFocused();
+  // Another number asks afresh.
+  await to('Marsan').click();
+  await torch.getByRole('button', { name: 'One fewer' }).click();
+  await torch.getByRole('button', { name: 'One more' }).click();
+  await expect(asked('Marsan')).toHaveCount(0);
+  await to('Marsan').click();
+  expect(await torches()).toEqual(mine);
+  await asked('Marsan').getByRole('button', { name: 'Give anyway' }).click();
+  await expect(torch).toHaveCount(0);
+  expect(await torches()).toEqual([]);
+});
+
+test('asks at the shop before the same gift', async ({ page }) => {
+  await beginWith(page, LADEN);
+  await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
+  await page.getByRole('tab', { name: 'Shop', exact: true }).click();
+  const pack = page.getByRole('region', { name: "Gretar's pack" });
+  const give = pack.getByRole('combobox', { name: 'Give torch to' });
+  const before = await saved(page, 'Gretar');
+  await give.selectOption({ label: 'Marsan' });
+  const asked = pack.getByRole('group', {
+    name: 'Marsan will be too heavy to move. Give anyway?',
+  });
+  await asked.getByRole('button', { name: 'Keep' }).click();
+  await expect(give).toBeFocused();
+  expect(await saved(page, 'Gretar')).toEqual(before);
+  await give.selectOption({ label: 'Marsan' });
+  await asked.getByRole('button', { name: 'Give anyway' }).click();
+  await expect(asked).toHaveCount(0);
+  expect(await saved(page, 'Gretar')).not.toEqual(before);
+});
+
 test('keeps to the open line underground when the turn burns up the one before it', async ({
   page,
 }) => {
