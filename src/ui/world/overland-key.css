@@ -96,3 +96,23 @@
     font-size: min(0.9rem, 2.55vw);
   }
 }
+
+/* The shortest phones: the tools go in one row where a second row of the party leaves the map
+   shorter than they are. */
+@media (orientation: landscape) and (max-height: 340px) {
+  .overland .zoom-frame {
+    container-type: size;
+    min-height: 3.4rem;
+  }
+
+  @container (height < 125px) {
+    .overland .zoom-controls {
+      grid-template-columns: repeat(5, auto);
+      gap: 2px;
+    }
+
+    .overland .zoom-level {
+      grid-area: auto;
+    }
+  }
+}

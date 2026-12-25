@@ -376,9 +376,11 @@ numbers under the name. A town card with under 110 pixels inside its
 padding drops the face to leave room for the numbers. No window 320
 pixels wide or more has cards that narrow.
 
-Large text stays at its full size where a row of cards has room, on one
-line or on two. In a shorter row it shrinks to fit, and still tops normal
-text.
+Large text on a computer is full size, on one line or on two, and the
+strip grows about 15 pixels to hold two. In a phone's town bar it is a
+little smaller. On a phone's map and in a dungeon, as many cards share a
+row as leave room for the longest numbers, and the strip takes the rows
+it needs.
 
 ### F7b. Illustrated inventory
 
@@ -441,11 +443,37 @@ time.
 
 Set loose asks once more by the animal's name. Selling takes one tap. A
 refusal shows on the animal's card. In a dungeon the mounts show as
-waiting at the entrance, and nothing about them can change.
+waiting at the entrance and can't change. A pack beast still can.
 
 The Mounts window never scrolls. Its cards turn by pages, and an open card
 breaks between its lines. The stable pages the same way on a tall, wide
 window and scrolls with the town elsewhere.
+
+### F8a. Navigation and layout
+
+A whole trip was walked with the starter party and with a mixed one (a
+caster with scrolls, a Centaur, a rider, a pack beast and a hireling), at
+six sizes, in normal and large text, both graphics styles and reduced
+motion. No screen's design and no rule changed.
+
+- Closing the plan, or leaving a sheet, the Inventory or the Formation
+  screen, puts the focus back on the button that opened it.
+- A search in the browser that turns a page stays on it.
+- A town's answer stays at the foot of a phone's window, whichever button
+  asked for it. Neither it nor the pinned bar covers the focused control.
+- On a phone too short for everything, the party's cards scroll before
+  they cover a button or push the dungeon view out.
+- The title uses its sideways layout from 520 pixels wide, so Help,
+  Settings and About are on the screen at 568 × 320. The line under each
+  way to start is no longer cut, except in large text beside a saved game
+  or a warning.
+- At 340 pixels tall or less, the map's zoom buttons share one row when
+  the party takes two, and the town bar scrolls with the page in large
+  text.
+- The dungeon's buttons are at least 44 pixels tall on a phone.
+
+`pnpm walk` repeats the walk against this build or another
+(`docs/layout.md`). `e2e/journey.spec.ts` makes a shorter trip in CI.
 
 ## V5: combat mechanics
 

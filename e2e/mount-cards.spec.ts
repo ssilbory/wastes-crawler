@@ -30,6 +30,8 @@ test('shows two groups, with hit points in words and wounds in the picture', asy
     'Goes underground',
   ]);
   await expect(mounts.locator('.mount-figure')).toHaveCount(6);
+  await expect(mounts.getByRole('listitem')).toHaveCount(6);
+  await expect(mounts.getByRole('group', { name: 'Animals', exact: true })).toHaveCount(1);
   await expect(card(mounts, 'War Boar')).toContainText('HP 4/24');
   await expect(card(mounts, 'War Boar').locator('.hp-bar')).toHaveClass(/low/);
   await expect(card(mounts, 'Riding Aurochs').locator('.hp-bar')).toHaveClass(/hurt/);
@@ -130,7 +132,13 @@ test('lists a load, a card at a time, and refuses a rider it is too heavy for', 
   const reason = 'Riding Aurochs carries too much to take a rider; lighten it to 5.';
   await expect(choice(mounts, 'Riding Aurochs', 'Lashana')).toContainText(reason);
   await choice(mounts, 'Riding Aurochs', 'Lashana').click({ force: true });
-  await expect(aurochs.getByRole('alert')).toHaveText(reason);
+  const alert = aurochs.getByRole('alert');
+  await expect(alert).toHaveText(reason);
+  // Refused again for the same reason, a new alert says so again.
+  const said = await alert.elementHandle();
+  await choice(mounts, 'Riding Aurochs', 'Lashana').click({ force: true });
+  await expect.poll(() => said?.evaluate((el) => el.isConnected)).toBe(false);
+  await expect(alert).toHaveText(reason);
   expect(await riders(page)).toContain('Riding Aurochs: none');
 });
 

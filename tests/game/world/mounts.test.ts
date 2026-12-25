@@ -183,6 +183,28 @@ describe('riders (docs/rules-adaptation.md, Mounts)', () => {
     expect(mountCapacity(w, data, goat)).toBe(15);
   });
 
+  it('leaves the member already in the saddle there, however the mount is loaded', () => {
+    const w = town([4, 4]);
+    const goat = bought(w, 'riding-goat');
+    const snag = member(w, 'Snag');
+    setRider(w, data, goat.id, snag.id);
+    goat.inventory = [{ id: 'waterskin-one-gallon', quantity: 4, location: 'stowed' }];
+    const before = structuredClone(w.mounts);
+    expect(setRider(w, data, goat.id, snag.id)).toEqual({ ok: true });
+    expect(w.mounts).toEqual(before);
+    w.encounter = encounter([['thug-or-militia']]);
+    expect(setRider(w, data, goat.id, snag.id)).toEqual({
+      ok: false,
+      reason: 'Settle the encounter first.',
+    });
+    w.encounter = null;
+    w.dungeon = {} as World['dungeon'];
+    expect(setRider(w, data, goat.id, snag.id)).toEqual({
+      ok: false,
+      reason: 'The mounts wait at the entrance.',
+    });
+  });
+
   it('changes riders only above ground and out of encounters', () => {
     const w = town([4, 4]);
     const elk = bought(w, 'riding-elk');

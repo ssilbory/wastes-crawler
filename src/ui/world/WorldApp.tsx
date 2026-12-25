@@ -38,6 +38,7 @@ import { EndingScreen } from './EndingScreen.tsx';
 import { IntroScreen } from './IntroScreen.tsx';
 import type { PartyScreen } from './PartyButtons.tsx';
 import { PartyScreens } from './PartyScreens.tsx';
+import { useReturnFocus } from './return-focus.ts';
 import { recruits, StartScreen } from './StartScreen.tsx';
 import { download, useLaunch } from './launch.ts';
 import { CAMPAIGN, type WorldChoice } from './WorldPicker.tsx';
@@ -87,7 +88,9 @@ function WorldScreens(props: {
   const [from, setFrom] = useState<'map' | 'town'>('map');
   const [member, setMember] = useState<string | undefined>(undefined);
   const [townTab, setTownTab] = useState<Tab>('quests');
+  const leaving = useReturnFocus(!['start', 'intro', 'map', 'town'].includes(screen));
   const openFrom = (back: 'map' | 'town') => (next: PartyScreen, id?: string) => {
+    leaving();
     setFrom(back);
     setMember(id);
     setScreen(next);

@@ -26,6 +26,7 @@
     "raids": "tsx tools/raids.ts",
     "factions": "tsx tools/factions.ts",
     "playtest": "tsx tools/playtest.ts",
+    "walk": "playwright test --config e2e/walk/playwright.config.ts",
     "validate:levels": "tsx tools/validate-levels.ts"
   },
   "dependencies": {

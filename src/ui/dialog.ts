@@ -36,6 +36,10 @@ export function useDialog(opts: {
       removeEventListener('keydown', onKey);
       stack.splice(stack.indexOf(self), 1);
       opener?.focus();
+      // The page behind stops being inert later in this same commit, and only then takes the focus.
+      queueMicrotask(() => {
+        if (document.activeElement === document.body) opener?.focus();
+      });
     };
   }, [box, focus, returnTo, onEscape, trap]);
 }

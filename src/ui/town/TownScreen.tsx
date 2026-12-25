@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { RosterEntry } from '../../game/character/roster.ts';
 import type { TownResult } from '../../game/world/services.ts';
 import type { World } from '../../game/world/types.ts';
@@ -7,6 +7,7 @@ import { data } from '../builder/data.ts';
 import { PartyButtons, type PartyScreen } from '../world/PartyButtons.tsx';
 import { JournalPanel } from '../world/JournalPanel.tsx';
 import { raidedText } from '../../render/setting-view.ts';
+import { usePinnedEdges } from './pinned-edges.ts';
 import { SidePanel } from './SidePanel.tsx';
 import { blockadeText, heldText, shutView, stormView } from '../../render/siege-view.ts';
 import { storm } from '../../game/world/storm.ts';
@@ -81,14 +82,20 @@ export function TownScreen(props: {
   const tab = partyless ? 'tavern' : open(props.tab) ? props.tab : 'services';
   const tabs = (Object.keys(TABS) as Tab[]).filter(open);
   const [message, setMessage] = useState<string | null>(null);
+  const [page, bar, answer] = [
+    useRef<HTMLDivElement>(null),
+    useRef<HTMLDivElement>(null),
+    useRef<HTMLParagraphElement>(null),
+  ];
+  usePinnedEdges(page, bar, answer);
   const act: Act = (action) => {
     const r = action();
     setMessage(typeof r === 'string' ? r : r.ok ? null : r.reason);
     props.onChange();
   };
   return (
-    <div class="world town">
-      <div class="world-bar">
+    <div ref={page} class="world town">
+      <div ref={bar} class="world-bar">
         <h1 class="date town-title">
           <span>{town.name}</span>
           <TownSkyline town={town} region={w.region} />
@@ -158,7 +165,7 @@ export function TownScreen(props: {
           }}
         />
       )}
-      <p class="town-message" aria-live="polite">
+      <p ref={answer} class="town-message" aria-live="polite">
         {message}
       </p>
       <div class="world-main">
