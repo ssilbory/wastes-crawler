@@ -42,6 +42,17 @@ describe('item icons', () => {
   });
 });
 
+// tilePixels draws a key without an ink in pure black, which no ink is.
+it('has an ink for every key of every icon, mark and marker', () => {
+  const black = (pixels: Uint8ClampedArray<ArrayBuffer>) =>
+    new Uint32Array(pixels.buffer).filter((color) => color === 0xff000000).length;
+  for (const icon of ItemIconSchema.options)
+    for (const quality of ['mastercrafted', 'jury-rigged'] as const)
+      expect(black(iconPixels(icon, { quality, magic: true })), icon).toBe(0);
+  for (const place of ['worn', 'readied', 'stowed', 'stash'] as const)
+    expect(black(placePixels(place)), place).toBe(0);
+});
+
 it('draws a marker of its own for each place gear is carried', () => {
   const drawn = (['worn', 'readied', 'stowed', 'stash'] as const).map((place) => {
     const pixels = placePixels(place);
