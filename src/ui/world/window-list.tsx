@@ -104,7 +104,7 @@ export const WINDOWS: {
   {
     id: 'mounts',
     label: 'Mounts',
-    on: SURFACE,
+    on: ALL,
     body: (p) => <MountsPanel world={p.world} onChange={p.onChange} />,
   },
   {

@@ -1,17 +1,10 @@
-import {
-  buyMount,
-  load,
-  mountType,
-  mountPrice,
-  mountSellPrice,
-  sellMount,
-} from '../../game/world/mounts.ts';
+import { buyMount, mountPrice, mountSellPrice, sellMount } from '../../game/world/mounts.ts';
 import { monsterOf } from '../../game/world/npcs.ts';
 import type { World } from '../../game/world/types.ts';
 import { crowns } from '../../render/town-view.ts';
 import { data } from '../builder/data.ts';
 import { cue } from '../sound.ts';
-import { MountFigure } from './MountFigure.tsx';
+import { MountCards } from '../world/MountCards.tsx';
 import type { Act } from './TownScreen.tsx';
 
 const ROLES = {
@@ -23,7 +16,6 @@ const ROLES = {
 /** The market's mounts (docs/rules-adaptation.md, Mounts): buy, and sell back. */
 export function StableTab(props: { world: World; act: Act }) {
   const w = props.world;
-  const owned = [...w.mounts, ...w.npcs.filter((n) => n.kind === 'pack')];
   return (
     <>
       <section class="panel" aria-label="Mounts for sale">
@@ -52,27 +44,23 @@ export function StableTab(props: { world: World; act: Act }) {
           ))}
         </ul>
       </section>
-      {owned.length > 0 && (
-        <section class="panel" aria-label="Sell mounts">
-          <h2>The party's mounts</h2>
-          <ul class="tavern-list">
-            {owned.map((m) => (
-              <li key={m.id}>
-                <span class="stable-animal">
-                  <MountFigure kind={mountType(data, m.type).figure} />
-                  <span>
-                    <strong>{m.name}</strong> · HP {m.hp}/{m.maxHp} · load {load(data, m)}
-                  </span>
-                </span>
-                <button type="button" onClick={() => props.act(() => sellMount(w, data, m.id))}>
-                  Sell ({crowns(mountSellPrice(w, data, m.type))})
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p class="hint">Hand gear to a mount, or take it back, in the shop.</p>
-        </section>
-      )}
+      <MountCards
+        world={w}
+        label="The party's mounts"
+        heading={<h2>The party's mounts</h2>}
+        empty="The party has no animals yet."
+        parting={(a, run) => (
+          <button
+            type="button"
+            aria-label={`Sell ${a.name} (${crowns(mountSellPrice(w, data, a.type))})`}
+            onClick={() => run(() => sellMount(w, data, a.id))}
+          >
+            Sell ({crowns(mountSellPrice(w, data, a.type))})
+          </button>
+        )}
+        // The cards say why something was refused, so the town's own message only clears.
+        onChange={() => props.act(() => ({ ok: true }))}
+      />
     </>
   );
 }

@@ -92,16 +92,17 @@ test('the stable shows only the party’s own animals', async ({ page }, info) =
   await edit(page, 'save.purse=5000;');
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
   await page.getByRole('tab', { name: 'Stable' }).click();
-  const figures = page.locator('.mount-figure');
-  await expect(figures).toHaveCount(0);
   const market = page.getByRole('region', { name: 'Mounts for sale' });
-  const owned = page.getByRole('region', { name: 'Sell mounts' });
+  const owned = page.getByRole('region', { name: "The party's mounts" });
+  const figures = owned.locator('.mount-figure');
+  await expect(owned).toContainText('The party has no animals yet.');
+  await expect(page.locator('.mount-figure')).toHaveCount(0);
   const buy = market.getByRole('button', { name: /^Buy/ });
   const count = await buy.count();
   expect(count).toBe(5);
   for (let i = 0; i < count; i++) {
     await buy.nth(i).click();
-    await expect(owned.locator('.mount-figure')).toHaveCount(i + 1);
+    await expect(figures).toHaveCount(i + 1);
   }
   await expect(market.locator('.mount-figure')).toHaveCount(0);
   await page.setViewportSize({ width: 1440, height: 1080 });
