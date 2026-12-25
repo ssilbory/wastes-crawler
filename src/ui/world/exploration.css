@@ -321,5 +321,31 @@
   .exploration:not(.wastes-exploration) .dungeon-controls :is(.moves, .actions) button {
     min-height: 44px;
     padding: 2px 4px;
+    font-size: min(0.95rem, 2.55vw);
+  }
+}
+
+/* Where the window is too short for everything, the party's cards scroll before they cover a
+   button or push the view out. An encounter limits them itself (world.css). */
+@media (max-width: 760px), (orientation: landscape) and (max-height: 600px) {
+  .world.exploration:not(.wastes-exploration, :has(.encounter)) {
+    > .world-main {
+      min-height: auto;
+    }
+
+    .map-wrap {
+      contain: size;
+      min-height: 3.4rem;
+    }
+
+    .dungeon-main {
+      min-height: 3.2rem;
+    }
+
+    > .exploration-party {
+      flex: 0 1 auto;
+      min-height: max(40px, 2.4rem);
+      overflow-y: auto;
+    }
   }
 }

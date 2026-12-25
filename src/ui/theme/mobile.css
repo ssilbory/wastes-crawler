@@ -360,6 +360,10 @@
     min-height: 2.8rem;
   }
 
+  :where(.world:not(.wastes-exploration)) .dungeon-controls .actions button {
+    min-height: max(44px, 2.8rem);
+  }
+
   /* Formation, inventory, and characters: panels stack and the screen scrolls. */
   .sub-screen {
     flex: none;
