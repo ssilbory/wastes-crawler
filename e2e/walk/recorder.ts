@@ -59,9 +59,12 @@ export class Recorder {
     const open = this.page.getByRole('dialog');
     const before = await open.count();
     await this.page.setViewportSize({ width: size.height, height: size.width });
-    await this.at(`${name}-turned`);
-    if ((await open.count()) !== before) this.note('turning the phone closed what was open');
-    await this.page.setViewportSize(size);
+    try {
+      await this.at(`${name}-turned`);
+      if ((await open.count()) !== before) this.note('turning the phone closed what was open');
+    } finally {
+      await this.page.setViewportSize(size);
+    }
   }
 
   /** Clears the notices away, as a player would to reach what they cover. */
