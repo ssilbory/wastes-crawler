@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { MountFigureSchema } from '../../src/data/schemas/index.ts';
 import { hexCells, placeIcons, type HexCell } from '../../src/render/hex-view.ts';
 import {
   MARKER_REACH,
@@ -37,7 +38,7 @@ describe('the traveler', () => {
   it('reaches as far as the widest marker drawn, smooth or pixel', () => {
     const smooth = 19 / 2;
     expect(MARKER_REACH).toBeGreaterThanOrEqual(smooth);
-    for (const art of ['party', 'rider', 'coach'] as const) {
+    for (const art of ['party', 'coach', ...MountFigureSchema.options] as const) {
       const { frame } = travelerFrame(art, 0, 0);
       const row = (y: number) =>
         frame.depth.slice(y * frame.width, (y + 1) * frame.width).filter((d) => d !== BEYOND);

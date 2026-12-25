@@ -218,6 +218,7 @@
     "id": "pack-bison",
     "name": "Pack Bison",
     "base": "herd-beast",
+    "figure": "pack-bison",
     "description": "A patient bison under a mountain of bundles. It goes where it is led, even underground, and will not be ridden."
   },
   {

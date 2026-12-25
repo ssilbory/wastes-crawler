@@ -35,7 +35,15 @@ function problems(): string[] {
   const notices = document.querySelector<HTMLElement>('.toasts');
   const behind = [...top.querySelectorAll<HTMLElement>('button, select, input')].filter((el) => {
     const r = el.getBoundingClientRect();
-    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+    // Scrolled out of its own box, it isn't there to be covered. No scroll brings back one a box hides.
+    for (let up = el.parentElement; up; up = up.parentElement) {
+      const b = up.getBoundingClientRect();
+      const scrolls =
+        /auto|scroll/.test(getComputedStyle(up).overflowY) && up.scrollHeight > up.clientHeight;
+      if (scrolls && (y < b.top || y > b.bottom)) return false;
+    }
+    const hit = document.elementFromPoint(x, y);
     return !!hit && !!notices?.contains(hit) && !notices.contains(el);
   });
   if (behind.length > 0) found.add(`covered by a notice: ${behind.map(words).join(', ')}`);
@@ -128,7 +136,6 @@ function problems(): string[] {
     box.scrollLeft = left;
     box.scrollTop = was;
   }
-  if (notices) notices.style.display = '';
   return [...found];
 }
 
@@ -137,5 +144,12 @@ export async function audit(page: Page): Promise<string[]> {
     await document.fonts.ready;
     for (let i = 0; i < 3; i += 1) await new Promise((done) => requestAnimationFrame(done));
   });
-  return page.evaluate(problems);
+  try {
+    return await page.evaluate(problems);
+  } finally {
+    // `problems` hides the notices to see behind them.
+    await page.evaluate(() =>
+      document.querySelector<HTMLElement>('.toasts')?.style.removeProperty('display'),
+    );
+  }
 }

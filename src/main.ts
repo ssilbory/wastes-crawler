@@ -46,6 +46,9 @@ import './ui/world/overland-key.css';
 import './ui/world/character-portrait.css';
 import './ui/world/inventory.css';
 import './ui/world/mounts.css';
+import './ui/world/notices.css';
+import './ui/world/party-faces.css';
+import './ui/town/town-bar.css';
 
 watchInstallPrompt();
 registerServiceWorker();

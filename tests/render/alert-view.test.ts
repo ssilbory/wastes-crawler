@@ -6,6 +6,8 @@ import {
   addAlerts,
   alertSnapshot,
   alertsSince,
+  shortLine,
+  spoken,
   STRAIN_WINDOW,
   type Alert,
 } from '../../src/render/alert-view.ts';
@@ -37,6 +39,7 @@ describe('alerts', () => {
         kind: 'strain',
         title: 'Snag: +1 strain',
         text: expect.stringMatching(/^Strain 1\/\d+\.$/),
+        strain: { name: 'Snag', gained: 1 },
       },
     ]);
     const later = alertSnapshot(w, data);
@@ -50,7 +53,12 @@ describe('alerts', () => {
     snag.dead = true;
     w.log.push('Day 1, Morning: Snag dies of exhaustion and privation.');
     expect(alertsSince(last, w, data)).toEqual([
-      { kind: 'strain', title: 'Snag has died', text: 'Snag dies of exhaustion and privation.' },
+      {
+        kind: 'strain',
+        title: 'Snag has died',
+        text: 'Snag dies of exhaustion and privation.',
+        strain: { name: 'Snag', gained: null },
+      },
     ]);
     // The dead give no more warnings.
     expect(alertsSince(alertSnapshot(w, data), w, data)).toEqual([]);
@@ -82,7 +90,12 @@ describe('alerts', () => {
     w.members.pop();
     snag.dead = true;
     expect(alertsSince(before, w, data)).toEqual([
-      { kind: 'strain', title: 'Snag has died', text: '' },
+      {
+        kind: 'strain',
+        title: 'Snag has died',
+        text: '',
+        strain: { name: 'Snag', gained: null },
+      },
     ]);
     const dead = alertSnapshot(w, data);
     w.quarter += 1;
@@ -320,7 +333,11 @@ describe('the strain window (Sam’s ask)', () => {
     expect(other).toEqual({ kind: 'quest', title: 'Quest taken', text: '', id: 1 });
     expect(later.nextId).toBe(2);
     // Nothing new leaves it as it was.
-    expect(addAlerts(later.shown, [], 2, 5)).toEqual({ shown: later.shown, nextId: 2 });
+    expect(addAlerts(later.shown, [], 2, 5)).toEqual({
+      shown: later.shown,
+      nextId: 2,
+      newest: 0,
+    });
     // More strain grows the window and leaves the other notices as they are.
     const more = addAlerts(later.shown, [strain('Grukk: +1')], 2, 5);
     expect(more.shown[0]?.entries).toHaveLength(3);
@@ -338,5 +355,53 @@ describe('the strain window (Sam’s ask)', () => {
     const open = addAlerts([], [strain('Snag: +1')], 0, 3);
     const full = addAlerts(open.shown, [quest('a'), quest('b'), quest('c')], open.nextId, 3);
     expect(full.shown.map((a) => a.title)).toEqual([STRAIN_WINDOW, 'b', 'c']);
+  });
+});
+
+describe('the notices in one line (Sam’s pick)', () => {
+  const taken = (name: string, gained: number | null): Alert => ({
+    kind: 'strain',
+    title: gained === null ? `${name} has died` : `${name}: +${gained} strain`,
+    text: 'Strain 1/9.',
+    strain: { name, gained },
+  });
+  const quest: Alert = { kind: 'quest', title: 'Quest complete: The Raider Camp', text: 'Paid.' };
+  const line = (...found: Alert[]) => {
+    const { shown, newest } = addAlerts([], found, 0, 5);
+    const at = shown.find((a) => a.id === newest);
+    if (!at) throw new Error('nothing shown');
+    return shortLine(at);
+  };
+
+  it('adds up who took strain and how much since the window opened', () => {
+    expect(line(taken('Snag', 1))).toBe('Strain: Snag +1');
+    expect(line(taken('Snag', 1), taken('Grukk', 1), taken('Lirael', 1))).toBe(
+      'Strain: 3 members +1',
+    );
+    expect(line(taken('Snag', 1), taken('Snag', 1), taken('Grukk', 1))).toBe(
+      'Strain: 2 members +1 to +2',
+    );
+  });
+
+  it('puts a death before the strain, and says a notice of any other kind by its title', () => {
+    expect(line(taken('Grukk', 1), taken('Snag', null))).toBe('Snag has died');
+    expect(line(taken('Grukk', null), taken('Snag', null))).toBe('2 members have died');
+    expect(line(quest)).toBe('Quest complete: The Raider Camp');
+    // A strain window that can't say who took it keeps its title.
+    expect(line({ kind: 'strain', title: 'Snag: +1', text: '' })).toBe(STRAIN_WINDOW);
+  });
+
+  it('is of the last to come or grow', () => {
+    const first = addAlerts([], [taken('Snag', 1), quest], 0, 5);
+    expect(first.shown.find((a) => a.id === first.newest)?.kind).toBe('quest');
+    const later = addAlerts(first.shown, [taken('Snag', 1)], first.nextId, 5);
+    expect(later.shown.find((a) => a.id === later.newest)?.kind).toBe('strain');
+    expect(addAlerts([], [], 0, 5).newest).toBe(-1);
+  });
+
+  it('is read out in full', () => {
+    expect(spoken([taken('Snag', 1), quest, { ...quest, text: '' }])).toBe(
+      'Snag: +1 strain. Strain 1/9. Quest complete: The Raider Camp. Paid. Quest complete: The Raider Camp.',
+    );
   });
 });

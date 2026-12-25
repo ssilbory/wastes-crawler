@@ -2,8 +2,9 @@
 // Kept by the map screen only, never in the save.
 import type { GameData } from '../../game/character/context.ts';
 import { alive } from '../../game/world/members.ts';
-import { allMounted, mountOf } from '../../game/world/mounts.ts';
-import type { World } from '../../game/world/types.ts';
+import type { MountFigure } from '../../data/schemas/index.ts';
+import { allMounted, mountOf, mountType } from '../../game/world/mounts.ts';
+import type { Member, World } from '../../game/world/types.ts';
 import type { TravelForm } from '../../render/hex-view.ts';
 import { distance, hexKey, type Hex } from '../../rules/hex.ts';
 
@@ -15,11 +16,24 @@ export interface Trip {
   path: Hex[];
 }
 
-/** Centaurs count as mounted, but a party of them alone still goes on foot. */
+/** What a member rides: a mount, or a Beastmaster's companion as the mount it looks most like. */
+function steedOf(w: World, data: GameData, m: Member): MountFigure | undefined {
+  const mount = mountOf(w, m.id);
+  if (mount) return mountType(data, mount.type).figure;
+  const kind = m.companion?.ridden ? m.companion.type : null;
+  return data.content.mountRules.companionMounts.find((c) => c.monster === kind)?.figure;
+}
+
+/**
+ * The animal under the first rider in the party's order, once everyone rides. Centaurs count as
+ * mounted, but a party of them alone still goes on foot.
+ */
 export function travelForm(w: World, data: GameData): TravelForm {
   if (w.coach) return 'coach';
-  const riding = alive(w).some((m) => mountOf(w, m.id) || m.companion?.ridden);
-  return riding && allMounted(w, data) ? 'rider' : 'foot';
+  const steed = alive(w)
+    .map((m) => steedOf(w, data, m))
+    .find((s) => s !== undefined);
+  return steed && allMounted(w, data) ? steed : 'foot';
 }
 
 /** The trip from `start` over the hexes in `trail`, or null when there is nothing to show. */

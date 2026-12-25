@@ -1,10 +1,6 @@
 import type { HpLevel } from '../../render/hp-level.ts';
-import {
-  mountLayers,
-  SADDLE,
-  type Layer,
-  type MountFigure as Kind,
-} from '../../render/mount-art.ts';
+import type { MountFigure as Kind } from '../../data/schemas/index.ts';
+import { mountLayers, SADDLE, type Layer } from '../../render/mount-art.ts';
 
 function Picture(props: { class: string; box: string; layers: Layer[] }) {
   return (

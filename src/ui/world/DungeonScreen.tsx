@@ -12,7 +12,7 @@ import { DungeonControls } from './DungeonControls.tsx';
 import { encounterPortrait } from '../../render/encounter-portrait.ts';
 import { motionOf, type Motion, type PartyMove as Move } from '../../render/dungeon-motion.ts';
 import { data } from '../builder/data.ts';
-import { PartyPanel } from './PartyPanel.tsx';
+import { PartyFooter } from './PartyFooter.tsx';
 import { RevivePopOut, useReviveAsk } from './HealerPanel.tsx';
 import { ScreenWindows } from './ScreenWindows.tsx';
 import { SurrenderPopOut, surrenderOpen } from './SurrenderPanel.tsx';
@@ -296,9 +296,7 @@ export function DungeonScreen(props: {
           />
         </div>
       </div>
-      <footer class="exploration-party">
-        <PartyPanel members={w.members} strip onMember={(id) => props.onOpen('character', id)} />
-      </footer>
+      <PartyFooter members={w.members} onMember={(id) => props.onOpen('character', id)} />
     </div>
   );
 }

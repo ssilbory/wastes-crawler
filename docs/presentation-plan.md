@@ -96,7 +96,7 @@ Silhouettes, added next:
 
 | Piece   | Where                                                                                         | What it does                                                                                                                                                                                                                                                 |
 | ------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Data    | `figure` in `monster-combat.json`, `look` in `peoples.json`, `held` in `equipment-rules.json` | Which of 19 figures a monster is drawn as (setting monsters take their base's), a people's build and head mark, and each SRD weapon's shape in hand. Presentation only; a content check wants a shape for every weapon                                       |
+| Data    | `figure` in `monster-combat.json`, `look` in `peoples.json`, `held` in `equipment-rules.json` | Which figure a monster is drawn as (setting monsters take their base's), a people's build and head mark, and each SRD weapon's shape in hand. Presentation only; a content check wants a shape for every weapon                                              |
 | Choice  | `src/render/figure-view.ts`                                                                   | A monster's figure from its entry (large ones drawn bigger); a character from its people's look, its armor (AC 14 or more reads as armor, else a robe for a caster or a cloak), its first weapon, and its shield; a Skinshifter in a beast's form as a beast |
 | Art     | `src/render/figure-art.ts`, `monster-art.ts`, `figure-draw.ts`                                | Path data in a 48 by 48 box: people built from parts (centaurs ride a horse body), monsters drawn whole, armed folk reusing the people's parts. Downed figures lie on their side, beasts on their back                                                       |
 | Drawing | `src/ui/arena/Figure.tsx`, `fight.css`                                                        | The silhouette at the right of each slot, in the ink colour for the near side and a rust red for the far side, with cut lines in the slot's colour carving out visors, belts, and eyes                                                                       |
@@ -322,8 +322,11 @@ dots follows, then fades once the party stops. The whole playback takes
 at most 1.5 seconds. The route ahead and the reason for stopping stay in
 view.
 
-The party's marker shows how it travels: on foot, mounted once everyone
-rides, or as a coach. The moving marker, the settled one and the
+The party's marker shows how it travels: on foot, as a coach, or once
+everyone rides, on the animal under the first rider in party order (elk,
+aurochs, goat or boar, in the stable's colors). A Beastmaster's ridden
+companion shows as the closest of these or a bison: `figure` under
+`companionMounts` in `data/content/mount-rules.json`. The moving marker, the settled one and the
 Key match, and a party leaving its coach gets down as the trail fades.
 Where the way there isn't known, the stopping hex pulses once.
 
@@ -377,10 +380,11 @@ padding drops the face to leave room for the numbers. No window 320
 pixels wide or more has cards that narrow.
 
 Large text on a computer is full size, on one line or on two, and the
-strip grows about 15 pixels to hold two. In a phone's town bar it is a
-little smaller. On a phone's map and in a dungeon, as many cards share a
-row as leave room for the longest numbers, and the strip takes the rows
-it needs.
+strip grows about 15 pixels to hold two. In the town bar of a phone on its
+side it is a little smaller. On a phone's map, in a dungeon and in town
+upright, as many cards share a row as leave room for the longest numbers,
+and the strip takes the rows it needs. Where those rows don't fit, the
+cards become one row of faces (F8a).
 
 ### F7b. Illustrated inventory
 
@@ -453,24 +457,49 @@ window and scrolls with the town elsewhere.
 
 A whole trip was walked with the starter party and with a mixed one (a
 caster with scrolls, a Centaur, a rider, a pack beast and a hireling), at
-six sizes, in normal and large text, both graphics styles and reduced
-motion. No screen's design and no rule changed.
+six sizes. Every size was walked in normal text with pixel graphics and
+reduced motion, and only some in large text, smooth graphics or full
+motion. Only the starter party went on to the ending and the workshop.
+No rule changed.
 
 - Closing the plan, or leaving a sheet, the Inventory or the Formation
   screen, puts the focus back on the button that opened it.
 - A search in the browser that turns a page stays on it.
 - A town's answer stays at the foot of a phone's window, whichever button
   asked for it. Neither it nor the pinned bar covers the focused control.
-- On a phone too short for everything, the party's cards scroll before
-  they cover a button or push the dungeon view out.
 - The title uses its sideways layout from 520 pixels wide, so Help,
   Settings and About are on the screen at 568 × 320. The line under each
   way to start is no longer cut, except in large text beside a saved game
   or a warning.
 - At 340 pixels tall or less, the map's zoom buttons share one row when
-  the party takes two, and the town bar scrolls with the page in large
-  text.
+  the party takes two, and a sideways phone's town bar scrolls with the
+  page in large text or while a notice is up.
 - The dungeon's buttons are at least 44 pixels tall on a phone.
+
+Sam's picks from the pictures of that walk:
+
+- Notices take one line on a phone and in any window up to 1340 pixels
+  wide (1560 in large text) or 600 tall. The line shows the newest and how
+  many more there are, and opens to show them all. It lies over the
+  readouts on the map and in a dungeon and has a row of its own at the
+  foot elsewhere, so it covers no button. Escape closes the open list, and
+  closing a notice keeps the keyboard's place.
+- An upright phone pins the town's name, purse, loot and Back to the map.
+  The picture, the news and the party scroll with the page.
+- Where the party's cards don't fit on the map, in a dungeon or beside an
+  encounter, they become one row of faces with HP bars. A "!" marks a
+  member with a condition, and their sheet names it. Eight cards on a
+  320-pixel phone are 35 pixels wide. The map and dungeon page scrolls only
+  in a window smaller than 320 × 568 upright or 568 × 320 sideways.
+- The newest line of the battle log also shows above the orders on an
+  upright phone.
+- The pack bison has its own fight figure, with a hump, short horns and
+  packs.
+- Setup and the Formation screen show two slots to a line on a phone, with
+  the full names over the menus.
+- A gift that only the party stash makes too heavy asks once more.
+- A purchase that stops short says so at the shop as well as in
+  the Journal.
 
 `pnpm walk` repeats the walk against this build or another
 (`docs/layout.md`). `e2e/journey.spec.ts` makes a shorter trip in CI.

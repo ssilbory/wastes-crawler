@@ -129,6 +129,8 @@ export interface GiftChoice {
   load: string | null;
   /** "Overloaded by 2" with the gift, or why it would be refused. */
   warning: string | null;
+  /** What to ask before a gift that would leave them unable to move, as the party stash can. */
+  ask: string | null;
 }
 
 /** Each living member who could be handed so many of a line, and what it would do to them. */
@@ -145,12 +147,16 @@ export function giftChoices(
       const { id, character } = m;
       const after = loadAfterGift(w, data, fromId, index, id, quantity);
       return typeof after === 'string'
-        ? { id, name: character.name, load: null, warning: after }
+        ? { id, name: character.name, load: null, warning: after, ask: null }
         : {
             id,
             name: character.name,
             load: loadText({ ...after, state: 'ok' }),
             warning: overText(after),
+            ask:
+              after.state === 'too-heavy'
+                ? `${character.name} will be too heavy to move. Give anyway?`
+                : null,
           };
     });
 }

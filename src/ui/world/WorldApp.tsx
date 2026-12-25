@@ -43,7 +43,7 @@ import { recruits, StartScreen } from './StartScreen.tsx';
 import { download, useLaunch } from './launch.ts';
 import { CAMPAIGN, type WorldChoice } from './WorldPicker.tsx';
 import { crossOver } from '../../game/world/crossing.ts';
-import { Toasts, useAlerts } from './Toasts.tsx';
+import { Toasts, useAlerts, useOneLine } from './Toasts.tsx';
 import { trapFallen } from '../../game/dungeon/trap-falls.ts';
 import { tending, type Fight } from './tending.ts';
 import { takeTrip } from './trip.ts';
@@ -53,6 +53,7 @@ export function WorldApp() {
   // Before any screen reads the content, so saved dungeons are in it.
   useState(loadPlayable);
   const alerts = useAlerts();
+  const oneLine = useOneLine();
   // Storage that fills up or is blocked mid-game would otherwise leave an old save behind unseen.
   const [unsaved, setUnsaved] = useState(false);
   return (
@@ -63,8 +64,10 @@ export function WorldApp() {
           it.
         </p>
       )}
-      <WorldScreens track={alerts.track} onSaved={(ok) => setUnsaved(!ok)} />
-      <Toasts shown={alerts.shown} onDismiss={alerts.dismiss} />
+      <div class={oneLine && alerts.shown.length > 0 ? 'world-stage noticed' : 'world-stage'}>
+        <WorldScreens track={alerts.track} onSaved={(ok) => setUnsaved(!ok)} />
+      </div>
+      <Toasts alerts={alerts} oneLine={oneLine} />
     </>
   );
 }

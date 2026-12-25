@@ -9,7 +9,7 @@ import { OverlandKey } from './OverlandKey.tsx';
 import { ZoomFrame } from './ZoomFrame.tsx';
 import { dayTint } from '../../render/hex-art.ts';
 import { overlandSky } from '../../render/overland-sky.ts';
-import { PartyPanel } from './PartyPanel.tsx';
+import { PartyFooter } from './PartyFooter.tsx';
 import { EncounterPanel } from './EncounterPanel.tsx';
 import { RevivePopOut, useReviveAsk } from './HealerPanel.tsx';
 import { ScreenWindows } from './ScreenWindows.tsx';
@@ -317,9 +317,7 @@ export function MapScreen(props: {
           )}
         </div>
       </div>
-      <footer class="exploration-party">
-        <PartyPanel members={w.members} strip onMember={(id) => props.onOpen('character', id)} />
-      </footer>
+      <PartyFooter members={w.members} onMember={(id) => props.onOpen('character', id)} />
     </div>
   );
 }

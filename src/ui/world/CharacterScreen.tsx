@@ -3,6 +3,7 @@ import type { World } from '../../game/world/types.ts';
 import { panelProps, Tabs } from '../tabs.tsx';
 import { CharacterSheet } from '../builder/Sheet.tsx';
 import { CharacterPortrait, conditionOf } from './CharacterPortrait.tsx';
+import { tags } from './PartyPanel.tsx';
 
 /** Each member's full sheet, from the map or a dungeon (Phase 17); their gear is a click away. */
 export function CharacterScreen(props: {
@@ -44,7 +45,7 @@ export function CharacterScreen(props: {
           <CharacterSheet
             character={m.character}
             portrait={<CharacterPortrait character={m.character} now={conditionOf(m)} />}
-            state={m.dead ? 'Dead' : m.frail ? 'Frail' : undefined}
+            state={m.dead ? 'Dead' : [m.frail && 'Frail', ...tags(m)].filter(Boolean).join(' · ')}
           />
         </div>
       )}

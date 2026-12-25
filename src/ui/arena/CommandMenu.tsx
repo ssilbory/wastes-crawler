@@ -13,6 +13,8 @@ import { FIGHT_KEYS } from '../../render/key-help.ts';
 interface CommandMenuProps {
   actorName: string;
   portrait?: ComponentChildren;
+  /** The log's newest line, for a phone whose log is out of sight under the orders. */
+  latest?: string | undefined;
   commands: Command[];
   selected: string | null;
   targets: FightTarget[];
@@ -81,6 +83,12 @@ export function CommandMenu(props: CommandMenuProps) {
   });
   return (
     <section class="commands" aria-label="Commands">
+      {/* The log reads it out. */}
+      {props.latest && (
+        <p class="latest-result" aria-hidden="true">
+          {props.latest}
+        </p>
+      )}
       <div class="log-head">
         {props.portrait}
         <h3>{props.actorName}’s turn</h3>

@@ -48,7 +48,7 @@ for (const graphics of ['pixel', 'vector']) {
       await expect(heading).toBeInViewport({ ratio: 1 });
       await expect(inn).toBeInViewport({ ratio: 1 });
       if (width === 320 && graphics === 'pixel')
-        await expect(heading).toHaveScreenshot('grimcairn-phone.png');
+        await expect(page.locator('.town-panorama')).toHaveScreenshot('grimcairn-phone.png');
       await page.screenshot({ path: info.outputPath('town-' + width + '.png') });
     }
     await inn.tap();
@@ -71,7 +71,7 @@ test('the pilgrim climbs through drifting mist and returns with a different part
 }, info) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const heading = await visitGrimcairn(page);
-  const scene = heading.locator('.town-panorama');
+  const scene = page.locator('.town-panorama');
   const pilgrim = scene.locator('.cairn-pilgrim');
   const mist = scene.locator('.pass-mist');
   const save = () => page.evaluate((key) => localStorage.getItem(key), WORLD_KEY);

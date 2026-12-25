@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { AttributeSchema, IdSchema } from './common.ts';
 
+/** The animal a mount is drawn as, in the stable and on the overland map. */
+export const MountFigureSchema = z.enum(['elk', 'aurochs', 'goat', 'boar', 'bison']);
+export type MountFigure = z.infer<typeof MountFigureSchema>;
+
 /**
  * A mount for sale in any market (docs/rules-adaptation.md, Mounts): the SRD 3.2.0 beast it stands
  * in for sets its price, and vendor/wwn-srd/2.0 The Rules of the Game/2.12.0 Wilderness
@@ -11,7 +15,7 @@ export const MountTypeSchema = z.strictObject({
   id: IdSchema,
   /** The monster it is drawn and fights as. */
   monster: IdSchema,
-  figure: z.enum(['elk', 'aurochs', 'goat', 'boar', 'bison']),
+  figure: MountFigureSchema,
   role: z.enum(['riding', 'war', 'pack']),
   /** Crowns at the market. */
   price: z.number().positive(),
@@ -42,6 +46,8 @@ export const MountRulesSchema = z.strictObject({
   companionMounts: z.array(
     z.strictObject({
       monster: IdSchema,
+      /** The mount it looks most like, for the party's marker on the overland map. */
+      figure: MountFigureSchema,
       riderSizes: z.array(z.enum(['small', 'standard'])).min(1),
     }),
   ),

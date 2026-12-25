@@ -79,6 +79,10 @@ button.danger:hover:not(:disabled) {
   gap: 6px;
 }
 
+.confirm-question {
+  flex-basis: 100%;
+}
+
 /* Selected tabs and toggles. */
 button[role='tab'][aria-selected='true'],
 button[role='radio'][aria-checked='true'],

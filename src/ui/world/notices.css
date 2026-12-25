@@ -1,0 +1,137 @@
+/* A small window's notices in one line (Toasts.tsx). On the map and underground the line lies over
+   the readouts, which hold no button. Any other screen, or a window over those two, gives it a row
+   of its own at the foot, so it never covers a button. */
+.world-stage {
+  display: contents;
+}
+
+.world-stage.noticed {
+  --notice-row: 50px;
+
+  display: block;
+  height: calc(100dvh - var(--notice-row));
+  /* Windows fixed over the whole screen stop at the row too. */
+  contain: layout;
+}
+
+.world-stage.noticed :is(.world, .arena, .screen) {
+  height: 100%;
+}
+
+.toast-spoken {
+  inset: 0 auto auto 0;
+}
+
+.toasts.one-line {
+  inset: auto 6px 2px;
+  /* Under the open ☰ menu (app-menu.css). */
+  z-index: 24;
+  gap: 4px;
+  width: auto;
+}
+
+.toast-line {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  order: 1;
+  background: linear-gradient(180deg, var(--panel-raised), var(--panel));
+  border: 1px solid var(--gold);
+  border-left-width: 4px;
+  border-radius: var(--radius-panel);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 65%);
+}
+
+.toast-line.toast-inn {
+  border-color: var(--accent);
+}
+
+.toast-line:is(.toast-strain, .toast-craft) {
+  border-color: var(--error);
+}
+
+.toast-line button {
+  min-height: 44px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.toast-line .toast-open {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+  white-space: pre;
+}
+
+.toast-line .toast-close {
+  min-width: 44px;
+  border-left: 1px solid var(--line);
+}
+
+.toast-short {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toast-more,
+.toast-turn {
+  flex: none;
+}
+
+.toast-turn {
+  margin-left: auto;
+  padding-left: 6px;
+  color: var(--gold);
+}
+
+.toast-all {
+  pointer-events: auto;
+  display: grid;
+  gap: 6px;
+  max-height: calc(100dvh - 72px);
+  overflow-y: auto;
+}
+
+.toast-all .toast {
+  animation: none;
+}
+
+.toast-all .toast-entries {
+  max-height: none;
+}
+
+.world-stage.noticed:has(.exploration):not(
+    :has(:is(.map-window, .level-backdrop, .sheet-dialog-backdrop))
+  ) {
+  display: contents;
+
+  & ~ .toasts.one-line {
+    inset: 10px 14px auto 6px;
+    /* Under a pop-out on the stage (popups.css, 20). */
+    z-index: 15;
+    justify-items: end;
+
+    .toast-line {
+      order: 0;
+      /* Clear of the ☰ button. */
+      margin-left: 56px;
+    }
+
+    .toast-all {
+      width: min(330px, 100%);
+      max-height: calc(100dvh - 70px);
+    }
+  }
+}
+
+/* With the row taken, the pinned bar would leave the shortest window no room for the town. */
+@media (max-width: 760px) and (max-height: 340px) {
+  .world-stage.noticed .town > .world-bar {
+    position: static;
+  }
+}

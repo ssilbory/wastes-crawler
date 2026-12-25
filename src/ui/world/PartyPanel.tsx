@@ -7,19 +7,21 @@ import { hpLevel } from '../../render/hp-level.ts';
 import type { Character } from '../../data/schemas/index.ts';
 import { CharacterPortrait, conditionOf } from './CharacterPortrait.tsx';
 
-/** Characters in the longest card's numbers, which set how many cards share a row on a phone. */
+/** The longest card's numbers in characters, which set how many cards share a row on a phone. */
 const longestNumbers = (members: Member[]) =>
   Math.max(
     ...members.map(({ character: c }) => {
       const strain = `${c.strain.value}/${characterSheet(c, data).strainMax}`;
-      return `HP ${c.hp.current}/${c.hp.max} · Str ${strain}`.length;
+      const text = `HP ${c.hp.current}/${c.hp.max} · Str ${strain}`;
+      // Digits are wide: past six, each counts for two.
+      return text.length + Math.max(0, text.replace(/\D/g, '').length - 6);
     }),
   );
 
 const percent = (c: Character) => Math.round((Math.max(0, c.hp.current) / c.hp.max) * 100);
 
-function tags(m: Member): string[] {
-  // Dead and Frail are in the card's first line, not chips under it.
+/** Its conditions but for Dead and Frail, which are in the card's first line. */
+export function tags(m: Member): string[] {
   if (m.dead) return [];
   return [
     m.reviving && 'unconscious',
@@ -95,6 +97,11 @@ export function PartyPanel(props: {
                       {t}
                     </span>
                   ))}
+                </span>
+              )}
+              {strip && !m.dead && (m.frail || conditions.length > 0) && (
+                <span class="face-mark" aria-hidden="true">
+                  !
                 </span>
               )}
               {props.onMember && (

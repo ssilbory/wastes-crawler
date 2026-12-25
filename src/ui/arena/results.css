@@ -38,6 +38,23 @@
   margin-top: 6px;
   padding-top: 6px;
 }
+/* The newest log line over the orders, on an upright phone (UPRIGHT_PHONE in media.ts). */
+.latest-result {
+  display: none;
+}
+@media (max-width: 499px), (max-width: 760px) and (min-height: 541px) {
+  .latest-result {
+    display: block;
+    /* Clear of the ☰ button when the orders are scrolled to the top. */
+    margin: 0 0 6px 44px;
+    padding-left: 6px;
+    border-left: 3px solid var(--accent);
+    font-size: 0.82rem;
+    line-height: 1.3;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .battlefield .slot > .resolution {
     position: absolute;

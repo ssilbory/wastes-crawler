@@ -245,6 +245,7 @@ export function FightScreen(props: {
           {actor && !result && (
             <CommandMenu
               actorName={actor.name}
+              latest={b.log?.at(-1)}
               portrait={
                 actor.character && (
                   <CharacterPortrait

@@ -129,7 +129,7 @@ test('keeps a rider upright and under the names on the west-up chart', async ({ 
   await zoomIn(page);
   await hike(page);
   await page.mouse.move(0, 0);
-  await expect(traveler(page)).toHaveAttribute('data-form', 'rider');
+  await expect(traveler(page)).toHaveAttribute('data-form', 'boar');
   await expect(traveler(page)).toHaveAttribute('data-stop', '3,8');
   await page.clock.runFor(260);
   await expect(traveler(page)).toHaveAttribute('transform', /rotate\(-90\)$/);
@@ -144,7 +144,7 @@ test('keeps a rider upright and under the names on the west-up chart', async ({ 
   await expect(page.locator('.map-wrap')).toHaveScreenshot('rider-west-up.png');
   await page.clock.runFor(1300);
   await settled(page, '3,8');
-  await expect(page.locator('.hex .party')).toHaveAttribute('href', '#hi-rider');
+  await expect(page.locator('.hex .party')).toHaveAttribute('href', '#hi-boar');
 });
 
 test('shows no playback with reduced motion, and ends one if it is asked for', async ({ page }) => {

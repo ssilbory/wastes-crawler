@@ -95,6 +95,10 @@ describe('figures (docs/presentation-plan.md, V3)', () => {
     expect(shape('sand-drake')).toBe('lizard');
     expect(shape('bone-crawler')).toBe('crawler');
     expect(shape('sand-burrower')).toBe('shelled');
+    expect(shape('pack-bison')).toBe('pack-bison');
+    // The other grazers keep the shared one.
+    for (const id of ['bison', 'aurochs', 'herd-beast', 'riding-goat', 'riding-elk'])
+      expect(shape(id)).toBe('grazer');
     // Still drawn large if its base is.
     expect(monsterFigureOf(data, 'sand-drake')).toMatchObject({ large: true });
   });

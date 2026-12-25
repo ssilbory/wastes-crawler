@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { MountFigureSchema } from '../../../src/data/schemas/index.ts';
 import { heightOf, ICONS, widthOf } from '../../../src/render/pixel/bitmaps.ts';
 import { blit, cornerOf } from '../../../src/render/pixel/blit.ts';
 import { BEYOND, newFrame } from '../../../src/render/pixel/frame.ts';
@@ -8,8 +9,10 @@ import {
   travelerFrame,
 } from '../../../src/render/pixel/overland-marks.ts';
 
+const MOUNTS = MountFigureSchema.options;
+
 describe('the pixel traveler', () => {
-  it.each(['party', 'rider', 'coach'] as const)(
+  it.each(['party', 'coach', ...MOUNTS] as const)(
     'lights the %s in its own frame just as a full layer would',
     (art) => {
       const night = overlandLight({ color: '#1d2a4a', opacity: 0.42 });
@@ -40,20 +43,20 @@ describe('the pixel traveler', () => {
     },
   );
 
-  it('draws the three ways of travelling in different outlines at play size', () => {
-    const shapes = (['party', 'rider', 'coach'] as const).map((k) => {
+  it('draws every way of travelling in an outline of its own at play size', () => {
+    const shapes = (['party', 'coach', ...MOUNTS] as const).map((k) => {
       const b = ICONS[k];
       expect(widthOf(b)).toBeLessThanOrEqual(11);
       expect(heightOf(b)).toBe(9);
       return b.rows.map((r) => r.replace(/[^.]/g, '#').padEnd(11, '.')).join('');
     });
-    for (const [a, b] of [
-      [0, 1],
-      [0, 2],
-      [1, 2],
-    ] as const) {
-      const differ = [...(shapes[a] as string)].filter((ch, i) => ch !== shapes[b]?.[i]).length;
-      expect(differ).toBeGreaterThan(20);
-    }
+    const differ = (a: string, b: string) => [...a].filter((ch, i) => ch !== b[i]).length;
+    shapes.forEach((a, i) =>
+      shapes.slice(i + 1).forEach((b, j) => {
+        // The mounts share a rider, so only the animals differ.
+        const least = i > 1 ? 6 : 20;
+        expect(differ(a, b), `${i} and ${i + 1 + j}`).toBeGreaterThan(least);
+      }),
+    );
   });
 });

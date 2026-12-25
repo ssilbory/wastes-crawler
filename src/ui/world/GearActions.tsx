@@ -1,10 +1,9 @@
 import { useState } from 'preact/hooks';
 import type { ItemLocation } from '../../data/schemas/index.ts';
 import type { World } from '../../game/world/types.ts';
-import { giftChoices, type GearLine } from '../../render/inventory-view.ts';
-import { data } from '../builder/data.ts';
+import type { GearLine } from '../../render/inventory-view.ts';
 import { ConfirmButton } from '../confirm.tsx';
-import { CharacterPortrait, conditionOf } from './CharacterPortrait.tsx';
+import { GiftChoices } from './GiftChoices.tsx';
 
 const MOVES: [ItemLocation, string][] = [
   ['worn', 'Wear'],
@@ -29,7 +28,6 @@ export function GearActions(props: {
   const [count, setCount] = useState(line.quantity);
   const n = Math.min(Math.max(1, Math.floor(count) || 1), line.quantity);
   const stack = line.quantity > 1;
-  const gifts = giftChoices(w, data, props.memberId, line.index, n);
   const step = (by: number, name: string, sign: string) => (
     <button
       type="button"
@@ -92,30 +90,16 @@ export function GearActions(props: {
         )}
       </div>
       {line.salvage && 'why' in salvager && <p class="hint">{salvager.why}</p>}
-      {gifts.length > 0 && !disabled && (
-        <div class="give-to" role="group" aria-label={`Give ${line.name} to`}>
-          <p class="hint">Give {stack ? `${n} ` : ''}to:</p>
-          <div class="give-choices">
-            {gifts.map((g) => {
-              const m = w.members.find((x) => x.id === g.id);
-              return (
-                <button
-                  key={g.id}
-                  type="button"
-                  // The game itself refuses it, and says why.
-                  aria-disabled={g.load === null}
-                  onClick={() => props.onGive(g.id, n)}
-                >
-                  {m && <CharacterPortrait character={m.character} now={conditionOf(m)} />}
-                  <span>
-                    <strong>{g.name}</strong> {g.load && <small>{g.load}</small>}{' '}
-                    {g.warning && <small class="warning">{g.warning}</small>}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+      {!disabled && (
+        <GiftChoices
+          // Another number asks afresh.
+          key={n}
+          world={w}
+          memberId={props.memberId}
+          line={line}
+          count={n}
+          onGive={(to) => props.onGive(to, n)}
+        />
       )}
     </>
   );

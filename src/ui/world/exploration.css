@@ -325,8 +325,15 @@
   }
 }
 
-/* Where the window is too short for everything, the party's cards scroll before they cover a
-   button or push the view out. An encounter limits them itself (world.css). */
+/* Under the smallest windows it is made for, 320 by 568 and 568 by 320, the page scrolls. */
+@media (max-height: 319px), (orientation: portrait) and (max-height: 567px) {
+  .world.exploration:not(.wastes-exploration) {
+    overflow-y: auto;
+  }
+}
+
+/* Where the window is too short for everything, the view gives way first, then the party's cards
+   (PartyFooter.tsx). */
 @media (max-width: 760px), (orientation: landscape) and (max-height: 600px) {
   .world.exploration:not(.wastes-exploration, :has(.encounter)) {
     > .world-main {
@@ -340,12 +347,6 @@
 
     .dungeon-main {
       min-height: 3.2rem;
-    }
-
-    > .exploration-party {
-      flex: 0 1 auto;
-      min-height: max(40px, 2.4rem);
-      overflow-y: auto;
     }
   }
 }

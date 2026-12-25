@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 
-const nameOf = (el: Element | null) => el?.getAttribute('aria-label') ?? el?.textContent ?? '';
+const nameOf = (button: Element) => button.getAttribute('aria-label') ?? button.textContent ?? '';
 
 /**
  * Where a screen of its own was opened from: call the result as it opens, and once `away` is over
@@ -17,6 +17,8 @@ export function useReturnFocus(away: boolean): () => void {
     same[0]?.focus();
   }, [away]);
   return () => {
-    opener.current = nameOf(document.activeElement);
+    // Safari leaves the focus on the page when a button is pressed, and then there is no opener.
+    const button = document.activeElement?.closest('button');
+    opener.current = button ? nameOf(button) : '';
   };
 }

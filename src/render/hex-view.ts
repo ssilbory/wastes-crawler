@@ -1,11 +1,12 @@
 // Read-only drawing data for the overland map: flat-topped hexes in odd-q layout
 // (src/rules/hex.ts), fog over unseen hexes, sites, the party, and the planned route.
+import type { MountFigure } from '../data/schemas/index.ts';
 import { knownHexes, type RegionMap } from '../game/world/region.ts';
 import type { World } from '../game/world/types.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
 
 /** How the party gets about: on its own feet, all of it riding, or aboard a coach. */
-export type TravelForm = 'foot' | 'rider' | 'coach';
+export type TravelForm = 'foot' | 'coach' | MountFigure;
 
 export interface HexCell {
   key: string;
@@ -163,7 +164,7 @@ export function landSignature(cells: HexCell[]): string {
 const PLACES = ['site', 'dungeon', 'grove', 'lair', 'camp', 'exit', 'wreck'] as const;
 export type PlaceIcon = 'town' | 'party' | Exclude<(typeof PLACES)[number], 'site'>;
 /** The drawing an icon uses: the party has one for each way it travels. */
-export type PlaceArt = PlaceIcon | 'rider' | 'coach';
+export type PlaceArt = PlaceIcon | Exclude<TravelForm, 'foot'>;
 
 export const partyArt = (form: TravelForm = 'foot'): PlaceArt => (form === 'foot' ? 'party' : form);
 

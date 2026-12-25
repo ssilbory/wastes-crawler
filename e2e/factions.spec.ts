@@ -94,7 +94,7 @@ test('follows the factions month by month, and hears of a Bastion siege', async 
   expect(await readJournal(page)).toContain(
     'The Dawnwall Bastion lays siege to Cinderhold, held by The Free Settlements. The assault comes tonight.',
   );
-  await expect(page.getByText('Siege: Cinderhold')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Siege: Cinderhold/ })).toBeVisible();
   // Its one camp is marked on the map beside the town.
   await expect(
     page.locator('use.camp', { hasText: "The Dawnwall Bastion's camp before Cinderhold" }),

@@ -96,8 +96,9 @@ function repeat(w: World, quantity: number, once: () => TownResult): TownResult 
     const r = once();
     if (r.ok) continue;
     if (done === 0) return r;
-    note(w, `Only ${done} of ${quantity}: ${r.reason}`);
-    break;
+    const cut = `Only ${done} of ${quantity}: ${r.reason}`;
+    note(w, cut);
+    return { ok: true, note: cut };
   }
   return { ok: true };
 }

@@ -1,4 +1,5 @@
 import type { RosterEntry } from '../../game/character/roster.ts';
+import { SlotSelect } from './SlotSelect.tsx';
 
 /** The party formation: slot key "row-column" → roster id. */
 export type Placement = Record<string, string>;
@@ -29,17 +30,22 @@ export function PartySetup(props: {
       </p>
       {ROWS.map(({ row, name }) => (
         <div class="picker-row" key={row}>
-          <span class="row-name">{name}</span>
+          <span class="row-name">
+            {name}
+            {row > 0 && <span class="row-shield">: each shielded by its number in front</span>}
+          </span>
           <div class="formation-slots">
             {[0, 1, 2, 3].map((column) => {
               const key = `${row}-${column}`;
               const value = props.placement[key] ?? '';
               return (
-                <select
+                <SlotSelect
                   key={key}
-                  aria-label={`${name}, slot ${column + 1}`}
+                  row={name}
+                  number={column + 1}
                   value={value}
-                  onChange={(e) => set(key, (e.target as HTMLSelectElement).value)}
+                  name={props.entries.find((e) => e.id === value)?.character.name ?? 'Empty'}
+                  onPick={(id) => set(key, id)}
                 >
                   <option value="">Empty</option>
                   {props.entries
@@ -49,7 +55,7 @@ export function PartySetup(props: {
                         {e.character.name}
                       </option>
                     ))}
-                </select>
+                </SlotSelect>
               );
             })}
           </div>
