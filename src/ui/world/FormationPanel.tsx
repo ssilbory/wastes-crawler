@@ -1,6 +1,7 @@
 import { moveToSlot } from '../../game/world/formation.ts';
 import type { World } from '../../game/world/types.ts';
 import { formationView } from '../../render/formation-view.ts';
+import { SlotSelect } from '../arena/SlotSelect.tsx';
 
 /** Two rows of four slots; picking someone for a slot swaps them with whoever stands there. */
 export function FormationPanel(props: { world: World; onChange: () => void }) {
@@ -8,17 +9,21 @@ export function FormationPanel(props: { world: World; onChange: () => void }) {
   return (
     <section class="panel" aria-label="Formation">
       <h3>Formation</h3>
-      {view.rows.map((r) => (
+      {view.rows.map((r, i) => (
         <div class="picker-row" key={r.name}>
-          <span class="row-name">{r.name}</span>
+          <span class="row-name">
+            {r.name}
+            {i > 0 && <span class="row-shield">: each shielded by its number in front</span>}
+          </span>
           <div class="formation-slots">
             {r.slots.map((s) => (
-              <select
+              <SlotSelect
                 key={`${s.row}-${s.column}`}
-                aria-label={`${r.name}, slot ${s.column + 1}`}
+                row={r.name}
+                number={s.column + 1}
                 value={s.id ?? ''}
-                onChange={(e) => {
-                  const id = (e.target as HTMLSelectElement).value;
+                name={view.people.find((p) => p.id === s.id)?.name ?? 'Empty'}
+                onPick={(id) => {
                   if (id && moveToSlot(props.world, id, s.row, s.column)) props.onChange();
                 }}
               >
@@ -28,7 +33,7 @@ export function FormationPanel(props: { world: World; onChange: () => void }) {
                     {p.name}
                   </option>
                 ))}
-              </select>
+              </SlotSelect>
             ))}
           </div>
         </div>
