@@ -1,5 +1,6 @@
 // The party's animals for the stable and the Mounts window (docs/rules-adaptation.md, Mounts): each
 // one's hit points, load and rider, and who could ride it, in two groups. Pure.
+import type { MountFigure } from '../data/schemas/index.ts';
 import type { GameData } from '../game/character/context.ts';
 import type { InventoryEntry } from '../game/character/items.ts';
 import {
@@ -15,7 +16,6 @@ import { hpLevel, type HpLevel } from './hp-level.ts';
 import { gearLine, type GearLine } from './inventory-view.ts';
 import { shownOrder } from './item-view.ts';
 import { animalBar, type LoadBar } from './load-view.ts';
-import type { MountFigure } from './mount-art.ts';
 
 const ROLES = { riding: 'riding mount', war: 'war mount', pack: 'pack beast' } as const;
 

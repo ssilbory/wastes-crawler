@@ -15,6 +15,7 @@ export const MonsterFigureSchema = z.enum([
   'beast',
   'great-beast',
   'grazer',
+  'pack-bison',
   'vermin',
   'big-cat',
   'boar',

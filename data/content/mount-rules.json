@@ -65,70 +65,87 @@
   "companionMounts": [
     {
       "monster": "herd-beast",
+      "figure": "aurochs",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "wild-aurochs",
+      "figure": "aurochs",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "aurochs",
+      "figure": "aurochs",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "bison",
+      "figure": "bison",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "vicious-large-herbivore",
+      "figure": "boar",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "wild-tusker",
+      "figure": "boar",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "sand-drake",
+      "figure": "boar",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "elephantine-grazer",
+      "figure": "bison",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "ruinfield-grazer",
+      "figure": "bison",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "large-solitary-predator",
+      "figure": "boar",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "apex-predator",
+      "figure": "boar",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "crag-stalker",
+      "figure": "boar",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "gallows-stalker",
+      "figure": "boar",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "saber-toothed-tiger",
+      "figure": "boar",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "cave-bear",
+      "figure": "boar",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "colossus-bear",
+      "figure": "boar",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "dire-wolf",
+      "figure": "boar",
       "riderSizes": ["small"]
     }
   ]

@@ -90,17 +90,39 @@ describe('how the party travels', () => {
     ['Snag', 'Grukk', 'Lirael'].forEach((name, i) => mount(w, name, i));
     expect(travelForm(w, data)).toBe('foot');
     member(w, 'Fizzwick').dead = true;
-    expect(travelForm(w, data)).toBe('rider');
+    expect(travelForm(w, data)).toBe('elk');
     member(w, 'Fizzwick').dead = false;
     centaur(w, 'Fizzwick');
-    expect(travelForm(w, data)).toBe('rider');
+    expect(travelForm(w, data)).toBe('elk');
   });
 
-  it('counts a ridden companion as a mount, and a band of centaurs as on foot', () => {
+  it('shows the animal under the first rider in the party’s order', () => {
+    const w = world();
+    w.members.forEach((m, i) => mount(w, m.character.name, i));
+    const types = ['riding-goat', 'war-boar', 'riding-aurochs', 'riding-elk'];
+    w.mounts.forEach((m, i) => (m.type = types[i] as string));
+    expect(travelForm(w, data)).toBe('goat');
+    // Neither a centaur nor the dead ride.
+    const [first, second] = w.members;
+    centaur(w, first?.character.name as string);
+    w.mounts = w.mounts.filter((m) => m.rider !== first?.id);
+    expect(travelForm(w, data)).toBe('boar');
+    if (second) second.dead = true;
+    expect(travelForm(w, data)).toBe('aurochs');
+    w.members.reverse();
+    expect(travelForm(w, data)).toBe('elk');
+  });
+
+  it('counts a ridden companion as the mount it looks most like, and a band of centaurs as on foot', () => {
     const w = world();
     for (const m of w.members) centaur(w, m.character.name);
     expect(travelForm(w, data)).toBe('foot');
-    member(w, 'Snag').companion = { ridden: true } as never;
-    expect(travelForm(w, data)).toBe('rider');
+    const ride = (type: string) => {
+      member(w, 'Snag').companion = { type, ridden: true } as never;
+      return travelForm(w, data);
+    };
+    expect(ride('wild-aurochs')).toBe('aurochs');
+    expect(ride('bison')).toBe('bison');
+    expect(ride('dire-wolf')).toBe('boar');
   });
 });

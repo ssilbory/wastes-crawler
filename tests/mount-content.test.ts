@@ -64,9 +64,9 @@ describe('mount content (docs/rules-adaptation.md, Mounts)', () => {
   it('rides companions that are real monsters, each listed once', () => {
     const rules = content.mountRules;
     const companionMounts = [
-      { monster: 'herd-beast', riderSizes: ['small' as const] },
-      { monster: 'herd-beast', riderSizes: ['small' as const] },
-      { monster: 'pegasus', riderSizes: ['small' as const] },
+      { monster: 'herd-beast', figure: 'aurochs' as const, riderSizes: ['small' as const] },
+      { monster: 'herd-beast', figure: 'aurochs' as const, riderSizes: ['small' as const] },
+      { monster: 'pegasus', figure: 'elk' as const, riderSizes: ['small' as const] },
     ];
     expect(
       mountReferenceErrors(srd, { ...content, mountRules: { ...rules, companionMounts } }),

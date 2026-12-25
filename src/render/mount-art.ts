@@ -1,10 +1,8 @@
 // The party's animals in the stable and the Mounts window (docs/presentation-plan.md, F7c): one
 // picture to a figure in data/content/mount-rules.json, all on a 56 by 40 grid at one scale, facing
 // right with their feet on y = 36. Scratches and a bandage are laid over a hurt one. Pure.
-import type { MountType } from '../data/schemas/index.ts';
+import type { MountFigure } from '../data/schemas/index.ts';
 import type { HpLevel } from './hp-level.ts';
-
-export type MountFigure = MountType['figure'];
 
 /** One flat shape, moved by `at`, an SVG transform. */
 export interface Layer {
@@ -86,13 +84,17 @@ const AUROCHS: Layer[] = [
   ...tack('translate(-3 -2)'),
 ];
 
-/** Bundles in place of a saddle: it is never ridden. */
-const BISON: Layer[] = [
+const BARE_BISON: Layer[] = [
   OX_LEGS,
   ...OX_BODY,
   { fill: '#714033', d: 'M29 10l7-5h6l6 8v7l-7 5-3 6-2-5-3 2-4-6z' },
   OX_FACE,
   { fill: '#fce0a9', d: 'M41 17l-4-5h2l6 3z M45 18h2v2h-2z' },
+];
+
+/** Bundles in place of a saddle: as a mount it is never ridden. */
+const BISON: Layer[] = [
+  ...BARE_BISON,
   { fill: '#42565a', d: 'M11 12h18v11H11z M16 5h11v8H16z' },
   { fill: '#d8a86b', d: 'M12 14h15v6H12z M17 6h9v4h-9z' },
   { fill: '#734230', d: 'M16 12h2v10h-2z M23 11h2v11h-2z M21 5h2v6h-2z' },
@@ -174,6 +176,9 @@ export const MOUNT_ART: Record<MountFigure, Layer[]> = {
   aurochs: AUROCHS,
   bison: BISON,
 };
+
+/** The animals as a rider sits them; a Beastmaster can ride a bison, which then has no bundles. */
+export const RIDDEN_ART: Record<MountFigure, Layer[]> = { ...MOUNT_ART, bison: BARE_BISON };
 
 /** An animal as it stands now: scratched at half its hit points, bandaged too at a quarter. */
 export const mountLayers = (figure: MountFigure, health: HpLevel): Layer[] => [
