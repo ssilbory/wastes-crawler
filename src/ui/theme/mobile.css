@@ -67,7 +67,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  :is(.arena, .builder) .import {
+  :is(.arena, .builder) .import,
+  .editor .button-like {
     min-width: 0;
     max-width: 100%;
   }

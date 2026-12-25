@@ -39,10 +39,10 @@ export function Pages(props: {
     turned.current = true;
     setAt((old) => ({ ...old, page }));
   };
-  /** The page a focused control is on, if this follows it. */
+  /** The page a focused control in the text is on. */
   const focused = (step: number): number | null => {
     const el = document.activeElement;
-    if (!props.follow || !box.current || !text.current?.contains(el)) return null;
+    if (!box.current || !text.current?.contains(el)) return null;
     const { left } = (el as Element).getBoundingClientRect();
     return Math.floor(
       (left - box.current.getBoundingClientRect().left + box.current.scrollLeft) / step,
@@ -56,7 +56,7 @@ export function Pages(props: {
     const gap = parseFloat(getComputedStyle(text.current).columnGap);
     if (!step) return;
     const count = columnCount(text.current.scrollWidth, step - gap, gap);
-    const on = turned.current ? null : focused(step);
+    const on = props.follow && !turned.current ? focused(step) : null;
     turned.current = false;
     setAt((old) => {
       const page = on ?? samePlace(old.page, old.count, count);
@@ -96,6 +96,8 @@ export function Pages(props: {
     const to = pageScrolledTo(el.scrollLeft - at.page * at.step, at.step, at.page, at.count);
     el.scrollLeft = to * at.step;
     if (to === at.page) return;
+    // As in turn(), but a control that scrolled itself into sight keeps the focus.
+    if ((focused(at.step) ?? to) !== to) el.focus({ preventScroll: true });
     turned.current = true;
     setAt((old) => ({ ...old, page: to }));
   };
