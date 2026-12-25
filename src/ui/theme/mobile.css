@@ -201,6 +201,13 @@
     margin-left: 0;
   }
 
+  /* Large text on the shortest phones: the bar would leave no room for the town under it. */
+  @media (max-height: 340px) {
+    html[data-text-size='large'] .town > .world-bar {
+      position: static;
+    }
+  }
+
   @media (max-height: 540px) {
     .town-title:has(.town-panorama) {
       max-width: min(100%, 16rem);
@@ -227,6 +234,18 @@
     .world-bar:has(.town-panorama) .party-strip {
       grid-column: 1 / -1;
     }
+  }
+
+  /* A town's answer stays in sight wherever its button was: last on the page, and held at the
+     window's foot until the page ends there. */
+  .town-message:not(:empty) {
+    position: sticky;
+    bottom: -10px;
+    z-index: 9;
+    order: 1;
+    padding: 6px 10px;
+    background: var(--panel);
+    border: 1px solid var(--bevel-lo);
   }
 
   .world-main {
