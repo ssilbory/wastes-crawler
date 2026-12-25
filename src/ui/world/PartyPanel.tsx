@@ -6,7 +6,15 @@ import { findDisease } from '../../game/world/ailing.ts';
 import { hpLevel } from '../../render/hp-level.ts';
 import type { Character } from '../../data/schemas/index.ts';
 import { CharacterPortrait, conditionOf } from './CharacterPortrait.tsx';
-import { useStripText } from './strip-text.ts';
+
+/** Characters in the longest card's numbers, which set how many cards share a row on a phone. */
+const longestNumbers = (members: Member[]) =>
+  Math.max(
+    ...members.map(({ character: c }) => {
+      const strain = `${c.strain.value}/${characterSheet(c, data).strainMax}`;
+      return `HP ${c.hp.current}/${c.hp.max} · Str ${strain}`.length;
+    }),
+  );
 
 const percent = (c: Character) => Math.round((Math.max(0, c.hp.current) / c.hp.max) * 100);
 
@@ -37,11 +45,10 @@ export function PartyPanel(props: {
   onMember?: (id: string) => void;
 }) {
   const strip = props.strip === true;
-  const list = useStripText(strip);
   return (
     <section class={strip ? 'party-panel party-strip' : 'panel party-panel'} aria-label="Party">
       <h2 class={strip ? 'sr-only' : undefined}>Party</h2>
-      <ul ref={list}>
+      <ul style={strip ? { '--numbers': longestNumbers(props.members) } : undefined}>
         {props.members.map((m) => {
           const c = m.character;
           const conditions = tags(m);

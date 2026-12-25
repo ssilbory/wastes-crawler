@@ -206,7 +206,7 @@ test('shows the acting fighter’s HP in the fight, not on their saved sheet', a
 });
 
 test('keeps large text large in the strip, with every name whole', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1280, height: 720 });
   await begin(page);
   /** The smallest name and numbers on the cards, the strip's height and any names cut short. */
   const strip = async (textSize: string, change = '') => {
@@ -230,16 +230,16 @@ test('keeps large text large in the strip, with every name whole', async ({ page
     });
   };
   const [normal, large] = [await strip('normal'), await strip('large')];
-  // As large as the strip's text was before it had faces: 0.9 and 0.8 of large text's 19px.
+  // Full size, 0.9 and 0.8 of large text's 19px, for a strip up to 15px taller (Sam's call).
   expect(large.name).toBeCloseTo(17.1);
   expect(large.numbers).toBeCloseTo(15.2);
   expect(large).toMatchObject({ cut: 0, scrolls: false });
-  expect(large.height - normal.height).toBeLessThanOrEqual(2);
-  // Eight cards across are too narrow for that, but still get larger text.
-  await page.setViewportSize({ width: 1280, height: 720 });
+  expect(normal.height).toBe(28);
+  expect(large.height - normal.height).toBeLessThanOrEqual(15);
+  // Eight cards across are narrower, but keep the names full size and the numbers larger.
   const crowded = await strip('normal', CROWD);
   const crowdedLarge = await strip('large');
-  expect(crowdedLarge.name).toBeGreaterThan(crowded.name);
+  expect(crowdedLarge.name).toBeCloseTo(17.1);
   expect(crowdedLarge.numbers).toBeGreaterThan(crowded.numbers);
   expect(crowdedLarge).toMatchObject({ cut: 0, scrolls: false });
 });

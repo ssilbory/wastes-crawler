@@ -112,52 +112,35 @@
   }
 }
 
-/* The most two lines of large text can take on a 28px card without touching. */
-@container (width < 14rem) {
-  html[data-text-size='large'] .party-strip li:not([data-fit]) .member-head > strong {
-    font-size: 14.5px;
+/* Large text keeps its full size: a narrow card grows for its two lines. A phone's town bar is
+   pinned over the page, so its cards stay small. */
+@media (min-width: 761px) {
+  @container (width < 14rem) {
+    html[data-text-size='large'] .party-strip .character-portrait ~ .member-head > strong {
+      margin-top: 0;
+      font-size: 0.9rem;
+      line-height: 17px;
+    }
+
+    html[data-text-size='large'] .party-strip .character-portrait ~ .member-head > .slot-stats {
+      position: static;
+      font-size: min(0.8rem, (100cqi - 34px) / var(--numbers) / 0.45);
+      line-height: 15px;
+    }
+
+    html[data-text-size='large'] .party-strip .character-portrait ~ .hp-bar {
+      height: 5px;
+      margin-bottom: 0;
+    }
   }
 }
 
-/* Large text, back at full size where strip-text.ts finds it fits: on one line, or on two with any
-   conditions beside the name. */
-.party-strip li[data-fit] {
-  column-gap: 4px;
-}
-
-.party-strip li[data-fit] .member-head > strong {
-  grid-column: 2;
-  margin-top: 0;
-  font-size: 0.9rem;
-  line-height: 17px;
-}
-
-.party-strip li[data-fit] .member-head > .slot-stats {
-  grid-column: 3;
-  position: static;
-  font-size: 0.8rem;
-  line-height: 17px;
-}
-
-.party-strip li[data-fit] > .hp-bar {
-  height: 5px;
-  margin-bottom: 0;
-}
-
-/* As tall as a card with its conditions under the gauge, so the map keeps its height. */
-.party-strip li[data-fit='stack'] {
-  min-height: 47px;
-}
-
-.party-strip li[data-fit='stack'] .member-head > .slot-stats {
-  grid-column: 2 / -1;
-  line-height: 15px;
-}
-
-.party-strip li[data-fit='stack'] > .conditions {
-  grid-area: 1 / 3;
-  flex-wrap: nowrap;
-  margin-top: 0;
+@media (max-width: 760px) {
+  @container (width < 14rem) {
+    html[data-text-size='large'] .party-strip .character-portrait ~ .member-head > strong {
+      font-size: 14.5px;
+    }
+  }
 }
 
 /* A town's smallest cards have room for the numbers or a face, not both. */
@@ -171,8 +154,21 @@
   }
 }
 
-/* The map's and the dungeon's strip on a phone has a line each for the name and numbers. */
+/* The map's and the dungeon's strip on a phone has a line each for the name and numbers, and as
+   many cards to a row as leave room for the longest numbers. */
 @media (max-width: 760px) {
+  .exploration-party .party-strip ul:has(> li > .character-portrait) {
+    /* Upright, long numbers shrink a little first, so three still share a row. */
+    --card: calc(var(--numbers) * 0.3rem + 8px);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card)), 1fr));
+  }
+
+  @media (orientation: landscape) {
+    .exploration-party .party-strip ul:has(> li > .character-portrait) {
+      --card: calc(var(--numbers) * 0.34rem + 8px);
+    }
+  }
+
   .exploration-party .party-strip li:has(> .character-portrait) {
     grid-template-columns: auto minmax(0, 1fr) auto;
     padding: 2px;
@@ -192,6 +188,10 @@
     line-height: 15px;
   }
 
+  .exploration-party .party-strip .character-portrait ~ .member-head > .slot-stats {
+    font-size: min(0.76rem, (100cqi - 29px) / var(--numbers) / 0.45);
+  }
+
   .exploration-party .party-strip .character-portrait ~ .hp-bar {
     height: 5px;
     margin-bottom: 0;
@@ -207,6 +207,7 @@
 
     .exploration-party .party-strip .character-portrait ~ .member-head > .slot-stats {
       grid-column: 1 / -1;
+      font-size: min(0.76rem, 100cqi / var(--numbers) / 0.45);
       line-height: max(13px, 0.84rem);
     }
 
