@@ -87,7 +87,7 @@ export function riderProblem(
 ): string | null {
   const m = mountById(w, mountId);
   const problem = stableProblem(w);
-  if (problem || memberId === null) return problem;
+  if (problem || memberId === null || riderOf(w, m)?.id === memberId) return problem;
   const who = alive(w).find((x) => x.id === memberId);
   if (!who) throw new Error(`no living member ${memberId}`);
   const t = mountType(data, m.type);
@@ -202,7 +202,7 @@ export function releaseProblem(w: World, id: string): string | null {
   return problem ?? (m.inventory.length > 0 ? `Take ${m.name}'s load first.` : null);
 }
 
-/** Sets a mount loose anywhere above ground, once its load is taken off. */
+/** Sets loose an unladen animal; a mount, only above ground and out of encounters. */
 export function releaseMount(w: World, data: GameData, id: string): TownResult {
   const problem = releaseProblem(w, id);
   if (problem) return no(problem);

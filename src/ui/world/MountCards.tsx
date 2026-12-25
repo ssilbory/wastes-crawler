@@ -7,7 +7,7 @@ import { animalGroups, type AnimalView } from '../../render/mounts-view.ts';
 import { data } from '../builder/data.ts';
 import { Pages } from '../Pages.tsx';
 import { useOpenLine } from './ItemLine.tsx';
-import { MountCard } from './MountCard.tsx';
+import { MountCard, type Refusal } from './MountCard.tsx';
 
 /** All that a refusal can turn on, so that one is only shown while it still holds. */
 const standing = (w: World) =>
@@ -29,7 +29,7 @@ export function MountCards(props: {
 }) {
   const w = props.world;
   const lines = useOpenLine();
-  const [problem, setProblem] = useState<{ id: string; text: string; at: string } | null>(null);
+  const [problem, setProblem] = useState<(Refusal & { id: string; at: string }) | null>(null);
   const refused = problem && problem.at === standing(w) ? problem : null;
   const groups = animalGroups(w, data);
   const ids = () => animalGroups(w, data).flatMap((g) => g.animals.map((a) => a.id));
@@ -42,7 +42,7 @@ export function MountCards(props: {
   const run = (id: string, act: () => TownResult) => {
     const at = ids().indexOf(id);
     const r = act();
-    setProblem(r.ok ? null : { id, text: r.reason, at: standing(w) });
+    setProblem(r.ok ? null : { id, text: r.reason, at: standing(w), n: (problem?.n ?? 0) + 1 });
     if (r.ok) {
       const left = ids();
       const next = left[Math.min(at, left.length - 1)];
@@ -55,7 +55,7 @@ export function MountCards(props: {
       {props.heading}
       {groups.length === 0 && <p class="hint">{props.empty}</p>}
       {groups.length > 0 && (
-        <Pages label={props.label} follow>
+        <Pages label="Animals" follow>
           {groups.map((g) => (
             <section key={g.title}>
               <div class="place-group">
@@ -69,7 +69,7 @@ export function MountCards(props: {
                     world={w}
                     animal={a}
                     lines={lines}
-                    problem={refused?.id === a.id ? refused.text : null}
+                    problem={refused?.id === a.id ? refused : null}
                     onRider={(to) => run(a.id, () => setRider(w, data, a.id, to))}
                   >
                     {props.parting(a, (act) => run(a.id, act))}

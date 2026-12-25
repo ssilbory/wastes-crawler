@@ -159,6 +159,17 @@ describe('who can ride', () => {
     expect(choices(w, goat.id)).not.toHaveProperty('Fizzwick');
   });
 
+  it('has nothing against the one in the saddle, however the animal is loaded', () => {
+    const w = stable();
+    const goat = mount(w, 'Riding Goat');
+    expect(setRider(w, data, goat.id, member(w, 'Snag').id)).toEqual({ ok: true });
+    goat.inventory = water(4);
+    const snag = () => riderChoices(w, data, goat.id).find((c) => c.name === 'Snag');
+    expect(snag()).toMatchObject({ riding: true, on: null, problem: null });
+    w.dungeon = {} as World['dungeon'];
+    expect(snag()).toMatchObject({ riding: true, problem: 'The mounts wait at the entrance.' });
+  });
+
   it('refuses the rider of a companion, by its name', () => {
     const w = stable();
     const snag = member(w, 'Snag');

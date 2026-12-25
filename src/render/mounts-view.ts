@@ -101,17 +101,18 @@ export function animalGroups(w: World, data: GameData): AnimalGroup[] {
   return groups.filter((g) => g.animals.length > 0);
 }
 
-/** Each living member as a rider for this mount: setRider would do, or refuse, just this. */
+/** Each living member as a rider for this mount, with what setRider would say. */
 export function riderChoices(w: World, data: GameData, mountId: string): RiderChoice[] {
   return w.members
     .filter((m) => !m.dead)
     .map((m) => {
       const on = mountOf(w, m.id);
+      const riding = on?.id === mountId;
       return {
         id: m.id,
         name: m.character.name,
-        riding: on?.id === mountId,
-        on: on && on.id !== mountId ? on.name : null,
+        riding,
+        on: on && !riding ? on.name : null,
         problem: riderProblem(w, data, mountId, m.id),
       };
     });
