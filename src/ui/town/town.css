@@ -73,16 +73,6 @@
   margin-right: auto;
 }
 
-.stable-animal {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.mount-figure {
-  flex: none;
-}
-
 .level-backdrop {
   position: fixed;
   inset: 0;

@@ -72,32 +72,46 @@ function stableProblem(w: World): string | null {
   return null;
 }
 
-/** Puts a member on a mount, or with null takes its rider off. */
+const mountById = (w: World, id: string): Mount => {
+  const m = w.mounts.find((x) => x.id === id);
+  if (!m) throw new Error(`no mount ${id}`);
+  return m;
+};
+
+/** Why setRider would refuse, in its words, or null when it would not. Changes nothing. */
+export function riderProblem(
+  w: World,
+  data: GameData,
+  mountId: string,
+  memberId: string | null,
+): string | null {
+  const m = mountById(w, mountId);
+  const problem = stableProblem(w);
+  if (problem || memberId === null) return problem;
+  const who = alive(w).find((x) => x.id === memberId);
+  if (!who) throw new Error(`no living member ${memberId}`);
+  const t = mountType(data, m.type);
+  const name = who.character.name;
+  if (sizeOf(data, who) === 'large') return `${name} is a centaur and rides no one.`;
+  if (!rides(data, who, t)) return `${m.name} can't carry ${name}.`;
+  if (who.companion?.ridden) return `${name} rides ${who.companion.name}; get down first.`;
+  if (load(data, m) > t.loadRidden)
+    return `${m.name} carries too much to take a rider; lighten it to ${t.loadRidden}.`;
+  return null;
+}
+
+/** Puts a member on a mount, off any other they ride, or with null takes its rider off. */
 export function setRider(
   w: World,
   data: GameData,
   mountId: string,
   memberId: string | null,
 ): TownResult {
-  const m = w.mounts.find((x) => x.id === mountId);
-  if (!m) throw new Error(`no mount ${mountId}`);
-  const problem = stableProblem(w);
+  const problem = riderProblem(w, data, mountId, memberId);
   if (problem) return no(problem);
-  if (memberId === null) {
-    m.rider = null;
-    return OK;
-  }
-  const who = alive(w).find((x) => x.id === memberId);
-  if (!who) throw new Error(`no living member ${memberId}`);
-  const t = mountType(data, m.type);
-  const name = who.character.name;
-  if (sizeOf(data, who) === 'large') return no(`${name} is a centaur and rides no one.`);
-  if (!rides(data, who, t)) return no(`${m.name} can't carry ${name}.`);
-  if (who.companion?.ridden) return no(`${name} rides ${who.companion.name}; get down first.`);
-  if (load(data, m) > t.loadRidden)
-    return no(`${m.name} carries too much to take a rider; lighten it to ${t.loadRidden}.`);
-  for (const other of w.mounts) if (other.rider === memberId) other.rider = null;
-  m.rider = memberId;
+  if (memberId !== null)
+    for (const other of w.mounts) if (other.rider === memberId) other.rider = null;
+  mountById(w, mountId).rider = memberId;
   return OK;
 }
 
@@ -181,12 +195,18 @@ export function sellMount(w: World, data: GameData, id: string): TownResult {
   return OK;
 }
 
+/** Why releaseMount would refuse, in its words, or null. Changes nothing. */
+export function releaseProblem(w: World, id: string): string | null {
+  const m = owned(w, id);
+  const problem = 'kind' in m ? null : stableProblem(w);
+  return problem ?? (m.inventory.length > 0 ? `Take ${m.name}'s load first.` : null);
+}
+
 /** Sets a mount loose anywhere above ground, once its load is taken off. */
 export function releaseMount(w: World, data: GameData, id: string): TownResult {
+  const problem = releaseProblem(w, id);
+  if (problem) return no(problem);
   const m = owned(w, id);
-  const problem = stableProblem(w);
-  if (problem && !('kind' in m)) return no(problem);
-  if (m.inventory.length > 0) return no(`Take ${m.name}'s load first.`);
   letGo(w, m);
   note(w, `${m.name} is set loose and wanders off into the wastes.`);
   return OK;

@@ -5,13 +5,18 @@ import { dropGear, giveGear, moveGear } from '../../game/world/inventory.ts';
 import { salvageGear } from '../../game/world/salvage.ts';
 import type { TownResult } from '../../game/world/services.ts';
 import type { World } from '../../game/world/types.ts';
-import { inventoryView, type GearLine, type GearPlace } from '../../render/inventory-view.ts';
-import type { LoadBar } from '../../render/load-view.ts';
+import {
+  inventoryView,
+  lineDetail,
+  type GearLine,
+  type GearPlace,
+} from '../../render/inventory-view.ts';
 import { data } from '../builder/data.ts';
 import { Pages } from '../Pages.tsx';
 import { GearActions } from './GearActions.tsx';
 import { PlaceMark } from './ItemIcon.tsx';
 import { ItemLine, useOpenLine } from './ItemLine.tsx';
+import { LoadBar } from './LoadBar.tsx';
 import { StashLines } from './StashPanel.tsx';
 
 const EMPTY: Record<ItemLocation, string> = {
@@ -64,7 +69,7 @@ export function InventoryPanel(props: { world: World; memberId: string; onChange
                   icon={line.icon}
                   mark={line.mark}
                   name={line.name}
-                  detail={[line.mark.magic && 'Magic', line.stats].filter(Boolean).join(' · ')}
+                  detail={lineDetail(line)}
                   count={line.quantity}
                   load={line.encumbrance}
                   place={line.location}
@@ -115,29 +120,7 @@ function PlaceHead({ place }: { place: GearPlace }) {
       <h3 class="place-head">
         <PlaceMark place={place.location} /> {place.location}
       </h3>
-      {place.bar ? <Bar bar={place.bar} /> : <span class="hint">Counts as readied</span>}
+      {place.bar ? <LoadBar bar={place.bar} /> : <span class="hint">Counts as readied</span>}
     </div>
-  );
-}
-
-/** The load in words, and as a bar whose hatched part is what the note tells of. */
-function Bar({ bar }: { bar: LoadBar }) {
-  return (
-    <>
-      <span class="place-load">
-        {bar.text}
-        {bar.over && <strong class="warning"> {bar.over}</strong>}
-      </span>
-      <span class={bar.over ? 'load-bar over' : 'load-bar'} aria-hidden="true">
-        <span class="own" style={{ width: `${bar.own}%` }} />
-        <span class="other" style={{ width: `${bar.other}%` }} />
-        {bar.limit !== null && <span class="limit" style={{ left: `${bar.limit}%` }} />}
-      </span>
-      {bar.note && (
-        <span class="hint">
-          <span class="load-key" aria-hidden="true" /> {bar.note}
-        </span>
-      )}
-    </>
   );
 }

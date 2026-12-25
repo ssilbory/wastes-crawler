@@ -63,6 +63,27 @@ export interface InventoryView {
   salvager: { name: string } | { why: string };
 }
 
+/** One line of a pack, whoever carries it. */
+export function gearLine(data: GameData, e: InventoryEntry, index: number): GearLine {
+  const item = findItem(data, e.id);
+  return {
+    index,
+    name: lineLabel(data, e),
+    icon: entryIcon(data, e),
+    mark: itemMark(data, e),
+    quantity: e.quantity,
+    location: e.location,
+    encumbrance: item ? entryEncumbrance(data, item, e) : 0,
+    stats: lineStats(data, item, e.bonus ?? 0),
+    wearable: item !== undefined && canBeWorn(item),
+    salvage: salvageText(data, e),
+  };
+}
+
+/** What a line says under its name: that it is magic, and a weapon's or armor's numbers. */
+export const lineDetail = (line: GearLine): string =>
+  [line.mark.magic && 'Magic', line.stats].filter(Boolean).join(' · ');
+
 export function inventoryView(w: World, data: GameData, memberId: string): InventoryView | null {
   const m = w.members.find((x) => x.id === memberId);
   if (!m) return null;
@@ -70,21 +91,7 @@ export function inventoryView(w: World, data: GameData, memberId: string): Inven
   const party = partyLoad(w, data);
   const load = memberLoad(w, data, m, party);
   const stash = party.shares[m.id] ?? 0;
-  const lines = c.inventory.map((e, index): GearLine => {
-    const item = findItem(data, e.id);
-    return {
-      index,
-      name: lineLabel(data, e),
-      icon: entryIcon(data, e),
-      mark: itemMark(data, e),
-      quantity: e.quantity,
-      location: e.location,
-      encumbrance: item ? entryEncumbrance(data, item, e) : 0,
-      stats: lineStats(data, item, e.bonus ?? 0),
-      wearable: item !== undefined && canBeWorn(item),
-      salvage: salvageText(data, e),
-    };
-  });
+  const lines = c.inventory.map((e, index) => gearLine(data, e, index));
   const at = (location: ItemLocation) =>
     shownOrder(data, c.inventory, location).map((i) => lines[i] as GearLine);
   const worn = at('worn');

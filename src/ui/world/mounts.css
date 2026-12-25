@@ -1,0 +1,284 @@
+/* The party's animals (MountCards.tsx), in the stable and the Mounts window. Loaded after
+   inventory.css, whose lines, load bar and choices these cards share. */
+.mounts-panel {
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+
+.mounts-panel > h2 {
+  flex: none;
+}
+
+.mount-cards {
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mount-card {
+  margin-bottom: 6px;
+  padding: 5px 8px 7px;
+  background: var(--panel-sunk);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  break-inside: avoid;
+}
+
+.mount-card p {
+  margin: 0;
+}
+
+/* Too long for a page once open: it breaks between its lines, each piece in a frame of its own. */
+.mount-card.open {
+  border-color: var(--accent);
+  break-inside: auto;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* The picture's column is one width, so every bar starts and ends in line with the next card's. */
+.mount-top {
+  display: grid;
+  grid-template-areas:
+    'picture name'
+    'picture hp'
+    'picture load'
+    'foot foot'
+    'problem problem';
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 10px;
+  align-items: center;
+  break-inside: avoid;
+}
+
+.mount-card.open .mount-top {
+  break-after: avoid;
+}
+
+.mount-figure {
+  grid-area: picture;
+  width: 84px;
+  height: 60px;
+}
+
+.mount-name {
+  grid-area: name;
+  overflow-wrap: anywhere;
+}
+
+.mount-name small {
+  color: var(--muted);
+}
+
+.mount-hp {
+  grid-area: hp;
+}
+
+.mount-hp .hp-bar {
+  display: block;
+  max-width: none;
+}
+
+.mount-load {
+  grid-area: load;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 5px;
+  align-items: center;
+  margin-inline: -7px;
+  padding: 3px 6px;
+  text-align: left;
+}
+
+.mount-load .load-bar {
+  flex: 1 0 100%;
+  min-width: 0;
+  max-width: none;
+  height: 10px;
+}
+
+.mount-foot {
+  grid-area: foot;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.mount-rider {
+  display: flex;
+  flex: 1 1 8rem;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 1px 8px 1px 3px;
+  text-align: left;
+}
+
+.mount-rider > span {
+  position: relative;
+  overflow-wrap: anywhere;
+}
+
+.empty-saddle {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  opacity: 0.8;
+}
+
+.mount-problem {
+  grid-area: problem;
+}
+
+.mount-card .item-actions {
+  margin-top: 6px;
+  padding: 6px 0 0;
+  background: none;
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.mount-card .give-choices button {
+  min-height: 38px;
+}
+
+/* The one in the saddle, or the saddle itself while empty. */
+.mount-card [aria-pressed='true'] {
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+/* The reason stays as bright as the rest. */
+.mount-card .give-choices [aria-disabled='true'] {
+  opacity: 1;
+}
+
+.mount-card .give-choices [aria-disabled='true'] :is(img, svg, strong) {
+  opacity: 0.6;
+}
+
+@container (min-width: 30rem) {
+  .mount-top {
+    grid-template-areas:
+      'picture name foot'
+      'picture hp foot'
+      'picture load foot'
+      'problem problem problem';
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 13.5rem);
+  }
+}
+
+/* Room for the words beside their bars, which still start in line. */
+@container (min-width: 40rem) {
+  .mount-card {
+    padding-block: 4px;
+  }
+
+  .mount-top {
+    column-gap: 16px;
+  }
+
+  .mount-figure {
+    width: 112px;
+    height: 80px;
+  }
+
+  .mount-hp,
+  .mount-load {
+    display: grid;
+    grid-template-columns: 2.6rem 8.6rem minmax(0, 1fr);
+    gap: 5px;
+    align-items: center;
+  }
+
+  .mount-hp > :first-child {
+    grid-column: 1 / span 2;
+  }
+}
+
+/* The market beside the animals. With the height for it, they turn by pages instead of scrolling. */
+@media (min-width: 1100px) {
+  .town-main:has(> .mounts-panel) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+
+  .town-main:has(> .mounts-panel) .tavern-list li {
+    flex-wrap: nowrap;
+  }
+
+  .town-main:has(> .mounts-panel) .tavern-list button {
+    flex: none;
+  }
+}
+
+@media (min-width: 1100px) and (min-height: 820px) {
+  .town-main:has(> .mounts-panel) {
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+    overflow: hidden;
+  }
+
+  .town-main > .mounts-panel {
+    max-height: 100%;
+    overflow: hidden;
+  }
+}
+
+/* The window never scrolls: it is as tall as it needs, and past that the cards turn by pages. */
+.map-window > .pop-out-card:has(> [data-window='mounts']:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  width: min(46rem, 100%);
+  overflow: hidden;
+}
+
+[data-window='mounts']:not([hidden]) {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+[data-window='mounts'] > .mounts-panel {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.map-window-foot {
+  flex: none;
+}
+
+@media (max-width: 760px), (max-height: 600px) {
+  .map-window:has([data-window='mounts']:not([hidden])) {
+    padding: 6px;
+  }
+}
+
+/* A sideways phone: Close shares the row under the pages, and the dialog's own name is enough. */
+@media (max-height: 480px) {
+  [data-window='mounts'] > .mounts-panel > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .map-window > .pop-out-card:has(> [data-window='mounts']:not([hidden])) {
+    position: relative;
+  }
+
+  [data-window='mounts']:not([hidden]) ~ .map-window-foot {
+    position: absolute;
+    right: 14px;
+    bottom: 10px;
+    margin: 0;
+  }
+}

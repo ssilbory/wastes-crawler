@@ -34,6 +34,8 @@ export function useOpenLine() {
       next.current = id;
       setOpen(stay ? id : null);
     },
+    /** Without moving the focus, for a line that has gone. */
+    close: () => setOpen(null),
   };
 }
 export type OpenLine = ReturnType<typeof useOpenLine>;
@@ -48,7 +50,8 @@ export function ItemLine(props: {
   detail?: string | null;
   count: number;
   load: number;
-  place: Place;
+  /** Left out where a list has only the one place. */
+  place?: Place;
   lines?: OpenLine | undefined;
   children?: ComponentChildren;
 }) {
@@ -62,9 +65,9 @@ export function ItemLine(props: {
         {props.count > 1 && <span class="item-count"> × {props.count}</span>}
       </span>
       <span class="item-load">Load {props.load}</span>
-      <PlaceMark place={place} />
+      {place && <PlaceMark place={place} />}
       {props.detail && <small>{props.detail}</small>}
-      <span class="sr-only">{place === 'stash' ? 'in the party stash' : place}</span>
+      {place && <span class="sr-only">{place === 'stash' ? 'in the party stash' : place}</span>}
     </>
   );
   return (

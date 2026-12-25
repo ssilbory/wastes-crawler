@@ -1,4 +1,4 @@
-// A member's load as text and as the bars on the Readied and Stowed headings. Pure.
+// Loads as text and as bars: a member's, on the Readied and Stowed headings, and an animal's. Pure.
 import type { Load } from '../rules/encumbrance.ts';
 
 const PAST = { overloaded: 'Overloaded', 'too-heavy': 'Too heavy to move' } as const;
@@ -28,18 +28,18 @@ export interface LoadBar {
 }
 
 function bar(
-  load: Load,
   used: number,
   limit: number,
-  other: number,
-  note: (n: number) => string,
+  over: (by: number) => string | null,
+  other = 0,
+  note: ((n: number) => string) | null = null,
 ): LoadBar {
   const past = used - limit;
   const full = Math.max(used, limit, 1);
   return {
     text: past > 0 ? `${used} of ${limit}` : `${used} of ${limit}, ${-past} free`,
-    over: past > 0 ? overText(load, past) : null,
-    note: other > 0 ? note(other) : null,
+    over: past > 0 ? over(past) : null,
+    note: other > 0 && note ? note(other) : null,
     own: ((used - other) / full) * 100,
     other: (other / full) * 100,
     limit: past > 0 ? (limit / full) * 100 : null,
@@ -48,8 +48,24 @@ function bar(
 
 /** The Readied heading's bar. Worn armor and shields count toward it (Worn items). */
 export const readiedBar = (load: Load, worn: number): LoadBar =>
-  bar(load, load.readied, load.readiedLimit, worn, (n) => `Includes ${n} worn`);
+  bar(
+    load.readied,
+    load.readiedLimit,
+    (by) => overText(load, by),
+    worn,
+    (n) => `Includes ${n} worn`,
+  );
 
 /** The Stowed heading's bar, with the member's share of the party stash. */
 export const stowedBar = (load: Load, stash: number): LoadBar =>
-  bar(load, load.stowed, load.stowedLimit, stash, (n) => `Includes ${n} of the party stash`);
+  bar(
+    load.stowed,
+    load.stowedLimit,
+    (by) => overText(load, by),
+    stash,
+    (n) => `Includes ${n} of the party stash`,
+  );
+
+/** An animal's bar, against what it can carry now. A rider come back to life can put it past that. */
+export const animalBar = (used: number, limit: number): LoadBar =>
+  bar(used, limit, (by) => `Overloaded by ${by}`);

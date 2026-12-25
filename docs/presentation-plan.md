@@ -294,8 +294,7 @@ shows the settlement before any building projects. A site without a
 panorama keeps its compact skyline.
 
 The stable draws the party's own riding mounts, war mounts and pack
-beasts beside their names. The market list stays text-only. These
-figures share a scale for reuse in F7c.
+beasts beside their names. The market list stays text-only.
 
 ### F6a. Overland terrain and landmarks
 
@@ -417,6 +416,36 @@ page that holds the focused control.
 
 The stash, the Too laden popup, the shop, pack animals' loads, the
 workshop, the craftsman and the alchemist use the same icons.
+
+### F7c. Stable and mounts
+
+The stable and the Mounts window show each animal the party owns as a
+card: its picture, name and role, hit points, load, rider and actions.
+Riding and war mounts are under Waits outside, and pack beasts under Goes
+underground. The market list stays text-only, and an empty stable says so.
+
+The five animals are drawn at one scale. At half its hit points or less
+an animal shows scratches, and at a quarter or less a bandage too. Healing
+clears them. Hit points and load are always in words beside their bars,
+which line up from card to card. Load is measured against what the animal
+can carry now, with or without a rider.
+
+The rider's portrait and name are beside the animal, or an empty saddle.
+Tapping it lists every living member. It gives the game's reason beside
+anyone who can't ride and names the animal someone is on now. Picking them
+moves them across. A pack beast has no saddle.
+
+Tapping the load lists what the animal carries, in the inventory's icons
+and order. Loading and unloading stay in the shop. One card is open at a
+time.
+
+Set loose asks once more by the animal's name. Selling takes one tap. A
+refusal shows on the animal's card. In a dungeon the mounts show as
+waiting at the entrance, and nothing about them can change.
+
+The Mounts window never scrolls. Its cards turn by pages, and an open card
+breaks between its lines. The stable pages the same way on a tall, wide
+window and scrolls with the town elsewhere.
 
 ## V5: combat mechanics
 
