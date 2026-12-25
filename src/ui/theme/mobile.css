@@ -2,7 +2,7 @@
    phone-width rule lives here, in the one 760px block below, rather than in each screen's file. On
    a phone the world screens stop fitting the window and become one column that scrolls: the main
    view first, then the dock (the quarter's plans sit right under the map), then the journal. The
-   status bar, with the party in it, stays pinned at the top while the rest scrolls under it. */
+   status bar stays pinned at the top while the rest scrolls under it (town-bar.css, upright). */
 
 /* Touch: no double-tap zoom delay on controls, and text fields at 16px so iOS doesn't zoom the
    page when one takes focus. */

@@ -1,0 +1,53 @@
+/* The town on an upright phone (TownBar.tsx): the bar pins the name, purse, loot and way out, and
+   the picture, the news and the party scroll with the page. */
+.world-bar.slim-bar {
+  row-gap: 8px;
+
+  h1.date {
+    flex: 1 1 auto;
+    font-size: 1.5rem;
+  }
+
+  .bar-actions {
+    order: 0;
+  }
+
+  .bar-go {
+    flex: none;
+  }
+
+  /* Under the ☰ button, and wrapped rather than cut: nothing here scrolls sideways. */
+  .bar-status {
+    margin-left: -46px;
+    flex-wrap: wrap;
+    order: 1;
+    overflow: visible;
+  }
+
+  .bar-status > span {
+    flex: 0 1 auto;
+    height: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.town-front {
+  display: grid;
+  gap: 6px;
+
+  .town-skyline {
+    width: 100%;
+    height: auto;
+  }
+
+  .town-news {
+    display: grid;
+    gap: 4px;
+    font-size: 0.9rem;
+  }
+
+  :is(.town-news, .exploration-party):empty {
+    display: none;
+  }
+}

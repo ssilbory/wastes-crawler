@@ -29,10 +29,13 @@ export type Alert = {
   kind: 'strain' | 'quest' | 'inn' | 'siege' | 'craft';
   title: string;
   text: string;
+  /** Who a strain notice is about, and what they took: null when they have died of it. */
+  strain?: Taken;
 };
+export type Taken = { name: string; gained: number | null };
 
 /** One line in the strain window. */
-export type Entry = { title: string; text: string };
+export type Entry = { title: string; text: string; strain?: Taken | undefined };
 
 /** A notice on screen; the strain window holds every strain notice as an entry, newest first. */
 export type Shown = Alert & { id: number; entries?: Entry[] };
@@ -44,18 +47,19 @@ export const STRAIN_WINDOW = 'Strain';
  * Puts newly found notices on screen beside those already there (Sam's ask): every strain notice
  * goes into the one strain window, added to it if it is open, else opening it, so the player
  * dismisses strain once. Other notices stand on their own. At most `most` show, the oldest of the
- * others giving way first; the strain window stays until dismissed. Ids count on from `nextId`.
+ * others giving way first; the strain window stays until dismissed. Ids count on from `nextId`, and
+ * `newest` is the last to have come or grown.
  */
 export function addAlerts(
   shown: readonly Shown[],
   found: readonly Alert[],
   nextId: number,
   most: number,
-): { shown: Shown[]; nextId: number } {
+): { shown: Shown[]; nextId: number; newest: number } {
   let id = nextId;
   const strain = found
     .filter((a) => a.kind === 'strain')
-    .map(({ title, text }) => ({ title, text }));
+    .map(({ title, text, strain }) => ({ title, text, strain }));
   const others = found.filter((a) => a.kind !== 'strain').map((a) => ({ ...a, id: id++ }));
   const open = shown.find((a) => a.kind === 'strain');
   let out: Shown[] = [...shown];
@@ -77,8 +81,27 @@ export function addAlerts(
     const oldest = out.findIndex((a) => a.kind !== 'strain');
     out.splice(oldest, 1);
   }
-  return { shown: out, nextId: id };
+  const newest = others.at(-1) ?? out.find((a) => a.kind === 'strain');
+  return { shown: out, nextId: id, newest: newest?.id ?? -1 };
 }
+
+/** What a small window says of a notice in one line: "Strain: 5 members +1", or its title. */
+export function shortLine(alert: Shown): string {
+  const taken = (alert.entries ?? []).flatMap((e) => (e.strain ? [e.strain] : []));
+  if (taken.length === 0) return alert.title;
+  const died = [...new Set(taken.filter((t) => t.gained === null).map((t) => t.name))];
+  if (died.length > 1) return `${died.length} members have died`;
+  if (died.length === 1) return `${died[0]} has died`;
+  const total = new Map<string, number>();
+  for (const { name, gained } of taken) total.set(name, (total.get(name) ?? 0) + Number(gained));
+  const [most, least] = [Math.max(...total.values()), Math.min(...total.values())];
+  const who = total.size === 1 ? [...total.keys()][0] : `${total.size} members`;
+  return `Strain: ${who} ${most === least ? '' : `+${least} to `}+${most}`;
+}
+
+/** The notices found by one change, as a screen reader hears them, once. */
+export const spoken = (found: readonly Alert[]): string =>
+  found.map((a) => `${a.title}. ${a.text}`.trim()).join(' ');
 
 const timeOf = (w: World) => `${w.day}:${w.quarter}:${w.dungeon?.turn ?? ''}`;
 
@@ -123,7 +146,10 @@ function strainAlerts(before: AlertSnapshot, w: World, data: GameData): Alert[] 
     const was = before.members[m.id];
     if (!was || was.dead) return [];
     const name = m.character.name;
-    if (m.dead) return [{ kind: 'strain', title: `${name} has died`, text: lastNote(w, name) }];
+    if (m.dead) {
+      const text = lastNote(w, name);
+      return [{ kind: 'strain', title: `${name} has died`, text, strain: { name, gained: null } }];
+    }
     const gained = m.character.strain.value - was.strain;
     if (gained <= 0) return [];
     const max = memberSheet(data, m).strainMax;
@@ -133,6 +159,7 @@ function strainAlerts(before: AlertSnapshot, w: World, data: GameData): Alert[] 
         kind: 'strain',
         title: `${name}: +${gained} strain`,
         text: `Strain ${m.character.strain.value}/${max}.${broken}`,
+        strain: { name, gained },
       },
     ];
   });

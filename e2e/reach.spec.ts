@@ -52,7 +52,7 @@ for (const [width, height, text, change, rows] of [
   [568, 320, 'normal', '', 2],
   [667, 375, 'normal', EIGHT, 2],
   [320, 568, 'large', '', 3],
-  [568, 320, 'large', EIGHT, 2],
+  [568, 320, 'large', EIGHT, 1],
 ] as const)
   test(`keeps the party's numbers on their cards at ${width}x${height}, ${text} text, ${change ? 8 : 6} members`, async ({
     page,
@@ -62,6 +62,7 @@ for (const [width, height, text, change, rows] of [
     await beginWith(page, change);
     const cards = strip(page).getByRole('listitem');
     const tops = await cards.evaluateAll((all) => all.map((li) => (li as HTMLElement).offsetTop));
+    if (rows === 1) await expect(page.locator('.exploration-party')).toHaveClass(/\bfaces\b/);
     expect(new Set(tops).size).toBeGreaterThanOrEqual(rows);
     expect(await audit(page), 'the map').toEqual([]);
     // The tightest the dungeon gets: three actions and a warning under the view.
@@ -77,6 +78,44 @@ for (const [width, height, text, change, rows] of [
     await edit(page, FOES);
     await expect(page.getByRole('region', { name: 'Known foes' })).toBeVisible();
     expect(await audit(page), 'the encounter').toEqual([]);
+  });
+
+for (const [width, height, text, faces] of [
+  [320, 568, 'normal', false],
+  [320, 568, 'large', false],
+  [568, 320, 'normal', false],
+  [568, 320, 'large', true],
+  [667, 375, 'normal', false],
+  [667, 375, 'large', true],
+] as const)
+  test(`keeps the Frail mark on a ${faces ? 'face' : 'card'} with the longest numbers at ${width}x${height}, ${text} text`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    if (text === 'large') await large(page);
+    await beginWith(
+      page,
+      `for (const m of save.members) {
+        Object.assign(m.character.hp, { current: 98, max: 99 });
+        m.character.strain.value = 10;
+      }
+      save.members[2].frail = true;`,
+    );
+    const card = strip(page).getByRole('listitem').nth(2);
+    await expect(page.locator('.exploration-party.faces')).toHaveCount(faces ? 1 : 0);
+    await expect(card.locator('.face-mark')).toBeVisible({ visible: faces });
+    // The row of faces marks it with a "!", and leaves the name to screen readers.
+    const marks = faces ? '.character-portrait, .face-mark' : 'strong, .frail-mark > [aria-hidden]';
+    const past = await card.evaluate((li, marks) => {
+      const [box, ...parts] = [li, ...li.querySelectorAll(marks)];
+      const [left, right] = [box?.getBoundingClientRect().left, box?.getBoundingClientRect().right];
+      return parts.map((el) => {
+        const r = el.getBoundingClientRect();
+        return Math.round(Math.max(0, r.right - Number(right), Number(left) - r.left));
+      });
+    }, marks);
+    expect(past).toEqual([0, 0]);
+    expect(await audit(page)).toEqual([]);
   });
 
 test('goes back to the button that opened the plan', async ({ page }) => {

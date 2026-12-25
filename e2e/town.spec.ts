@@ -84,7 +84,7 @@ test('shows the Rubblegate gatehouse above the services', async ({ page }, testI
   await checkStreetMotion(heading, '.gate-walker');
   await expect(heading).toHaveScreenshot('rubblegate-desktop.png');
   await page.setViewportSize({ width: 390, height: 680 });
-  await expect(heading).toHaveScreenshot('rubblegate-phone.png');
+  await expect(page.locator('.town-panorama')).toHaveScreenshot('rubblegate-phone.png');
   for (const [width, height] of [
     [320, 568],
     [568, 320],
@@ -298,10 +298,12 @@ test('plays the common room for the party’s lodging', async ({ page }) => {
   await show.getByRole('combobox', { name: 'Performer' }).selectOption({ index: 1 });
   await show.getByRole('button', { name: "Play for the party's lodging" }).click();
   expect(await readJournal(page)).toMatch(/Grukk plays (to a cold room|the common room)/);
-  // A notice pops up beside the screen to say how it went.
-  await expect(
-    page.getByRole('status', { name: /^(A cold room|A good night at the inn)$/ }),
-  ).toContainText(/Grukk plays (to a cold room|the common room)/);
+  // A notice says how it went, and a screen reader hears it in full.
+  const title = /^(A cold room|A good night at the inn)$/;
+  const told = /Grukk plays (to a cold room|the common room)/;
+  await expect(page.locator('.toast-spoken')).toContainText(told);
+  await page.getByRole('button', { name: title }).click();
+  await expect(page.getByRole('group', { name: title })).toContainText(told);
 });
 
 test('buys a round for a rumor, and the map marks the way down', async ({ page }, testInfo) => {

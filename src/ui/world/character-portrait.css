@@ -112,8 +112,8 @@
   }
 }
 
-/* Large text keeps its full size: a narrow card grows for its two lines. A phone's town bar is
-   pinned over the page, so its cards stay small. */
+/* Large text keeps its full size: a narrow card grows for its two lines. A sideways
+   phone's town bar is pinned over the page, so its cards stay small. */
 @media (min-width: 761px) {
   @container (width < 14rem) {
     html[data-text-size='large'] .party-strip .character-portrait ~ .member-head > strong {
@@ -197,6 +197,17 @@
     margin-bottom: 0;
   }
 
+  /* The big F goes by the name, where it stays on the card. */
+  .exploration-party .party-strip .character-portrait ~ .member-head .frail-mark {
+    position: absolute;
+    top: 13px;
+    right: 4px;
+  }
+
+  .exploration-party .party-strip li:has(.frail-mark) strong {
+    padding-right: 14px;
+  }
+
   /* Too narrow for the numbers beside the face: they go under it, across the card. */
   @container (width < 8.5rem) {
     .exploration-party .party-strip .character-portrait {
@@ -209,17 +220,6 @@
       grid-column: 1 / -1;
       font-size: min(0.76rem, 100cqi / var(--numbers) / 0.45);
       line-height: max(13px, 0.84rem);
-    }
-
-    /* The big F goes by the name, where it stays on the card. */
-    .exploration-party .party-strip .character-portrait ~ .member-head .frail-mark {
-      position: absolute;
-      top: 13px;
-      right: 4px;
-    }
-
-    .exploration-party .party-strip li:has(.frail-mark) strong {
-      padding-right: 14px;
     }
 
     .exploration-party .party-strip .character-portrait ~ .hp-bar {

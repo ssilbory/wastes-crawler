@@ -2,17 +2,14 @@ import { useRef, useState } from 'preact/hooks';
 import type { RosterEntry } from '../../game/character/roster.ts';
 import type { TownResult } from '../../game/world/services.ts';
 import type { World } from '../../game/world/types.ts';
-import { crowns, lootText, tradeText } from '../../render/town-view.ts';
 import { data } from '../builder/data.ts';
-import { PartyButtons, type PartyScreen } from '../world/PartyButtons.tsx';
+import type { PartyScreen } from '../world/PartyButtons.tsx';
 import { JournalPanel } from '../world/JournalPanel.tsx';
-import { raidedText } from '../../render/setting-view.ts';
 import { usePinnedEdges } from './pinned-edges.ts';
 import { SidePanel } from './SidePanel.tsx';
-import { blockadeText, heldText, shutView, stormView } from '../../render/siege-view.ts';
+import { heldText, shutView, stormView } from '../../render/siege-view.ts';
 import { storm } from '../../game/world/storm.ts';
-import { PartyPanel } from '../world/PartyPanel.tsx';
-import { TownSkyline } from './TownSkyline.tsx';
+import { TownBar } from './TownBar.tsx';
 import { QuestsTab } from './QuestsTab.tsx';
 import { ServicesTab } from './ServicesTab.tsx';
 import { ShopTab } from './ShopTab.tsx';
@@ -47,7 +44,7 @@ const TABS = {
 } as const;
 export type Tab = keyof typeof TABS;
 
-/** Runs a town action and shows its refusal, or a success message when it returns one. */
+/** Runs a town action and shows its refusal, or a message when it has one: why a sale stopped short. */
 export type Act = (action: () => TownResult | string) => void;
 
 /** The town hub (docs/rules-adaptation.md, Towns in Phase 6a). */
@@ -90,39 +87,19 @@ export function TownScreen(props: {
   usePinnedEdges(page, bar, answer);
   const act: Act = (action) => {
     const r = action();
-    setMessage(typeof r === 'string' ? r : r.ok ? null : r.reason);
+    setMessage(typeof r === 'string' ? r : r.ok ? (r.note ?? null) : r.reason);
     props.onChange();
   };
   return (
     <div ref={page} class="world town">
-      <div ref={bar} class="world-bar">
-        <h1 class="date town-title">
-          <span>{town.name}</span>
-          <TownSkyline town={town} region={w.region} />
-        </h1>
-        <div class="bar-status">
-          <span>Purse: {crowns(w.purse)}</span>
-          <span>Loot: {lootText(w.loot)}</span>
-          {blockadeText(w, town.id) && <span class="raided">{blockadeText(w, town.id)}</span>}
-          {held && <span class="raided">{held}</span>}
-          {raidedText(w, town.id) && <span class="raided">{raidedText(w, town.id)}</span>}
-          {tradeText(w, data) && <span class="trade">{tradeText(w, data)}</span>}
-        </div>
-        <span class="bar-actions">
-          {/* A phone finds these in the ☰ menu instead (mobile.css). */}
-          {!partyless && (
-            <span class="bar-party">
-              <PartyButtons onOpen={props.onOpen} />
-            </span>
-          )}
-          {!partyless && (
-            <button type="button" class="create bar-go" onClick={props.onLeave}>
-              Back to the map
-            </button>
-          )}
-        </span>
-        {w.members.length > 0 && <PartyPanel members={w.members} strip />}
-      </div>
+      <TownBar
+        bar={bar}
+        world={w}
+        town={town}
+        held={held}
+        onOpen={props.onOpen}
+        onLeave={props.onLeave}
+      />
       {partyless && (
         <p class="errors party-lost" role="alert">
           The party is lost. Gather a new one here at the tavern: recruit from the roster, or make

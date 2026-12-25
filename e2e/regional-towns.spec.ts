@@ -46,8 +46,9 @@ for (const region of regions) {
       await page.setViewportSize({ width: 320, height: 568 });
       await expect(heading).toBeInViewport({ ratio: 1 });
       await expect(page.getByRole('tab', { name: 'Inn and healer' })).toBeInViewport({ ratio: 1 });
-      await heading.screenshot({ path: info.outputPath(id + '-phone.png') });
-      if (featured) await expect(heading).toHaveScreenshot(id + '-phone.png');
+      const picture = page.locator('.town-panorama');
+      await picture.screenshot({ path: info.outputPath(id + '-phone.png') });
+      if (featured) await expect(picture).toHaveScreenshot(id + '-phone.png');
     }
   });
 }

@@ -230,7 +230,7 @@ test('shows a notice on picking up a quest item', async ({ page }) => {
     `save.quests['barrow-torc'] = { status: 'active', step: 2, acceptedDay: 0 };
      Object.assign(save.dungeon, { at: { x: 4, y: 0 }, facing: 'e' });`,
   );
-  const notice = page.getByRole('status', { name: 'Quest item found' });
+  const notice = page.getByRole('group', { name: 'Quest item found' });
   await expect(notice).toBeHidden();
   await page.getByRole('button', { name: 'Forward' }).click();
   await expect(notice).toContainText(
