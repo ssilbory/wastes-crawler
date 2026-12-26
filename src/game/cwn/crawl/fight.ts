@@ -60,6 +60,7 @@ export function sentryCombatant(data: CwnData, s: CrawlSentry): Combatant {
   };
   return {
     ...base(s.id, s.name, 'enemy', 'machine', 'close'),
+    look: { from: 'sentry', id: s.id },
     hp: s.hp,
     maxHp: s.hp,
     soak: 0,

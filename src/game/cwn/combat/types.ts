@@ -15,6 +15,7 @@ import type { BattleEvent } from './events.ts';
 import type { Biomonitor, HeatCells, ShockBurst } from './gear-kit.ts';
 import type { GracedKit, ReflexKit } from './graced-kit.ts';
 import type { WandKit } from './item-kit.ts';
+import type { Look } from './look.ts';
 import type { MoraleChecks } from './morale.ts';
 import type { Arrival, Runner, Wave } from './waves.ts';
 import type { ZombieKit } from './zombie-kit.ts';
@@ -248,6 +249,8 @@ export interface Combatant {
   /** A vehicle's Armor, taken off damage after Traumatic Hits (2.4.8). */
   armor: number;
   immunity: 'none' | 'heavy-only' | 'tank';
+  /** What it was built from, for drawing it; absent on operators, drones, spirits, and vehicles. */
+  look?: Look;
   /** A vehicle's SRD model, for drawing it (src/render/cwn-field.ts). */
   model?: string;
   /** A vehicle's Speed, added to its driver's checks (3.9.0). */

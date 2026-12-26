@@ -25,20 +25,25 @@ export interface CwnAttackInput {
   targetAc: number;
 }
 
+const attackTotal = (input: CwnAttackInput): number =>
+  input.attackBonus +
+  input.attributeModifier +
+  (input.skill ?? CWN_UNTRAINED_ATTACK) +
+  (input.modifier ?? 0);
+
 /** 2.4.5: d20 plus bonuses, at or over the AC; natural rolls have no special effect. */
 export function cwnAttack(
   rng: Rng,
   input: CwnAttackInput,
 ): { natural: number; score: number; hit: boolean } {
   const natural = rollDie(rng, 20);
-  const score =
-    natural +
-    input.attackBonus +
-    input.attributeModifier +
-    (input.skill ?? CWN_UNTRAINED_ATTACK) +
-    (input.modifier ?? 0);
+  const score = natural + attackTotal(input);
   return { natural, score, hit: score >= input.targetAc };
 }
+
+/** 2.4.5: how many of the d20's faces hit, from 0 to 20. */
+export const cwnHittingFaces = (input: CwnAttackInput): number =>
+  Math.max(0, Math.min(20, 21 + attackTotal(input) - input.targetAc));
 
 /** 2.4.6.3: the usual Trauma Target of an unarmored human. */
 export const BASE_TRAUMA_TARGET = 6;
