@@ -1,9 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
+import { createRng } from '../src/rules/rng.ts';
 import { beginWith } from './inventory.ts';
 import { largeText } from './settings.ts';
 
 // Presentation F8a: on an upright phone the newest log line shows over the orders.
+// The seed is of a fight that outlasts the three orders given: chance could end it sooner.
 const FOES = `
+  save.rng = ${JSON.stringify(createRng('latest-6').state())};
   save.encounter = { enemies: [['barrow-rat', 'barrow-rat'], ['gnawing-dead']], nature: 'hostile',
     reaction: 'expected', parleyed: false, captive: null, offer: null, quest: null, hostile: true,
     spotted: true, text: 'The dead bar the way.' };`;

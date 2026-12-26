@@ -235,6 +235,22 @@ test('Escape closes the open list and nothing under it', async ({ page }) => {
   await expect(menu).toHaveCount(0);
 });
 
+test('Escape closes the menu from the moment it shows', async ({ page }) => {
+  await page.goto('/#/title');
+  const menu = page.getByRole('navigation', { name: 'Sections' });
+  await button(page, 'Menu').evaluate((el) => {
+    new MutationObserver((_, seen) => {
+      if (!document.querySelector('.app-menu-list')) return;
+      seen.disconnect();
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      document.body.dataset.pressed = 'true';
+    }).observe(document.body, { childList: true, subtree: true });
+    (el as HTMLElement).click();
+  });
+  await expect(page.locator('body')).toHaveAttribute('data-pressed', 'true');
+  await expect(menu).toHaveCount(0);
+});
+
 test('leaves a roomy window its full notices', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await strain(page);
