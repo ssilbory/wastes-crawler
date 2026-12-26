@@ -20,9 +20,9 @@ export interface Part {
 
 export type PersonView = Extract<FigureView, { kind: 'person' }>;
 
-const fill = (d: string): Part => ({ kind: 'fill', d });
-const line = (d: string, width = 2): Part => ({ kind: 'line', d, width });
-const cut = (d: string, width = 1): Part => ({ kind: 'cut', d, width });
+export const fill = (d: string): Part => ({ kind: 'fill', d });
+export const line = (d: string, width = 2): Part => ({ kind: 'line', d, width });
+export const cut = (d: string, width = 1): Part => ({ kind: 'cut', d, width });
 
 /** A circle as a path, so every part is a path. */
 export const ring = (cx: number, cy: number, r: number) =>
