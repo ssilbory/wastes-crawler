@@ -60,6 +60,12 @@ export function readPlan(
 
 export const waveComing = (b: Battle): boolean => (b.waves ?? []).length > 0;
 
+/** A fight on foot: no vehicle in it, wrecked ones included, and none in a wave still to come. */
+export const onFoot = (b: Battle): boolean =>
+  ![...b.combatants, ...(b.waves ?? []).flatMap((w) => w.combatants)].some(
+    (c) => c.kind === 'vehicle',
+  );
+
 /** Between waves: no one stands against this combatant, so there is no one to close with. */
 export const betweenWaves = (b: Battle, c: Combatant): boolean =>
   waveComing(b) && !b.combatants.some((x) => x.side !== c.side && isUp(x));

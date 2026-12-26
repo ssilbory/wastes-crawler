@@ -164,6 +164,7 @@ export function creatureCombatant(
   const hp = convertedHp(l.hd, c.zombie?.undead === true);
   return {
     ...base(`${c.id}-${index}`, `${c.name} ${index + 1}`, 'enemy', 'npc', band),
+    look: { from: 'creature', id: c.id },
     hp,
     maxHp: hp,
     soak: c.soak + (armor?.soak ?? 0),

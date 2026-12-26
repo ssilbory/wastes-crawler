@@ -23,6 +23,7 @@
     "sim": "tsx tools/sim/index.ts",
     "economy": "tsx tools/economy.ts",
     "balance": "tsx tools/balance.ts",
+    "chrome:fights": "tsx tools/chrome-fights.ts",
     "raids": "tsx tools/raids.ts",
     "factions": "tsx tools/factions.ts",
     "playtest": "tsx tools/playtest.ts",

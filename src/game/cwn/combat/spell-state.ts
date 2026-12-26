@@ -39,12 +39,20 @@ export function spellBonus(b: Battle, c: Combatant): number {
   return bless - curse + (s.favor ?? 0);
 }
 
+const foreseen = (c: Combatant): number => c.dayUses['combat-precognition'] ?? 0;
+
+/** The Strain Combat Precognition would take to roll a miss again now, or null if it can't. */
+export function foresightStrain(c: Combatant): number | null {
+  const strain = precognitionStrain(foreseen(c));
+  return c.spell.precog && canStrain(c, strain) ? strain : null;
+}
+
 /** Combat Precognition: a missed hit is rolled again, for growing Strain each use that day. */
 export function foresee(b: Battle, c: Combatant): boolean {
-  const used = c.dayUses['combat-precognition'] ?? 0;
-  if (!c.spell.precog || !canStrain(c, precognitionStrain(used))) return false;
-  addStrain(c, precognitionStrain(used));
-  c.dayUses = { ...c.dayUses, 'combat-precognition': used + 1 };
+  const strain = foresightStrain(c);
+  if (strain === null) return false;
+  addStrain(c, strain);
+  c.dayUses = { ...c.dayUses, 'combat-precognition': foreseen(c) + 1 };
   b.log.push(`${c.name} saw that miss coming and tries again.`);
   return true;
 }

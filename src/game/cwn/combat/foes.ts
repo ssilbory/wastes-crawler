@@ -55,6 +55,7 @@ export function npcCombatant(data: CwnData, npc: Npc, index: number, band: Band)
     });
   return {
     ...base(`${npc.id}-${index}`, `${npc.name} ${index + 1}`, 'enemy', 'npc', band),
+    look: { from: 'npc', id: npc.id },
     hp: npc.hp,
     maxHp: npc.hp,
     soak: npc.soak,
@@ -175,6 +176,7 @@ export function machineCombatant(
   const hit = autonomousAttackBonus(stats.targetingLogic, 1, null);
   return {
     ...base(`${machine.id}-${index}`, `${machine.name} ${index + 1}`, 'enemy', 'machine', band),
+    look: { from: 'machine', id: machine.id },
     hp: stats.hp,
     maxHp: stats.hp,
     soak: 0,
