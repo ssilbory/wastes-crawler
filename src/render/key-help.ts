@@ -72,12 +72,17 @@ export function crawlKeys(settings: Pick<Settings, 'keys'>): KeyRow[] {
   ];
 }
 
-/** What a key does in a Chrome fight (BattleView.tsx): next of the crew, next weapon, or an order. */
+/**
+ * What a key does in a Chrome fight (BattleView.tsx): next of the crew, next weapon, an order, or
+ * Done or Wait.
+ */
 export function chromeFightKey(
   key: string,
-): { flip: -1 | 1 } | { weapon: -1 | 1 } | { order: number } | null {
+): { flip: -1 | 1 } | { weapon: -1 | 1 } | { order: number } | { turn: 'done' | 'wait' } | null {
   if (key === 'ArrowLeft' || key === 'ArrowRight') return { flip: key === 'ArrowLeft' ? -1 : 1 };
   if (key === 'ArrowUp' || key === 'ArrowDown') return { weapon: key === 'ArrowUp' ? -1 : 1 };
+  if (key.toLowerCase() === 'd') return { turn: 'done' };
+  if (key.toLowerCase() === 'w') return { turn: 'wait' };
   const order = ORDER_KEYS.indexOf(key);
   return order >= 0 ? { order } : null;
 }
@@ -90,5 +95,7 @@ export const CHROME_FIGHT_KEYS: readonly KeyRow[] = [
   },
   { keys: 'Up and Down arrows', does: 'Pick the previous or next weapon' },
   { keys: 'Left and Right arrows', does: 'Flip to the previous or next of the crew' },
+  { keys: 'D', does: 'Done: finish with this operator and go to the next' },
+  { keys: 'W', does: 'Wait: stop the turn from ending by itself' },
   HELP,
 ];

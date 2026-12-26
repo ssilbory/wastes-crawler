@@ -1,14 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  actorsOf,
-  chipOf,
-  detailOf,
-  fieldSide,
-  hpOf,
-  nextActor,
-  outOf,
-  whoActs,
-} from '../../src/render/cwn-field.ts';
+import { chipOf, detailOf, fieldSide, hpOf, outOf } from '../../src/render/cwn-field.ts';
 import { FIELD_ART } from '../../src/render/field-art.ts';
 import { battle, fighter, foe, weapon } from '../game/cwn/combat/helpers.ts';
 
@@ -99,45 +90,6 @@ describe('the field', () => {
     expect(detailOf(b, ganger)).toBe(
       'Ganger · far · HP 0/10 · in Motorcycle 1 · Heavy Pistol 8/8 · dead',
     );
-  });
-});
-
-describe('who acts', () => {
-  const jinx = () => fighter('jinx', { name: 'Jinx' });
-  const down = () => fighter('down', { status: 'down' });
-
-  it('lists the crew still up, with what they have left', () => {
-    const b = battle([fighter('rook', { mainUsed: true }), down(), foe('f')]);
-    expect(actorsOf(b)).toEqual([
-      { id: 'rook', name: 'rook', main: false, move: true, ready: false },
-    ]);
-  });
-
-  it('keeps the one picked, else the first with a Main action left', () => {
-    const b = battle([fighter('rook', { mainUsed: true }), jinx()]);
-    expect(whoActs(b, 'rook')).toBe('rook');
-    expect(whoActs(b, null)).toBe('jinx');
-    expect(whoActs(b, 'gone')).toBe('jinx');
-    expect(whoActs(battle([fighter('rook', { mainUsed: true })]), null)).toBe('rook');
-    expect(whoActs(battle([foe('f')]), null)).toBeNull();
-  });
-
-  it('moves on to the next with a Main action, round the crew', () => {
-    const b = battle([
-      fighter('a'),
-      fighter('b', { mainUsed: true }),
-      fighter('c', { mainUsed: true }),
-    ]);
-    expect(nextActor(b, 'b')).toBe('a');
-    expect(nextActor(b, 'a')).toBeNull();
-    expect(nextActor(battle([fighter('a'), fighter('b')]), 'a')).toBe('b');
-  });
-
-  it('counts a driver with a stunt left, though the wheel took their Main (2.4.8)', () => {
-    const driver = (patch = {}) => fighter('d', { mainUsed: true, driving: true, ...patch });
-    expect(whoActs(battle([driver(), fighter('g', { mainUsed: true })]), null)).toBe('d');
-    expect(nextActor(battle([fighter('a'), driver()]), 'a')).toBe('d');
-    expect(nextActor(battle([fighter('a'), driver({ stunt: true })]), 'a')).toBeNull();
   });
 });
 

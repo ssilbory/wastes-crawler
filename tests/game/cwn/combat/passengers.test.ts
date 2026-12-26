@@ -8,7 +8,8 @@ import { beginTurn, checkWinner } from '../../../../src/game/cwn/combat/round.ts
 import { bestAttack, bestMount, bestPrey } from '../../../../src/game/cwn/combat/targeting.ts';
 import type { Combatant, MageKit } from '../../../../src/game/cwn/combat/types.ts';
 import type { Npc } from '../../../../src/data/schemas/cwn/index.ts';
-import { actorsOf, chipOf } from '../../../../src/render/cwn-field.ts';
+import { chipOf } from '../../../../src/render/cwn-field.ts';
+import { actorsOf } from '../../../../src/render/cwn-turn.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { cwn } from '../fixture.ts';
 import { scriptedRng, scriptedThen } from '../../../helpers/scripted-rng.ts';

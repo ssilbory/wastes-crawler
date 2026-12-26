@@ -1,6 +1,6 @@
 // A Chrome Wastes fight on screen (Sam's ask, 2026-11-29): each side laid out by range band
 // (docs/rules-adaptation.md, Chrome Wastes: Range bands), vehicles with their riders aboard
-// (vendor/cwn-srd/ 2.4.8), everyone's hit points, and who in the crew still has actions.
+// (vendor/cwn-srd/ 2.4.8), and everyone's hit points.
 import { hired } from '../game/cwn/combat/harm.ts';
 import type { Battle, Combatant, Side } from '../game/cwn/combat/types.ts';
 import { BANDS, type Band } from '../rules/cwn/bands.ts';
@@ -137,44 +137,6 @@ export function fieldSide(b: Battle, side: Side, sizes: VehicleSizes): FieldSide
 export const outOf = (side: FieldSide): number =>
   BANDS.flatMap((band) => side[band].flatMap((u) => [u.chip, ...u.riders])).filter((c) => c.out)
     .length;
-
-/** An operator of the crew who can still act, and what they have left this turn. */
-export interface Actor {
-  id: string;
-  name: string;
-  main: boolean;
-  move: boolean;
-  /** A Main action left, or a driver's stunt (2.4.8), whose Main goes to the wheel. */
-  ready: boolean;
-}
-
-export function actorsOf(b: Battle): Actor[] {
-  return b.combatants
-    .filter((c) => c.side === 'party' && c.kind === 'operator' && c.status === 'up')
-    .map((c) => ({
-      id: c.id,
-      name: c.name,
-      main: !c.mainUsed,
-      move: !c.moveUsed,
-      ready: !c.mainUsed || (c.driving && !c.stunt),
-    }));
-}
-
-/** Who acts: the one picked, while they're still up; else the first with something left to do. */
-export function whoActs(b: Battle, picked: string | null): string | null {
-  const actors = actorsOf(b);
-  return (
-    (actors.find((a) => a.id === picked) ?? actors.find((a) => a.ready) ?? actors[0])?.id ?? null
-  );
-}
-
-/** After an action spends someone's Main: the next in the crew with something left, if any. */
-export function nextActor(b: Battle, current: string): string | null {
-  const actors = actorsOf(b);
-  const at = actors.findIndex((a) => a.id === current);
-  const order = [...actors.slice(at + 1), ...actors.slice(0, Math.max(0, at))];
-  return order.find((a) => a.ready)?.id ?? null;
-}
 
 /** Hit points by combatant, to compare after an action. */
 export const hpOf = (b: Battle): Record<string, number> =>

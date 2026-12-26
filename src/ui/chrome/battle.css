@@ -45,11 +45,6 @@
   grid-column: 1 / -1;
 }
 
-.turn-row {
-  grid-area: turn;
-  align-self: center;
-}
-
 .battle-note {
   grid-area: note;
   align-self: center;
@@ -156,16 +151,6 @@
   color: var(--muted);
 }
 
-.acting-pips {
-  flex: none;
-  font-size: 0.68rem;
-}
-
-.pip-off {
-  opacity: 0.3;
-  text-decoration: line-through;
-}
-
 .battle-screen .sheet {
   position: static;
   max-width: none;
@@ -260,7 +245,7 @@ button.cmd,
   width: 100%;
 }
 
-button.cmd kbd {
+:is(button.cmd, .turn-next) kbd {
   margin-right: 5px;
   padding: 0 4px;
   font-size: 0.68rem;
@@ -293,7 +278,7 @@ button.cmd kbd {
 
 /* A screen with no keyboard has no use for the keys. */
 @media (hover: none) {
-  .battle-screen :is(.turn-keys, .key-help-toggle, kbd) {
+  .battle-screen :is(.turn-says, .key-help-toggle, kbd) {
     display: none;
   }
 }

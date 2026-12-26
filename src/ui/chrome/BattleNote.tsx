@@ -1,9 +1,13 @@
 import type { LogLine } from '../LogWindow.tsx';
 
+const KEYS = 'Keys: 1–9, 0 orders · ↑ ↓ weapon · ← → crew';
+const ENDING = 'Everyone has acted. The turn is ending.';
+const OVER = 'Everyone has acted. End turn when ready.';
+
 /**
- * The line beside the turn row: why an order was refused, else the keys. On a phone, whose log is
- * behind a button, it is the end of what the last step logged, and an unseen log reads out every
- * line of it.
+ * The line beside the turn row: why an order was refused, else that the turn is over, else the
+ * keys. On a phone, whose log is behind a button, it is the end of what the last step logged, and
+ * an unseen log reads out every line of it.
  */
 export function BattleNote(props: {
   message: string | null;
@@ -13,8 +17,12 @@ export function BattleNote(props: {
   live: boolean;
   /** The log itself shows in place of the orders. */
   idle: boolean;
+  /** Every operator has finished, and whether the turn is about to end by itself. */
+  over: boolean;
+  ending: boolean;
 }) {
-  const { message, lines, phone, live, idle } = props;
+  const { message, lines, phone, live, idle, over, ending } = props;
+  const says = ending ? ENDING : over ? OVER : KEYS;
   const fresh = lines.filter((l) => l.fresh);
   const latest = fresh.length > 0 ? fresh : lines.slice(-1);
   const note = latest
@@ -41,7 +49,14 @@ export function BattleNote(props: {
         </p>
       )}
       {!message && !phone && live && (
-        <p class="battle-note turn-keys">Keys: 1–9, 0 orders · ↑ ↓ weapon · ← → crew</p>
+        // All three hold the line's width, so the row beside it never moves.
+        <p class="battle-note turn-says">
+          {[KEYS, ENDING, OVER].map((text) => (
+            <span key={text} hidden={text !== says}>
+              {text}
+            </span>
+          ))}
+        </p>
       )}
     </>
   );

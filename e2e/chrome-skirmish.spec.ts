@@ -28,13 +28,10 @@ test('fights a skirmish: orders, an end turn, then auto-resolve', async ({ page 
   // with the roll to hit the target.
   const rifle = orders.getByRole('button', { name: 'Rifle (d20 +1)', exact: true });
   await expect(rifle).toBeEnabled();
-  const preset = orders.getByRole('combobox', { name: 'Default order' });
-  await preset.selectOption('cover');
-  await orders.getByRole('button', { name: 'Use default · Take cover' }).click();
-  await expect(orders.getByRole('button', { name: /Use default/ })).toBeDisabled();
-  await expect(crew.getByTitle(/in cover/)).toBeVisible();
   // Number keys give the orders: the rifle is the first.
   await page.keyboard.press('1');
+  // Rook, all the crew there is, has a Move left: Wait keeps the turn from ending without it.
+  await page.keyboard.press('w');
   await expect(page.getByRole('region', { name: 'Fight log' })).toContainText(
     /Rook (hits|misses) Veteran Gang Gunman/,
   );
@@ -45,6 +42,11 @@ test('fights a skirmish: orders, an end turn, then auto-resolve', async ({ page 
   await expect(rifle).toBeDisabled();
   await expect(rifle).toHaveAttribute('title', 'the Main action is spent');
   await page.screenshot({ path: testInfo.outputPath('skirmish.png'), fullPage: true });
+  const preset = orders.getByRole('combobox', { name: 'Default order' });
+  await preset.selectOption('cover');
+  await orders.getByRole('button', { name: 'Use default · Take cover' }).click();
+  await expect(orders.getByRole('button', { name: /Use default/ })).toBeDisabled();
+  await expect(crew.getByTitle(/in cover/)).toBeVisible();
   // With this seed, a gunman's burst brings Rook down once the foes act.
   await page.getByRole('button', { name: 'End turn' }).click();
   await expect(page.getByRole('status')).toHaveText('Defeat.');
