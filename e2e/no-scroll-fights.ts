@@ -113,11 +113,11 @@ async function pickDying(page: Page, check: Check) {
       .getByTitle(/mortally wounded/)
       .last()
       .click();
-    await expect(button(page, 'First aid')).toBeVisible();
+    await expect(button(page, /^First aid:/)).toBeVisible();
     await check(page, `a crowded fight, one of the dying, ${n + 1}`);
   }
   await more(page);
-  await expect(button(page, 'First aid').nth(1)).toBeVisible();
+  await expect(button(page, /^First aid:/).nth(1)).toBeVisible();
   await check(page, 'a crowded fight, several dying');
   await button(page, 'Close').click();
 }

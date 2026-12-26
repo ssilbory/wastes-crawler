@@ -8,4 +8,12 @@ export const withSettings = (page: Page, change: Partial<typeof defaults.setting
     JSON.stringify({ ...defaults.settings, ...change }),
   );
 
+/** Chrome fights on foot go straight to the crew's next turn, with the other settings as they are. */
+export const untold = (page: Page) =>
+  page.addInitScript((settings) => {
+    const key = 'wastes-crawler.settings';
+    const stored = JSON.parse(localStorage.getItem(key) ?? JSON.stringify(settings));
+    localStorage.setItem(key, JSON.stringify({ ...stored, tellFoesTurn: false }));
+  }, defaults.settings);
+
 export const largeText = (page: Page) => withSettings(page, { textSize: 'large' });

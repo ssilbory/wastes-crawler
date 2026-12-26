@@ -1,7 +1,7 @@
 import type { Action } from '../../../game/cwn/combat/actions.ts';
 import { reasonText, type OrderRow } from '../../../render/foot/foot-orders.ts';
 
-/** Everything a row says, for a tooltip and screen readers. */
+/** Everything a row says, and why it can't be given, for a tooltip and screen readers. */
 function wordsOf(r: OrderRow): string {
   const { odds } = r;
   return [
@@ -22,7 +22,7 @@ function Row(props: { row: OrderRow; onAct: (a: Action) => void }) {
       type="button"
       class={odds ? 'foot-order' : 'foot-order foot-order-plain'}
       disabled={r.why !== null}
-      aria-label={odds ? wordsOf(r) : r.name}
+      aria-label={wordsOf(r)}
       title={wordsOf(r)}
       onClick={() => onAct(r.action)}
     >

@@ -143,3 +143,20 @@ test('uses both map graphics options in Chrome Wastes', async ({ page }) => {
   await zoom.getByRole('button', { name: 'Zoom in' }).click();
   await expect(zoom).toContainText('1.25×');
 });
+
+test('tells the foes’ turn in Chrome fights on foot unless the setting is off', async ({
+  page,
+}) => {
+  await page.goto('/#/settings');
+  await page.getByRole('tab', { name: 'Display' }).click();
+  const told = page.getByRole('checkbox', {
+    name: 'Chrome foot fights: show foes’ attacks one by one',
+  });
+  await expect(told).toBeChecked();
+  await told.uncheck();
+  await page.reload();
+  await page.getByRole('tab', { name: 'Display' }).click();
+  await expect(told).not.toBeChecked();
+  await page.getByRole('button', { name: 'Restore defaults' }).click();
+  await expect(told).toBeChecked();
+});

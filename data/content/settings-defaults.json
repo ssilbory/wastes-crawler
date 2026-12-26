@@ -16,6 +16,7 @@
       "volume": 0.5
     },
     "combatSpeed": "instant",
+    "tellFoesTurn": true,
     "textSize": "normal",
     "graphics": "pixel",
     "flicker": "normal",

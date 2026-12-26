@@ -38,8 +38,8 @@ for (const [width, height] of [
     await expect(held).toHaveAttribute('title', SWORD);
 
     const kit = page.getByRole('dialog', { name: 'More orders' });
-    const burst = kit.getByRole('button', { name: 'Arm Shock Burst' });
-    const heat = kit.getByRole('button', { name: 'Thermal Charge', exact: true });
+    const burst = kit.getByRole('button', { name: /^Arm Shock Burst:/ });
+    const heat = kit.getByRole('button', { name: /^Thermal Charge:/ });
     await expectNoScroll(page, 'a sword with both orders');
     await more(page);
     await expect(burst).toContainText('next hit +2d6, or +2 Shock on a miss');
@@ -49,6 +49,7 @@ for (const [width, height] of [
     await more(page);
     await expect(burst).toBeDisabled();
     await expect(burst).toHaveAttribute('title', /already armed/i);
+    await expect(burst).toHaveAccessibleName(/, Already armed\.$/);
     await expect(burst.getByText('Already armed.')).toBeVisible();
     await heat.click();
     await expect(held).toHaveText(/^Lit, armed: Sword/);
@@ -58,6 +59,7 @@ for (const [width, height] of [
     await expect(burst).toHaveAttribute('title', /already armed/i);
     await expect(heat).toBeDisabled();
     await expect(heat).toHaveAttribute('title', /already lit/i);
+    await expect(heat).toHaveAccessibleName(/, Already lit\.$/);
     await expect(heat.getByText('Already lit.')).toBeVisible();
     await expectNoScroll(page, 'the kit with both spent');
     await kit.getByRole('button', { name: 'Close' }).click();

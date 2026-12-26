@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Operator } from '../../../data/schemas/cwn/index.ts';
 import type { Action } from '../../../game/cwn/combat/actions.ts';
 import type { Battle } from '../../../game/cwn/combat/types.ts';
+import type { BattleEffects } from '../../../render/fight-cues.ts';
 import { shownAt, type Beat } from '../../../render/foot/beats.ts';
 import { handIndex, handsOf } from '../../../render/foot/foot-hands.ts';
 import { reasonText, rowForKey, shownRows, type Picked } from '../../../render/foot/foot-orders.ts';
@@ -40,11 +41,13 @@ import './foot-phone.css';
 /** The scene over the orders, or beside them on a phone held sideways. */
 const SHAPE = { stacked: 'wide', split: 'wide', tall: 'upright', side: 'sideways' } as const;
 
+const NO_EFFECTS: BattleEffects = { cues: new Map(), numbers: new Map() };
+
 /**
  * A Chrome fight on foot (Sam's calls, 2026-12-26): the crew to pick from up top, the fight seen
  * from the side, and orders for whoever is picked. Press a foe, then an order; every order has a key
  * of its own (render/foot/foot-orders.ts). The rest are behind More. The foes' turn is told one
- * attack at a time. `children` shows once the fight is decided.
+ * attack at a time, unless the settings say not to. `children` shows once the fight is decided.
  */
 export function FootFight(props: {
   title: string;
@@ -59,6 +62,7 @@ export function FootFight(props: {
   const phone = onPhone(layout);
   const replay = useReplay(battle, () => {
     setOwn(null);
+    setToldAt(fight.stamp);
     fight.flow.ended();
   });
   const fight = useFight(battle, rng, replay);
@@ -75,6 +79,9 @@ export function FootFight(props: {
   const [more, setMore] = useState(false);
   /** The attack just ordered, shown for a moment after the step it was given in, and no other. */
   const [own, setOwn] = useState<{ beat: Beat | null; stamp: number } | null>(null);
+  /** The step last told: its numbers have been seen, and don't show again. */
+  const [toldAt, setToldAt] = useState<number | null>(null);
+  const fx = toldAt === fight.stamp ? NO_EFFECTS : fight.fx;
 
   const short = useMedia('(max-height: 700px)');
   const large = useSettings().textSize === 'large';
@@ -112,7 +119,7 @@ export function FootFight(props: {
     {
       actor: beat ? beat.actor : (current?.id ?? null),
       target: beat ? beat.target : (aimed?.id ?? null),
-      recent: fight.fx.numbers,
+      recent: fx.numbers,
       hands: Object.fromEntries(
         battle.combatants.map((c) => [c.id, handIndex(handsOf(c), held[c.id])]),
       ),
@@ -222,7 +229,7 @@ export function FootFight(props: {
         onPick={(f) => press(f.id)}
         beat={beat}
         own={own?.stamp === fight.stamp ? own.beat : null}
-        fx={fight.fx}
+        fx={fx}
         stamp={fight.stamp}
       />
       {phone && <BattleNote {...note} lines={told ? [] : lines} phone live={live} idle={idle} />}
