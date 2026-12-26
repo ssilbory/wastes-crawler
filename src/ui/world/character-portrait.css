@@ -154,6 +154,20 @@
   }
 }
 
+/* In a wide window, too, a card on the map or in the dungeon leaves room for the longest numbers. */
+@media (min-width: 761px) {
+  .exploration-party .party-strip ul:has(> li > .character-portrait) {
+    --card: calc(var(--numbers) * 0.34rem + 50px);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(10rem, var(--card))), 1fr));
+  }
+
+  @media (orientation: landscape) and (max-height: 600px) {
+    .exploration-party .party-strip ul:has(> li > .character-portrait) {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card)), 1fr));
+    }
+  }
+}
+
 /* The map's and the dungeon's strip on a phone has a line each for the name and numbers, and as
    many cards to a row as leave room for the longest numbers. */
 @media (max-width: 760px) {

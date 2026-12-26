@@ -1,11 +1,11 @@
-import { MountFigureSchema } from '../../data/schemas/index.ts';
+import { MarkerFigureSchema } from '../../data/schemas/index.ts';
 import { RIDDEN_ART } from '../../render/mount-art.ts';
 
-/** The party's marker on each mount: the stable's own animal, outlined, with a cloaked rider. */
+/** The party's marker on each animal it rides, outlined as in the stable, with a cloaked rider. */
 export function RiderArt() {
   return (
     <>
-      {MountFigureSchema.options.map((figure) => {
+      {MarkerFigureSchema.options.map((figure) => {
         const shapes = () =>
           RIDDEN_ART[figure].map((l) => <path key={l.d} fill={l.fill} d={l.d} transform={l.at} />);
         return (

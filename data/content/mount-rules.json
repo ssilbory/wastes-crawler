@@ -95,7 +95,7 @@
     },
     {
       "monster": "sand-drake",
-      "figure": "boar",
+      "figure": "drake",
       "riderSizes": ["small", "standard"]
     },
     {
@@ -110,42 +110,42 @@
     },
     {
       "monster": "large-solitary-predator",
-      "figure": "boar",
+      "figure": "bear",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "apex-predator",
-      "figure": "boar",
+      "figure": "big-cat",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "crag-stalker",
-      "figure": "boar",
+      "figure": "big-cat",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "gallows-stalker",
-      "figure": "boar",
+      "figure": "big-cat",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "saber-toothed-tiger",
-      "figure": "boar",
+      "figure": "big-cat",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "cave-bear",
-      "figure": "boar",
+      "figure": "bear",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "colossus-bear",
-      "figure": "boar",
+      "figure": "bear",
       "riderSizes": ["small", "standard"]
     },
     {
       "monster": "dire-wolf",
-      "figure": "boar",
+      "figure": "wolf",
       "riderSizes": ["small"]
     }
   ]

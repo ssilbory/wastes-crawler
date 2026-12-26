@@ -2,7 +2,7 @@
    phone-width rule lives here, in the one 760px block below, rather than in each screen's file. On
    a phone the world screens stop fitting the window and become one column that scrolls: the main
    view first, then the dock (the quarter's plans sit right under the map), then the journal. The
-   status bar stays pinned at the top while the rest scrolls under it (town-bar.css, upright). */
+   status bar stays pinned at the top while the rest scrolls under it (a town's: town-bar.css). */
 
 /* Touch: no double-tap zoom delay on controls, and text fields at 16px so iOS doesn't zoom the
    page when one takes focus. */
@@ -164,31 +164,6 @@
     flex: 1 1 100%;
   }
 
-  /* The party strip takes the last row, clear of the ☰ button, so it has the bar's full width,
-     with two members a row (party-strip.css). */
-  .world-bar .party-strip {
-    order: 3;
-    flex-basis: 100%;
-    margin-left: -46px;
-  }
-
-  .world-bar .party-strip ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
-  }
-
-  .world-bar .party-strip li {
-    padding: 1px 6px 3px;
-  }
-
-  .world-bar .party-strip strong {
-    font-size: 0.85rem;
-  }
-
-  .world-bar .party-strip .slot-stats {
-    font-size: 0.75rem;
-  }
-
   .world-bar .date {
     font-size: 1.1rem;
   }
@@ -201,51 +176,9 @@
     margin-left: 0;
   }
 
-  /* Large text on the shortest phones: the bar would leave no room for the town under it. */
-  @media (max-height: 340px) {
-    html[data-text-size='large'] .town > .world-bar {
-      position: static;
-    }
-  }
-
-  @media (max-height: 540px) {
-    .town-title:has(.town-panorama) {
-      max-width: min(100%, 16rem);
-    }
-  }
-
   .town-panorama.grimcairn,
   .town-panorama.regional {
     aspect-ratio: 320 / 58;
-  }
-
-  /* Fit the purse and map button beside the panorama on a sideways phone. */
-  @media (min-width: 500px) and (max-height: 540px) {
-    .town .world-bar:has(.town-panorama) {
-      display: grid;
-      grid-template-columns: 51% minmax(0, 1fr);
-    }
-
-    .town .town-title:has(.town-panorama) {
-      grid-row: span 2;
-      max-width: 100%;
-    }
-
-    .world-bar:has(.town-panorama) .party-strip {
-      grid-column: 1 / -1;
-    }
-  }
-
-  /* A town's answer stays in sight wherever its button was: last on the page, and held at the
-     window's foot until the page ends there. */
-  .town-message:not(:empty) {
-    position: sticky;
-    bottom: -10px;
-    z-index: 9;
-    order: 1;
-    padding: 6px 10px;
-    background: var(--panel);
-    border: 1px solid var(--bevel-lo);
   }
 
   .world-main {

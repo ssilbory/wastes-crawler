@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Character } from '../../src/data/schemas/index.ts';
 import type { Attack } from '../../src/game/combat/types.ts';
 import { ARMORED_AC, figureOf, monsterFigureOf } from '../../src/render/figure-view.ts';
+import { findPeople } from '../../src/game/character/people.ts';
+import { characterLook } from '../../src/render/pixel/character/portrait.ts';
 import { sideView } from '../../src/render/arena-view.ts';
 import { data, standardBattle, who } from '../game/combat/helpers.ts';
 
@@ -47,6 +49,26 @@ describe('figures (docs/presentation-plan.md, V3)', () => {
       body: 'standard',
       head: 'plain',
     });
+  });
+
+  it('gives a centaur the beast of its portrait, and a deer’s without a lineage', () => {
+    const snag = who(standardBattle([['thug-or-militia']]), 'Snag');
+    const lineages = findPeople(data, 'centaur')?.lineages ?? [];
+    expect(lineages.map((l) => l.id)).toEqual(['deer', 'goat', 'lion', 'bison']);
+    for (const lineage of [...lineages.map((l) => l.id), undefined]) {
+      const character = { ...(snag.character as Character), people: 'centaur', lineage };
+      const now = { hp: 1, maxHp: 1, dead: false, frail: false };
+      const beast = lineage ? characterLook(data, character, now).face : 'deer';
+      expect(figureOf(data, { ...snag, character })).toMatchObject({ body: 'centaur', beast });
+    }
+    expect(figureOf(data, snag)).not.toHaveProperty('beast');
+  });
+
+  it('draws a Predator Beastman as no other foe', () => {
+    const shape = 'clawed-beastman';
+    expect(monsterFigureOf(data, 'predator-beastman')).toMatchObject({ shape });
+    const others = data.content.settingMonsters.filter((m) => m.id !== 'predator-beastman');
+    expect(others.filter((m) => m.figure === shape)).toEqual([]);
   });
 
   it('shows a Skinshifter in a beast’s form as a beast, and in a humanoid one as themselves', () => {

@@ -5,14 +5,14 @@ import { blockadeText } from '../../render/siege-view.ts';
 import { crowns, lootText, tradeText } from '../../render/town-view.ts';
 import type { Site } from '../../data/schemas/overland-content.ts';
 import { data } from '../builder/data.ts';
-import { UPRIGHT_PHONE, useMedia } from '../media.ts';
+import { SLIM_TOWN, useMedia } from '../media.ts';
 import { PartyButtons, type PartyScreen } from '../world/PartyButtons.tsx';
 import { PartyPanel } from '../world/PartyPanel.tsx';
 import { TownSkyline } from './TownSkyline.tsx';
 
 /**
  * The town's name, purse, loot and way out. Its picture, news and party share the bar where there
- * is room; an upright phone pins the bar alone and leaves them to the page (town-bar.css).
+ * is room; a phone, held either way, pins the bar alone and leaves them to the page (town-bar.css).
  */
 export function TownBar(props: {
   bar: Ref<HTMLDivElement>;
@@ -23,13 +23,13 @@ export function TownBar(props: {
   onLeave: () => void;
 }) {
   const { world: w, town, held } = props;
-  const slim = useMedia(UPRIGHT_PHONE);
+  const slim = useMedia(SLIM_TOWN);
   const partyless = w.members.length === 0;
   const skyline = <TownSkyline town={town} region={w.region} />;
   const blockade = blockadeText(w, town.id);
   const raided = raidedText(w, town.id);
   const trade = tradeText(w, data);
-  const news = (
+  const news = (blockade || held || raided || trade) && (
     <>
       {blockade && <span class="raided">{blockade}</span>}
       {held && <span class="raided">{held}</span>}
@@ -51,8 +51,8 @@ export function TownBar(props: {
           {!slim && news}
         </div>
         <span class="bar-actions">
-          {/* A phone finds these in the ☰ menu instead (mobile.css). */}
-          {!partyless && (
+          {/* A phone finds these in the ☰ menu instead (ScreenWindows.tsx). */}
+          {!partyless && !slim && (
             <span class="bar-party">
               <PartyButtons onOpen={props.onOpen} />
             </span>

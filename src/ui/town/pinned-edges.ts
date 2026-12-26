@@ -3,7 +3,7 @@ import { useLayoutEffect } from 'preact/hooks';
 
 /**
  * Keeps the control in hand clear of what a phone pins over the town's page: the bar at the top
- * and the last answer at the foot (mobile.css). Both change height as they are used.
+ * and the last answer at the foot (town-bar.css). Both change height as they are used.
  */
 export function usePinnedEdges(
   page: RefObject<HTMLElement>,

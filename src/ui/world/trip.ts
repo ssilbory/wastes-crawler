@@ -2,7 +2,7 @@
 // Kept by the map screen only, never in the save.
 import type { GameData } from '../../game/character/context.ts';
 import { alive } from '../../game/world/members.ts';
-import type { MountFigure } from '../../data/schemas/index.ts';
+import type { MarkerFigure } from '../../data/schemas/index.ts';
 import { allMounted, mountOf, mountType } from '../../game/world/mounts.ts';
 import type { Member, World } from '../../game/world/types.ts';
 import type { TravelForm } from '../../render/hex-view.ts';
@@ -16,8 +16,8 @@ export interface Trip {
   path: Hex[];
 }
 
-/** What a member rides: a mount, or a Beastmaster's companion as the mount it looks most like. */
-function steedOf(w: World, data: GameData, m: Member): MountFigure | undefined {
+/** What a member rides: a mount, or a Beastmaster's companion as the animal it looks most like. */
+function steedOf(w: World, data: GameData, m: Member): MarkerFigure | undefined {
   const mount = mountOf(w, m.id);
   if (mount) return mountType(data, mount.type).figure;
   const kind = m.companion?.ridden ? m.companion.type : null;

@@ -52,6 +52,75 @@ test('brings a stop outside the frame into view once the trip is over', async ({
   expect(await scrolls(page)).toEqual(after);
 });
 
+test('brings a stop out from under the zoom buttons', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await ready(page, { position: at(5, 9), destination: at(3, 8) });
+  await zoomIn(page);
+  await page.mouse.move(0, 0);
+  // The hex they are bound for starts out under the middle of the buttons, inside the frame.
+  await page.evaluate(() => {
+    const map = document.querySelector('.map-wrap') as HTMLElement;
+    const hex = (document.querySelector('[data-hex="3,8"]') as Element).getBoundingClientRect();
+    const zoom = (document.querySelector('.zoom-controls') as Element).getBoundingClientRect();
+    map.scrollLeft += hex.left + hex.width / 2 - (zoom.left + zoom.width / 2);
+    map.scrollTop += hex.top + hex.height / 2 - (zoom.top + zoom.height / 2);
+  });
+  const covered = () =>
+    page.evaluate(() => {
+      const r = (document.querySelector('.hex-map .party') as Element).getBoundingClientRect();
+      const zoom = (document.querySelector('.zoom-controls') as Element).getBoundingClientRect();
+      return (
+        r.left < zoom.right && r.right > zoom.left && r.top < zoom.bottom && r.bottom > zoom.top
+      );
+    });
+  const before = await scrolls(page);
+  await hike(page);
+  await page.clock.runFor(2000);
+  await settled(page, '3,8');
+  expect(await scrolls(page)).not.toEqual(before);
+  expect(await covered()).toBe(false);
+  expect(await inView(page)).toBe(true);
+});
+
+test('brings a stop out from under the message about the trip', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await ready(page, { position: at(5, 9), destination: at(3, 8) });
+  await zoomIn(page);
+  await page.mouse.move(0, 0);
+  // The hex they are bound for starts out in the frame's lower left corner, where the message goes.
+  await page.evaluate(() => {
+    const map = document.querySelector('.map-wrap') as HTMLElement;
+    const hex = (document.querySelector('[data-hex="3,8"]') as Element).getBoundingClientRect();
+    const frame = map.getBoundingClientRect();
+    map.scrollLeft += hex.left + hex.width / 2 - (frame.left + 60);
+    map.scrollTop += hex.top + hex.height / 2 - (frame.bottom - 40);
+  });
+  const placed = await scrolls(page);
+  const covered = () =>
+    page.evaluate(
+      ([left, top]) => {
+        const map = document.querySelector('.map-wrap') as HTMLElement;
+        const r = (document.querySelector('.hex-map .party') as Element).getBoundingClientRect();
+        const note = (
+          document.querySelector('.exploration-feedback') as Element
+        ).getBoundingClientRect();
+        const [dx, dy] = [map.scrollLeft - (left ?? 0), map.scrollTop - (top ?? 0)];
+        const under = (x: number, y: number) =>
+          r.left + x < note.right &&
+          r.right + x > note.left &&
+          r.top + y < note.bottom &&
+          r.bottom + y > note.top;
+        return { before: under(dx, dy), after: under(0, 0) };
+      },
+      [placed.left, placed.top],
+    );
+  await press(page, 'Travel on');
+  await page.clock.runFor(2000);
+  await settled(page, '3,8');
+  expect(await covered()).toEqual({ before: true, after: false });
+  expect(await inView(page)).toBe(true);
+});
+
 test('leaves the map alone when the stop already shows, and at Fit', async ({ page }) => {
   const before = await west(page, { position: at(4, 9), destination: at(5, 10) });
   await hike(page);

@@ -113,7 +113,7 @@ describe('how the party travels', () => {
     expect(travelForm(w, data)).toBe('elk');
   });
 
-  it('counts a ridden companion as the mount it looks most like, and a band of centaurs as on foot', () => {
+  it('counts a ridden companion as the animal it looks most like, and a band of centaurs as on foot', () => {
     const w = world();
     for (const m of w.members) centaur(w, m.character.name);
     expect(travelForm(w, data)).toBe('foot');
@@ -123,6 +123,14 @@ describe('how the party travels', () => {
     };
     expect(ride('wild-aurochs')).toBe('aurochs');
     expect(ride('bison')).toBe('bison');
-    expect(ride('dire-wolf')).toBe('boar');
+    for (const [type, form] of [
+      ['cave-bear', 'bear'],
+      ['colossus-bear', 'bear'],
+      ['dire-wolf', 'wolf'],
+      ['saber-toothed-tiger', 'big-cat'],
+      ['sand-drake', 'drake'],
+      ['wild-tusker', 'boar'],
+    ] as const)
+      expect(ride(type), type).toBe(form);
   });
 });

@@ -57,6 +57,22 @@ const ART: Record<MonsterFigure, () => Part[]> = {
   caster: () => kit({ garb: 'robe', held: 'staff', shield: false }),
   brute: () => wide(kit({ garb: 'cloak', held: 'axe', shield: false }, 'horns'), 1.2),
   giant: () => wide(kit({ garb: 'cloak', held: 'maul', shield: false }), 1.3),
+  // A big cat on two legs, hunched to spring: one claw raised, one reaching, the tail lashing.
+  'clawed-beastman': () => [
+    line('M31,29Q43,34 43,25Q42.6,19 47,17.6', 2.6),
+    fill('M29,26L37.6,32L34,37.6L38,42L37.4,46H28L30.6,42L26.6,37L28.4,32Z'),
+    fill('M19,27L28.6,28L25.6,34.6L21.6,38L23,42L21.6,46H11.6L16,42L15,36.6L18.4,32.6Z'),
+    fill('M14.6,16Q20,9.4 30,12Q37,15.6 34.6,24.6L31,31H19L18.4,25Q13.6,22 14.6,16Z'),
+    line('M31.4,16L39.6,14L41.4,7', 4),
+    line('M41,7L37.4,1.4M41.6,7L42.6,0.6M42,8L47,3', 1.8),
+    line('M17.6,19L9.6,23.6L7,28', 3.8),
+    line('M6.6,27.6L1.6,30M7,28L4,33.4M8,28L8.4,33.6', 1.8),
+    fill(
+      'M3,13L5.6,8.6L9,6.6L8.4,1.4L12.6,4.4L17.4,1L19.4,6.4Q21.6,13 17,16.4L10.6,18.4L4.6,17L9.4,14.6Z',
+    ),
+    cut('M9.4,9.8L12.4,10.8M4,15.2L10.8,13.6', 1.8),
+    cut('M19,27.4H32M24.6,15L27,20.4M28.6,15L30.6,20', 1.6),
+  ],
   'walking-dead': () => [
     fill('M19.5,16Q26,12.6 31.5,16L28.4,30L18.6,29.2Z'),
     line('M29,17L41.4,19.4M27,18.4L39.6,23', 2.4),
@@ -157,12 +173,16 @@ export function monsterParts(figure: MonsterFigure): Part[] {
   return ART[figure]();
 }
 
+/** Upright figures drawn from the side, facing left, so they turn as beasts do. */
+export const PROFILE: ReadonlySet<MonsterFigure> = new Set<MonsterFigure>(['clawed-beastman']);
+
 /** Figures that stand on two feet, or root, and so fall over on their side when down. */
 export const UPRIGHT: ReadonlySet<MonsterFigure> = new Set<MonsterFigure>([
   'commoner',
   'soldier',
   'caster',
   'brute',
+  'clawed-beastman',
   'giant',
   'walking-dead',
   'automaton',

@@ -27,7 +27,6 @@ const WEAPONS: Partial<Record<Held, Part[]>> = {
 };
 
 function foot(v: PersonView): Part[] {
-  if (v.body === 'centaur') return personParts(v);
   const weapon = WEAPONS[v.held];
   const stance = 'M18,29H30L33,42L36,46H28L24,34L20,46H12L16,42Z';
   const parts = personParts({ ...v, shield: false, held: weapon ? 'fist' : v.held }, stance);
@@ -66,6 +65,7 @@ function creature(shape: MonsterFigure): Part[] {
   return [...monsterParts(shape), ...(DETAILS[shape] ?? [])];
 }
 
+/** Weapons held up from the saddle, or over a centaur's back. */
 const RIDER_KIT: Record<Held, Part[]> = {
   fist: [],
   blade: [line('M34,21L44,3', 3), line('M34,12L41,16')],
@@ -80,6 +80,13 @@ const RIDER_KIT: Record<Held, Part[]> = {
   bow: [line('M36,3Q48,14 34,25'), line('M36,3L34,25', 1.4)],
   gun: [line('M33,18L46,12', 4)],
 };
+
+/** A centaur's weapon stands clear of its back, where one at its side would be lost. */
+function centaur(v: PersonView): Part[] {
+  if (v.held === 'fist') return personParts(v);
+  const kit = RIDER_KIT[v.held].map((part) => shift(part, -6, -1));
+  return [...personParts({ ...v, held: 'fist' }), line('M23,15.5L28.4,20', 2.8), ...kit];
+}
 
 // Keep the mount's actual profile. The saddle and boot bridge backs of different heights.
 function seated(v: PersonView, shape: MonsterFigure): Part[] {
@@ -101,5 +108,6 @@ function seated(v: PersonView, shape: MonsterFigure): Part[] {
 
 export function fighterParts(v: FigureView): Part[] {
   if (v.kind === 'monster') return creature(v.shape);
-  return v.mount ? seated(v, v.mount) : foot(v);
+  if (v.mount) return seated(v, v.mount);
+  return v.body === 'centaur' ? centaur(v) : foot(v);
 }
