@@ -28,12 +28,17 @@ function plainAttack(b: Battle, c: Combatant): Action | null {
   return null;
 }
 
-/** With no attack to make: reload an empty weapon, else step in. */
-function getReady(c: Combatant): Action {
+/** Gives an order, which this player only does when it's legal. */
+function give(b: Battle, rng: Rng, a: Action): void {
+  const why = act(b, rng, a);
+  if (why) throw new Error(`${a.actor} can't ${a.kind}: ${why}`);
+}
+
+/** With no attack to make: reload an empty weapon, else step in; null once there's no closer to be. */
+function getReady(c: Combatant): Action | null {
   const empty = c.weapons.findIndex((w) => w.loaded === 0);
-  return empty >= 0 && c.spareRounds !== 0
-    ? { kind: 'reload', actor: c.id, weapon: empty }
-    : { kind: 'move', actor: c.id, toward: true };
+  if (empty >= 0 && c.spareRounds !== 0) return { kind: 'reload', actor: c.id, weapon: empty };
+  return c.band === 'melee' ? null : { kind: 'move', actor: c.id, toward: true };
 }
 
 /** Everyone makes the same plain attack every turn: no bursts, cover, first aid, magic, or drones. */
@@ -43,11 +48,13 @@ export const sameAttack: Player = (b, rng) => {
     for (const c of b.combatants.filter((x) => x.kind === 'operator')) {
       if (b.winner || !isUp(c)) continue;
       const order = plainAttack(b, c) ?? getReady(c);
-      act(b, rng, order);
+      if (!order) continue;
+      give(b, rng, order);
       settle(b, rng);
-      if (order.kind === 'attack' || b.winner) continue;
+      // A slow reload takes the Main action, and leaves none to attack with.
+      if (order.kind === 'attack' || b.winner || c.mainUsed) continue;
       const then = plainAttack(b, c);
-      if (then) act(b, rng, then);
+      if (then) give(b, rng, then);
       settle(b, rng);
     }
     advance(b, rng);

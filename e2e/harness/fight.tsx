@@ -1,29 +1,69 @@
 // A fight no screen sets up yet, built by fight-harness.ts: the saved operators against a gang
-// reinforced in rounds 2 and 3 or, at `#machines`, against machines to hack.
+// reinforced in rounds 2 and 3, at `#wheels` underground and by a motorcycle in round 4; or, at
+// `#machines`, against machines to hack; or, at `#crowd`, the starter crew of seven against a little
+// of everything, some hurt and some in cover.
 import '../../src/main.ts';
 import '../../src/ui/chrome/chrome.css';
 import { render } from 'preact';
 import type { Operator } from '../../src/data/schemas/cwn/index.ts';
 import { toPartyTurn } from '../../src/game/cwn/combat/ai.ts';
 import { skirmishBattle } from '../../src/game/cwn/combat/skirmish.ts';
-import type { Combatant } from '../../src/game/cwn/combat/types.ts';
-import { foeAt } from '../../src/game/cwn/wastes/road-fight.ts';
+import { recruitStarterCrew } from '../../src/game/cwn/starter-crew.ts';
+import type { Battle, Combatant } from '../../src/game/cwn/combat/types.ts';
+import { foeAt, riders } from '../../src/game/cwn/wastes/road-fight.ts';
+import type { Band } from '../../src/rules/cwn/bands.ts';
 import { createRng } from '../../src/rules/rng.ts';
 import { BattleView } from '../../src/ui/chrome/BattleView.tsx';
-import { chromeRules, cwn, wastesCtx } from '../../src/ui/chrome/data.ts';
+import { chromeRules, cwn, starterCrew, wastesCtx } from '../../src/ui/chrome/data.ts';
 import { loadOperators } from '../../src/ui/chrome/storage.ts';
 
-const foes = (kind: 'npc' | 'machine', id: string, count: number, from: number): Combatant[] =>
-  Array.from({ length: count }, (_, i) =>
-    foeAt(wastesCtx, { kind, id, count: 1 } as never, from + i, 'close'),
+type Kind = 'npc' | 'creature' | 'machine';
+const foes = (kind: Kind, id: string, count: number, from: number, band: Band = 'close') =>
+  Array.from({ length: count }, (_, i): Combatant[] =>
+    foeAt(wastesCtx, { kind, id, count: 1 } as never, from + i, band),
   ).flat();
 
+const starters = (): Operator[] =>
+  recruitStarterCrew(cwn, chromeRules, starterCrew, [], true).roster;
+
+/** The seven and a drone against raiders and their chief, zombies, a summoner, and a machine. */
+function crowd(b: Battle) {
+  const crew = b.combatants.filter((c) => c.side === 'party');
+  b.combatants = [
+    ...crew,
+    ...foes('machine', 'feral-roach', 1, 9).map((c): Combatant => ({
+      ...c,
+      ...{ name: 'Jin Park’s Roach', side: 'party', kind: 'drone', pilot: crew[3]?.id ?? null },
+    })),
+    ...foes('creature', 'cannibal-zombie', 2, 0, 'melee'),
+    ...foes('creature', 'orc-raider', 3, 0),
+    ...foes('machine', 'feral-roach', 1, 0),
+    ...foes('creature', 'orc-warboss', 1, 0, 'far').map((c) => ({ ...c, boss: true })),
+    ...foes('creature', 'street-summoner', 1, 0, 'far'),
+    ...foes('npc', 'veteran-gang-gunman', 1, 0, 'far'),
+  ];
+  const set = (at: number, patch: Partial<Combatant>) => {
+    const c = b.combatants[at];
+    if (c) Object.assign(c, patch);
+  };
+  set(1, { cover: true, hp: 2 });
+  set(2, { band: 'far' });
+  set(3, { band: 'far', cover: true });
+  set(5, { status: 'mortal', hp: 0 });
+  set(6, { band: 'melee', hp: 1 });
+  set(11, { cover: true });
+  set(13, { status: 'dead', hp: 0 });
+}
+
 const machines = location.hash === '#machines';
+const wheels = location.hash === '#wheels';
+const crowded = location.hash === '#crowd';
 const rng = createRng('fight-5');
-const operators: Operator[] = loadOperators().operators;
+const operators: Operator[] = crowded ? starters() : loadOperators().operators;
 const gang = [{ npc: 'gang-member', count: machines ? 1 : 10 }];
 const battle = skirmishBattle(cwn, chromeRules, operators, gang, 'close', rng);
-if (machines) {
+if (crowded) crowd(battle);
+else if (machines) {
   battle.combatants.push(...foes('machine', 'feral-roach', 1, 20));
   battle.access = Object.fromEntries(operators.map((o) => [o.id, 9]));
 } else {
@@ -31,6 +71,16 @@ if (machines) {
     round,
     combatants: foes('npc', 'gang-member', 4, round * 10),
   }));
+  const biker = { kind: 'npc', id: 'gang-member', count: 1 } as never;
+  const ride = { model: 'motorcycle', fittings: [], weapons: [], crew: 1 };
+  if (wheels)
+    battle.waves.push({
+      round: 4,
+      combatants: riders(wastesCtx, biker, ride, 1, 'close', { car: 0, foe: 40 }),
+    });
 }
 toPartyTurn(battle, rng);
-render(<BattleView title="Raid" battle={battle} rng={rng} />, document.body);
+render(
+  <BattleView title="Raid" battle={battle} operators={operators} rng={rng} underground={wheels} />,
+  document.body,
+);

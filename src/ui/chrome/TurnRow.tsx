@@ -1,6 +1,18 @@
 import { isFinished, type Actor } from '../../render/cwn-turn.ts';
+import { DoneButton, EndingSoon } from './DoneButton.tsx';
 import { PickRow } from './PickRow.tsx';
 import type { TurnFlow } from './use-turn-flow.ts';
+
+/** What an operator has left this turn. */
+export const ActingPips = ({ actor: a }: { actor: Actor }) => (
+  <span
+    class="acting-pips"
+    title={`Main ${a.main ? 'ready' : 'spent'}, Move ${a.move ? 'ready' : 'spent'}`}
+  >
+    <span class={a.main ? 'pip-on' : 'pip-off'}>Main</span>{' '}
+    <span class={a.move ? 'pip-on' : 'pip-off'}>Move</span>
+  </span>
+);
 
 /**
  * The crew to flip through, with what each has left, and the button for the one acting: Done, or
@@ -14,7 +26,7 @@ export function TurnRow(props: {
   onDone: () => void;
 }) {
   const { actors, flow } = props;
-  const { done, ending } = flow;
+  const { done } = flow;
   return (
     <div class="turn-row">
       <PickRow
@@ -26,40 +38,11 @@ export function TurnRow(props: {
           key: a.id,
           name: a.name,
           finished: isFinished(a, done),
-          more: (
-            <span
-              class="acting-pips"
-              title={`Main ${a.main ? 'ready' : 'spent'}, Move ${a.move ? 'ready' : 'spent'}`}
-            >
-              <span class={a.main ? 'pip-on' : 'pip-off'}>Main</span>{' '}
-              <span class={a.move ? 'pip-on' : 'pip-off'}>Move</span>
-            </span>
-          ),
+          more: <ActingPips actor={a} />,
         }))}
       />
-      {actors.length > 0 && (
-        <button
-          type="button"
-          class={ending ? 'turn-next turn-wait create' : 'turn-next'}
-          aria-disabled={flow.parked}
-          aria-label={ending ? 'Wait, turn ending' : undefined}
-          title={
-            ending
-              ? 'Everyone has acted and the turn is about to end: stop it'
-              : 'Finish with this operator'
-          }
-          onClick={ending ? flow.wait : props.onDone}
-        >
-          <span>
-            <kbd aria-hidden="true">{ending ? 'W' : 'D'}</kbd>
-            {ending ? 'Wait' : 'Done'}
-          </span>
-          {ending && <span class="turn-why">turn ending</span>}
-        </button>
-      )}
-      <p class="sr-only" aria-live="polite">
-        {ending && 'Everyone has acted. The turn is about to end. Wait stops it.'}
-      </p>
+      {actors.length > 0 && <DoneButton flow={flow} onDone={props.onDone} />}
+      <EndingSoon ending={flow.ending} />
     </div>
   );
 }

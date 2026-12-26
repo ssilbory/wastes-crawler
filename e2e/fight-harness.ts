@@ -29,8 +29,13 @@ export async function pack(input: string): Promise<string> {
     <body><script type="module">${js.replaceAll('</script', '<\\/script')}</script></body></html>`;
 }
 
-/** Opens a fight of harness/fight.tsx: one with foes still to come, or machines to hack. */
-export async function openFight(page: Page, kind: 'waves' | 'machines', operators: object[]) {
+/** Opens a fight of harness/fight.tsx: foes still to come, on foot or with a vehicle
+ * among them, machines to hack, or a crowd. */
+export async function openFight(
+  page: Page,
+  kind: 'waves' | 'wheels' | 'machines' | 'crowd',
+  operators: object[],
+) {
   built ??= pack('e2e/harness/fight.tsx');
   const body = await built;
   await seedRoster(page, operators);

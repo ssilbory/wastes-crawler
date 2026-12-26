@@ -8,6 +8,8 @@ import {
   LONG,
   TOUGH,
   button,
+  give,
+  more,
   ordersOf,
   card,
   wait,
@@ -40,7 +42,7 @@ test('moves on after a Main action, stays after a Move, and moves on after Done'
 }) => {
   await skirmish(page, [ANA, BEX, CAL], { foe: TOUGH });
   await expect(ordersOf(page, 'Ana')).toBeVisible();
-  await button(page, 'Take cover').click();
+  await give(page, 'Take cover');
   await pass(page);
   await expect(ordersOf(page, 'Ana')).toBeVisible();
   await page.keyboard.press('1');
@@ -56,7 +58,7 @@ test('moves on after a Main action, stays after a Move, and moves on after Done'
 
   // Done is not binding: Bex can still act, and holds the turn up again until finished.
   await card(page, 'Bex').click();
-  await button(page, 'Take cover').click();
+  await give(page, 'Take cover');
   await pass(page);
   await expect(ordersOf(page, 'Bex')).toBeVisible();
   await expect(card(page, 'Bex')).not.toHaveAccessibleName(/finished$/);
@@ -78,10 +80,10 @@ test('moves on after a Main action, stays after a Move, and moves on after Done'
 
 test('ends the turn at once when nothing is left to do', async ({ page }) => {
   await skirmish(page, [ANA]);
-  await button(page, 'Take cover').click();
+  await give(page, 'Take cover');
   await pass(page);
   await round(page, 1);
-  await button(page, 'Total defense').click();
+  await give(page, 'Total defense');
   await round(page, 2);
   await expect(wait(page)).toHaveCount(0);
   await pass(page, LONG);
@@ -115,6 +117,7 @@ test('goes nowhere on a refused order', async ({ page }) => {
   await page.keyboard.press('1');
   await pass(page);
   await expect(wait(page)).toBeVisible();
+  await more(page, 'Hack');
   await button(page, 'Hack (Main)').click();
   await pass(page, LONG);
   await expect(page.getByRole('alert')).toHaveText('the Main action is spent');
@@ -184,7 +187,7 @@ test('leaves the offer to drive away open, then ends the turn of whoever fights 
 
 test('keeps focus as the turn goes round', async ({ page }) => {
   await skirmish(page, [ANA, BEX, CAL], { foe: TOUGH });
-  await button(page, /^Rifle \(d20/).focus();
+  await button(page, /^Shoot: Rifle/).focus();
   await page.keyboard.press('Enter');
   await pass(page);
   await expect(ordersOf(page, 'Bex')).toBeFocused();

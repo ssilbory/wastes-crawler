@@ -202,6 +202,7 @@ function WastesCampaign(props: CampaignProps & { onSaved: (ok: boolean) => void 
         underground={!!world.crawl}
         title={world.encounter?.group === 'rig' ? 'Fight at the rig' : 'Fight'}
         battle={battle}
+        operators={world.crew}
         rng={battleRng}
       >
         <button

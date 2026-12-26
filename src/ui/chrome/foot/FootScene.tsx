@@ -1,0 +1,156 @@
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import type { Beat } from '../../../render/foot/beats.ts';
+import { chestOf, muzzleOf } from '../../../render/foot/foot-lines.ts';
+import {
+  footScene,
+  PIXEL,
+  turnKey,
+  type More,
+  type Turned,
+} from '../../../render/foot/foot-scene.ts';
+import type { Place } from '../../../render/foot/foot-sprite.ts';
+import type { FootFighter } from '../../../render/foot/foot-view.ts';
+import type { BattleEffects } from '../../../render/fight-cues.ts';
+import { paintScene, type Drawn } from './foot-canvas.ts';
+import { Blow, Numbers } from './FootBlow.tsx';
+import { Plate } from './Plate.tsx';
+import { useBox } from './use-box.ts';
+
+export type Mark = 'acting' | 'target' | null;
+
+/**
+ * The fight from the side (Sam's call, 2026-12-26): the crew on the left and the foes on the right,
+ * in columns by range with melee in the middle, drawn on a street or in a tunnel, with a plate over
+ * each for their name and health. Press one to pick them; "+N more" shows those who don't fit.
+ */
+export function FootScene(props: {
+  fighters: readonly FootFighter[];
+  place: Place;
+  actor: string | null;
+  target: string | null;
+  canPick: (f: FootFighter) => boolean;
+  onPick: (f: FootFighter) => void;
+  /** The one attack being told, or the numbers from the last step. */
+  beat: Beat | null;
+  /** The crew's last attack, which fades over the numbers. */
+  own: Beat | null;
+  fx: BattleEffects;
+  stamp: number;
+}) {
+  const { fighters, actor, target, beat } = props;
+  const { ref, box } = useBox();
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [turned, setTurned] = useState<Turned>({});
+  // Someone new to act or to aim at comes into view.
+  useLayoutEffect(() => setTurned({}), [actor, target]);
+  const scene = footScene(
+    fighters.map((f) => f.stander),
+    box,
+    turned,
+  );
+  const by = new Map(fighters.map((f) => [f.id, f]));
+  const markOf = (id: string): Mark =>
+    beat
+      ? id === beat.actor
+        ? beat.side === 'party'
+          ? 'acting'
+          : 'target'
+        : null
+      : id === actor
+        ? 'acting'
+        : id === target
+          ? 'target'
+          : null;
+  const shown = scene.standing.map((standing) => ({
+    standing,
+    fighter: by.get(standing.id) as FootFighter,
+  }));
+  const drawn = shown.map(({ standing, fighter }): Drawn => ({
+    standing,
+    figure: fighter.figure,
+    mark: markOf(fighter.id),
+    struck: beat?.target === fighter.id && (beat.kind === 'hit' || beat.kind === 'shock'),
+    gone: fighter.fate === 'fled',
+  }));
+  const [w, h] = [Math.ceil(box.w / PIXEL), Math.ceil(box.h / PIXEL)];
+  const look = JSON.stringify([w, h, props.place, scene, drawn]);
+  useLayoutEffect(() => {
+    if (canvas.current && box.w > 0) paintScene(canvas.current, scene, props.place, drawn);
+  }, [look]);
+  const place = (id: string) => shown.find((s) => s.standing.id === id);
+  const blow = beat ?? props.own;
+  const [from, to] = blow ? [place(blow.actor), place(blow.target)] : [];
+  const more = (m: More) => {
+    const who = m.side === 'party' ? 'friends' : 'foes';
+    const key = turnKey(m.side, m.band);
+    return (
+      <button
+        key={key}
+        type="button"
+        class="foot-more-here"
+        style={{ left: m.box.x, top: m.box.y, width: m.box.w, height: m.box.h }}
+        aria-label={`${m.count} more ${who} at ${m.band} range: show the next`}
+        onClick={() => setTurned({ ...turned, [key]: (turned[key] ?? 0) + 1 })}
+      >
+        +{m.count} more
+      </button>
+    );
+  };
+  return (
+    <div
+      ref={ref}
+      class={`foot-scene foot-scene-${scene.plate}`}
+      role="group"
+      aria-label="The fight"
+      data-place={props.place}
+      style={{ '--foot-art': `${scene.size * PIXEL}px` }}
+    >
+      <canvas
+        ref={canvas}
+        width={w}
+        height={h}
+        style={{ width: w * PIXEL, height: h * PIXEL }}
+        aria-hidden="true"
+      />
+      {scene.columns.map((c, i) => (
+        <span
+          key={i}
+          class={`foot-band${c.label === 'Melee' ? ' foot-band-melee' : ''}`}
+          style={{ left: c.x0, width: c.x1 - c.x0 }}
+          aria-hidden="true"
+        >
+          {c.label}
+        </span>
+      ))}
+      {(['party', 'enemy'] as const).map((side) => (
+        <section key={side} aria-label={side === 'party' ? 'Your crew' : 'Foes'}>
+          {shown
+            .filter((s) => s.fighter.side === side)
+            .map(({ standing, fighter }) => (
+              <Plate
+                key={fighter.id}
+                at={standing}
+                fighter={fighter}
+                room={scene.plate}
+                mark={markOf(fighter.id)}
+                onPick={!beat && props.canPick(fighter) ? () => props.onPick(fighter) : null}
+              >
+                {!beat && <Numbers key={props.stamp} floats={props.fx.numbers.get(fighter.id)} />}
+              </Plate>
+            ))}
+          {!beat && scene.more.filter((m) => m.side === side).map(more)}
+        </section>
+      ))}
+      {blow && from && to && (
+        <Blow
+          key={beat ? `${beat.actor}-${beat.target}-${beat.text}` : props.stamp}
+          beat={blow}
+          fades={!beat}
+          from={muzzleOf(from.standing, from.fighter.figure)}
+          to={chestOf(to.standing, to.fighter.figure)}
+          box={box}
+        />
+      )}
+    </div>
+  );
+}

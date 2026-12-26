@@ -1,0 +1,320 @@
+/* A Chrome fight on foot on a phone: held upright, the scene over the orders; held sideways, beside
+   them, with the crew in the bar's row. */
+.foot-upright {
+  grid-template:
+    'bar' auto
+    'turn' auto
+    'field' minmax(0, 1fr)
+    'note' auto
+    'orders' clamp(min(16rem, 48dvh), 35dvh, 20rem) / minmax(0, 1fr);
+  gap: 5px;
+  padding: 8px 8px 6px;
+}
+
+.foot-sideways {
+  grid-template:
+    'bar turn turn' auto
+    'field field orders' minmax(0, 1fr)
+    'note note orders' auto / minmax(12.6rem, 36fr) minmax(0, 27fr) clamp(36%, 17rem, 50%);
+  gap: 5px 8px;
+  padding: 6px 8px;
+}
+
+.foot-sideways:not(:has(> .foot-strip)) > .battle-bar {
+  grid-column: 1 / -1;
+}
+
+:is(.foot-upright, .foot-sideways) {
+  & .battle-bar {
+    gap: 4px;
+    min-height: 0;
+    padding: 0 0 0 46px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  & .battle-bar h1 {
+    flex: 1 1 0;
+    font-size: min(1.2rem, 4.6vmin);
+    line-height: 1;
+    white-space: normal;
+  }
+
+  & .battle-bar .actions {
+    gap: 4px;
+  }
+
+  & .battle-bar button {
+    max-width: 4.9rem;
+    min-height: 2.5rem;
+    padding: 2px 8px;
+    font-size: 0.9rem;
+    line-height: 1.1;
+  }
+
+  /* A face each, two lights for what they have left, and a first name. */
+  & .foot-strip .pick-line {
+    gap: 4px;
+  }
+
+  & .foot-strip .pick-line > button {
+    grid-template: '. face pips .' 24px 'name name name name' auto / 1fr 24px 8px 1fr;
+    gap: 0 4px;
+    justify-content: center;
+    min-width: 2.8rem;
+    min-height: 3rem;
+    padding: 0 2px;
+  }
+
+  & .foot-strip .operator-portrait {
+    width: 24px;
+    height: 24px;
+    object-fit: none;
+    object-position: 50% 30%;
+  }
+
+  & .foot-strip .pick-name {
+    width: 100%;
+    font-size: 0.8rem;
+    line-height: 1.05;
+    text-align: center;
+  }
+
+  & .foot-strip .pick-full,
+  & .foot-strip .acting-pips > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  & .foot-strip .pick-short {
+    display: inline;
+  }
+
+  & .foot-strip .acting-pips {
+    position: relative;
+    display: block;
+    width: 7px;
+    height: 17px;
+  }
+
+  & .foot-strip .acting-pips::before,
+  & .foot-strip .acting-pips::after {
+    position: absolute;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    content: '';
+    background: #8cc06a;
+  }
+
+  & .foot-strip .acting-pips::before {
+    top: 0;
+  }
+
+  & .foot-strip .acting-pips::after {
+    bottom: 0;
+  }
+
+  & .foot-strip [aria-pressed='true'] .acting-pips::before,
+  & .foot-strip [aria-pressed='true'] .acting-pips::after {
+    background: var(--accent-ink);
+  }
+
+  & .foot-strip .acting-pips:has(> :first-child.pip-off)::before,
+  & .foot-strip .acting-pips:has(> :last-child.pip-off)::after {
+    background: none;
+    box-shadow: inset 0 0 0 1px currentcolor;
+    opacity: 0.5;
+  }
+
+  & .foot-telling-strip {
+    gap: 4px;
+  }
+
+  & .foot-telling-strip li {
+    flex-direction: column;
+    gap: 0;
+    justify-content: center;
+    padding: 2px;
+    font-size: 0.8rem;
+    line-height: 1.15;
+  }
+
+  & .foot-telling-strip b {
+    max-width: 100%;
+  }
+
+  /* Two lines kept for it, so the scene's height never changes. */
+  & .battle-note {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    align-self: start;
+    max-width: none;
+    min-height: 2lh;
+    font-size: 0.82rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  & .foot-orders:not(.foot-telling) {
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: 5px;
+    padding: 5px 6px 6px;
+  }
+
+  /* Whom the orders are for, and the two lists to turn between. */
+  & .foot-who {
+    flex-direction: row;
+    gap: 5px;
+  }
+
+  & .foot-who > button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 2.3rem;
+    padding: 2px 7px;
+    line-height: 1.15;
+  }
+
+  & .foot-self {
+    flex-direction: column;
+    gap: 0;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  & .foot-self b {
+    max-width: 100%;
+    font-size: 0.9rem;
+  }
+
+  & .foot-self span {
+    font-size: 0.78rem;
+  }
+
+  & .foot-card {
+    gap: 0;
+    justify-content: center;
+    order: -1;
+  }
+
+  & .foot-card > b {
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  & .foot-card .hp-bar {
+    height: 5px;
+  }
+
+  & .foot-card :is(.foot-hp, .foot-shield) {
+    font-size: 0.78rem;
+  }
+
+  & .foot-card-notes {
+    display: none;
+  }
+
+  /* The weapon in hand, More, and Done along the bottom. */
+  & .foot-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 1fr);
+    gap: 5px;
+    align-items: stretch;
+  }
+
+  & .foot-side > :is(.foot-more-button, .turn-next) {
+    min-height: 2.6rem;
+    padding: 2px 4px;
+    font-size: 0.95rem;
+  }
+
+  & .foot-side .turn-why {
+    display: block;
+    margin: 0;
+    font-size: 0.7rem;
+    line-height: 1;
+  }
+
+  & .foot-orders .pick-row {
+    gap: 2px;
+  }
+
+  & .foot-orders .pick-line > button {
+    flex-direction: column;
+    gap: 0;
+    align-items: center;
+    min-width: 3.6rem;
+    height: 100%;
+    padding: 1px 3px;
+    font-size: 0.8rem;
+    line-height: 1.1;
+  }
+
+  & .foot-orders .pick-line {
+    align-self: stretch;
+  }
+
+  & .foot-orders .pick-name {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  & .foot-orders .pick-arrow {
+    align-self: stretch;
+    padding: 2px 5px;
+  }
+
+  & .foot-orders .pick-count {
+    display: none;
+  }
+
+  & .foot-weapon {
+    align-self: center;
+    padding: 0 2px;
+    font-size: 0.85rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  & .foot-telling {
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  & .foot-telling > * {
+    grid-area: auto;
+  }
+
+  & .foot-told {
+    font-size: 1.25rem;
+  }
+
+  & .foot-skip {
+    align-self: stretch;
+    min-height: 2.8rem;
+  }
+}
+
+.foot-sideways .battle-bar button {
+  max-width: 4.2rem;
+  padding: 2px 6px;
+}
+
+/* A short window has room for one line of it. */
+@media (max-height: 600px) {
+  .foot-upright .battle-note:not(.error) {
+    -webkit-line-clamp: 1;
+    min-height: 1lh;
+  }
+}

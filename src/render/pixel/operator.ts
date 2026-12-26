@@ -54,11 +54,23 @@ const CLOTH = [
   [0x1e2230, 0x444757, 0x788998, 0xcbdad0],
 ];
 
-/** Hand-drawn layers in a single 32px frame, with the same face at every zoom. */
-export function operatorPixels(look: OperatorLook): Uint8ClampedArray<ArrayBuffer> {
-  const seed = seedOf(look.id);
+const seeded = (id: string) => {
+  const seed = seedOf(id);
   const pick = <T>(choices: T[], channel: number) =>
     choices[Math.floor(noise(seed, channel) * choices.length)] as T;
+  return { seed, pick };
+};
+
+/** An operator's skin, hair, and clothes, darkest first, as their portrait has them. */
+export function operatorColors(id: string) {
+  const { pick } = seeded(id);
+  return { skin: pick(SKIN, 12), hair: pick(DYE, 9), cloth: pick(CLOTH, 5) };
+}
+
+/** Hand-drawn layers in a single 32px frame, with the same face at every zoom. */
+export function operatorPixels(look: OperatorLook): Uint8ClampedArray<ArrayBuffer> {
+  const { seed, pick } = seeded(look.id);
+  const { skin, hair, cloth } = operatorColors(look.id);
   const {
     pixels,
     ramp,
@@ -77,9 +89,9 @@ export function operatorPixels(look: OperatorLook): Uint8ClampedArray<ArrayBuffe
     G: 0x1c3541,
     h: 0x2d5056,
   });
-  ramp('12345', pick(SKIN, 12));
-  ramp('abcd', pick(DYE, 9));
-  ramp('pqrs', pick(CLOTH, 5));
+  ramp('12345', skin);
+  ramp('abcd', hair);
+  ramp('pqrs', cloth);
 
   const reverse = noise(seed, 3) < 0.5;
   const stamp = (x: number, y: number, rows: string[]) => lay(x, y, rows, reverse);

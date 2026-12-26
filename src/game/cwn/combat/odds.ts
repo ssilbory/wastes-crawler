@@ -17,7 +17,7 @@ import {
 } from './attack-numbers.ts';
 import { living } from './harm.ts';
 import { foresightStrain } from './spell-state.ts';
-import { auraAgainst } from './spirit-guard.ts';
+import { auraAgainst, guardOf } from './spirit-guard.ts';
 import type { Battle, Combatant, CombatWeapon } from './types.ts';
 import { diesToHeadShot, bulletsHalved, zombieDamage } from './zombies.ts';
 
@@ -25,12 +25,14 @@ import { diesToHeadShot, bulletsHalved, zombieDamage } from './zombies.ts';
 export type OddsNote =
   /** Aura of Destruction: a Physical save or this much damage, before the attack (6.2.8). */
   | { kind: 'aura'; damage: number }
-  /** An armed Shock Burst goes off with this attack: more damage on a hit, or Shock on a miss. */
+  /** An armed Shock Burst goes off too: this much on top of a hit's damage, or of a miss's Shock. */
   | { kind: 'shock-burst'; damage: Dice; shock: number }
   /** The target can save against Disrupt's dice, which are the last of the damage dice. */
   | { kind: 'disrupt-save' }
   /** Bullets do half damage to the undead: the range is halved, the dice aren't. */
   | { kind: 'half-damage' }
+  /** A spirit takes a Traumatic Hit for the target, who takes a regular one (6.2.8). */
+  | { kind: 'guarded'; by: string }
   /** A vehicle's Armor, still to come off the damage (2.4.8). */
   | { kind: 'armor'; armor: number };
 
@@ -39,9 +41,12 @@ export interface AttackOdds {
   hit: number;
   /** The chance it is a head shot, which kills outright whatever the damage; part of `hit`. */
   headShot: number;
-  /** Any other hit's damage before Soak, Armor, and Trauma, and the dice that make it. */
+  /**
+   * Any other hit's damage before Armor, Trauma, and Soak, which never takes it below its Shock
+   * (2.4.6.4), and the dice that make it. An armed Shock Burst's dice are only in its note.
+   */
   damage: { min: number; max: number; dice: Dice[] };
-  /** The Shock a miss deals, straight to hit points. */
+  /** The Shock a miss deals, straight to hit points, without what an armed Shock Burst adds. */
   shock: number;
   notes: OddsNote[];
 }
@@ -112,6 +117,7 @@ export function attackOdds(
   };
   const aura = auraAgainst(weapon, target);
   const burst = weapon.shockBurst?.state === 'armed' ? weapon.shockBurst : null;
+  const guard = weapon.nonLethal ? undefined : guardOf(b, target, weapon);
   return {
     hit: 1 - miss ** (rolls.first + rolls.more),
     headShot: diesToHeadShot(target) && miss < 1 ? naturalTwenty(miss, rolls) : 0,
@@ -125,10 +131,11 @@ export function attackOdds(
     notes: [
       ...(aura === null ? [] : [{ kind: 'aura', damage: aura } as const]),
       ...(burst
-        ? [{ kind: 'shock-burst', damage: burst.damage, shock: burst.shock } as const]
+        ? [{ kind: 'shock-burst', damage: { ...burst.damage }, shock: burst.shock } as const]
         : []),
       ...(saves ? [{ kind: 'disrupt-save' } as const] : []),
       ...(bulletsHalved(weapon, target) ? [{ kind: 'half-damage' } as const] : []),
+      ...(guard ? [{ kind: 'guarded', by: guard.name } as const] : []),
       ...(target.armor > 0 ? [{ kind: 'armor', armor: target.armor } as const] : []),
     ],
   };

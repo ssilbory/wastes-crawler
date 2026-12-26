@@ -50,7 +50,9 @@ async function expectFightInView(page: Page, field: Locator) {
   await expect(page.getByRole('group', { name: 'Acting' })).toBeInViewport({ ratio: 1 });
   await expect(field).toBeInViewport();
   const log = page.getByRole('region', { name: 'Fight log' });
-  await expect(log.or(page.getByRole('button', { name: 'Log', exact: true }))).toBeInViewport({
+  await expect(
+    log.or(page.getByRole('button', { name: 'Log', exact: true })).first(),
+  ).toBeInViewport({
     ratio: 1,
   });
 }
@@ -97,7 +99,7 @@ test('picks the last of many weapons and keeps it in hand', async ({ page }) => 
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('combobox', { name: 'Starting range' }).selectOption('melee');
   await page.getByRole('button', { name: 'Fight' }).click();
-  const field = page.getByRole('region', { name: 'Your crew' });
+  const field = page.getByRole('group', { name: 'The fight' });
   await expectFightInView(page, field);
   const orders = page.getByRole('region', { name: "Rook's orders" });
   const row = orders.getByRole('group', { name: 'Weapon' });
@@ -110,8 +112,8 @@ test('picks the last of many weapons and keeps it in hand', async ({ page }) => 
   const fists = row.getByRole('button', { name: 'Unarmed Attack' });
   await expect(fists).toHaveAttribute('aria-pressed', 'true');
   await expectFightInView(page, field);
-  await orders.getByRole('group', { name: 'Attack' }).getByRole('button').first().click();
-  await expect(orders).toContainText('Main spent');
+  await orders.getByRole('button', { name: /^Strike: Unarmed Attack/ }).click();
+  await expect(page.getByRole('group', { name: 'Acting' }).getByTitle(/^Main spent/)).toBeVisible();
   await expect(fists).toHaveAttribute('aria-pressed', 'true');
   await expectFightInView(page, field);
 });

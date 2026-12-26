@@ -48,6 +48,9 @@ const STATUS: Record<Combatant['status'], string> = {
   disabled: 'hacked offline',
 };
 
+/** What has become of someone: "mortally wounded"; empty while they fight. */
+export const statusText = (c: Pick<Combatant, 'status'>): string => STATUS[c.status];
+
 const FIGURE: Record<Exclude<Combatant['kind'], 'vehicle'>, FigureArt> = {
   operator: 'crew',
   passenger: 'person',

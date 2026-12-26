@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { HOT_SWORD, PLAIN, seedRoster } from './chrome-fighters.ts';
+import { more } from './chrome-turns.ts';
 import { expectNoScroll } from './no-scroll.ts';
 
 // The gear mods with an order of their own in a fight (docs/rules-adaptation.md, Chrome Wastes:
@@ -36,27 +37,47 @@ for (const [width, height] of [
     for (let n = 0; n < 6 && !(await sword()); n++) await next.click();
     await expect(held).toHaveAttribute('title', SWORD);
 
-    const burst = orders.getByRole('button', { name: 'Shock Burst: next hit +2d6, miss +2 Shock' });
-    const heat = orders.getByRole('button', {
-      name: 'Thermal Charge: +2 damage, +2 Shock this fight',
-    });
+    const kit = page.getByRole('dialog', { name: 'More orders' });
+    const burst = kit.getByRole('button', { name: 'Arm Shock Burst' });
+    const heat = kit.getByRole('button', { name: 'Thermal Charge', exact: true });
     await expectNoScroll(page, 'a sword with both orders');
+    await more(page);
+    await expect(burst).toContainText('next hit +2d6, or +2 Shock on a miss');
+    await expect(heat).toContainText('+2 damage, +2 Shock this fight');
+    await expectNoScroll(page, 'the kit with both orders');
     await burst.click();
+    await more(page);
+    await expect(burst).toBeDisabled();
+    await expect(burst).toHaveAttribute('title', /already armed/i);
+    await expect(burst.getByText('Already armed.')).toBeVisible();
     await heat.click();
     await expect(held).toHaveText(/^Lit, armed: Sword/);
     await expect(held).toHaveAttribute('title', `Lit, armed: ${SWORD}`);
-    await expect(burst).toBeDisabled();
-    await expect(burst).toHaveAttribute('title', 'already armed');
-    await expect(heat).toHaveAttribute('title', 'already lit');
-    await expect(orders.getByRole('heading', { level: 2 })).toContainText('Main ready, Move ready');
+    await expect(page.locator('.acting-pips')).toHaveAttribute('title', 'Main ready, Move ready');
+    await more(page);
+    await expect(burst).toHaveAttribute('title', /already armed/i);
+    await expect(heat).toBeDisabled();
+    await expect(heat).toHaveAttribute('title', /already lit/i);
+    await expect(heat.getByText('Already lit.')).toBeVisible();
+    await expectNoScroll(page, 'the kit with both spent');
+    await kit.getByRole('button', { name: 'Close' }).click();
+    // What the burst adds is in the order's own words.
+    const strike = orders.getByRole('button', { name: /^Strike: Sword/ });
+    await expect(strike).toHaveAccessibleName(/Shock Burst adds 2d6$/);
     await expectNoScroll(page, 'the sword lit and armed');
 
-    await orders.getByRole('button', { name: /^Sword .*\(d20/ }).click();
+    await strike.click();
     await expect(held).toHaveAttribute('title', `Lit: ${SWORD}`);
-    await expect(burst).toHaveAttribute('title', 'used this fight');
+    await more(page);
+    await expect(kit).toContainText('Default order');
+    await expect(burst).toBeDisabled();
+    await expect(burst).toHaveAttribute('title', /used this fight/i);
+    await expect(burst.getByText('Used this fight.')).toBeVisible();
+    await expect(heat).toBeDisabled();
+    await kit.getByRole('button', { name: 'Close' }).click();
     const open = page.getByRole('button', { name: 'Log', exact: true });
-    if (await open.count()) await open.click();
-    const log = page.getByRole('region', { name: 'Fight log' });
+    await open.click();
+    const log = page.getByRole('dialog', { name: 'Log' });
     await expect(log).toContainText(`Rook charges ${SWORD} for a Shock Burst.`);
     await expect(log).toContainText(`Rook lights the heat cells in ${SWORD}.`);
     await expect(log).toContainText("Rook's Shock Burst goes off");

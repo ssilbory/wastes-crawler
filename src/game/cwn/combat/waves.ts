@@ -60,8 +60,11 @@ export function readPlan(
 
 export const waveComing = (b: Battle): boolean => (b.waves ?? []).length > 0;
 
-/** A fight on foot: no vehicle in it, wrecked ones included, and none in a wave still to come. */
-export const onFoot = (b: Battle): boolean =>
+/**
+ * A fight on foot: no vehicle in it, wrecked ones included, and none in a wave still to come. The
+ * one a runner leaves in stands parked, and isn't a combatant, so it doesn't count.
+ */
+export const battleOnFoot = (b: Battle): boolean =>
   ![...b.combatants, ...(b.waves ?? []).flatMap((w) => w.combatants)].some(
     (c) => c.kind === 'vehicle',
   );

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { fullscreenAvailable, toggleFullscreen, useFullscreen } from './fullscreen.ts';
 import { useScreenMenu } from './screen-menu.ts';
 import { useMode } from './mode.ts';
@@ -61,7 +61,8 @@ export function AppMenu(props: { route: Route }) {
   const screen = useScreenMenu();
   const entries = useMode() === 'chrome' ? CHROME : FANTASY;
   const current = currentOf(entries, location.hash, props.route);
-  useEffect(() => {
+  // Before paint, so Escape works the moment the menu shows.
+  useLayoutEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);

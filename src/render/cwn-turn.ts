@@ -15,7 +15,7 @@ export interface Actor {
   name: string;
   main: boolean;
   move: boolean;
-  /** A Main action left, or a driver's stunt (2.4.8), whose Main goes to the wheel. */
+  /** A Main action left, or a driver's stunt (vendor/cwn-srd/ 2.4.8), whose Main goes to the wheel. */
   ready: boolean;
 }
 

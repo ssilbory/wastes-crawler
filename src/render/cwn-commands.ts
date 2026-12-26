@@ -42,7 +42,7 @@ export function oddsOf(b: Battle, c: Combatant, w: CombatWeapon, t: Combatant): 
 }
 
 /** A weapon's mods at work: its heat cells lit, its Shock Burst armed. */
-function stateOf(w: CombatWeapon): string {
+export function stateOf(w: CombatWeapon): string {
   const on = [w.heat?.lit && 'lit', w.shockBurst?.state === 'armed' && 'armed'];
   const text = on.filter(Boolean).join(', ');
   return text.slice(0, 1).toUpperCase() + text.slice(1);
