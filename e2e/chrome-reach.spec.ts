@@ -141,7 +141,9 @@ test('reaches Run, Fight, and the orders on a landscape phone', async ({ page })
   const bail = turn.getByRole('button', { name: 'Bail out of The Rig' });
   await expect(bail).toBeInViewport({ ratio: 1 });
   await bail.click();
-  await expect(turn).toContainText('Move spent');
+  // Out from behind the wheel with the Move spent, Rook has nothing left, and the turn ends.
+  await expect(bail).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/round 2$/);
 });
 
 test('keeps the screen tabs in view with a crew of sixteen on a small phone', async ({ page }) => {

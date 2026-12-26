@@ -7,33 +7,31 @@ import { advance, autoResolve, autoRound, settle } from '../../game/cwn/combat/a
 import { answerRoadExit, roadExit } from '../../game/cwn/combat/driving.ts';
 import type { Battle } from '../../game/cwn/combat/types.ts';
 import { roundDelay } from '../../game/settings.ts';
-import { commandsFor, inHand, ordersFor, weaponsOf } from '../../render/cwn-commands.ts';
+import { commandsFor, inHand, ordersFor, targets, weaponsOf } from '../../render/cwn-commands.ts';
 import { battleEffects } from '../../render/fight-cues.ts';
-import {
-  actorsOf,
-  fieldSide,
-  hpOf,
-  nextActor,
-  whoActs,
-  type FieldChip,
-} from '../../render/cwn-field.ts';
+import { fieldSide, hpOf, type FieldChip } from '../../render/cwn-field.ts';
+import { actorsOf, nextActor, whoActs } from '../../render/cwn-turn.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { data } from '../builder/data.ts';
 import { getSettings } from '../settings-store.ts';
 import { BattleField } from './BattleField.tsx';
 import { cwn } from './data.ts';
 import { RoadStrip } from './RoadStrip.tsx';
-import { BattleOrders, tabsOf, targets, type OrdersTab } from './BattleOrders.tsx';
+import { BattleOrders, tabsOf, type OrdersTab } from './BattleOrders.tsx';
 import { BattleBar } from './BattleBar.tsx';
 import { BattleNote } from './BattleNote.tsx';
 import { onPhone, useFightLayout } from './fight-layout.ts';
-import { PickRow, stepFrom } from './PickRow.tsx';
+import { stepFrom } from './PickRow.tsx';
+import { TurnRow } from './TurnRow.tsx';
+import { useOrdersFocus } from './use-orders-focus.ts';
+import { useTurnFlow } from './use-turn-flow.ts';
 import { LogWindow } from '../LogWindow.tsx';
 import { chromeFightKey } from '../../render/key-help.ts';
 import './battle.css';
 import './battle-field.css';
 import './battle-density.css';
 import './battle-phone.css';
+import './turn-row.css';
 import './road-strip.css';
 import './battle-motion.css';
 
@@ -45,7 +43,7 @@ const outcome = (b: Battle) =>
  * the round and End turn up top, the crew to flip through, the field (the road, in a road fight),
  * the acting operator's weapons and numbered orders, and the log, laid out to fit the window
  * (fight-layout.ts). Keys: 1 to 9 and 0 give orders, ↑ and ↓ switch weapon, ← and → flip through
- * the crew. `children` shows once the fight is decided.
+ * the crew, D is Done, and W is Wait. `children` shows once the fight is decided.
  */
 export function BattleView(props: {
   title: string;
@@ -73,9 +71,11 @@ export function BattleView(props: {
   const layout = useFightLayout();
   const actors = actorsOf(battle);
   const exit = roadExit(battle);
-  const actorId = whoActs(battle, picked);
   // No orders while auto-resolve plays the rounds out.
   const live = !battle.winner && !exit && !autoPlaying;
+  const flow = useTurnFlow(battle, live, () => endTurn());
+  const screen = useOrdersFocus();
+  const actorId = whoActs(battle, picked, flow.done);
   const current = live ? battle.combatants.find((c) => c.id === actorId) : undefined;
   const foes = targets(battle);
   const aimed = foes.find((c) => c.id === target) ?? foes[0];
@@ -116,30 +116,41 @@ export function BattleView(props: {
   useEffect(() => {
     if (battle.winner) playSound(battle.winner === 'party' || battle.escaped ? 'win' : 'lose');
   }, [battle, battle.winner]);
-  const onAct = (a: Action) =>
+  const endNow = () => {
+    setMessage(null);
+    advance(battle, rng);
+    setPicked(null);
+    flow.ended();
+  };
+  const endTurn = () => step(endNow);
+  /** After an order or Done: the turn ends if that was the last of it, else on to who acts next. */
+  const moveOn = (actor: string, done: readonly string[], end: () => void) => {
+    if (flow.follow(done)) end();
+    else setPicked(nextActor(battle, actor, done));
+  };
+  const onAct = (a: Action) => {
+    if (flow.guarded()) return;
     step(() => {
       const why = act(battle, rng, a);
       setMessage(why);
-      if (why) return;
+      if (why) return flow.hold();
       settle(battle, rng);
-      // A Main action spent: on to the next of the crew with one left.
-      if (current?.mainUsed) setPicked(nextActor(battle, current.id) ?? current.id);
+      const done = flow.done.filter((id) => id !== a.actor);
+      moveOn(a.actor, done, endNow);
     });
+  };
+  const onDone = () => {
+    if (flow.guarded() || flow.parked || !current) return;
+    setMessage(null);
+    moveOn(current.id, [...flow.done, current.id], endTurn);
+  };
   const answerExit = (leave: boolean) =>
     step(() => {
       setMessage(null);
       answerRoadExit(battle, leave);
       if (leave) settle(battle, rng);
-      if (battle.endPhase) {
-        advance(battle, rng);
-        setPicked(null);
-      }
-    });
-  const endTurn = () =>
-    step(() => {
-      setMessage(null);
-      advance(battle, rng);
-      setPicked(null);
+      if (battle.endPhase) endNow();
+      else flow.hold();
     });
   const keys = useRef<(e: KeyboardEvent) => void>(() => undefined);
   keys.current = (e) => {
@@ -147,6 +158,13 @@ export function BattleView(props: {
     if (!live || !isShortcut(e)) return;
     const does = chromeFightKey(e.key);
     if (!does) return;
+    // A held key gives one order, and never plays on into the next turn.
+    if (e.repeat && ('order' in does || 'turn' in does)) return;
+    if ('turn' in does) {
+      if (does.turn === 'done') onDone();
+      else if (flow.over) flow.wait();
+      return;
+    }
     if ('order' in does) {
       const numbered = shownTab === 'combat' || shownTab === 'move';
       const cmd = numbered ? orders[does.order] : undefined;
@@ -197,41 +215,37 @@ export function BattleView(props: {
   // With no orders to give, a phone has room for the log.
   const idle = !current && !exit;
   return (
-    <main class={`battle-screen battle-${layout}${idle ? ' battle-idle' : ''}`}>
+    <main
+      ref={screen}
+      class={`battle-screen battle-${layout}${idle ? ' battle-idle' : ''}`}
+      onKeyDown={(e) => {
+        // Enter held on a button would press it over and over.
+        if (e.repeat && e.key === 'Enter') e.preventDefault();
+      }}
+    >
       <BattleBar
         title={props.title}
         round={battle.round}
         outcome={battle.winner ? outcome(battle) : null}
         live={live}
-        onEndTurn={endTurn}
+        onEndTurn={() => flow.guarded() || endTurn()}
+        justEnded={flow.justEnded}
         onAuto={auto}
         log={phone && !idle ? lines : null}
         after={props.children}
       />
       {live && (
-        <div class="turn-row">
-          <PickRow
-            label="Acting"
-            of="operator"
-            picked={actorId}
-            onPick={setPicked}
-            items={actors.map((a) => ({
-              key: a.id,
-              name: a.name,
-              more: (
-                <span
-                  class="acting-pips"
-                  title={`Main ${a.main ? 'ready' : 'spent'}, Move ${a.move ? 'ready' : 'spent'}`}
-                >
-                  <span class={a.main ? 'pip-on' : 'pip-off'}>Main</span>{' '}
-                  <span class={a.move ? 'pip-on' : 'pip-off'}>Move</span>
-                </span>
-              ),
-            }))}
-          />
-        </div>
+        <TurnRow actors={actors} flow={flow} picked={actorId} onPick={setPicked} onDone={onDone} />
       )}
-      <BattleNote message={message} lines={lines} phone={phone} live={live} idle={idle} />
+      <BattleNote
+        message={message}
+        lines={lines}
+        phone={phone}
+        live={live}
+        idle={idle}
+        over={flow.over}
+        ending={flow.ending}
+      />
       {road ? (
         <RoadStrip {...field} />
       ) : (

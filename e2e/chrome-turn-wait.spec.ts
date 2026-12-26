@@ -1,0 +1,239 @@
+import { expect, test, type Page } from '@playwright/test';
+import { ARMORY, MAXINE, seedRoster, TWELVE } from './chrome-fighters.ts';
+import {
+  ANA,
+  WAIT,
+  LONG,
+  button,
+  card,
+  wait,
+  round,
+  pass,
+  stopClock,
+  skirmish,
+} from './chrome-turns.ts';
+import { expectNoScroll } from './no-scroll.ts';
+import { largeText } from './settings.ts';
+
+// The wait before a finished turn ends by itself in a Chrome fight, and what stops it (Sam's ask,
+// 2026-12-25).
+/** The fit check, which waits for two frames, with the clock let on for them. */
+async function fits(page: Page, where: string) {
+  const checked = expectNoScroll(page, where);
+  for (let n = 0; n < 8; n++) await pass(page, 20);
+  await checked;
+}
+
+test('waits before it ends a turn with a Move left, and says so once', async ({ page }) => {
+  await skirmish(page, [ANA]);
+  await button(page, 'Total defense').click();
+  await pass(page);
+  await expect(wait(page)).toBeVisible();
+  await expect(page.locator('.battle-note')).toContainText('Everyone has acted');
+  const told = page.locator('.turn-row [aria-live="polite"]');
+  await expect(told).toHaveText('Everyone has acted. The turn is about to end. Wait stops it.');
+  await pass(page, WAIT - 200);
+  await round(page, 1);
+  await expect(told).toHaveText('Everyone has acted. The turn is about to end. Wait stops it.');
+  await pass(page, 200);
+  await round(page, 2);
+  await expect(told).toHaveText('');
+  await pass(page, LONG);
+  await round(page, 2);
+});
+
+for (const press of ['key', 'button'] as const)
+  test(`stops for the turn on Wait by ${press}, and End turn ends it`, async ({ page }) => {
+    await skirmish(page, [ANA]);
+    await button(page, 'Total defense').click();
+    await pass(page);
+    if (press === 'key') await page.keyboard.press('w');
+    else await wait(page).click();
+    await pass(page, LONG);
+    await round(page, 1);
+    // The Move is still there to use, and nothing ends by itself after it.
+    await button(page, 'Take cover').click();
+    await pass(page, LONG);
+    await round(page, 1);
+    await button(page, 'End turn').click();
+    await round(page, 2);
+    // The next turn waits as usual.
+    await pass(page, 500);
+    await button(page, 'Total defense').click();
+    await pass(page);
+    await expect(wait(page)).toBeVisible();
+  });
+
+const DISTRACTIONS: Record<string, (page: Page) => Promise<unknown>> = {
+  'picks an operator': (page) => card(page, 'Armory').click(),
+  'flips through the crew': (page) => page.keyboard.press('ArrowRight'),
+  'switches weapon': (page) => button(page, 'Next weapon').click(),
+  'picks a target': (page) =>
+    page.getByRole('combobox', { name: 'Target' }).selectOption({ index: 0 }),
+  'opens a tab': (page) => page.getByRole('tab', { name: 'Arts' }).click(),
+  'opens the keys': (page) => page.keyboard.press('?'),
+  'scrolls the log': async (page) => {
+    await page.getByRole('region', { name: 'Fight log' }).hover();
+    await page.mouse.wheel(0, -40);
+  },
+};
+for (const [what, act] of Object.entries(DISTRACTIONS))
+  test(`holds the end of the turn while the player ${what}`, async ({ page }) => {
+    await skirmish(page, [ARMORY, MAXINE], { foe: 'gang-member', count: '4', band: 'far' });
+    for (let n = 0; n < 2; n++) {
+      await page.keyboard.press('d');
+      await pass(page);
+    }
+    await expect(wait(page)).toBeVisible();
+    await act(page);
+    await expect(wait(page)).toHaveCount(0);
+    await pass(page, LONG);
+    await round(page, 1);
+    if (what === 'opens the keys') await page.keyboard.press('Escape');
+    await pass(page, LONG);
+    await round(page, 1);
+    // Done starts the wait again.
+    await button(page, 'Done').click();
+    await pass(page);
+    await expect(wait(page)).toBeVisible();
+    await pass(page, WAIT);
+    await round(page, 2);
+  });
+
+test('goes back to Done when a press on Wait slides off it', async ({ page }) => {
+  await skirmish(page, [ANA, MAXINE]);
+  for (let n = 0; n < 2; n++) {
+    await page.keyboard.press('d');
+    await pass(page);
+  }
+  await wait(page).hover();
+  await page.mouse.down();
+  await page.mouse.move(5, 400);
+  await page.mouse.up();
+  await pass(page);
+  await expect(wait(page)).toHaveCount(0);
+  await expect(button(page, 'Done')).toBeVisible();
+});
+
+test('leaves Done with nothing to do once Wait is pressed', async ({ page }) => {
+  await skirmish(page, [ANA, MAXINE]);
+  for (let n = 0; n < 2; n++) {
+    await page.keyboard.press('d');
+    await pass(page);
+  }
+  await page.keyboard.press('w');
+  await card(page, 'Ana').click();
+  await page.keyboard.press('d');
+  await pass(page);
+  await expect(card(page, 'Ana')).toHaveAttribute('aria-pressed', 'true');
+  await round(page, 1);
+});
+
+test('stops for the menu in a campaign fight', async ({ page }) => {
+  await page.clock.install({ time: 0 });
+  await seedRoster(page, [ANA]);
+  // A fixed seed: three feral roaches wait at 8,12.
+  await page.goto('/#/chrome/wastes/seed/road-1003');
+  await page.getByRole('checkbox', { name: 'Ana' }).check();
+  await button(page, 'Roll out').click();
+  await page.locator('[data-hex="10,12"]').click();
+  await button(page, 'Drive today only').click();
+  await button(page, 'Fight on foot').click();
+  await round(page, 1);
+  await stopClock(page);
+  await page.keyboard.press('d');
+  await pass(page);
+  await expect(wait(page)).toBeVisible();
+  await button(page, 'Menu').click();
+  await pass(page, LONG);
+  await round(page, 1);
+});
+
+test('takes no second press for the next turn', async ({ page }) => {
+  await skirmish(page, [ANA]);
+  await button(page, 'End turn').dblclick({ force: true });
+  await pass(page);
+  await round(page, 2);
+  await pass(page, 500);
+
+  await button(page, 'End turn').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Space');
+  await pass(page);
+  await round(page, 3);
+  await pass(page, 500);
+
+  // End turn pressed just as the turn ends by itself.
+  await button(page, 'Total defense').click();
+  await pass(page);
+  await pass(page, WAIT);
+  await round(page, 4);
+  await button(page, 'End turn').click({ force: true });
+  await pass(page);
+  await round(page, 4);
+  await expect(card(page, 'Ana')).not.toHaveAccessibleName(/finished$/);
+});
+
+test('plays on no further with a key held down', async ({ page }) => {
+  await skirmish(page, [ANA]);
+  await button(page, 'End turn').focus();
+  for (let n = 0; n < 6; n++) {
+    await page.keyboard.down('Enter');
+    await pass(page, 500);
+  }
+  await page.keyboard.up('Enter');
+  await round(page, 2);
+  await page.getByRole('heading', { level: 1 }).click();
+  for (let n = 0; n < 6; n++) {
+    await page.keyboard.down('d');
+    await pass(page, 100);
+  }
+  await page.keyboard.up('d');
+  await expect(wait(page)).toBeVisible();
+  await round(page, 2);
+});
+
+for (const large of [false, true])
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 640],
+    [390, 844],
+    [320, 568],
+    [844, 390],
+    [667, 375],
+  ] as const)
+    test(`moves nothing as Wait takes Done's place at ${width}x${height}, ${large ? 'large' : 'normal'} text`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      if (large) await largeText(page);
+      await skirmish(page, TWELVE.slice(1, 5), { foe: 'gang-member', count: '4', band: 'far' });
+      const places = () =>
+        page.evaluate(() =>
+          ['.turn-next', '.pick-line', '.battle-field', '.battle-orders', '.battle-bar'].map(
+            (s) => {
+              const {
+                x,
+                y,
+                width: w,
+                height: h,
+              } = (document.querySelector(s) as Element).getBoundingClientRect();
+              return [s, x, y, w, h].join(' ');
+            },
+          ),
+        );
+      await fits(page, 'with Done');
+      for (let n = 0; n < 3; n++) {
+        await page.keyboard.press('d');
+        await pass(page);
+      }
+      const before = await places();
+      await page.keyboard.press('d');
+      await pass(page);
+      await expect(wait(page)).toBeVisible();
+      expect(await places()).toEqual(before);
+      await fits(page, 'with Wait');
+      const cut = await wait(page).evaluate((el) => el.scrollWidth - el.clientWidth);
+      expect(cut).toBeLessThanOrEqual(0);
+    });

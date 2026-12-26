@@ -1,0 +1,86 @@
+/* A Chrome fight's turn row (TurnRow.tsx) and the line beside it (BattleNote.tsx), after
+   battle.css and battle-phone.css. */
+.turn-row {
+  display: flex;
+  grid-area: turn;
+  gap: 4px;
+  align-items: stretch;
+  align-self: center;
+}
+
+.turn-row .pick-row {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Done and Wait take the same space, so nothing moves as one gives way to the other. */
+.turn-next {
+  flex: none;
+  width: 9.2rem;
+  padding: 5px 6px;
+  white-space: nowrap;
+}
+
+.turn-next[aria-disabled='true'] {
+  opacity: 0.45;
+}
+
+.turn-why {
+  margin-left: 6px;
+  font-size: 0.8rem;
+}
+
+.turn-says {
+  display: grid;
+}
+
+/* Every line it can say, one over another, holds its width. */
+.turn-says > span {
+  grid-area: 1 / 1;
+}
+
+.turn-says > [hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+.battle-split .turn-row .pick-line > button {
+  min-width: 8.6rem;
+}
+
+.acting-pips {
+  flex: none;
+  font-size: 0.68rem;
+}
+
+.pip-off {
+  opacity: 0.3;
+  text-decoration: line-through;
+}
+
+.pick-finished:not([aria-pressed='true']) > :not(.sr-only) {
+  opacity: 0.65;
+}
+
+:is(.battle-tall, .battle-side) {
+  & .turn-row .pick-line > button {
+    min-width: 4.3rem;
+  }
+
+  & .turn-next {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    padding: 2px;
+    font-size: 0.85rem;
+    line-height: 1.15;
+  }
+
+  & .turn-why {
+    margin: 0;
+    font-size: 0.66rem;
+    line-height: 1;
+  }
+}

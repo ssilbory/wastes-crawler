@@ -44,6 +44,10 @@ export const SettingsDefaultsSchema = z.strictObject({
   settings: SettingsSchema,
   /** Milliseconds between rounds at each combat speed. */
   roundDelays: z.record(CombatSpeedSchema, z.int().min(0)),
+  /** Milliseconds a finished turn waits before it ends by itself in a Chrome fight. */
+  turnEndDelay: z.int().min(1),
+  /** Milliseconds after a turn ends when a second press of the same button does nothing. */
+  turnGuard: z.int().min(0),
 });
 export type SettingsDefaults = z.infer<typeof SettingsDefaultsSchema>;
 
