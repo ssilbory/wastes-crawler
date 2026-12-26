@@ -1,7 +1,10 @@
-/* The town on an upright phone (TownBar.tsx): the bar pins the name, purse, loot and way out, and
-   the picture, the news and the party scroll with the page. */
+/* The town on a phone held either way (TownBar.tsx): the bar pins the name, purse, loot and way
+   out, and the picture, the news and the party scroll with the page. */
 .world-bar.slim-bar {
-  row-gap: 8px;
+  position: sticky;
+  top: -8px;
+  z-index: 10;
+  gap: 8px 6px;
 
   h1.date {
     flex: 1 1 auto;
@@ -18,8 +21,12 @@
 
   /* Under the ☰ button, and wrapped rather than cut: nothing here scrolls sideways. */
   .bar-status {
-    margin-left: -46px;
+    display: flex;
+    flex: 1 1 100%;
     flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+    margin-left: -46px;
     order: 1;
     overflow: visible;
   }
@@ -29,6 +36,19 @@
     height: auto;
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+
+  /* On its side a phone has the width for one row, and little height for a second. */
+  @media (orientation: landscape) and (max-height: 600px) {
+    .bar-status {
+      flex: 0 1 auto;
+      margin-left: 0;
+      order: 0;
+    }
+
+    .bar-actions {
+      margin-left: 0;
+    }
   }
 }
 
@@ -49,5 +69,47 @@
 
   :is(.town-news, .exploration-party):empty {
     display: none;
+  }
+}
+
+/* A town's answer stays in sight wherever its button was: last on the page, and held at the
+   window's foot until the page ends there. */
+.slim-bar ~ .town-message:not(:empty) {
+  position: sticky;
+  bottom: -10px;
+  z-index: 9;
+  order: 1;
+  padding: 6px 10px;
+  background: var(--panel);
+  border: 1px solid var(--bevel-lo);
+}
+
+/* The picture and the party side by side, so the town's tabs show under a sideways phone's bar. */
+@media (min-width: 500px) and (orientation: landscape) and (max-height: 600px) {
+  .town-front {
+    grid-template-columns: 2fr 3fr;
+    align-items: center;
+
+    /* The page scrolls here, so a card's conditions needn't be cut to one line. */
+    .party-strip .conditions {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+
+    .town-news {
+      grid-column: 1 / -1;
+      order: 1;
+    }
+
+    .town-skyline:has(~ .exploration-party:empty) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+/* Three cards to a row even in large text, or the party pushes the tabs off the screen. */
+@media (min-width: 500px) and (orientation: landscape) and (max-height: 340px) {
+  .town-front {
+    grid-template-columns: 1fr 2.2fr;
   }
 }

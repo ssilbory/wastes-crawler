@@ -1,7 +1,7 @@
 import type { VNode } from 'preact';
-import { useId } from 'preact/hooks';
+import { useId, useMemo } from 'preact/hooks';
 import { scaleBar, type DayTint, type ScaleBar } from '../../render/hex-art.ts';
-import { landSignature, partyArt, type HexCell } from '../../render/hex-view.ts';
+import { landSignature, partyArt, townsAsShown, type HexCell } from '../../render/hex-view.ts';
 import type { OverlandSky as Sky } from '../../render/overland-sky.ts';
 import { FogLayer, LandLayer } from './HexLand.tsx';
 import { HexArtDefs } from './HexArt.tsx';
@@ -83,8 +83,13 @@ export function HexMap(props: {
   /** The journey to play back, and what to call once it is over. */
   travel?: { trip: Trip; onEnd: () => void } | null;
 }) {
-  const { onDrag, cells, tint, chart, travel, sky } = props;
+  const { onDrag, tint, chart, travel, sky } = props;
+  const trip = travel && travel.trip.path.length > 1 ? travel.trip : null;
   const display = props.display ?? mapDisplay(props);
+  const cells = useMemo(
+    () => townsAsShown(props.cells, display.westUp, trip),
+    [props.cells, display.westUp, trip],
+  );
   const layer = {
     cells,
     size: SIZE,

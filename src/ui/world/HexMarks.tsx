@@ -1,5 +1,5 @@
 import { Fragment } from 'preact';
-import { placeIcons, type HexCell } from '../../render/hex-view.ts';
+import { badgeAside, placeIcons, type HexCell } from '../../render/hex-view.ts';
 
 /**
  * A hex's icons, name and badges, upright even on the west-up phone chart. While the traveler moves,
@@ -19,6 +19,7 @@ export function HexMarks(props: {
   const icons =
     part === 'labels' ? [] : placeIcons(c).filter((i) => !(props.away && i.kind === 'party'));
   const labels = part !== 'icons';
+  const aside = badgeAside(c) * size;
   if (!icons.length && !(labels && (c.site || c.quest || c.rumor))) return null;
   return (
     <g
@@ -53,7 +54,7 @@ export function HexMarks(props: {
         <use
           class="rumor-badge"
           href="#hi-rumor"
-          x={c.quest ? -10 : -5}
+          x={aside + (c.quest ? -10 : -5)}
           y="5.5"
           width="10"
           height="10"
@@ -63,7 +64,7 @@ export function HexMarks(props: {
         <use
           class="quest-badge"
           href="#hi-quest"
-          x={c.rumor ? 0 : -5}
+          x={aside + (c.rumor ? 0 : -5)}
           y="5.5"
           width="10"
           height="10"

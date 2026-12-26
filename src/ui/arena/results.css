@@ -38,7 +38,7 @@
   margin-top: 6px;
   padding-top: 6px;
 }
-/* The newest log line over the orders, on an upright phone (UPRIGHT_PHONE in media.ts). */
+/* The newest log line over the orders, on an upright phone. */
 .latest-result {
   display: none;
 }

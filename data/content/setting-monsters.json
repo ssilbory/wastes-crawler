@@ -53,6 +53,7 @@
     "portrait": "predator-beastman",
     "name": "Predator Beastman",
     "base": "skilled-veteran",
+    "figure": "clawed-beastman",
     "description": "A beastman made from predator stock and set loose behind enemy lines long ago. Some still raid; some have gone feral."
   },
   {
@@ -407,7 +408,7 @@
     "id": "ridge-ravager",
     "name": "Ridge Ravager",
     "base": "predator-large-vicious",
-    "description": "A long-limbed predator loosed in the broken country during the civil wars. It runs down anything slower than a horse."
+    "description": "A long-limbed predator loosed in the broken country during the civil wars. It runs down anything slower than a riding elk."
   },
   {
     "id": "barrow-midges",

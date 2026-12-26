@@ -16,7 +16,8 @@ import {
   lightFrom,
   RELIEF,
 } from '../../src/render/figure-draw.ts';
-import { monsterParts, UPRIGHT } from '../../src/render/monster-art.ts';
+import { CENTAURS, type CentaurBeast } from '../../src/render/centaur-art.ts';
+import { monsterParts, PROFILE, UPRIGHT } from '../../src/render/monster-art.ts';
 
 const person = (over: Partial<PersonView> = {}): PersonView => ({
   kind: 'person',
@@ -57,13 +58,20 @@ describe('figure art (docs/presentation-plan.md, V3)', () => {
     expect(personParts(person({ garb: 'robe' }))).not.toEqual(personParts(person()));
   });
 
-  it('sets a centaur’s rider half on a horse, without a cloak or legs', () => {
-    const parts = personParts(person({ body: 'centaur', held: 'bow' }));
-    expect(parts[0]?.d).toMatch(/^M10,27/);
-    expect(parts.some((p) => p.d.startsWith('M18.5,29'))).toBe(false);
-    expect(parts.some((p) => p.d.startsWith('M17.2,15'))).toBe(false);
-    // The rider's head moves forward and up with the rest of its half.
-    expect(parts.some((p) => p.d.startsWith('M12.8,7'))).toBe(true);
+  it('sets a centaur’s upper half on its lineage’s beast, without a cloak or legs', () => {
+    const paths = (beast?: CentaurBeast) =>
+      personParts(person({ body: 'centaur', held: 'bow', ...(beast && { beast }) })).map(
+        (p) => p.d,
+      );
+    const drawn = Object.entries(CENTAURS).map(([beast, art]) => {
+      const parts = paths(beast as CentaurBeast);
+      expect(parts, beast).toEqual(expect.arrayContaining(art.body.map((p) => p.d)));
+      expect(parts.some((d) => d.startsWith('M18.5,29'))).toBe(false);
+      expect(parts.some((d) => d.startsWith('M17.2,15'))).toBe(false);
+      return parts.join();
+    });
+    expect(new Set(drawn).size).toBe(4);
+    expect(paths()).toEqual(paths('deer'));
   });
 
   it('has a drawing for every monster figure, inside the box', () => {
@@ -128,8 +136,14 @@ describe('figure art (docs/presentation-plan.md, V3)', () => {
     expect(drawFigure(beast, false, { light: [1, 2], mirror: false }).transform).not.toContain(
       'scale(-1',
     );
-    expect(drawFigure(person(), false, { light: [1, 2], mirror: true })).toEqual(
-      drawFigure(person(), false, { light: [1, 2] }),
-    );
+    for (const front of [person(), { ...beast, shape: 'soldier' as const }])
+      expect(drawFigure(front, false, { light: [1, 2], mirror: true })).toEqual(
+        drawFigure(front, false, { light: [1, 2] }),
+      );
+    // A Predator Beastman is upright but drawn from the side: it turns, and falls on its side.
+    const clawed = { ...beast, shape: 'clawed-beastman' as const };
+    expect(PROFILE.has(clawed.shape)).toBe(true);
+    expect(drawFigure(clawed, false, { light: [1, 2], mirror: true }).relief).toEqual([-1, 2]);
+    expect(drawFigure(clawed, true).transform).toContain('rotate(90');
   });
 });

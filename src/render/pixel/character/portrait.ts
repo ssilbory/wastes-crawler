@@ -40,17 +40,22 @@ function garbOf(data: GameData, c: Pick<Character, 'inventory'>): Garb {
   return looks[armor ?? worn.find((id) => id in looks) ?? ''] ?? 'tunic';
 }
 
-/** Only what can change the portrait. A people this version doesn't know borrows the gnomes' head. */
+/** The head a character's people or lineage gives it; an unknown people borrows the gnomes'. */
+export function faceOf(data: GameData, c: Pick<Character, 'people' | 'lineage'>): Face {
+  const people = findPeople(data, c.people);
+  const lineage = people && c.lineage ? findLineage(people, c.lineage) : undefined;
+  return lineage?.face ?? people?.face ?? 'gnome';
+}
+
+/** Only what can change the portrait. */
 export function characterLook(
   data: GameData,
   c: Pick<Character, 'id' | 'people' | 'lineage' | 'inventory'>,
   now: Condition,
 ): CharacterLook {
-  const people = findPeople(data, c.people);
-  const lineage = people && c.lineage ? findLineage(people, c.lineage) : undefined;
   return {
     id: c.id,
-    face: lineage?.face ?? people?.face ?? 'gnome',
+    face: faceOf(data, c),
     garb: garbOf(data, c),
     health: hpLevel((now.hp / now.maxHp) * 100),
     down: now.hp <= 0 || now.dead,

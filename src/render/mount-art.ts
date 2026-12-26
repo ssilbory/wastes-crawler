@@ -1,7 +1,8 @@
 // The party's animals in the stable and the Mounts window (docs/presentation-plan.md, F7c): one
 // picture to a figure in data/content/mount-rules.json, all on a 56 by 40 grid at one scale, facing
 // right with their feet on y = 36. Scratches and a bandage are laid over a hurt one. Pure.
-import type { MountFigure } from '../data/schemas/index.ts';
+import type { MarkerFigure, MountFigure } from '../data/schemas/index.ts';
+import { COMPANION_ART } from './companion-art.ts';
 import type { HpLevel } from './hp-level.ts';
 
 /** One flat shape, moved by `at`, an SVG transform. */
@@ -178,7 +179,11 @@ export const MOUNT_ART: Record<MountFigure, Layer[]> = {
 };
 
 /** The animals as a rider sits them; a Beastmaster can ride a bison, which then has no bundles. */
-export const RIDDEN_ART: Record<MountFigure, Layer[]> = { ...MOUNT_ART, bison: BARE_BISON };
+export const RIDDEN_ART: Record<MarkerFigure, Layer[]> = {
+  ...MOUNT_ART,
+  ...COMPANION_ART,
+  bison: BARE_BISON,
+};
 
 /** An animal as it stands now: scratched at half its hit points, bandaged too at a quarter. */
 export const mountLayers = (figure: MountFigure, health: HpLevel): Layer[] => [

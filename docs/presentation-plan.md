@@ -98,7 +98,7 @@ Silhouettes, added next:
 | ------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Data    | `figure` in `monster-combat.json`, `look` in `peoples.json`, `held` in `equipment-rules.json` | Which figure a monster is drawn as (setting monsters take their base's), a people's build and head mark, and each SRD weapon's shape in hand. Presentation only; a content check wants a shape for every weapon                                              |
 | Choice  | `src/render/figure-view.ts`                                                                   | A monster's figure from its entry (large ones drawn bigger); a character from its people's look, its armor (AC 14 or more reads as armor, else a robe for a caster or a cloak), its first weapon, and its shield; a Skinshifter in a beast's form as a beast |
-| Art     | `src/render/figure-art.ts`, `monster-art.ts`, `figure-draw.ts`                                | Path data in a 48 by 48 box: people built from parts (centaurs ride a horse body), monsters drawn whole, armed folk reusing the people's parts. Downed figures lie on their side, beasts on their back                                                       |
+| Art     | `src/render/figure-art.ts`, `monster-art.ts`, `figure-draw.ts`                                | Path data in a 48 by 48 box: people built from parts (a centaur's lower half is its lineage's deer, goat, lion or bison), monsters drawn whole, armed folk reusing the people's parts. Downed figures lie on their side, beasts on their back                |
 | Drawing | `src/ui/arena/Figure.tsx`, `fight.css`                                                        | The silhouette at the right of each slot, in the ink colour for the near side and a rust red for the far side, with cut lines in the slot's colour carving out visors, belts, and eyes                                                                       |
 
 Reach and log filters, last of V3:
@@ -325,8 +325,9 @@ view.
 The party's marker shows how it travels: on foot, as a coach, or once
 everyone rides, on the animal under the first rider in party order (elk,
 aurochs, goat or boar, in the stable's colors). A Beastmaster's ridden
-companion shows as the closest of these or a bison: `figure` under
-`companionMounts` in `data/content/mount-rules.json`. The moving marker, the settled one and the
+companion shows as the closest of these, a bison, a bear, a wolf, a big
+cat or a sand drake: `figure` under `companionMounts` in
+`data/content/mount-rules.json`. The moving marker, the settled one and the
 Key match, and a party leaving its coach gets down as the trail fades.
 Where the way there isn't known, the stopping hex pulses once.
 
@@ -473,8 +474,7 @@ No rule changed.
   way to start is no longer cut, except in large text beside a saved game
   or a warning.
 - At 340 pixels tall or less, the map's zoom buttons share one row when
-  the party takes two, and a sideways phone's town bar scrolls with the
-  page in large text or while a notice is up.
+  the party takes two.
 - The dungeon's buttons are at least 44 pixels tall on a phone.
 
 Sam's picks from the pictures of that walk:
@@ -485,9 +485,8 @@ Sam's picks from the pictures of that walk:
   readouts on the map and in a dungeon and has a row of its own at the
   foot elsewhere, so it covers no button. Escape closes the open list, and
   closing a notice keeps the keyboard's place.
-- An upright phone pins the town's name, purse, loot and Back to the map.
+- A phone pins the town's name, purse, loot and Back to the map.
   The picture, the news and the party scroll with the page.
-- A phone on its side shows the town's news whole under the bar.
 - Where the party's cards don't fit on the map, in a dungeon or beside an
   encounter, they become one row of faces with HP bars. A "!" marks a
   member with a condition, and their sheet names it. Eight cards on a
@@ -502,6 +501,24 @@ Sam's picks from the pictures of that walk:
 - A gift that only the party stash makes too heavy asks once more.
 - A purchase that stops short says so at the shop as well as in
   the Journal.
+
+Sam's picks from F8b:
+
+- A Centaur's fight figure has the body, horns and face of its portrait's
+  beast (`src/render/centaur-art.ts`). One with no lineage is a deer.
+- The overland marker has a bear, a wolf, a big cat and a sand drake of
+  its own (`src/render/companion-art.ts` and `pixel/bitmaps.ts`).
+- While the party is in a town's hex, the town and its badges step left and
+  the party stands lower on the right, clear of the name
+  (`placeIcons` in `src/render/hex-view.ts`). When a trip starts,
+  the town it is bound for steps aside at once, before the party arrives.
+  The town being left stays aside while the party travels and goes back when
+  the trip ends.
+- A phone on its side pins the same town bar as an upright one, and shows
+  the picture and the party side by side under it. Over 760 pixels wide that
+  needs a touch screen (`SLIM_TOWN` in `src/ui/media.ts`), so a short
+  desktop window keeps Characters, Formation and Inventory in the bar.
+- The Predator Beastman has its own clawed figure.
 
 `pnpm walk` repeats the walk against this build or another
 (`docs/layout.md`). `e2e/journey.spec.ts` makes a shorter trip in CI.

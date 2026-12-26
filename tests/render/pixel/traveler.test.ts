@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MountFigureSchema } from '../../../src/data/schemas/index.ts';
+import { MarkerFigureSchema } from '../../../src/data/schemas/index.ts';
 import { heightOf, ICONS, widthOf } from '../../../src/render/pixel/bitmaps.ts';
 import { blit, cornerOf } from '../../../src/render/pixel/blit.ts';
 import { BEYOND, newFrame } from '../../../src/render/pixel/frame.ts';
@@ -9,7 +9,7 @@ import {
   travelerFrame,
 } from '../../../src/render/pixel/overland-marks.ts';
 
-const MOUNTS = MountFigureSchema.options;
+const MOUNTS = MarkerFigureSchema.options;
 
 describe('the pixel traveler', () => {
   it.each(['party', 'coach', ...MOUNTS] as const)(

@@ -8,6 +8,7 @@ export const MonsterFigureSchema = z.enum([
   'commoner',
   'soldier',
   'brute',
+  'clawed-beastman',
   'caster',
   'giant',
   'walking-dead',

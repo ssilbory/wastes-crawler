@@ -128,10 +128,3 @@
     }
   }
 }
-
-/* With the row taken, the pinned bar would leave the shortest window no room for the town. */
-@media (max-width: 760px) and (max-height: 340px) {
-  .world-stage.noticed .town > .world-bar {
-    position: static;
-  }
-}
