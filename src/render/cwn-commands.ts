@@ -53,6 +53,10 @@ function burstText({ damage, shock }: NonNullable<CombatWeapon['shockBurst']>, w
   return `next hit +${diceText(damage)}${w.melee && w.shock ? `, miss +${shock} Shock` : ''}`;
 }
 
+/** Who can be aimed at: foes still up and not riding inside something (shoot the vehicle). */
+export const targets = (b: Battle) =>
+  b.combatants.filter((x) => x.side === 'enemy' && isUp(x) && !x.aboard);
+
 /** The dying on an operator's side, for first aid. */
 export const dyingOf = (b: Battle, c: Combatant) =>
   b.combatants.filter((x) => x.side === c.side && x.status === 'mortal');

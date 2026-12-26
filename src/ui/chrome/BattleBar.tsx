@@ -12,6 +12,8 @@ export function BattleBar(props: {
   outcome: string | null;
   live: boolean;
   onEndTurn: () => void;
+  /** A turn has only just ended: End turn takes no second press yet. */
+  justEnded: boolean;
   onAuto: () => void;
   /** The fight's lines, for a button that opens them; null where the log is on the screen. */
   log: readonly LogLine[] | null;
@@ -27,7 +29,7 @@ export function BattleBar(props: {
       <div class="actions">
         {props.live && (
           <>
-            <button type="button" onClick={props.onEndTurn}>
+            <button type="button" aria-disabled={props.justEnded} onClick={props.onEndTurn}>
               End turn
             </button>
             <button type="button" onClick={props.onAuto}>
