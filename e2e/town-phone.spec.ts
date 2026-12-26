@@ -70,3 +70,21 @@ test('says at the shop why a purchase stopped short', async ({ page }) => {
   await expect(answer).toHaveText('Only 2 of 999: That costs 0.2 crowns.');
   await expect(answer).toBeInViewport({ ratio: 1 });
 });
+
+for (const [width, height] of [
+  [667, 375],
+  [568, 320],
+] as const)
+  test(`shows the town's news whole under a sideways bar at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await beginWith(page, '');
+    await button(page, 'Visit Rubblegate').click();
+    const news = page.getByText('Talus haggles: prices 10% lower, gear sells for 10% more');
+    await expect(news).toBeInViewport({ ratio: 1 });
+    // The bar holds only what fits across it.
+    const bar = page.locator('.bar-status');
+    expect(await bar.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    await expect(page.getByRole('tab', { name: 'Quests' })).toBeInViewport({ ratio: 1 });
+  });

@@ -151,3 +151,57 @@ for (const big of [false, true])
     await expect(page.getByRole('region', { name: 'Known foes' })).toBeVisible();
     await reached('the encounter');
   });
+
+/** Whether each card's numbers, and its Frail mark, stay on the card at a size that can be read. */
+const numbersFit = (page: Page, least: number) =>
+  footer(page).evaluate((el, smallest) => {
+    if (el.classList.contains('faces')) return [];
+    return [...el.querySelectorAll('li')].flatMap((li) => {
+      const card = li.getBoundingClientRect();
+      const stats = li.querySelector('.slot-stats') as HTMLElement;
+      const size = parseFloat(getComputedStyle(stats).fontSize);
+      const past = [...stats.childNodes, li.querySelector('.frail-mark > [aria-hidden]')]
+        .filter((n) => n?.textContent && !(n as Element).matches?.('.frail-mark'))
+        .map((n) => {
+          const range = document.createRange();
+          range.selectNodeContents(n as Node);
+          return Math.round(range.getBoundingClientRect().right - card.right);
+        });
+      const over = Math.max(...past);
+      return over > 0 || size < smallest ? [`${over}px past its card at ${size}px`] : [];
+    });
+  }, least);
+
+for (const big of [false, true])
+  test(`keeps eight members' numbers on their cards in a wide, short window, ${big ? 'large' : 'normal'} text`, async ({
+    page,
+  }) => {
+    if (big) await largeText(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await beginWith(
+      page,
+      `${EIGHT} save.position = { col: 5, row: 10 };
+       Object.assign(save.members[2].character.hp, { current: 45, max: 45 });`,
+    );
+    const fits = async (where: string) => {
+      for (const width of [768, 800, 900, 1024])
+        for (const height of [280, 300, 340, 500, 640]) {
+          await page.setViewportSize({ width, height });
+          await expect
+            .poll(() => numbersFit(page, big ? 13 : 11), `${where} at ${width}x${height}`)
+            .toEqual([]);
+        }
+    };
+    await fits('the map');
+    // Where there is room for them, they are cards and not only faces.
+    await page.setViewportSize({ width: 900, height: 500 });
+    await expect(footer(page)).not.toHaveClass(/\bfaces\b/);
+    if (!big) {
+      await page.setViewportSize({ width: 800, height: 340 });
+      await expect(footer(page)).not.toHaveClass(/\bfaces\b/);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await button(page, 'Enter The Old Barrow').click();
+    await expect(page.getByRole('img', { name: 'Dungeon view' })).toBeVisible();
+    await fits('the dungeon');
+  });

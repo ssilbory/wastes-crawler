@@ -52,6 +52,36 @@ test('brings a stop outside the frame into view once the trip is over', async ({
   expect(await scrolls(page)).toEqual(after);
 });
 
+test('brings a stop out from under the zoom buttons', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await ready(page, { position: at(5, 9), destination: at(3, 8) });
+  await zoomIn(page);
+  await page.mouse.move(0, 0);
+  // The hex they are bound for starts out under the middle of the buttons, inside the frame.
+  await page.evaluate(() => {
+    const map = document.querySelector('.map-wrap') as HTMLElement;
+    const hex = (document.querySelector('[data-hex="3,8"]') as Element).getBoundingClientRect();
+    const zoom = (document.querySelector('.zoom-controls') as Element).getBoundingClientRect();
+    map.scrollLeft += hex.left + hex.width / 2 - (zoom.left + zoom.width / 2);
+    map.scrollTop += hex.top + hex.height / 2 - (zoom.top + zoom.height / 2);
+  });
+  const covered = () =>
+    page.evaluate(() => {
+      const r = (document.querySelector('.hex-map .party') as Element).getBoundingClientRect();
+      const zoom = (document.querySelector('.zoom-controls') as Element).getBoundingClientRect();
+      return (
+        r.left < zoom.right && r.right > zoom.left && r.top < zoom.bottom && r.bottom > zoom.top
+      );
+    });
+  const before = await scrolls(page);
+  await hike(page);
+  await page.clock.runFor(2000);
+  await settled(page, '3,8');
+  expect(await scrolls(page)).not.toEqual(before);
+  expect(await covered()).toBe(false);
+  expect(await inView(page)).toBe(true);
+});
+
 test('leaves the map alone when the stop already shows, and at Fit', async ({ page }) => {
   const before = await west(page, { position: at(4, 9), destination: at(5, 10) });
   await hike(page);

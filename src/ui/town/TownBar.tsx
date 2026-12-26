@@ -5,14 +5,15 @@ import { blockadeText } from '../../render/siege-view.ts';
 import { crowns, lootText, tradeText } from '../../render/town-view.ts';
 import type { Site } from '../../data/schemas/overland-content.ts';
 import { data } from '../builder/data.ts';
-import { UPRIGHT_PHONE, useMedia } from '../media.ts';
+import { PHONE, UPRIGHT_PHONE, useMedia } from '../media.ts';
 import { PartyButtons, type PartyScreen } from '../world/PartyButtons.tsx';
 import { PartyPanel } from '../world/PartyPanel.tsx';
 import { TownSkyline } from './TownSkyline.tsx';
 
 /**
  * The town's name, purse, loot and way out. Its picture, news and party share the bar where there
- * is room; an upright phone pins the bar alone and leaves them to the page (town-bar.css).
+ * is room; an upright phone pins the bar alone and leaves them to the page (town-bar.css), and a
+ * sideways one leaves it the news.
  */
 export function TownBar(props: {
   bar: Ref<HTMLDivElement>;
@@ -24,12 +25,13 @@ export function TownBar(props: {
 }) {
   const { world: w, town, held } = props;
   const slim = useMedia(UPRIGHT_PHONE);
+  const phone = useMedia(PHONE);
   const partyless = w.members.length === 0;
   const skyline = <TownSkyline town={town} region={w.region} />;
   const blockade = blockadeText(w, town.id);
   const raided = raidedText(w, town.id);
   const trade = tradeText(w, data);
-  const news = (
+  const news = (blockade || held || raided || trade) && (
     <>
       {blockade && <span class="raided">{blockade}</span>}
       {held && <span class="raided">{held}</span>}
@@ -48,7 +50,7 @@ export function TownBar(props: {
         <div class="bar-status">
           <span>Purse: {crowns(w.purse)}</span>
           <span>Loot: {lootText(w.loot)}</span>
-          {!slim && news}
+          {!phone && news}
         </div>
         <span class="bar-actions">
           {/* A phone finds these in the ☰ menu instead (mobile.css). */}
@@ -65,11 +67,11 @@ export function TownBar(props: {
         </span>
         {!slim && party}
       </div>
-      {slim && (
+      {(slim || (phone && news)) && (
         <div class="town-front">
-          {skyline}
+          {slim && skyline}
           <div class="town-news">{news}</div>
-          <div class="exploration-party">{party}</div>
+          {slim && <div class="exploration-party">{party}</div>}
         </div>
       )}
     </>

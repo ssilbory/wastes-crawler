@@ -92,20 +92,28 @@ export interface MapBounds {
 
 /**
  * Where to scroll to bring a mark into view, with `centre` in the middle of the frame as far as the
- * map's edges allow; null when all of the mark shows already.
+ * map's edges allow; null when all of the mark shows already, or no scroll would help. `covers` are what lies over the
+ * frame, such as its buttons, in pixels from its corner.
  */
 export function revealScroll(
   box: ScrollBox,
   mark: MapBounds,
   centre: { x: number; y: number },
+  covers: readonly MapBounds[] = [],
 ): { left: number; top: number } | null {
   // Scrolls round to whole pixels, so half of one doesn't count as cut off.
   const within = (a: number, b: number, from: number, length: number) =>
     a >= from - 0.5 && b <= from + length + 0.5;
-  const shown =
-    within(mark.x0 * box.scrollWidth, mark.x1 * box.scrollWidth, box.left, box.width) &&
-    within(mark.y0 * box.scrollHeight, mark.y1 * box.scrollHeight, box.top, box.height);
-  return shown ? null : refocus(box, box, centre, true);
+  const [x0, x1] = [mark.x0 * box.scrollWidth, mark.x1 * box.scrollWidth];
+  const [y0, y1] = [mark.y0 * box.scrollHeight, mark.y1 * box.scrollHeight];
+  const shown = within(x0, x1, box.left, box.width) && within(y0, y1, box.top, box.height);
+  const covered = covers.some(
+    (c) =>
+      x1 - box.left > c.x0 && x0 - box.left < c.x1 && y1 - box.top > c.y0 && y0 - box.top < c.y1,
+  );
+  if (shown && !covered) return null;
+  const to = refocus(box, box, centre, true);
+  return to.left === box.left && to.top === box.top ? null : to;
 }
 
 /**

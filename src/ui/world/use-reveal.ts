@@ -25,9 +25,20 @@ export const boxOf = (el: HTMLElement): ScrollBox => ({
   scrollHeight: el.scrollHeight,
 });
 
+/** What lies over a map's box: its zoom buttons and the message about the last trip. */
+function coversOf(el: HTMLElement): MapBounds[] {
+  const box = el.getBoundingClientRect();
+  const over = el.parentElement?.querySelectorAll('.zoom-controls, .exploration-feedback') ?? [];
+  return [...over].map((part) => {
+    const r = part.getBoundingClientRect();
+    const [left, top] = [box.left + el.clientLeft, box.top + el.clientTop];
+    return { x0: r.left - left, x1: r.right - left, y0: r.top - top, y1: r.bottom - top };
+  });
+}
+
 /**
- * Scrolls a zoomed map's own box to a mark outside it. Any input stops the scroll where it is, and
- * reduced motion jumps. Nothing scrolls for the turn the map opened on.
+ * Scrolls a zoomed map's own box to a mark outside it or under what lies over it. Any input stops
+ * the scroll where it is, and reduced motion jumps. Nothing scrolls for the turn the map opened on.
  */
 export function useReveal(
   scroller: RefObject<HTMLElement>,
@@ -41,7 +52,7 @@ export function useReveal(
     if (!el || !reveal || held || turn <= seen.current) return;
     seen.current = turn;
     const from = boxOf(el);
-    const to = zoomed ? revealScroll(from, reveal.mark, reveal.centre) : null;
+    const to = zoomed ? revealScroll(from, reveal.mark, reveal.centre, coversOf(el)) : null;
     if (!to) return;
     const move = (share: number) => {
       el.scrollLeft = from.left + (to.left - from.left) * share;

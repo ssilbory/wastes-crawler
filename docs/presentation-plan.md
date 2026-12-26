@@ -333,8 +333,8 @@ Where the way there isn't known, the stopping hex pulses once.
 Travel and autosave resolve first. Any press or wheel, turning the map or a new
 order ends playback. Encounters, dungeons, endings and reduced motion
 skip it. The trail stays out of the save. If a trip ends outside a zoomed
-map's frame, the map scrolls to the stop, unless the player ended playback
-by moving the map or picking a hex.
+map's frame, or under its zoom buttons or message, the map scrolls to the
+stop, unless the player ended playback by moving the map or picking a hex.
 
 ### F6c. Light and weather
 
@@ -383,7 +383,8 @@ Large text on a computer is full size, on one line or on two, and the
 strip grows about 15 pixels to hold two. In the town bar of a phone on its
 side it is a little smaller. On a phone's map, in a dungeon and in town
 upright, as many cards share a row as leave room for the longest numbers,
-and the strip takes the rows it needs. Where those rows don't fit, the
+and the strip takes the rows it needs. Cards on the map and in a dungeon
+in a wider window also leave that room. Where the rows don't fit, the
 cards become one row of faces (F8a).
 
 ### F7b. Illustrated inventory
@@ -486,6 +487,7 @@ Sam's picks from the pictures of that walk:
   closing a notice keeps the keyboard's place.
 - An upright phone pins the town's name, purse, loot and Back to the map.
   The picture, the news and the party scroll with the page.
+- A phone on its side shows the town's news whole under the bar.
 - Where the party's cards don't fit on the map, in a dungeon or beside an
   encounter, they become one row of faces with HP bars. A "!" marks a
   member with a condition, and their sheet names it. Eight cards on a
