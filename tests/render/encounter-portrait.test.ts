@@ -70,6 +70,19 @@ describe('first-person encounter art', () => {
     ).toEqual([]);
   });
 
+  it.each([
+    ['npc', 'vicious-guard-dog', 'hound'],
+    ['npc', 'cybered-attack-beast', 'cyber-hound'],
+    ['npc', 'gang-member', 'gunslinger'],
+    ['creature', 'orc-warrior', 'orc-shotgun'],
+    ['creature', 'vr-trooper', 'vr-armor'],
+    ['creature', 'drake', 'drake'],
+    ['creature', 'unknown', 'beast'],
+    ['machine', 'unknown', 'automaton'],
+  ] as const)('draws %s %s as %s', (kind, id, shape) => {
+    expect(crawlPortrait(ctx, fight(kind, id))[0]?.figure).toMatchObject({ shape });
+  });
+
   it('shows the boss ahead of guards and keeps the core’s escorts', () => {
     const boss = crawlPortrait(ctx, { ...fight('npc', 'gang-member', 2), rung: 'razor' });
     expect(boss.map((f) => f.depth)).toEqual([3, 3, 2]);
@@ -85,7 +98,7 @@ describe('first-person encounter art', () => {
     ]);
   });
 
-  it('draws an unarmed creature boss as its kind, an armed one as a soldier, and every guard', () => {
+  it('draws both armed and unarmed leaders in front of their guards', () => {
     const troll = fight('creature', 'troll', 2);
     const toll = crawlPortrait(ctx, {
       ...troll,
@@ -100,9 +113,9 @@ describe('first-person encounter art', () => {
       [3, 'troll'],
       [2, undefined],
     ]);
-    expect(toll.at(-1)?.figure).toEqual({ kind: 'monster', shape: 'beast', large: true });
+    expect(toll.at(-1)?.figure).toEqual({ kind: 'monster', shape: 'troll-brute', large: true });
     const orcs = crawlPortrait(ctx, { ...troll, rung: 'orc-warboss' });
-    expect(orcs.at(-1)?.figure).toMatchObject({ shape: 'soldier', large: true });
+    expect(orcs.at(-1)?.figure).toMatchObject({ shape: 'orc-chief', large: true });
   });
 
   it('warms the sprite, leaves its transparent margin alone, and dims distant rows unless lit', () => {

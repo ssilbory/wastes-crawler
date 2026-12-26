@@ -8,6 +8,7 @@
     "rungs": [
       {
         "id": "vr-drone",
+        "figure": "vr-rifle",
         "boss": {
           "name": "The Doorman",
           "creature": "vr-drone"
@@ -88,6 +89,7 @@
       },
       {
         "id": "spirit-caller",
+        "figure": "spirit-caller",
         "boss": {
           "name": "Sister Marrow",
           "creature": "spirit-caller"
@@ -164,6 +166,7 @@
       },
       {
         "id": "orc-warboss",
+        "figure": "orc-chief",
         "boss": {
           "name": "Warboss Harrok",
           "creature": "orc-warboss"
@@ -237,6 +240,7 @@
       },
       {
         "id": "vr-overseer",
+        "figure": "overseer",
         "boss": {
           "name": "The Overseer",
           "creature": "vr-overseer"
@@ -314,6 +318,7 @@
       },
       {
         "id": "troll-brute",
+        "figure": "troll-brute",
         "boss": {
           "name": "Old Toll",
           "creature": "troll-brute"
@@ -398,6 +403,7 @@
       },
       {
         "id": "dragon",
+        "figure": "dragon",
         "boss": {
           "name": "Cinderjaw",
           "creature": "dragon"

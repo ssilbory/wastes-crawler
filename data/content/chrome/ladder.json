@@ -6,6 +6,7 @@
   "rungs": [
     {
       "id": "razor",
+      "figure": "gang-lieutenant",
       "boss": {
         "name": "Razor Kane",
         "npc": "gang-lieutenant-or-minor-boss"
@@ -75,6 +76,7 @@
     },
     {
       "id": "dogfather",
+      "figure": "gang-chief",
       "boss": {
         "name": "The Dogfather",
         "npc": "major-gang-boss"
@@ -152,6 +154,7 @@
     },
     {
       "id": "halvorsen",
+      "figure": "captain",
       "boss": {
         "name": "Chief Ida Halvorsen",
         "npc": "response-team-commander-or-swat-captain"
@@ -229,6 +232,7 @@
     },
     {
       "id": "rattlesnake",
+      "figure": "assassin",
       "boss": {
         "name": "Queen Rattlesnake",
         "npc": "legendary-hired-killer"
@@ -302,6 +306,7 @@
     },
     {
       "id": "warden",
+      "figure": "ai-core",
       "boss": null,
       "core": "ai-core",
       "coreName": "The Warden",

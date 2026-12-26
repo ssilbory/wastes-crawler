@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MonsterFigureSchema } from '../figure-content.ts';
 import { DiceSchema, IdSchema } from '../common.ts';
 import { WastesEncounterSchema } from './wastes-foes.ts';
 
@@ -133,6 +134,11 @@ export type CrawlViewStyle = NonNullable<CrawlSite['view']>['style'];
 
 /** The Chrome Wastes' crawl content (data/content/chrome/crawl.json). */
 export const CrawlContentSchema = z.strictObject({
+  figures: z.strictObject({
+    npc: z.record(IdSchema, MonsterFigureSchema),
+    creature: z.record(IdSchema, MonsterFigureSchema),
+    machine: z.record(IdSchema, MonsterFigureSchema),
+  }),
   rules: z.strictObject({
     /** 2.1.3: mission time ticks a minute a step. */
     minutesPerStep: z.int().min(1),

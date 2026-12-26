@@ -1,10 +1,12 @@
 import { z } from 'zod';
+import { MonsterFigureSchema } from '../figure-content.ts';
 import { IdSchema } from '../common.ts';
 import { CrawlLootSchema } from './crawl.ts';
 import { WastesEncounterSchema } from './wastes-foes.ts';
 
 /** One rung of the boss ladder (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Bosses). */
 export const LadderRungSchema = z.strictObject({
+  figure: MonsterFigureSchema,
   id: IdSchema,
   /** The boss's own name and an SRD stat block or creature, or none for a machine core. */
   boss: z

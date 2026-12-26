@@ -2,13 +2,14 @@
 // figure named in data/content/monster-combat.json, in the same 48 by 48 box as figure-art.ts and
 // standing on the same line. Armed folk are people with a fixed kit; beasts face left, toward the
 // party.
-import type { MonsterFigure } from '../data/schemas/index.ts';
+import { UPRIGHT_FIGURES, type MonsterFigure } from '../data/schemas/figure-content.ts';
 import { ANIMALS } from './animal-art.ts';
-import { personParts, ring, type Part, type PersonView } from './figure-art.ts';
-
-const fill = (d: string): Part => ({ kind: 'fill', d });
-const line = (d: string, width = 2): Part => ({ kind: 'line', d, width });
-const cut = (d: string, width = 1): Part => ({ kind: 'cut', d, width });
+import { BEASTS } from './beast-art.ts';
+import { UNDEAD } from './undead-art.ts';
+import { WARRIORS } from './warrior-art.ts';
+import { CRAWL_ART } from './crawl-art.ts';
+import { GOLEMS } from './golem-art.ts';
+import { cut, fill, line, personParts, ring, type Part, type PersonView } from './figure-art.ts';
 
 const kit = (v: Omit<PersonView, 'kind' | 'body' | 'head'>, head: PersonView['head'] = 'plain') =>
   personParts({ kind: 'person', body: 'standard', head, ...v });
@@ -52,6 +53,11 @@ const SPECKS: [number, number, number][] = [
 
 const ART: Record<MonsterFigure, () => Part[]> = {
   ...ANIMALS,
+  ...WARRIORS,
+  ...BEASTS,
+  ...UNDEAD,
+  ...CRAWL_ART,
+  ...GOLEMS,
   commoner: () => kit({ garb: 'cloak', held: 'fist', shield: false }),
   soldier: () => kit({ garb: 'armor', held: 'spear', shield: true }),
   caster: () => kit({ garb: 'robe', held: 'staff', shield: false }),
@@ -174,20 +180,11 @@ export function monsterParts(figure: MonsterFigure): Part[] {
 }
 
 /** Upright figures drawn from the side, facing left, so they turn as beasts do. */
-export const PROFILE: ReadonlySet<MonsterFigure> = new Set<MonsterFigure>(['clawed-beastman']);
+export const PROFILE: ReadonlySet<MonsterFigure> = new Set<MonsterFigure>([
+  'clawed-beastman',
+  'werewolf',
+  'ghoul',
+]);
 
 /** Figures that stand on two feet, or root, and so fall over on their side when down. */
-export const UPRIGHT: ReadonlySet<MonsterFigure> = new Set<MonsterFigure>([
-  'commoner',
-  'soldier',
-  'caster',
-  'brute',
-  'clawed-beastman',
-  'giant',
-  'walking-dead',
-  'automaton',
-  'winged',
-  'fungus',
-  'tree',
-  'spirit',
-]);
+export const UPRIGHT: ReadonlySet<MonsterFigure> = new Set(UPRIGHT_FIGURES);
