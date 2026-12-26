@@ -1,0 +1,208 @@
+/* A Chrome fight on foot (FootFight.tsx), after battle.css and turn-row.css, whose bar, turn row,
+   and pick rows it shares: the crew, the scene, and the orders, one over another. The scene takes
+   what the rest leaves it. */
+.foot-screen {
+  display: grid;
+  gap: 8px;
+  height: 100dvh;
+  padding: 8px max(10px, calc((100% - 84rem) / 2)) 10px;
+  overflow: hidden;
+}
+
+.foot-screen > * {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+
+.foot-wide {
+  grid-template:
+    'bar' auto
+    'turn' auto
+    'field' minmax(0, 1fr)
+    'orders' clamp(12.6rem, 28.5dvh, 17rem) / minmax(0, 1fr);
+}
+
+.foot-screen > .log-window {
+  grid-area: orders;
+  font-size: 0.9rem;
+}
+
+/* The strip: every operator's face, name, and what they have left. */
+.foot-screen .foot-strip {
+  grid-area: turn;
+  align-self: stretch;
+}
+
+.foot-strip .pick-row {
+  max-width: none;
+  gap: 6px;
+}
+
+.foot-strip .pick-line {
+  gap: 8px;
+}
+
+/* The arrows are for a crew too large for the line. */
+.foot-strip .pick-row:not(:has(.pick-count)) .pick-arrow {
+  display: none;
+}
+
+.foot-strip .pick-line > button {
+  display: grid;
+  grid-template: 'face name' auto 'face pips' auto / auto minmax(0, auto);
+  gap: 0 8px;
+  align-items: center;
+  justify-content: start;
+  min-width: 9.4rem;
+  min-height: 2.8rem;
+  padding: 2px 8px;
+  line-height: 1.2;
+}
+
+.foot-strip .operator-portrait {
+  grid-area: face;
+  width: 32px;
+  height: 32px;
+}
+
+.foot-strip .pick-name {
+  grid-area: name;
+  font-weight: 600;
+  text-align: left;
+}
+
+.foot-strip .pick-short {
+  display: none;
+}
+
+.foot-strip .acting-pips {
+  grid-area: pips;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+/* The foes' turn being told: whose attack it is, and who is still to come. */
+.foot-telling-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.foot-telling-strip li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.8rem;
+  padding: 2px 6px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--btn-top), var(--btn-bot));
+  box-shadow: var(--px-frame);
+}
+
+.foot-telling-strip b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.foot-telling-strip small {
+  color: var(--muted);
+}
+
+.foot-telling-strip .foot-turn-done {
+  color: var(--muted);
+  background: #211c17;
+}
+
+.foot-telling-strip .foot-turn-acting {
+  color: #fff3ec;
+  background: var(--danger-hi);
+}
+
+.foot-telling-party .foot-turn-acting {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+.foot-turn-acting small {
+  color: inherit;
+}
+
+.foot-more {
+  max-width: 48rem;
+}
+
+.sheet-dialog.foot-more.paged {
+  height: min(34rem, calc(100% - 32px));
+}
+
+.sheet-dialog.foot-more > .popup-body {
+  flex: 1 1 auto;
+  gap: 10px;
+}
+
+.foot-more .popup-body > * {
+  flex: none;
+  margin: 0;
+}
+
+.foot-more .foot-more-panel {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.foot-more .field {
+  margin: 0 0 10px;
+}
+
+.foot-more .order-form .field {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
+.foot-more .foot-orders-table {
+  margin-bottom: 12px;
+}
+
+.foot-more .foot-orders-list {
+  grid-auto-rows: auto;
+}
+
+.foot-screen .foot-more .foot-order {
+  min-height: 2.8rem;
+}
+
+.foot-more .foot-orders-list > li {
+  break-inside: avoid;
+}
+
+.foot-more .default-order {
+  max-width: 24rem;
+  break-inside: avoid;
+}
+
+.foot-more .foot-auto {
+  margin-top: 12px;
+}
+
+/* A phone fills its window with it, as with any popup. */
+@media (max-width: 760px), (max-height: 600px) {
+  .sheet-dialog.foot-more.paged {
+    height: 100%;
+    max-width: none;
+  }
+}
+
+/* A screen with no keyboard has no use for the keys, but an order's number is its place. */
+@media (hover: none) {
+  .foot-screen :is(.key-help-toggle, button:not(.foot-order) > kbd, .turn-next kbd) {
+    display: none;
+  }
+}

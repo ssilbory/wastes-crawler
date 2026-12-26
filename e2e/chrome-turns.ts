@@ -35,6 +35,22 @@ export async function stopClock(page: Page) {
 /** A foe who outlasts a few shots. */
 export const TOUGH = 'legendary-hired-killer';
 
+/** Opens the acting operator's own orders, which a press on their figure also does. */
+export const own = (page: Page) => page.locator('.foot-self').click();
+/** Gives one of them. */
+export async function give(page: Page, order: 'Take cover' | 'Total defense') {
+  await own(page);
+  await button(page, order).click();
+}
+/** Opens the More window, at one of its tabs. */
+export async function more(page: Page, tab?: string) {
+  await button(page, /More…$/).click();
+  if (!tab) return;
+  const kinds = page.getByRole('combobox', { name: 'Kinds of order' });
+  if (await kinds.count()) await kinds.selectOption({ label: tab });
+  else await page.getByRole('tab', { name: tab, exact: true }).click();
+}
+
 type Setup = { foe?: string; count?: string; band?: string; seed?: string };
 export async function skirmish(page: Page, crew: readonly { name: string }[], setup: Setup = {}) {
   const { foe = 'gang-member', count = '1', band = 'close', seed = 'e2e-2' } = setup;

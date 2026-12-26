@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSettings } from '../../src/game/settings.ts';
 import { ORDER_KEYS } from '../../src/render/cwn-commands.ts';
+import { FOOT_KEYS } from '../../src/render/foot/foot-orders.ts';
 import {
   CHROME_FIGHT_KEYS,
   chromeFightKey,
@@ -8,6 +9,8 @@ import {
   crawlKeys,
   dungeonKeys,
   FIGHT_KEYS,
+  FOOT_FIGHT_KEYS,
+  footFightKey,
   MAP_KEYS,
 } from '../../src/render/key-help.ts';
 import { stepCursor } from '../../src/render/map-cursor.ts';
@@ -98,5 +101,27 @@ describe('Chrome key help', () => {
     expect(flips?.does).toBe('Flip to the previous or next of the crew');
     expect(done?.does).toMatch(/^Done:/);
     expect(wait?.does).toMatch(/^Wait:/);
+  });
+});
+
+describe('the keys of a Chrome fight on foot', () => {
+  it('has one for each order, and for the target, More, the weapon, the crew, and the turn', () => {
+    for (const key of Object.values(FOOT_KEYS)) expect(footFightKey(key)).toEqual({ order: key });
+    expect(new Set(Object.values(FOOT_KEYS)).size).toBe(Object.keys(FOOT_KEYS).length);
+    expect(footFightKey('R')).toEqual({ order: 'r' });
+    expect(footFightKey('T')).toEqual({ target: 1 });
+    expect(footFightKey('m')).toEqual({ more: true });
+    expect(footFightKey('ArrowUp')).toEqual({ weapon: -1 });
+    expect(footFightKey('ArrowRight')).toEqual({ flip: 1 });
+    expect(footFightKey('d')).toEqual({ turn: 'done' });
+    expect(footFightKey('x')).toBeNull();
+  });
+
+  it('lists every one of them', () => {
+    const listed = FOOT_FIGHT_KEYS.map((r) => r.keys)
+      .join(' ')
+      .toLowerCase();
+    for (const key of [...Object.values(FOOT_KEYS), 't', 'm', 'd', 'w', '?'])
+      expect(listed.split(' ')).toContain(key);
   });
 });

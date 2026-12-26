@@ -122,13 +122,11 @@ test('drives, fights in a crawl, returns to town and carries the campaign to ano
   await page.keyboard.press('Tab');
   await expect(foes.getByRole('button', { name: 'Jack in' })).toBeFocused();
   await fight.tap();
-  const lamp = page.locator('.bf[data-lamps="normal"] .bf-side h2').first();
-  await expect(lamp).toBeVisible();
-  await expect(page.locator('.bf-enemy .attack-mark')).toBeAttached();
-  await expect(page.locator('.bf-party .float.miss')).toHaveText('miss');
-  expect(await lamp.evaluate((el) => getComputedStyle(el, '::after').animationName)).toBe(
-    'lamp-dip',
-  );
+  const scene = page.getByRole('group', { name: 'The fight' });
+  await expect(scene).toBeVisible();
+  // Underground, the scene is the tunnel and not the street.
+  await expect(scene).toHaveAttribute('data-place', 'tunnel');
+  await expect(page.locator('.foot-party .float.miss')).toHaveText('miss');
   await page.screenshot({ path: info.outputPath('underground-fight.png') });
   await menu.tap();
   await windows.getByRole('button', { name: 'Road log' }).tap();
@@ -139,9 +137,12 @@ test('drives, fights in a crawl, returns to town and carries the campaign to ano
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
   await page.getByRole('group', { name: 'Weapon' }).getByRole('button', { name: 'Knife' }).tap();
-  await page.locator('button.cmd:enabled').first().tap();
-  const finish = page.getByRole('button', { name: 'Auto-resolve' });
-  if (await finish.isVisible()) await finish.tap();
+  await page.locator('.foot-order:enabled').first().tap();
+  const rest = page.getByRole('button', { name: /More…$/ });
+  if (await rest.isVisible()) {
+    await rest.tap();
+    await page.getByRole('button', { name: 'Auto-resolve' }).tap();
+  }
   await page.getByRole('button', { name: 'Back to the crawl' }).tap();
   await page.getByRole('button', { name: 'Back to the rig' }).tap();
   await page.locator('[data-hex="14,12"]').tap();

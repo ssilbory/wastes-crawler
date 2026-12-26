@@ -27,6 +27,22 @@ export function braveAura(
   return isUp(attacker);
 }
 
+/** The spirit who would take a Traumatic Hit from this weapon for its summoner, if one is by them. */
+export const guardOf = (
+  b: Battle,
+  target: Combatant,
+  weapon: CombatWeapon,
+): Combatant | undefined =>
+  weapon.trauma
+    ? b.combatants.find(
+        (c) =>
+          c.spirit?.summoner === target.id &&
+          c.spirit.powers.includes('myrmidons-shield') &&
+          c.band === target.band &&
+          isUp(c),
+      )
+    : undefined;
+
 /**
  * Myrmidon's Shield: a Traumatic Hit on the summoner, with the spirit in their band (10 meters),
  * lands as a regular hit; the spirit takes the Traumatic Hit itself. The damage the summoner takes.
@@ -39,13 +55,7 @@ export function shieldHit(
   hit: { damage: number; traumatic: boolean },
 ): { damage: number; traumatic: boolean } {
   if (!hit.traumatic || !weapon.trauma) return hit;
-  const guard = b.combatants.find(
-    (c) =>
-      c.spirit?.summoner === target.id &&
-      c.spirit.powers.includes('myrmidons-shield') &&
-      c.band === target.band &&
-      isUp(c),
-  );
+  const guard = guardOf(b, target, weapon);
   if (!guard) return hit;
   b.log.push(`${guard.name} throws itself in front of ${target.name}.`);
   hurt(b, rng, guard, hit.damage, false);

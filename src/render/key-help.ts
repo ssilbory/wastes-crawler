@@ -1,6 +1,7 @@
 // The keys each screen answers to, for the list `?` shows (Sam's ask). Pure.
 import type { KeyAction, Settings } from '../data/schemas/index.ts';
 import { ORDER_KEYS } from './cwn-commands.ts';
+import { FOOT_KEYS } from './foot/foot-orders.ts';
 import { ACTION_NAMES, keyLabel } from './settings-view.ts';
 
 export interface KeyRow {
@@ -73,7 +74,7 @@ export function crawlKeys(settings: Pick<Settings, 'keys'>): KeyRow[] {
 }
 
 /**
- * What a key does in a Chrome fight (BattleView.tsx): next of the crew, next weapon, an order, or
+ * What a key does in a Chrome fight with vehicles (RoadFight.tsx): next of the crew, next weapon, an order, or
  * Done or Wait.
  */
 export function chromeFightKey(
@@ -87,7 +88,49 @@ export function chromeFightKey(
   return order >= 0 ? { order } : null;
 }
 
-/** A Chrome fight's keys (BattleView.tsx, through chromeFightKey). */
+/**
+ * What a key does in a Chrome fight on foot (FootFight.tsx): as chromeFightKey, but each order has
+ * a key of its own (foot-orders.ts), and T and M take the next target and open More.
+ */
+export function footFightKey(
+  key: string,
+):
+  | { flip: -1 | 1 }
+  | { weapon: -1 | 1 }
+  | { turn: 'done' | 'wait' }
+  | { order: string }
+  | { target: 1 }
+  | { more: true }
+  | null {
+  const low = key.toLowerCase();
+  if (low === 't') return { target: 1 };
+  if (low === 'm') return { more: true };
+  if (Object.values<string>(FOOT_KEYS).includes(low)) return { order: low };
+  const does = chromeFightKey(key);
+  return does && !('order' in does) ? does : null;
+}
+
+/** The keys of a Chrome fight on foot (FootFight.tsx, through footFightKey). */
+export const FOOT_FIGHT_KEYS: readonly KeyRow[] = [
+  { keys: '1', does: 'Shoot, or strike with a melee weapon in hand' },
+  { keys: '2', does: 'Burst' },
+  { keys: '3', does: 'Rush, or strike with your best melee weapon' },
+  { keys: '4', does: 'Send a drone or a hijacked machine' },
+  { keys: '5 and 6', does: 'Move in, and move back' },
+  { keys: '7 and 8', does: 'Take cover, and total defense' },
+  { keys: '9', does: 'Withdraw from melee' },
+  { keys: '0', does: 'First aid' },
+  { keys: 'R', does: 'Reload the gun in hand' },
+  { keys: 'T', does: 'Pick the next target' },
+  { keys: 'M', does: 'More orders: drones, hacking, magic, and gear' },
+  { keys: 'Up and Down arrows', does: 'Pick the previous or next weapon' },
+  { keys: 'Left and Right arrows', does: 'Flip to the previous or next of the crew' },
+  { keys: 'D', does: 'Done: finish with this operator and go to the next' },
+  { keys: 'W', does: 'Wait: stop the turn from ending by itself' },
+  HELP,
+];
+
+/** A Chrome fight's keys with vehicles (RoadFight.tsx, through chromeFightKey). */
 export const CHROME_FIGHT_KEYS: readonly KeyRow[] = [
   {
     keys: [`${ORDER_KEYS[0]} to ${ORDER_KEYS[8]}`, ...ORDER_KEYS.slice(9)].join(', '),

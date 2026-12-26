@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { attackOdds, type AttackOdds } from '../../../../src/game/cwn/combat/odds.ts';
-import type { Combatant } from '../../../../src/game/cwn/combat/types.ts';
+import type { Combatant, CombatWeapon } from '../../../../src/game/cwn/combat/types.ts';
 import { exactAttack } from './exact.ts';
 import { battle, fighter, foe, knife, weapon } from './helpers.ts';
 import { agree, graced, melee, precog, spiritTraits, undead, weigh } from './odds-helpers.ts';
@@ -110,6 +110,32 @@ describe('what the odds leave to a note', () => {
     const armed = weigh(melee, ready('armed'), melee);
     expect(armed.notes).toEqual([{ kind: 'shock-burst', damage, shock: 2 }]);
     expect({ ...armed, notes: [] }).toEqual(weigh(melee, ready('ready'), melee));
+  });
+
+  it('hands out a copy of the Shock Burst’s dice, not the battle’s own', () => {
+    const damage = { count: 2, sides: 6, modifier: 0 };
+    const note = weigh(melee, knife({ shockBurst: { damage, shock: 2, state: 'armed' } }), melee)
+      .notes[0];
+    expect(note?.kind === 'shock-burst' && note.damage).not.toBe(damage);
+  });
+
+  it('tells of a spirit beside its summoner, ready to take a Traumatic Hit (6.2.8)', () => {
+    const spirit = (patch: Partial<Combatant> = {}, powers = ['myrmidons-shield']) =>
+      foe('Warden', {
+        kind: 'spirit',
+        spirit: { ...spiritTraits(), summoner: 't', powers },
+        ...patch,
+      });
+    const notes = (w: CombatWeapon, guard: Combatant) => weigh({}, w, {}, {}, [guard]).notes;
+    expect(notes(weapon(), spirit())).toEqual([{ kind: 'guarded', by: 'Warden' }]);
+    for (const [w, guard] of [
+      [weapon({ trauma: null }), spirit()],
+      [weapon({ nonLethal: true }), spirit()],
+      [weapon(), spirit({}, [])],
+      [weapon(), spirit({ band: 'far' })],
+      [weapon(), spirit({ status: 'down' })],
+    ] as const)
+      expect(notes(w, guard)).toEqual([]);
   });
 });
 

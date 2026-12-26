@@ -123,7 +123,7 @@ export function SkirmishApp(props: { operators: readonly Operator[]; seed: strin
   }
 
   return (
-    <BattleView title="Skirmish" battle={battle} rng={rng.current}>
+    <BattleView title="Skirmish" battle={battle} operators={props.operators} rng={rng.current}>
       <button type="button" onClick={() => setBattle(null)}>
         New skirmish
       </button>

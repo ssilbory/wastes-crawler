@@ -53,7 +53,9 @@ export function useTurnFlow(battle: Battle, live: boolean, end: () => void) {
   const { turnEndDelay, turnGuard } = data.content.settingsDefaults;
   const [kept, setKept] = useState(() => newFlow(battle.round));
   const flow = kept.round === battle.round ? kept : newFlow(battle.round);
-  const change = (to: Partial<Flow>) => setKept({ ...flow, ...to });
+  // On the latest state: one key press can both stop the wait and press Wait.
+  const change = (to: Partial<Flow>) =>
+    setKept((now) => ({ ...(now.round === flow.round ? now : flow), ...to }));
   const over = live && turnEnd(battle, flow.done) !== 'open';
   const ending = over && !flow.waited && !flow.held;
 

@@ -1,0 +1,320 @@
+/* The fight from the side (FootScene.tsx): a canvas of whole pixels, two of the screen's to one of
+   its own, with everything that is read or pressed over it. */
+.foot-scene {
+  position: relative;
+  grid-area: field;
+  overflow: hidden;
+  background: #1a1720;
+  box-shadow: var(--px-frame);
+}
+
+.foot-scene canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+.foot-band {
+  position: absolute;
+  bottom: 2px;
+  font-family: var(--font-term);
+  font-size: 1.13rem;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  color: #cbb9a4;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.foot-band-melee {
+  color: #ff9a86;
+}
+
+/* Someone in the fight: nothing of its own to see but the plate at its top. */
+.foot-scene .foot-fighter {
+  position: absolute;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  color: var(--ink);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.foot-scene button.foot-fighter:hover {
+  color: var(--ink);
+  background: rgb(255 226 180 / 9%);
+}
+
+.foot-scene button.foot-fighter:active {
+  transform: none;
+}
+
+.foot-scene button:focus-visible {
+  outline-offset: -2px;
+}
+
+.foot-plate {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2px 6px;
+  font-size: 0.93rem;
+  line-height: 1.3;
+  background: rgb(15 12 10 / 92%);
+  border-bottom: 2px solid var(--accent);
+  box-shadow: inset 0 0 0 1px #4a4134;
+}
+
+.foot-enemy .foot-plate {
+  border-bottom-color: #c84a3a;
+}
+
+.foot-acting .foot-plate {
+  background: #3d2f1e;
+  box-shadow:
+    inset 0 0 0 2px var(--accent-hi),
+    0 0 0 1px #000;
+}
+
+.foot-target .foot-plate {
+  background: #4a1f19;
+  box-shadow:
+    inset 0 0 0 2px #ff5b47,
+    0 0 0 1px #000;
+}
+
+.foot-plate-line {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* A long name loses its end, never the number that tells one of a gang from the next. */
+.foot-name {
+  display: flex;
+  min-width: 0;
+  font-weight: 600;
+  white-space: pre;
+}
+
+.foot-name > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.foot-plate .hp-bar,
+.foot-card .hp-bar {
+  flex: 1;
+  height: 7px;
+  box-shadow: 0 0 0 1px #000;
+}
+
+.foot-hp {
+  font-size: 0.83rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.foot-fate {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--error);
+  white-space: nowrap;
+}
+
+.foot-out:not(.foot-acting, .foot-target) .foot-plate {
+  opacity: 0.72;
+}
+
+.foot-shield {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  align-items: center;
+  font-size: 0.87rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #f2cf6a;
+  white-space: nowrap;
+}
+
+.foot-shield svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* Braced behind their arms: a bar across the ground before them. */
+.foot-guard {
+  position: absolute;
+  right: 12%;
+  bottom: 0;
+  left: 12%;
+  height: 3px;
+  background: #9fe0dc;
+  box-shadow: 0 0 0 1px #000;
+}
+
+.foot-scene .foot-more-here {
+  position: absolute;
+  min-height: 0;
+  padding: 0;
+  font-size: 0.93rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The last step's numbers rise off the figure, under its plate. */
+.foot-numbers {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--foot-art) * 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.foot-numbers .float {
+  position: static;
+  padding: 0 4px;
+  font-size: 1.7rem;
+  white-space: nowrap;
+  background: rgb(15 12 10 / 80%);
+}
+
+/* No more of them than the figure is tall. */
+.foot-scene-mid .float:nth-last-child(n + 4),
+.foot-scene-small .float:nth-last-child(n + 3) {
+  display: none;
+}
+
+.foot-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.foot-tracer-far {
+  stroke: #ff9d3f;
+  stroke-width: 3;
+  opacity: 0.38;
+}
+
+.foot-tracer {
+  stroke: #ffb14f;
+  stroke-width: 6;
+}
+
+.foot-tracer-hot {
+  stroke: #fff6cf;
+  stroke-width: 3;
+}
+
+.foot-swing {
+  fill: #fff6cf;
+  stroke: #ffb14f;
+  stroke-width: 3;
+}
+
+.foot-damage {
+  position: absolute;
+  font-family: var(--font-term);
+  line-height: 1;
+  color: #ff7a68;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow:
+    3px 3px 0 #000,
+    -2px 0 0 #000,
+    0 -2px 0 #000,
+    2px 0 0 #000;
+}
+
+.foot-damage-miss,
+.foot-damage-turned {
+  color: var(--ink);
+}
+
+.foot-lines-fade {
+  animation: foot-fade 0.7s ease-in forwards;
+}
+
+@keyframes foot-fade {
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foot-lines-fade {
+    display: none;
+  }
+}
+
+/* A crowded fight's plates (foot-scene.ts, PLATES). */
+.foot-scene-mid .foot-plate {
+  padding: 1px 5px;
+  font-size: 0.87rem;
+  line-height: 1.25;
+}
+
+.foot-scene-small {
+  & .foot-plate {
+    padding: 1px 3px;
+    font-size: 0.76rem;
+    line-height: 1.25;
+  }
+
+  /* Under the plate, to leave the name all of its line. */
+  & .foot-shield {
+    position: absolute;
+    top: calc(100% + 3px);
+    right: 0;
+    padding: 2px 3px;
+    background: rgb(15 12 10 / 92%);
+  }
+
+  & .foot-plate-line {
+    gap: 3px;
+  }
+
+  & .hp-bar {
+    height: 5px;
+  }
+
+  & :is(.foot-hp, .foot-fate, .foot-shield) {
+    font-size: 0.75rem;
+  }
+
+  & .foot-shield svg {
+    width: 9px;
+    height: 9px;
+  }
+
+  & .foot-band {
+    font-size: 0.87rem;
+    letter-spacing: 0;
+  }
+
+  & .foot-more-here {
+    font-size: min(0.8rem, 13px);
+  }
+
+  & .foot-numbers .float {
+    font-size: 1.2rem;
+  }
+}

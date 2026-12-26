@@ -8,7 +8,7 @@ import {
   passengerCombatant,
 } from '../../../../src/game/cwn/combat/foes.ts';
 import { operatorCombatant } from '../../../../src/game/cwn/combat/setup.ts';
-import { onFoot } from '../../../../src/game/cwn/combat/waves.ts';
+import { battleOnFoot } from '../../../../src/game/cwn/combat/waves.ts';
 import { sentryCombatant } from '../../../../src/game/cwn/crawl/fight.ts';
 import { cwn, rules } from '../fixture.ts';
 import { ctx, operator } from '../wastes/helpers.ts';
@@ -55,14 +55,19 @@ describe('a fight on foot', () => {
   const people = () => [fighter('a'), foe('t')];
 
   it('has no vehicle in it, wrecked or not', () => {
-    expect(onFoot(battle(people()))).toBe(true);
-    expect(onFoot(battle([...people(), car]))).toBe(false);
-    expect(onFoot(battle([...people(), { ...car, status: 'destroyed' }]))).toBe(false);
+    expect(battleOnFoot(battle(people()))).toBe(true);
+    expect(battleOnFoot(battle([...people(), car]))).toBe(false);
+    expect(battleOnFoot(battle([...people(), { ...car, status: 'destroyed' }]))).toBe(false);
   });
 
   it('has none on the way either', () => {
     const wave = (combatants: ReturnType<typeof people>) => ({ waves: [{ round: 3, combatants }] });
-    expect(onFoot(battle(people(), wave([foe('w')])))).toBe(true);
-    expect(onFoot(battle(people(), wave([foe('w'), car])))).toBe(false);
+    expect(battleOnFoot(battle(people(), wave([foe('w')])))).toBe(true);
+    expect(battleOnFoot(battle(people(), wave([foe('w'), car])))).toBe(false);
+  });
+
+  it('is still one with a runner’s vehicle parked nearby, which takes no part in it', () => {
+    const runner = { id: 't', round: 3, vehicle: 'Truck' };
+    expect(battleOnFoot(battle(people(), { runner: { ...runner, away: false } }))).toBe(true);
   });
 });

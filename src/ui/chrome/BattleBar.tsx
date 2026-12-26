@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
-import { CHROME_FIGHT_KEYS } from '../../render/key-help.ts';
+import { CHROME_FIGHT_KEYS, type KeyRow } from '../../render/key-help.ts';
 import { LogWindow, type LogLine } from '../LogWindow.tsx';
 import { Popup } from '../Popup.tsx';
 import { KeyHelp } from '../world/KeyHelp.tsx';
@@ -14,10 +14,13 @@ export function BattleBar(props: {
   onEndTurn: () => void;
   /** A turn has only just ended: End turn takes no second press yet. */
   justEnded: boolean;
-  onAuto: () => void;
+  /** Auto-resolve, or null where it is kept elsewhere. */
+  onAuto: (() => void) | null;
   /** The fight's lines, for a button that opens them; null where the log is on the screen. */
   log: readonly LogLine[] | null;
   after: ComponentChildren;
+  /** The keys this fight answers to, if not the road's. */
+  keys?: readonly KeyRow[];
 }) {
   const [reading, setReading] = useState(false);
   return (
@@ -32,13 +35,15 @@ export function BattleBar(props: {
             <button type="button" aria-disabled={props.justEnded} onClick={props.onEndTurn}>
               End turn
             </button>
-            <button type="button" onClick={props.onAuto}>
-              Auto-resolve
-            </button>
+            {props.onAuto && (
+              <button type="button" onClick={props.onAuto}>
+                Auto-resolve
+              </button>
+            )}
           </>
         )}
         {props.outcome && props.after}
-        {props.live && <KeyHelp rows={CHROME_FIGHT_KEYS} />}
+        {props.live && <KeyHelp rows={props.keys ?? CHROME_FIGHT_KEYS} />}
       </div>
       {props.log && (
         <button type="button" class="secondary" onClick={() => setReading(true)}>

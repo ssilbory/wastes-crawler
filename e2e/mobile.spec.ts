@@ -339,10 +339,12 @@ test.describe('on a phone', () => {
     await page.getByRole('checkbox', { name: 'Rook' }).check();
     await page.getByRole('button', { name: 'Fight', exact: true }).tap();
     const orders = page.getByRole('region', { name: "Rook's orders" });
-    const rifle = orders.getByRole('button', { name: /^Rifle / });
+    const rifle = orders.getByRole('button', { name: /^Shoot: Rifle/ });
     await expect(rifle).toBeInViewport({ ratio: 1 });
     await rifle.tap();
-    await expect(page.getByRole('region', { name: 'Your crew' })).toContainText('Rifle 5/6');
+    await expect(
+      page.getByRole('region', { name: 'Your crew' }).getByTitle(/Rifle 5\/6/),
+    ).toBeVisible();
   });
 
   test('plays the map, a town, and a dungeon in one column', async ({ page }) => {

@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { loadChromeFigures } from '../../../src/data/cwn.ts';
+import { snapshot } from '../../../src/render/foot/beats.ts';
+import { footFighters, shortName, type FootCast } from '../../../src/render/foot/foot-view.ts';
+import { operatorLook } from '../../../src/render/pixel/operator.ts';
+import { cwn } from '../../game/cwn/fixture.ts';
+import { battle, fighter, foe, nth } from '../../game/cwn/combat/helpers.ts';
+
+const look = operatorLook(cwn, {
+  ...{ id: 'mara', cyber: [], worn: null, deck: null, hp: 4, maxHp: 4 },
+});
+const cast: FootCast = {
+  figures: loadChromeFigures(),
+  npcs: cwn.npcs,
+  looks: new Map([['mara', look]]),
+};
+const focus = {
+  ...{ actor: 'mara', target: 'f', hands: { mara: 0 } },
+  recent: new Map([['d', []]]),
+};
+
+describe('everyone in a fight on foot', () => {
+  const b = battle([
+    foe('f', { name: 'Gang Member 2', look: { from: 'npc', id: 'gang-member' }, band: 'extreme' }),
+    fighter('mara', { name: 'Mara Vale', cover: true, totalDefense: true, hp: 5 }),
+    fighter('stranger', { name: 'Ives Calder', status: 'mortal', cover: true, hp: -2 }),
+    fighter('d', { kind: 'drone', name: "Mara Vale's Roach", status: 'destroyed' }),
+  ]);
+  const all = footFighters(b, cast, focus);
+
+  it('lists the crew first, by the names they go by', () => {
+    expect(all.map((f) => f.short)).toEqual(['Mara', 'Ives', 'Roach', 'Gang Member 2']);
+    b.combatants.push(fighter('m2', { name: 'Mara Quill' }));
+    expect(shortName(b, nth(b.combatants, 1))).toBe('Mara Vale');
+    b.combatants.pop();
+  });
+
+  it('shows who is hurt, out, in cover, and braced', () => {
+    expect(nth(all, 0)).toMatchObject({ health: 0.5, fate: '', cover: true, defending: true });
+    expect(nth(all, 0).detail).toBe(
+      'Mara Vale · close · HP 5/10 · in cover · Heavy Pistol 8/8 · 16 spare rounds · total defense',
+    );
+    expect(nth(all, 1)).toMatchObject({ hp: 0, fate: 'dying', cover: false, defending: false });
+    expect(nth(all, 2)).toMatchObject({ fate: 'wrecked' });
+  });
+
+  it('tells the layout who is out, who is picked, and how tall they are', () => {
+    expect(all.map((f) => f.stander.out)).toEqual([false, true, true, false]);
+    expect(all.map((f) => f.stander.pinned)).toEqual([true, false, false, true]);
+    expect(all.map((f) => f.stander.recent)).toEqual([false, false, true, false]);
+    expect(nth(all, 3).stander.band).toBe('far');
+    expect(nth(all, 1).stander).toMatchObject({ size: 1, top: 24 });
+    expect(nth(all, 2).stander.top).toBe(nth(all, 2).figure.top);
+  });
+
+  it('shows a moment of a replay in place of now, without whoever came later', () => {
+    const before = snapshot(b);
+    nth(b.combatants, 0).hp = 0;
+    b.combatants.push(foe('late'));
+    const then = footFighters(b, cast, { ...focus, hands: {} }, before);
+    expect(then.map((f) => f.id)).not.toContain('late');
+    expect(then.find((f) => f.id === 'f')?.hp).toBe(10);
+  });
+});

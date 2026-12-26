@@ -5,6 +5,7 @@ import {
   WAIT,
   LONG,
   button,
+  give,
   card,
   wait,
   round,
@@ -26,7 +27,7 @@ async function fits(page: Page, where: string) {
 
 test('waits before it ends a turn with a Move left, and says so once', async ({ page }) => {
   await skirmish(page, [ANA]);
-  await button(page, 'Total defense').click();
+  await give(page, 'Total defense');
   await pass(page);
   await expect(wait(page)).toBeVisible();
   await expect(page.locator('.battle-note')).toContainText('Everyone has acted');
@@ -45,7 +46,7 @@ test('waits before it ends a turn with a Move left, and says so once', async ({ 
 for (const press of ['key', 'button', 'Enter', 'Space'] as const)
   test(`stops for the turn on Wait by ${press}, and End turn ends it`, async ({ page }) => {
     await skirmish(page, [ANA]);
-    await button(page, 'Total defense').click();
+    await give(page, 'Total defense');
     await pass(page);
     if (press === 'key') await page.keyboard.press('w');
     else if (press === 'button') await wait(page).click();
@@ -58,14 +59,14 @@ for (const press of ['key', 'button', 'Enter', 'Space'] as const)
     await pass(page, LONG);
     await round(page, 1);
     // The Move is still there to use, and nothing ends by itself after it.
-    await button(page, 'Take cover').click();
+    await give(page, 'Take cover');
     await pass(page, LONG);
     await round(page, 1);
     await button(page, 'End turn').click();
     await round(page, 2);
     // The next turn waits as usual.
     await pass(page, 500);
-    await button(page, 'Total defense').click();
+    await give(page, 'Total defense');
     await pass(page);
     await expect(wait(page)).toBeVisible();
   });
@@ -74,9 +75,8 @@ const DISTRACTIONS: Record<string, (page: Page) => Promise<unknown>> = {
   'picks an operator': (page) => card(page, 'Armory').click(),
   'flips through the crew': (page) => page.keyboard.press('ArrowRight'),
   'switches weapon': (page) => button(page, 'Next weapon').click(),
-  'picks a target': (page) =>
-    page.getByRole('combobox', { name: 'Target' }).selectOption({ index: 0 }),
-  'opens a tab': (page) => page.getByRole('tab', { name: 'Arts' }).click(),
+  'picks a target': (page) => button(page, /^Gang Member 2 ·/).click(),
+  'opens More': (page) => page.keyboard.press('m'),
   'opens the keys': (page) => page.keyboard.press('?'),
   'scrolls the log': async (page) => {
     await page.getByRole('region', { name: 'Fight log' }).hover();
@@ -95,7 +95,7 @@ for (const [what, act] of Object.entries(DISTRACTIONS))
     await expect(wait(page)).toHaveCount(0);
     await pass(page, LONG);
     await round(page, 1);
-    if (what === 'opens the keys') await page.keyboard.press('Escape');
+    if (what.startsWith('opens')) await page.keyboard.press('Escape');
     await pass(page, LONG);
     await round(page, 1);
     // Done starts the wait again.
@@ -105,6 +105,22 @@ for (const [what, act] of Object.entries(DISTRACTIONS))
     await pass(page, WAIT);
     await round(page, 2);
   });
+
+test('holds the end of the turn while a dialog is open that no press opened', async ({ page }) => {
+  await skirmish(page, [ANA]);
+  await give(page, 'Total defense');
+  await pass(page);
+  await expect(wait(page)).toBeVisible();
+  await page.evaluate(() => {
+    const sheet = document.createElement('div');
+    sheet.setAttribute('role', 'dialog');
+    document.body.append(sheet);
+  });
+  await pass(page, WAIT);
+  await expect(wait(page)).toHaveCount(0);
+  await pass(page, LONG);
+  await round(page, 1);
+});
 
 test('goes back to Done when a press on Wait slides off it', async ({ page }) => {
   await skirmish(page, [ANA, MAXINE]);
@@ -123,7 +139,7 @@ test('goes back to Done when a press on Wait slides off it', async ({ page }) =>
 
 test('starts no new wait on D while the turn is ending', async ({ page }) => {
   await skirmish(page, [ANA]);
-  await button(page, 'Total defense').click();
+  await give(page, 'Total defense');
   await pass(page);
   await page.keyboard.press('d');
   await pass(page);
@@ -137,7 +153,7 @@ test.describe('on a tablet', () => {
   test('says to end the turn after Wait, and no keys', async ({ page }) => {
     await skirmish(page, [ANA]);
     await expect(page.getByText(/^Keys: 1/)).toBeHidden();
-    await button(page, 'Total defense').click();
+    await give(page, 'Total defense');
     await pass(page);
     await expect(page.getByText('Everyone has acted. The turn is ending.')).toBeVisible();
     await wait(page).click();
@@ -197,7 +213,7 @@ test('takes no second press for the next turn', async ({ page }) => {
   await pass(page, 500);
 
   // End turn pressed just as the turn ends by itself.
-  await button(page, 'Total defense').click();
+  await give(page, 'Total defense');
   await pass(page);
   await pass(page, WAIT);
   await round(page, 4);
@@ -243,17 +259,15 @@ for (const large of [false, true])
       await skirmish(page, TWELVE.slice(1, 5), { foe: 'gang-member', count: '4', band: 'far' });
       const places = () =>
         page.evaluate(() =>
-          ['.turn-next', '.pick-line', '.battle-field', '.battle-orders', '.battle-bar'].map(
-            (s) => {
-              const {
-                x,
-                y,
-                width: w,
-                height: h,
-              } = (document.querySelector(s) as Element).getBoundingClientRect();
-              return [s, x, y, w, h].join(' ');
-            },
-          ),
+          ['.turn-next', '.pick-line', '.foot-scene', '.battle-orders', '.battle-bar'].map((s) => {
+            const {
+              x,
+              y,
+              width: w,
+              height: h,
+            } = (document.querySelector(s) as Element).getBoundingClientRect();
+            return [s, x, y, w, h].join(' ');
+          }),
         );
       await fits(page, 'with Done');
       for (let n = 0; n < 3; n++) {

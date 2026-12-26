@@ -1,0 +1,587 @@
+{
+  "weapons": {
+    "light-pistol": "pistol",
+    "heavy-pistol": "pistol",
+    "taser-pistol": "pistol",
+    "advanced-bow": "bow",
+    "rifle": "rifle",
+    "combat-rifle": "rifle",
+    "sniper-rifle": "rifle",
+    "automatic-rifle": "rifle",
+    "submachine-gun": "smg",
+    "shotgun": "shotgun",
+    "semi-auto-shotgun": "shotgun",
+    "combat-shotgun": "shotgun",
+    "unarmed-attack": "none",
+    "knife": "knife",
+    "advanced-knife": "knife",
+    "club": "club",
+    "advanced-club": "club",
+    "big-club": "club",
+    "spear": "spear",
+    "sword": "sword",
+    "advanced-sword": "sword",
+    "big-sword": "sword",
+    "advanced-big-sword": "sword",
+    "grenade-flash": "none",
+    "grenade-frag": "none",
+    "grenade-gas": "none",
+    "grenade-smoke": "none",
+    "anti-materiel-rifle": "heavy",
+    "grnd-launcher": "heavy",
+    "demo-charge": "none",
+    "hvy-machine-gun": "heavy",
+    "mortar": "heavy",
+    "rocket-launcher": "heavy",
+    "land-mine-anti-pers": "none",
+    "land-mine-anti-vehc": "none",
+    "drone-cannon": "heavy",
+    "headshot-pod": "heavy",
+    "main-tank-gun": "heavy",
+    "mounted-autogun": "heavy",
+    "shrieker-gun": "heavy"
+  },
+  "npcGroups": {
+    "gangers": [
+      {
+        "shape": "person",
+        "garb": "cloak",
+        "head": "mask",
+        "ink": ["rust", 0.66],
+        "trim": ["iron", 0.4]
+      },
+      {
+        "shape": "person",
+        "garb": "armor",
+        "head": "visor",
+        "ink": ["rust", 0.72],
+        "trim": ["signal", 0.9]
+      },
+      {
+        "shape": "person",
+        "garb": "cloak",
+        "head": "bare",
+        "ink": ["blood", 0.6],
+        "trim": ["iron", 0.3]
+      },
+      {
+        "shape": "person",
+        "garb": "robe",
+        "head": "hood",
+        "ink": ["wood", 0.55],
+        "trim": ["signal", 0.9]
+      },
+      {
+        "shape": "person",
+        "garb": "cloak",
+        "head": "mohawk",
+        "ink": ["wood", 0.62],
+        "trim": ["moss", 0.85]
+      },
+      {
+        "shape": "person",
+        "garb": "armor",
+        "head": "bare",
+        "ink": ["rust", 0.6],
+        "trim": ["sand", 0.95]
+      }
+    ],
+    "security": [
+      {
+        "shape": "person",
+        "garb": "armor",
+        "head": "visor",
+        "ink": ["iron", 0.55],
+        "trim": ["signal", 0.9]
+      },
+      {
+        "shape": "person",
+        "garb": "armor",
+        "head": "visor",
+        "ink": ["iron", 0.68],
+        "trim": ["signal", 0.9]
+      }
+    ],
+    "hackers": [
+      {
+        "shape": "person",
+        "garb": "robe",
+        "head": "hood",
+        "ink": ["iron", 0.5],
+        "trim": ["signal", 0.9]
+      },
+      {
+        "shape": "person",
+        "garb": "cloak",
+        "head": "visor",
+        "ink": ["stone", 0.5],
+        "trim": ["signal", 0.9]
+      }
+    ],
+    "animals": [
+      {
+        "shape": "hound",
+        "ink": ["wood", 0.6],
+        "trim": ["signal", 0.9]
+      }
+    ]
+  },
+  "npcs": {
+    "breaching-team-member": [
+      {
+        "shape": "person",
+        "garb": "armor",
+        "head": "visor",
+        "ink": ["steel", 0.4],
+        "trim": ["signal", 0.9],
+        "size": 1.06
+      }
+    ],
+    "breaching-team-commander": [
+      {
+        "shape": "person",
+        "garb": "armor",
+        "head": "visor",
+        "ink": ["steel", 0.4],
+        "trim": ["gold", 0.8],
+        "size": 1.1
+      }
+    ],
+    "corp-or-leo-elite-sniper": [
+      {
+        "shape": "person",
+        "garb": "cloak",
+        "head": "visor",
+        "ink": ["pine", 0.55],
+        "trim": ["signal", 0.9]
+      }
+    ],
+    "megacorp-ceos-personal-guard": [
+      {
+        "shape": "person",
+        "garb": "armor",
+        "head": "bare",
+        "ink": ["iron", 0.35],
+        "trim": ["iron", 0.2]
+      }
+    ],
+    "veteran-gang-bruiser": [
+      {
+        "shape": "person",
+        "garb": "armor",
+        "head": "mohawk",
+        "ink": ["blood", 0.62],
+        "trim": ["ochre", 0.8],
+        "size": 1.06
+      },
+      {
+        "shape": "person",
+        "garb": "armor",
+        "head": "mask",
+        "ink": ["rust", 0.6],
+        "trim": ["iron", 0.4],
+        "size": 1.06
+      }
+    ],
+    "gang-lieutenant-or-minor-boss": [
+      {
+        "shape": "person",
+        "garb": "armor",
+        "head": "mohawk",
+        "ink": ["blood", 0.5],
+        "trim": ["gold", 0.8]
+      }
+    ],
+    "major-gang-boss": [
+      {
+        "shape": "person",
+        "garb": "armor",
+        "head": "mask",
+        "ink": ["blood", 0.42],
+        "trim": ["gold", 0.7]
+      }
+    ],
+    "cybered-attack-beast": [
+      {
+        "shape": "hound",
+        "ink": ["steel", 0.55],
+        "trim": ["signal", 0.9],
+        "size": 1.15
+      }
+    ],
+    "experimental-bioweapon": [
+      {
+        "shape": "brute-beast",
+        "ink": ["poison", 0.55],
+        "trim": ["signal", 0.9],
+        "size": 1.2
+      }
+    ]
+  },
+  "creatures": {
+    "orc-raider": [
+      {
+        "shape": "person",
+        "garb": "cloak",
+        "head": "tusks",
+        "ink": ["wood", 0.55],
+        "trim": ["iron", 0.25]
+      },
+      {
+        "shape": "person",
+        "garb": "cloak",
+        "head": "tusks",
+        "ink": ["rust", 0.55],
+        "trim": ["iron", 0.25]
+      }
+    ],
+    "orc-warrior": [
+      {
+        "shape": "person",
+        "garb": "armor",
+        "head": "tusks",
+        "ink": ["wood", 0.6],
+        "trim": ["iron", 0.25],
+        "size": 1.04
+      }
+    ],
+    "orc-veteran": [
+      {
+        "shape": "person",
+        "garb": "armor",
+        "head": "tusks",
+        "ink": ["iron", 0.5],
+        "trim": ["rust", 0.6],
+        "size": 1.08
+      }
+    ],
+    "orc-warboss": [
+      {
+        "shape": "person",
+        "garb": "armor",
+        "head": "tusks",
+        "ink": ["blood", 0.45],
+        "trim": ["iron", 0.25],
+        "size": 1.16
+      }
+    ],
+    "troll": [
+      {
+        "shape": "troll",
+        "ink": ["pine", 0.62],
+        "trim": ["signal", 0.9],
+        "size": 1.2
+      }
+    ],
+    "troll-brute": [
+      {
+        "shape": "troll",
+        "ink": ["stone", 0.5],
+        "trim": ["signal", 0.9],
+        "size": 1.3
+      }
+    ],
+    "drake": [
+      {
+        "shape": "drake",
+        "ink": ["leaf", 0.55],
+        "trim": ["signal", 0.9],
+        "size": 1.1
+      }
+    ],
+    "dragon": [
+      {
+        "shape": "drake",
+        "ink": ["blood", 0.55],
+        "trim": ["gold", 0.9],
+        "size": 1.4
+      }
+    ],
+    "cannibal-zombie": [
+      {
+        "shape": "zombie",
+        "ink": ["moss", 0.65],
+        "trim": ["blood", 0.6]
+      },
+      {
+        "shape": "zombie",
+        "ink": ["stone", 0.55],
+        "trim": ["blood", 0.6]
+      },
+      {
+        "shape": "zombie",
+        "ink": ["poison", 0.5],
+        "trim": ["blood", 0.6]
+      }
+    ],
+    "trioxin-corpse": [
+      {
+        "shape": "zombie",
+        "ink": ["dirt", 0.6],
+        "trim": ["poison", 0.9]
+      }
+    ],
+    "rage-zombie": [
+      {
+        "shape": "zombie",
+        "ink": ["rust", 0.7],
+        "trim": ["signal", 0.9]
+      },
+      {
+        "shape": "zombie",
+        "ink": ["sand", 0.6],
+        "trim": ["signal", 0.9]
+      }
+    ],
+    "zombie-dog": [
+      {
+        "shape": "hound",
+        "ink": ["moss", 0.55],
+        "trim": ["blood", 0.8]
+      }
+    ],
+    "vr-shambler": [
+      {
+        "shape": "person",
+        "garb": "cloak",
+        "head": "dead",
+        "ink": ["moss", 0.5],
+        "trim": ["strip", 0.8]
+      }
+    ],
+    "vr-drone": [
+      {
+        "shape": "person",
+        "garb": "cloak",
+        "head": "dead",
+        "ink": ["iron", 0.55],
+        "trim": ["strip", 0.8]
+      }
+    ],
+    "vr-trooper": [
+      {
+        "shape": "person",
+        "garb": "armor",
+        "head": "dead",
+        "ink": ["iron", 0.5],
+        "trim": ["strip", 0.8]
+      }
+    ],
+    "vr-enforcer": [
+      {
+        "shape": "person",
+        "garb": "armor",
+        "head": "dead",
+        "ink": ["steel", 0.45],
+        "trim": ["strip", 0.8],
+        "size": 1.08
+      }
+    ],
+    "vr-overseer": [
+      {
+        "shape": "person",
+        "garb": "armor",
+        "head": "dead",
+        "ink": ["iron", 0.35],
+        "trim": ["signal", 0.9],
+        "size": 1.12
+      }
+    ],
+    "petty-mage": [
+      {
+        "shape": "person",
+        "garb": "robe",
+        "head": "hood",
+        "ink": ["water", 0.45],
+        "trim": ["strip", 0.8]
+      }
+    ],
+    "tribal-shaman": [
+      {
+        "shape": "person",
+        "garb": "robe",
+        "head": "bare",
+        "ink": ["dirt", 0.6],
+        "trim": ["chalk", 0.7]
+      }
+    ],
+    "skilled-sorcerer": [
+      {
+        "shape": "person",
+        "garb": "robe",
+        "head": "hood",
+        "ink": ["iron", 0.45],
+        "trim": ["gold", 0.85]
+      }
+    ],
+    "master-wizard": [
+      {
+        "shape": "person",
+        "garb": "robe",
+        "head": "hood",
+        "ink": ["blood", 0.45],
+        "trim": ["gold", 0.85]
+      }
+    ],
+    "arch-mage": [
+      {
+        "shape": "person",
+        "garb": "robe",
+        "head": "hood",
+        "ink": ["chalk", 0.65],
+        "trim": ["gold", 0.85],
+        "size": 1.06
+      }
+    ],
+    "street-summoner": [
+      {
+        "shape": "person",
+        "garb": "robe",
+        "head": "hood",
+        "ink": ["pine", 0.5],
+        "trim": ["strip", 0.8]
+      }
+    ],
+    "spirit-caller": [
+      {
+        "shape": "person",
+        "garb": "robe",
+        "head": "hood",
+        "ink": ["snow", 0.5],
+        "trim": ["strip", 0.9]
+      }
+    ],
+    "graced-brawler": [
+      {
+        "shape": "person",
+        "garb": "cloak",
+        "head": "bare",
+        "ink": ["ochre", 0.55],
+        "trim": ["iron", 0.25]
+      }
+    ],
+    "graced-duelist": [
+      {
+        "shape": "person",
+        "garb": "cloak",
+        "head": "bare",
+        "ink": ["snow", 0.6],
+        "trim": ["chalk", 0.85]
+      }
+    ],
+    "road-witch": [
+      {
+        "shape": "person",
+        "garb": "robe",
+        "head": "hood",
+        "ink": ["rust", 0.5],
+        "trim": ["strip", 0.8]
+      }
+    ],
+    "road-warlock": [
+      {
+        "shape": "person",
+        "garb": "robe",
+        "head": "hood",
+        "ink": ["iron", 0.35],
+        "trim": ["signal", 0.9]
+      }
+    ],
+    "wheel-caller": [
+      {
+        "shape": "person",
+        "garb": "robe",
+        "head": "mask",
+        "ink": ["steel", 0.45],
+        "trim": ["ochre", 0.6]
+      }
+    ]
+  },
+  "machines": {
+    "feral-roach": [
+      {
+        "shape": "crawler",
+        "ink": ["rust", 0.7],
+        "trim": ["signal", 0.9]
+      }
+    ],
+    "feral-pitbull": [
+      {
+        "shape": "crawler",
+        "ink": ["steel", 0.5],
+        "trim": ["signal", 0.9],
+        "size": 1.3
+      }
+    ],
+    "feral-javelin": [
+      {
+        "shape": "flyer",
+        "ink": ["steel", 0.6],
+        "trim": ["signal", 0.9]
+      }
+    ],
+    "kerberos-sentinel": [
+      {
+        "shape": "robot",
+        "ink": ["iron", 0.6],
+        "trim": ["signal", 0.9],
+        "size": 1.15
+      }
+    ]
+  },
+  "sentries": {
+    "sentry-rifle": [
+      {
+        "shape": "turret",
+        "ink": ["steel", 0.6],
+        "trim": ["signal", 0.9]
+      }
+    ],
+    "sentry-hmg": [
+      {
+        "shape": "turret",
+        "ink": ["iron", 0.6],
+        "trim": ["signal", 0.9],
+        "size": 1.15
+      }
+    ],
+    "ai-core": [
+      {
+        "shape": "core",
+        "ink": ["iron", 0.55],
+        "trim": ["signal", 0.9],
+        "size": 1.3
+      }
+    ]
+  },
+  "drones": {
+    "ground": [
+      {
+        "shape": "crawler",
+        "ink": ["ochre", 0.7],
+        "trim": ["strip", 0.8]
+      }
+    ],
+    "fly": [
+      {
+        "shape": "flyer",
+        "ink": ["ochre", 0.7],
+        "trim": ["strip", 0.8]
+      }
+    ],
+    "swim": [
+      {
+        "shape": "submersible",
+        "ink": ["ochre", 0.7],
+        "trim": ["strip", 0.8]
+      }
+    ]
+  },
+  "spirits": [
+    {
+      "shape": "spirit",
+      "ink": ["strip", 0.6],
+      "trim": ["water", 0.4]
+    }
+  ]
+}

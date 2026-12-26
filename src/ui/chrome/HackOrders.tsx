@@ -1,24 +1,9 @@
 import { useState } from 'preact/hooks';
 import type { Action } from '../../game/cwn/combat/actions.ts';
-import { isUp } from '../../game/cwn/combat/attack.ts';
-import { DRONE_VERBS } from '../../game/cwn/combat/hacking.ts';
 import type { Battle, Combatant } from '../../game/cwn/combat/types.ts';
+import { canHack, heldBy, machinesOf, verbsOf } from '../../render/cwn-hacking.ts';
 import { Select } from '../builder/Field.tsx';
 import { ActOn } from './ActOn.tsx';
-
-const verbsOf = (c: Combatant) => {
-  const kit = c.kit;
-  return kit ? DRONE_VERBS.filter((v) => kit.verbs[v]) : [];
-};
-const machinesOf = (b: Battle, c: Combatant) =>
-  b.combatants.filter((x) => x.side !== c.side && x.hackable && isUp(x));
-const heldBy = (b: Battle, c: Combatant) =>
-  b.combatants.filter((x) => x.hijackedBy === c.id && isUp(x));
-
-/** Whether an operator has anything to hack, or a machine in hand to command. */
-export const canHack = (b: Battle, c: Combatant): boolean =>
-  c.kit !== null &&
-  ((verbsOf(c).length > 0 && machinesOf(b, c).length > 0) || heldBy(b, c).length > 0);
 
 /**
  * Hacking foes' machines in a fight (CWN 4.2.2, 4.3.4; docs/rules-adaptation.md, Hacking in
@@ -29,6 +14,8 @@ export function HackOrders(props: {
   battle: Battle;
   actor: Combatant;
   target: Combatant | undefined;
+  /** The machine to have picked at first, if it can be hacked. */
+  first?: string;
   onAct: (a: Action) => void;
 }) {
   const { battle: b, actor: c, target: t } = props;
@@ -37,7 +24,7 @@ export function HackOrders(props: {
   const machines = machinesOf(b, c);
   const held = heldBy(b, c);
   const [verb, setVerb] = useState(verbs[0] ?? '');
-  const [machine, setMachine] = useState(machines[0]?.id ?? '');
+  const [machine, setMachine] = useState(props.first ?? '');
   if (!kit || !canHack(b, c)) return null;
   const m = machines.find((x) => x.id === machine) ?? machines[0];
   const v = verbs.includes(verb) ? verb : verbs[0];

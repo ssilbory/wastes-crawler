@@ -1,4 +1,4 @@
-/* A Chrome fight (BattleView.tsx), laid out to fit the window in one of the ways of
+/* A Chrome road fight (RoadFight.tsx), laid out to fit the window in one of the ways of
    fight-layout.ts. The field shrinks to what the rest leaves it, and only the log scrolls. */
 .battle-screen {
   display: grid;

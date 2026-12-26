@@ -20,45 +20,52 @@ test('fights a skirmish: orders, an end turn, then auto-resolve', async ({ page 
 
   await expect(page.getByRole('heading', { name: /Skirmish, round/ })).toBeVisible();
   const crew = page.getByRole('region', { name: 'Your crew' });
-  await expect(page.locator('.bf-enemy .idle').first()).toHaveCSS('animation-name', 'breathe');
-  // Each fighter's card spells everything out in its tooltip.
+  // Each fighter spells everything out in a tooltip.
   await expect(crew.getByTitle('Rook · far · HP 8/8')).toBeVisible();
   const orders = page.getByRole('region', { name: "Rook's orders" });
-  // The rifle reaches 50 meters; the gunmen's combat rifles do too. Each weapon is its own order,
-  // with the roll to hit the target.
-  const rifle = orders.getByRole('button', { name: 'Rifle (d20 +1)', exact: true });
+  // The rifle reaches 50 meters; the gunmen's combat rifles do too. Its order tells the odds.
+  const rifle = orders.getByRole('button', {
+    name: /^Shoot: Rifle, uses Main, \d+% to hit, 1d10\+2 damage, 3 to 12$/,
+  });
   await expect(rifle).toBeEnabled();
-  // Number keys give the orders: the rifle is the first.
+  // Key 1 is always Shoot.
   await page.keyboard.press('1');
   // Rook, all the crew there is, has a Move left: Wait keeps the turn from ending without it.
   await page.keyboard.press('w');
   await expect(page.getByRole('region', { name: 'Fight log' })).toContainText(
     /Rook (hits|misses) Veteran Gang Gunman/,
   );
-  await expect(crew.locator('.blow')).toHaveCSS('animation-name', 'blow-attack');
-  const reaction = page.locator('.bf-enemy:has(.float)');
-  await expect(reaction.locator('.blow')).toHaveCSS('animation-name', /blow-(hit|miss|turned)/);
-  await expect(reaction.locator('.float')).toHaveCSS('animation-delay', '0.09s');
-  await expect(rifle).toBeDisabled();
-  await expect(rifle).toHaveAttribute('title', 'the Main action is spent');
+  // The shot crosses the scene, and its number rises off whoever it was at.
+  await expect(page.locator('.foot-lines')).toHaveCSS('animation-name', 'foot-fade');
+  await expect(page.locator('.foot-enemy .float')).toHaveCSS('animation-delay', '0.09s');
+  await expect(rifle).toHaveCount(0);
+  const spent = orders.getByRole('button', { name: /^Shoot: Rifle/ });
+  await expect(spent).toBeDisabled();
+  await expect(spent).toHaveAttribute('title', /The Main action is spent\.$/);
   await page.screenshot({ path: testInfo.outputPath('skirmish.png'), fullPage: true });
-  const preset = orders.getByRole('combobox', { name: 'Default order' });
+  const open = page.getByRole('button', { name: /More…$/ });
+  await open.click();
+  const more = page.getByRole('dialog', { name: 'More orders' });
+  const preset = more.getByRole('combobox', { name: 'Default order' });
   await preset.selectOption('cover');
-  await orders.getByRole('button', { name: 'Use default · Take cover' }).click();
-  await expect(orders.getByRole('button', { name: /Use default/ })).toBeDisabled();
+  await more.getByRole('button', { name: 'Use default · Take cover' }).click();
+  await expect(more).toHaveCount(0);
+  await open.click();
+  await expect(more.getByRole('button', { name: /Use default/ })).toBeDisabled();
+  await more.getByRole('button', { name: 'Close' }).click();
   await expect(crew.getByTitle(/in cover/)).toBeVisible();
   // With this seed, a gunman's burst brings Rook down once the foes act.
   await page.getByRole('button', { name: 'End turn' }).click();
   await expect(page.getByRole('status')).toHaveText('Defeat.');
-  await expect(crew).toContainText('mortally wounded');
-  await expect(crew.locator('.attack-mark')).toHaveCount(0);
-  await expect(page.locator('.bf-enemy .attack-mark').first()).toBeAttached();
-  await expect(crew.locator('.idle')).toHaveCount(0);
+  await expect(crew).toContainText('dying');
+  await expect(crew.getByTitle(/mortally wounded/)).toBeVisible();
 
   await page.getByRole('button', { name: 'New skirmish' }).click();
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Fight' }).click();
+  await open.click();
   await expect(preset).toHaveValue('cover');
+  await more.getByRole('button', { name: 'Close' }).click();
   await page.getByRole('button', { name: 'Auto-resolve' }).click();
   await expect(page.getByRole('status')).toHaveText(/Victory\.|Defeat\./);
 });

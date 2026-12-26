@@ -18,7 +18,15 @@ export function PickRow(props: {
   /** What one is, for the arrows' names: "Previous operator". */
   of: string;
   /** One marked `finished` still picks. */
-  items: readonly { key: string; name: string; more?: ComponentChildren; finished?: boolean }[];
+  items: readonly {
+    key: string;
+    name: string;
+    /** Shown instead where there's no room for the name. */
+    short?: string;
+    icon?: ComponentChildren;
+    more?: ComponentChildren;
+    finished?: boolean;
+  }[];
   picked: string | null;
   onPick: (key: string) => void;
 }) {
@@ -72,9 +80,15 @@ export function PickRow(props: {
             aria-pressed={i.key === picked}
             onClick={() => onPick(i.key)}
           >
+            {i.icon}
             <span class="pick-name">
               {i.finished && <span aria-hidden="true">✓ </span>}
-              {shorten(i.name, 22)}
+              {i.short ? <span class="pick-full">{shorten(i.name, 22)}</span> : shorten(i.name, 22)}
+              {i.short && (
+                <span class="pick-short" aria-hidden="true">
+                  {i.short}
+                </span>
+              )}
             </span>
             {i.more}
             {i.finished && <span class="sr-only">, finished</span>}

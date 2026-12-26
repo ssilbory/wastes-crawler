@@ -1,5 +1,6 @@
 import {
   loadCwnSrd,
+  loadChromeFigures,
   loadCyberRules,
   loadDroneRules,
   loadMagicRules,
@@ -71,6 +72,8 @@ export { dollars } from '../../render/money-text.ts';
 export const wastes = loadWastes();
 export const crawlContent = loadCrawl();
 export const ladderContent = loadLadder();
+/** How everyone in a fight on foot is drawn (data/content/chrome/figures.json). */
+export const figures = loadChromeFigures();
 export const networkContent = loadNetworks();
 /** The shipped starter crew (data/content/chrome/starter-crew.json). */
 export const starterCrew = loadStarterCrew();

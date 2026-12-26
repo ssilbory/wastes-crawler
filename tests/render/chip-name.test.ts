@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nameParts, shorten, token } from '../../src/render/chip-name.ts';
+import { fitName, nameParts, plateName, shorten, token } from '../../src/render/chip-name.ts';
 
 describe('names on a crowded field', () => {
   it('splits off whose it is and the number that tells one from the next', () => {
@@ -31,5 +31,21 @@ describe('names on a crowded field', () => {
       'Dog3',
     ]);
     expect(token('Maxine Vandergelt’s Roach')).toBe('Roac');
+  });
+});
+
+describe('names on a plate', () => {
+  it('keeps the word that says what they are, and the number', () => {
+    expect(plateName('Mara', 8)).toBe('Mara');
+    expect(plateName('Cannibal Zombie 3', 10)).toBe('Zombie 3');
+    expect(plateName('Hound spirit', 8)).toBe('Spirit');
+    expect(plateName('Street Summoner 8', 7)).toBe('Summ… 8');
+  });
+
+  it('is the longest that fits, or four letters if none does', () => {
+    const within = (max: number) => (s: string) => s.length <= max;
+    expect(fitName('Cannibal Zombie 3', within(20))).toBe('Cannibal Zombie 3');
+    expect(fitName('Cannibal Zombie 3', within(9))).toBe('Zombie 3');
+    expect(fitName('Cannibal Zombie 3', () => false)).toBe('Z… 3');
   });
 });

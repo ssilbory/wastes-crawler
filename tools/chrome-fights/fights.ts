@@ -3,7 +3,7 @@
 import type { WastesEncounter, WastesMap, WastesWorld } from '../../src/data/schemas/cwn/index.ts';
 import { gainXp } from '../../src/game/cwn/advance.ts';
 import type { Battle } from '../../src/game/cwn/combat/types.ts';
-import { onFoot } from '../../src/game/cwn/combat/waves.ts';
+import { battleOnFoot } from '../../src/game/cwn/combat/waves.ts';
 import { beginCrawlFight } from '../../src/game/cwn/crawl/fight.ts';
 import { bossFight, rungOf } from '../../src/game/cwn/crawl/ladder.ts';
 import type { Crawl } from '../../src/game/cwn/crawl/levels.ts';
@@ -121,7 +121,7 @@ function fight(magic: boolean, setting: 'wastes' | 'magic', pick: Pick): Fight {
     begin: (rng) => {
       const w = structuredClone(start);
       const b = 'rung' in pick ? boss(w, pick.rung, rng) : meeting(w, map, pick.foe, scouted, rng);
-      if (!onFoot(b)) throw new Error(`${pick.map} brought a vehicle`);
+      if (!battleOnFoot(b)) throw new Error(`${pick.map} brought a vehicle`);
       return b;
     },
   };

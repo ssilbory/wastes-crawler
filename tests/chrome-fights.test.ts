@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Battle } from '../src/game/cwn/combat/types.ts';
-import { onFoot } from '../src/game/cwn/combat/waves.ts';
+import { battleOnFoot } from '../src/game/cwn/combat/waves.ts';
 import { createRng } from '../src/rules/rng.ts';
 import { FIGHTS } from '../tools/chrome-fights/fights.ts';
 import { autoPlayer, measure, sameAttack } from '../tools/chrome-fights/play.ts';
@@ -18,7 +18,7 @@ describe('the fights pnpm chrome:fights measures', () => {
   it('are on foot, with operators and foes, each listed once', () => {
     for (const f of FIGHTS) {
       const b = f.begin(createRng('one'));
-      expect(onFoot(b)).toBe(true);
+      expect(battleOnFoot(b)).toBe(true);
       expect(b.combatants.some((c) => c.kind === 'operator')).toBe(true);
       expect(b.combatants.some((c) => c.side === 'enemy')).toBe(true);
     }
@@ -45,7 +45,8 @@ describe('the same attack every turn', () => {
     const b = battle([a, foe('t', { hp: 20 }), foe('u', { hp: 1, morale: null })]);
     sameAttack(b, always(true));
     expect(does(b, 'a')[0]).toMatch(/^a hits t with Rifle/);
-    expect(nth(guns, 1).loaded).toBeGreaterThanOrEqual(8 - b.round);
+    // One shot, before u drops a: a burst would have spent three.
+    expect(nth(guns, 1).loaded).toBe(7);
   });
 
   it('reloads when empty, steps in when nothing reaches, and shoots on with no hope', () => {
