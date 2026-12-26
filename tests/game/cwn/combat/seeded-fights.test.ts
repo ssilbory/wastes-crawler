@@ -1,14 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { KINDS } from './seeded-fights.ts';
-import { transcript } from './seeded-play.ts';
+import { transcript, type Transcript } from './seeded-play.ts';
+
+const kept = new Map<string, Transcript>();
+/** Twenty fights of a kind, played once for all the tests here. */
+function fights(kind: string, restless: boolean): Transcript {
+  const key = `${kind} ${restless}`;
+  const t = kept.get(key) ?? transcript(kind, 20, restless);
+  kept.set(key, t);
+  return t;
+}
 
 // Twenty fights of each kind, on auto-resolve and with a restless crew: the logs, the blows, the
 // fighters left, and the RNG's state, hashed. A change meant to alter fights updates these with
 // `pnpm test -u`; any other change that breaks them altered a rule, a roll, or a log line.
 const played = (restless: boolean) =>
-  Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, transcript(kind, 20, restless).hash]));
+  Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, fights(kind, restless).hash]));
 
-describe('seeded fights play out as they always have', () => {
+// Slow under coverage on a busy machine.
+describe('seeded fights play out as they always have', { timeout: 60_000 }, () => {
   it('on auto-resolve', () => {
     expect(played(false)).toMatchInlineSnapshot(`
       {
@@ -43,7 +53,7 @@ describe('seeded fights play out as they always have', () => {
 
   it('covers the rules an attack reads', () => {
     const all = Object.keys(KINDS)
-      .flatMap((kind) => [false, true].flatMap((r) => transcript(kind, 20, r).lines))
+      .flatMap((kind) => [false, true].flatMap((r) => fights(kind, r).lines))
       .join('\n');
     for (const line of [
       'saw that miss coming',

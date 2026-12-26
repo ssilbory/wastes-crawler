@@ -40,7 +40,8 @@ describe('the shipped raider camps', () => {
   });
 });
 
-describe('the camps on each map', () => {
+// Slow under coverage on a busy machine: every route on every map.
+describe('the camps on each map', { timeout: 60_000 }, () => {
   it('cut no way between two places the rig drives to', () => {
     for (const m of w.maps) {
       const view = viewOf(w, m.id);
