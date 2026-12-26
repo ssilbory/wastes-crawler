@@ -1,7 +1,7 @@
 // How the overland map plays back a finished journey (docs/presentation-plan.md, F6b): where the
 // traveler stands at each moment and the dotted trail behind. Presentation only: the journey has
 // already happened and been saved.
-import { MountFigureSchema } from '../data/schemas/index.ts';
+import { MarkerFigureSchema } from '../data/schemas/index.ts';
 import { partyArt, placeIcons, type HexCell } from './hex-view.ts';
 import { ICONS, widthOf } from './pixel/bitmaps.ts';
 import { UNIT } from './pixel/hexgrid.ts';
@@ -11,7 +11,7 @@ const MOVE_MAX = 1000;
 /** Leaves room for a frame's wait at each end, so a trip is over within 1500 ms of the order. */
 export const TRAIL_FADE = 460;
 const BOB_MS = 125;
-const MARKERS = (['foot', 'coach', ...MountFigureSchema.options] as const).map(partyArt);
+const MARKERS = (['foot', 'coach', ...MarkerFigureSchema.options] as const).map(partyArt);
 /** How far the widest marker, a pixel sprite in its outline, reaches from its middle. */
 export const MARKER_REACH = UNIT * (1 + Math.max(...MARKERS.map((art) => widthOf(ICONS[art]))) / 2);
 

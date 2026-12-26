@@ -1,7 +1,7 @@
 // vendor/wwn-srd/3.0 Equipment, Armor, and Weapons/3.4.0 Armor.md, with the Shields and Centaur
 // barding rules in docs/rules-adaptation.md and Impervious Defense from 1.6.0 Foci.md.
 
-/** AC with no armor, and of an unbarded centaur's horse half. */
+/** AC with no armor, and of an unbarded centaur's beast half. */
 export const UNARMORED_AC = 10;
 
 export interface ShieldRating {

@@ -3,6 +3,7 @@
 // Everything sits in a 48 by 48 box standing on y = 46; src/ui/arena/Figure.tsx draws the parts.
 // Monster figures, which reuse these for the armed folk, are in monster-art.ts.
 import type { Held, PeopleLook } from '../data/schemas/index.ts';
+import { CENTAURS } from './centaur-art.ts';
 import type { FigureView } from './figure-view.ts';
 
 /**
@@ -57,6 +58,9 @@ export const HEADS: Record<PeopleLook['head'], Part[]> = {
   beard: [fill('M20.2,10Q24,21 27.8,10Z'), cut('M20.6,11.5Q24,20 27.4,11.5', 0.8)],
 };
 
+/** A robe below the waist. */
+const SKIRT = [fill('M18.2,27.5L29.8,27.5L33.6,46L14.4,46Z'), cut('M24,30V45', 0.8)] as const;
+
 /** Garb over the body: on top for armor and a robe, behind for a cloak. */
 const GARB: Record<PersonView['garb'], { back: Part[]; front: Part[] }> = {
   armor: {
@@ -71,9 +75,9 @@ const GARB: Record<PersonView['garb'], { back: Part[]; front: Part[] }> = {
   robe: {
     back: [],
     front: [
-      fill('M18.2,27.5L29.8,27.5L33.6,46L14.4,46Z'),
+      SKIRT[0],
       fill('M18.8,10.4Q18.8,2.8 24,2.2Q29.2,2.8 29.2,10.4L29.4,13.6H18.6Z'),
-      cut('M24,30V45', 0.8),
+      SKIRT[1],
     ],
   },
   cloak: {
@@ -104,35 +108,31 @@ const HELD: Record<Held, Part[]> = {
 
 const SHIELD: Part[] = [fill(ring(13.6, 25, 6.2)), cut(ring(13.6, 25, 4.2), 0.9)];
 
-/** A centaur's horse body; its rider half stands at the front of it. */
-const HORSE: Part[] = [
-  fill(
-    'M10,27Q10,22.5 16,22.5L38,22.5Q44,22.5 44,28.5L44,33L41,33L41,46L38,46L37,34.5L19,34.5L18,46L15,46L15,33.5Q10,32.5 10,27Z',
-  ),
-  line('M43.6,24.6Q48,30 46.2,40', 2.2),
-];
-
-/** Where a centaur's rider half sits on its horse body. */
+/** Where a centaur's rider half sits on its beast half. */
 const RIDER = { dx: -7, dy: -2 };
 
 /** The parts of a person, back to front. */
 export function personParts(v: PersonView, legs = LEGS): Part[] {
   const garb = GARB[v.garb];
-  const upper = [
+  const kit = [...HELD[v.held], ...(v.shield ? SHIELD : [])];
+  const body = [fill(TORSO), line(ARMS, 2.6)];
+  if (v.body === 'centaur') {
+    const beast = CENTAURS[v.beast ?? 'deer'];
+    // A cloak or a robe's skirt would hang over the beast half.
+    const front = garb.front.filter((p) => !SKIRT.includes(p));
+    const upper = [...body, ...beast.mane, fill(HEAD), ...front, ...beast.marks, ...kit];
+    return [...beast.body, ...upper.map((p) => shift(p, RIDER.dx, RIDER.dy))];
+  }
+  return [
     ...garb.back,
-    fill(TORSO),
-    line(ARMS, 2.6),
+    fill(legs),
+    ...body,
     fill(HEAD),
     ...garb.front,
     // Ears, horns, and beards show past a hood or a helm.
     ...HEADS[v.head],
-    ...HELD[v.held],
-    ...(v.shield ? SHIELD : []),
+    ...kit,
   ];
-  // A cloak would hang over the horse.
-  if (v.body === 'centaur')
-    return [...HORSE, ...upper.slice(garb.back.length).map((p) => shift(p, RIDER.dx, RIDER.dy))];
-  return [...upper.slice(0, garb.back.length), fill(legs), ...upper.slice(garb.back.length)];
 }
 
 /** How much smaller a small people stands, scaled about its feet. */

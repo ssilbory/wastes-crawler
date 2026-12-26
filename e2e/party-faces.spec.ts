@@ -168,7 +168,9 @@ const numbersFit = (page: Page, least: number) =>
           return Math.round(range.getBoundingClientRect().right - card.right);
         });
       const over = Math.max(...past);
-      return over > 0 || size < smallest ? [`${over}px past its card at ${size}px`] : [];
+      return !past.length || over > 0 || size < smallest
+        ? [`${over}px past its card at ${size}px`]
+        : [];
     });
   }, least);
 

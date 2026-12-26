@@ -92,8 +92,8 @@ export interface MapBounds {
 
 /**
  * Where to scroll to bring a mark into view, with `centre` in the middle of the frame as far as the
- * map's edges allow; null when all of the mark shows already, or no scroll would help. `covers` are what lies over the
- * frame, such as its buttons, in pixels from its corner.
+ * map's edges allow; null when all of the mark shows already, or no scroll would help. `covers` are
+ * what lies over the frame, such as its buttons, in pixels from its corner.
  */
 export function revealScroll(
   box: ScrollBox,

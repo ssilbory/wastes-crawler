@@ -1,6 +1,7 @@
 /* The party across the status bar (PartyPanel.tsx, as a strip): one small card a member with its
    health, strain, and conditions, so they stay on screen on the map, in a town, and underground
-   while the docks scroll. Loaded after world.css; a phone's sizes are in mobile.css. */
+   while the docks scroll. Loaded after world.css; a phone's sizes are in
+   character-portrait.css. */
 
 /* After the actions: where the readouts and the actions take a row each, it shares the actions'
    row, no taller than a button, so the bar and the map under it keep their height. */
