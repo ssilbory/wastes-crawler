@@ -161,8 +161,9 @@ export function BattleView(props: {
     // A held key gives one order, and never plays on into the next turn.
     if (e.repeat && ('order' in does || 'turn' in does)) return;
     if ('turn' in does) {
-      if (does.turn === 'done') onDone();
-      else if (flow.over) flow.wait();
+      if (does.turn === 'done') {
+        if (!flow.stoppedBy(e)) onDone();
+      } else if (flow.over) flow.wait();
       return;
     }
     if ('order' in does) {

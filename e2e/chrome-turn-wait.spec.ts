@@ -42,13 +42,19 @@ test('waits before it ends a turn with a Move left, and says so once', async ({ 
   await round(page, 2);
 });
 
-for (const press of ['key', 'button'] as const)
+for (const press of ['key', 'button', 'Enter', 'Space'] as const)
   test(`stops for the turn on Wait by ${press}, and End turn ends it`, async ({ page }) => {
     await skirmish(page, [ANA]);
     await button(page, 'Total defense').click();
     await pass(page);
     if (press === 'key') await page.keyboard.press('w');
-    else await wait(page).click();
+    else if (press === 'button') await wait(page).click();
+    else {
+      await wait(page).focus();
+      await page.keyboard.press(press);
+    }
+    await pass(page);
+    await expect(page.locator('.battle-note')).toContainText('End turn when ready');
     await pass(page, LONG);
     await round(page, 1);
     // The Move is still there to use, and nothing ends by itself after it.
@@ -113,6 +119,32 @@ test('goes back to Done when a press on Wait slides off it', async ({ page }) =>
   await pass(page);
   await expect(wait(page)).toHaveCount(0);
   await expect(button(page, 'Done')).toBeVisible();
+});
+
+test('starts no new wait on D while the turn is ending', async ({ page }) => {
+  await skirmish(page, [ANA]);
+  await button(page, 'Total defense').click();
+  await pass(page);
+  await page.keyboard.press('d');
+  await pass(page);
+  await expect(wait(page)).toHaveCount(0);
+  await pass(page, LONG);
+  await round(page, 1);
+});
+
+test.describe('on a tablet', () => {
+  test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true });
+  test('says to end the turn after Wait, and no keys', async ({ page }) => {
+    await skirmish(page, [ANA]);
+    await expect(page.getByText(/^Keys: 1/)).toBeHidden();
+    await button(page, 'Total defense').click();
+    await pass(page);
+    await expect(page.getByText('Everyone has acted. The turn is ending.')).toBeVisible();
+    await wait(page).click();
+    await pass(page);
+    await expect(page.getByText('Everyone has acted. End turn when ready.')).toBeVisible();
+    await fits(page, 'on a tablet');
+  });
 });
 
 test('leaves Done with nothing to do once Wait is pressed', async ({ page }) => {

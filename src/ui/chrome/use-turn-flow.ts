@@ -59,6 +59,7 @@ export function useTurnFlow(battle: Battle, live: boolean, end: () => void) {
 
   const latest = useRef({ end, change });
   latest.current = { end, change };
+  const stopper = useRef<Event | null>(null);
   useEffect(() => {
     if (!ending) return;
     const hold = () => latest.current.change({ held: true });
@@ -69,6 +70,7 @@ export function useTurnFlow(battle: Battle, live: boolean, end: () => void) {
     const onInput = (e: Event) => {
       if (e instanceof KeyboardEvent && e.repeat) return;
       clearTimeout(timer);
+      stopper.current = e;
       if (!pressesWait(e)) hold();
     };
     for (const type of INPUTS) addEventListener(type, onInput, { capture: true, passive: true });
@@ -94,6 +96,8 @@ export function useTurnFlow(battle: Battle, live: boolean, end: () => void) {
     ending,
     /** Everyone has finished, and only End turn ends it: Wait was pressed. */
     parked: over && flow.waited,
+    /** Whether this input is what stopped the turn from ending, and so has done its work. */
+    stoppedBy: (e: Event) => stopper.current === e,
     /** The turn has only just ended, so a press may have been meant for it. */
     justEnded: guards.up,
     guarded: () => performance.now() - endedAt.current < turnGuard,

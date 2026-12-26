@@ -52,7 +52,7 @@ export function BattleNote(props: {
         // All three hold the line's width, so the row beside it never moves.
         <p class="battle-note turn-says">
           {[KEYS, ENDING, OVER].map((text) => (
-            <span key={text} hidden={text !== says}>
+            <span key={text} class={text === KEYS ? 'turn-keys' : undefined} hidden={text !== says}>
               {text}
             </span>
           ))}

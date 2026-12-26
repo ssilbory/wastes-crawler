@@ -278,7 +278,7 @@ button.cmd,
 
 /* A screen with no keyboard has no use for the keys. */
 @media (hover: none) {
-  .battle-screen :is(.turn-says, .key-help-toggle, kbd) {
+  .battle-screen :is(.turn-says > .turn-keys, .key-help-toggle, kbd) {
     display: none;
   }
 }
