@@ -33,6 +33,8 @@ function noteText(n: OddsNote, shock: number): string {
       return 'bullets do half damage to it';
     case 'guarded':
       return `${n.by} would take a Traumatic Hit for it`;
+    case 'shielded':
+      return `${percent(n.chance)}% that ${n.by.join(' or ')} takes it instead`;
     case 'armor':
       return `Armor takes ${n.armor} off`;
   }

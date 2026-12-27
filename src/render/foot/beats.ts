@@ -4,6 +4,7 @@
 import type { Place } from '../../game/cwn/combat/events.ts';
 import type { Battle, BattleEvent, Combatant, Side } from '../../game/cwn/combat/types.ts';
 import { statusText } from '../cwn-field.ts';
+import { listed } from './foot-team.ts';
 
 /** What the scene shows of someone, which a replay holds back until its moment. */
 export type Shown = Pick<
@@ -11,19 +12,16 @@ export type Shown = Pick<
   'side' | 'hp' | 'status' | 'band' | 'cover' | 'totalDefense'
 > & {
   spot: string | undefined;
+  team?: Combatant['team'] | undefined;
+  markedBy?: string | undefined;
 };
 /** Everyone as they were before a turn, by id. */
 export type Before = ReadonlyMap<string, Shown>;
 
-const shownOf = ({ side, hp, status, band, cover, spot, totalDefense }: Combatant): Shown => ({
-  side,
-  hp,
-  status,
-  band,
-  cover,
-  spot,
-  totalDefense,
-});
+const shownOf = (c: Combatant): Shown => {
+  const { side, hp, status, band, cover, spot, totalDefense, team, markedBy } = c;
+  return { side, hp, status, band, cover, spot, totalDefense, team, markedBy };
+};
 
 export const snapshot = (b: Battle): Before => new Map(b.combatants.map((c) => [c.id, shownOf(c)]));
 
@@ -52,6 +50,13 @@ const FLOAT: Record<BattleEvent['kind'], (n: number) => string> = {
   miss: () => 'miss',
   turned: () => 'no harm',
 };
+
+/** What a team move had to do with it, told before the attack. */
+function lead(e: BattleEvent, by: string, at: string, name: (id: string) => string): string {
+  if (e.held) return `${by} was waiting for this. `;
+  if (e.ward !== undefined) return `${at} steps in front of ${name(e.ward)}. `;
+  return e.gang ? `${listed([by, ...e.gang.map(name)])} gang up. ` : '';
+}
 
 function tell(e: BattleEvent, how: Beat['how'], by: string, at: string): string {
   const shot = how === 'shot';
@@ -96,7 +101,7 @@ export function beatsOf(b: Battle, from: number, before: Before): Beat[] {
       how,
       kind: e.kind,
       float: FLOAT[e.kind](e.amount),
-      text: `${tell(e, how, a.name, t.name)}${fell ? ` ${t.name} is ${statusText(t)}.` : ''}`,
+      text: `${lead(e, a.name, t.name, (id) => who(id).name)}${tell(e, how, a.name, t.name)}${fell ? ` ${t.name} is ${statusText(t)}.` : ''}`,
       hp: Math.max(0, hp),
       where: e.where,
       plans: e.plans,
@@ -144,8 +149,10 @@ const fresh = (c: Combatant, beats: readonly Beat[]): Shown => ({
   hp: beats.some((x) => x.target === c.id) ? c.maxHp : c.hp,
 });
 
-const placeOf = (there: Place | undefined, { band, cover, spot }: Shown) =>
-  there ? { band: there.band, cover, spot: there.spot } : { band, cover, spot };
+const placeOf = (there: Place | undefined, { band, cover, spot, team, markedBy }: Shown) =>
+  there
+    ? { band: there.band, cover, spot: there.spot, team: there.team, markedBy: there.markedBy }
+    : { band, cover, spot, team, markedBy };
 
 /** Where one side's attacks stand at a beat: whose they are, and "2 of 5". */
 export function placeIn(beats: readonly Beat[], at: number): { side: Side; n: number; of: number } {

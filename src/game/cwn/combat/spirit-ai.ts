@@ -12,6 +12,7 @@ import { living } from './harm.ts';
 import type { Action } from './actions.ts';
 import type { Battle, Combatant, CombatWeapon, SpiritTraits } from './types.ts';
 import { magicSave } from './arts.ts';
+import { setOff } from './holds.ts';
 import { betweenWaves } from './waves.ts';
 
 /** The rest of the fight, for spirit Curses. */
@@ -101,6 +102,7 @@ function spiritTurn(b: Battle, rng: Rng, c: Combatant): void {
   if (s.readyRound > b.round) return;
   // A machine spirit inside a vehicle lends its strength there instead (8g).
   if (c.aboard) return;
+  if (setOff(b, rng, c, 'acts') && !isUp(c)) return;
   if (mercy(b, rng, c, s) || favor(b, c, s) || curse(b, c, s)) return;
   if (whisper(b, rng, c, s) || ensnare(b, rng, c, s)) return;
   // A spirit's best attack is always a plain one with its own weapons.
@@ -112,6 +114,7 @@ function spiritTurn(b: Battle, rng: Rng, c: Combatant): void {
   }
   if (betweenWaves(b, c)) return;
   if (c.weapons.length > 0 && c.band !== 'melee' && !c.spell.snared) {
+    if (setOff(b, rng, c, 'comes closer') && !isUp(c)) return;
     c.band = step(c.band, true);
     b.log.push(`${c.name} closes to ${c.band} range.`);
   }

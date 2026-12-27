@@ -11,6 +11,7 @@ import {
   moreTabs,
   type MoreTab,
 } from '../../../render/foot/foot-more.ts';
+import { teamShown } from '../../../render/foot/foot-team.ts';
 import { Select } from '../../builder/Field.tsx';
 import { Pages } from '../../Pages.tsx';
 import { Popup } from '../../Popup.tsx';
@@ -24,8 +25,8 @@ import { WandOrders } from '../WandOrders.tsx';
 import { OrderRows } from './OrderRows.tsx';
 
 /**
- * Everything the short list of orders leaves out, a kind to a tab: gear, cover, drones, hacking, spells and
- * wands, spirits, and arts. It closes once an order is given, and says why if one is refused.
+ * Everything the short list of orders leaves out, a kind to a tab: gear, team moves, cover, drones,
+ * hacking, spells and wands, spirits, and arts. It closes once an order is given, and says why if one is refused.
  */
 export function FootMore(props: {
   battle: Battle;
@@ -99,6 +100,12 @@ export function FootMore(props: {
                   Auto-resolve
                 </button>
               )}
+            </>
+          )}
+          {shown === 'team' && (
+            <>
+              {aim}
+              <OrderRows rows={teamShown(b, c, t, props.hand)} onAct={onAct} />
             </>
           )}
           {shown === 'cover' && <OrderRows rows={coverShown(b, c)} onAct={onAct} />}

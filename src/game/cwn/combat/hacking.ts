@@ -7,6 +7,7 @@ import { cwnSkillCheck } from '../../../rules/cwn/core.ts';
 import { glitchRounds, opposedRoll } from '../../../rules/cwn/cyberspace.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { aim, attack, isUp } from './attack.ts';
+import { setOff } from './holds.ts';
 import { freeSpot } from './spots.ts';
 import type { Battle, Combatant, HackKit } from './types.ts';
 
@@ -137,6 +138,7 @@ export function heldAct(
     if (m.side !== side || m.hijackedBy === null || !isUp(m)) continue;
     const t = m.order ? get(b, m.order) : undefined;
     if (t && isUp(t) && t.side !== m.side) {
+      if (setOff(b, rng, m, 'acts') && !isUp(m)) continue;
       strike(b, rng, m, t);
       if (pause()) return start + offset + 1;
     }

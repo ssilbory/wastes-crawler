@@ -10,6 +10,7 @@ import { endPrograms } from './hacking.ts';
 import { endSpellRound, startSpellTurn } from './conditions.ts';
 import { freshChecks } from './morale.ts';
 import { releaseSpirits } from './spirits.ts';
+import { endTeam } from './team.ts';
 import type { Battle, Combatant, Side } from './types.ts';
 import { bringWaves, readPlan, runnerLeaves, waveComing, type BattlePlan } from './waves.ts';
 
@@ -130,7 +131,10 @@ export function beginTurn(b: Battle, side: Side): void {
     }
     if (driver) driver.mainUsed = true;
   }
-  if (b.ground && side === 'party') settlePlans(b);
+  if (b.ground && side === 'party') {
+    endTeam(b);
+    settlePlans(b);
+  }
 }
 
 /**

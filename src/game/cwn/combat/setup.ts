@@ -134,6 +134,10 @@ export function operatorCombatant(
     attacksPerAction: 1,
     spareRounds: count('gear', [BULLETS]),
     skills: o.skills,
+    shielding: {
+      brawn: Math.max(sheet.modifiers.str, sheet.modifiers.dex),
+      gunfire: sheet.cyber.blocksGunfire,
+    },
     level: o.level,
     kit: hackKit(data, o, sheet.modifiers.int),
     dexModifier: sheet.modifiers.dex,

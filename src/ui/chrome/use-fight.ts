@@ -96,7 +96,8 @@ export function useFight(battle: Battle, rng: Rng, teller: Teller = SILENT) {
       taken = true;
       settle(battle, rng);
       const done = flow.done.filter((id) => id !== a.actor);
-      moveOn(a.actor, done, endNow);
+      // Someone else may strike for a gang; whoever is acting goes on.
+      moveOn(current?.id ?? a.actor, done, endNow);
     });
     return taken;
   };

@@ -1,0 +1,153 @@
+/* The crew's team moves in a Chrome fight on foot (OrderRows.tsx, PlanTag.tsx, Plate.tsx): the line
+   of orders for them, and what shows of the ones in force. */
+.foot-team-orders {
+  display: grid;
+  flex: none;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foot-screen .foot-team-order {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 2.1rem;
+  padding: 2px 8px;
+  overflow: hidden;
+  line-height: 1.1;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.foot-team-order kbd {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 21px;
+  font-family: var(--font-term);
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--gold);
+  border: 1px solid var(--control-line);
+}
+
+.foot-team-order b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.foot-team-order > span {
+  margin-left: auto;
+  font-size: 0.93rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+/* Over one of the crew, as a foe's plan is over it. */
+.foot-plan.foot-team-tag {
+  color: #dcefe9;
+  background: #1d3a3a;
+  box-shadow: inset 0 0 0 1px #4f8f8a;
+}
+
+.foot-acting .foot-team-tag {
+  background: #285250;
+  box-shadow: inset 0 0 0 1px #9fe0dc;
+}
+
+/* On a foe, under its plate. */
+.foot-chips {
+  position: absolute;
+  left: 0;
+  display: flex;
+  gap: 2px;
+}
+
+.foot-chips > span {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  padding: 2px 3px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #dcefe9;
+  background: #1d3a3a;
+  box-shadow: inset 0 0 0 1px #4f8f8a;
+}
+
+.foot-card-team {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  overflow: hidden;
+  font-size: 0.85rem;
+  line-height: 1.25;
+  color: #bfe6df;
+}
+
+.foot-card-team > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A sentence here, and the end of one in the figure's own words. */
+.foot-card-team > span::first-letter {
+  text-transform: uppercase;
+}
+
+/* The tags of those in front go over their cover's shield. */
+.foot-scene-small.foot-tagged .foot-party .foot-shield {
+  bottom: 1.3rem;
+}
+
+.foot-scene-small .foot-chips > span {
+  padding: 1px 2px;
+  font-size: 0.72rem;
+
+  & .foot-glyph {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+:is(.foot-upright, .foot-sideways) {
+  & .foot-team-order {
+    flex-wrap: wrap;
+    gap: 0 5px;
+    align-content: center;
+    min-height: 2.6rem;
+    padding: 1px 5px;
+  }
+
+  & .foot-team-order kbd {
+    display: none;
+  }
+
+  & .foot-team-order b {
+    flex: 1 0 100%;
+    font-size: 0.9rem;
+  }
+
+  & .foot-team-order > span {
+    margin: 0;
+    font-size: 0.8rem;
+  }
+
+  /* The scene has it, and the card its name for screen readers. */
+  & .foot-card-team {
+    display: none;
+  }
+
+  & .foot-take-over {
+    min-height: 2.6rem;
+    padding: 2px 4px;
+  }
+}

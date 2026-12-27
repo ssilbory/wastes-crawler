@@ -25,10 +25,11 @@ import {
   unliving,
   type AttackOptions,
 } from './attack-numbers.ts';
-import { recordBlow } from './events.ts';
+import { recordBlow, type BattleEvent } from './events.ts';
 import { hurt, isUp, living, moving } from './harm.ts';
 import { foresee } from './spell-state.ts';
 import { coverOf } from './spots.ts';
+import { takerOf, useMark } from './team.ts';
 import { braveAura, shieldHit } from './spirit-guard.ts';
 import { magicSave, spiritbaneReroll, withInstinct } from './arts.ts';
 import { discharge } from './gear-actions.ts';
@@ -100,8 +101,8 @@ export function aim(b: Battle, attacker: Combatant, weapon: CombatWeapon, target
 }
 
 /** Uses up a Dermal Armor's once-a-round Shock immunity, if it applies. */
-function shockShield(c: Combatant): boolean {
-  if (!shockShielded(c)) return false;
+function shockShield(c: Combatant, options: AttackOptions): boolean {
+  if (!shockShielded(c, options)) return false;
   c.shockIgnoredThisRound = true;
   return true;
 }
@@ -112,18 +113,29 @@ export function attack(
   rng: Rng,
   attacker: Combatant,
   weapon: CombatWeapon,
-  target: Combatant,
+  meant: Combatant,
   options: AttackOptions = {},
 ): void {
-  const sighted = aim(b, attacker, weapon, target);
-  if (!sighted.ok) return;
+  if (!aim(b, attacker, weapon, meant).ok) return;
+  // Whoever shields them stands in the same band, so the attack reaches them too.
+  const target = takerOf(b, rng, attacker, weapon, meant);
+  const sighted = aim(b, attacker, weapon, target) as { ok: true; modifier: number };
+  const { gang } = options;
+  const tell = (kind: BattleEvent['kind'], amount = 0) =>
+    recordBlow(b, kind, attacker, target, amount, {
+      ...(options.held && { held: true }),
+      ...(gang && gang.length > 0 && { gang }),
+      ...(target !== meant && { ward: meant.id }),
+    });
   if (weapon.loaded !== null) weapon.loaded -= bursting(weapon, options) ? BURST_ROUNDS : 1;
+  const modifier = sighted.modifier + hitModifier(b, attacker, weapon, target, options);
+  useMark(b, attacker, weapon, target);
   const swing = () =>
     cwnAttack(rng, {
       attackBonus: attackBonus(attacker, weapon),
       attributeModifier: 0,
       skill: 0,
-      modifier: sighted.modifier + hitModifier(b, attacker, weapon, options),
+      modifier,
       targetAc: targetAc(b, weapon, target),
     });
   const bonus = blowBonuses(b, attacker, weapon, target, options);
@@ -140,19 +152,19 @@ export function attack(
   // A natural 20 kills an undead zombie outright (Sam's call, 8f2).
   const hpBefore = target.hp;
   if (roll.hit && headShot(b, rng, roll.natural, target)) {
-    recordBlow(b, 'hit', attacker, target, hpBefore);
+    tell('hit', hpBefore);
     return;
   }
   const shockBonus = bonus.shock + jolt.shock;
-  const ctx = () => ({ meleeAc: target.meleeAc, immune: bonus.shockImmune, shieldNegates: false });
+  const ctx = () => ({ meleeAc: bonus.shockAc, immune: bonus.shockImmune, shieldNegates: false });
   if (!roll.hit) {
     const shock = weapon.melee ? cwnShockDamage(weapon.shock, 0, shockBonus, ctx()) : 0;
-    if (shock > 0 && shockShield(target)) {
-      recordBlow(b, 'turned', attacker, target);
+    if (shock > 0 && shockShield(target, options)) {
+      tell('turned');
       b.log.push(`${attacker.name} misses ${target.name}; their armor shrugs off the Shock.`);
       return;
     }
-    recordBlow(b, shock > 0 ? 'shock' : 'miss', attacker, target, shock);
+    tell(shock > 0 ? 'shock' : 'miss', shock);
     b.log.push(
       shock > 0
         ? `${attacker.name} misses ${target.name} but deals ${shock} Shock.`
@@ -167,6 +179,7 @@ export function attack(
       dice: weapon.damage,
       attributeModifier: 0,
       bonus: bonus.damage + jolt.damage,
+      help: bonus.help,
       shockBonus,
       trauma: unliving(target) && !weapon.vsMachines ? null : weapon.trauma,
       traumaBonus: weapon.traumaBonus,
@@ -185,11 +198,11 @@ export function attack(
   bite(b, attacker, target);
   // The once-a-round Shock immunity goes only on a Shock floor that raises the damage (2.4.6.4).
   const bare = applySoak({ damage: landed.damage + extra, shock: 0 }, target.soak).toHp;
-  const shock = hit.shock > bare && shockShield(target) ? 0 : hit.shock;
+  const shock = hit.shock > bare && shockShield(target, options) ? 0 : hit.shock;
   const soaked = applySoak({ damage: landed.damage + extra, shock }, target.soak);
   target.soak = soaked.soakLeft;
   if (landed.traumatic) target.traumatized = true;
-  recordBlow(b, soaked.toHp > 0 ? 'hit' : 'turned', attacker, target, soaked.toHp);
+  tell(soaked.toHp > 0 ? 'hit' : 'turned', soaked.toHp);
   b.log.push(
     `${attacker.name} hits ${target.name} with ${weapon.name}${landed.traumatic ? ', a Traumatic Hit,' : ''} for ${soaked.toHp}` +
       (soaked.toHp < landed.damage ? ` (${landed.damage - soaked.toHp} soaked)` : '') +

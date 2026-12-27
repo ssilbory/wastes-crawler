@@ -20,7 +20,10 @@ import { hasWorkingVehicle, hired } from './harm.ts';
 import { closeIn, engage } from './engage.ts';
 import { nearer } from '../../../rules/cwn/bands.ts';
 import { canRunOver } from './road-actions.ts';
+import { setOff } from './holds.ts';
 import { betterSpot } from './spots.ts';
+import { gangUp, holdFor, markFor, shieldFor } from './crew-team.ts';
+import { gangsStrike, tidy } from './team-actions.ts';
 import { betweenWaves } from './waves.ts';
 
 /** After every action: foes and hired NPCs may break, and the fight may be over (5.2.1). */
@@ -28,6 +31,7 @@ export function settle(b: Battle, rng: Rng): void {
   // A hacker who goes down drops their programs (4.3.0).
   endPrograms(b);
   checkMorale(b, rng);
+  if (b.ground) tidy(b);
   checkWinner(b);
 }
 
@@ -99,12 +103,18 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
     return;
   }
   if (b.ground && c.side === 'enemy') {
-    foeTurn(b, c, tryAct);
+    const heldFor = (does: 'acts' | 'comes closer') => {
+      if (!setOff(b, rng, c, does)) return true;
+      settle(b, rng);
+      return isUp(c) && !b.winner;
+    };
+    if (heldFor('acts')) foeTurn(b, c, tryAct, () => heldFor('comes closer'));
     return;
   }
   const dying = b.combatants.find((x) => x.side === c.side && x.status === 'mortal');
   if (dying && c.skills.heal !== undefined)
     tryAct({ kind: 'first-aid', actor: c.id, target: dying.id });
+  const teams = b.ground !== undefined && c.kind === 'operator';
   // Hired NPCs fire their own guns out of the windows, and leave the wheel and the mounts alone.
   if (c.aboard && !hired(c)) roadTurn(b, c, tryAct);
   // Foe mages and summoners use their magic first (8f3).
@@ -112,12 +122,14 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
   for (let i = 0; i < 3 && !c.mainUsed && !b.winner && isUp(c) && !roadExit(b); i++) {
     const shot = bestAttack(b, c);
     if (shot) {
-      tryAct(shot);
+      tryAct(teams ? gangUp(b, c, shot) : shot);
       break;
     }
     const empty = c.weapons.findIndex((w) => w.loaded === 0);
     if (empty >= 0 && tryAct({ kind: 'reload', actor: c.id, weapon: empty })) continue;
     if (betweenWaves(b, c)) break;
+    const hold = teams && !c.moveUsed ? holdFor(b, c) : null;
+    if (hold && tryAct(hold)) break;
     if (tryAct({ kind: 'move', actor: c.id, toward: true })) engage(b, c);
     else if (!closeIn(b, c)) break;
   }
@@ -125,6 +137,8 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
   if (b.ground) {
     const spot = !c.moveUsed && c.band !== 'melee' ? betterSpot(b, c, true) : undefined;
     if (spot) tryAct({ kind: 'take-spot', actor: c.id, spot: spot.id });
+    const help = teams && !c.moveUsed ? (shieldFor(b, c) ?? markFor(b, c)) : null;
+    if (help) tryAct(help);
     return;
   }
   if (
@@ -195,6 +209,7 @@ export function playSide(b: Battle, rng: Rng): void {
     if (roadExit(b)) return;
     autoTurn(b, rng, c);
   }
+  if (b.ground && side === 'party' && !b.winner) gangsStrike(b, rng, settle, true);
   // Whatever a foe who lost its turn had meant to do is past.
   if (side === 'enemy') delete b.plans;
   finishTurn(b, rng);
@@ -212,6 +227,10 @@ export function finishTurn(b: Battle, rng: Rng): void {
     return;
   }
   if (roadExit(b)) return;
+  if (b.ground && b.turn === 'party') {
+    gangsStrike(b, rng, settle);
+    if (b.winner) return;
+  }
   const phase = b.endPhase;
   const pause = () => roadExit(b) !== undefined;
   const party: [Stage, (start: number) => number | undefined][] = [

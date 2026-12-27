@@ -18,6 +18,8 @@ export const CyberEffectSchema = z.strictObject({
   traumaTarget: z.int().min(1).optional(),
   /** Ignores the first instance of Shock each round (Dermal Armor II and III). */
   ignoresFirstShock: z.boolean().optional(),
+  /** Lets its wearer shield a friend from gunfire (Shield a friend). */
+  blocksGunfire: z.boolean().optional(),
   /** The Constitution counted for System Strain (Full Body Conversion's 20). */
   strainCapacity: z.int().min(1).optional(),
   /** Ignores cyber System Strain up to this minus the Constitution score (Infrastructure Baseline). */

@@ -1,11 +1,12 @@
 // A fight no screen sets up yet, built by fight-harness.ts: the saved operators against a gang
 // reinforced in rounds 2 and 3, at `#wheels` underground and by a motorcycle in round 4; or, at
 // `#machines`, against machines to hack; or, at `#crowd`, the starter crew of seven against a little
-// of everything, some hurt and some in cover.
+// of everything, some hurt and some in cover; or, at `#teams`, `#waves` with every team move in force.
 import '../../src/main.ts';
 import '../../src/ui/chrome/chrome.css';
 import { render } from 'preact';
 import type { Operator } from '../../src/data/schemas/cwn/index.ts';
+import { act, type Action } from '../../src/game/cwn/combat/actions.ts';
 import { toPartyTurn } from '../../src/game/cwn/combat/ai.ts';
 import { settlePlans } from '../../src/game/cwn/combat/foe-plans.ts';
 import { giveRoles } from '../../src/game/cwn/combat/roles.ts';
@@ -64,6 +65,26 @@ function crowd(b: Battle) {
   settlePlans(b);
 }
 
+/** Three in a gang on a foe marked for them, one shielding another, and two holding. */
+function teams(b: Battle) {
+  const crew = b.combatants.filter((c) => c.kind === 'operator').map((c) => c.id);
+  const foe = b.combatants.find((c) => c.side === 'enemy')?.id ?? '';
+  for (const c of b.combatants) if (c.side === 'party') c.skills = { ...c.skills, shoot: 1 };
+  const [a, c, d, e, f, g] = crew as [string, string, string, string, string, string];
+  const orders: Action[] = [
+    ...[a, c, d].map((actor): Action => ({ kind: 'gang-up', actor, weapon: 0, target: foe })),
+    { kind: 'mark', actor: a, target: foe },
+    { kind: 'shield', actor: c, target: d },
+    { kind: 'hold', actor: e, weapon: 0, target: null },
+    { kind: 'hold', actor: f, weapon: 0, target: foe },
+    { kind: 'shield', actor: g, target: d },
+  ];
+  for (const o of orders) {
+    const why = act(b, createRng('teams'), o);
+    if (why) throw new Error(`${o.kind}: ${why}`);
+  }
+}
+
 const machines = location.hash === '#machines';
 const wheels = location.hash === '#wheels';
 const crowded = location.hash === '#crowd';
@@ -92,6 +113,7 @@ else if (machines) {
   }
 }
 toPartyTurn(battle, rng);
+if (location.hash === '#teams') teams(battle);
 render(
   <BattleView title="Raid" battle={battle} operators={operators} rng={rng} underground={wheels} />,
   document.body,

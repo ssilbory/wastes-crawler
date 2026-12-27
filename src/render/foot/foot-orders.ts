@@ -23,6 +23,8 @@ export interface OrderRow {
   detail: string;
   /** Too much of it for half a line. */
   long?: true;
+  /** A team move, which stands beside the others of its kind on a line of their own. */
+  team?: true;
   /** What it spends: "Main", "Move + Main". */
   uses: string;
   odds: OddsText | null;
@@ -44,6 +46,11 @@ export const FOOT_KEYS = {
   withdraw: '9',
   aid: '0',
   reload: 'r',
+  gang: 'g',
+  attack: 'a',
+  mark: 'k',
+  shield: 's',
+  hold: 'h',
 } as const;
 
 /** What an attack does on average, hit or miss. */

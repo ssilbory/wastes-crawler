@@ -13,6 +13,7 @@ import type { MageKit, SpellState, SpiritTraits, SummonKit } from './magic-kit.t
 import type { MoraleChecks } from './morale.ts';
 import type { Role } from './roles.ts';
 import type { Ground } from './spots.ts';
+import type { Shielding, TeamState } from './team.ts';
 import type { Arrival, Runner, Wave } from './waves.ts';
 import type { ZombieKit } from './zombie-kit.ts';
 
@@ -136,6 +137,12 @@ export interface Combatant {
   /** In cover, in a fight with no ground laid; on ground, the spot they hold instead (spots.ts). */
   cover: boolean;
   spot?: string;
+  /** An operator's team moves in force; on a foe, who has marked it (team.ts). */
+  team?: TeamState;
+  markedBy?: string;
+  /** What an operator shields a friend with, and a foe's skill bonus against it (2.4.5.1). */
+  shielding?: Shielding;
+  skillBonus?: number;
   /** Immune to melee Shock (Close Combatant). */
   ignoresMeleeShock: boolean;
   /** Ignores the first Shock each round (Dermal Armor II and III). */

@@ -23,6 +23,10 @@ export const nextAim = (
   aimed: Combatant | undefined,
 ): string | undefined => (picked.kind === 'foe' ? nextFoe(b, aimed?.id) : aimed?.id);
 
+/** Whether the one acting could shield this friend now. */
+const canShield = (b: Battle, actor: Combatant, target: string): boolean =>
+  whyNot(b, { kind: 'shield', actor: actor.id, target }) === null;
+
 /** What pressing someone does: aims at them, shows orders for them, or has them act. */
 export function pressOn(b: Battle, actor: Combatant, id: string): Picked | { kind: 'act' } | null {
   const c = b.combatants.find((x) => x.id === id);
@@ -31,8 +35,8 @@ export function pressOn(b: Battle, actor: Combatant, id: string): Picked | { kin
   if (c.side !== actor.side) return targets(b).includes(c) ? { kind: 'foe', id } : null;
   if (c.status === 'mortal') return { kind: 'friend', id };
   if (c.status !== 'up') return null;
-  if (c.kind === 'operator') return { kind: 'act' };
-  return c.pilot === actor.id ? { kind: 'friend', id } : null;
+  if (c.pilot === actor.id || canShield(b, actor, id)) return { kind: 'friend', id };
+  return c.kind === 'operator' ? { kind: 'act' } : null;
 }
 
 /** Whether the one acting could move to a spot now. */

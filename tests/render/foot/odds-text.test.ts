@@ -56,6 +56,9 @@ describe('odds in words', () => {
     ]);
     expect(notes({ kind: 'disrupt-save' })).toEqual(['it may save against Disrupt']);
     expect(notes({ kind: 'half-damage' })).toEqual(['bullets do half damage to it']);
+    expect(notes({ kind: 'shielded', by: ['Mara', 'Ives'], chance: 0.4 })).toEqual([
+      '40% that Mara or Ives takes it instead',
+    ]);
     expect(notes({ kind: 'guarded', by: 'Wolf' })).toEqual([
       'Wolf would take a Traumatic Hit for it',
     ]);

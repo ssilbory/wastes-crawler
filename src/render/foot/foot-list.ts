@@ -1,9 +1,10 @@
 // Which orders show for what was clicked in a Chrome fight on foot (Sam's call, 2026-12-26): attacks
-// on a foe, moves and defense for the one acting, first aid for the dying, cover for a free spot.
-// Pure.
+// on a foe, moves and defense for the one acting, first aid for the dying, cover for a free spot;
+// and the team moves that go with it. Pure.
 import type { Battle, Combatant } from '../../game/cwn/combat/types.ts';
 import { aidRows, friendRows, selfRows, spotRow } from './foot-moves.ts';
 import { FOOT_KEYS, foeRows, reloadRow, type OrderRow, type Picked } from './foot-orders.ts';
+import { gangRows, ownTeamRows, shieldRow, teamRows } from './foot-team.ts';
 
 /** The most rows the list has room for. Past 3 they are drones, which the More window has too. */
 export const MOST_ROWS = 5;
@@ -15,9 +16,22 @@ const pickedSpot = (b: Battle, c: Combatant, id: string): OrderRow[] =>
 
 /** Everything the click asked for, legal or not. */
 function asked(b: Battle, c: Combatant, picked: Picked, t: Combatant | undefined, hand: number) {
-  if (picked.kind === 'foe' && t) return foeRows(b, c, t, hand);
+  if (picked.kind === 'foe' && t)
+    return [
+      ...foeRows(b, c, t, hand),
+      ...(b.ground ? gangRows(b, c, t) : []),
+      ...teamRows(b, c, t, hand),
+    ];
   if (picked.kind === 'spot') return pickedSpot(b, c, picked.id);
-  return picked.kind === 'friend' ? friendRows(b, c, picked.id) : [];
+  if (picked.kind === 'friend') return friendOrders(b, c, picked.id);
+  return ownTeamRows(b, c, hand);
+}
+
+/** What can be done for a friend, or with a drone. */
+function friendOrders(b: Battle, c: Combatant, id: string): OrderRow[] {
+  const friend = b.ground && b.combatants.find((x) => x.id === id);
+  const shield = friend ? [shieldRow(b, c, friend)].filter((r) => r.why === null) : [];
+  return [...friendRows(b, c, id), ...shield];
 }
 
 /**
@@ -32,13 +46,16 @@ export function shownRows(
   hand: number,
   most = MOST_ROWS,
 ): OrderRow[] {
-  const all = asked(b, c, picked, t, hand);
+  const everything = asked(b, c, picked, t, hand);
+  const all = everything.filter((r) => !r.team);
   const open = legal(all);
-  if (open.length > 0) return open.slice(0, most);
+  const team = legal(everything.filter((r) => r.team));
+  if (open.length > 0) return [...open.slice(0, most), ...team];
   const own = selfRows(b, c);
   const moves = legal(own);
   const reason = all.slice(0, 1);
-  return moves.length > 0 || reason.length > 0 ? [...reason, ...moves] : own.slice(0, 1);
+  const rest = moves.length > 0 || reason.length > 0 ? [...reason, ...moves] : own.slice(0, 1);
+  return [...rest, ...team];
 }
 
 /**
@@ -55,13 +72,18 @@ export function rowForKey(
   key: string,
 ): OrderRow | undefined {
   if (key === FOOT_KEYS.reload) return c.weapons[hand] && reloadRow(b, c, hand);
-  const dying = picked.kind === 'friend' ? friendRows(b, c, picked.id) : [];
+  const friend = picked.kind === 'friend' ? friendOrders(b, c, picked.id) : [];
   const spot = picked.kind === 'spot' ? pickedSpot(b, c, picked.id) : [];
   return [
     ...spot,
+    // A gang's burst comes before their own, whose Main action has gone to it.
+    ...(t && b.ground ? gangRows(b, c, t) : []),
     ...(t ? foeRows(b, c, t, hand) : []),
+    ...(t && picked.kind !== 'self' ? teamRows(b, c, t, hand) : []),
     ...selfRows(b, c),
-    ...dying.filter((r) => r.key === FOOT_KEYS.aid),
+    ...friend.filter((r) => r.key === FOOT_KEYS.aid || r.key === FOOT_KEYS.shield),
+    ...ownTeamRows(b, c, hand),
+    ...(t ? teamRows(b, c, t, hand) : []),
     ...aidRows(b, c),
   ].find((r) => r.key === key);
 }

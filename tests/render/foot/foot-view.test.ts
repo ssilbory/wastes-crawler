@@ -84,3 +84,34 @@ describe('everyone in a fight on foot', () => {
     expect(then.find((f) => f.id === 'f')?.hp).toBe(10);
   });
 });
+
+describe('team moves on the plates', () => {
+  it('are told in full, and are as they were at a moment of a replay', () => {
+    const b = battle([
+      fighter('mara', { name: 'Mara Vale', team: { hold: { weapon: 0, until: null } } }),
+      foe('f', { name: 'Gang Member', markedBy: 'mara' }),
+      fighter('jin', { name: 'Jin Park', team: { gang: { on: 'f', weapon: 0 } } }),
+    ]);
+    const before = snapshot(b);
+    const [mara, jin, f] = footFighters(b, cast, focus);
+    expect(jin?.team[0]).toMatchObject({ tag: 'Gang on Gang Member', brief: 'Gang Member' });
+    expect(mara?.detail).toMatch(/ · Holding Heavy Pistol for any foe who comes closer$/);
+    expect([mara?.team.length, mara?.stander.tagged]).toEqual([1, true]);
+    expect(f?.detail).toMatch(/ · marked by Mara Vale$/);
+    expect(f?.stander.tagged).toBe(false);
+    delete nth(b.combatants, 0).team;
+    delete nth(b.combatants, 1).markedBy;
+    delete nth(b.combatants, 2).team;
+    expect(footFighters(b, cast, focus).map((x) => x.team.length + x.chips.length)).toEqual([
+      0, 0, 0,
+    ]);
+    const then = footFighters(b, cast, focus, before);
+    expect(then.map((x) => x.team.length + x.chips.length)).toEqual([1, 1, 2]);
+    const now = snapshot(b);
+    nth(b.combatants, 0).team = { hold: { weapon: 0, until: null } };
+    nth(b.combatants, 1).markedBy = 'mara';
+    expect(footFighters(b, cast, focus, now).map((x) => x.team.length + x.chips.length)).toEqual([
+      0, 0, 0,
+    ]);
+  });
+});

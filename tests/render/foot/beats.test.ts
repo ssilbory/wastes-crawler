@@ -107,6 +107,32 @@ describe('a turn told an attack at a time', () => {
     expect(beatsOf(bare, 0, snapshot(bare))[0]?.plans).toBeUndefined();
   });
 
+  it('tells held shots, gangs, and blows taken for a friend, with who is in what', () => {
+    const [a, c] = [fighter('a'), fighter('c')];
+    const t = foe('t', { hp: 90, band: 'close' });
+    const b = battle([a, c, t], { ground: ground() });
+    const before = snapshot(b);
+    c.team = { hold: { weapon: 0, until: 't' } };
+    t.markedBy = 'c';
+    recordBlow(b, 'miss', a, t, 0, { gang: ['c'] });
+    delete t.markedBy;
+    delete c.team;
+    recordBlow(b, 'miss', c, t, 0, { held: true });
+    recordBlow(b, 'hit', t, a, 3, { ward: 'c' });
+    const beats = beatsOf(b, 0, before);
+    expect(beats.map((x) => [x.side, x.target, x.text])).toEqual([
+      ['party', 't', 'a and c gang up. a shoots at t and misses.'],
+      ['party', 't', 'c was waiting for this. c shoots at t and misses.'],
+      ['enemy', 'a', 'a steps in front of c. t shoots a for 3.'],
+    ]);
+    const at = (n: number) => shownAt(b, beats, n, before);
+    expect([at(0).get('c')?.team, at(0).get('t')?.markedBy]).toEqual([
+      { hold: { weapon: 0, until: 't' } },
+      'c',
+    ]);
+    expect([at(1).get('c')?.team, at(1).get('t')?.markedBy]).toEqual([undefined, undefined]);
+  });
+
   it('counts each side’s attacks, and lists who makes them', () => {
     const { beats } = turn();
     expect(placeIn(beats, 0)).toEqual({ side: 'party', n: 1, of: 1 });

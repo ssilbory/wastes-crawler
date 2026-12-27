@@ -16,6 +16,7 @@ import {
   type AttackOptions,
 } from './attack-numbers.ts';
 import { living } from './harm.ts';
+import { shieldOdds } from './team.ts';
 import { foresightStrain } from './spell-state.ts';
 import { auraAgainst, guardOf } from './spirit-guard.ts';
 import type { Battle, Combatant, CombatWeapon } from './types.ts';
@@ -33,6 +34,8 @@ export type OddsNote =
   | { kind: 'half-damage' }
   /** A spirit takes a Traumatic Hit for the target, who takes a regular one (6.2.8). */
   | { kind: 'guarded'; by: string }
+  /** Someone may take the attack for the target, on this chance (2.4.4 Screen an Ally). */
+  | { kind: 'shielded'; by: string[]; chance: number }
   /** A vehicle's Armor, still to come off the damage (2.4.8). */
   | { kind: 'armor'; armor: number };
 
@@ -92,16 +95,16 @@ export function attackOdds(
       attackBonus: attackBonus(attacker, weapon),
       attributeModifier: 0,
       skill: 0,
-      modifier: sighted.modifier + hitModifier(b, attacker, weapon, options),
+      modifier: sighted.modifier + hitModifier(b, attacker, weapon, target, options),
       targetAc: targetAc(b, weapon, target),
     }) /
       20;
   const rolls = goes(b, attacker, target);
   const bonus = blowBonuses(b, attacker, weapon, target, options);
   const shock =
-    weapon.melee && !shockShielded(target)
+    weapon.melee && !shockShielded(target, options)
       ? cwnShockDamage(weapon.shock, 0, bonus.shock, {
-          meleeAc: target.meleeAc,
+          meleeAc: bonus.shockAc,
           immune: bonus.shockImmune,
           shieldNegates: false,
         })
@@ -111,12 +114,15 @@ export function attackOdds(
   const eights = target.kind === 'vehicle' ? null : disrupting(attacker, weapon)?.disrupt;
   const disrupt: Dice | null = eights ? { count: eights, sides: 8, modifier: 0 } : null;
   const saves = disrupt !== null && living(target);
+  // A gang's help never takes the damage past the usual most (2.4.4 Swarm Attack).
+  const least = Math.min(minRoll(dice) + bonus.help, maxRoll(dice));
   const range = {
-    min: landed(minRoll(dice)) + (disrupt && !saves ? minRoll(disrupt) : 0),
+    min: landed(least) + (disrupt && !saves ? minRoll(disrupt) : 0),
     max: landed(maxRoll(dice)) + (disrupt ? maxRoll(disrupt) : 0),
   };
   const aura = auraAgainst(weapon, target);
   const burst = weapon.shockBurst?.state === 'armed' ? weapon.shockBurst : null;
+  const shield = shieldOdds(b, attacker, weapon, target);
   const guard = weapon.nonLethal ? undefined : guardOf(b, target, weapon);
   return {
     hit: 1 - miss ** (rolls.first + rolls.more),
@@ -125,7 +131,7 @@ export function attackOdds(
       // A hit never does less than its Shock would (2.4.6.4).
       min: Math.max(range.min, shock),
       max: Math.max(range.max, shock),
-      dice: disrupt ? [dice, disrupt] : [dice],
+      dice: [{ ...dice, modifier: dice.modifier + bonus.help }, ...(disrupt ? [disrupt] : [])],
     },
     shock,
     notes: [
@@ -136,6 +142,7 @@ export function attackOdds(
       ...(saves ? [{ kind: 'disrupt-save' } as const] : []),
       ...(bulletsHalved(weapon, target) ? [{ kind: 'half-damage' } as const] : []),
       ...(guard ? [{ kind: 'guarded', by: guard.name } as const] : []),
+      ...(shield ? [{ kind: 'shielded', ...shield } as const] : []),
       ...(target.armor > 0 ? [{ kind: 'armor', armor: target.armor } as const] : []),
     ],
   };

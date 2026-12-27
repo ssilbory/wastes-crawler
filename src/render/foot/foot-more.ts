@@ -3,18 +3,20 @@
 import { castWhyNot } from '../../game/cwn/combat/casting.ts';
 import type { Battle, Combatant, CombatWeapon } from '../../game/cwn/combat/types.ts';
 import { diceText } from '../bestiary-view.ts';
-import { commandsFor, type Command } from '../cwn-commands.ts';
+import { commandsFor, targets, type Command } from '../cwn-commands.ts';
 import { canHack } from '../cwn-hacking.ts';
 import { aidRows, droneMoves, spotRows } from './foot-moves.ts';
 import { foeRows, helpersOf, reloadRow, rowOf, type OrderRow } from './foot-orders.ts';
+import { teamShown } from './foot-team.ts';
 
-export type MoreTab = 'kit' | 'cover' | 'drones' | 'hack' | 'spells' | 'summons' | 'arts';
+export type MoreTab = 'kit' | 'team' | 'cover' | 'drones' | 'hack' | 'spells' | 'summons' | 'arts';
 
 /** The tabs an operator has: their kit always, then whatever else they can do. */
 export function moreTabs(b: Battle, c: Combatant): { key: MoreTab; label: string }[] {
   const hasted = castWhyNot(b, c, { kind: 'hasten', actor: c.id }) === null;
   const all: [boolean, MoreTab, string][] = [
     [true, 'kit', 'Kit'],
+    [teamShown(b, c, targets(b)[0], 0).length > 0, 'team', 'Team'],
     [coverShown(b, c).length > 0, 'cover', 'Cover'],
     [helpersOf(b, c).length > 0, 'drones', 'Drones'],
     [canHack(b, c), 'hack', 'Hack'],

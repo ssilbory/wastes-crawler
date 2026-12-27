@@ -3,7 +3,7 @@
 // 2.4.6.3 Trauma, 2.4.6.4 Shock), and 3.3.1 Damage Soak.
 import type { CwnShock, Trauma } from '../../data/schemas/cwn/index.ts';
 import type { Dice } from '../../data/schemas/index.ts';
-import { roll, rollDie } from '../dice.ts';
+import { maxRoll, roll, rollDie } from '../dice.ts';
 import type { Rng } from '../rng.ts';
 
 /** 2.4.2: a side rolls 1d8 plus its best Dex modifier; NPC sides usually add nothing. PCs win ties. */
@@ -88,6 +88,8 @@ export interface CwnHitInput {
   attributeModifier: number;
   /** Damage bonuses: Punch skill unarmed (2.4.6.2), Killing Blow, mods, burst fire. */
   bonus?: number;
+  /** A gang's help (2.4.4 Swarm Attack), which can't take the damage past the usual most. */
+  help?: number;
   /** Bonuses that also add to Shock, such as Killing Blow. */
   shockBonus?: number;
   /** Null for weapons that can't make Traumatic Hits. */
@@ -116,10 +118,8 @@ export interface CwnHit {
  * than the Shock would (2.4.6.4); applySoak enforces that.
  */
 export function cwnHitDamage(rng: Rng, input: CwnHitInput, ctx: CwnShockContext): CwnHit {
-  const base = Math.max(
-    0,
-    roll(rng, input.dice).total + input.attributeModifier + (input.bonus ?? 0),
-  );
+  const rolled = Math.min(roll(rng, input.dice).total + (input.help ?? 0), maxRoll(input.dice));
+  const base = Math.max(0, rolled + input.attributeModifier + (input.bonus ?? 0));
   const trauma =
     input.trauma && !input.nonLethal
       ? rollTrauma(rng, input.trauma, input.traumaTarget, input.traumaBonus ?? 0)

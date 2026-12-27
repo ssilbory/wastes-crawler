@@ -69,7 +69,7 @@ describe('orders for cover on the ground (Sam’s calls: Cover spots)', () => {
 
   it('lists every spot in reach under More, drawn or not', () => {
     const { b, c } = onGround();
-    expect(moreTabs(b, c).map((x) => x.key)).toEqual(['kit', 'cover']);
+    expect(moreTabs(b, c).map((x) => x.key)).toEqual(['kit', 'team', 'cover']);
     expect(coverShown(b, c).map((r) => [r.key, r.id])).toEqual([
       [null, 'cover:wall'],
       [null, 'cover:car'],
@@ -77,7 +77,7 @@ describe('orders for cover on the ground (Sam’s calls: Cover spots)', () => {
     ]);
     c.fixed = true;
     expect(coverShown(b, c)).toEqual([]);
-    expect(moreTabs(b, c).map((x) => x.key)).toEqual(['kit']);
+    expect(moreTabs(b, c).map((x) => x.key)).toEqual(['kit', 'team']);
   });
 
   it('is a command too, for the default order', () => {

@@ -235,7 +235,7 @@ export function footScene(
         // Whoever is at one end of their cover shares the cell's middle with it.
         const aside = art ? (facing * PIECES[art].at * wide * PIXEL) / 48 / 2 : 0;
         const height = back + (drawn * PIXEL * s.size * (46 - s.top)) / 48;
-        const line = covers.plans && g.side === 'enemy' ? PLAN[plate] * text : 0;
+        const line = covers.plans && (g.side === 'enemy' || s.tagged) ? PLAN[plate] * text : 0;
         const box = over(Math.max(height, under ? UNDER : 0), plateW, plateH, 1 + line);
         const plan = line ? { ...box, y: box.y - line, h: line } : null;
         out.standing.push({

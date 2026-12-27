@@ -41,19 +41,22 @@
     {
       "id": "dermal-armor-i",
       "baseAc": 16,
-      "traumaTarget": 1
+      "traumaTarget": 1,
+      "blocksGunfire": true
     },
     {
       "id": "dermal-armor-ii",
       "baseAc": 18,
       "traumaTarget": 1,
-      "ignoresFirstShock": true
+      "ignoresFirstShock": true,
+      "blocksGunfire": true
     },
     {
       "id": "dermal-armor-iii",
       "baseAc": 20,
       "traumaTarget": 2,
-      "ignoresFirstShock": true
+      "ignoresFirstShock": true,
+      "blocksGunfire": true
     },
     {
       "id": "muscle-fiber-replacement-i",

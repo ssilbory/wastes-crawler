@@ -63,6 +63,7 @@ export function canStillAct(b: Battle, c: Combatant): boolean {
   if (!c.mainUsed || canDrive(b, c)) return true;
   if (commandsFor(b, c, targets(b)[0]).some((x) => x.why === null)) return true;
   const free: Action[] = [
+    { kind: 'gang-attack', actor: c.id },
     { kind: 'reflexes', actor: c.id },
     { kind: 'hasten', actor: c.id },
     { kind: 'conjure', actor: c.id, blade: 0 },

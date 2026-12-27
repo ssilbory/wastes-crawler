@@ -5,7 +5,9 @@ export const crowding = (page: Page) =>
   page.evaluate(() => {
     const found: string[] = [];
     const boxes = [
-      ...document.querySelectorAll('.foot-plate, .foot-plan, .foot-more-here, .foot-free-tag'),
+      ...document.querySelectorAll(
+        '.foot-plate, .foot-plan, .foot-chips > span, .foot-more-here, .foot-free-tag',
+      ),
     ].map((el) => [el.textContent, el.getBoundingClientRect()] as const);
     boxes.forEach(([a, r], i) =>
       boxes.slice(i + 1).forEach(([b, q]) => {
