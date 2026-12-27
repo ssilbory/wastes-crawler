@@ -21,10 +21,15 @@ export function salvage(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng)
   addLog(w, `The crew strips ${found} special component${found > 1 ? 's' : ''} from the wrecks.`);
 }
 
-/** The foes a fight left down or dead, vehicles aside. */
+/** The foes a fight left down or dead, but for vehicles, and spirits, who carry nothing. */
 export const fallenFoes = (b: Battle): Combatant[] =>
   b.combatants.filter(
-    (x) => x.side === 'enemy' && x.kind !== 'vehicle' && x.status !== 'fled' && x.status !== 'up',
+    (x) =>
+      x.side === 'enemy' &&
+      x.kind !== 'vehicle' &&
+      !x.spirit &&
+      x.status !== 'fled' &&
+      x.status !== 'up',
   );
 
 type Loot = Omit<WastesEncounter, 'weight'>;

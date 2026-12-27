@@ -2494,7 +2494,7 @@
           "scrap": {
             "count": 1,
             "sides": 4,
-            "modifier": 0
+            "modifier": 1
           },
           "fuel": null,
           "leads": true,
@@ -3725,12 +3725,12 @@
           "count": 1,
           "weight": 3,
           "bullets": {
-            "count": 1,
+            "count": 3,
             "sides": 6,
             "modifier": 0
           },
           "scrap": {
-            "count": 1,
+            "count": 3,
             "sides": 4,
             "modifier": 0
           },
@@ -3822,12 +3822,12 @@
           "count": 1,
           "weight": 3,
           "bullets": {
-            "count": 1,
+            "count": 3,
             "sides": 6,
             "modifier": 0
           },
           "scrap": {
-            "count": 1,
+            "count": 3,
             "sides": 4,
             "modifier": 0
           },
