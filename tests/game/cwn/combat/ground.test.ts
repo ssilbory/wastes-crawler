@@ -3,6 +3,7 @@ import { playSide } from '../../../../src/game/cwn/combat/ai.ts';
 import { layGround } from '../../../../src/game/cwn/combat/ground.ts';
 import { holdersOf } from '../../../../src/game/cwn/combat/spots.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
+import type { Combatant } from '../../../../src/game/cwn/combat/types.ts';
 import { rules } from '../fixture.ts';
 import { battle, fighter, foe, weapon } from './helpers.ts';
 import { KINDS } from './seeded-fights.ts';
@@ -10,10 +11,16 @@ import { playOut, restlessTurn } from './seeded-play.ts';
 import { low } from './spell-helpers.ts';
 
 describe('the ground (Sam’s calls: Cover spots)', () => {
-  const lay = (seed: string, list = [fighter('a'), foe('g')]) => {
+  const openFoes = {
+    npcs: ['breaching-team-member', 'breaching-team-commander'],
+    creatures: ['vr-trooper'],
+    rungs: [],
+  };
+  const hard = { ...rules, grounds: { ...rules.grounds, openFoes } };
+  const lay = (seed: string, list = [fighter('a'), foe('g')], by = rules) => {
     const rng = createRng(seed);
     const before = rng.state();
-    const b = layGround(battle(list), rng, rules, 'street');
+    const b = layGround(battle(list), rng, by, 'street');
     expect(rng.state()).toEqual(before);
     return b;
   };
@@ -45,20 +52,21 @@ describe('the ground (Sam’s calls: Cover spots)', () => {
       { from: 'creature', id: 'vr-trooper' },
     ] as const;
     const thug = () => foe('g', { look: { from: 'npc', id: 'gang-member' } });
-    const usual = lay('open', [fighter('a'), thug()]).ground?.spots ?? [];
+    const open = (...them: Combatant[]) => lay('open', [fighter('a'), ...them], hard).ground;
+    const usual = open(thug())?.spots ?? [];
     const of = (side: string) => usual.filter((x) => x.side === side);
     expect(of('enemy').length).toBeGreaterThan(2);
     for (const look of list) {
-      const hard = foe('h', { look });
-      expect(lay('open', [fighter('a'), thug(), hard]).ground?.spots).toEqual(of('party'));
-      const later = battle([fighter('a'), thug()], { waves: [{ round: 3, combatants: [hard] }] });
-      layGround(later, createRng('open'), rules, 'street');
+      const h = foe('h', { look });
+      expect(open(thug(), h)?.spots).toEqual(of('party'));
+      const later = battle([fighter('a'), thug()], { waves: [{ round: 3, combatants: [h] }] });
+      layGround(later, createRng('open'), hard, 'street');
       expect(later.ground?.spots).toEqual(of('party'));
       // One on the crew's side changes nothing, nor does another kind of foe by the same id.
       const ally = fighter('h', { look });
-      expect(lay('open', [fighter('a'), ally, thug()]).ground?.spots).toEqual(usual);
+      expect(open(ally, thug())?.spots).toEqual(usual);
       const other = foe('h', { look: { from: 'machine', id: look.id } });
-      expect(lay('open', [fighter('a'), other]).ground?.spots).toEqual(usual);
+      expect(open(other)?.spots).toEqual(usual);
     }
   });
 
@@ -66,7 +74,7 @@ describe('the ground (Sam’s calls: Cover spots)', () => {
     const gun = weapon();
     const a = fighter('a', { weapons: [gun], hp: 90, maxHp: 90 });
     const h = foe('h', { weapons: [gun], hp: 90, look: { from: 'creature', id: 'vr-trooper' } });
-    const b = lay('open', [a, h]);
+    const b = lay('open', [a, h], hard);
     for (let i = 0; i < 4; i++) playSide(b, low);
     expect(h.spot).toBeUndefined();
     expect(a.spot).toBeDefined();

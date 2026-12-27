@@ -103,9 +103,9 @@ describe('a gang’s attack', () => {
     const rifle = weapon({ burst: true });
     const b = onFoot([...crew(4, { weapons: [rifle] }), tough({ traumaTarget: 6 })]);
     for (let i = 0; i < 4; i++) order(b, join(`c${i}`));
-    expect(gangOdds(b, nth(b.combatants, 0), { burst: true })?.damage).toMatchObject({
-      min: 6,
-      max: 10,
+    expect(gangOdds(b, nth(b.combatants, 0), { burst: true })).toMatchObject({
+      damage: { min: 6, max: 10 },
+      notes: [{ kind: 'capped', most: 10 }],
     });
     order(b, strike('c0', true), scriptedRng([19, 7, 6]));
     // 7 and the three others’ help stop at 8; the burst’s 2 make 10, three times over.

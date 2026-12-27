@@ -2,10 +2,11 @@
 // Wastes: Gang up, Shield a friend, Hold a shot, and Mark), by simple rules and without a die rolled.
 import { shieldChance } from '../../../rules/cwn/team.ts';
 import type { Action } from './actions.ts';
-import { isUp } from './attack.ts';
+import { aim, isUp } from './attack.ts';
 import { attackOdds } from './odds.ts';
 import { hasRoom, spotOf } from './spots.ts';
 import { bestAttack } from './targeting.ts';
+import { teamWhyNot } from './team-actions.ts';
 import { gangOn, shieldBonus, stops } from './team.ts';
 import type { Battle, Combatant, CombatWeapon } from './types.ts';
 
@@ -60,7 +61,9 @@ export function gangUp(b: Battle, c: Combatant, shot: Shot): Action {
       { ...b, combatants: [...b.combatants.filter((f) => f.side === x.side), t] },
       x,
     );
-    return a ? [{ c: x, weapon: a.weapon }] : [];
+    // Another foe in melee can still keep their gun from firing.
+    const reaches = a && aim(b, x, x.weapons[a.weapon] as CombatWeapon, t).ok;
+    return reaches ? [{ c: x, weapon: a.weapon }] : [];
   });
   const all = [me, ...others]
     .map((h) => ({ ...h, alone: worthOf(b, h, t) }))
@@ -87,8 +90,9 @@ export function shieldFor(b: Battle, c: Combatant): Action | null {
     if (w && !stops(c, w)) continue;
     const spot = spotOf(b, ward);
     if (c.spot && c.spot !== ward.spot && !(spot && hasRoom(b, spot))) continue;
-    if (shieldChance(foe.skillBonus ?? 0, [shieldBonus(c)]) >= 0.5)
-      return { kind: 'shield', actor: c.id, target: ward.id };
+    if (shieldChance(foe.skillBonus ?? 0, [shieldBonus(c)]) < 0.5) continue;
+    const shield = { kind: 'shield', actor: c.id, target: ward.id } as const;
+    if (teamWhyNot(b, c, shield) === null) return shield;
   }
   return null;
 }

@@ -76,6 +76,7 @@ export function gangRows(b: Battle, c: Combatant, t: Combatant): OrderRow[] {
 export function teamRows(b: Battle, c: Combatant, t: Combatant, hand: number): OrderRow[] {
   if (!b.ground) return [];
   const w = c.weapons[hand];
+  const odds = w ? attackOdds(b, c, w, t) : null;
   return [
     joinRow(b, c, t, hand),
     rowOf(b, {
@@ -85,8 +86,8 @@ export function teamRows(b: Battle, c: Combatant, t: Combatant, hand: number): O
     }),
     rowOf(b, {
       ...{ id: 'hold', key: FOOT_KEYS.hold, name: 'Hold', uses: 'Move + Main', team: true },
-      detail: `${nameOf(w)}, when it acts`,
-      odds: [w ? attackOdds(b, c, w, t) : null],
+      detail: `${nameOf(w)}, ${w?.melee && !odds ? 'as it comes within reach' : 'when it acts'}`,
+      odds: [odds],
       action: { kind: 'hold', actor: c.id, weapon: hand, target: t.id },
     }),
   ];
@@ -96,7 +97,7 @@ export function teamRows(b: Battle, c: Combatant, t: Combatant, hand: number): O
 const nearRow = (b: Battle, c: Combatant, hand: number): OrderRow =>
   rowOf(b, {
     ...{ id: 'hold-near', key: FOOT_KEYS.hold, name: 'Hold', uses: 'Move + Main', team: true },
-    detail: `${nameOf(c.weapons[hand])}, when a foe comes closer`,
+    detail: `${nameOf(c.weapons[hand])}, when a foe comes ${c.weapons[hand]?.melee ? 'within reach' : 'closer'}`,
     action: { kind: 'hold', actor: c.id, weapon: hand, target: null },
   });
 

@@ -117,6 +117,7 @@ function spiritTurn(b: Battle, rng: Rng, c: Combatant): void {
     if (setOff(b, rng, c, 'comes closer') && !isUp(c)) return;
     c.band = step(c.band, true);
     b.log.push(`${c.name} closes to ${c.band} range.`);
+    setOff(b, rng, c, 'comes within reach');
   }
 }
 

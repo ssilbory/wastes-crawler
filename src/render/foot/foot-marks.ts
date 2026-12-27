@@ -30,16 +30,30 @@ export function crewMarks(b: Battle, c: Combatant, names: (c: Combatant) => stri
     ...{ icon, tag: `${doing} ${names(t)}`, brief: names(t), words: `${doing} ${t.name}${more}` },
   });
   const with_ = others.length > 0 ? ` with ${listed(others.map((x) => x.name))}` : '';
-  const weapon = hold && c.weapons[hold.weapon]?.name;
+  const weapon = hold && c.weapons[hold.weapon];
+  const blow = weapon?.melee === true;
   return [
     ...(on ? [mark('gang', 'Gang on', on, with_)] : []),
     ...(ward ? [mark('shield', 'Shielding', ward)] : []),
-    ...(until ? [mark('hold', 'Holding for', until, ` to act, with ${weapon}`)] : []),
+    ...(until
+      ? [
+          mark(
+            'hold',
+            'Holding for',
+            until,
+            ` to ${blow ? 'act within reach' : 'act'}, with ${weapon?.name}`,
+          ),
+        ]
+      : []),
     ...(until === null
       ? [
           {
-            ...({ icon: 'hold', tag: 'Holding fire', brief: 'Anyone' } as const),
-            words: `Holding ${weapon} for any foe who comes closer`,
+            ...({
+              icon: 'hold',
+              tag: blow ? 'On guard' : 'Holding fire',
+              brief: 'Anyone',
+            } as const),
+            words: `Holding ${weapon?.name} for any foe who comes ${blow ? 'within reach' : 'closer'}`,
           },
         ]
       : []),

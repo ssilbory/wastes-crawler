@@ -6,6 +6,7 @@ import { GANG_MOST } from '../../../rules/cwn/team.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { aim, attack, isUp } from './attack.ts';
 import type { AttackOptions } from './attack-numbers.ts';
+import { holdProblem } from './holds.ts';
 import { leaveMelee } from './moves.ts';
 import { attackOdds, type AttackOdds } from './odds.ts';
 import { hasRoom, leaveSpot, spotOf } from './spots.ts';
@@ -18,7 +19,7 @@ export type TeamAction =
   /** Makes the attack for the gang they are in. */
   | { kind: 'gang-attack'; actor: string; burst?: boolean }
   | { kind: 'shield'; actor: string; target: string }
-  /** Holds an attack for when a foe acts, or with null for when any foe comes closer. */
+  /** Holds an attack for when a foe acts, or with null for when any comes closer (holds.ts). */
   | { kind: 'hold'; actor: string; weapon: number; target: string | null }
   | { kind: 'mark'; actor: string; target: string };
 
@@ -71,8 +72,7 @@ export function teamWhyNot(b: Battle, c: Combatant, a: TeamAction): string | nul
     if (c.mainUsed) return MAIN;
     if (c.moveUsed) return MOVE;
     const w = c.weapons[a.weapon];
-    if (!w) return 'no such weapon';
-    return w.loaded === 0 ? 'empty' : null;
+    return w ? holdProblem(b, c, w, t) : 'no such weapon';
   }
   const foe = t as Combatant;
   if (a.kind === 'gang-up') return gangProblem(b, c, c.weapons[a.weapon], foe);
@@ -121,8 +121,10 @@ export function teamAct(b: Battle, rng: Rng, c: Combatant, a: TeamAction): void 
     c.moveUsed = true;
     c.mainUsed = true;
     setTeam(c, { hold: { weapon: a.weapon, until: a.target }, gang: undefined });
-    const when = t ? `${t.name} acts` : 'a foe comes closer';
-    b.log.push(`${c.name} holds ${(c.weapons[a.weapon] as CombatWeapon).name} until ${when}.`);
+    const w = c.weapons[a.weapon] as CombatWeapon;
+    const near = w.melee ? 'comes within reach' : 'comes closer';
+    const does = t && (!w.melee || aim(b, c, w, t).ok) ? 'acts' : near;
+    b.log.push(`${c.name} holds ${w.name} until ${t?.name ?? 'a foe'} ${does}.`);
     return;
   }
   const foe = t as Combatant;

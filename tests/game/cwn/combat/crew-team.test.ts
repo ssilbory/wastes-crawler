@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { autoTurn, playSide } from '../../../../src/game/cwn/combat/ai.ts';
-import { gangUp, holdFor, markFor, shieldFor } from '../../../../src/game/cwn/combat/crew-team.ts';
+import {
+  gangUp,
+  holdFor,
+  markFor,
+  shieldFor,
+  worthOf,
+} from '../../../../src/game/cwn/combat/crew-team.ts';
 import type { Combatant } from '../../../../src/game/cwn/combat/types.ts';
 import { scriptedRng } from '../../../helpers/scripted-rng.ts';
 import { battle, fighter, foe, knife, nth, weapon } from './helpers.ts';
@@ -45,6 +51,14 @@ describe('ganging up on auto-resolve', () => {
     expect(gangUp(b, nth(list, 0), shot('best')).kind).toBe('gang-up');
     const blades = onFoot([...crew(1), fighter('blade', { weapons: [knife()] }), hard(20)]);
     expect(gangUp(blades, nth(blades.combatants, 0), shot('c0')).kind).toBe('attack');
+  });
+
+  it('counts on no one whose gun another foe keeps from firing', () => {
+    const held = fighter('held', { band: 'melee', weapons: [weapon({ twoHanded: true })] });
+    const list = [...crew(1), held, hard(20), foe('u', { band: 'melee', weapons: [knife()] })];
+    const b = onFoot(list);
+    expect(gangUp(b, nth(list, 0), shot('c0')).kind).toBe('attack');
+    expect(worthOf(b, { c: held, weapon: 0 }, nth(list, 2))).toBe(0);
   });
 
   it('strikes at the end of the side’s turn, with a burst if it can', () => {
@@ -116,6 +130,24 @@ describe('shielding on auto-resolve', () => {
     expect(choose(true, 'mine', 'theirs')).toBeUndefined();
     expect(choose(true, 'mine', 'wide')).toBe('shield');
     expect(choose(true, 'wide', 'wide')).toBe('shield');
+  });
+
+  it('is only ever one they can make, of the next friend, or else they mark', () => {
+    const plans = { q: { kind: 'rush', target: 'far' }, r: { kind: 'rush', target: 'w' } } as const;
+    const list = (s: Partial<Combatant>) => [
+      fighter('s', { ...strong, band: 'melee', ...s }),
+      fighter('far', { ...hurt, band: 'far' }),
+      fighter('w', { ...hurt, band: 'melee' }),
+      rusher({ id: 'q', hp: 90 }),
+      rusher({ hp: 90 }),
+    ];
+    const able = list({});
+    expect(shieldFor(onFoot(able, { plans }), nth(able, 0))).toMatchObject({ target: 'w' });
+    const unfit = list({ ...guard(0, 6), weapons: [knife()] });
+    const b = onFoot(unfit, { plans });
+    expect(shieldFor(b, nth(unfit, 0))).toBeNull();
+    autoTurn(b, low, nth(unfit, 0));
+    expect(b.log.at(-1)).toMatch(/^s marks /);
   });
 
   it('is done with the Move left after a shot', () => {

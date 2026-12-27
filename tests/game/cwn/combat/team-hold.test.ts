@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { advance } from '../../../../src/game/cwn/combat/ai.ts';
-import { heldAct } from '../../../../src/game/cwn/combat/hacking.ts';
 import type { Battle, Combatant } from '../../../../src/game/cwn/combat/types.ts';
 import { battle, fighter, foe, knife, nth, weapon } from './helpers.ts';
 import { spiritTraits } from './odds-helpers.ts';
@@ -18,7 +17,8 @@ const foesGo = (b: Battle, rng = low) => advance(b, rng);
 describe('holding an attack', () => {
   it('takes both actions, a loaded weapon in hand, and a trigger', () => {
     const a = fighter('a', { weapons: [weapon(), weapon({ loaded: 0 }), knife()] });
-    const b = onFoot([a, foe('t'), foe('gone', { status: 'fled' })]);
+    const comes = foe('t', { weapons: [knife()] });
+    const b = onFoot([a, comes, foe('gone', { status: 'fled' })]);
     expect(why(battle([a]), hold('a'))).toBe('only in a fight on foot');
     expect(why(b, hold('a', null, 1))).toBe('empty');
     expect(why(b, hold('a', null, 5))).toBe('no such weapon');
@@ -129,16 +129,33 @@ describe('a shot held for a spirit or a machine', () => {
     expect([come(200, []), come(1, [20, 8, 1])]).toEqual(['melee', 'close']);
   });
 
-  it('goes off before a machine that a foe holds acts', () => {
+  it('goes off before a drone the Warden holds fires, and may stop it', () => {
     const go = (hp: number, faces: number[]) => {
-      const m = foe('m', { ...tough, hp, kind: 'machine', hijackedBy: 'u', order: 'a' });
-      const b = onFoot([fighter('a', tough), m, foe('u', tough)], { turn: 'enemy' });
-      nth(b.combatants, 0).team = { hold: { weapon: 0, until: 'm' } };
-      heldAct(b, s(faces, low), 'enemy');
-      expect(b.log[0]).toBe('a was holding for this: m acts.');
-      return said(b, 'm misses a') > 0;
+      const d = foe('d', { ...tough, hp, kind: 'drone', hijackedBy: 'warden' });
+      const b = onFoot([fighter('a', tough), foe('u', tough), d], { warden: { skill: 0, int: 0 } });
+      order(b, hold('a', 'd'));
+      foesGo(b, s(faces, low));
+      expect(said(b, 'a was holding for this: d acts.')).toBeGreaterThan(-1);
+      return said(b, 'd misses a') > said(b, 'a was holding');
     };
     expect([go(200, []), go(1, [20, 8, 1])]).toEqual([true, false]);
+  });
+
+  it('goes off before a foe acts who isn’t itself', () => {
+    const go = (patch: (t: Combatant) => void, does: string, hp = 200, faces: number[] = []) => {
+      const t = foe('t', { ...tough, hp });
+      const b = onFoot([fighter('a', tough), t, foe('u', tough)]);
+      order(b, hold('a', 't'));
+      patch(t);
+      foesGo(b, s(faces, low));
+      expect(said(b, 'a was holding for this: t acts.')).toBeGreaterThan(-1);
+      return said(b, does) > said(b, 'a was holding');
+    };
+    const compelled = (t: Combatant) => void (t.spell.compelled = 'attack-ally');
+    const deluded = (t: Combatant) => void (t.deluded = true);
+    expect(go(compelled, 't turns on u.')).toBe(true);
+    expect(go(compelled, 't turns on u.', 1, [20, 8, 1])).toBe(false);
+    expect(go(deluded, 't fires at nothing.')).toBe(true);
   });
 });
 
@@ -167,5 +184,131 @@ describe('a shot held for whoever comes closer', () => {
     order(b, hold('a'));
     foesGo(b, high);
     expect([b.winner, a.hp]).toEqual(['party', 10]);
+  });
+});
+
+describe('a held blow', () => {
+  const blade = (patch: Partial<Combatant> = {}) => ({ ...tough, weapons: [knife()], ...patch });
+  /** What was said of these, in the order it was. */
+  const inOrder = (b: Battle, ...texts: string[]) => {
+    const at = texts.map((t) => said(b, t));
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((x, y) => x - y));
+  };
+
+  it('is struck as a foe steps into melee, before its own', () => {
+    for (const until of [null, 'r']) {
+      const b = onFoot([fighter('a', blade({ band: 'melee' })), foe('r', blade())]);
+      order(b, hold('a', until));
+      expect(b.log).toEqual([`a holds Knife until ${until ?? 'a foe'} comes within reach.`]);
+      foesGo(b);
+      const held = 'a was holding for this: r comes within reach.';
+      inOrder(b, 'r moves in to melee', held, 'a misses r', 'r misses a');
+    }
+  });
+
+  it('is struck as a foe pulls whoever holds it into melee, from either band', () => {
+    for (const band of ['melee', 'close'] as const) {
+      const b = onFoot([fighter('a', blade()), foe('r', blade({ band }))]);
+      order(b, hold('a'));
+      foesGo(b);
+      inOrder(b, 'r closes with a.', 'a was holding for this: r comes', 'a misses r', 'r misses a');
+    }
+  });
+
+  it('comes after a shot held for the same foe, which is fired before it closes', () => {
+    const b = onFoot([
+      fighter('a', blade()),
+      fighter('g', tough),
+      foe('r', blade({ band: 'melee' })),
+    ]);
+    order(b, hold('a'));
+    order(b, hold('g'));
+    b.plans = { r: { kind: 'rush', target: 'a' } };
+    foesGo(b);
+    inOrder(b, 'g was holding for this: r comes closer.', 'r closes with a.', 'a was holding');
+  });
+
+  it('is struck before a chosen foe in reach acts', () => {
+    const b = onFoot([fighter('a', blade({ band: 'melee' })), foe('r', blade({ band: 'melee' }))]);
+    order(b, hold('a', 'r'));
+    expect(b.log).toEqual(['a holds Knife until r acts.']);
+    foesGo(b);
+    inOrder(b, 'a was holding for this: r acts.', 'a misses r', 'r misses a');
+  });
+
+  it('stops a foe it drops, who pulls no one else in', () => {
+    const c = fighter('c', tough);
+    const still = foe('u', { ...tough, fixed: true, weapons: [] });
+    const go = (band: Combatant['band']) => {
+      const a = fighter('a', blade({ band }));
+      const b = onFoot([a, c, foe('r', blade({ hp: 1 })), still]);
+      order(b, hold('a', 'r'));
+      b.plans = { r: { kind: 'rush', target: band === 'melee' ? 'c' : 'a' } };
+      foesGo(b, s([20, 4, 1], low));
+      expect(said(b, 'a hits r')).toBeGreaterThan(-1);
+      expect(said(b, 'r misses')).toBe(-1);
+      return c.band;
+    };
+    expect([go('melee'), go('close')]).toEqual(['close', 'close']);
+  });
+
+  it('is struck as a spirit comes in', () => {
+    const wolf = foe('w', blade({ kind: 'spirit', spirit: spiritTraits(), band: 'close' }));
+    const b = onFoot([fighter('a', blade({ band: 'melee' })), wolf, foe('u', tough)]);
+    order(b, hold('a'));
+    foesGo(b);
+    inOrder(b, 'w closes to melee range.', 'a was holding for this: w comes within reach.');
+  });
+
+  it('can’t be held where no foe will ever come within reach', () => {
+    const no = 'no foe will come to blows';
+    const can = (a: Partial<Combatant>, r: Partial<Combatant>, until: string | null = null) =>
+      why(onFoot([fighter('a', blade(a)), foe('r', { ...tough, ...r })]), hold('a', until));
+    const melee = { band: 'melee' } as const;
+    const knifed = { weapons: [knife()] };
+    const spirit = { kind: 'spirit', spirit: spiritTraits() } as const;
+    expect([can({}, knifed), can(melee, knifed)]).toEqual([null, null]);
+    expect(can({ band: 'far' }, knifed)).toBe(no);
+    expect(can({}, {})).toBe(no);
+    expect(can({}, {}, 'r')).toBe('r won’t come to blows');
+    expect(can(melee, { ...knifed, fixed: true })).toBe(no);
+    expect(can(melee, { ...knifed, kind: 'drone' })).toBe(no);
+    expect(can(melee, { ...knifed, status: 'fled' })).toBe(no);
+    const snared = { ...foe('x').spell, snared: true };
+    expect(can(melee, { ...knifed, spell: snared })).toBe(no);
+    // Bare hands never pull anyone in, but they do step in.
+    const fists = { weapons: [knife({ id: 'unarmed-attack' })] };
+    expect([can({}, fists), can(melee, fists)]).toEqual([no, null]);
+    // Those already in melee come no closer, though one of them can still be waited for.
+    expect([can(melee, { ...knifed, ...melee }), can(melee, melee, 'r')]).toEqual([no, null]);
+    // Spirits step in, but pull no one after them.
+    expect([can(melee, { ...knifed, ...spirit }), can({}, { ...knifed, ...spirit })]).toEqual([
+      null,
+      no,
+    ]);
+    const form = { spirit: { ...spiritTraits(), form: 'spirit' }, kind: 'spirit' } as const;
+    expect(can(melee, { ...knifed, ...form })).toBe(no);
+  });
+});
+
+describe('foes who lose their turn to a held shot', () => {
+  it('do nothing once they have fled', () => {
+    const a = fighter('a', tough);
+    const u = foe('u', { ...tough, weapons: [knife()], band: 'melee' });
+    const b = onFoot([a, foe('t', { hp: 1 }), u]);
+    order(b, hold('a', 't'));
+    b.plans = { u: { kind: 'rush', target: 'a' } };
+    foesGo(b, s([20, 8, 1], high));
+    expect([u.status, b.winner, a.band]).toEqual(['fled', 'party', 'close']);
+    expect(b.log.filter((l) => l.startsWith('u '))).toEqual(['u breaks and runs.']);
+  });
+
+  it('don’t change plans', () => {
+    const b = onFoot([fighter('a', tough), foe('t', { hp: 1 }), foe('u', tough)]);
+    order(b, hold('a', 't'));
+    b.plans = { u: { kind: 'rush', target: 'a' } };
+    foesGo(b, s([20, 8, 1], high));
+    expect(b.log.some((l) => l.includes('changes plans'))).toBe(false);
   });
 });

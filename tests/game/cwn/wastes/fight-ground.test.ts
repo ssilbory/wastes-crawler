@@ -40,9 +40,9 @@ describe('the ground of a fight in the wastes (Sam’s calls: Cover spots)', () 
     expect(b.ground).toBeUndefined();
   });
 
-  it('has no cover for the foes in the hardest fights, and has it in the rest', () => {
-    expect(sides(met('deep-wastes', false, 'breaching-team-member'))).toEqual(['party']);
-    expect(sides(met('hollow-reach', false, 'vr-trooper'))).toEqual(['party']);
+  it('has no cover for the Dogfather and his guards, and has it for the rest', () => {
+    expect(sides(met('deep-wastes', false, 'breaching-team-member'))).toEqual(['party', 'enemy']);
+    expect(sides(met('hollow-reach', false, 'vr-trooper'))).toEqual(['party', 'enemy']);
     expect(sides(holding('dogfather'))).toEqual(['party']);
     expect(sides(met('deep-wastes', false, 'veteran-gang-gunman'))).toEqual(['party', 'enemy']);
     expect(sides(holding('razor'))).toEqual(['party', 'enemy']);

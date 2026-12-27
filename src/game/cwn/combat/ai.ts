@@ -20,7 +20,7 @@ import { hasWorkingVehicle, hired } from './harm.ts';
 import { closeIn, engage } from './engage.ts';
 import { nearer } from '../../../rules/cwn/bands.ts';
 import { canRunOver } from './road-actions.ts';
-import { setOff } from './holds.ts';
+import { goesOn, type Trigger } from './holds.ts';
 import { betterSpot } from './spots.ts';
 import { gangUp, holdFor, markFor, shieldFor } from './crew-team.ts';
 import { gangsStrike, tidy } from './team-actions.ts';
@@ -90,6 +90,9 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
     if (done) settle(b, rng);
     return done;
   };
+  const foot = b.ground !== undefined && c.side === 'enemy';
+  const stillUp = (does: Trigger) => goesOn(b, rng, c, does, settle);
+  if (foot && !stillUp('acts')) return;
   // Neither the Deluded nor the Compelled do what they meant to.
   if (b.plans && (c.deluded || c.spell.compelled)) mind(b, c, null);
   // A Deluded machine fires at phantoms (4.3.4).
@@ -102,13 +105,8 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
     settle(b, rng);
     return;
   }
-  if (b.ground && c.side === 'enemy') {
-    const heldFor = (does: 'acts' | 'comes closer') => {
-      if (!setOff(b, rng, c, does)) return true;
-      settle(b, rng);
-      return isUp(c) && !b.winner;
-    };
-    if (heldFor('acts')) foeTurn(b, c, tryAct, () => heldFor('comes closer'));
+  if (foot) {
+    foeTurn(b, c, tryAct, stillUp);
     return;
   }
   const dying = b.combatants.find((x) => x.side === c.side && x.status === 'mortal');
@@ -195,7 +193,7 @@ function hiredAct(b: Battle, rng: Rng, start: number): number | undefined {
 /** Plays every fighter on the acting side (operators, foes), then ends its turn. */
 export function playSide(b: Battle, rng: Rng): void {
   const side = b.turn;
-  if (side === 'enemy') wardenTurn(b, rng);
+  if (side === 'enemy') wardenTurn(b, rng, settle);
   for (const c of b.combatants.filter(
     (x) =>
       x.side === side &&
@@ -207,6 +205,8 @@ export function playSide(b: Battle, rng: Rng): void {
       isUp(x),
   )) {
     if (roadExit(b)) return;
+    // On foot, one that fell or fled since the turn began, or won the fight, has no turn.
+    if (b.ground && (b.winner || !isUp(c))) continue;
     autoTurn(b, rng, c);
   }
   if (b.ground && side === 'party' && !b.winner) gangsStrike(b, rng, settle, true);

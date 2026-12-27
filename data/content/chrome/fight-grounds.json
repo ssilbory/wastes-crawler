@@ -1,7 +1,7 @@
 {
   "openFoes": {
-    "npcs": ["breaching-team-member", "breaching-team-commander"],
-    "creatures": ["vr-trooper"],
+    "npcs": [],
+    "creatures": [],
     "rungs": ["dogfather"]
   },
   "maps": {

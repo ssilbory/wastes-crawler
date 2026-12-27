@@ -58,7 +58,7 @@ describe('team moves in the list of orders', () => {
     });
     expect(rows[2]).toMatchObject({
       detail: 'Heavy Pistol, with Ally; one attacks',
-      odds: { hit: `${alone + 25}%` },
+      odds: { hit: `${alone + 25}%`, dice: '1d8+1', range: '2 to 8', notes: ['help stops at 8'] },
     });
   });
 
@@ -189,11 +189,33 @@ describe('team moves in force', () => {
   });
 
   it('say who holds, with what, and for what', () => {
-    const { b, give } = team({}, { weapons: [knife()] });
+    const { b, c, give } = team({}, { weapons: [knife()], band: 'melee' });
+    nth(b.combatants, 3).weapons = [knife()];
     give({ kind: 'hold', actor: 'c', weapon: 0, target: 't' });
     give({ kind: 'hold', actor: 'ally', weapon: 0, target: null });
     expect(show(b, 'c')).toEqual([['hold', 'Holding for Raider 1 to act, with Heavy Pistol']]);
-    expect(show(b, 'ally')).toEqual([['hold', 'Holding Knife for any foe who comes closer']]);
+    expect(show(b, 'ally')).toEqual([['hold', 'Holding Knife for any foe who comes within reach']]);
+    c.weapons = [knife()];
+    expect(show(b, 'c')).toEqual([
+      ['hold', 'Holding for Raider 1 to act within reach, with Knife'],
+    ]);
+    const ally = nth(b.combatants, 2);
+    const tags = () => crewMarks(b, ally, names).map((m) => m.tag);
+    expect(tags()).toEqual(['On guard']);
+    ally.weapons = [weapon()];
+    expect(tags()).toEqual(['Holding fire']);
+  });
+
+  it('says when a held blow is struck', () => {
+    const { b, c, t } = team({ weapons: [knife()], band: 'melee' });
+    t.weapons = [knife()];
+    const holds = (picked: Parameters<typeof shownRows>[2]) =>
+      shownRows(b, c, picked, t, 0).find((r) => r.name === 'Hold');
+    expect(holds(at('t'))).toMatchObject({ detail: 'Knife, as it comes within reach', odds: null });
+    expect(holds(SELF)?.detail).toBe('Knife, when a foe comes within reach');
+    t.band = 'melee';
+    expect(holds(at('t'))?.detail).toBe('Knife, when it acts');
+    expect(holds(SELF)).toBeUndefined();
   });
 
   it('lists names as a sentence does', () => {

@@ -93,4 +93,5 @@ export function moveAct(b: Battle, rng: Rng, c: Combatant, a: MoveAction): void 
   // Going anywhere but behind the same cover leaves a friend they shield.
   if (ward && !(spot && ward.spot === spot.id)) setTeam(c, { shield: undefined });
   justMove(b, c, a, turned);
+  if (nearing && !turned) setOff(b, rng, c, 'comes within reach');
 }
