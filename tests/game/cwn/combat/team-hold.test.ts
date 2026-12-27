@@ -312,3 +312,19 @@ describe('foes who lose their turn to a held shot', () => {
     expect(b.log.some((l) => l.includes('changes plans'))).toBe(false);
   });
 });
+
+describe('a blow held for a spirit', () => {
+  const refused = (patch: Partial<Combatant>) => {
+    const a = fighter('a', { band: 'melee', weapons: [knife()] });
+    const t = foe('t', { kind: 'spirit', spirit: spiritTraits(), weapons: [knife()], ...patch });
+    return why(onFoot([a, t]), hold('a', 't'));
+  };
+
+  it('is refused where the spirit would shoot instead, or is too far to arrive in time', () => {
+    expect(refused({ band: 'close' })).toBeNull();
+    const wont = 't won’t come to blows';
+    expect(refused({ band: 'far' })).toBe(wont);
+    expect(refused({ band: 'close', weapons: [knife(), weapon()] })).toBe(wont);
+    expect(refused({ band: 'close', weapons: [] })).toBe(wont);
+  });
+});

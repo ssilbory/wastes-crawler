@@ -47,12 +47,14 @@ export function goesOn(
   return isUp(foe) && !b.winner;
 }
 
-/** Whether a foe ever goes into the melee band by itself: spirits with a weapon, and rushers. */
+/** Whether a foe goes into the melee band by itself: rushers, and near spirits with only blows. */
 const comesIn = (f: Combatant): boolean =>
   !f.fixed &&
   !f.spell.snared &&
   f.kind !== 'drone' &&
-  (f.spirit ? f.weapons.length > 0 : roleOf(f).fights === 'rusher');
+  (f.spirit
+    ? f.band === 'close' && f.weapons.length > 0 && f.weapons.every((w) => w.melee)
+    : roleOf(f).fights === 'rusher');
 
 /** Whether a foe could come to stand where this blow reaches it, on its next turn. */
 function couldMeet(b: Battle, c: Combatant, w: CombatWeapon, f: Combatant): boolean {
