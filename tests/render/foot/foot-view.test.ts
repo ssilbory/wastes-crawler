@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { loadChromeFigures } from '../../../src/data/cwn.ts';
+import type { Plan } from '../../../src/game/cwn/combat/foe-plans.ts';
 import { snapshot } from '../../../src/render/foot/beats.ts';
 import { footFighters, shortName, type FootCast } from '../../../src/render/foot/foot-view.ts';
 import { operatorLook } from '../../../src/render/pixel/operator.ts';
 import { cwn } from '../../game/cwn/fixture.ts';
 import { battle, fighter, foe, nth } from '../../game/cwn/combat/helpers.ts';
+import { ground } from './setup.ts';
 
 const look = operatorLook(cwn, {
   ...{ id: 'mara', cyber: [], worn: null, deck: null, hp: 4, maxHp: 4 },
@@ -52,6 +54,25 @@ describe('everyone in a fight on foot', () => {
     expect(nth(all, 3).stander.band).toBe('far');
     expect(nth(all, 1).stander).toMatchObject({ size: 1, top: 24 });
     expect(nth(all, 2).stander.top).toBe(nth(all, 2).figure.top);
+  });
+
+  it('shows what a foe means to do and its role, and keeps its target in sight', () => {
+    const on = { ...b, ground: ground() };
+    const plan = { intent: { kind: 'shoot', target: 'stranger', weapon: 0 }, spoiled: null };
+    const ives = nth(b.combatants, 2);
+    Object.assign(ives, { status: 'up', hp: 4 });
+    const seen = footFighters(on, cast, focus, undefined, new Map([['f', plan as Plan]]));
+    const f = nth(seen, 3);
+    expect(f).toMatchObject({ role: 'Shooter', leads: false, plan: { tag: 'Shooting Ives' } });
+    expect(f.detail).toMatch(/ · shooter · Shooting Ives Calder with Heavy Pistol$/);
+    expect(seen.map((x) => x.stander.pinned)).toEqual([true, true, false, true]);
+    expect(nth(seen, 0)).toMatchObject({ role: '', leads: false, plan: null });
+    Object.assign(ives, { status: 'mortal', hp: -2 });
+    const idle = footFighters(on, cast, { ...focus, actor: null, target: null });
+    expect(idle.some((x) => x.stander.pinned)).toBe(false);
+    const chief = foe('f', { role: { fights: 'rusher', leads: true } });
+    const led = footFighters({ ...on, combatants: [chief] }, cast, focus);
+    expect(nth(led, 0)).toMatchObject({ role: 'Leader, fights as a rusher', leads: true });
   });
 
   it('shows a moment of a replay in place of now, without whoever came later', () => {

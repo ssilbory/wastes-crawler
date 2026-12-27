@@ -4,6 +4,7 @@ import {
   loadCyberRules,
   loadDroneRules,
   loadFightGrounds,
+  loadFoeRoles,
   loadMagicRules,
   loadModRules,
   loadVehicleRules,
@@ -32,6 +33,7 @@ export const chromeRules: ChromeRules = {
   magic: loadMagicRules(),
   mods: loadModRules(),
   grounds: loadFightGrounds(),
+  roles: loadFoeRoles(),
 };
 
 export const ATTRIBUTE_NAMES: Record<Attribute, string> = {

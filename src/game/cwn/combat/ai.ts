@@ -13,6 +13,7 @@ import { checkWinner, endTurn } from './round.ts';
 import { roundSaves, spellTurn } from './conditions.ts';
 import { spiritsAct } from './spirit-ai.ts';
 import { foeMagic } from './foe-magic.ts';
+import { foeTurn, mind } from './foe-turn.ts';
 import type { Battle, Combatant } from './types.ts';
 import { gapTo, roadExit, wantedGap } from './driving.ts';
 import { hasWorkingVehicle, hired } from './harm.ts';
@@ -85,6 +86,8 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
     if (done) settle(b, rng);
     return done;
   };
+  // Neither the Deluded nor the Compelled do what they meant to.
+  if (b.plans && (c.deluded || c.spell.compelled)) mind(b, c, null);
   // A Deluded machine fires at phantoms (4.3.4).
   if (c.deluded) {
     b.log.push(`${c.name} fires at nothing.`);
@@ -93,6 +96,10 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
   // Compulsion and Slow take their toll first (6.1.3.5).
   if (spellTurn(b, rng, c)) {
     settle(b, rng);
+    return;
+  }
+  if (b.ground && c.side === 'enemy') {
+    foeTurn(b, c, tryAct);
     return;
   }
   const dying = b.combatants.find((x) => x.side === c.side && x.status === 'mortal');
@@ -188,6 +195,8 @@ export function playSide(b: Battle, rng: Rng): void {
     if (roadExit(b)) return;
     autoTurn(b, rng, c);
   }
+  // Whatever a foe who lost its turn had meant to do is past.
+  if (side === 'enemy') delete b.plans;
   finishTurn(b, rng);
 }
 

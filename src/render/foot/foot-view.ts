@@ -5,9 +5,11 @@ import type { Battle, Combatant, Side } from '../../game/cwn/combat/types.ts';
 import { nameParts } from '../chip-name.ts';
 import { chipOf } from '../cwn-field.ts';
 import type { OperatorLook } from '../pixel/operator.ts';
+import type { Plan } from '../../game/cwn/combat/foe-plans.ts';
 import { spotOf } from '../../game/cwn/combat/spots.ts';
 import type { Shown } from './beats.ts';
 import { coverMark, type CoverMark } from './foot-cover.ts';
+import { planMarks, roleWords, type PlanMark } from './foot-plans.ts';
 import { figureFor, operatorFigure, type FootFigure } from './foot-figure.ts';
 import type { Stander } from './foot-cells.ts';
 
@@ -25,6 +27,11 @@ export interface FootFighter {
   fate: string;
   cover: CoverMark | null;
   defending: boolean;
+  /** What a foe means to do, if it has shown it. */
+  plan: PlanMark | null;
+  /** A foe's role on foot, in words, and whether the rest look to it. */
+  role: string;
+  leads: boolean;
   /** Everything in one line, for a tooltip and screen readers. */
   detail: string;
   /** What the picked one's card adds: Soak, loaded guns, and the like. */
@@ -100,9 +107,15 @@ export function footFighters(
   cast: FootCast,
   focus: Focus,
   shown?: ReadonlyMap<string, Shown>,
+  plans: ReadonlyMap<string, Plan> = new Map(),
 ): FootFighter[] {
   const spots = b.ground?.spots ?? [];
-  const all = asShown(b, shown).map((c): FootFighter => {
+  const everyone = asShown(b, shown);
+  const marks = planMarks(plans, everyone, (c) => shortName(b, c));
+  const victim = marks.get(focus.target ?? '')?.target;
+  const all = everyone.map((c): FootFighter => {
+    const plan = marks.get(c.id) ?? null;
+    const role = roleWords(b, c);
     const spot = spotOf(b, c);
     const chip = chipOf(b, c, []);
     const figure = figureOf(cast, c, focus.hands[c.id] ?? 0);
@@ -118,7 +131,13 @@ export function footFighters(
       fate: FATE[c.status],
       cover: chip.out ? null : coverMark(b, c),
       defending: c.totalDefense && !chip.out,
-      detail: [chip.detail, ...(c.totalDefense && !chip.out ? ['total defense'] : [])].join(' · '),
+      ...{ plan, role, leads: role.startsWith('Leader') },
+      detail: [
+        chip.detail,
+        ...(c.totalDefense && !chip.out ? ['total defense'] : []),
+        ...(role ? [role.toLowerCase()] : []),
+        ...(plan ? [plan.words] : []),
+      ].join(' · '),
       notes: chip.tags.filter((t) => t !== 'cover'),
       figure,
       stander: {
@@ -128,7 +147,7 @@ export function footFighters(
         band: c.band === 'extreme' ? 'far' : c.band,
         out: chip.out,
         recent: focus.recent.has(c.id),
-        pinned: c.id === focus.actor || c.id === focus.target,
+        pinned: [focus.actor, focus.target, victim].includes(c.id),
         size: lying ? 1 : figure.size,
         top: lying ? LYING : figure.top,
         behind:

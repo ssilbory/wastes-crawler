@@ -24,6 +24,8 @@ export const PLATES: Plates = {
   mid: { w: 114, h: 38, least: 92, largest: 50, fair: 108 },
   small: { w: 82, h: 34, least: 54, largest: 40, fair: 62 },
 };
+/** The height of a foe's plan, over its plate. */
+export const PLAN = { full: 20, mid: 18, small: 15 };
 /** How much farther apart rows may stand than they need to. */
 export const SPREAD = 1.35;
 /** The smallest figure that still reads as one. */
@@ -53,14 +55,23 @@ interface Shape {
   tall: number;
 }
 
+/** The scene's box, how large its text is, and whether foes show their plans in it. */
+export interface Room {
+  w: number;
+  h: number;
+  text: number;
+  plans: boolean;
+}
+
 /** How large everyone is drawn, in how many rows, with `cells` on a side to find room for. */
-function shapeWith(cells: number, crowd: boolean, w: number, h: number, text: number): Shape {
+function shapeWith(cells: number, crowd: boolean, { w, h, text, plans }: Room): Shape {
   const small = w < 760 * text;
   const shapes: (Shape & { fits: boolean })[] = [];
   for (let rows = 1; rows <= 6; rows++) {
     const kind = small ? 'small' : crowd || h < 400 * text ? 'mid' : 'full';
     const p = PLATES[kind];
-    const pitch = (h - FOOT[kind] * text) / rows;
+    // Only the back row's plans need room of their own: the rest go over the feet behind them.
+    const pitch = (h - (FOOT[kind] + (plans ? PLAN[kind] : 0)) * text) / rows;
     const cell = (p.w + GAP) * text;
     const tall = (pitch - p.h * text - GAP) / PIXEL;
     // A leader stands a little over the rest even where there's no room to spare.
@@ -78,9 +89,9 @@ function shapeWith(cells: number, crowd: boolean, w: number, h: number, text: nu
  * The shape for `most` people on a side and `pieces` of cover, from how many there are and nothing
  * that moves. Half the cover gets room of its own, unless that would draw everyone much smaller.
  */
-export function shapeFor(most: number, pieces: number, w: number, h: number, text: number): Shape {
-  const bare = shapeWith(most, most > FEW, w, h, text);
-  const roomy = shapeWith(most + Math.ceil(pieces / 2), most > FEW, w, h, text);
+export function shapeFor(most: number, pieces: number, room: Room): Shape {
+  const bare = shapeWith(most, most > FEW, room);
+  const roomy = shapeWith(most + Math.ceil(pieces / 2), most > FEW, room);
   return roomy.size >= bare.size * 0.8 ? roomy : bare;
 }
 

@@ -13,7 +13,7 @@ describe('the ground (Sam’s calls: Cover spots)', () => {
   const lay = (seed: string, list = [fighter('a'), foe('g')]) => {
     const rng = createRng(seed);
     const before = rng.state();
-    const b = layGround(battle(list), rng, rules.grounds, 'street');
+    const b = layGround(battle(list), rng, rules, 'street');
     expect(rng.state()).toEqual(before);
     return b;
   };
@@ -26,15 +26,15 @@ describe('the ground (Sam’s calls: Cover spots)', () => {
     expect(kinds.size).toBe(3);
     const b = lay('one');
     const was = b.ground;
-    expect(layGround(b, createRng('two'), rules.grounds, 'tunnel').ground).toBe(was);
+    expect(layGround(b, createRng('two'), rules, 'tunnel').ground).toBe(was);
   });
 
   it('is never laid with a vehicle in the fight or on its way', () => {
     const car = foe('car', { kind: 'vehicle' });
     expect(lay('v', [fighter('a'), car]).ground).toBeUndefined();
     const b = battle([fighter('a')], { waves: [{ round: 2, combatants: [car] }] });
-    expect(layGround(b, createRng('w'), rules.grounds, 'street').ground).toBeUndefined();
-    const nowhere = layGround(battle([fighter('a')]), createRng('w'), rules.grounds, undefined);
+    expect(layGround(b, createRng('w'), rules, 'street').ground).toBeUndefined();
+    const nowhere = layGround(battle([fighter('a')]), createRng('w'), rules, undefined);
     expect(nowhere.ground).toBeUndefined();
   });
 
@@ -52,7 +52,7 @@ describe('the ground (Sam’s calls: Cover spots)', () => {
       const hard = foe('h', { look });
       expect(lay('open', [fighter('a'), thug(), hard]).ground?.spots).toEqual(of('party'));
       const later = battle([fighter('a'), thug()], { waves: [{ round: 3, combatants: [hard] }] });
-      layGround(later, createRng('open'), rules.grounds, 'street');
+      layGround(later, createRng('open'), rules, 'street');
       expect(later.ground?.spots).toEqual(of('party'));
       // One on the crew's side changes nothing, nor does another kind of foe by the same id.
       const ally = fighter('h', { look });

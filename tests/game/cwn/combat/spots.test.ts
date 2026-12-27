@@ -9,6 +9,7 @@ import {
   betterSpot,
   coverOf,
   holdersOf,
+  spotProblem,
   spotsInReach,
   type Spot,
 } from '../../../../src/game/cwn/combat/spots.ts';
@@ -59,6 +60,16 @@ describe('taking a spot (Sam’s calls: Cover spots; CWN 2.4.3)', () => {
     expect(holdersOf(b, nth(SPOTS, 1)).map((x) => x.id)).toEqual(['a', 'c']);
     expect(whyNot(b, take('d', 'wall'))).toBe('no room behind it');
     expect(whyNot(battle([d, foe('g')]), take('d', 'wall'))).toBe('no such cover');
+  });
+
+  it('is never for drones or spirits', () => {
+    for (const kind of ['drone', 'spirit'] as const) {
+      const a = fighter('a', { kind });
+      const b = on([a, fighter('c'), foe('g')]);
+      expect(whyNot(b, take('a', 'crates'))).not.toBeNull();
+      expect(spotProblem(b, a, 'crates')).toBe('drones and spirits don’t use cover');
+      expect(spotsInReach(b, a)).toEqual([]);
+    }
   });
 
   it('is refused as a move is: bolted down, or snared', () => {

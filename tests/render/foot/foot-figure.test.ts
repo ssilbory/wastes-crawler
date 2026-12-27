@@ -103,6 +103,32 @@ describe('who is drawn as what', () => {
     );
   });
 
+  it('stands one who leads a group as tall as a boss', () => {
+    const captain = from('npc', 'response-team-commander-or-swat-captain');
+    const role = (leads: boolean) => ({ role: { fights: 'shooter' as const, leads } });
+    const draw = (patch: Partial<Combatant>) =>
+      figureFor(figures, { ...captain, ...patch }, 'corporate-security');
+    expect(draw(role(true))).toEqual(draw({ boss: true }));
+    expect(draw(role(false))).toEqual(draw({}));
+  });
+
+  it('leaves room over a mohawk for all of it, standing or in cover', () => {
+    const builds = figures.npcGroups.gangers ?? [];
+    const heads = builds.map((b) => (b.shape === 'person' ? b.head : ''));
+    const member = (n: number, patch: Partial<Combatant> = {}) =>
+      figureFor(
+        figures,
+        { ...from('npc', 'gang-member'), name: `Gang Member ${n + 1}`, ...patch },
+        'gangers',
+      );
+    const tall = heads.indexOf('mohawk');
+    const plain = heads.findIndex((h) => h !== 'mohawk');
+    expect([tall >= 0, plain >= 0]).toEqual([true, true]);
+    for (const patch of [{}, { cover: true }]) {
+      expect(member(tall, patch).top).toBe(member(plain, patch).top - 4);
+    }
+  });
+
   it('shows a blade in melee, and a gun at range', () => {
     const c = foe('x', { weapons: [weapon(), knife()] });
     expect(shownWeapon(c)?.id).toBe('heavy-pistol');

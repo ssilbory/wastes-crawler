@@ -44,5 +44,5 @@ export function skirmishBattle(
     const npc = data.npcs.find((x) => x.id === group.npc) as Npc;
     for (let i = 0; i < group.count; i++) combatants.push(npcCombatant(data, npc, n++, band));
   }
-  return layGround(startBattle(rng, combatants), rng, rules.grounds, 'street');
+  return layGround(startBattle(rng, combatants), rng, rules, 'street');
 }

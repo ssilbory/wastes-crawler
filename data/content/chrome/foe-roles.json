@@ -1,0 +1,27 @@
+{
+  "npcs": {
+    "response-team-commander-or-swat-captain": { "leader": "shooter" },
+    "breaching-team-commander": { "leader": "shooter" },
+    "gang-lieutenant-or-minor-boss": { "leader": "shooter" },
+    "major-gang-boss": { "leader": "shooter" }
+  },
+  "creatures": {
+    "orc-raider": "rusher",
+    "orc-warrior": "rusher",
+    "orc-warboss": { "leader": "rusher" },
+    "vr-overseer": { "leader": "shooter" }
+  },
+  "machines": {},
+  "rungs": {
+    "razor": { "leader": "shooter" },
+    "dogfather": { "leader": "shooter" },
+    "halvorsen": { "leader": "shooter" },
+    "rattlesnake": { "leader": "shooter" },
+    "vr-drone": { "leader": "shooter" },
+    "spirit-caller": { "leader": "shooter" },
+    "orc-warboss": { "leader": "rusher" },
+    "vr-overseer": { "leader": "shooter" },
+    "troll-brute": { "leader": "rusher" },
+    "dragon": { "leader": "rusher" }
+  }
+}

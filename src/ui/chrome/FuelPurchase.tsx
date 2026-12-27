@@ -1,4 +1,3 @@
-import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { fuelPrice, fuelSpace } from '../../game/cwn/wastes/fuel.ts';
 import { walking } from '../../game/cwn/wastes/party.ts';
@@ -12,14 +11,16 @@ export function FuelPurchase(props: {
   credits: boolean | undefined;
   payment: Payment;
   onPayment: (pay: Payment) => void;
+  /** How much to buy, as typed. */
+  units: string;
+  onUnits: (units: string) => void;
   play: (action: (w: WastesWorld) => string | null) => void;
 }) {
   const { ctx, world, play, credits } = props;
   const pay = props.payment === 'credits' && !credits ? 'bullets' : props.payment;
-  const [quantity, setQuantity] = useState('1');
   const { fuel, spare } = fuelSpace(ctx, world);
   const room = fuel + spare;
-  const units = Number(quantity);
+  const units = Number(props.units);
   const fits = Number.isFinite(units) && units > 0 && units <= room + 1e-9;
   const price = fits ? fuelPrice(ctx, world, Math.min(units, room)) : 0;
   const cost =
@@ -50,8 +51,8 @@ export function FuelPurchase(props: {
               min={0}
               max={room}
               step="any"
-              value={quantity}
-              onInput={(e) => setQuantity(e.currentTarget.value)}
+              value={props.units}
+              onInput={(e) => props.onUnits(e.currentTarget.value)}
             />
           </label>
           <button

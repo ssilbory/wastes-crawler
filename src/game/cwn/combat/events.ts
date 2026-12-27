@@ -9,10 +9,12 @@ export interface BattleEvent {
   amount: number;
   /** On ground with cover: where everyone was as it landed, by id. */
   where?: Record<string, Place>;
+  /** What the foes yet to finish their turn meant to do then. */
+  plans?: Battle['plans'];
 }
 
-/** Someone's range band and the cover they are behind. */
-export type Place = Pick<Combatant, 'band' | 'spot'>;
+/** Whose side someone is on, their range band, and the cover they are behind. */
+export type Place = Pick<Combatant, 'side' | 'band' | 'spot'>;
 
 /** Records a blow; a battle begun before events were kept starts its list here. */
 export function recordBlow(
@@ -23,9 +25,11 @@ export function recordBlow(
   amount = 0,
 ): void {
   const e: BattleEvent = { kind, actor: actor.id, target: target.id, amount };
-  if (b.ground)
+  if (b.ground) {
     e.where = Object.fromEntries(
-      b.combatants.map((c) => [c.id, c.spot ? { band: c.band, spot: c.spot } : { band: c.band }]),
+      b.combatants.map(({ id, side, band, spot }) => [id, { side, band, ...(spot && { spot }) }]),
     );
+    if (b.plans) e.plans = b.plans;
+  }
   (b.events ??= []).push(e);
 }

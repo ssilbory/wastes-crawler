@@ -237,7 +237,7 @@ export const KINDS: Record<string, (rng: Rng) => Battle> = {
       ].map((c): Combatant => ({ ...c, band: 'melee' })),
     ]),
   'foot on ground': footFight,
-  'hired on ground': (rng) => layGround(hiredFight(rng), rng, rules.grounds, 'wastes'),
+  'hired on ground': (rng) => layGround(hiredFight(rng), rng, rules, 'wastes'),
   'dungeon on ground': (rng) => dungeon(rng, 'razor', false),
   'magic on ground': magicFight,
 };

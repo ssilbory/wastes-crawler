@@ -2,6 +2,9 @@
 // Cover spots): one of its place's, with each side's cover.
 import type { FightGrounds, GroundPlace } from '../../../data/schemas/cwn/index.ts';
 import { createRng, type Rng } from '../../../rules/rng.ts';
+import type { ChromeRules } from '../evaluate.ts';
+import { settlePlans } from './foe-plans.ts';
+import { giveRoles } from './roles.ts';
 import type { Ground, Spot } from './spots.ts';
 import type { Battle, Side } from './types.ts';
 import { battleOnFoot } from './waves.ts';
@@ -33,11 +36,12 @@ function inTheOpen(b: Battle, { openFoes }: FightGrounds, rung: string | null): 
  * Lays the ground of a fight with no vehicle in it now or to come, once. Which one it gets is read
  * from where the fight's RNG stands, without a draw from it, so the same fight has the same ground.
  * A map set in no place, which none of the game's own is, has none. `rung` is the boss fought for.
+ * On it the foes have their roles, and plans if the crew acts first.
  */
 export function layGround(
   b: Battle,
   rng: Rng,
-  content: FightGrounds,
+  { grounds: content, roles }: Pick<ChromeRules, 'grounds' | 'roles'>,
   place: GroundPlace | undefined,
   rung: string | null = null,
 ): Battle {
@@ -48,5 +52,7 @@ export function layGround(
   const theirs = inTheOpen(b, content, rung) ? [] : enemy;
   const spots = [...spotsOf(content, 'party', party), ...spotsOf(content, 'enemy', theirs)];
   b.ground = { place, spots } satisfies Ground;
+  giveRoles(b, roles, rung);
+  if (b.turn === 'party') settlePlans(b);
   return b;
 }

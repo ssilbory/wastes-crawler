@@ -39,7 +39,7 @@ export interface FootFigure {
 
 /** How much taller a mohawk makes someone. */
 const MOHAWK = 4;
-/** How much larger a leader stands. */
+/** How much larger a leader stands, a boss or not. */
 export const LEADER_SIZE = 1.16;
 
 const SKIN = MAT.sand;
@@ -138,14 +138,16 @@ export function buildsOf(figures: ChromeFigures, c: Combatant, group: string | u
 
 const inkOf = ([name, level]: FootBuild['ink']): Ink => [MAT[name], level];
 
+const leads = (c: Combatant) => c.boss === true || c.role?.leads === true;
+
 function builtPerson(c: Combatant, build: PersonBuild, arms: Inked[], pose: Pose): FootFigure {
   const over = [
-    ...(c.boss ? LEADER : []),
+    ...(leads(c) ? LEADER : []),
     ...headOf(build, inkOf(build.trim)),
     ...(pose === 'fallen' ? [] : arms),
   ];
   const [mat, level] = inkOf(build.ink);
-  const size = (build.size ?? 1) * (c.boss ? LEADER_SIZE : 1);
+  const size = (build.size ?? 1) * (leads(c) ? LEADER_SIZE : 1);
   const figure = upright(person(build.garb, over, pose === 'cover'), pose, size, {
     body: [mat, level],
     cut: [mat, 0.14],
@@ -184,7 +186,7 @@ export function figureFor(
     body: ink,
     cut: [ink[0], 0.14],
     ramps: {},
-    size: (build.size ?? 1) * (c.boss ? LEADER_SIZE : 1),
+    size: (build.size ?? 1) * (leads(c) ? LEADER_SIZE : 1),
     top,
     pose: pose === 'cover' ? 'standing' : pose,
     upright: ['zombie', 'troll', 'robot', 'spirit'].includes(build.shape),

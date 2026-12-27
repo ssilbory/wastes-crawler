@@ -4,6 +4,7 @@ import type { FootScene, Standing } from '../../../render/foot/foot-scene.ts';
 import type { FootFighter } from '../../../render/foot/foot-view.ts';
 import { hpLevel } from '../../../render/hp-level.ts';
 import { CoverBadge } from './CoverBadge.tsx';
+import { PlanGlyph, PlanTag } from './PlanTag.tsx';
 import type { Mark } from './FootScene.tsx';
 import { textWidth } from './text-width.ts';
 
@@ -11,6 +12,7 @@ import { textWidth } from './text-width.ts';
 const NAME = { full: 14, mid: 13, small: 11.4 };
 const AROUND = { full: 13, mid: 11, small: 7 };
 const BADGE = { full: 36, mid: 34, small: 0 };
+const RANK = { full: 13, mid: 13, small: 11 };
 
 /** Someone in the fight: their plate over their figure, all of it one press to pick them. */
 export function Plate(props: {
@@ -19,12 +21,15 @@ export function Plate(props: {
   room: FootScene['plate'];
   mark: Mark;
   onPick: (() => void) | null;
+  /** The pointer or the keyboard comes to them, or leaves. */
+  onPoint: (at: boolean) => void;
   children?: ComponentChildren;
 }) {
   const { at, fighter: f, mark, onPick } = props;
   const { plate, cell } = at;
   const text = plate.h / { full: 42, mid: 38, small: 34 }[props.room];
-  const width = plate.w - AROUND[props.room] - (f.cover ? BADGE[props.room] * text : 0);
+  const taken = (f.cover ? BADGE[props.room] : 0) + (f.leads ? RANK[props.room] : 0);
+  const width = plate.w - AROUND[props.room] - taken * text;
   const { stem, no } = nameParts(
     fitName(f.short, (name) => textWidth(name, NAME[props.room] * text) <= width),
   );
@@ -33,9 +38,11 @@ export function Plate(props: {
   const low = props.room === 'small';
   const inner = (
     <>
+      {f.plan && at.plan && <PlanTag of={f.plan} at={at.plan} room={props.room} text={text} />}
       <span class="foot-plate" style={{ height: plate.h }} data-box>
         <span class="foot-plate-line">
           <span class="foot-name">
+            {f.leads && <PlanGlyph of="leader" />}
             <span>{stem}</span>
             {no && <span> {no}</span>}
           </span>
@@ -63,14 +70,21 @@ export function Plate(props: {
   );
   const shape = { left: cell.x, top: cell.y, width: cell.w, height: cell.h };
   const cls = `foot-fighter foot-${f.side}${mark ? ` foot-${mark}` : ''}${f.fate ? ' foot-out' : ''}`;
+  const point = {
+    onPointerEnter: () => props.onPoint(true),
+    onPointerLeave: () => props.onPoint(false),
+  };
   if (!onPick)
     return (
-      <div class={cls} style={shape} title={f.detail} role="img" aria-label={f.detail}>
+      <div {...point} class={cls} style={shape} title={f.detail} role="img" aria-label={f.detail}>
         {inner}
       </div>
     );
   return (
     <button
+      {...point}
+      onFocus={(e) => e.currentTarget.matches(':focus-visible') && props.onPoint(true)}
+      onBlur={() => props.onPoint(false)}
       type="button"
       class={cls}
       style={shape}

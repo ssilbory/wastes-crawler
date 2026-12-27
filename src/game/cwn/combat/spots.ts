@@ -50,6 +50,7 @@ const near = (from: Band, s: Spot): boolean =>
 /** Why this spot can't be taken from where they stand, or null; the moving itself aside. */
 export function spotProblem(b: Battle, c: Combatant, id: string): string | null {
   const s = b.ground?.spots.find((x) => x.id === id);
+  if (c.kind === 'drone' || c.kind === 'spirit') return 'drones and spirits don’t use cover';
   if (!s || s.side !== c.side) return 'no such cover';
   if (c.spot === s.id) return 'already behind it';
   if (!near(c.band, s)) return 'out of reach';

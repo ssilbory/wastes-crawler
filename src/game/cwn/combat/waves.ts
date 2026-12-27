@@ -15,6 +15,8 @@ export interface Wave {
 /** A wave that has joined, with Morale checks of its own (5.2.1). */
 export interface Arrival {
   ids: string[];
+  /** The round they arrived in. */
+  round: number;
   checks: MoraleChecks;
 }
 
@@ -78,7 +80,8 @@ export function bringWaves(b: Battle): void {
   const waves = b.waves ?? [];
   for (const { combatants } of waves.filter((w) => w.round <= b.round)) {
     b.combatants.push(...combatants);
-    b.arrived = [...(b.arrived ?? []), { ids: combatants.map((c) => c.id), checks: freshChecks() }];
+    const wave = { ids: combatants.map((c) => c.id), round: b.round, checks: freshChecks() };
+    b.arrived = [...(b.arrived ?? []), wave];
     b.lull = false;
     // With wheels under the foes again, the crew is asked afresh once they're wrecked.
     if (combatants.some((c) => c.kind === 'vehicle')) b.roadExitAnswered = false;

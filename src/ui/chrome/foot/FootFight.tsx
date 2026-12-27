@@ -1,25 +1,20 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import type { Operator } from '../../../data/schemas/cwn/index.ts';
 import type { Action } from '../../../game/cwn/combat/actions.ts';
+import { plansNow } from '../../../game/cwn/combat/foe-plans.ts';
 import type { Battle } from '../../../game/cwn/combat/types.ts';
 import type { BattleEffects } from '../../../render/fight-cues.ts';
 import { shownAt, type Beat } from '../../../render/foot/beats.ts';
 import { handIndex, handsOf } from '../../../render/foot/foot-hands.ts';
 import { freeSpots, mostPieces } from '../../../render/foot/foot-cover.ts';
-import { rowForKey, shownRows } from '../../../render/foot/foot-list.ts';
-import { reasonText, type Picked } from '../../../render/foot/foot-orders.ts';
-import {
-  canTake,
-  foesInReach,
-  nextAim,
-  pressOn,
-  stillPicked,
-} from '../../../render/foot/foot-pick.ts';
+import { shownRows } from '../../../render/foot/foot-list.ts';
+import type { Picked } from '../../../render/foot/foot-orders.ts';
+import { canTake, foesInReach, pressOn, stillPicked } from '../../../render/foot/foot-pick.ts';
+import { plansThen } from '../../../render/foot/foot-plans.ts';
 import { asShown, footFighters, shortName } from '../../../render/foot/foot-view.ts';
-import { FOOT_FIGHT_KEYS, footFightKey } from '../../../render/key-help.ts';
+import { FOOT_FIGHT_KEYS } from '../../../render/key-help.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { isShortcut } from '../../keys.ts';
 import { useMedia } from '../../media.ts';
 import { useSettings } from '../../settings-store.ts';
 import { LogWindow } from '../../LogWindow.tsx';
@@ -28,7 +23,6 @@ import { BattleNote, FootNote } from '../BattleNote.tsx';
 import { cwn, figures } from '../data.ts';
 import { DoneButton } from '../DoneButton.tsx';
 import { onPhone, useFightLayout } from '../fight-layout.ts';
-import { stepFrom } from '../PickRow.tsx';
 import { outcome, useFight } from '../use-fight.ts';
 import { useOrdersFocus } from '../use-orders-focus.ts';
 import { FootMore } from './FootMore.tsx';
@@ -36,6 +30,7 @@ import { FootPanel, TellingPanel } from './FootPanel.tsx';
 import { FootScene } from './FootScene.tsx';
 import { FootStrip, TellingStrip } from './FootStrip.tsx';
 import { looksOf } from './looks.ts';
+import { useFootKeys } from './use-foot-keys.ts';
 import { useReplay } from './use-replay.ts';
 import '../battle.css';
 import '../turn-row.css';
@@ -43,6 +38,7 @@ import '../operator-portrait.css';
 import './foot-screen.css';
 import './foot-scene.css';
 import './foot-plate.css';
+import './foot-plan.css';
 import './foot-panel.css';
 import './foot-orders.css';
 import './foot-phone.css';
@@ -136,6 +132,7 @@ export function FootFight(props: {
       ),
     },
     then,
+    told && beat && then ? plansThen(beat, then, told.meant) : live ? plansNow(battle) : undefined,
   );
   const fighter = (id: string | undefined) => fighters.find((f) => f.id === id) ?? null;
   const shortOf = (id: string) => {
@@ -149,46 +146,11 @@ export function FootFight(props: {
     else pick(to);
   };
 
-  const keys = useRef<(e: KeyboardEvent) => void>(() => undefined);
-  keys.current = (e) => {
-    if (!live || !current || !isShortcut(e)) return;
-    const does = footFightKey(e.key);
-    if (!does) return;
-    // A held key gives one order, and never plays on into the next turn.
-    if (e.repeat && !('flip' in does || 'weapon' in does)) return;
-    if ('turn' in does) return void fight.turnKey(does.turn, e);
-    if ('order' in does) {
-      const row = rowForKey(battle, current, picked, aimed, hand, does.order);
-      if (row && row.why === null) onAct(row.action);
-      else
-        setMessage(row?.why ? `${row.name}: ${reasonText(row.why)}` : 'No order on that key now.');
-      return;
-    }
-    // A log in focus uses the arrow keys itself.
-    if (!('target' in does || 'more' in does)) {
-      if ((e.target as HTMLElement | null)?.closest('[role="log"]')) return;
-    }
-    if ('weapon' in does && hands.length < 2) return;
-    e.preventDefault();
-    if ('more' in does) return setMore(true);
-    if ('target' in does) {
-      const id = nextAim(battle, picked, aimed);
-      return id === undefined ? undefined : pick({ kind: 'foe', id });
-    }
-    if ('flip' in does) return fight.flip(does.flip);
-    const to = stepFrom(
-      hands.map((h) => h.key),
-      hands[hand]?.key ?? null,
-      does.weapon,
-    );
-    if (to !== undefined) takeUp(to);
-  };
-  useEffect(() => {
-    const on = (e: KeyboardEvent) => keys.current(e);
-    addEventListener('keydown', on);
-    return () => removeEventListener('keydown', on);
-  }, []);
   const takeUp = (key: string) => setHeld({ ...held, [actorId ?? '']: key });
+  useFootKeys({
+    ...{ battle, fight, picked, aimed, hands, hand, pick, onAct, takeUp },
+    openMore: () => setMore(true),
+  });
 
   const note = { message: more ? null : fight.message, over: flow.over, ending: flow.ending };
   // With no orders to give, there's room for the log.
@@ -236,6 +198,7 @@ export function FootFight(props: {
         place={battle.ground?.place ?? (props.underground ? 'tunnel' : 'street')}
         free={freeSpots(battle, asShown(battle, then))}
         pieces={mostPieces(battle)}
+        plans={battle.ground !== undefined}
         spot={picked.kind === 'spot' && !told ? picked.id : null}
         canTake={(spot) => current !== undefined && canTake(battle, current, spot)}
         onSpot={(id) => pick({ kind: 'spot', id })}
