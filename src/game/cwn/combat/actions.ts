@@ -10,6 +10,7 @@ import { castAct, castWhyNot, isCastAction, type CastAction } from './casting.ts
 import { isSummonAction, summonAct, summonWhyNot, type SummonAction } from './spirits.ts';
 import { isRoadAction, roadAct, roadWhyNot, type RoadAction } from './road-actions.ts';
 import { roadExit } from './driving.ts';
+import { fireAct, fireWhyNot, isFireAction, type FireAction } from './fire-actions.ts';
 import { gracedAct, gracedWhyNot, isGracedAction, type GracedAction } from './graced-actions.ts';
 import { gearAct, gearWhyNot, isGearAction, type GearAction } from './gear-actions.ts';
 import { artCheck } from './arts.ts';
@@ -29,6 +30,7 @@ export type Action =
   | GearAction
   | MoveAction
   | TeamAction
+  | FireAction
   | { kind: 'attack'; actor: string; weapon: number; target: string; burst?: boolean }
   | { kind: 'charge'; actor: string; weapon: number; target: string }
   | { kind: 'withdraw'; actor: string }
@@ -108,6 +110,7 @@ export function whyNot(b: Battle, a: Action): string | null {
   // Weapon mods ready a passenger's attack; the driver makes none.
   if (isGearAction(a)) return actor.driving ? 'the driver is busy driving' : gearWhyNot(actor, a);
   if (isTeamAction(a)) return teamWhyNot(b, actor, a);
+  if (isFireAction(a)) return fireWhyNot(b, actor, a);
   // The crew's side reload their own guns aboard; foes don't.
   const reloads = a.kind === 'reload' && actor.side === 'party';
   if (actor.aboard && a.kind !== 'attack' && a.kind !== 'first-aid' && !reloads)
@@ -116,6 +119,7 @@ export function whyNot(b: Battle, a: Action): string | null {
   if (actor.fixed && (MOVES.includes(a.kind) || a.kind === 'withdraw'))
     return 'it’s bolted in place';
   if (actor.spell.snared && MOVES.includes(a.kind)) return 'held fast by a snare';
+  if (actor.pinned && (MOVES.includes(a.kind) || a.kind === 'withdraw')) return 'pinned down';
   if (NEEDS_MAIN.includes(a.kind) && actor.mainUsed) return 'the Main action is spent';
   switch (a.kind) {
     case 'attack':
@@ -200,6 +204,10 @@ export function act(b: Battle, rng: Rng, a: Action): string | null {
   }
   if (isTeamAction(a)) {
     teamAct(b, rng, actor, a);
+    return null;
+  }
+  if (isFireAction(a)) {
+    fireAct(b, rng, actor, a);
     return null;
   }
   const target = 'target' in a ? (find(b, a.target) as Combatant) : actor;

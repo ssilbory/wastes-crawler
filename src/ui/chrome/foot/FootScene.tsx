@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { GroundPlace } from '../../../data/schemas/cwn/index.ts';
-import type { Beat } from '../../../render/foot/beats.ts';
+import { hitsOf, type Beat } from '../../../render/foot/beats.ts';
 import { chestOf, muzzleOf } from '../../../render/foot/foot-lines.ts';
 import { footScene, turnKey, type More, type Turned } from '../../../render/foot/foot-scene.ts';
 import { PIXEL } from '../../../render/foot/foot-shape.ts';
@@ -79,7 +79,9 @@ export function FootScene(props: {
     standing,
     figure: fighter.figure,
     mark: markOf(fighter.id),
-    struck: beat?.target === fighter.id && (beat.kind === 'hit' || beat.kind === 'shock'),
+    struck:
+      beat !== null &&
+      hitsOf(beat).some((h) => h.target === fighter.id && (h.kind === 'hit' || h.kind === 'shock')),
     gone: fighter.fate === 'fled',
   }));
   const [w, h] = [Math.ceil(box.w / PIXEL), Math.ceil(box.h / PIXEL)];
@@ -90,7 +92,7 @@ export function FootScene(props: {
   }, [look]);
   const place = (id: string) => shown.find((s) => s.standing.id === id);
   const blow = beat ?? props.own;
-  const [from, to] = blow ? [place(blow.actor), place(blow.target)] : [];
+  const from = blow && place(blow.actor);
   /** The foe pointed at if it means its turn for someone, else the one aimed at, and whom for. */
   const threat = [pointed, target].flatMap((id) => {
     const victim = beat ? null : by.get(id ?? '')?.plan?.target;
@@ -178,16 +180,26 @@ export function FootScene(props: {
           {!beat && scene.more.filter((m) => m.side === side).map(more)}
         </section>
       ))}
-      {blow && from && to && (
-        <Blow
-          key={beat ? `${beat.actor}-${beat.target}-${beat.text}` : props.stamp}
-          beat={blow}
-          fades={!beat}
-          from={muzzleOf(from.standing, from.fighter.figure)}
-          to={chestOf(to.standing, to.fighter.figure)}
-          box={box}
-        />
-      )}
+      {blow &&
+        from &&
+        hitsOf(blow).map((hit) => {
+          const to = place(hit.target);
+          return (
+            to && (
+              <Blow
+                key={
+                  beat ? `${beat.actor}-${hit.target}-${beat.text}` : `${props.stamp}-${hit.target}`
+                }
+                beat={{ ...blow, ...hit }}
+                many={blow.others.length > 0}
+                fades={!beat}
+                from={muzzleOf(from.standing, from.fighter.figure)}
+                to={chestOf(to.standing, to.fighter.figure)}
+                box={box}
+              />
+            )
+          );
+        })}
     </div>
   );
 }

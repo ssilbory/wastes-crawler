@@ -5,9 +5,19 @@ import type { Plan } from '../../game/cwn/combat/foe-plans.ts';
 import { roleOf } from '../../game/cwn/combat/roles.ts';
 import type { Battle, Combatant } from '../../game/cwn/combat/types.ts';
 import type { Beat, Shown } from './beats.ts';
+import { capital } from './odds-text.ts';
 
 export type PlanIcon =
-  'shoot' | 'rush' | 'strike' | 'magic' | 'reload' | 'move' | 'cover' | 'spoiled';
+  | 'shoot'
+  | 'rush'
+  | 'strike'
+  | 'magic'
+  | 'pin'
+  | 'suppress'
+  | 'reload'
+  | 'move'
+  | 'cover'
+  | 'spoiled';
 
 export interface PlanMark {
   icon: PlanIcon;
@@ -36,6 +46,13 @@ function markOf(
   if (i.kind === 'cover') return plain('cover', 'Taking cover', 'Cover');
   if (i.kind === 'reload')
     return plain('reload', 'Reloading', 'Reload', `Reloading ${c.weapons[i.weapon]?.name}`);
+  if (i.kind === 'suppress')
+    return plain(
+      'suppress',
+      `Raking ${i.band}`,
+      capital(i.band),
+      `Covering fire at ${i.band} range with ${c.weapons[i.weapon]?.name}`,
+    );
   const t = all.find((x) => x.id === i.target);
   if (!t) return null;
   const at = (icon: PlanIcon, doing: string, more = ''): PlanMark => ({
@@ -43,6 +60,7 @@ function markOf(
     words: `${doing} ${t.name}${more}`,
   });
   if (i.kind === 'shoot') return at('shoot', 'Shooting', ` with ${c.weapons[i.weapon]?.name}`);
+  if (i.kind === 'pin') return at('pin', 'Pinning', ` with ${c.weapons[i.weapon]?.name}`);
   if (i.kind === 'rush') {
     const there = c.band === 'melee' && t.band === 'melee';
     return there ? at('strike', 'Striking') : at('rush', 'Rushing');
@@ -86,6 +104,12 @@ export function plansThen(
   const inMelee = [...shown].filter(([, s]) => s.side === 'party' && s.band === 'melee');
   const met = inMelee.some(([, s]) => s.status === 'up');
   const spoils = (i: Intent): string | null => {
+    if (i.kind === 'suppress')
+      return [...shown.values()].some(
+        (s) => s.side === 'party' && s.status === 'up' && s.band === i.band,
+      )
+        ? null
+        : 'no one is there now';
     const t = 'target' in i ? shown.get(i.target) : undefined;
     if (!t) return null;
     if (t.status !== 'up') return 'its target is down';

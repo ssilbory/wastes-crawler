@@ -50,6 +50,7 @@ function shieldProblem(b: Battle, c: Combatant, t: Combatant | undefined): strin
   if (c.team?.shield?.ward === t.id) return 'already shielding them';
   if (c.band === t.band) return null;
   if (c.fixed || c.spell.snared) return 'held fast';
+  if (c.pinned) return 'pinned down';
   return step(c.band, nearer(t.band, c.band)) === t.band ? null : 'too far away';
 }
 

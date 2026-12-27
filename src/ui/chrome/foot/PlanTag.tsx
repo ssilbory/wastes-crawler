@@ -13,6 +13,11 @@ const ICONS: Record<PlanIcon | TeamMark['icon'] | 'leader', string> = {
     'M1 0h10v8h-1v2H8v1H7v1H5v-1H4v-1H2V8H1zM2 1v6h1v2h2v1h2V9h2V7h1V1zM5 2h2v2H5zM4 5h4v3H4z',
   hold: 'M1 0h10v2h-1v2H9v1H8v2h1v1h1v2h1v2H1v-2h1V8h1V7h1V5H3V4H2V2H1zM4 2v1h1v1h2V3h1V2z',
   marked: 'M1 0h2v1h8v1h-1v2h1v2H3v6H1z',
+  // Someone flat under a line of fire, one shot through the ground, and a fan of shots.
+  pinned: 'M0 1h3v2H0zM5 1h3v2H5zM10 1h2v2h-2zM0 7h3v3H0zM4 7h6v1h2v3H4z',
+  pin: 'M1 0h10v2H8v4h2v2H7v4H5V8H2V6h2V2H1z',
+  suppress:
+    'M0 5h4v2H0zM5 5h2v2H5zM9 5h3v2H9zM4 3h2V2h2V1h3v2H8v1H6v1H4zM4 7h2v1h2v1h3v2H8v-1H6V9H4z',
   shoot:
     'M3 2h6v1h1v6H9v1H3V9H2V3h1zM4 3v1H3v4h1v1h4V8h1V4H8V3zM5 0h2v2H5zM5 10h2v2H5zM0 5h2v2H0zM10 5h2v2h-2zM5 5h2v2H5z',
   rush: 'M0 6L5 1V4H12V8H5V11z',
@@ -59,7 +64,7 @@ export function TeamTag(props: {
   const short = rest.length > 0 && !fits(name) ? null : name;
   return (
     <span
-      class="foot-plan foot-team-tag"
+      class={`foot-plan foot-team-tag foot-tag-${first.icon}`}
       style={{ top: -at.h, height: at.h, maxWidth: at.w }}
       data-box
     >

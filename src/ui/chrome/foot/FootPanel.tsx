@@ -29,6 +29,8 @@ function PickedCard(props: {
     ...f.notes,
     ...(f.fate ? [f.fate] : []),
   ];
+  // On a phone a pin shares the plan's line; elsewhere it is among the team moves.
+  const pinned = props.short && f.pinned;
   return (
     <button
       type="button"
@@ -54,10 +56,15 @@ function PickedCard(props: {
         </span>
         {f.cover && <CoverBadge of={f.cover} />}
       </span>
-      {f.plan && (
-        <span class="foot-card-plan" title={f.plan.words}>
-          <PlanGlyph of={f.plan.icon} />
-          <span>{props.short ? f.plan.tag : f.plan.words}</span>
+      {(f.plan || pinned) && (
+        <span class="foot-card-plan" title={f.plan?.words}>
+          {pinned && (
+            <span class="foot-card-pinned">
+              <PlanGlyph of="pinned" /> Pinned
+            </span>
+          )}
+          {f.plan && <PlanGlyph of={f.plan.icon} />}
+          {f.plan && <span>{pinned ? f.plan.brief : props.short ? f.plan.tag : f.plan.words}</span>}
         </span>
       )}
       {[...f.team, ...f.chips].map((m, i) => (
@@ -139,7 +146,8 @@ export function FootPanel(props: {
     >
       <div class="foot-who" role="group" aria-label="Orders to show">
         <button type="button" class="foot-self" aria-pressed={props.self} onClick={props.onSelf}>
-          <b>{phone ? props.short : c.name}</b> <span>Move or defend</span>
+          <b>{phone ? props.short : c.name}</b>{' '}
+          <span>{c.pinned ? 'Pinned: can’t move' : 'Move or defend'}</span>
         </button>
         {!phone && weapon}
         {other && <PickedCard of={other} on={picked !== null} short={phone} onPick={props.onFoe} />}

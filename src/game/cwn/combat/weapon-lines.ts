@@ -11,6 +11,7 @@ import type {
 } from '../../../data/schemas/cwn/index.ts';
 import { CWN_UNTRAINED_ATTACK } from '../../../rules/cwn/combat.ts';
 import { weaponSize } from '../../../rules/cwn/drones.ts';
+import { suppressing } from '../../../rules/cwn/fire.ts';
 import { HAND_OF_DOOM, levelThird } from '../../../rules/cwn/graced.ts';
 import {
   stopped,
@@ -216,6 +217,7 @@ function lineMaker(
       range: melee ? null : w.range,
       twoHanded: melee ? w.twoHanded : twoHandedGun(w),
       burst: w.burst,
+      ...suppressing(w),
       magazine: w.magazine,
       loaded: w.magazine,
       quickReload: w.quickReload,

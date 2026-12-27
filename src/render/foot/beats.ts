@@ -4,7 +4,7 @@
 import type { Place } from '../../game/cwn/combat/events.ts';
 import type { Battle, BattleEvent, Combatant, Side } from '../../game/cwn/combat/types.ts';
 import { statusText } from '../cwn-field.ts';
-import { listed } from './foot-team.ts';
+import { listed } from './odds-text.ts';
 
 /** What the scene shows of someone, which a replay holds back until its moment. */
 export type Shown = Pick<
@@ -14,35 +14,47 @@ export type Shown = Pick<
   spot: string | undefined;
   team?: Combatant['team'] | undefined;
   markedBy?: string | undefined;
+  pinned?: Combatant['pinned'] | undefined;
 };
 /** Everyone as they were before a turn, by id. */
 export type Before = ReadonlyMap<string, Shown>;
 
 const shownOf = (c: Combatant): Shown => {
-  const { side, hp, status, band, cover, spot, totalDefense, team, markedBy } = c;
-  return { side, hp, status, band, cover, spot, totalDefense, team, markedBy };
+  const { side, hp, status, band, cover, spot, totalDefense, team, markedBy, pinned } = c;
+  return { side, hp, status, band, cover, spot, totalDefense, team, markedBy, pinned };
 };
 
 export const snapshot = (b: Battle): Before => new Map(b.combatants.map((c) => [c.id, shownOf(c)]));
 
-export interface Beat {
-  actor: string;
+/** What an attack did to one of those it was on. */
+export interface Hit {
   target: string;
+  kind: BattleEvent['kind'];
+  /** The number over them: "-9", or "miss". */
+  float: string;
+  /** Hit points they have left after it. */
+  hp: number;
+}
+
+/** One attack, on one target or, for covering fire, on everyone it caught. */
+export interface Beat extends Hit {
+  actor: string;
   /** Whose attack it is. */
   side: Side;
   how: 'shot' | 'blow';
-  kind: BattleEvent['kind'];
-  /** The number over the target: "-9", or "miss". */
-  float: string;
   /** One line telling it. */
   text: string;
-  /** Hit points the target has left after it. */
-  hp: number;
+  /** The rest of those covering fire caught, after the first. */
+  others: readonly Hit[];
   /** Where everyone was then, if the battle kept it. */
   where: BattleEvent['where'];
   /** What the foes meant to do then, likewise. */
   plans: BattleEvent['plans'];
 }
+
+/** Everyone a beat's attack was on, and what it did to each. */
+export const hitsOf = (x: Beat): readonly Hit[] => [x, ...x.others];
+const hitOn = (x: Beat, id: string) => hitsOf(x).find((h) => h.target === id);
 
 const FLOAT: Record<BattleEvent['kind'], (n: number) => string> = {
   hit: (n) => `-${n}`,
@@ -60,6 +72,8 @@ function lead(e: BattleEvent, by: string, at: string, name: (id: string) => stri
 
 function tell(e: BattleEvent, how: Beat['how'], by: string, at: string): string {
   const shot = how === 'shot';
+  if (e.pin !== undefined)
+    return e.pin ? `${by} pins ${at} down.` : `${by} fires a burst over ${at}, who keeps moving.`;
   switch (e.kind) {
     case 'hit':
       return `${by} ${shot ? 'shoots' : 'hits'} ${at} for ${e.amount}.`;
@@ -78,6 +92,34 @@ const howOf = (e: BattleEvent, a: Combatant, t: Combatant): Beat['how'] =>
     ? 'blow'
     : 'shot';
 
+/** Covering fire, name by name for a few: "Kane rakes close range: Mara for 5. Rook gets down." */
+function tellRake(all: readonly BattleEvent[], by: string, name: (id: string) => string): string {
+  const names = (of: (e: BattleEvent) => boolean) => all.filter(of).map((e) => name(e.target));
+  const hits = all.filter((e) => e.kind === 'hit');
+  if (all.length > 3)
+    return `${by} rakes ${all[0]?.rake?.band} range and hits ${hits.length} of ${all.length}.`;
+  const hurt = hits.map((e) => `${name(e.target)} for ${e.amount}`);
+  const [safe, down] = [names((e) => e.kind === 'turned'), names((e) => e.kind === 'miss')];
+  return [
+    `${by} rakes ${all[0]?.rake?.band} range${hurt.length > 0 ? `: ${hurt.join(', ')}` : ''}.`,
+    ...(safe.length > 0 ? [`No harm to ${listed(safe)}.`] : []),
+    ...(down.length > 0 ? [`${listed(down)} ${down.length > 1 ? 'get' : 'gets'} down.`] : []),
+  ].join(' ');
+}
+
+const floatOf = (e: BattleEvent): string => (e.pin ? 'pinned' : FLOAT[e.kind](e.amount));
+
+/** The blows of one rake together, and every other by itself. */
+function attacksIn(events: readonly BattleEvent[]): BattleEvent[][] {
+  const out: BattleEvent[][] = [];
+  for (const e of events) {
+    const last = out.at(-1);
+    if (e.rake && last?.[0]?.rake?.no === e.rake.no) last.push(e);
+    else out.push([e]);
+  }
+  return out;
+}
+
 /** Every attack since `from`, in order. */
 export function beatsOf(b: Battle, from: number, before: Before): Beat[] {
   const known = new Set(b.combatants.map((c) => c.id));
@@ -85,24 +127,36 @@ export function beatsOf(b: Battle, from: number, before: Before): Beat[] {
     .slice(from)
     .filter((e) => known.has(e.actor) && known.has(e.target));
   const who = (id: string) => b.combatants.find((c) => c.id === id) as Combatant;
+  const nameOf = (id: string) => who(id).name;
   const left = new Map([...before].map(([id, s]) => [id, s.hp]));
-  return events.map((e, i) => {
-    const [a, t] = [who(e.actor), who(e.target)];
-    const how = howOf(e, a, t);
+  const last = (e: BattleEvent) =>
+    !events.slice(events.indexOf(e) + 1).some((x) => x.target === e.target);
+  const hitOf = (e: BattleEvent): Hit => {
+    const t = who(e.target);
     const hurt = e.kind === 'hit' || e.kind === 'shock';
-    const last = !events.slice(i + 1).some((x) => x.target === e.target);
-    const hp = last ? t.hp : (left.get(t.id) ?? t.maxHp) - (hurt ? e.amount : 0);
+    const hp = last(e) ? t.hp : (left.get(t.id) ?? t.maxHp) - (hurt ? e.amount : 0);
     left.set(t.id, hp);
-    const fell = last && t.status !== 'up' && (before.get(t.id)?.status ?? 'up') === 'up';
+    return { target: t.id, kind: e.kind, float: floatOf(e), hp: Math.max(0, hp) };
+  };
+  return attacksIn(events).map((all) => {
+    const e = all[0] as BattleEvent;
+    const [a, t] = [who(e.actor), who(e.target)];
+    const how = e.rake || e.pin !== undefined ? 'shot' : howOf(e, a, t);
+    const [first, ...others] = all.map(hitOf) as [Hit, ...Hit[]];
+    const fell = all
+      .filter(last)
+      .map((x) => who(x.target))
+      .filter((x) => x.status !== 'up' && (before.get(x.id)?.status ?? 'up') === 'up');
+    const told = e.rake
+      ? tellRake(all, a.name, nameOf)
+      : `${lead(e, a.name, t.name, nameOf)}${tell(e, how, a.name, t.name)}`;
     return {
+      ...first,
       actor: a.id,
-      target: t.id,
       side: e.where?.[a.id]?.side ?? a.side,
       how,
-      kind: e.kind,
-      float: FLOAT[e.kind](e.amount),
-      text: `${lead(e, a.name, t.name, (id) => who(id).name)}${tell(e, how, a.name, t.name)}${fell ? ` ${t.name} is ${statusText(t)}.` : ''}`,
-      hp: Math.max(0, hp),
+      text: `${told}${fell.map((x) => ` ${x.name} is ${statusText(x)}.`).join('')}`,
+      others,
       where: e.where,
       plans: e.plans,
     };
@@ -129,8 +183,8 @@ export function shownAt(
     const was = before.get(c.id) ?? (there && fresh(c, beats));
     if (!was) continue;
     const acted = told.some((x) => x.actor === c.id);
-    const hits = told.filter((x) => x.target === c.id);
-    const done = hits.length > 0 && !beats.slice(at + 1).some((x) => x.target === c.id);
+    const hits = told.flatMap((x) => hitOn(x, c.id) ?? []);
+    const done = hits.length > 0 && !beats.slice(at + 1).some((x) => hitOn(x, c.id));
     out.set(c.id, {
       side: there?.side ?? was.side,
       hp: hits.at(-1)?.hp ?? was.hp,
@@ -146,13 +200,13 @@ export function shownAt(
 const fresh = (c: Combatant, beats: readonly Beat[]): Shown => ({
   ...shownOf(c),
   ...{ status: 'up', totalDefense: false },
-  hp: beats.some((x) => x.target === c.id) ? c.maxHp : c.hp,
+  hp: beats.some((x) => hitOn(x, c.id)) ? c.maxHp : c.hp,
 });
 
-const placeOf = (there: Place | undefined, { band, cover, spot, team, markedBy }: Shown) =>
-  there
-    ? { band: there.band, cover, spot: there.spot, team: there.team, markedBy: there.markedBy }
-    : { band, cover, spot, team, markedBy };
+const placeOf = (there: Place | undefined, was: Shown) => {
+  const { band, spot, team, markedBy, pinned } = there ?? was;
+  return { band, cover: was.cover, spot, team, markedBy, pinned };
+};
 
 /** Where one side's attacks stand at a beat: whose they are, and "2 of 5". */
 export function placeIn(beats: readonly Beat[], at: number): { side: Side; n: number; of: number } {

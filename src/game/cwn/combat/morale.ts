@@ -2,7 +2,7 @@
 // foes, each wave of reinforcements on its own, and the crew's hired NPCs.
 import { cwnBreaks, cwnMoraleRoll } from '../../../rules/cwn/core.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { flee, hired, isUp } from './harm.ts';
+import { flee, hired, isUp, staysPut } from './harm.ts';
 import type { Battle, Combatant } from './types.ts';
 
 /** The checks a group has already made this fight (5.2.1). */
@@ -52,7 +52,7 @@ function checkGroup(
   b.log.push(`${who} check their morale${why} (${roll}).`);
   for (const c of testers.filter(isUp)) {
     if (cwnBreaks(roll, c.morale as number))
-      b.log.push(flee(c) ? `${c.name} breaks and runs.` : `${c.name} won’t run.`);
+      b.log.push(flee(c) ? `${c.name} breaks and runs.` : staysPut(c, `${c.name} won’t run.`));
   }
 }
 

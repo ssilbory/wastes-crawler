@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { autoTurn, playSide } from '../../../../src/game/cwn/combat/ai.ts';
-import {
-  gangUp,
-  holdFor,
-  markFor,
-  shieldFor,
-  worthOf,
-} from '../../../../src/game/cwn/combat/crew-team.ts';
+import { gangUp, holdFor, markFor, shieldFor } from '../../../../src/game/cwn/combat/crew-team.ts';
 import type { Combatant } from '../../../../src/game/cwn/combat/types.ts';
+import { worthOf } from '../../../../src/game/cwn/combat/worth.ts';
 import { scriptedRng } from '../../../helpers/scripted-rng.ts';
 import { battle, fighter, foe, knife, nth, weapon } from './helpers.ts';
 import { low } from './spell-helpers.ts';
@@ -65,8 +60,9 @@ describe('ganging up on auto-resolve', () => {
     const gun = () => weapon({ burst: true });
     const b = onFoot([
       ...[0, 1, 2, 3].map((i) => fighter(`c${i}`, { weapons: [gun()] })),
-      hard(24),
-      foe('u', { hp: 60, rangedAc: 40 }),
+      // Mindless, so there's no pinning it instead.
+      hard(24, { mindless: true }),
+      foe('u', { hp: 60, rangedAc: 40, mindless: true }),
     ]);
     playSide(b, low);
     expect(b.log).toContain('c0, c1, c2 and c3 gang up on t.');

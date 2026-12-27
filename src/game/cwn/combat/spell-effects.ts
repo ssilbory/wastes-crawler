@@ -13,7 +13,8 @@ import {
   spellLevel,
 } from '../../../rules/cwn/magic.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { flee, hurt, isUp, living } from './harm.ts';
+import { pinPenalty } from './attack-numbers.ts';
+import { flee, hurt, isUp, living, staysPut } from './harm.ts';
 import { addStrain } from './spell-state.ts';
 import { coverOf, freeSpot } from './spots.ts';
 import type { Battle, Combatant, MageKit, PreparedSpell } from './types.ts';
@@ -91,7 +92,9 @@ function fear(c: Cast, t: Combatant) {
     return;
   }
   if (cwnMoraleBreaks(c.rng, t.morale))
-    c.b.log.push(flee(t) ? `${t.name} panics and flees.` : `${t.name} is afraid, but won’t run.`);
+    c.b.log.push(
+      flee(t) ? `${t.name} panics and flees.` : staysPut(t, `${t.name} is afraid, but won’t run.`),
+    );
   else c.b.log.push(`${t.name} is shaken but holds.`);
 }
 
@@ -101,7 +104,8 @@ function arson(c: Cast) {
     attackBonus: c.mage.shootHit + c.mage.cast,
     attributeModifier: 0,
     skill: 0,
-    modifier: coverOf(c.b, null, t),
+    // Arson is thrown as a shot is, so a pin spoils it too.
+    modifier: coverOf(c.b, null, t) + pinPenalty(c.caster),
     targetAc: t.rangedAc,
   }).hit;
   if (!hit) {

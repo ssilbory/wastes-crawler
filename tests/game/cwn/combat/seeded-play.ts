@@ -5,6 +5,7 @@ import { act, whyNot, type Action } from '../../../../src/game/cwn/combat/action
 import { advance, autoResolve, settle, toPartyTurn } from '../../../../src/game/cwn/combat/ai.ts';
 import { answerRoadExit, roadExit } from '../../../../src/game/cwn/combat/driving.ts';
 import type { Battle, Combatant } from '../../../../src/game/cwn/combat/types.ts';
+import { BANDS } from '../../../../src/rules/cwn/bands.ts';
 import { createRng, type Rng } from '../../../../src/rules/rng.ts';
 import { nth } from './helpers.ts';
 import { KINDS } from './seeded-fights.ts';
@@ -69,6 +70,10 @@ export function legalOrders(b: Battle, c: Combatant): Action[][] {
       { kind: 'shield', actor, target: t.id },
       { kind: 'mark', actor, target: t.id },
     ]),
+    each((weapon, target) => ({ kind: 'pin', actor, weapon, target })),
+    c.weapons.flatMap((_, weapon) =>
+      BANDS.map((band): Action => ({ kind: 'suppress', actor, weapon, band })),
+    ),
   ];
   return groups.map((g) => g.filter((a) => whyNot(b, a) === null)).filter((g) => g.length > 0);
 }

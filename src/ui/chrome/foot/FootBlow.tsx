@@ -24,12 +24,15 @@ export function Blow(props: {
   box: { w: number; h: number };
   /** Over in a moment, its number shown with the step's others. */
   fades: boolean;
+  /** One of several at once, whose numbers are smaller. */
+  many: boolean;
 }) {
   const { beat, from, to, box } = props;
   const lands = beat.kind !== 'miss';
   // A miss goes past.
   const end = lands ? to : { x: to.x + (to.x - from.x) * 0.12, y: to.y - 34 };
-  const size = box.w < 700 ? 34 : 60;
+  const small = props.many || beat.float === 'pinned';
+  const size = (box.w < 700 ? 34 : 60) * (small ? 0.6 : 1);
   const number = numberAt(to, box.w, size);
   return (
     <>

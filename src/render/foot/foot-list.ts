@@ -2,6 +2,7 @@
 // on a foe, moves and defense for the one acting, first aid for the dying, cover for a free spot;
 // and the team moves that go with it. Pure.
 import type { Battle, Combatant } from '../../game/cwn/combat/types.ts';
+import { rakeRows } from './foot-fire.ts';
 import { aidRows, friendRows, selfRows, spotRow } from './foot-moves.ts';
 import { FOOT_KEYS, foeRows, reloadRow, type OrderRow, type Picked } from './foot-orders.ts';
 import { gangRows, ownTeamRows, shieldRow, teamRows } from './foot-team.ts';
@@ -14,11 +15,17 @@ const legal = (rows: readonly OrderRow[]) => rows.filter((r) => r.why === null);
 const pickedSpot = (b: Battle, c: Combatant, id: string): OrderRow[] =>
   (b.ground?.spots ?? []).filter((s) => s.id === id).map((s) => spotRow(b, c, s));
 
+/** Every attack on a foe, with covering fire over the band it is in after a plain shot at it. */
+function attacks(b: Battle, c: Combatant, t: Combatant, hand: number): OrderRow[] {
+  const all = foeRows(b, c, t, hand);
+  return [...all.slice(0, 1), ...rakeRows(b, c, t.band, hand), ...all.slice(1)];
+}
+
 /** Everything the click asked for, legal or not. */
 function asked(b: Battle, c: Combatant, picked: Picked, t: Combatant | undefined, hand: number) {
   if (picked.kind === 'foe' && t)
     return [
-      ...foeRows(b, c, t, hand),
+      ...attacks(b, c, t, hand),
       ...(b.ground ? gangRows(b, c, t) : []),
       ...teamRows(b, c, t, hand),
     ];
@@ -78,7 +85,7 @@ export function rowForKey(
     ...spot,
     // A gang's burst comes before their own, whose Main action has gone to it.
     ...(t && b.ground ? gangRows(b, c, t) : []),
-    ...(t ? foeRows(b, c, t, hand) : []),
+    ...(t ? attacks(b, c, t, hand) : []),
     ...(t && picked.kind !== 'self' ? teamRows(b, c, t, hand) : []),
     ...selfRows(b, c),
     ...friend.filter((r) => r.key === FOOT_KEYS.aid || r.key === FOOT_KEYS.shield),

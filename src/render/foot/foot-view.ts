@@ -38,6 +38,8 @@ export interface FootFighter {
   leads: boolean;
   /** Everything in one line, for a tooltip and screen readers. */
   detail: string;
+  /** Can't move, until the end of their next turn. */
+  pinned: boolean;
   /** What the picked one's card adds: Soak, loaded guns, and the like. */
   notes: string[];
   figure: FootFigure;
@@ -97,12 +99,14 @@ export const asShown = (b: Battle, shown?: ReadonlyMap<string, Shown>): Combatan
     : b.combatants.flatMap((c) => {
         const then = shown.get(c.id);
         if (!then) return [];
-        const { spot, team, markedBy, ...rest } = then;
+        const { spot, team, markedBy, pinned, ...rest } = then;
         const now: Combatant = { ...c, ...rest };
         if (team) now.team = team;
         else delete now.team;
         if (markedBy === undefined) delete now.markedBy;
         else now.markedBy = markedBy;
+        if (pinned) now.pinned = pinned;
+        else delete now.pinned;
         // The blow that fells someone leaves their cover free.
         if (spot === undefined || now.status !== 'up') delete now.spot;
         else now.spot = spot;
@@ -150,6 +154,7 @@ export function footFighters(
         ...(plan ? [plan.words] : []),
         ...[...team, ...chips].map((m) => m.words),
       ].join(' · '),
+      pinned: c.pinned !== undefined,
       notes: chip.tags.filter((t) => t !== 'cover'),
       figure,
       stander: {

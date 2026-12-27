@@ -13,13 +13,18 @@ export interface OddsText {
   notes: string[];
 }
 
+export const listed = (names: readonly string[]): string =>
+  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+
 /** A chance as a whole percent, never rounded up to certain or down to none. */
 export function percent(chance: number): number {
   if (chance <= 0) return 0;
   return chance >= 1 ? 100 : Math.min(99, Math.max(1, Math.round(chance * 100)));
 }
 
-const span = (min: number, max: number) => (min === max ? `${min}` : `${min} to ${max}`);
+export const capital = (s: string) => s.slice(0, 1).toUpperCase() + s.slice(1);
+
+export const span = (min: number, max: number) => (min === max ? `${min}` : `${min} to ${max}`);
 
 function noteText(n: OddsNote, shock: number): string {
   switch (n.kind) {
@@ -35,6 +40,8 @@ function noteText(n: OddsNote, shock: number): string {
       return `${n.by} would take a Traumatic Hit for it`;
     case 'shielded':
       return `${percent(n.chance)}% that ${n.by.join(' or ')} takes it instead`;
+    case 'pinned':
+      return `pinned down, ${n.hit} to hit`;
     case 'capped':
       return `help stops at ${n.most}`;
     case 'armor':

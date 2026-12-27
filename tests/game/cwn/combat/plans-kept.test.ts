@@ -37,7 +37,7 @@ const others = (b: Battle) => b.combatants.filter((x) => x.side === 'party' && x
 /** Whether a foe could attack this turn: from here, from close, or by closing with someone. */
 function canFight(b: Battle, c: Combatant): boolean {
   if (magicOf(b, c) || bestAttack(b, c)) return true;
-  const held = c.fixed || c.spell.snared;
+  const held = c.fixed || c.spell.snared || c.pinned;
   if (c.band === 'far' && !held && bestAttack(b, { ...c, band: 'close' })) return true;
   if (roleOf(c).fights !== 'rusher' || held || c.band === 'far') return false;
   const inMelee = others(b).filter((x) => x.band === 'melee');
@@ -149,6 +149,10 @@ function kept({ plan, before, after, targetAfter, log, struck }: Turn): boolean 
         : log.some(
             (l) => /(tears at|tries to banish)/.test(l) && l.includes(`${targetAfter?.name}`),
           );
+    case 'pin':
+      return struck.length === 1 && struck[0] === plan.target;
+    case 'suppress':
+      return said(`rakes ${plan.band} range`) && struck.length > 0;
     case 'reload':
       return said('reloads') && struck.length === 0;
     case 'move':

@@ -1,7 +1,8 @@
 // A fight no screen sets up yet, built by fight-harness.ts: the saved operators against a gang
 // reinforced in rounds 2 and 3, at `#wheels` underground and by a motorcycle in round 4; or, at
 // `#machines`, against machines to hack; or, at `#crowd`, the starter crew of seven against a little
-// of everything, some hurt and some in cover; or, at `#teams`, `#waves` with every team move in force.
+// of everything, some hurt and some in cover; or, at `#teams`, `#waves` with every team move in force; or, at
+// `#pins`, `#waves` with a pinner and a gun crew among the foes, and half of each side pinned.
 import '../../src/main.ts';
 import '../../src/ui/chrome/chrome.css';
 import { render } from 'preact';
@@ -85,6 +86,29 @@ function teams(b: Battle) {
   }
 }
 
+/** Three of the crew and four foes pinned, a gunman who means to pin, and an enforcer who means to rake. */
+function pins(b: Battle) {
+  const gunman = foes('npc', 'veteran-gang-gunman', 1, 50);
+  const enforcer = foes('creature', 'vr-enforcer', 1, 0);
+  b.combatants.splice(-2, 2, ...gunman, ...enforcer);
+  giveRoles(b, chromeRules.roles);
+  for (const c of enforcer) {
+    const spot = betterSpot(b, c, true);
+    if (spot) c.spot = spot.id;
+  }
+  settlePlans(b);
+  const [crew, them] = (['party', 'enemy'] as const).map((side) =>
+    b.combatants.filter((c) => c.side === side),
+  ) as [Combatant[], Combatant[]];
+  // The third of them has something to brace a gun on.
+  const gunner = crew.filter((x) => x.kind === 'operator')[2];
+  const spot = gunner && betterSpot(b, gunner, true);
+  if (spot) gunner.spot = spot.id;
+  for (const c of them.slice(0, 4)) c.pinned = { by: crew[0]?.id ?? '' };
+  for (const c of crew.filter((x) => x.kind === 'operator').slice(1, 4))
+    c.pinned = { by: gunman[0]?.id ?? '' };
+}
+
 const machines = location.hash === '#machines';
 const wheels = location.hash === '#wheels';
 const crowded = location.hash === '#crowd';
@@ -114,6 +138,7 @@ else if (machines) {
 }
 toPartyTurn(battle, rng);
 if (location.hash === '#teams') teams(battle);
+if (location.hash === '#pins') pins(battle);
 render(
   <BattleView title="Raid" battle={battle} operators={operators} rng={rng} underground={wheels} />,
   document.body,
