@@ -109,11 +109,28 @@ test('reloads with R before the gun is empty, and says why when it can’t', asy
   await expect(page.getByRole('alert')).toHaveText('Reload: The Main action is spent.');
   await button(page, 'End turn').click();
   await pass(page, 500);
-  await expect(button(page, 'Reload')).toHaveCount(0);
+  await expect(button(page, /^Reload:/)).toHaveCount(0);
   await page.keyboard.press('r');
   await pass(page);
   await expect(page.getByRole('alert')).toHaveCount(0);
   expect((await logText(page)).join()).toMatch(/Ana reloads/);
+});
+
+test('names an order in full, with why it can’t be given', async ({ page }) => {
+  await skirmish(page, [ANA], KILLERS);
+  await own(page);
+  const move = button(page, /^Move in:/);
+  await expect(move).toHaveAccessibleName('Move in: to melee range, uses Move');
+  await button(page, /^Total defense:/).click();
+  await pass(page);
+  await wait(page).click();
+  await own(page);
+  await button(page, /^Take cover:/).click();
+  await pass(page);
+  await expect(move).toBeDisabled();
+  await expect(move).toHaveAccessibleName(
+    'Move in: to melee range, uses Main, No action left to move with.',
+  );
 });
 
 test('opens hacking at the machine that is picked', async ({ page }) => {
@@ -133,7 +150,7 @@ test('offers a dying friend first aid', async ({ page }) => {
     .getByTitle(/mortally wounded/)
     .click();
   await expect(orders(page)).toHaveCount(1);
-  await button(page, 'First aid').click();
+  await button(page, /^First aid:/).click();
   await expect(page.getByRole('region', { name: 'Fight log' })).toContainText(/stabilize/);
 });
 
@@ -143,7 +160,7 @@ test.describe('on a phone', () => {
   test('says to press End turn once Wait has stopped it', async ({ page }) => {
     await skirmish(page, [ANA]);
     await own(page);
-    await button(page, 'Total defense').tap();
+    await button(page, /^Total defense:/).tap();
     await pass(page);
     await expect(page.locator('.battle-note')).toHaveText(
       'Everyone has acted. The turn is ending.',
@@ -207,7 +224,7 @@ for (const { width, height, phone = false } of SIZES)
         isMobile: phone,
       });
       if (large) await largeText(page);
-      await openFight(page, 'crowd', []);
+      await openFight(page, 'crowd', [], true);
       expect(await crowding(page)).toEqual([]);
       await expectNoScroll(page, 'the crowd');
       // Whoever acts and whoever is aimed at always show.
@@ -219,6 +236,10 @@ for (const { width, height, phone = false } of SIZES)
       await expectNoScroll(page, 'More');
       await page.keyboard.press('Escape');
       expect((await everyone(page)).size).toBe(18);
+      await button(page, 'End turn').click();
+      await expect(page.getByRole('region', { name: "Foes' turn" })).toBeVisible();
+      expect(await crowding(page)).toEqual([]);
+      await expectNoScroll(page, 'the foes’ turn');
       await page.close();
     });
 

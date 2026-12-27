@@ -16,15 +16,18 @@ import { withSettings } from './settings.ts';
 // The end of the crew's turn in a Chrome fight on foot: the foes' told one attack at a time (Sam's
 // call, 2026-12-26), the crew's last shot, and where focus goes.
 const KILLERS = { foe: TOUGH, count: '3' };
+/** The same, with the foes' turn told as the settings say. */
+const TOLD = { ...KILLERS, told: true };
+/** One who outlasts a few rounds. */
+const STURDY = { ...ANA, maxHp: 90, hp: 90 };
 const figure = (page: Page, name: string) => page.getByTitle(new RegExp(`^${name} ·`)).first();
 const telling = (page: Page) => page.getByRole('region', { name: "Foes' turn" });
-/** What one attack shows for at the normal speed. */
+/** What one attack shows for at the default speed, and at the normal one. */
 const BEAT = 1200;
 
 test.describe('the foes’ turn', () => {
   async function foesTurn(page: Page) {
-    await withSettings(page, { combatSpeed: 'normal' });
-    await skirmish(page, [ANA, BEX], KILLERS);
+    await skirmish(page, [ANA, BEX], TOLD);
     await button(page, 'End turn').click();
     await pass(page);
   }
@@ -47,8 +50,7 @@ test.describe('the foes’ turn', () => {
   });
 
   test('leaves the crew’s last shot in the past', async ({ page }) => {
-    await withSettings(page, { combatSpeed: 'normal' });
-    await skirmish(page, [ANA, BEX], KILLERS);
+    await skirmish(page, [ANA, BEX], TOLD);
     await page.keyboard.press('1');
     await pass(page);
     await expect(page.locator('.foot-lines')).toHaveCount(1);
@@ -100,17 +102,93 @@ test.describe('the foes’ turn', () => {
     await round(page, 2);
   });
 
-  test('is over at once at the instant speed', async ({ page }) => {
-    await skirmish(page, [ANA, BEX], KILLERS);
-    await button(page, 'End turn').click();
-    await pass(page);
-    await expect(telling(page)).toHaveCount(0);
-    await round(page, 2);
+  test('shows each attack for the normal wait at the instant speed', async ({ page }) => {
+    await foesTurn(page);
+    const first = (await telling(page).textContent()) ?? '';
+    await pass(page, BEAT - 200);
+    await expect(telling(page)).toHaveText(first);
+    await pass(page, 300);
+    await expect(telling(page)).toContainText('Foes’ turn, 2 of ');
   });
-});
 
-/** One who outlasts a few rounds. */
-const STURDY = { ...ANA, maxHp: 90, hp: 90 };
+  test('goes by the speed when one is set', async ({ page }) => {
+    await withSettings(page, { combatSpeed: 'fast' });
+    await foesTurn(page);
+    await pass(page, 600);
+    await expect(telling(page)).toContainText('Foes’ turn, 2 of ');
+  });
+
+  for (const combatSpeed of ['instant', 'fast', 'normal', 'slow'])
+    test(`isn’t told with its setting off at the ${combatSpeed} speed`, async ({ page }) => {
+      await withSettings(page, { combatSpeed, tellFoesTurn: false });
+      await foesTurn(page);
+      await expect(telling(page)).toHaveCount(0);
+      await round(page, 2);
+      // Its numbers all show at once instead.
+      await expect(page.locator('.foot-party .float').first()).toBeAttached();
+    });
+
+  for (const end of ['told', 'skipped'] as const)
+    test(`shows no number again once ${end}`, async ({ page }) => {
+      await skirmish(page, [STURDY, BEX], TOLD);
+      const numbers = page.locator('.foot-numbers .float');
+      await page.keyboard.press('1');
+      await pass(page);
+      await expect(numbers.first()).toBeAttached();
+      await button(page, 'End turn').click();
+      await pass(page);
+      if (end === 'told') await pass(page, LONG);
+      else await button(page, 'Skip').click();
+      await pass(page);
+      await round(page, 2);
+      await expect(telling(page)).toHaveCount(0);
+      await expect(numbers).toHaveCount(0);
+      // The next order has its own.
+      await pass(page, 500);
+      await page.keyboard.press('1');
+      await pass(page);
+      await expect(numbers.first()).toBeAttached();
+    });
+
+  test('goes on through Tab and the function keys', async ({ page }) => {
+    await foesTurn(page);
+    const skip = button(page, 'Skip');
+    await telling(page).focus();
+    await page.keyboard.press('Tab');
+    await expect(skip).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(skip).not.toBeFocused();
+    const swallowed = await page.evaluate(() =>
+      ['Tab', 'F1', 'F5', 'F12'].filter(
+        (key) =>
+          !document.body.dispatchEvent(
+            new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+          ),
+      ),
+    );
+    expect(swallowed).toEqual([]);
+    await pass(page);
+    await expect(telling(page)).toBeVisible();
+    await pass(page, BEAT);
+    await expect(telling(page)).toContainText('Foes’ turn, 2 of ');
+  });
+
+  for (const press of ['Enter', 'Space'] as const)
+    test(`is skipped once by ${press} on Skip`, async ({ page }) => {
+      await foesTurn(page);
+      await telling(page).focus();
+      await page.keyboard.press('Tab');
+      await expect(button(page, 'Skip')).toBeFocused();
+      await page.keyboard.press(press);
+      await pass(page);
+      await expect(telling(page)).toHaveCount(0);
+      await round(page, 2);
+      await expect(page.getByRole('region', { name: /'s orders$/ })).toBeFocused();
+      await expect(page.locator('.pick-finished')).toHaveCount(0);
+      await pass(page, 500);
+      await round(page, 2);
+    });
+});
 
 test.describe('the crew’s last shot', () => {
   const shot = (page: Page) => page.locator('.foot-lines');
@@ -160,8 +238,8 @@ test.describe('the crew’s last shot', () => {
   });
 
   /** Ana spends her Move and then her Main action, which ends the turn. */
-  async function lastShot(page: Page) {
-    await skirmish(page, [STURDY], { foe: TOUGH });
+  async function lastShot(page: Page, told = false) {
+    await skirmish(page, [STURDY], { foe: TOUGH, told });
     await page.keyboard.press('7');
     await pass(page);
     await page.keyboard.press('1');
@@ -180,8 +258,7 @@ test.describe('the crew’s last shot', () => {
   });
 
   test('is told first when it ends the turn itself', async ({ page }) => {
-    await withSettings(page, { combatSpeed: 'normal' });
-    await lastShot(page);
+    await lastShot(page, true);
     const ours = page.getByRole('region', { name: 'Your side' });
     await expect(ours.getByRole('status')).toHaveText(/^Ana .*Legendary Hired Killer 1/);
     await expect(shot(page)).toHaveCount(1);
@@ -199,8 +276,7 @@ test.describe('focus', () => {
   const newOrders = (page: Page) => page.getByRole('region', { name: /'s orders$/ });
   /** The foes' turn, with End turn pressed by key. */
   async function endByKey(page: Page) {
-    await withSettings(page, { combatSpeed: 'normal' });
-    await skirmish(page, [ANA, BEX], KILLERS);
+    await skirmish(page, [ANA, BEX], TOLD);
     await button(page, 'End turn').focus();
     await page.keyboard.press('Enter');
     await pass(page);

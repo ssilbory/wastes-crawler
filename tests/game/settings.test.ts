@@ -9,6 +9,7 @@ import {
   roundDelay,
   serializeSettings,
   soundCue,
+  tellDelay,
   unbind,
 } from '../../src/game/settings.ts';
 import { ACTION_NAMES, keyLabel } from '../../src/render/settings-view.ts';
@@ -18,12 +19,14 @@ describe('settings (docs/plan.md, Phase 11)', () => {
   it('start from the defaults: sound off, instant combat, normal text', () => {
     const s = defaultSettings(data);
     expect(s).toMatchObject({ sound: { on: false }, combatSpeed: 'instant', textSize: 'normal' });
+    expect(s.tellFoesTurn).toBe(true);
     expect(parseSettings(null, data)).toEqual(s);
     expect(parseSettings('{', data)).toEqual(s);
     expect(parseSettings('{"version":2}', data)).toEqual(s);
     const quiet = {
       ...s,
       sound: { on: true, volume: 0.2 },
+      tellFoesTurn: false,
       wideOverlandMaps: true,
       finerMapZoom: true,
     };
@@ -32,11 +35,13 @@ describe('settings (docs/plan.md, Phase 11)', () => {
     const older: Partial<typeof s> = { ...s };
     delete older.graphics;
     delete older.flicker;
+    delete older.tellFoesTurn;
     delete older.wideOverlandMaps;
     delete older.finerMapZoom;
     expect(parseSettings(JSON.stringify(older), data)).toMatchObject({
       graphics: 'pixel',
       flicker: 'normal',
+      tellFoesTurn: data.content.settingsDefaults.settings.tellFoesTurn,
       wideOverlandMaps: false,
       finerMapZoom: false,
     });
@@ -98,6 +103,12 @@ describe('settings (docs/plan.md, Phase 11)', () => {
     const s = defaultSettings(data);
     expect(roundDelay(data, s)).toBe(0);
     expect(roundDelay(data, { ...s, combatSpeed: 'slow' })).toBe(1200);
+    // Each attack of a told turn shows for two of them, at the normal speed when that is instant.
+    const told = (combatSpeed: typeof s.combatSpeed, tellFoesTurn = true) =>
+      tellDelay(data, { ...s, combatSpeed, tellFoesTurn });
+    expect(told('instant')).toBe(1200);
+    expect([told('fast'), told('normal'), told('slow')]).toEqual([500, 1200, 2400]);
+    expect([told('instant', false), told('slow', false)]).toEqual([0, 0]);
     expect(soundCue(data, 'step').notes).toHaveLength(1);
     expect(() => soundCue(data, 'kazoo')).toThrow('unknown sound cue kazoo');
   });

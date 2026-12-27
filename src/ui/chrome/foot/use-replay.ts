@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Battle } from '../../../game/cwn/combat/types.ts';
-import { roundDelay } from '../../../game/settings.ts';
+import { tellDelay } from '../../../game/settings.ts';
 import { beatsOf, snapshot, type Beat, type Before } from '../../../render/foot/beats.ts';
 import { data } from '../../builder/data.ts';
 import { getSettings } from '../../settings-store.ts';
@@ -27,18 +27,17 @@ interface Replay extends Teller {
   giving: (give: () => boolean) => { taken: boolean; own: Beat | null };
 }
 
-/** How long each attack shows, in waits of the Combat speed setting. */
-const WAITS = 2;
+/** How long each attack shows, or 0 to tell none. */
 const beatTime = () =>
-  matchMedia('(prefers-reduced-motion: reduce)').matches
-    ? 0
-    : roundDelay(data, getSettings()) * WAITS;
+  matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : tellDelay(data, getSettings());
 
-const MODIFIERS = ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'];
+/** Keys that keep their own work: Tab goes to Skip, and F5 and its like are the browser's. */
+const PASSES = /^(Shift|Control|Alt|Meta|CapsLock|Tab|F\d+)$/;
 
 /**
- * Tells the foes' turn one attack at a time once it has been played (Sam's call, 2026-12-26). Any
- * press or key skips the rest and does nothing else. `ended` runs when it's over.
+ * Tells the foes' turn one attack at a time once it has been played (Sam's call, 2026-12-26),
+ * unless the settings or reduced motion say not to. Any other press or key skips the rest and does
+ * nothing else. `ended` runs when it's over.
  */
 export function useReplay(battle: Battle, ended: () => void): Replay {
   const [told, setTold] = useState<Telling | null>(null);
@@ -64,7 +63,7 @@ export function useReplay(battle: Battle, ended: () => void): Replay {
     if (!telling) return;
     const skip = (e: Event) => {
       if (e instanceof KeyboardEvent) {
-        if (MODIFIERS.includes(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (PASSES.test(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
         // The key that ended the turn may still be down.
         if (e.repeat) return e.preventDefault();
       }

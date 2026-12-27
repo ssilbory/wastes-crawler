@@ -28,6 +28,8 @@ export const SettingsSchema = z.strictObject({
   sound: z.strictObject({ on: z.boolean(), volume: z.number().min(0).max(1) }),
   /** How fast auto-resolve plays out a fight. */
   combatSpeed: CombatSpeedSchema,
+  /** Whether a Chrome fight on foot shows the foes' turn one attack at a time. */
+  tellFoesTurn: z.boolean().default(true),
   textSize: TextSizeSchema,
   /** Settings stored before there was a choice take the pixel view. */
   graphics: GraphicsSchema.default('pixel'),

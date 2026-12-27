@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { MAXINE, PLAIN, seedRoster } from './chrome-fighters.ts';
+import { untold } from './settings.ts';
 
 // A practice fight on foot with the page's clock standing still but where a test moves it, for the
 // tests of how a Chrome fight goes round the crew (Sam's ask, 2026-12-25).
@@ -40,7 +41,7 @@ export const own = (page: Page) => page.locator('.foot-self').click();
 /** Gives one of them. */
 export async function give(page: Page, order: 'Take cover' | 'Total defense') {
   await own(page);
-  await button(page, order).click();
+  await button(page, new RegExp(`^${order}:`)).click();
 }
 /** Opens the More window, at one of its tabs. */
 export async function more(page: Page, tab?: string) {
@@ -51,9 +52,17 @@ export async function more(page: Page, tab?: string) {
   else await page.getByRole('tab', { name: tab, exact: true }).click();
 }
 
-type Setup = { foe?: string; count?: string; band?: string; seed?: string };
+type Setup = {
+  foe?: string;
+  count?: string;
+  band?: string;
+  seed?: string;
+  /** The foes' turn is told as the settings say, instead of not at all. */
+  told?: boolean;
+};
 export async function skirmish(page: Page, crew: readonly { name: string }[], setup: Setup = {}) {
   const { foe = 'gang-member', count = '1', band = 'close', seed = 'e2e-2' } = setup;
+  if (!setup.told) await untold(page);
   await page.clock.install({ time: 0 });
   await seedRoster(page, crew);
   await page.goto('about:blank');
