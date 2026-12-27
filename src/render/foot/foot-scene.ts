@@ -15,6 +15,7 @@ import {
   GROUPS,
   LABELS,
   PIXEL,
+  PLAN,
   PLATES,
   shapeFor,
   SPREAD,
@@ -57,6 +58,8 @@ export interface Standing {
   /** Art pixels to 48 units, before the figure's own size. */
   size: number;
   plate: Box;
+  /** Over a foe's plate, for what it means to do, in a fight where they show it. */
+  plan: Box | null;
   /** All of its cell, to press. */
   cell: Box;
   /** The cover in front of them. */
@@ -112,6 +115,8 @@ export interface Window {
 export interface Covers {
   free: readonly Free[];
   pieces: number;
+  /** The foes show what they mean to do. */
+  plans?: boolean;
 }
 
 const countOf = (all: readonly Stander[], side: Side) => all.filter((s) => s.side === side).length;
@@ -124,7 +129,10 @@ export function footScene(
   covers: Covers = { free: [], pieces: 0 },
 ): FootScene {
   const most = Math.max(countOf(all, 'party'), countOf(all, 'enemy'), 1);
-  const { rows, size, plate, tall, ...shape } = shapeFor(most, covers.pieces, w, h, text);
+  const { rows, size, plate, tall, ...shape } = shapeFor(most, covers.pieces, {
+    ...{ w, h, text },
+    plans: covers.plans === true,
+  });
   const p = PLATES[plate];
   const groups = GROUPS.map((g) => {
     const here = (x: { side: Side; band: Band }) => x.side === g.side && x.band === g.band;
@@ -195,9 +203,9 @@ export function footScene(
       const x = Math.round(x0 + step * ((k % n) + 0.5) + (n > inRow ? 0 : lean));
       const y = Math.round(ground - (deep - 1 - row) * pitch);
       /** A box `bw` by `bh` over something `up` high standing here. */
-      const over = (up: number, bw: number, bh: number): Box => {
+      const over = (up: number, bw: number, bh: number, top = 1): Box => {
         const left = Math.max(1, Math.min(w - bw - 1, Math.round(x - bw / 2)));
-        return { x: left, y: Math.max(1, Math.round(y - up - bh - 3)), w: bw, h: Math.round(bh) };
+        return { x: left, y: Math.max(top, Math.round(y - up - bh - 3)), w: bw, h: Math.round(bh) };
       };
       const cellUnder = (b: Box): Box => ({
         ...over(0, plateW, 0),
@@ -227,9 +235,11 @@ export function footScene(
         // Whoever is at one end of their cover shares the cell's middle with it.
         const aside = art ? (facing * PIECES[art].at * wide * PIXEL) / 48 / 2 : 0;
         const height = back + (drawn * PIXEL * s.size * (46 - s.top)) / 48;
-        const box = over(Math.max(height, under ? UNDER : 0), plateW, plateH);
+        const line = covers.plans && g.side === 'enemy' ? PLAN[plate] * text : 0;
+        const box = over(Math.max(height, under ? UNDER : 0), plateW, plateH, 1 + line);
+        const plan = line ? { ...box, y: box.y - line, h: line } : null;
         out.standing.push({
-          ...{ id: s.id, side: g.side, size: drawn, plate: box, cell: cellUnder(box) },
+          ...{ id: s.id, side: g.side, size: drawn, plate: box, plan, cell: cellUnder(box) },
           ...{ x: Math.round(x + aside), y: y - back },
           piece: art ? { art, x: Math.round(x - aside), y, size: wide } : null,
         });
@@ -241,7 +251,23 @@ export function footScene(
       }
     });
   });
-  return out;
+  return { ...out, standing: widened(out, w) };
+}
+
+/** Lets a plan's words run on past its plate, short of whatever is beside it. */
+function widened({ standing, more, free }: FootScene, w: number): Standing[] {
+  const boxes = [
+    ...standing.flatMap((s) => (s.plan ? [s.plate, s.plan] : [s.plate])),
+    ...more.map((m) => m.box),
+    ...free.map((f) => f.tag),
+  ];
+  return standing.map((s) => {
+    const { plan } = s;
+    if (!plan) return s;
+    const beside = boxes.filter((b) => b.x > plan.x && b.y < plan.y + plan.h && plan.y < b.y + b.h);
+    const end = Math.min(w - 1, plan.x + plan.w * 1.4, ...beside.map((b) => b.x - GAP));
+    return { ...s, plan: { ...plan, w: Math.max(plan.w, Math.floor(end - plan.x)) } };
+  });
 }
 
 const sum = (ns: readonly number[]) => ns.reduce((a, b) => a + b, 0);

@@ -38,5 +38,5 @@ export function beginFight(ctx: WastesContext, w: WastesWorld, rng: Rng, fromRig
   );
   b.access = { ...w.access };
   const { maps } = ctx.rules.grounds;
-  return layGround(b, rng, ctx.rules.grounds, maps[w.map]);
+  return layGround(b, rng, ctx.rules, maps[w.map]);
 }

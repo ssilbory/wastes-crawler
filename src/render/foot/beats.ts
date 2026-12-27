@@ -6,13 +6,17 @@ import type { Battle, BattleEvent, Combatant, Side } from '../../game/cwn/combat
 import { statusText } from '../cwn-field.ts';
 
 /** What the scene shows of someone, which a replay holds back until its moment. */
-export type Shown = Pick<Combatant, 'hp' | 'status' | 'band' | 'cover' | 'totalDefense'> & {
+export type Shown = Pick<
+  Combatant,
+  'side' | 'hp' | 'status' | 'band' | 'cover' | 'totalDefense'
+> & {
   spot: string | undefined;
 };
 /** Everyone as they were before a turn, by id. */
 export type Before = ReadonlyMap<string, Shown>;
 
-const shownOf = ({ hp, status, band, cover, spot, totalDefense }: Combatant): Shown => ({
+const shownOf = ({ side, hp, status, band, cover, spot, totalDefense }: Combatant): Shown => ({
+  side,
   hp,
   status,
   band,
@@ -38,6 +42,8 @@ export interface Beat {
   hp: number;
   /** Where everyone was then, if the battle kept it. */
   where: BattleEvent['where'];
+  /** What the foes meant to do then, likewise. */
+  plans: BattleEvent['plans'];
 }
 
 const FLOAT: Record<BattleEvent['kind'], (n: number) => string> = {
@@ -93,6 +99,7 @@ export function beatsOf(b: Battle, from: number, before: Before): Beat[] {
       text: `${tell(e, how, a.name, t.name)}${fell ? ` ${t.name} is ${statusText(t)}.` : ''}`,
       hp: Math.max(0, hp),
       where: e.where,
+      plans: e.plans,
     };
   });
 }
@@ -119,6 +126,7 @@ export function shownAt(
     const hits = told.filter((x) => x.target === c.id);
     const done = hits.length > 0 && !beats.slice(at + 1).some((x) => x.target === c.id);
     out.set(c.id, {
+      side: was.side,
       hp: hits.at(-1)?.hp ?? was.hp,
       status: done ? now.status : was.status,
       ...placeOf(where?.[c.id], acted ? now : was),

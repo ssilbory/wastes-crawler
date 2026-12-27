@@ -10,6 +10,7 @@ import { hpLevel } from '../../../render/hp-level.ts';
 import { PickRow } from '../PickRow.tsx';
 import { CoverBadge } from './CoverBadge.tsx';
 import { OrderRows } from './OrderRows.tsx';
+import { PlanGlyph } from './PlanTag.tsx';
 import type { Telling } from './use-replay.ts';
 
 /** Whom the orders are for: the one picked, with their health and what is known of them. */
@@ -22,6 +23,7 @@ function PickedCard(props: {
 }) {
   const { of: f, on } = props;
   const notes = [
+    ...(f.role ? [f.role] : []),
     f.stander.band,
     ...(f.cover ? [f.cover.words] : []),
     ...f.notes,
@@ -35,7 +37,14 @@ function PickedCard(props: {
       title={f.detail}
       onClick={props.onPick}
     >
-      <b>{props.short ? plateName(f.name, 12) : f.name}</b>
+      <b>
+        {f.leads && (
+          <span class="foot-leads">
+            <PlanGlyph of="leader" />
+          </span>
+        )}
+        {props.short ? plateName(f.name, 12) : f.name}
+      </b>
       <span class="foot-card-line">
         <span class={`hp-bar ${hpLevel(f.health * 100)}`} aria-hidden="true">
           <span style={{ width: `${Math.round(f.health * 100)}%` }} />
@@ -45,6 +54,12 @@ function PickedCard(props: {
         </span>
         {f.cover && <CoverBadge of={f.cover} />}
       </span>
+      {f.plan && (
+        <span class="foot-card-plan" title={f.plan.words}>
+          <PlanGlyph of={f.plan.icon} />
+          <span>{props.short ? f.plan.tag : f.plan.words}</span>
+        </span>
+      )}
       <span class="foot-card-notes">{notes.join(' · ')}</span>
     </button>
   );

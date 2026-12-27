@@ -63,6 +63,47 @@
     display: none;
   }
 
+  /* The bar goes thin along the bottom, to leave a line for what a foe means to do. */
+  & .foot-card:has(.foot-card-plan) {
+    display: grid;
+    grid-template: 'name hp' auto 'plan cover' auto 'bar bar' 4px / minmax(0, 1fr) auto;
+    gap: 0 6px;
+    align-items: center;
+
+    & .foot-card-line {
+      display: contents;
+    }
+
+    & .hp-bar {
+      grid-area: bar;
+      height: 3px;
+    }
+
+    & .foot-hp {
+      grid-area: hp;
+      justify-self: end;
+    }
+
+    & .foot-shield {
+      grid-area: cover;
+    }
+
+    &:not(:has(.foot-shield)) .foot-card-plan {
+      grid-column: 1 / -1;
+    }
+  }
+
+  & .foot-card-plan {
+    grid-area: plan;
+    gap: 4px;
+    font-size: 0.8rem;
+    line-height: 1.15;
+  }
+
+  & .foot-card-plan > span {
+    white-space: nowrap;
+  }
+
   /* The weapon in hand, More, and Done along the bottom. */
   & .foot-side {
     display: grid;

@@ -233,7 +233,7 @@ describe('pixel lighting', () => {
     const sum = (a: Uint8ClampedArray) => a.reduce((s, v) => s + v, 0);
     expect(sum(dim)).toBeLessThan(sum(rgba));
     // Built once per colour, and the same frame twice is the same picture.
-    expect(lightFrame(f, torch)).toEqual(rgba);
+    expect(Buffer.from(lightFrame(f, torch)).equals(Buffer.from(rgba))).toBe(true);
     expect(lightFrame(newFrame(), sight).every((v, i) => i % 4 === 3 || v < 40)).toBe(true);
     // Braziers and candles brighten the frame about them (dungeon-lamps.ts).
     const shrine = dungeonView(at('old-barrow', 'barrow-upper', 9, 0, 'w'), data);

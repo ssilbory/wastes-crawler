@@ -109,3 +109,4 @@ export * from './hideouts.ts';
 export * from './fleet.ts';
 export * from './figures.ts';
 export * from './grounds.ts';
+export * from './roles.ts';

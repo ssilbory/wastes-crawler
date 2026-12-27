@@ -5,6 +5,7 @@ import type {
   CyberRules,
   DroneRules,
   FightGrounds,
+  FoeRoles,
   MagicRules,
   ModRules,
   OperatorItem,
@@ -173,6 +174,8 @@ export interface ChromeRules {
   mods: ModRules;
   /** The cover on the ground of a fight on foot. */
   grounds: FightGrounds;
+  /** How foes fight on foot. */
+  roles: FoeRoles;
 }
 
 export function evaluateOperator(

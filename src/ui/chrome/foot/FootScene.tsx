@@ -9,6 +9,7 @@ import type { FootFighter } from '../../../render/foot/foot-view.ts';
 import type { BattleEffects } from '../../../render/fight-cues.ts';
 import { paintScene, type Drawn } from './foot-canvas.ts';
 import { Blow, Numbers } from './FootBlow.tsx';
+import { FootThreat } from './FootThreat.tsx';
 import { FreeCover } from './FreeCover.tsx';
 import { Plate } from './Plate.tsx';
 import { useBox } from './use-box.ts';
@@ -27,6 +28,8 @@ export function FootScene(props: {
   /** Cover with room behind it, and how many pieces the side with the most has. */
   free: readonly FreeSpot[];
   pieces: number;
+  /** The foes show what they mean to do. */
+  plans: boolean;
   /** The free spot picked. */
   spot: string | null;
   canTake: (spot: string) => boolean;
@@ -46,13 +49,14 @@ export function FootScene(props: {
   const { ref, box } = useBox();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [turned, setTurned] = useState<Turned>({});
+  const [pointed, setPointed] = useState<string | null>(null);
   // Someone new to act or to aim at comes into view.
   useLayoutEffect(() => setTurned({}), [actor, target]);
   const scene = footScene(
     fighters.map((f) => f.stander),
     box,
     turned,
-    { free: props.free, pieces: props.pieces },
+    { free: props.free, pieces: props.pieces, plans: props.plans },
   );
   const by = new Map(fighters.map((f) => [f.id, f]));
   const markOf = (id: string): Mark =>
@@ -87,6 +91,12 @@ export function FootScene(props: {
   const place = (id: string) => shown.find((s) => s.standing.id === id);
   const blow = beat ?? props.own;
   const [from, to] = blow ? [place(blow.actor), place(blow.target)] : [];
+  /** The foe pointed at if it means its turn for someone, else the one aimed at, and whom for. */
+  const threat = [pointed, target].flatMap((id) => {
+    const victim = beat ? null : by.get(id ?? '')?.plan?.target;
+    const [foe, prey] = victim ? [place(id as string), place(victim)] : [];
+    return foe && prey ? [{ foe, prey }] : [];
+  })[0];
   const more = (m: More) => {
     const who = m.side === 'party' ? 'friends' : 'foes';
     const key = turnKey(m.side, m.band);
@@ -106,7 +116,7 @@ export function FootScene(props: {
   return (
     <div
       ref={ref}
-      class={`foot-scene foot-scene-${scene.plate}`}
+      class={`foot-scene foot-scene-${scene.plate}${props.plans ? ' foot-planned' : ''}`}
       role="group"
       aria-label="The fight"
       data-place={props.place}
@@ -129,6 +139,13 @@ export function FootScene(props: {
           {c.label}
         </span>
       ))}
+      {threat && (
+        <FootThreat
+          from={muzzleOf(threat.foe.standing, threat.foe.fighter.figure)}
+          to={chestOf(threat.prey.standing, threat.prey.fighter.figure)}
+          box={box}
+        />
+      )}
       {(['party', 'enemy'] as const).map((side) => (
         <section key={side} aria-label={side === 'party' ? 'Your crew' : 'Foes'}>
           {shown
@@ -140,6 +157,7 @@ export function FootScene(props: {
                 fighter={fighter}
                 room={scene.plate}
                 mark={markOf(fighter.id)}
+                onPoint={(on) => setPointed(on ? fighter.id : null)}
                 onPick={!beat && props.canPick(fighter) ? () => props.onPick(fighter) : null}
               >
                 {!beat && <Numbers key={props.stamp} floats={props.fx.numbers.get(fighter.id)} />}

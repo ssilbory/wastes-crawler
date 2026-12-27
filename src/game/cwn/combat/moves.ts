@@ -19,6 +19,11 @@ export function moveSlot(c: Combatant): 'move' | 'main' | null {
   return c.mainUsed ? null : 'main';
 }
 
+export function spendMove(c: Combatant): void {
+  if (moveSlot(c) === 'move') c.moveUsed = true;
+  else c.mainUsed = true;
+}
+
 /** Why they can't move that way now, or null; being bolted down or snared aside. */
 export function moveWhyNot(b: Battle, c: Combatant, a: MoveAction): string | null {
   if (a.kind === 'cover') {
@@ -45,6 +50,13 @@ function leaveMelee(b: Battle, rng: Rng, c: Combatant): void {
   }
 }
 
+/** Makes the move with nothing to turn it or to strike at whoever makes it. */
+export function justMove(b: Battle, c: Combatant, a: MoveAction, turned = false): void {
+  const spot = a.kind === 'take-spot' ? b.ground?.spots.find((s) => s.id === a.spot) : undefined;
+  if (spot && !turned) takeSpot(b, c, spot);
+  else shift(b, c, a.kind === 'move' && a.toward && !turned);
+}
+
 function shift(b: Battle, c: Combatant, toward: boolean): void {
   c.band = step(c.band, toward);
   leaveSpot(c);
@@ -67,14 +79,12 @@ export function moveAct(b: Battle, rng: Rng, c: Combatant, a: MoveAction): void 
     b.log.push(`${c.name} takes cover.`);
     return;
   }
-  if (moveSlot(c) === 'move') c.moveUsed = true;
-  else c.mainUsed = true;
+  spendMove(c);
   const spot = a.kind === 'take-spot' ? b.ground?.spots.find((s) => s.id === a.spot) : undefined;
   const nearing = a.kind === 'move' ? a.toward : movesIn(c, spot as Spot);
   // A spirit's Mislead can turn a foe's advance into a retreat (6.2.8).
   const turned = nearing && misled(b, rng, c);
   if (!nearing || turned) leaveMelee(b, rng, c);
   if (!isUp(c)) return;
-  if (spot && !turned) takeSpot(b, c, spot);
-  else shift(b, c, nearing && !turned);
+  justMove(b, c, a, turned);
 }

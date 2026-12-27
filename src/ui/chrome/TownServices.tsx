@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo } from 'preact/hooks';
 import type { WastesSite, WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { buyRoadMap, roadMapOffer, roadMapPrice } from '../../game/cwn/wastes/road-maps.ts';
 import { rigHex } from '../../game/cwn/wastes/party.ts';
@@ -20,16 +20,26 @@ import './town-heading.css';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
+/** What is filled in for fuel here. */
+export interface FuelForms {
+  pay: Payment;
+  units: string;
+  barter: string;
+}
+export const EMPTY_FUEL_FORMS: FuelForms = { pay: 'bullets', units: '1', barter: '1' };
+
 /** The town itself: its view and services, fuel, and a road map. */
 export function TownServices(props: {
   ctx: WastesContext;
   world: WastesWorld;
   here: WastesSite;
   play: Play;
+  /** Kept by the screen, since this moves between its side and a tab as the window turns. */
+  fuel: FuelForms;
+  onFuel: (fuel: FuelForms) => void;
   onLeave: () => void;
 }) {
-  const { ctx, world, here, play } = props;
-  const [pay, setPay] = useState<Payment>('bullets');
+  const { ctx, world, here, play, fuel, onFuel } = props;
   const mapPrice = roadMapPrice(ctx, world);
   const explored = Object.values(world.explored).reduce((n, hexes) => n + hexes.length, 0);
   // The world mutates in place: key on what roadMapOffer reads (explored hexes only grow).
@@ -82,12 +92,20 @@ export function TownServices(props: {
             ctx={ctx}
             world={world}
             credits={here.services.credits}
-            payment={pay}
-            onPayment={setPay}
+            payment={fuel.pay}
+            onPayment={(pay) => onFuel({ ...fuel, pay })}
+            units={fuel.units}
+            onUnits={(units) => onFuel({ ...fuel, units })}
             play={play}
           />
         )}
-        <FuelBarter ctx={ctx} world={world} play={play} />
+        <FuelBarter
+          ctx={ctx}
+          world={world}
+          units={fuel.barter}
+          onUnits={(barter) => onFuel({ ...fuel, barter })}
+          play={play}
+        />
         {roadMap && mapPrice !== null && (
           <div role="group" aria-label="Road map">
             <h3>Road map to {roadMap.destination.name}</h3>

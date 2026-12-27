@@ -94,6 +94,19 @@ describe('a turn told an attack at a time', () => {
     expect(asShown(b, shownAt(b, beats, 1, before))[1]?.spot).toBeUndefined();
   });
 
+  it('keeps the foes’ plans as they were when each blow landed, on ground alone', () => {
+    const [a, one] = [fighter('a'), foe('one')];
+    const plans = { one: { kind: 'move' } } as const;
+    const b = battle([a, one], { ground: ground(), plans });
+    recordBlow(b, 'miss', one, a);
+    b.plans = {};
+    recordBlow(b, 'miss', one, a);
+    expect(beatsOf(b, 0, snapshot(b)).map((x) => x.plans)).toEqual([plans, {}]);
+    const bare = battle([a, one], { plans });
+    recordBlow(bare, 'miss', one, a);
+    expect(beatsOf(bare, 0, snapshot(bare))[0]?.plans).toBeUndefined();
+  });
+
   it('counts each side’s attacks, and lists who makes them', () => {
     const { beats } = turn();
     expect(placeIn(beats, 0)).toEqual({ side: 'party', n: 1, of: 1 });

@@ -159,7 +159,7 @@ export function beginCrawlFight(ctx: WastesContext, w: WastesWorld, rng: Rng): B
   );
   b.access = { ...w.access };
   b.warden = wardenOf(ctx, (w.crawl as Crawl).site);
-  return layGround(b, rng, ctx.rules.grounds, 'tunnel', fight.rung);
+  return layGround(b, rng, ctx.rules, 'tunnel', fight.rung);
 }
 
 /**

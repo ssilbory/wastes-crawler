@@ -5,6 +5,7 @@ import { CWN_MORTAL_ROUNDS } from '../../../rules/cwn/injury.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { isUp } from './attack.ts';
 import { hired } from './harm.ts';
+import { settlePlans } from './foe-plans.ts';
 import { endPrograms } from './hacking.ts';
 import { endSpellRound, startSpellTurn } from './conditions.ts';
 import { freshChecks } from './morale.ts';
@@ -129,6 +130,7 @@ export function beginTurn(b: Battle, side: Side): void {
     }
     if (driver) driver.mainUsed = true;
   }
+  if (b.ground && side === 'party') settlePlans(b);
 }
 
 /**

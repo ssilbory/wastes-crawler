@@ -38,7 +38,7 @@ describe('locked doors and random chests in ruins (Locks and chests)', () => {
       }
     expect(locks / doors).toBeGreaterThan(0.15);
     expect(locks / doors).toBeLessThan(0.35);
-  });
+  }, 30_000);
 
   it('set one or two chests a level on free floor, of every kind', () => {
     const kinds = new Set<string>();

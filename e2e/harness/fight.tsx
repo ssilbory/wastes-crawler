@@ -7,6 +7,8 @@ import '../../src/ui/chrome/chrome.css';
 import { render } from 'preact';
 import type { Operator } from '../../src/data/schemas/cwn/index.ts';
 import { toPartyTurn } from '../../src/game/cwn/combat/ai.ts';
+import { settlePlans } from '../../src/game/cwn/combat/foe-plans.ts';
+import { giveRoles } from '../../src/game/cwn/combat/roles.ts';
 import { betterSpot } from '../../src/game/cwn/combat/spots.ts';
 import { skirmishBattle } from '../../src/game/cwn/combat/skirmish.ts';
 import { recruitStarterCrew } from '../../src/game/cwn/starter-crew.ts';
@@ -58,6 +60,8 @@ function crowd(b: Battle) {
     const spot = c && betterSpot(b, c, true);
     if (spot) c.spot = spot.id;
   }
+  giveRoles(b, chromeRules.roles);
+  settlePlans(b);
 }
 
 const machines = location.hash === '#machines';

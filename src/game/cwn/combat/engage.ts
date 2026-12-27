@@ -11,13 +11,13 @@ import type { Battle, Combatant } from './types.ts';
  * Whose turn closes for melee: a foe, or a hired NPC as the foes do, with a melee attack other
  * than bare hands.
  */
-const closesForMelee = (c: Combatant) =>
+export const closesForMelee = (c: Combatant) =>
   (c.side === 'enemy' || hired(c)) && c.weapons.some((w) => w.melee && w.id !== 'unarmed-attack');
 
-/** Pulls the best prey in the close band into melee with a foe alone in the melee band. */
-export function engage(b: Battle, c: Combatant): boolean {
+/** Pulls prey, the best in the close band, into melee with a foe alone in the melee band. */
+export function engage(b: Battle, c: Combatant, on?: Combatant): boolean {
   if (c.band !== 'melee' || engaged(b, c) || !closesForMelee(c)) return false;
-  const prey = bestPrey(b, c);
+  const prey = on ?? bestPrey(b, c);
   if (!prey) return false;
   prey.band = 'melee';
   leaveSpot(prey);
@@ -29,9 +29,9 @@ export function engage(b: Battle, c: Combatant): boolean {
  * A foe already in the melee band with no one there closes in on prey with a move, the Move
  * action or the Main as a second move (2.4.3), as a step in from close would.
  */
-export function closeIn(b: Battle, c: Combatant): boolean {
+export function closeIn(b: Battle, c: Combatant, on?: Combatant): boolean {
   if (c.fixed || c.aboard || c.spell.snared || (c.moveUsed && c.mainUsed)) return false;
-  if (!engage(b, c)) return false;
+  if (!engage(b, c, on)) return false;
   if (!c.moveUsed) c.moveUsed = true;
   else c.mainUsed = true;
   return true;

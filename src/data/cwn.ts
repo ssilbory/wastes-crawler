@@ -46,12 +46,14 @@ import jobs from '../../data/content/chrome/jobs.json';
 import networks from '../../data/content/chrome/networks.json';
 import figures from '../../data/content/chrome/figures.json';
 import fightGrounds from '../../data/content/chrome/fight-grounds.json';
+import foeRoles from '../../data/content/chrome/foe-roles.json';
 import starterCrew from '../../data/content/chrome/starter-crew.json';
 import { StarterCrewSchema, type StarterCrew } from './schemas/cwn/starter-crew.ts';
 import {
   ChromeFiguresSchema,
   CrawlContentSchema,
   FightGroundsSchema,
+  FoeRolesSchema,
   JobsContentSchema,
   LadderContentSchema,
   NetworkContentSchema,
@@ -65,6 +67,7 @@ import {
   type ChromeFigures,
   type CrawlContent,
   type FightGrounds,
+  type FoeRoles,
   type JobsContent,
   type LadderContent,
   type NetworkContent,
@@ -199,6 +202,9 @@ export const loadChromeFigures = (): ChromeFigures =>
 /** The cover on the ground of a fight on foot (data/content/chrome/fight-grounds.json). */
 export const loadFightGrounds = (): FightGrounds =>
   parseShipped(FightGroundsSchema, fightGrounds) as FightGrounds;
+
+/** How foes fight on foot (data/content/chrome/foe-roles.json). */
+export const loadFoeRoles = (): FoeRoles => parseShipped(FoeRolesSchema, foeRoles) as FoeRoles;
 
 /** Each world's boss ladder (data/content/chrome/ladder.json and magic-world.json). */
 export const SHIPPED_LADDER: unknown = { ...ladder, magic: magicWorld.ladder };
