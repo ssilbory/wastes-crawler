@@ -7,6 +7,7 @@ import { cwnSkillCheck } from '../../../rules/cwn/core.ts';
 import { glitchRounds, opposedRoll } from '../../../rules/cwn/cyberspace.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { aim, attack, isUp } from './attack.ts';
+import { freeSpot } from './spots.ts';
 import type { Battle, Combatant, HackKit } from './types.ts';
 
 /** 4.2.2: a drone with no operator jacked in is difficulty 8 (Sam's call: all of them). */
@@ -72,6 +73,7 @@ function apply(
   if (ONGOING.includes(a.verb))
     b.programs.push({ hacker: actor.id, verb: a.verb, target: t.id, until });
   if (a.verb === 'glitch' || a.verb === 'deactivate' || a.verb === 'sabotage') {
+    freeSpot(t);
     t.status = 'disabled';
     t.glitchedUntil = until;
     if (a.verb === 'sabotage') b.sabotaged.push(t.id);
@@ -79,6 +81,7 @@ function apply(
   if (a.verb === 'blind') t.blinded = true;
   if (a.verb === 'delude') t.deluded = true;
   if (a.verb === 'hijack') {
+    freeSpot(t);
     t.side = actor.side;
     t.hijackedBy = actor.id;
     t.order = a.order ?? null;
@@ -150,6 +153,7 @@ function end(b: Battle, p: Battle['programs'][number]): void {
   if (p.verb === 'blind') t.blinded = false;
   if (p.verb === 'delude') t.deluded = false;
   if (p.verb === 'hijack' && t.hijackedBy === p.hacker) {
+    freeSpot(t);
     t.side = other(t.side);
     t.hijackedBy = null;
     t.order = null;

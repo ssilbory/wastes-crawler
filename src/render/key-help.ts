@@ -117,7 +117,7 @@ export const FOOT_FIGHT_KEYS: readonly KeyRow[] = [
   { keys: '3', does: 'Rush, or strike with your best melee weapon' },
   { keys: '4', does: 'Send a drone or a hijacked machine' },
   { keys: '5 and 6', does: 'Move in, and move back' },
-  { keys: '7 and 8', does: 'Take cover, and total defense' },
+  { keys: '7 and 8', does: 'Take the best cover in reach, or the spot picked, and total defense' },
   { keys: '9', does: 'Withdraw from melee' },
   { keys: '0', does: 'First aid' },
   { keys: 'R', does: 'Reload the gun in hand' },

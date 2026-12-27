@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Combatant } from '../../../src/game/cwn/combat/types.ts';
 import { handIndex, handsOf } from '../../../src/render/foot/foot-hands.ts';
+import { rowForKey, shownRows } from '../../../src/render/foot/foot-list.ts';
+import { selfRows } from '../../../src/render/foot/foot-moves.ts';
 import {
   foeRows,
   FOOT_KEYS,
   reasonText,
-  rowForKey,
-  selfRows,
-  shownRows,
   type OrderRow,
 } from '../../../src/render/foot/foot-orders.ts';
 import { fighter, knife, nth, weapon } from '../../game/cwn/combat/helpers.ts';

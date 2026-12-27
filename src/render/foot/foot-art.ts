@@ -14,13 +14,13 @@ export type Ink = readonly [Mat, number];
 export type Inked = Part & { ink?: Ink };
 
 export const fill = (d: string, ink?: Ink): Inked => ({ kind: 'fill', d, ...(ink ? { ink } : {}) });
-const line = (d: string, width = 2, ink?: Ink): Inked => ({
+export const line = (d: string, width = 2, ink?: Ink): Inked => ({
   kind: 'line',
   d,
   width,
   ...(ink ? { ink } : {}),
 });
-const cut = (d: string, width = 1.6, ink?: Ink): Inked => ({
+export const cut = (d: string, width = 1.6, ink?: Ink): Inked => ({
   kind: 'cut',
   d,
   width,

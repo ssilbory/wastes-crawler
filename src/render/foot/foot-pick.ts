@@ -1,4 +1,5 @@
 // Whom a press on the scene picks in a Chrome fight on foot, and so which orders show. Pure.
+import { whyNot } from '../../game/cwn/combat/actions.ts';
 import type { Battle, Combatant } from '../../game/cwn/combat/types.ts';
 import { targets } from '../cwn-commands.ts';
 import type { Picked } from './foot-orders.ts';
@@ -34,6 +35,10 @@ export function pressOn(b: Battle, actor: Combatant, id: string): Picked | { kin
   return c.pilot === actor.id ? { kind: 'friend', id } : null;
 }
 
+/** Whether the one acting could move to a spot now. */
+export const canTake = (b: Battle, actor: Combatant, spot: string): boolean =>
+  whyNot(b, { kind: 'take-spot', actor: actor.id, spot }) === null;
+
 /** What is picked, while it still can be: else the foe aimed at, else the operator's own orders. */
 export function stillPicked(
   b: Battle,
@@ -42,6 +47,7 @@ export function stillPicked(
   aimed: Combatant | undefined,
 ): Picked {
   if (picked?.kind === 'self') return picked;
+  if (picked?.kind === 'spot' && canTake(b, actor, picked.id)) return picked;
   if (picked?.kind === 'friend') {
     const now = pressOn(b, actor, picked.id);
     if (now?.kind === 'friend') return now;

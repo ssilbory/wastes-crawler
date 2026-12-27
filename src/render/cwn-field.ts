@@ -2,6 +2,7 @@
 // (docs/rules-adaptation.md, Chrome Wastes: Range bands), vehicles with their riders aboard
 // (vendor/cwn-srd/ 2.4.8), and everyone's hit points.
 import { hired } from '../game/cwn/combat/harm.ts';
+import { spotOf } from '../game/cwn/combat/spots.ts';
 import type { Battle, Combatant, Side } from '../game/cwn/combat/types.ts';
 import { BANDS, type Band } from '../rules/cwn/bands.ts';
 import { chaseArt, type ChaseArt } from './chase-art.ts';
@@ -81,12 +82,13 @@ const loaded = (c: Combatant) =>
 /** The old roster line: band, hit points, Soak, cover, the ride, Armor, guns, spare rounds. */
 export function detailOf(b: Battle, c: Combatant): string {
   const ride = b.combatants.find((v) => v.id === c.aboard);
+  const spot = spotOf(b, c);
   return [
     c.name,
     c.band,
     `HP ${Math.max(0, c.hp)}/${c.maxHp}`,
     ...(c.soak > 0 ? [`Soak ${c.soak}`] : []),
-    ...(c.cover ? ['in cover'] : []),
+    ...(spot ? [`${spot.cover} cover: ${spot.name}`] : c.cover ? ['in cover'] : []),
     ...(ride ? [`in ${ride.name}${c.driving ? ', driving' : ''}`] : []),
     ...(c.kind === 'vehicle' ? [`Armor ${c.armor}`] : []),
     ...loaded(c),

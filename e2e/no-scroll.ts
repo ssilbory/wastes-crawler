@@ -99,6 +99,11 @@ export async function expectNoScroll(page: Page, where: string): Promise<void> {
     // A page is measured and cut within a frame of showing.
     for (let i = 0; i < 2; i += 1) await new Promise((done) => requestAnimationFrame(done));
   });
+  await expectFitsNow(page, where);
+}
+
+/** The same without waiting for a frame, for a page whose clock stands still. */
+export async function expectFitsNow(page: Page, where: string): Promise<void> {
   expect(await page.evaluate(problems), where).toEqual([]);
 }
 

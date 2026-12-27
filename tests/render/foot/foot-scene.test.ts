@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { backdropPixels } from '../../../src/render/foot/backdrop.ts';
 import { along, chestOf, muzzleOf, numberAt } from '../../../src/render/foot/foot-lines.ts';
-import { footScene, turnKey, type Box, type Stander } from '../../../src/render/foot/foot-scene.ts';
+import type { Free, Stander } from '../../../src/render/foot/foot-cells.ts';
+import { footScene, turnKey, type Box } from '../../../src/render/foot/foot-scene.ts';
 import { createRng } from '../../../src/rules/rng.ts';
 import { nth } from '../../game/cwn/combat/helpers.ts';
 
@@ -150,6 +151,114 @@ describe('the scene’s layout', () => {
   });
 });
 
+describe('cover on the ground', () => {
+  const cover = (spot: string, order: number, patch: Partial<Free> = {}): Free => ({
+    ...{ spot, order, side: 'party', band: 'close', art: 'wall', heavy: true },
+    ...patch,
+  });
+  const desk = { w: 1260, h: 442 };
+  const lay = (all: Stander[], free: Free[], box = desk) =>
+    footScene(all, box, {}, { free, pieces: 4 });
+
+  it('keeps each piece where it is as someone gets behind it, and stands them back from it', () => {
+    const free = [cover('a', 0), cover('b', 1, { art: 'crates', heavy: false })];
+    const open = lay(many(4), free);
+    expect(open.free.map((f) => f.spot)).toEqual(['a', 'b']);
+    const all = many(4);
+    nth(all, 3).behind = nth(free, 0);
+    const taken = lay(all, free.slice(1));
+    const held = taken.standing.find((s) => s.id === 'x3');
+    expect(held?.piece).toMatchObject({ art: 'wall', y: nth(open.free, 0).piece.y });
+    expect(held?.y).toBeLessThan(held?.piece?.y ?? 0);
+    expect(taken.standing.filter((s) => s.piece)).toHaveLength(1);
+  });
+
+  it('puts whoever is behind a car at its bonnet, toward the foe', () => {
+    for (const side of ['party', 'enemy'] as const) {
+      const car = cover('car', 0, { art: 'car', side });
+      const [at] = lay([stander('a', { side, behind: car })], []).standing;
+      const ahead = (at?.x ?? 0) - (at?.piece?.x ?? 0);
+      expect(Math.sign(ahead)).toBe(side === 'party' ? 1 : -1);
+    }
+  });
+
+  it('never hides anyone or crosses a plate to show free cover, in any window', () => {
+    for (const [name, w, h, text] of WINDOWS)
+      for (let i = 0; i < 40; i++) {
+        const all = crowd(`${i}`);
+        const arts = ['car', 'wall', 'crates', 'barrier', 'crates'] as const;
+        const free = ['party', 'enemy'].flatMap((side) =>
+          arts.map((art, n) => {
+            const band = n % 2 ? 'far' : 'close';
+            return cover(`${side}${n}`, n, { side, band, art, heavy: n < 2 } as Partial<Free>);
+          }),
+        );
+        const held = all.find((s) => s.side === 'party' && s.band === 'close' && !s.out);
+        if (held) held.behind = nth(free, 0);
+        const left = held ? free.slice(1) : free;
+        const scene = footScene(all, { w, h, text }, {}, { free: left, pieces: 4 });
+        const boxes = [
+          ...scene.standing.map((s) => s.plate),
+          ...scene.more.map((m) => m.box),
+          ...scene.free.map((f) => f.tag),
+        ];
+        const what = `${name} ${i}`;
+        for (const b of boxes) {
+          expect(b.x >= 0 && b.y >= 0, what).toBe(true);
+          expect(b.x + b.w <= w && b.y + b.h <= h, what).toBe(true);
+        }
+        boxes.forEach((a, k) =>
+          boxes.slice(k + 1).forEach((b) => expect(cross(a, b), what).toBe(false)),
+        );
+        const hidden = scene.more.reduce((n, m) => n + m.count, 0);
+        expect(hidden, what).toBeLessThanOrEqual(
+          footScene(all, { w, h, text }).more.reduce((n, m) => n + m.count, 0),
+        );
+      }
+  });
+
+  it('stands foes with no cover on their side as plainly as ever, in any window', () => {
+    for (const [name, w, h, text] of WINDOWS) {
+      const all = [
+        ...many(4),
+        ...many(3, { side: 'enemy' }, 'y'),
+        ...many(2, { side: 'enemy', band: 'far' }, 'z'),
+      ];
+      const free = [cover('a', 0), cover('b', 1, { band: 'far', art: 'crates', heavy: false })];
+      const scene = footScene(all, { w, h, text }, {}, { free, pieces: 4 });
+      const foes = scene.standing.filter((s) => s.side === 'enemy');
+      expect(foes.length, name).toBeGreaterThan(0);
+      expect(
+        foes.every((s) => s.piece === null),
+        name,
+      ).toBe(true);
+      expect(
+        scene.free.every((f) => f.side === 'party'),
+        name,
+      ).toBe(true);
+      const bare = footScene(all, { w, h, text });
+      expect(
+        scene.more.reduce((n, m) => n + m.count, 0),
+        name,
+      ).toBeLessThanOrEqual(bare.more.reduce((n, m) => n + m.count, 0));
+    }
+  });
+
+  it('draws the crew’s own cover first where there isn’t room for it all', () => {
+    const all = [...many(4), ...many(4, { side: 'enemy' }, 'y')];
+    const free = ['party', 'enemy'].flatMap((side) =>
+      (['close', 'close', 'far'] as const).map((band, n) =>
+        cover(`${side}${n}`, n, { side, band, heavy: n === 1 } as Partial<Free>),
+      ),
+    );
+    const shown = lay(all, free, { w: 374, h: 405 }).free.map((f) => f.spot);
+    expect(shown).toEqual(expect.arrayContaining(['party0', 'party1']));
+    // The heavy piece goes before the light where only one fits.
+    const tight = lay([...many(3), ...many(8, { side: 'enemy' }, 'y')], free, { w: 374, h: 405 });
+    expect(tight.free.map((f) => f.spot)).toContain('party1');
+  });
+});
+
 describe('lines of fire', () => {
   const figure = { size: 1, top: 2, pose: 'standing', upright: true } as never;
   const at = (side: 'party' | 'enemy') =>
@@ -177,8 +286,8 @@ describe('lines of fire', () => {
 describe('what is behind them', () => {
   const columns = footScene(many(3), { w: 640, h: 440 }).columns;
 
-  it('paints every pixel of the street and the tunnel, the same each time', () => {
-    for (const place of ['street', 'tunnel'] as const) {
+  it('paints every pixel of the street, the wastes, and the tunnel, the same each time', () => {
+    for (const place of ['street', 'wastes', 'tunnel'] as const) {
       const ground = { w: 640, h: 220, horizon: 70, columns };
       const rgba = backdropPixels(place, ground);
       let clear = 0;

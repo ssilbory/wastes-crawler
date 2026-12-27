@@ -17,6 +17,7 @@ import type { GracedKit, ReflexKit } from './graced-kit.ts';
 import type { WandKit } from './item-kit.ts';
 import type { Look } from './look.ts';
 import type { MoraleChecks } from './morale.ts';
+import type { Ground } from './spots.ts';
 import type { Arrival, Runner, Wave } from './waves.ts';
 import type { ZombieKit } from './zombie-kit.ts';
 
@@ -64,6 +65,8 @@ export interface CombatWeapon {
   /** Shock Burst, and Thermal Charge's cells (3.4.5). */
   shockBurst?: ShockBurst;
   heat?: HeatCells;
+  /** A firearm on its wielder's working Gunlink (3.6.7.5), which sees past some cover. */
+  gunlink?: true;
 }
 
 export type Status =
@@ -234,7 +237,9 @@ export interface Combatant {
   /** Full rounds since falling Mortally Wounded (2.5.1), and the round of the fall. */
   mortalRounds: number;
   fellRound?: number;
+  /** In cover, in a fight with no ground laid; on ground, the spot they hold instead (spots.ts). */
   cover: boolean;
+  spot?: string;
   /** Immune to melee Shock (Close Combatant). */
   ignoresMeleeShock: boolean;
   /** Ignores the first Shock each round (Dermal Armor II and III). */
@@ -361,5 +366,7 @@ export interface Battle {
   lull?: boolean;
   /** The foe who leaves with a vehicle, and whether they got away. */
   runner?: Runner;
+  /** The cover on the ground of a fight on foot. */
+  ground?: Ground;
   winner: Side | null;
 }

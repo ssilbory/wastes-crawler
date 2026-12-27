@@ -5,9 +5,11 @@ import type { Battle, Combatant, Side } from '../../game/cwn/combat/types.ts';
 import { nameParts } from '../chip-name.ts';
 import { chipOf } from '../cwn-field.ts';
 import type { OperatorLook } from '../pixel/operator.ts';
+import { spotOf } from '../../game/cwn/combat/spots.ts';
 import type { Shown } from './beats.ts';
+import { coverMark, type CoverMark } from './foot-cover.ts';
 import { figureFor, operatorFigure, type FootFigure } from './foot-figure.ts';
-import type { Stander } from './foot-scene.ts';
+import type { Stander } from './foot-cells.ts';
 
 export interface FootFighter {
   id: string;
@@ -21,11 +23,11 @@ export interface FootFighter {
   health: number;
   /** One word for what became of them, such as "dying"; empty while they fight. */
   fate: string;
-  cover: boolean;
+  cover: CoverMark | null;
   defending: boolean;
   /** Everything in one line, for a tooltip and screen readers. */
   detail: string;
-  /** What the picked one's card adds: range, cover, Soak, and loaded guns. */
+  /** What the picked one's card adds: Soak, loaded guns, and the like. */
   notes: string[];
   figure: FootFigure;
   stander: Stander;
@@ -77,6 +79,21 @@ function figureOf(cast: FootCast, c: Combatant, hand: number): FootFigure {
   return figureFor(cast.figures, c, group);
 }
 
+/** Everyone in the fight, or everyone as they were at a moment of a replay. */
+export const asShown = (b: Battle, shown?: ReadonlyMap<string, Shown>): Combatant[] =>
+  !shown
+    ? b.combatants
+    : b.combatants.flatMap((c) => {
+        const then = shown.get(c.id);
+        if (!then) return [];
+        const { spot, ...rest } = then;
+        const now: Combatant = { ...c, ...rest };
+        // The blow that fells someone leaves their cover free.
+        if (spot === undefined || now.status !== 'up') delete now.spot;
+        else now.spot = spot;
+        return [now];
+      });
+
 /** Everyone on foot, crew first; `shown` has them as they were at a moment of a replay. */
 export function footFighters(
   b: Battle,
@@ -84,11 +101,11 @@ export function footFighters(
   focus: Focus,
   shown?: ReadonlyMap<string, Shown>,
 ): FootFighter[] {
-  const there = shown ? b.combatants.filter((c) => shown.has(c.id)) : b.combatants;
-  const all = there.map((c): FootFighter => {
-    const now: Combatant = { ...c, ...shown?.get(c.id) };
-    const chip = chipOf(b, now, []);
-    const figure = figureOf(cast, now, focus.hands[c.id] ?? 0);
+  const spots = b.ground?.spots ?? [];
+  const all = asShown(b, shown).map((c): FootFighter => {
+    const spot = spotOf(b, c);
+    const chip = chipOf(b, c, []);
+    const figure = figureOf(cast, c, focus.hands[c.id] ?? 0);
     const lying = figure.pose === 'fallen' && figure.upright;
     return {
       id: c.id,
@@ -98,24 +115,26 @@ export function footFighters(
       hp: chip.hp,
       maxHp: chip.maxHp,
       health: chip.health,
-      fate: FATE[now.status],
-      cover: now.cover && !chip.out,
-      defending: now.totalDefense && !chip.out,
-      detail: [chip.detail, ...(now.totalDefense && !chip.out ? ['total defense'] : [])].join(
-        ' · ',
-      ),
-      notes: chip.tags,
+      fate: FATE[c.status],
+      cover: chip.out ? null : coverMark(b, c),
+      defending: c.totalDefense && !chip.out,
+      detail: [chip.detail, ...(c.totalDefense && !chip.out ? ['total defense'] : [])].join(' · '),
+      notes: chip.tags.filter((t) => t !== 'cover'),
       figure,
       stander: {
         id: c.id,
         side: c.side,
         // Only a road fight has anyone at extreme range.
-        band: now.band === 'extreme' ? 'far' : now.band,
+        band: c.band === 'extreme' ? 'far' : c.band,
         out: chip.out,
         recent: focus.recent.has(c.id),
         pinned: c.id === focus.actor || c.id === focus.target,
         size: lying ? 1 : figure.size,
         top: lying ? LYING : figure.top,
+        behind:
+          spot && !chip.out
+            ? { spot: spot.id, art: spot.art, order: spots.indexOf(spot) }
+            : undefined,
       },
     };
   });

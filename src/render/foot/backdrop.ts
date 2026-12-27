@@ -1,24 +1,8 @@
-// What stands behind a Chrome fight on foot, painted one art pixel at a time: a street at dusk
-// outdoors, and a service tunnel underground. Pure: the UI supplies the brush.
-import type { Column } from './foot-scene.ts';
-import type { Place } from './foot-sprite.ts';
-
-/** Fills a rectangle of art pixels. */
-export type Brush = (color: string, x: number, y: number, w: number, h: number) => void;
-
-interface Ground {
-  w: number;
-  h: number;
-  /** Where the back wall or the shops meet the floor. */
-  horizon: number;
-  columns: readonly Pick<Column, 'label' | 'x0' | 'x1'>[];
-}
-
-/** A number from 0 to 1 that is always the same for the same place. */
-const chance = (n: number) => {
-  const s = Math.sin(n * 127.1 + 11.7) * 43758.5453;
-  return s - Math.floor(s);
-};
+// What stands behind a Chrome fight on foot, painted one art pixel at a time: a street at dusk, the
+// open wastes, or a service tunnel underground. Pure: the UI supplies the brush.
+import type { GroundPlace } from '../../data/schemas/cwn/index.ts';
+import { wastes } from './backdrop-wastes.ts';
+import { chance, sky, type Brush, type Ground } from './brush.ts';
 
 const SKY = [
   '#1f2745',
@@ -31,18 +15,6 @@ const SKY = [
   '#ff9d6b',
   '#fdc180',
 ];
-
-function sky(brush: Brush, w: number, horizon: number): void {
-  const deep = Math.round(horizon * 0.9);
-  for (let y = 0; y < deep; y++) {
-    const v = (y / deep) * (SKY.length - 1);
-    for (let x = 0; x < w; x++) {
-      const dither = ((x & 1) * 2 + ((x ^ y) & 1)) / 4 + 0.12;
-      const at = Math.floor(v + (v % 1 > 0.55 ? dither : dither * 0.4));
-      brush(SKY[Math.min(SKY.length - 1, at)] as string, x, y, 1, 1);
-    }
-  }
-}
 
 function towers(brush: Brush, w: number, horizon: number): void {
   for (let x = 0, i = 0; x < w; i++) {
@@ -91,7 +63,7 @@ function shop(brush: Brush, x: number, wide: number, top: number, floor: number,
 
 function street(brush: Brush, { w, horizon }: Ground): void {
   brush('#5b3f60', 0, 0, w, horizon);
-  sky(brush, w, horizon);
+  sky(brush, { w, horizon }, SKY);
   const sun = { x: w * 0.53, y: horizon * 0.58, r: Math.round(horizon * 0.17) };
   for (let y = -sun.r; y <= sun.r; y++) {
     const half = Math.round(Math.sqrt(sun.r * sun.r - y * y));
@@ -159,16 +131,34 @@ function tunnel(brush: Brush, { w, horizon }: Ground): void {
   for (let x = 3; x < w; x += 15) brush('#1c1e22', x, horizon + 4, 11, 5);
 }
 
-const ROAD: Record<Place, readonly string[]> = {
+const ROAD: Record<GroundPlace, readonly string[]> = {
   street: ['#2b2632', '#302a37', '#352e3b', '#3a323f'],
+  wastes: ['#4a3830', '#523f35', '#5b473a', '#644f40'],
   tunnel: ['#25272b', '#2a2c30', '#303135', '#35363a'],
 };
-const MELEE: Record<Place, string> = { street: '#5a2a2c', tunnel: '#552a2a' };
+const MELEE: Record<GroundPlace, string> = {
+  street: '#5a2a2c',
+  wastes: '#66332b',
+  tunnel: '#552a2a',
+};
+
+/** The lines between the range bands, and the cracks in the ground. */
+const LINE: Record<GroundPlace, string> = {
+  street: '#75645f',
+  wastes: '#8f7560',
+  tunnel: '#75645f',
+};
+const CRACK: Record<GroundPlace, string> = {
+  street: '#1f1b27',
+  wastes: '#3a2b26',
+  tunnel: '#1f1b27',
+};
+const BACK = { street, wastes, tunnel };
 
 /** Paints the whole scene behind the fighters, with a mark on the ground between the range bands. */
-export function paintBackdrop(brush: Brush, place: Place, ground: Ground): void {
+export function paintBackdrop(brush: Brush, place: GroundPlace, ground: Ground): void {
   const { w, h, horizon, columns } = ground;
-  (place === 'street' ? street : tunnel)(brush, ground);
+  BACK[place](brush, ground);
   const top = horizon + 11;
   for (let y = top; y < h; y++)
     for (let x = 0; x < w; x++) {
@@ -182,17 +172,17 @@ export function paintBackdrop(brush: Brush, place: Place, ground: Ground): void 
       for (let x = melee.x0 + ((melee.x0 + y) & 1); x < melee.x1; x += 2)
         brush(MELEE[place], x, y, 1, 1);
   for (const c of columns.slice(1))
-    for (let y = top + 2; y < h; y += 7) brush('#75645f', c.x0, y, 1, 4);
+    for (let y = top + 2; y < h; y += 7) brush(LINE[place], c.x0, y, 1, 4);
   for (let i = 0; i < w / 22; i++) {
     const x = chance(i + 300) * w;
     const y = top + 4 + chance(i + 400) * (h - top - 10);
-    brush('#1f1b27', x, y, 3 + chance(i) * 7, 1);
-    brush('#1f1b27', x + 3, y + 1, 4, 1);
+    brush(CRACK[place], x, y, 3 + chance(i) * 7, 1);
+    brush(CRACK[place], x + 3, y + 1, 4, 1);
   }
 }
 
 /** The backdrop as pixels, `w` by `h`. */
-export function backdropPixels(place: Place, ground: Ground): Uint8ClampedArray<ArrayBuffer> {
+export function backdropPixels(place: GroundPlace, ground: Ground): Uint8ClampedArray<ArrayBuffer> {
   const { w, h } = ground;
   const rgba = new Uint8ClampedArray(w * h * 4);
   const parsed = new Map<string, [number, number, number]>();

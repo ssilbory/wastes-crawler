@@ -1,7 +1,8 @@
 // Where a shot leaves a figure on foot and where it lands (foot-scene.ts). Pure.
 import { DROP } from './foot-art.ts';
 import type { FootFigure } from './foot-figure.ts';
-import { PIXEL, type Standing } from './foot-scene.ts';
+import type { Standing } from './foot-scene.ts';
+import { PIXEL } from './foot-shape.ts';
 
 export interface Point {
   x: number;

@@ -4,6 +4,7 @@ import type {
   CwnData,
   CyberRules,
   DroneRules,
+  FightGrounds,
   MagicRules,
   ModRules,
   OperatorItem,
@@ -170,6 +171,8 @@ export interface ChromeRules {
   vehicles: VehicleRules;
   magic: MagicRules;
   mods: ModRules;
+  /** The cover on the ground of a fight on foot. */
+  grounds: FightGrounds;
 }
 
 export function evaluateOperator(

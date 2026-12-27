@@ -50,12 +50,12 @@ test('lists moves for the one acting, and keeps each order on its own key', asyn
   expect(await keysShown(page)).toEqual(['5', '6', '7', '8']);
   await page.keyboard.press('7');
   await pass(page);
-  // Cover can't be taken twice: its row goes, and no other takes its key.
-  await expect(figure(page, 'Ana')).toHaveAttribute('title', /in cover/);
+  // The best cover in reach is taken: its row goes, and no other takes its key.
+  await expect(figure(page, 'Ana')).toHaveAttribute('title', /heavy cover: /);
   expect(await keysShown(page)).toEqual(['5', '6', '8']);
   await page.keyboard.press('7');
   await pass(page);
-  await expect(page.getByRole('alert')).toHaveText('Take cover: The Move action is spent.');
+  await expect(page.getByRole('alert')).toHaveText('Take cover: No better cover in reach.');
   // The keys work whichever list shows.
   await page.keyboard.press('1');
   await pass(page);
@@ -188,9 +188,9 @@ async function everyone(page: Page): Promise<Set<string>> {
 const crowding = (page: Page) =>
   page.evaluate(() => {
     const found: string[] = [];
-    const boxes = [...document.querySelectorAll('.foot-plate, .foot-more-here')].map(
-      (el) => [el.textContent, el.getBoundingClientRect()] as const,
-    );
+    const boxes = [
+      ...document.querySelectorAll('.foot-plate, .foot-more-here, .foot-free-tag'),
+    ].map((el) => [el.textContent, el.getBoundingClientRect()] as const);
     boxes.forEach(([a, r], i) =>
       boxes.slice(i + 1).forEach(([b, q]) => {
         const over = r.left < q.right - 1 && q.left < r.right - 1;

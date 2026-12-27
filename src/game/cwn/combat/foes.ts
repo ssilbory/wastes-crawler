@@ -25,6 +25,7 @@ export function npcWeaponRecord(data: CwnData, name: string): CwnWeapon | undefi
 
 /** An SRD stat block as a foe (5.3.0 to 5.6.0); damage on its weapon lines already has bonuses. */
 export function npcCombatant(data: CwnData, npc: Npc, index: number, band: Band): Combatant {
+  const linked = npc.traits.some((t) => t.name.startsWith('Gunlink'));
   const weapons: CombatWeapon[] = npc.weapons
     .filter((w) => !/grenade|frag/i.test(w.name))
     .map((w) => {
@@ -51,6 +52,7 @@ export function npcCombatant(data: CwnData, npc: Npc, index: number, band: Band)
         magazine: w.magazine,
         loaded: w.magazine,
         quickReload: record?.quickReload ?? false,
+        ...(linked && record?.category === 'firearm' && { gunlink: true }),
       };
     });
   return {

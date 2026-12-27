@@ -1,7 +1,9 @@
+import type { GroundPlace } from '../../../data/schemas/cwn/index.ts';
 import { backdropPixels } from '../../../render/foot/backdrop.ts';
 import type { FootFigure } from '../../../render/foot/foot-figure.ts';
-import { PIXEL, type FootScene, type Standing } from '../../../render/foot/foot-scene.ts';
-import { bakeFigure, type Place } from '../../../render/foot/foot-sprite.ts';
+import type { FootScene, Piece, Standing } from '../../../render/foot/foot-scene.ts';
+import { PIXEL } from '../../../render/foot/foot-shape.ts';
+import { bakeFigure, bakePiece, type Baked } from '../../../render/foot/foot-sprite.ts';
 import { rasterize } from '../../world/pixel-raster.ts';
 
 /** The rings and outlines of whoever acts and whoever is aimed at. */
@@ -32,13 +34,11 @@ interface Figure {
 const figures = new Map<string, Figure>();
 let behind: { key: string; image: HTMLCanvasElement } | null = null;
 
-function figureImage(d: Drawn, place: Place): Figure {
-  const { figure, standing, struck } = d;
-  const flip = standing.side === 'enemy';
-  const key = JSON.stringify([figure, standing.size, flip, struck, place]);
+/** A drawing kept for the next time it's wanted. */
+function kept(key: string, bake: () => Baked): Figure {
   let drawn = figures.get(key);
   if (!drawn) {
-    const baked = bakeFigure(figure, standing.size, { flip, struck, place }, rasterize);
+    const baked = bake();
     drawn = { image: sheet(baked.rgba, baked.width, baked.height), foot: baked.foot };
     // Every pose and weapon of a long fight adds to it.
     if (figures.size > 300) figures.clear();
@@ -47,7 +47,53 @@ function figureImage(d: Drawn, place: Place): Figure {
   return drawn;
 }
 
-function backdrop(scene: FootScene, w: number, h: number, place: Place): HTMLCanvasElement {
+function figureImage(d: Drawn, place: GroundPlace): Figure {
+  const { figure, standing, struck } = d;
+  const flip = standing.side === 'enemy';
+  const key = JSON.stringify([figure, standing.size, flip, struck, place]);
+  return kept(key, () => bakeFigure(figure, standing.size, { flip, struck, place }, rasterize));
+}
+
+/** A piece of cover over whoever is behind it, with a line around it when it's picked. */
+function drawPiece(
+  ctx: CanvasRenderingContext2D,
+  { art, size, ...at }: Piece,
+  { flip, place, picked }: { flip: boolean; place: GroundPlace; picked: boolean },
+) {
+  const { image, foot } = kept(JSON.stringify([art, size, flip, place]), () =>
+    bakePiece(art, size, { flip, place }, rasterize),
+  );
+  const x = Math.round(at.x / PIXEL);
+  const y = Math.round(at.y / PIXEL);
+  ctx.fillStyle = 'rgba(8,5,12,.55)';
+  ctx.fillRect(x - Math.round(image.width * 0.46), y - 1, Math.round(image.width * 0.92), 2);
+  if (picked) outline(ctx, image, x - foot.x, y - foot.y, MARKS.acting, size > 44 ? 2 : 1);
+  ctx.drawImage(image, x - foot.x, y - foot.y);
+}
+
+/** Someone with their shadow, and a ring and an outline if they act or are aimed at. */
+function drawFigure(ctx: CanvasRenderingContext2D, d: Drawn, place: GroundPlace, thick: number) {
+  const { image, foot } = figureImage(d, place);
+  const x = Math.round(d.standing.x / PIXEL);
+  const y = Math.round(d.standing.y / PIXEL);
+  const u = (d.standing.size * d.figure.size) / 48;
+  const wide = d.figure.pose === 'fallen' ? 21 : 17;
+  ctx.fillStyle = 'rgba(8,5,12,.55)';
+  ctx.beginPath();
+  ctx.ellipse(x, y - 1, wide * u, 3.4 * u, 0, 0, 7);
+  ctx.fill();
+  if (d.mark) {
+    ctx.strokeStyle = MARKS[d.mark];
+    ctx.lineWidth = thick;
+    ctx.beginPath();
+    ctx.ellipse(x, y - 1, (wide + 4) * u, 5 * u, 0, 0, 7);
+    ctx.stroke();
+    outline(ctx, image, x - foot.x, y - foot.y, MARKS[d.mark], thick);
+  }
+  ctx.drawImage(image, x - foot.x, y - foot.y);
+}
+
+function backdrop(scene: FootScene, w: number, h: number, place: GroundPlace): HTMLCanvasElement {
   const columns = scene.columns.map((c) => ({
     label: c.label,
     x0: Math.round(c.x0 / PIXEL),
@@ -82,35 +128,31 @@ function outline(
       if (Math.abs(dx) + Math.abs(dy) <= by) ctx.drawImage(flat, x + dx, y + dy);
 }
 
-/** Draws the street or tunnel and everyone in it, the farthest first. */
+/**
+ * Draws the ground, the cover on it, and everyone in the fight, the farthest first and each piece
+ * over whoever is behind it. `picked` is the free spot picked.
+ */
 export function paintScene(
   canvas: HTMLCanvasElement,
   scene: FootScene,
-  place: Place,
+  place: GroundPlace,
   drawn: readonly Drawn[],
+  picked: string | null,
 ): void {
   const ctx = canvas.getContext('2d');
   if (!ctx || canvas.width === 0 || canvas.height === 0) return;
   ctx.drawImage(backdrop(scene, canvas.width, canvas.height, place), 0, 0);
-  for (const d of [...drawn].sort((a, b) => a.standing.y - b.standing.y)) {
-    if (d.gone) continue;
-    const { image, foot } = figureImage(d, place);
-    const x = Math.round(d.standing.x / PIXEL);
-    const y = Math.round(d.standing.y / PIXEL);
-    const u = (d.standing.size * d.figure.size) / 48;
-    const wide = d.figure.pose === 'fallen' ? 21 : 17;
-    ctx.fillStyle = 'rgba(8,5,12,.55)';
-    ctx.beginPath();
-    ctx.ellipse(x, y - 1, wide * u, 3.4 * u, 0, 0, 7);
-    ctx.fill();
-    if (d.mark) {
-      ctx.strokeStyle = MARKS[d.mark];
-      ctx.lineWidth = scene.size > 44 ? 2 : 1;
-      ctx.beginPath();
-      ctx.ellipse(x, y - 1, (wide + 4) * u, 5 * u, 0, 0, 7);
-      ctx.stroke();
-      outline(ctx, image, x - foot.x, y - foot.y, MARKS[d.mark], scene.size > 44 ? 2 : 1);
-    }
-    ctx.drawImage(image, x - foot.x, y - foot.y);
-  }
+  const people = drawn.map((d) => ({
+    y: d.standing.piece?.y ?? d.standing.y,
+    draw: () => {
+      if (!d.gone) drawFigure(ctx, d, place, scene.size > 44 ? 2 : 1);
+      const { piece, side } = d.standing;
+      if (piece) drawPiece(ctx, piece, { flip: side === 'enemy', place, picked: false });
+    },
+  }));
+  const free = scene.free.map(({ piece, side, spot }) => ({
+    y: piece.y,
+    draw: () => drawPiece(ctx, piece, { flip: side === 'enemy', place, picked: spot === picked }),
+  }));
+  for (const { draw } of [...free, ...people].sort((a, b) => a.y - b.y)) draw();
 }

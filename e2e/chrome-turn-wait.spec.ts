@@ -13,16 +13,16 @@ import {
   stopClock,
   skirmish,
 } from './chrome-turns.ts';
-import { expectNoScroll } from './no-scroll.ts';
+import { expectFitsNow } from './no-scroll.ts';
 import { largeText } from './settings.ts';
 
 // The wait before a finished turn ends by itself in a Chrome fight, and what stops it (Sam's ask,
 // 2026-12-25).
-/** The fit check, which waits for two frames, with the clock let on for them. */
+/** The fit check, with the clock moved on by the frames a page takes to be measured and cut. */
 async function fits(page: Page, where: string) {
-  const checked = expectNoScroll(page, where);
-  for (let n = 0; n < 8; n++) await pass(page, 20);
-  await checked;
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  for (let n = 0; n < 3; n++) await pass(page, 20);
+  await expectFitsNow(page, where);
 }
 
 test('waits before it ends a turn with a Move left, and says so once', async ({ page }) => {

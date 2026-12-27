@@ -11,6 +11,7 @@ import type {
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
 import type { Rng } from '../../../rules/rng.ts';
+import { layGround } from '../combat/ground.ts';
 import { startBattle } from '../combat/round.ts';
 import { base } from '../combat/setup.ts';
 import type { Battle, Combatant, CombatWeapon } from '../combat/types.ts';
@@ -158,7 +159,7 @@ export function beginCrawlFight(ctx: WastesContext, w: WastesWorld, rng: Rng): B
   );
   b.access = { ...w.access };
   b.warden = wardenOf(ctx, (w.crawl as Crawl).site);
-  return b;
+  return layGround(b, rng, ctx.rules.grounds, 'tunnel', fight.rung);
 }
 
 /**

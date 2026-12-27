@@ -3,6 +3,7 @@ import { fitName, nameParts } from '../../../render/chip-name.ts';
 import type { FootScene, Standing } from '../../../render/foot/foot-scene.ts';
 import type { FootFighter } from '../../../render/foot/foot-view.ts';
 import { hpLevel } from '../../../render/hp-level.ts';
+import { CoverBadge } from './CoverBadge.tsx';
 import type { Mark } from './FootScene.tsx';
 import { textWidth } from './text-width.ts';
 
@@ -10,16 +11,6 @@ import { textWidth } from './text-width.ts';
 const NAME = { full: 14, mid: 13, small: 11.4 };
 const AROUND = { full: 13, mid: 11, small: 7 };
 const BADGE = { full: 36, mid: 34, small: 0 };
-
-/** The shield in a corner of a plate, with what cover takes off a shot's roll (2.4.6). */
-export const CoverBadge = () => (
-  <span class="foot-shield" title="In cover">
-    <svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
-      <path fill="currentColor" d="M1 1h10v5h-1v2H9v1H8v1H7v1H5v-1H4V9H3V8H2V6H1z" />
-    </svg>
-    −2
-  </span>
-);
 
 /** Someone in the fight: their plate over their figure, all of it one press to pick them. */
 export function Plate(props: {
@@ -37,6 +28,9 @@ export function Plate(props: {
   const { stem, no } = nameParts(
     fitName(f.short, (name) => textWidth(name, NAME[props.room] * text) <= width),
   );
+  const badge = f.cover && <CoverBadge of={f.cover} />;
+  // Little plates have no room for it.
+  const low = props.room === 'small';
   const inner = (
     <>
       <span class="foot-plate" style={{ height: plate.h }} data-box>
@@ -45,7 +39,7 @@ export function Plate(props: {
             <span>{stem}</span>
             {no && <span> {no}</span>}
           </span>
-          {f.cover && <CoverBadge />}
+          {!low && badge}
         </span>
         <span class="foot-plate-line">
           {f.fate ? (
@@ -62,6 +56,7 @@ export function Plate(props: {
           )}
         </span>
       </span>
+      {low && badge}
       {f.defending && <span class="foot-guard" title="Total defense" aria-hidden="true" />}
       {props.children}
     </>

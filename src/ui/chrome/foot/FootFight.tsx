@@ -6,11 +6,18 @@ import type { Battle } from '../../../game/cwn/combat/types.ts';
 import type { BattleEffects } from '../../../render/fight-cues.ts';
 import { shownAt, type Beat } from '../../../render/foot/beats.ts';
 import { handIndex, handsOf } from '../../../render/foot/foot-hands.ts';
-import { reasonText, rowForKey, shownRows, type Picked } from '../../../render/foot/foot-orders.ts';
-import { foesInReach, nextAim, pressOn, stillPicked } from '../../../render/foot/foot-pick.ts';
-import { footFighters, shortName } from '../../../render/foot/foot-view.ts';
+import { freeSpots, mostPieces } from '../../../render/foot/foot-cover.ts';
+import { rowForKey, shownRows } from '../../../render/foot/foot-list.ts';
+import { reasonText, type Picked } from '../../../render/foot/foot-orders.ts';
+import {
+  canTake,
+  foesInReach,
+  nextAim,
+  pressOn,
+  stillPicked,
+} from '../../../render/foot/foot-pick.ts';
+import { asShown, footFighters, shortName } from '../../../render/foot/foot-view.ts';
 import { FOOT_FIGHT_KEYS, footFightKey } from '../../../render/key-help.ts';
-import { operatorLook } from '../../../render/pixel/operator.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { isShortcut } from '../../keys.ts';
 import { useMedia } from '../../media.ts';
@@ -28,15 +35,18 @@ import { FootMore } from './FootMore.tsx';
 import { FootPanel, TellingPanel } from './FootPanel.tsx';
 import { FootScene } from './FootScene.tsx';
 import { FootStrip, TellingStrip } from './FootStrip.tsx';
+import { looksOf } from './looks.ts';
 import { useReplay } from './use-replay.ts';
 import '../battle.css';
 import '../turn-row.css';
 import '../operator-portrait.css';
 import './foot-screen.css';
 import './foot-scene.css';
+import './foot-plate.css';
 import './foot-panel.css';
 import './foot-orders.css';
 import './foot-phone.css';
+import './foot-phone-orders.css';
 
 /** The scene over the orders, or beside them on a phone held sideways. */
 const SHAPE = { stacked: 'wide', split: 'wide', tall: 'upright', side: 'sideways' } as const;
@@ -70,10 +80,16 @@ export function FootFight(props: {
   const { actorId, current, live, flow, lines, setMessage } = fight;
   const { told } = replay;
   const [target, setTarget] = useState<string | undefined>();
-  const [picking, setPicking] = useState<{ actor: string | null; picked: Picked | null }>({
-    actor: null,
-    picked: null,
-  });
+  const [picking, setPicking] = useState<{
+    actor: string | null;
+    round: number;
+    picked: Picked;
+  } | null>(null);
+  // A spot is picked for the move at hand, and not for a later turn.
+  const kept =
+    picking?.actor === actorId && (picking.picked.kind !== 'spot' || picking.round === battle.round)
+      ? picking.picked
+      : null;
   /** The weapon each operator has in hand, kept for the fight: only the player changes it. */
   const [held, setHeld] = useState<Readonly<Record<string, string>>>({});
   const [more, setMore] = useState(false);
@@ -90,29 +106,24 @@ export function FootFight(props: {
   const aimed = foes.find((c) => c.id === target) ?? foes[0];
   const hands = current ? handsOf(current) : [];
   const hand = handIndex(hands, held[actorId ?? '']);
-  const picked: Picked = current
-    ? stillPicked(battle, current, picking.actor === actorId ? picking.picked : null, aimed)
-    : { kind: 'self' };
+  const picked: Picked = current ? stillPicked(battle, current, kept, aimed) : { kind: 'self' };
   const pick = (to: Picked) => {
     setMessage(null);
     if (to.kind === 'foe') setTarget(to.id);
-    setPicking({ actor: actorId, picked: to });
+    setPicking({ actor: actorId, round: battle.round, picked: to });
   };
   const rows = current ? shownRows(battle, current, picked, aimed, hand, most) : [];
   const onAct = (a: Action) => {
     const { taken, own: beat } = replay.giving(() => fight.onAct(a));
     if (!taken) return;
+    if (picking?.picked.kind === 'spot') setPicking(null);
     setMore(false);
     setOwn({ beat, stamp: fight.stamp + 1 });
   };
 
   const beat = told?.beats[told.at] ?? null;
-  const looks = new Map(
-    props.operators.flatMap((o) => {
-      const c = battle.combatants.find((x) => x.id === o.id);
-      return c ? [[o.id, operatorLook(cwn, { ...o, hp: Math.max(0, c.hp), maxHp: c.maxHp })]] : [];
-    }),
-  );
+  const looks = looksOf(battle, props.operators);
+  const then = told ? shownAt(battle, told.beats, told.at, told.before) : undefined;
   const fighters = footFighters(
     battle,
     { figures, npcs: cwn.npcs, looks },
@@ -124,7 +135,7 @@ export function FootFight(props: {
         battle.combatants.map((c) => [c.id, handIndex(handsOf(c), held[c.id])]),
       ),
     },
-    told ? shownAt(battle, told.beats, told.at, told.before) : undefined,
+    then,
   );
   const fighter = (id: string | undefined) => fighters.find((f) => f.id === id) ?? null;
   const shortOf = (id: string) => {
@@ -222,7 +233,12 @@ export function FootFight(props: {
       )}
       <FootScene
         fighters={fighters}
-        place={props.underground ? 'tunnel' : 'street'}
+        place={battle.ground?.place ?? (props.underground ? 'tunnel' : 'street')}
+        free={freeSpots(battle, asShown(battle, then))}
+        pieces={mostPieces(battle)}
+        spot={picked.kind === 'spot' && !told ? picked.id : null}
+        canTake={(spot) => current !== undefined && canTake(battle, current, spot)}
+        onSpot={(id) => pick({ kind: 'spot', id })}
         actor={current?.id ?? null}
         target={battle.winner ? null : (aimed?.id ?? null)}
         canPick={(f) => current !== undefined && pressOn(battle, current, f.id) !== null}
@@ -238,14 +254,15 @@ export function FootFight(props: {
         <FootPanel
           actor={current}
           short={shortOf(current.id)}
-          picked={picked.kind === 'self' ? null : fighter(picked.id)}
+          picked={picked.kind === 'self' || picked.kind === 'spot' ? null : fighter(picked.id)}
+          self={picked.kind === 'self'}
           aimed={fighter(aimed?.id)}
           phone={phone}
           hands={hands}
           hand={hand}
           rows={rows}
           onSelf={() => pick({ kind: 'self' })}
-          onFoe={() => picked.kind === 'self' && aimed && pick({ kind: 'foe', id: aimed.id })}
+          onFoe={() => picked.kind !== 'foe' && aimed && pick({ kind: 'foe', id: aimed.id })}
           onHand={takeUp}
           onAct={onAct}
           onMore={() => setMore(true)}

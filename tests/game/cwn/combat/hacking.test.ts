@@ -72,8 +72,10 @@ describe('hacking machines in a fight (CWN 4.2.2, 4.3.4; Sam’s calls)', () => 
     expect(act(b, s([1, 1]), { kind: 'hack', actor: 'h', verb: 'glitch', target: 'm' })).toBeNull();
     expect(b.log.at(-1)).toBe("h's Glitch Drone bounces off m.");
     nth(b.combatants, 0).mainUsed = false;
+    m.spot = 'enemy-1';
     act(b, s(), { kind: 'hack', actor: 'h', verb: 'glitch', target: 'm' });
     expect([m.status, m.glitchedUntil, b.programs.length]).toEqual(['disabled', 5, 1]);
+    expect(m.spot).toBeUndefined();
     b.round = 5;
     endPrograms(b);
     expect(m.status).toBe('disabled');
@@ -122,7 +124,10 @@ describe('hacking machines in a fight (CWN 4.2.2, 4.3.4; Sam’s calls)', () => 
   it('hijacks a machine: a free command now, then one a Main action, and it keeps at it', () => {
     const { b, m, g } = setup();
     m.weapons = [weapon({ hit: 20 })];
+    m.spot = 'enemy-1';
     act(b, s(), { kind: 'hack', actor: 'h', verb: 'hijack', target: 'm', order: 'g' });
+    // A spot is its side's: gone over, it holds none.
+    expect(m.spot).toBeUndefined();
     expect([m.side, m.hijackedBy, m.order]).toEqual(['party', 'h', 'g']);
     expect(g.hp).toBeLessThan(100);
     expect(whyNot(b, { kind: 'command', actor: 'h', machine: 'm', target: 'g' })).toBe(

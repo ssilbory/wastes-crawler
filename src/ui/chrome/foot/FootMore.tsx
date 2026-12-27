@@ -4,6 +4,7 @@ import type { Battle, Combatant } from '../../../game/cwn/combat/types.ts';
 import { targets } from '../../../render/cwn-commands.ts';
 import { machinesOf } from '../../../render/cwn-hacking.ts';
 import {
+  coverShown,
   defaultOrders,
   droneRows,
   kitShown,
@@ -23,7 +24,7 @@ import { WandOrders } from '../WandOrders.tsx';
 import { OrderRows } from './OrderRows.tsx';
 
 /**
- * Everything the short list of orders leaves out, a kind to a tab: gear, drones, hacking, spells and
+ * Everything the short list of orders leaves out, a kind to a tab: gear, cover, drones, hacking, spells and
  * wands, spirits, and arts. It closes once an order is given, and says why if one is refused.
  */
 export function FootMore(props: {
@@ -100,6 +101,7 @@ export function FootMore(props: {
               )}
             </>
           )}
+          {shown === 'cover' && <OrderRows rows={coverShown(b, c)} onAct={onAct} />}
           {shown === 'drones' && (
             <>
               {aim}
