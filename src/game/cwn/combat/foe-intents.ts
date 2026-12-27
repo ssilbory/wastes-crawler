@@ -18,6 +18,8 @@ export type Intent =
   | { kind: 'reload'; weapon: number }
   | { kind: 'move' }
   | { kind: 'cover' };
+/** One that is meant for someone. */
+type Fight = Extract<Intent, { target: string }>;
 
 const find = (b: Battle, id: string) => b.combatants.find((c) => c.id === id) as Combatant;
 
@@ -80,9 +82,27 @@ export function problem(b: Battle, c: Combatant, i: Intent): string | null {
       return `${t.name} has no spell to end`;
     return whyNot(b, i.does);
   }
+  return reached(b, c, i) ?? idleProblem(b, c, i);
+}
+
+/** Why a foe can't reload, move, or take cover. */
+function idleProblem(b: Battle, c: Combatant, i: Exclude<Intent, Fight>) {
   if (i.kind === 'reload') return whyNot(b, { kind: 'reload', actor: c.id, weapon: i.weapon });
   if (i.kind === 'move') return moves(c) > 0 ? null : 'it can’t move';
+  if (c.band === 'melee') return 'it’s in melee';
+  if (held(c)) return 'it can’t move';
+  if (c.moveUsed) return 'it has no move left';
   return coverFor(b, c) ? null : 'there’s no cover left';
+}
+
+/**
+ * What a foe with no one to fight meant to do is off once it has someone, though an empty gun is
+ * still worth reloading unless it has been met in melee and can fight there.
+ */
+function reached(b: Battle, c: Combatant, i: Intent): string | null {
+  if (i.kind === 'reload' && !(engaged(b, c) && (magicOf(b, c) ?? bestAttack(b, c)))) return null;
+  const now = fight(b, c);
+  return now ? `${find(b, now.target).name} has come within reach` : null;
 }
 
 /** The better cover a foe could step into in its band now, if any. */
@@ -90,13 +110,13 @@ export const coverFor = (b: Battle, c: Combatant) =>
   c.moveUsed || held(c) || c.band === 'melee' ? undefined : betterSpot(b, c, true);
 
 /** Someone to close with and strike. */
-function rush(b: Battle, c: Combatant): Intent | null {
+function rush(b: Battle, c: Combatant): Fight | null {
   const prey = bestPrey(b, { ...c, band: 'melee' }, met(b, c) ? 'melee' : 'close');
   return prey && !rushProblem(b, c, prey) ? { kind: 'rush', target: prey.id } : null;
 }
 
 /** The best attack from here, then after a quick reload, then from the close band. */
-function shoot(b: Battle, c: Combatant): Intent | null {
+function shoot(b: Battle, c: Combatant): Fight | null {
   const full = c.weapons.map((w) => (w.quickReload ? { ...w, loaded: w.magazine } : w));
   for (const from of [c, { ...c, weapons: full }, { ...c, band: 'close' as const }]) {
     const a = bestAttack(b, from);
@@ -122,8 +142,8 @@ function ready(b: Battle, c: Combatant): Intent | null {
   return list.find((i) => problem(b, c, i) === null) ?? null;
 }
 
-/** What a foe would do now with the actions it has left, or null for nothing. */
-export function intentOf(b: Battle, c: Combatant): Intent | null {
+/** Whom a foe would use magic on, rush, or shoot now, by its role. */
+function fight(b: Battle, c: Combatant): Fight | null {
   const magic = magicOf(b, c);
   if (magic)
     return {
@@ -131,5 +151,8 @@ export function intentOf(b: Battle, c: Combatant): Intent | null {
       target: magic.kind === 'banish' ? magic.spirit : magic.target,
       does: magic,
     };
-  return (roleOf(c).fights === 'rusher' ? rush(b, c) : null) ?? shoot(b, c) ?? ready(b, c);
+  return (roleOf(c).fights === 'rusher' ? rush(b, c) : null) ?? shoot(b, c);
 }
+
+/** What a foe would do now with the actions it has left, or null for nothing. */
+export const intentOf = (b: Battle, c: Combatant): Intent | null => fight(b, c) ?? ready(b, c);

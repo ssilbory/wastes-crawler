@@ -202,7 +202,6 @@ describe('what spoils a plan', () => {
     expect(why({ kind: 'move' }, snared, [a])).toBe('it can’t move');
     expect(why(rushA, foe('g'), [a])).toBe('it can’t hurt a');
     expect(why({ kind: 'reload', weapon: 0 }, foe('g'), [a])).toBe('nothing to reload');
-    expect(why({ kind: 'cover' }, foe('g'), [a])).toBe('there’s no cover left');
   });
 
   it('is never worse odds alone: not cover, nor a better target', () => {

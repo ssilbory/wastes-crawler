@@ -88,7 +88,7 @@ export function beatsOf(b: Battle, from: number, before: Before): Beat[] {
     const last = !events.slice(i + 1).some((x) => x.target === e.target);
     const hp = last ? t.hp : (left.get(t.id) ?? t.maxHp) - (hurt ? e.amount : 0);
     left.set(t.id, hp);
-    const fell = last && t.status !== 'up' && before.get(t.id)?.status === 'up';
+    const fell = last && t.status !== 'up' && (before.get(t.id)?.status ?? 'up') === 'up';
     return {
       actor: a.id,
       target: t.id,
@@ -107,7 +107,7 @@ export function beatsOf(b: Battle, from: number, before: Before): Beat[] {
 /**
  * Everyone as they look at one beat of a replay: where they were as it landed, or, where the battle
  * kept no such record, moved once they have attacked; hurt as each blow lands, and down with the last
- * one. Whoever joined since `before` isn't there yet.
+ * one. Whoever joined since `before` is there from the first blow that found them in the fight.
  */
 export function shownAt(
   b: Battle,
@@ -119,22 +119,30 @@ export function shownAt(
   const where = told.at(-1)?.where;
   const out = new Map<string, Shown>();
   for (const c of b.combatants) {
-    const was = before.get(c.id);
-    if (!was) continue;
     const now = shownOf(c);
+    const there = where?.[c.id];
+    const was = before.get(c.id) ?? (there && fresh(c, beats));
+    if (!was) continue;
     const acted = told.some((x) => x.actor === c.id);
     const hits = told.filter((x) => x.target === c.id);
     const done = hits.length > 0 && !beats.slice(at + 1).some((x) => x.target === c.id);
     out.set(c.id, {
-      side: was.side,
+      side: there?.side ?? was.side,
       hp: hits.at(-1)?.hp ?? was.hp,
       status: done ? now.status : was.status,
-      ...placeOf(where?.[c.id], acted ? now : was),
+      ...placeOf(there, acted ? now : was),
       totalDefense: was.totalDefense,
     });
   }
   return out;
 }
+
+/** Someone as they came into the fight: whole, if any blow told hurts them. */
+const fresh = (c: Combatant, beats: readonly Beat[]): Shown => ({
+  ...shownOf(c),
+  ...{ status: 'up', totalDefense: false },
+  hp: beats.some((x) => x.target === c.id) ? c.maxHp : c.hp,
+});
 
 const placeOf = (there: Place | undefined, { band, cover, spot }: Shown) =>
   there ? { band: there.band, cover, spot: there.spot } : { band, cover, spot };

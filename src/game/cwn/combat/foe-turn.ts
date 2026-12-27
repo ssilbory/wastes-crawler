@@ -73,7 +73,8 @@ export function takeCover(b: Battle, c: Combatant, i: Intent | null, tryAct: Try
   if (spot) tryAct({ kind: 'take-spot', actor: c.id, spot: spot.id });
 }
 
-const mind = (b: Battle, c: Combatant, i: Intent | null): void => {
+/** Settles what a foe has in mind now, or that it has nothing. */
+export const mind = (b: Battle, c: Combatant, i: Intent | null): void => {
   const others = Object.entries(b.plans ?? {}).filter(([id]) => id !== c.id);
   b.plans = Object.fromEntries(i ? [...others, [c.id, i]] : others);
 };

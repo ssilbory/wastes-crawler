@@ -132,7 +132,7 @@ export function FootFight(props: {
       ),
     },
     then,
-    beat && then ? plansThen(beat, then) : live ? plansNow(battle) : undefined,
+    told && beat && then ? plansThen(beat, then, told.meant) : live ? plansNow(battle) : undefined,
   );
   const fighter = (id: string | undefined) => fighters.find((f) => f.id === id) ?? null;
   const shortOf = (id: string) => {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { plansNow } from '../../../game/cwn/combat/foe-plans.ts';
 import type { Battle } from '../../../game/cwn/combat/types.ts';
 import { tellDelay } from '../../../game/settings.ts';
 import { beatsOf, snapshot, type Beat, type Before } from '../../../render/foot/beats.ts';
@@ -10,6 +11,8 @@ import type { Teller } from '../use-fight.ts';
 export interface Telling {
   beats: readonly Beat[];
   before: Before;
+  /** What the foes meant to do as the crew's orders ended. */
+  meant: ReturnType<typeof plansNow>;
   at: number;
   /** The round it was played in. */
   round: number;
@@ -89,9 +92,10 @@ export function useReplay(battle: Battle, ended: () => void): Replay {
       const now = startNow();
       const { before, from } = order.current ?? now;
       const { round } = battle;
+      const meant = plansNow(battle);
       turn();
       if (beatsOf(battle, now.from, now.before).length === 0 || beatTime() === 0) return;
-      setTold({ beats: beatsOf(battle, from, before), before, at: 0, round });
+      setTold({ beats: beatsOf(battle, from, before), before, meant, at: 0, round });
     },
     giving: (give) => {
       const { before, from } = (order.current = startNow());

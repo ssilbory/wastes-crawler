@@ -81,9 +81,12 @@ describe('plans in a turn being told', () => {
   });
   const shot: Intent = { kind: 'shoot', target: 'mara', weapon: 0 };
   const rush: Intent = { kind: 'rush', target: 'mara' };
+  const meant = (spoiled: string | null) =>
+    new Map<string, Plan>([['f', { intent: shot, spoiled }]]);
   const spoiled = (plan: Intent, mara: Partial<Shown>, more: [string, Shown][] = []) => {
     const beat = { actor: 'other', plans: { f: plan, other: shot } } as unknown as Beat;
-    const plans: Map<string, Plan> = plansThen(beat, new Map([['mara', then(mara)], ...more]));
+    const shown = new Map([['mara', then(mara)], ...more]);
+    const plans = plansThen(beat, shown, meant(null));
     // Whoever is attacking is doing it, whatever it does to the target.
     expect(plans.get('other')?.spoiled).toBeNull();
     return plans.get('f')?.spoiled ?? null;
@@ -107,8 +110,14 @@ describe('plans in a turn being told', () => {
     expect(spoiled(shot, { band: 'far' })).toBeNull();
   });
 
+  it('stay off if the crew’s orders had spoiled them, and gone if they had ended them', () => {
+    const beat = { actor: 'other', plans: { f: shot, gone: shot } } as unknown as Beat;
+    const plans = plansThen(beat, new Map([['mara', then({})]]), meant('Mara is out of reach'));
+    expect([...plans]).toEqual([['f', { intent: shot, spoiled: 'Mara is out of reach' }]]);
+  });
+
   it('are none in a fight that keeps none', () => {
-    expect(plansThen({ actor: 'f' } as Beat, new Map())).toEqual(new Map());
+    expect(plansThen({ actor: 'f' } as Beat, new Map(), new Map())).toEqual(new Map());
   });
 });
 

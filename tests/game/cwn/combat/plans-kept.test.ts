@@ -1,8 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { autoTurn, finishTurn, toPartyTurn } from '../../../../src/game/cwn/combat/ai.ts';
+import { closesForMelee } from '../../../../src/game/cwn/combat/engage.ts';
 import type { Intent } from '../../../../src/game/cwn/combat/foe-intents.ts';
 import { plansNow } from '../../../../src/game/cwn/combat/foe-plans.ts';
+import { magicOf } from '../../../../src/game/cwn/combat/foe-magic.ts';
 import { layGround } from '../../../../src/game/cwn/combat/ground.ts';
+import { roleOf } from '../../../../src/game/cwn/combat/roles.ts';
+import { bestAttack, bestStrike } from '../../../../src/game/cwn/combat/targeting.ts';
 import type { Battle, Combatant } from '../../../../src/game/cwn/combat/types.ts';
 import { BANDS } from '../../../../src/rules/cwn/bands.ts';
 import { createRng, type Rng } from '../../../../src/rules/rng.ts';
@@ -24,17 +28,56 @@ interface Turn {
   struck: string[];
 }
 
+/** Turns in which a foe that could attack didn't, or a rusher held back a blow it could strike. */
+const idle: { crew: string; who: string; plan: Intent | undefined; log: string[] }[] = [];
+
+const others = (b: Battle) => b.combatants.filter((x) => x.side === 'party' && x.status === 'up');
+/** Whether a foe could attack this turn: from here, from close, or by closing with someone. */
+function canFight(b: Battle, c: Combatant): boolean {
+  if (magicOf(b, c) || bestAttack(b, c)) return true;
+  const held = c.fixed || c.spell.snared;
+  if (c.band === 'far' && !held && bestAttack(b, { ...c, band: 'close' })) return true;
+  if (roleOf(c).fights !== 'rusher' || held || c.band === 'far') return false;
+  const inMelee = others(b).filter((x) => x.band === 'melee');
+  const prey = inMelee.length > 0 || !closesForMelee(c) ? inMelee : others(b);
+  return prey.some(
+    (x) => x.band !== 'far' && bestStrike(b, { ...c, band: 'melee' }, { ...x, band: 'melee' }),
+  );
+}
+
+/** Magic used, or a turn lost to a spell, a program, or a spirit, as the log tells it. */
+const FOUGHT = / (casts|tears at|tries to banish) /;
+const LOST =
+  /loses their action|fires at nothing|turns on|turns and runs|loses the turn|stands confused|astray/;
+
 const at = (b: Battle, id: string) =>
   structuredClone(b.combatants.find((c) => c.id === id) as Combatant);
 
-function foesPlay(b: Battle, rng: Rng, shown: ReturnType<typeof plansNow>, turns: Turn[]): void {
-  for (const c of b.combatants.filter((x) => x.side === 'enemy' && x.kind === 'npc')) {
+function foesPlay(
+  b: Battle,
+  rng: Rng,
+  shown: ReturnType<typeof plansNow>,
+  turns: Turn[],
+  crew: string,
+): void {
+  for (const c of b.combatants.filter((x) => x.side === 'enemy' && /npc|machine/.test(x.kind))) {
     const plan = b.plans?.[c.id];
     if (c.status !== 'up' || b.winner) continue;
     const [logged, blows, before] = [b.log.length, b.events?.length ?? 0, structuredClone(c)];
     const whom = plan && 'target' in plan ? plan.target : undefined;
     const target = whom === undefined ? {} : { target: at(b, whom) };
+    const [could, met] = [canFight(b, c), c.band === 'melee' && bestAttack(b, c) !== null];
     autoTurn(b, rng, c);
+    const log = b.log.slice(logged);
+    const fought = (b.events?.length ?? 0) > blows || log.some((l) => FOUGHT.test(l));
+    const reloads = plan?.kind === 'reload' && !met;
+    const holds =
+      roleOf(c).fights === 'rusher' &&
+      c.band === 'melee' &&
+      !c.mainUsed &&
+      others(b).some((x) => bestStrike(b, c, x));
+    if (c.status === 'up' && !log.some((l) => LOST.test(l)))
+      if ((could && !fought && !reloads) || holds) idle.push({ crew, who: c.name, plan, log });
     if (!plan) continue;
     turns.push({
       plan,
@@ -43,7 +86,7 @@ function foesPlay(b: Battle, rng: Rng, shown: ReturnType<typeof plansNow>, turns
       after: structuredClone(c),
       ...target,
       ...(whom !== undefined && { targetAfter: at(b, whom) }),
-      log: b.log.slice(logged),
+      log,
       struck: (b.events ?? [])
         .slice(blows)
         .filter((e) => e.actor === c.id)
@@ -69,7 +112,8 @@ function watch(kind: string, seed: string, restless: boolean): Turn[] {
     expect(rng.state()).toEqual(state);
     if (b.winner) break;
     finishTurn(b, rng);
-    if ((b.turn as string) === 'enemy') foesPlay(b, rng, shown, turns);
+    if ((b.turn as string) === 'enemy')
+      foesPlay(b, rng, shown, turns, restless ? 'restless' : 'idle');
     toPartyTurn(b, rng);
   }
   return turns;
@@ -85,7 +129,8 @@ function kept({ plan, before, after, targetAfter, log, struck }: Turn): boolean 
     case 'rush':
       return (
         struck.every((id) => id === plan.target) &&
-        after.band === 'melee' &&
+        // Once it has struck, a shooter may step back from whoever it felled.
+        (struck.length > 0 || after.band === 'melee') &&
         targetAfter?.band === 'melee'
       );
     case 'magic':
@@ -127,6 +172,10 @@ describe('foes keep to the plans they show', { timeout: 60_000 }, () => {
       for (const kind of ['shoot', 'rush', 'magic', 'reload', 'move'])
         expect(turns.some((t) => t.plan.kind === kind && kept(t))).toBe(true);
     }
+  });
+
+  it('a foe that can attack does, unless it meant to reload or something takes its turn', () => {
+    expect(idle).toEqual([]);
   });
 
   it('with the crew idle, nothing spoils a plan but its target falling first', () => {
