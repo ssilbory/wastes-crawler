@@ -11,7 +11,7 @@ const button = (page: Page, name: string | RegExp) =>
 const hex = (page: Page, key: string) => page.locator(`[data-hex="${key}"]`);
 const ROOK = { ...PLAIN, id: 'rook', name: 'Rook' };
 /** Dice by which the party sleeps in peace and foes come at the rig. */
-const FOES_AT_RIG = createRng(172).state();
+const FOES_AT_RIG = createRng(22).state();
 /** Dice by which a siphoned wreck gives 2 or more fuel and the noise brings no one. */
 const SIPHON = createRng(1).state();
 

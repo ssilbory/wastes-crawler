@@ -4,7 +4,7 @@ import { QuestStateSchema } from '../quest-core.ts';
 import { OperatorSchema, SpiritDesignSchema } from './operator.ts';
 import { NetSessionSchema, NetStateSchema } from './wastes-net.ts';
 import { AwaySchema, EncounterSchema, HandoverSchema } from './wastes-away.ts';
-import { WastesEncounterSchema } from './wastes-foes.ts';
+import { GroupCountSchema, WastesEncounterSchema } from './wastes-foes.ts';
 import { StashSchema } from './wastes-stash.ts';
 import { CampPlanSchema } from './wastes-camp.ts';
 import { PassengerSchema } from './passengers.ts';
@@ -227,6 +227,8 @@ export const WastesWorldSchema = z.strictObject({
     .default(null),
   /** Today's encounter checks already made by scouting drones: hex key to table line, or -1. */
   scouted: z.record(z.string(), z.int().min(-1)),
+  /** How many the drones counted where a scouted line brings a group, by hex key. */
+  scoutedGroups: z.record(z.string(), GroupCountSchema).default({}),
   /** Drones flown today, as "operator:index". */
   dronesFlown: z.array(z.string()),
   /** An encounter waiting to be fought or passed by. */

@@ -5,6 +5,7 @@ import { foesOf, isUp } from '../../src/game/cwn/combat/attack.ts';
 import { attackOdds } from '../../src/game/cwn/combat/odds.ts';
 import type { Battle, Combatant } from '../../src/game/cwn/combat/types.ts';
 import { createRng, type Rng } from '../../src/rules/rng.ts';
+import type { CrewPlan } from './crews.ts';
 import type { Fight } from './fights.ts';
 
 /** A fight still going after this many rounds counts as one the crew didn't win. */
@@ -46,7 +47,7 @@ export const sameAttack: Player = (b, rng) => {
   toPartyTurn(b, rng);
   while (!b.winner && b.round <= ROUNDS) {
     for (const c of b.combatants.filter((x) => x.kind === 'operator')) {
-      if (b.winner || !isUp(c)) continue;
+      if (b.winner || !isUp(c) || c.mainUsed) continue;
       const order = plainAttack(b, c) ?? getReady(c);
       if (!order) continue;
       give(b, rng, order);
@@ -75,11 +76,17 @@ export interface Tally {
 }
 
 /** A fight played many times over, each from its own seed. */
-export function measure(fight: Fight, player: Player, runs: number, seed: string): Tally {
+export function measure(
+  fight: Fight,
+  player: Player,
+  runs: number,
+  seed: string,
+  plan: CrewPlan = { size: null, rolls: 1 },
+): Tally {
   const total: Tally = { won: 0, rounds: 0, down: 0, dead: 0 };
   for (let i = 0; i < runs; i++) {
     const rng = createRng(`${seed}-${fight.crew}-${fight.map}-${fight.foes}-${i}`);
-    const b = fight.begin(rng);
+    const b = fight.begin(rng, plan, i);
     player(b, rng);
     const crew = b.combatants.filter((c) => c.kind === 'operator');
     total.won += b.winner === 'party' ? 1 : 0;

@@ -17,8 +17,10 @@ import { creatureGroup } from '../combat/creatures.ts';
 import { possess } from '../combat/possession.ts';
 import type { WastesContext } from './world.ts';
 
+type Foe = Pick<WastesEncounter, 'kind' | 'id'>;
+
 /** One foe of a table line, numbered, with any spirits a foe summoner brings (8f3). */
-export function foeAt(ctx: WastesContext, e: WastesEncounter, i: number, band: Band): Combatant[] {
+export function foeAt(ctx: WastesContext, e: Foe, i: number, band: Band): Combatant[] {
   if (e.kind === 'creature')
     return creatureGroup(
       ctx.data,
@@ -43,7 +45,7 @@ export function foeAt(ctx: WastesContext, e: WastesEncounter, i: number, band: B
 /** Foes on foot: people, creatures, or rogue machines, numbered from `from` so ids stay unique. */
 export function footFoes(
   ctx: WastesContext,
-  e: WastesEncounter,
+  e: Foe,
   count: number,
   band: Band,
   from = 0,

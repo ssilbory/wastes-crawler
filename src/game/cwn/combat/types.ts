@@ -173,6 +173,8 @@ export interface Combatant {
   fixed: boolean;
   /** A ladder boss: it never runs from a fight (Sam's call, Boss ladder). */
   boss?: boolean;
+  /** The leader of a group met on the road (Mixed groups), whatever its kind's role. */
+  leads?: true;
   /** How a foe fights on foot; without one, as its weapons say (roles.ts). */
   role?: Role;
   /** Frail (2.5.1): dropped to 0 HP again by a lethal hit, they die. */

@@ -1,12 +1,13 @@
 // Lining up the fight with an encounter met in the Chrome Wastes (meetings.ts), for the player or
 // for the game to play (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Encounters).
-import type { WastesEncounter, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import type { WastesRoadLine, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { layGround } from '../combat/ground.ts';
 import { startBattle } from '../combat/round.ts';
 import type { Battle } from '../combat/types.ts';
+import { groupFoes } from './groups.ts';
 import { tableOf } from './meetings.ts';
-import { footFoes, riders } from './road-fight.ts';
+import { riders } from './road-fight.ts';
 import { crewSide, groupRides, guardSide, passengerSide } from './party-side.ts';
 import type { WastesContext } from './world.ts';
 
@@ -20,8 +21,8 @@ export function beginFight(ctx: WastesContext, w: WastesWorld, rng: Rng, fromRig
   const enc = w.encounter;
   if (!enc) throw new Error('no encounter');
   const band = enc.scouted ? 'far' : 'close';
-  const e = tableOf(ctx, w)[enc.entry] as WastesEncounter;
-  const foes = e.ride ? riders(ctx, e, e.ride, enc.count, band) : footFoes(ctx, e, enc.count, band);
+  const e = tableOf(ctx, w)[enc.entry] as WastesRoadLine;
+  const foes = e.ride ? riders(ctx, e, e.ride, enc.count, band) : groupFoes(ctx, e, enc, band);
   // 2.4.2.2 (Sam's call, Camp): foes who hit the camp unseen find the crew in the rig, if it runs.
   const surprised = enc.ambush === 'surprised';
   const mounted = groupRides(w) && (Boolean(e.ride) || fromRig || surprised);

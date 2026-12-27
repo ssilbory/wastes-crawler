@@ -180,8 +180,8 @@ test('leaves Done with nothing to do once Wait is pressed', async ({ page }) => 
 test('stops for the menu in a campaign fight', async ({ page }) => {
   await page.clock.install({ time: 0 });
   await seedRoster(page, [ANA]);
-  // A fixed seed: three feral roaches wait at 8,12.
-  await page.goto('/#/chrome/wastes/seed/road-1003');
+  // A fixed seed: three street thugs wait at 9,12.
+  await page.goto('/#/chrome/wastes/seed/road-254');
   await page.getByRole('checkbox', { name: 'Ana' }).check();
   await button(page, 'Roll out').click();
   await page.locator('[data-hex="10,12"]').click();

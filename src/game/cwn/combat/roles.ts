@@ -20,6 +20,11 @@ function listed(roles: FoeRoles, c: Combatant, rung: string | null): FoeRole | u
 export function giveRoles(b: Battle, roles: FoeRoles, rung: string | null = null): void {
   for (const c of [...b.combatants, ...(b.waves ?? []).flatMap((w) => w.combatants)]) {
     const role = c.side === 'enemy' ? listed(roles, c, rung) : undefined;
+    if (c.leads) {
+      const own = typeof role === 'object' ? role.leader : role;
+      c.role = { fights: own ?? roleOf(c).fights, leads: true };
+      continue;
+    }
     if (role === undefined) continue;
     c.role =
       typeof role === 'string'

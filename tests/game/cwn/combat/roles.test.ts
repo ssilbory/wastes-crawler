@@ -54,6 +54,20 @@ describe('foe roles', () => {
     expect(plain.role).toEqual(chief);
   });
 
+  it('make a group’s leader lead, by their own part or their weapons, whatever the content says', () => {
+    const list = [
+      from('npc', 'brute', { leads: true }),
+      from('npc', 'captain', { leads: true }),
+      foe('blade', { leads: true, weapons: [knife()] }),
+    ];
+    giveRoles(battle(list), roles);
+    expect(list.map((c) => c.role)).toEqual([
+      { fights: 'rusher', leads: true },
+      { fights: 'shooter', leads: true },
+      { fights: 'rusher', leads: true },
+    ]);
+  });
+
   it('are otherwise read from their weapons: only blades make a rusher', () => {
     expect(roleOf(foe('g', { weapons: [knife()] })).fights).toBe('rusher');
     expect(roleOf(foe('g', { weapons: [knife(), weapon()] })).fights).toBe('shooter');

@@ -1,12 +1,13 @@
 // Scouting ahead with a flying drone (Sam's call, docs/rules-adaptation.md, Chrome Wastes: Drone
 // scouting): an hour's battery (3.8.0) once a day, a look at every hex around the crew. What waits
 // in each is rolled now and kept for the day.
-import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import type { WastesRoadLine, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { neighbors, hexKey } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { droneStats } from '../drones.ts';
 import { droneModEffects } from '../mod-effects.ts';
-import { foeName, rollEncounter } from './meetings.ts';
+import { bringsGroup, foesText, rollGroup } from './groups.ts';
+import { rollEncounter } from './meetings.ts';
 import { viewOf } from './map.ts';
 import { present } from './party.ts';
 import { addLog, explore, type WastesContext } from './world.ts';
@@ -47,12 +48,14 @@ export function scout(
   const found: string[] = [];
   for (const h of neighbors(w.position).filter(view.passable)) {
     const key = hexKey(h);
-    if (!(key in w.scouted)) w.scouted[key] = rollEncounter(ctx, w, h, rng);
-    const entry = w.scouted[key] as number;
-    if (entry >= 0)
-      found.push(
-        `${foeName(ctx, view.map.encounters[entry] as NonNullable<(typeof view.map.encounters)[number]>)} at ${key}`,
-      );
+    const fresh = !(key in w.scouted);
+    const entry = fresh ? rollEncounter(ctx, w, h, rng) : (w.scouted[key] as number);
+    w.scouted[key] = entry;
+    if (entry < 0) continue;
+    const line = view.map.encounters[entry] as WastesRoadLine;
+    if (fresh && bringsGroup(line))
+      w.scoutedGroups[key] = rollGroup(ctx, w, line, present(w).length, rng);
+    found.push(`${foesText(ctx, line, w.scoutedGroups[key])} at ${key}`);
   }
   explore(w, ctx);
   addLog(

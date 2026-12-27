@@ -53,7 +53,7 @@ describe('scavenging nearby (Wis/Survive)', () => {
   it('draws one encounter when it fails by 3 or more', () => {
     const w = world(crew());
     w.position = { col: 2, row: 0 };
-    const work = nightJobs(tinyCtx, w, scriptedRng([1, 1, 2, 1, 1]), {
+    const work = nightJobs(tinyCtx, w, scriptedRng([1, 1, 360, 1, 1]), {
       s: 'scavenge',
       t: 'scavenge',
     });

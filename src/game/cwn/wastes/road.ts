@@ -1,7 +1,7 @@
 // Getting away on the road (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Road fights):
 // running from foes in vehicles (vendor/cwn-srd/ 2.6.2 Vehicle Chases), and driving off from foes
 // on foot under a parting volley.
-import type { WastesEncounter, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import type { WastesRoadLine, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { catchesUp, chaseRoll } from '../../../rules/cwn/vehicles.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { bestAttack } from '../combat/ai.ts';
@@ -12,11 +12,11 @@ import { vehicleStats } from '../vehicles.ts';
 import { hired } from '../combat/harm.ts';
 import { bringBackCrew } from './aftermath.ts';
 import { bringBackPassengers } from './parting.ts';
+import { groupFoes } from './groups.ts';
 import { viewOf } from './map.ts';
 import { partyRides, present, walking } from './party.ts';
 import { foeSkill } from './meetings.ts';
 import { defendersFell, nextFight } from './rig-fights.ts';
-import { footFoes } from './road-fight.ts';
 import { crewSide, groupRides, guardSide, passengerSide, RIG, rigFights } from './party-side.ts';
 import { slowest } from '../../../rules/cwn/convoy.ts';
 import { addLog, type WastesContext } from './world.ts';
@@ -24,7 +24,7 @@ import { addLog, type WastesContext } from './world.ts';
 const lineOf = (ctx: WastesContext, w: WastesWorld) =>
   viewOf(ctx.content, w.map).map.encounters[
     (w.encounter as NonNullable<WastesWorld['encounter']>).entry
-  ] as WastesEncounter;
+  ] as WastesRoadLine;
 
 /** Why the rig, or a party's kept vehicle, can't get away now, if it can't. */
 function stuck(w: WastesWorld): string | null {
@@ -106,7 +106,7 @@ export function driveOff(ctx: WastesContext, w: WastesWorld, rng: Rng): string |
     ...crewSide(ctx, w, band, true),
     ...guardSide(ctx, w, band, true),
     ...passengerSide(ctx, w, band, true),
-    ...footFoes(ctx, e, enc.count, band),
+    ...groupFoes(ctx, e, enc, band),
   ]);
   b.log = [];
   for (const foe of b.combatants.filter((c) => c.side === 'enemy')) {
