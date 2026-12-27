@@ -25,6 +25,9 @@ type Foe = Pick<WastesEncounter, 'kind' | 'id'>;
 export const groupSize = (rng: Rng, e: Pick<WastesEncounter, 'count'>): number =>
   typeof e.count === 'number' ? e.count : Math.max(1, roll(rng, e.count).total);
 
+/** Whether a line brings a group sized to the crew, whose numbers are worth telling. */
+export const bringsGroup = (e: WastesRoadLine): boolean => Boolean(e.followers ?? e.pack);
+
 /** Rolls how many come for so many operators: only mixed groups and packs shrink for a small crew. */
 export function rollGroup(
   ctx: WastesContext,
@@ -36,7 +39,7 @@ export function rollGroup(
   const { fullCrew, magicCrew, aloneCrew } = ctx.content.groups;
   const come = (e: Pick<WastesEncounter, 'count'>) => {
     const n = groupSize(rng, e);
-    return line.followers || line.pack
+    return bringsGroup(line)
       ? foesForCrew(n, operators, w.magic ? magicCrew : fullCrew, aloneCrew)
       : n;
   };
@@ -104,6 +107,6 @@ function mixedText(ctx: WastesContext, line: WastesRoadLine, n: GroupCount): str
 export const groupText = (ctx: WastesContext, line: WastesRoadLine, n: GroupCount): string =>
   mixedText(ctx, line, n) ?? `${n.count} × ${foeName(ctx, line)}`;
 
-/** Who came, where only a mixed group's numbers are told. */
+/** Who came, where only a group's numbers are told. */
 export const foesText = (ctx: WastesContext, line: WastesRoadLine, n?: GroupCount): string =>
-  (n && mixedText(ctx, line, n)) ?? foeName(ctx, line);
+  n && (line.pack || mixedText(ctx, line, n)) ? groupText(ctx, line, n) : foeName(ctx, line);

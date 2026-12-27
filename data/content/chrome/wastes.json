@@ -675,7 +675,7 @@
               "count": {
                 "count": 1,
                 "sides": 2,
-                "modifier": 3
+                "modifier": 2
               },
               "bullets": {
                 "count": 1,
@@ -685,12 +685,12 @@
               "scrap": {
                 "count": 1,
                 "sides": 4,
-                "modifier": 1
+                "modifier": 3
               },
               "fuel": {
                 "count": 1,
                 "sides": 4,
-                "modifier": 3
+                "modifier": 4
               }
             }
           ]
@@ -719,7 +719,7 @@
               "count": {
                 "count": 1,
                 "sides": 2,
-                "modifier": 4
+                "modifier": 2
               },
               "bullets": {
                 "count": 1,
@@ -729,7 +729,7 @@
               "scrap": {
                 "count": 1,
                 "sides": 4,
-                "modifier": 2
+                "modifier": 4
               },
               "fuel": {
                 "count": 1,
@@ -766,18 +766,18 @@
               "count": {
                 "count": 1,
                 "sides": 4,
-                "modifier": 4
+                "modifier": 2
               },
               "bullets": null,
               "scrap": {
                 "count": 1,
                 "sides": 4,
-                "modifier": 2
+                "modifier": 1
               },
               "fuel": {
                 "count": 1,
                 "sides": 4,
-                "modifier": 2
+                "modifier": 1
               }
             }
           ]
@@ -787,7 +787,7 @@
           "id": "rage-zombie",
           "count": {
             "count": 1,
-            "sides": 3,
+            "sides": 2,
             "modifier": 5
           },
           "weight": 2,
@@ -821,7 +821,7 @@
               "count": {
                 "count": 1,
                 "sides": 2,
-                "modifier": 3
+                "modifier": 2
               },
               "bullets": {
                 "count": 1,
@@ -831,12 +831,12 @@
               "scrap": {
                 "count": 1,
                 "sides": 4,
-                "modifier": 1
+                "modifier": 3
               },
               "fuel": {
                 "count": 1,
                 "sides": 4,
-                "modifier": 3
+                "modifier": 4
               }
             }
           ]
@@ -866,7 +866,7 @@
               "count": {
                 "count": 1,
                 "sides": 2,
-                "modifier": 4
+                "modifier": 2
               },
               "bullets": {
                 "count": 1,
@@ -876,7 +876,7 @@
               "scrap": {
                 "count": 1,
                 "sides": 4,
-                "modifier": 2
+                "modifier": 4
               },
               "fuel": {
                 "count": 1,
@@ -911,7 +911,7 @@
               "count": {
                 "count": 1,
                 "sides": 3,
-                "modifier": 2
+                "modifier": 1
               },
               "bullets": {
                 "count": 1,
@@ -923,11 +923,7 @@
                 "sides": 4,
                 "modifier": 0
               },
-              "fuel": {
-                "count": 1,
-                "sides": 4,
-                "modifier": 0
-              }
+              "fuel": null
             }
           ]
         },
@@ -955,7 +951,7 @@
               "id": "low-end-private-security-and-street-muscle",
               "count": {
                 "count": 1,
-                "sides": 3,
+                "sides": 2,
                 "modifier": 1
               },
               "bullets": {
@@ -966,13 +962,9 @@
               "scrap": {
                 "count": 1,
                 "sides": 4,
-                "modifier": 2
-              },
-              "fuel": {
-                "count": 1,
-                "sides": 2,
                 "modifier": 0
-              }
+              },
+              "fuel": null
             }
           ]
         }
@@ -4226,6 +4218,7 @@
     "fullCrew": 6,
     "magicCrew": 7,
     "aloneCrew": 2,
+    "uncheckedFoot": 180,
     "names": {
       "npc:low-end-private-security-and-street-muscle": {
         "one": "Street Muscle",

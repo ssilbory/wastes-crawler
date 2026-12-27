@@ -12,7 +12,7 @@ import { autoResolve } from '../combat/ai.ts';
 import type { Status } from '../combat/types.ts';
 import { bringBackCrew } from './aftermath.ts';
 import { beginFight } from './begin-fight.ts';
-import { foesText, groupKeys } from './groups.ts';
+import { bringsGroup, foesText, groupKeys } from './groups.ts';
 import { noteBeaten } from './known-foes.ts';
 import { tableOf } from './meetings.ts';
 import { bringBackPassengers } from './parting.ts';
@@ -44,7 +44,8 @@ export function guardsFight(ctx: WastesContext, w: WastesWorld, away: Away, rng:
   const report = (result: NonNullable<RigNight['guards']>['result']) => ({ result, fell, ran });
   const who = guards.map((g) => g.name).join(', ');
   const foes = foesText(ctx, e, enc);
-  const came = enc.followers && { came: { count: enc.count, followers: enc.followers } };
+  const { count, followers } = enc;
+  const came = bringsGroup(e) && { came: { count, ...(followers && { followers }) } };
   const losses = Object.entries({ Dead: fell, Ran: ran })
     .filter(([, names]) => names.length > 0)
     .map(([how, names]) => ` ${how}: ${names.join(', ')}.`)

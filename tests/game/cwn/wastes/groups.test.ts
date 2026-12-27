@@ -239,6 +239,13 @@ describe('a group at a parked rig', () => {
     expect(slot).toMatchObject({ world: { away: { lastNight: away(w).lastNight } } });
   });
 
+  it('is told by number when it is a pack', () => {
+    const pack = bringing({ ...PACK, kind: 'npc', id: 'gang-member' });
+    const w = splitCrew(['c', 'd', 'e', 'f'], {}, crewOut(six));
+    passDay(pack, w, dice());
+    expect(rigNightText(pack, w)).toBe('4 × Gang Member came at the rig in the night.');
+  });
+
   it('comes as its main foe alone for guards alone', () => {
     const w = splitCrew(['g'], {}, withGuard(crewOut(six), 'g'));
     passDay(gang, w, dice());
@@ -287,26 +294,47 @@ describe('a group seen by a drone', () => {
     mods: [],
     focusGear: false,
   };
-  const seen = () => {
-    const w = crewOut(six, gang);
+  const seen = (ctx = gang) => {
+    const w = crewOut(six, ctx);
     w.crew[0] = operator('a', { foci: [], drones: [drone] });
-    expect(scout(gang, w, 'a', 0, dice())).toBeNull();
+    expect(scout(ctx, w, 'a', 0, dice())).toBeNull();
     return w;
+  };
+  const spot = (key: string) => {
+    const [col, row] = key.split(',').map(Number) as [number, number];
+    return { col, row };
   };
 
   it('is counted then, and is just as many when the crew gets there', () => {
     const w = seen();
     const [key, line] = nth(Object.entries(w.scouted), 0);
     expect(line).toBe(0);
-    const [col, row] = key.split(',').map(Number) as [number, number];
     expect(w.scoutedGroups[key]).toEqual(full);
     const name = 'Gang Lieutenant, 4 Gang Members, and Vicious Guard Dog';
     expect(w.log.at(-1)).toContain(`${name} at ${key}`);
-    expect(wastesHexInfo(gang, w, { col, row }).lines).toContain(`Scouted: ${name} waiting`);
+    expect(wastesHexInfo(gang, w, spot(key)).lines).toContain(`Scouted: ${name} waiting`);
     w.crew = w.crew.slice(0, 3);
-    expect(step(gang, w, { col, row }, dice())).toBeNull();
+    expect(step(gang, w, spot(key), dice())).toBeNull();
     expect(w.encounter).toMatchObject({ ...full, scouted: true });
     expect([w.scouted[key], w.scoutedGroups[key]]).toEqual([undefined, undefined]);
+  });
+
+  it('is counted when it is a pack, too, and met as counted by a smaller party', () => {
+    const pack = bringing(PACK);
+    const w = seen(pack);
+    const [key] = nth(Object.entries(w.scouted), 0);
+    expect(w.scoutedGroups[key]).toEqual({ count: 8 });
+    expect(w.log.at(-1)).toContain(`8 × Rage Zombie at ${key}`);
+    expect(wastesHexInfo(pack, w, spot(key)).lines).toContain('Scouted: 8 × Rage Zombie waiting');
+    w.crew = w.crew.slice(0, 3);
+    expect(step(pack, w, spot(key), dice())).toBeNull();
+    expect(w.encounter).toMatchObject({ count: 8, scouted: true });
+  });
+
+  it('is not counted when it is a few of one kind', () => {
+    const w = seen(rough);
+    expect(w.scoutedGroups).toEqual({});
+    expect(w.log.at(-1)).toMatch(/scouts ahead: Unaffiliated Street Thug at /);
   });
 
   it('is forgotten with the day', () => {

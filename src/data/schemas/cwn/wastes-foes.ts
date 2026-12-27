@@ -70,6 +70,11 @@ export const GroupRulesSchema = z
     magicCrew: z.int().min(1),
     /** This many operators or fewer meet a group's main foe alone. */
     aloneCrew: z.int().min(0),
+    /**
+     * Foes drawn with no 1 in N check first (noise, scavenging): each line's weight in percent, but
+     * for vehicles and captives, whose weights make up for how much rarer groups made the checks.
+     */
+    uncheckedFoot: z.int().min(100),
     /** What a kind is called in a group, by "kind:id", where its own name with an "s" won't do. */
     names: z.record(
       z.string(),

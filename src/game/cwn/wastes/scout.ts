@@ -6,7 +6,7 @@ import { neighbors, hexKey } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { droneStats } from '../drones.ts';
 import { droneModEffects } from '../mod-effects.ts';
-import { foesText, rollGroup } from './groups.ts';
+import { bringsGroup, foesText, rollGroup } from './groups.ts';
 import { rollEncounter } from './meetings.ts';
 import { viewOf } from './map.ts';
 import { present } from './party.ts';
@@ -53,7 +53,7 @@ export function scout(
     w.scouted[key] = entry;
     if (entry < 0) continue;
     const line = view.map.encounters[entry] as WastesRoadLine;
-    if (fresh && line.followers)
+    if (fresh && bringsGroup(line))
       w.scoutedGroups[key] = rollGroup(ctx, w, line, present(w).length, rng);
     found.push(`${foesText(ctx, line, w.scoutedGroups[key])} at ${key}`);
   }

@@ -227,7 +227,7 @@ export const WastesWorldSchema = z.strictObject({
     .default(null),
   /** Today's encounter checks already made by scouting drones: hex key to table line, or -1. */
   scouted: z.record(z.string(), z.int().min(-1)),
-  /** How many the drones counted where a scouted line brings several kinds, by hex key. */
+  /** How many the drones counted where a scouted line brings a group, by hex key. */
   scoutedGroups: z.record(z.string(), GroupCountSchema).default({}),
   /** Drones flown today, as "operator:index". */
   dronesFlown: z.array(z.string()),

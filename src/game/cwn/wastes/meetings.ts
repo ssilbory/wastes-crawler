@@ -33,15 +33,26 @@ export const tableOf = (ctx: WastesContext, w: WastesWorld) =>
 export function rollEncounter(ctx: WastesContext, w: WastesWorld, h: Hex, rng: Rng): number {
   const view = viewOf(ctx.content, w.map);
   if (!encounterCheck(rng, view.map.encounterOdds[view.danger(h)])) return -1;
-  return pickEncounter(ctx, w, rng);
+  return pickLine(ctx, w, rng, (e) => e.weight);
+}
+
+/** Who comes where no check is made first: foes on foot weigh more (Mixed groups). */
+export function pickEncounter(ctx: WastesContext, w: WastesWorld, rng: Rng): number {
+  const { uncheckedFoot } = ctx.content.groups;
+  return pickLine(ctx, w, rng, (e) => e.weight * (e.ride || e.captive ? 100 : uncheckedFoot));
 }
 
 /** A line of the map's table, by weight. */
-export function pickEncounter(ctx: WastesContext, w: WastesWorld, rng: Rng): number {
+function pickLine(
+  ctx: WastesContext,
+  w: WastesWorld,
+  rng: Rng,
+  weight: (e: WastesRoadLine) => number,
+): number {
   // Mage foes and the like walk the wastes only in games with magic on.
   return weightedPick(
     rng,
-    tableOf(ctx, w).map((e) => (e.magic && !w.magic ? 0 : e.weight)),
+    tableOf(ctx, w).map((e) => (e.magic && !w.magic ? 0 : weight(e))),
   );
 }
 

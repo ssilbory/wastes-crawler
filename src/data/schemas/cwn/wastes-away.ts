@@ -28,7 +28,7 @@ export const RigNightSchema = z.strictObject({
   event: z.enum(['quiet', 'attacked', 'robbed']),
   /** The map's table line that came, or null when none fought. */
   entry: z.int().min(0).nullable(),
-  /** How many came, where several kinds did. */
+  /** How many came, where a group did. */
   came: GroupCountSchema.optional(),
   /** How a fight went for guards alone at the rig: which of them died, and which ran, by name. */
   guards: z
