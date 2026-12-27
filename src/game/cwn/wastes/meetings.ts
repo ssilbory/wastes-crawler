@@ -2,25 +2,23 @@
 // Encounters): the check on entering a hex, the map's table, and a reaction roll (CWN 5.1.0).
 import type {
   Creature,
-  Machine,
-  Npc,
+  GroupCount,
   WastesEncounter,
+  WastesRoadLine,
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
 import { cwnReaction } from '../../../rules/cwn/core.ts';
 import { encounterCheck, weightedPick } from '../../../rules/cwn/wastes.ts';
-import { roll } from '../../../rules/dice.ts';
 import type { Hex } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { operatorSheet } from '../sheet.ts';
-import { encounterKey, noteMet } from './known-foes.ts';
+import { groupKeys, groupText, rollGroup } from './groups.ts';
+import { noteMet } from './known-foes.ts';
 import { viewOf } from './map.ts';
 import { present } from './party.ts';
 import { addLog, type WastesContext } from './world.ts';
 
-/** How many of a group: a fixed number or dice, at least one. */
-export const groupSize = (rng: Rng, e: WastesEncounter): number =>
-  typeof e.count === 'number' ? e.count : Math.max(1, roll(rng, e.count).total);
+export { foeName, groupSize } from './groups.ts';
 
 /** A foe driver's skill: an SRD NPC's, or a creature's line's (8g). */
 export const foeSkill = (ctx: WastesContext, e: { id: string }): number =>
@@ -47,14 +45,6 @@ export function pickEncounter(ctx: WastesContext, w: WastesWorld, rng: Rng): num
   );
 }
 
-export function foeName(ctx: WastesContext, e: Pick<WastesEncounter, 'kind' | 'id'>): string {
-  if (e.kind === 'creature')
-    return (ctx.content.creatures.find((c) => c.id === e.id) as Creature).name;
-  return e.kind === 'npc'
-    ? (ctx.data.npcs.find((n) => n.id === e.id) as Npc).name
-    : (ctx.content.machines.find((m) => m.id === e.id) as Machine).name;
-}
-
 /** Machines and mindless creatures never parley: no reaction roll. */
 function mindless(ctx: WastesContext, e: WastesEncounter): boolean {
   if (e.kind === 'machine') return true;
@@ -69,17 +59,18 @@ export function meet(
   scouted: boolean,
   rng: Rng,
   ambush?: 'spotted' | 'surprised',
+  /** How many a drone counted, where it did. */
+  seen?: GroupCount,
 ): void {
-  const e = tableOf(ctx, w)[entry] as WastesEncounter;
-  const count = groupSize(rng, e);
-  const cha = Math.max(
-    ...present(w).map((o) => operatorSheet(ctx.data, ctx.rules, o).modifiers.cha),
-  );
+  const e = tableOf(ctx, w)[entry] as WastesRoadLine;
+  const here = present(w);
+  const n = seen ?? rollGroup(ctx, w, e, here.length, rng);
+  const cha = Math.max(...here.map((o) => operatorSheet(ctx.data, ctx.rules, o).modifiers.cha));
   const reaction = ambush || mindless(ctx, e) ? null : cwnReaction(rng, cha).reaction;
   const hostile = reaction === null || reaction === 'violent' || reaction === 'hostile';
-  w.encounter = { entry, count, hostile, scouted, caught: false, ...(ambush && { ambush }) };
-  noteMet(w, [encounterKey(e)]);
-  const name = `${count} × ${foeName(ctx, e)}`;
+  w.encounter = { entry, ...n, hostile, scouted, caught: false, ...(ambush && { ambush }) };
+  noteMet(w, groupKeys(e, n));
+  const name = groupText(ctx, e, n);
   if (ambush)
     addLog(
       w,

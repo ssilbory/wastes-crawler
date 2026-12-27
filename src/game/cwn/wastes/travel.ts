@@ -7,6 +7,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { syncJobs } from '../jobs/progress.ts';
 import { meet, rollEncounter } from './meetings.ts';
 import { route, viewOf } from './map.ts';
+import { without } from './losses.ts';
 import { canFieldFix } from './repairs.ts';
 import { passSteps } from './infection.ts';
 import { payFor, type Payment } from './money.ts';
@@ -78,11 +79,13 @@ export function step(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): str
   const key = hexKey(to);
   const scouted = key in w.scouted;
   const entry = scouted ? (w.scouted[key] as number) : rollEncounter(ctx, w, to, rng);
-  w.scouted = Object.fromEntries(Object.entries(w.scouted).filter(([k]) => k !== key));
+  const seen = w.scoutedGroups[key];
+  w.scouted = without(w.scouted, key);
+  w.scoutedGroups = without(w.scoutedGroups, key);
   const site = view.site(to);
   if (site) addLog(w, `The ${who} reaches ${site.name}.`);
   syncJobs(ctx, w, rng);
-  if (entry >= 0) meet(ctx, w, entry, scouted, rng);
+  if (entry >= 0) meet(ctx, w, entry, scouted, rng, undefined, seen);
   return null;
 }
 
@@ -155,6 +158,7 @@ export function takeExit(ctx: WastesContext, w: WastesWorld, rng: Rng): string |
   w.map = exit.to.map;
   w.position = { col: exit.to.col, row: exit.to.row };
   w.scouted = {};
+  w.scoutedGroups = {};
   explore(w, ctx);
   addLog(w, `The rig takes ${exit.name}: ${viewOf(ctx.content, w.map).map.name}.`);
   syncJobs(ctx, w, rng);

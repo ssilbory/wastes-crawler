@@ -1,51 +1,24 @@
-// The fights pnpm chrome:fights measures: starter crews on foot against foes from the game's own
-// encounter tables and boss ladders, the easy maps first.
+// The fights pnpm chrome:fights measures: starter crews on foot against every line of the game's own
+// encounter tables that comes on foot, and its first bosses, the easy maps first.
 import type { WastesEncounter, WastesMap, WastesWorld } from '../../src/data/schemas/cwn/index.ts';
-import { gainXp } from '../../src/game/cwn/advance.ts';
 import type { Battle } from '../../src/game/cwn/combat/types.ts';
 import { battleOnFoot } from '../../src/game/cwn/combat/waves.ts';
 import { beginCrawlFight } from '../../src/game/cwn/crawl/fight.ts';
 import { bossFight, rungOf } from '../../src/game/cwn/crawl/ladder.ts';
 import type { Crawl } from '../../src/game/cwn/crawl/levels.ts';
-import { recruitStarterCrew } from '../../src/game/cwn/starter-crew.ts';
 import { beginFight } from '../../src/game/cwn/wastes/begin-fight.ts';
-import { foeName, groupSize } from '../../src/game/cwn/wastes/meetings.ts';
-import { newWastesWorld } from '../../src/game/cwn/wastes/world.ts';
-import { FAST_XP } from '../../src/rules/cwn/advancement.ts';
+import { foeName, rollGroup } from '../../src/game/cwn/wastes/groups.ts';
 import { maxRoll, minRoll } from '../../src/rules/dice.ts';
-import { createRng, type Rng } from '../../src/rules/rng.ts';
-import { starterCrew, wastesCtx as ctx } from '../../src/ui/chrome/data.ts';
+import type { Rng } from '../../src/rules/rng.ts';
+import { wastesCtx as ctx } from '../../src/ui/chrome/data.ts';
+import { gameFor, type CrewKind, type CrewPlan } from './crews.ts';
 
-/** A line of a map's table ("kind:id"), met close, or far if scouted; or a rung's boss and guards. */
-type Pick = { map: string; foe: string; scouted?: true } | { map: string; rung: string };
-
-const WASTES: readonly Pick[] = [
-  { map: 'city-edge', foe: 'npc:vicious-guard-dog' },
-  { map: 'city-edge', foe: 'machine:feral-roach' },
-  { map: 'city-edge', foe: 'npc:gang-member' },
-  { map: 'city-edge', foe: 'npc:gang-member', scouted: true },
-  { map: 'city-edge', rung: 'razor' },
-  { map: 'dead-suburbs', foe: 'npc:basic-corp-guard-or-city-cop' },
-  { map: 'dead-suburbs', foe: 'npc:veteran-gang-bruiser' },
-  { map: 'dead-suburbs', foe: 'npc:veteran-gang-gunman' },
-  { map: 'dead-suburbs', foe: 'npc:veteran-gang-gunman', scouted: true },
-  { map: 'dead-suburbs', rung: 'dogfather' },
-  { map: 'deep-wastes', foe: 'npc:veteran-gang-gunman' },
-  { map: 'deep-wastes', foe: 'npc:breaching-team-member' },
-  { map: 'deep-wastes', foe: 'npc:experimental-bioweapon' },
-];
-const MAGIC: readonly Pick[] = [
-  { map: 'blight-edge', foe: 'creature:cannibal-zombie' },
-  { map: 'blight-edge', foe: 'creature:orc-raider' },
-  { map: 'blight-edge', foe: 'creature:petty-mage' },
-  { map: 'hollow-reach', foe: 'creature:orc-warrior' },
-  { map: 'hollow-reach', foe: 'creature:vr-trooper' },
-  { map: 'hollow-reach', foe: 'creature:troll' },
-  { map: 'hollow-reach', rung: 'spirit-caller' },
-  { map: 'dragon-wastes', foe: 'creature:orc-veteran' },
-  { map: 'dragon-wastes', foe: 'creature:troll-brute' },
-  { map: 'dragon-wastes', foe: 'creature:drake' },
-];
+/** Bosses fought with their guards, by the map their site is on. */
+const BOSSES: Record<string, string> = {
+  'city-edge': 'razor',
+  'dead-suburbs': 'dogfather',
+  'hollow-reach': 'spirit-caller',
+};
 
 /** The crew's level on a map of each depth, as in pnpm raids. */
 const LEVELS = [1, 3, 5] as const;
@@ -54,42 +27,23 @@ export interface Fight {
   crew: 'plain' | 'magic';
   map: string;
   level: number;
+  /** Everyone who comes for a full crew, a leader starred. */
   foes: string;
-  begin: (rng: Rng) => Battle;
+  /** The i-th of its fights. */
+  begin: (rng: Rng, plan: CrewPlan, i: number) => Battle;
 }
-
-/** A new game with the starter crew at a level, their skill points and new picks unspent. */
-function world(magic: boolean, setting: 'wastes' | 'magic', level: number): WastesWorld {
-  const rng = createRng(`chrome-fights-${magic}-${setting}-${level}`);
-  const { roster } = recruitStarterCrew(ctx.data, ctx.rules, starterCrew, [], magic);
-  const crew = roster.map((o) => gainXp(ctx.data, ctx.rules, o, FAST_XP[level - 1] ?? 0, rng));
-  return newWastesWorld(ctx, crew, rng, magic, setting);
-}
-
-const found = <T>(x: T | undefined, what: string): T => {
-  if (x === undefined) throw new Error(`no ${what}`);
-  return x;
-};
-
-const lineOf = (map: WastesMap, foe: string): WastesEncounter =>
-  found(
-    map.encounters.find((e) => `${e.kind}:${e.id}` === foe && !e.ride),
-    foe,
-  );
 
 /** "2-5", or "1" for a fixed number. */
-function howMany({ count }: WastesEncounter): string {
+function howMany({ count }: Pick<WastesEncounter, 'count'>): string {
   if (typeof count === 'number') return String(count);
   const [least, most] = [Math.max(1, minRoll(count)), maxRoll(count)];
   return least === most ? String(most) : `${least}-${most}`;
 }
 
-function meeting(w: WastesWorld, map: WastesMap, foe: string, scouted: boolean, rng: Rng): Battle {
-  const line = lineOf(map, foe);
-  const entry = map.encounters.indexOf(line);
-  w.encounter = { entry, count: groupSize(rng, line), hostile: true, scouted, caught: false };
-  return beginFight(ctx, w, rng);
-}
+const foesOf = (line: WastesMap['encounters'][number]): string =>
+  [line, ...(line.followers ?? [])]
+    .map((e) => `${howMany(e)} ${foeName(ctx, e)}${e === line && line.leads ? '*' : ''}`)
+    .join(', ');
 
 function boss(w: WastesWorld, rung: string, rng: Rng): Battle {
   const at = { x: 0, y: 0 };
@@ -99,37 +53,54 @@ function boss(w: WastesWorld, rung: string, rng: Rng): Battle {
   return beginCrawlFight(ctx, w, rng);
 }
 
-function fight(magic: boolean, setting: 'wastes' | 'magic', pick: Pick): Fight {
-  const map = found(
-    ctx.content.maps.find((m) => m.id === pick.map),
-    pick.map,
-  );
-  const level = found<number>(LEVELS[map.depth], `level for ${map.name}`);
-  const start = world(magic, setting, level);
-  start.map = map.id;
-  const scouted = 'scouted' in pick;
-  const foes = () => {
-    if ('rung' in pick) return `${rungOf(ctx, pick.rung).boss?.name ?? pick.rung} and guards`;
-    const line = lineOf(map, pick.foe);
-    return `${howMany(line)} ${foeName(ctx, line)}${scouted ? ', from far' : ''}`;
-  };
-  return {
+/** A map's fights for one crew: each line on foot once, met close, and its boss. */
+function fightsOn(map: WastesMap, magic: boolean): Fight[] {
+  const setting = ctx.content.magicMaps.includes(map.id) ? 'magic' : 'wastes';
+  const level = LEVELS[map.depth];
+  if (level === undefined) throw new Error(`no level for ${map.name}`);
+  const kind: CrewKind = { magic, setting, level };
+  const fight = (foes: string, start: (w: WastesWorld, rng: Rng) => Battle): Fight => ({
     crew: magic ? 'magic' : 'plain',
     map: map.name,
     level,
-    foes: foes(),
-    begin: (rng) => {
-      const w = structuredClone(start);
-      const b = 'rung' in pick ? boss(w, pick.rung, rng) : meeting(w, map, pick.foe, scouted, rng);
-      if (!battleOnFoot(b)) throw new Error(`${pick.map} brought a vehicle`);
+    foes,
+    begin: (rng, plan, i) => {
+      const w = gameFor(kind, plan, i);
+      w.map = map.id;
+      const b = start(w, rng);
+      if (!battleOnFoot(b)) throw new Error(`${foes} brought a vehicle`);
       return b;
     },
-  };
+  });
+  // A line that holds a captive repeats another's foes.
+  const lines = new Map(
+    map.encounters
+      .map((e, entry) => ({ e, entry }))
+      .filter(({ e }) => !e.ride && e.weight > 0 && (magic || !e.magic))
+      .map((x) => [foesOf(x.e), x]),
+  );
+  const rung = BOSSES[map.id];
+  return [
+    ...[...lines].map(([foes, { e, entry }]) =>
+      fight(foes, (w, rng) => {
+        const group = rollGroup(ctx, w, e, w.crew.length, rng);
+        w.encounter = { entry, ...group, hostile: true, scouted: false, caught: false };
+        return beginFight(ctx, w, rng);
+      }),
+    ),
+    ...(rung
+      ? [
+          fight(`${rungOf(ctx, rung).boss?.name ?? rung} and guards`, (w, rng) =>
+            boss(w, rung, rng),
+          ),
+        ]
+      : []),
+  ];
 }
 
 /** The wastes with each crew, then the magical world with the crew that belongs there. */
-export const FIGHTS: readonly Fight[] = [
-  ...WASTES.map((p) => fight(false, 'wastes', p)),
-  ...WASTES.map((p) => fight(true, 'wastes', p)),
-  ...MAGIC.map((p) => fight(true, 'magic', p)),
-];
+export const FIGHTS: readonly Fight[] = [false, true].flatMap((magic) =>
+  ctx.content.maps
+    .filter((m) => magic || !ctx.content.magicMaps.includes(m.id))
+    .flatMap((m) => fightsOn(m, magic)),
+);

@@ -5,7 +5,7 @@ import { VehicleSizeSchema } from './vehicles.ts';
 import { CreatureSchema } from './creatures.ts';
 import { CampContentSchema } from './wastes-camp.ts';
 import { CaptiveSchema, GuardTypeSchema } from './passengers.ts';
-import { WastesEncounterSchema } from './wastes-foes.ts';
+import { GroupRulesSchema, WastesRoadLineSchema } from './wastes-foes.ts';
 import { HideoutSchema, RaidRulesSchema } from './hideouts.ts';
 import { FleetRulesSchema } from './fleet.ts';
 
@@ -91,10 +91,6 @@ export const WastesExitSchema = z.strictObject({
   row: z.int().min(0),
   to: z.strictObject({ map: IdSchema, col: z.int().min(0), row: z.int().min(0) }),
 });
-
-/** A map's table line, which can hold a captive. */
-export const WastesRoadLineSchema = WastesEncounterSchema.extend({ captive: IdSchema.optional() });
-export type WastesRoadLine = z.infer<typeof WastesRoadLineSchema>;
 
 export const WastesMapSchema = z.strictObject({
   id: IdSchema,
@@ -221,6 +217,8 @@ export const WastesContentSchema = z.strictObject({
   }),
   /** The percent of that they take where a hired guard fought for the rig (Sam's call). */
   thievesGuarded: PercentSchema,
+  /** Groups of foes on the road. */
+  groups: GroupRulesSchema,
   /** Raids on raider camps. */
   raids: RaidRulesSchema,
   /** What garages charge for kept vehicles. */

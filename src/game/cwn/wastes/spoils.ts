@@ -27,12 +27,29 @@ export const fallenFoes = (b: Battle): Combatant[] =>
     (x) => x.side === 'enemy' && x.kind !== 'vehicle' && x.status !== 'fled' && x.status !== 'up',
   );
 
+type Loot = Omit<WastesEncounter, 'weight'>;
+
 /**
  * How many shares of a line's loot so many beaten foes leave. Sam's call (Road fights): even if
  * all riders flee, a road victory recovers one share of supplies.
  */
-export const lootShares = (e: WastesEncounter, beaten: number): number =>
-  e.ride ? Math.max(1, beaten) : beaten;
+const lootShares = (e: Loot, beaten: number): number => (e.ride ? Math.max(1, beaten) : beaten);
+
+/** A line's beaten foes and those of the kinds with it, each kind with the shares it leaves. */
+export function beatenKinds<T extends Loot>(
+  b: Battle,
+  e: T,
+  also: readonly Loot[] = [],
+): [{ e: T; beaten: number }, ...{ e: Loot; beaten: number }[]] {
+  const fallen = fallenFoes(b);
+  // A foe's id is its kind's and a number (footFoes).
+  const others = also.map((g) => ({
+    e: g,
+    beaten: fallen.filter((x) => x.id.replace(/-\d+$/, '') === g.id).length,
+  }));
+  const own = others.reduce((n, o) => n - o.beaten, fallen.length);
+  return [{ e, beaten: lootShares(e, own) }, ...others];
+}
 
 /** What beaten foes leave: each one's bullets, scrap, and fuel (the line's loot dice). */
 export function spoils(
@@ -41,19 +58,10 @@ export function spoils(
   b: Battle,
   e: WastesEncounter,
   rng: Rng,
-  /** A boss's other guards, whose own dice they leave. */
-  also: readonly WastesEncounter[] = [],
+  /** A boss's other guards, or a group's followers, whose own dice they leave. */
+  also: readonly Loot[] = [],
 ): void {
-  const fallen = fallenFoes(b);
-  // A foe's id is its kind's and a number (footFoes).
-  const others = also.map((g) => ({
-    e: g,
-    beaten: fallen.filter((x) => x.id.replace(/-\d+$/, '') === g.id).length,
-  }));
-  const beaten = others.reduce((n, o) => n - o.beaten, fallen.length);
-  const hauls = [{ e, beaten: lootShares(e, beaten) }, ...others].map((g) =>
-    haul(ctx, w, g.e, g.beaten, rng),
-  );
+  const hauls = beatenKinds(b, e, also).map((g) => haul(ctx, w, g.e, g.beaten, rng));
   const total = (key: 'bullets' | 'scrap' | 'fuel') => hauls.reduce((n, h) => n + h[key], 0);
   const bullets = total('bullets');
   const scrap = total('scrap');
@@ -79,7 +87,7 @@ function siphonRides(ctx: WastesContext, w: WastesWorld, b: Battle, e: WastesEnc
 export function haul(
   ctx: WastesContext,
   w: WastesWorld,
-  e: WastesEncounter,
+  e: Loot,
   beaten: number,
   rng: Rng,
 ): { bullets: number; scrap: number; fuel: number } {

@@ -17,7 +17,7 @@ const does = (b: Battle, id: string) => b.log.filter((l) => l.startsWith(`${id} 
 describe('the fights pnpm chrome:fights measures', () => {
   it('are on foot, with operators and foes, each listed once', () => {
     for (const f of FIGHTS) {
-      const b = f.begin(createRng('one'));
+      const b = f.begin(createRng('one'), { size: null, rolls: 1 }, 0);
       expect(battleOnFoot(b)).toBe(true);
       expect(b.combatants.some((c) => c.kind === 'operator')).toBe(true);
       expect(b.combatants.some((c) => c.side === 'enemy')).toBe(true);

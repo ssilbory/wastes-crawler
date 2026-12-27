@@ -4,7 +4,7 @@ import type {
   Away,
   Encounter,
   RigNight,
-  WastesEncounter,
+  WastesRoadLine,
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
 import type { Rng } from '../../../rules/rng.ts';
@@ -12,12 +12,13 @@ import { autoResolve } from '../combat/ai.ts';
 import type { Status } from '../combat/types.ts';
 import { bringBackCrew } from './aftermath.ts';
 import { beginFight } from './begin-fight.ts';
-import { encounterKey, noteBeaten } from './known-foes.ts';
-import { foeName, tableOf } from './meetings.ts';
+import { foesText, groupKeys } from './groups.ts';
+import { noteBeaten } from './known-foes.ts';
+import { tableOf } from './meetings.ts';
 import { bringBackPassengers } from './parting.ts';
 import { rigGuards } from './party.ts';
 import { quiet, rob } from './rig-night.ts';
-import { fallenFoes, haul, lootShares } from './spoils.ts';
+import { beatenKinds, haul } from './spoils.ts';
 import { addLog, type WastesContext } from './world.ts';
 
 /**
@@ -26,7 +27,7 @@ import { addLog, type WastesContext } from './world.ts';
  */
 export function guardsFight(ctx: WastesContext, w: WastesWorld, away: Away, rng: Rng): void {
   const enc = away.rigEncounter as Encounter;
-  const e = tableOf(ctx, w)[enc.entry] as WastesEncounter;
+  const e = tableOf(ctx, w)[enc.entry] as WastesRoadLine;
   const guards = rigGuards(w);
   away.rigEncounter = null;
   w.encounter = enc;
@@ -42,7 +43,8 @@ export function guardsFight(ctx: WastesContext, w: WastesWorld, away: Away, rng:
   const ran = ended('fled');
   const report = (result: NonNullable<RigNight['guards']>['result']) => ({ result, fell, ran });
   const who = guards.map((g) => g.name).join(', ');
-  const foes = foeName(ctx, e);
+  const foes = foesText(ctx, e, enc);
+  const came = enc.followers && { came: { count: enc.count, followers: enc.followers } };
   const losses = Object.entries({ Dead: fell, Ran: ran })
     .filter(([, names]) => names.length > 0)
     .map(([how, names]) => ` ${how}: ${names.join(', ')}.`)
@@ -53,14 +55,19 @@ export function guardsFight(ctx: WastesContext, w: WastesWorld, away: Away, rng:
     away.lastNight = {
       ...(away.lastNight as RigNight),
       entry: enc.entry,
+      ...came,
       guards: report('lost'),
     };
   } else {
     const won = b.winner === 'party';
-    const { bullets, scrap } = won
-      ? haul(ctx, w, { ...e, fuel: null }, lootShares(e, fallenFoes(b).length), rng)
-      : { bullets: 0, scrap: 0 };
-    if (won) noteBeaten(w, [encounterKey(e)]);
+    const hauls = won
+      ? beatenKinds(b, e, e.followers).map((g) =>
+          haul(ctx, w, { ...g.e, fuel: null }, g.beaten, rng),
+        )
+      : [];
+    const bullets = hauls.reduce((n, h) => n + h.bullets, 0);
+    const scrap = hauls.reduce((n, h) => n + h.scrap, 0);
+    if (won) noteBeaten(w, groupKeys(e, enc));
     addLog(
       w,
       (won
@@ -71,6 +78,7 @@ export function guardsFight(ctx: WastesContext, w: WastesWorld, away: Away, rng:
       ...quiet,
       event: 'attacked',
       entry: enc.entry,
+      ...came,
       guards: report(won ? 'won' : 'stalled'),
     };
   }

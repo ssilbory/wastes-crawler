@@ -31,3 +31,49 @@ export const WastesEncounterSchema = z.strictObject({
   fuel: DiceSchema.nullable(),
 });
 export type WastesEncounter = z.infer<typeof WastesEncounterSchema>;
+
+/** Foes who come with a road line's own: how many for a full crew, and their own loot. */
+export const WastesFollowersSchema = WastesEncounterSchema.pick({
+  kind: true,
+  id: true,
+  count: true,
+  bullets: true,
+  scrap: true,
+  fuel: true,
+});
+
+/** A line of a map's table, which can hold a captive and bring a group of several kinds. */
+export const WastesRoadLineSchema = WastesEncounterSchema.extend({
+  /** 0 is never met: a line kept so that older saves, which name lines by place, find their foes. */
+  weight: z.int().min(0),
+  captive: IdSchema.optional(),
+  followers: z.array(WastesFollowersSchema).min(1).optional(),
+  /** Its own foe leads the followers, whatever part that kind plays elsewhere. */
+  leads: z.literal(true).optional(),
+  /** A pack of one kind made for a full crew, and sized to a smaller one as followers are. */
+  pack: z.literal(true).optional(),
+});
+export type WastesRoadLine = z.infer<typeof WastesRoadLineSchema>;
+
+/** How many of a line's own foe come, and of each of its followers, in the line's order. */
+export const GroupCountSchema = z.strictObject({
+  count: z.int().min(1),
+  followers: z.array(z.int().min(0)).optional(),
+});
+export type GroupCount = z.infer<typeof GroupCountSchema>;
+
+/** Groups of foes on the road (Sam's call, Mixed groups). */
+export const GroupRulesSchema = z
+  .strictObject({
+    /** The operators a group is made for, and with magic on. */
+    fullCrew: z.int().min(1),
+    magicCrew: z.int().min(1),
+    /** This many operators or fewer meet a group's main foe alone. */
+    aloneCrew: z.int().min(0),
+    /** What a kind is called in a group, by "kind:id", where its own name with an "s" won't do. */
+    names: z.record(
+      z.string(),
+      z.strictObject({ one: z.string().min(1), many: z.string().min(1) }),
+    ),
+  })
+  .refine((g) => Math.min(g.fullCrew, g.magicCrew) > g.aloneCrew, 'a full crew is more than alone');

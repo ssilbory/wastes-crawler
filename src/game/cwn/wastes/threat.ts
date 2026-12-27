@@ -64,6 +64,7 @@ export function threatKey(w: WastesWorld): string | null {
   const encounter = [
     enc.entry,
     enc.count,
+    ...(enc.followers ? [enc.followers] : []),
     enc.scouted,
     ...(enc.ambush ? [enc.ambush] : []),
     ...(enc.group ? [enc.group] : []),

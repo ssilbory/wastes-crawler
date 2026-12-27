@@ -3,13 +3,13 @@
 import type {
   Away,
   RigNight,
-  WastesEncounter,
+  WastesRoadLine,
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
 import { thievesTake } from '../../../rules/cwn/wastes.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { foeName, groupSize } from './meetings.ts';
-import { encounterKey, noteMet } from './known-foes.ts';
+import { groupKeys, groupText, rollGroup } from './groups.ts';
+import { noteMet } from './known-foes.ts';
 import { viewOf } from './map.ts';
 import { nightAmbush } from './night-ambush.ts';
 import { rigCrew, rigGuards, rigManned } from './party.ts';
@@ -70,20 +70,21 @@ export function rigNight(ctx: WastesContext, w: WastesWorld, away: Away, rng: Rn
   if (ambush && !rigManned(w)) rob(ctx, w, away);
   else if (ambush) {
     const { entry, seen } = ambush;
-    const e = viewOf(ctx.content, w.map).map.encounters[entry] as WastesEncounter;
-    const count = groupSize(rng, e);
+    const e = viewOf(ctx.content, w.map).map.encounters[entry] as WastesRoadLine;
+    // Hired guards bring no more foes, and guards alone meet the fewest.
+    const n = rollGroup(ctx, w, e, crew.length, rng);
     away.rigEncounter = {
       entry,
-      count,
+      ...n,
       hostile: true,
       scouted: false,
       caught: false,
       ambush: seen,
       group: 'rig',
     };
-    away.lastNight = { ...quiet, event: 'attacked', entry };
-    noteMet(w, [encounterKey(e)]);
-    addLog(w, `${count} × ${foeName(ctx, e)} come at the parked rig in the night.`);
+    away.lastNight = { ...quiet, event: 'attacked', entry, ...(n.followers && { came: n }) };
+    noteMet(w, groupKeys(e, n));
+    addLog(w, `${groupText(ctx, e, n)} come at the parked rig in the night.`);
   }
   away.lostRest = waiting || ambush !== null || w.living.squatting || w.rig.hp === 0;
   return !away.lostRest;

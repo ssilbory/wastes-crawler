@@ -22,9 +22,9 @@ const holding = (kind: WastesRoadLine['kind'], id: string) =>
 describe('the shipped captives', () => {
   it('hold together, two or three to a map', () => {
     expect(captiveProblems(cwn, w)).toEqual([]);
-    expect(w.maps.map((m) => m.encounters.filter((e) => e.captive).length)).toEqual([
-      3, 2, 2, 2, 2, 2,
-    ]);
+    expect(w.maps.map((m) => m.encounters.filter((e) => e.captive && e.weight > 0).length)).toEqual(
+      [3, 2, 2, 2, 2, 2],
+    );
   });
 });
 
