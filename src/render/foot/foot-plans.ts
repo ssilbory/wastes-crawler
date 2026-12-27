@@ -94,7 +94,8 @@ export function plansThen(
   };
   return new Map(
     Object.entries(beat.plans ?? {}).flatMap(([id, intent]): [string, Plan][] => {
-      if (id === beat.actor) return [[id, { intent, spoiled: null }]];
+      // A machine hacked since it settled its plan fights for the crew.
+      if (id === beat.actor) return beat.side === 'party' ? [] : [[id, { intent, spoiled: null }]];
       const plan = meant.get(id);
       return plan ? [[id, { intent, spoiled: plan.spoiled ?? spoils(intent) }]] : [];
     }),

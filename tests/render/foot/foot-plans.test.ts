@@ -116,6 +116,14 @@ describe('plans in a turn being told', () => {
     expect([...plans]).toEqual([['f', { intent: shot, spoiled: 'Mara is out of reach' }]]);
   });
 
+  it('are gone for a machine that attacks for the crew now', () => {
+    const beat = (side: Beat['side']) =>
+      ({ actor: 'f', side, plans: { f: shot } }) as unknown as Beat;
+    const plans = (side: Beat['side']) => [...plansThen(beat(side), new Map(), meant(null)).keys()];
+    expect(plans('party')).toEqual([]);
+    expect(plans('enemy')).toEqual(['f']);
+  });
+
   it('are none in a fight that keeps none', () => {
     expect(plansThen({ actor: 'f' } as Beat, new Map(), new Map())).toEqual(new Map());
   });

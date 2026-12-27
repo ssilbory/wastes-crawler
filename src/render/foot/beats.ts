@@ -92,7 +92,7 @@ export function beatsOf(b: Battle, from: number, before: Before): Beat[] {
     return {
       actor: a.id,
       target: t.id,
-      side: a.side,
+      side: e.where?.[a.id]?.side ?? a.side,
       how,
       kind: e.kind,
       float: FLOAT[e.kind](e.amount),

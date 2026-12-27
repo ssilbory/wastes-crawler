@@ -75,6 +75,16 @@ describe('someone who came in just before the first attack told', () => {
     expect(told(b, before).map((x) => x.one('bot')?.side)).toEqual(['party', 'enemy']);
   });
 
+  it('attacks for the side it was on: a drone seized after it fired', () => {
+    const [mara, one, drone] = [fighter('mara'), foe('one'), fighter('drone', { kind: 'drone' })];
+    const b = battle([mara, one, drone], { ground: ground() });
+    const before = snapshot(b);
+    recordBlow(b, 'miss', drone, one);
+    drone.side = 'enemy';
+    recordBlow(b, 'miss', drone, mara);
+    expect(beatsOf(b, 0, before).map((x) => x.side)).toEqual(['party', 'enemy']);
+  });
+
   it('never stops the telling, though no one knows whom a plan is for', () => {
     const [mara, one] = [fighter('mara'), foe('one')];
     const b = battle([mara, one], { ground: ground() });
