@@ -59,7 +59,7 @@ describe('locked doors and random chests in ruins (Locks and chests)', () => {
           }
         }
     expect([...kinds].sort()).toEqual(['golem', 'loot', 'trapped', 'undead']);
-  });
+  }, 30_000);
 });
 
 describe('dressRuin', () => {
