@@ -5,23 +5,17 @@ import type { Battle, Combatant, CombatWeapon } from '../../game/cwn/combat/type
 import { diceText } from '../bestiary-view.ts';
 import { commandsFor, type Command } from '../cwn-commands.ts';
 import { canHack } from '../cwn-hacking.ts';
-import {
-  aidRows,
-  droneMoves,
-  foeRows,
-  helpersOf,
-  reloadRow,
-  rowOf,
-  type OrderRow,
-} from './foot-orders.ts';
+import { aidRows, droneMoves, spotRows } from './foot-moves.ts';
+import { foeRows, helpersOf, reloadRow, rowOf, type OrderRow } from './foot-orders.ts';
 
-export type MoreTab = 'kit' | 'drones' | 'hack' | 'spells' | 'summons' | 'arts';
+export type MoreTab = 'kit' | 'cover' | 'drones' | 'hack' | 'spells' | 'summons' | 'arts';
 
 /** The tabs an operator has: their kit always, then whatever else they can do. */
 export function moreTabs(b: Battle, c: Combatant): { key: MoreTab; label: string }[] {
   const hasted = castWhyNot(b, c, { kind: 'hasten', actor: c.id }) === null;
   const all: [boolean, MoreTab, string][] = [
     [true, 'kit', 'Kit'],
+    [coverShown(b, c).length > 0, 'cover', 'Cover'],
     [helpersOf(b, c).length > 0, 'drones', 'Drones'],
     [canHack(b, c), 'hack', 'Hack'],
     [Boolean(c.mage) || hasted || c.wands.length > 0, 'spells', c.mage ? 'Spells' : 'Magic'],
@@ -72,6 +66,12 @@ export function kitRows(b: Battle, c: Combatant): OrderRow[] {
 /** What the Kit tab shows: all that can be done, and a spent weapon mod to say why it can't be. */
 export const kitShown = (b: Battle, c: Combatant): OrderRow[] =>
   kitRows(b, c).filter((r) => r.why === null || /^(burst|heat):/.test(r.id));
+
+/** Every spot they can move to now, whether or not the scene has room to draw it. */
+export const coverShown = (b: Battle, c: Combatant): OrderRow[] =>
+  spotRows(b, c)
+    .filter((r) => r.why === null)
+    .map((r) => ({ ...r, key: null }));
 
 /** What a default order is chosen from, in turn: the weapon in hand, orders with none, the rest. */
 export function defaultOrders(

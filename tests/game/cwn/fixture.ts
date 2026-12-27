@@ -2,6 +2,7 @@ import {
   loadCwnSrd,
   loadCyberRules,
   loadDroneRules,
+  loadFightGrounds,
   loadMagicRules,
   loadModRules,
   loadVehicleRules,
@@ -17,6 +18,7 @@ export const rules: ChromeRules = {
   vehicles: loadVehicleRules(),
   magic: loadMagicRules(),
   mods: loadModRules(),
+  grounds: loadFightGrounds(),
 };
 
 /** A finished operator: a Soldier with Hard To Kill, On Target, and Alert. */

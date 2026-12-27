@@ -4,9 +4,16 @@ import { toPartyTurn, advance } from '../../../src/game/cwn/combat/ai.ts';
 import { DRONE_VERBS } from '../../../src/game/cwn/combat/hacking.ts';
 import type { Battle, Combatant } from '../../../src/game/cwn/combat/types.ts';
 import { targets } from '../../../src/render/cwn-commands.ts';
-import { droneRows, kitRows, moreTabs, type MoreTab } from '../../../src/render/foot/foot-more.ts';
-import { shownRows, type Picked } from '../../../src/render/foot/foot-orders.ts';
-import { pressOn } from '../../../src/render/foot/foot-pick.ts';
+import {
+  coverShown,
+  droneRows,
+  kitRows,
+  moreTabs,
+  type MoreTab,
+} from '../../../src/render/foot/foot-more.ts';
+import { rowForKey, shownRows } from '../../../src/render/foot/foot-list.ts';
+import type { Picked } from '../../../src/render/foot/foot-orders.ts';
+import { canTake, pressOn } from '../../../src/render/foot/foot-pick.ts';
 import { createRng, type Rng } from '../../../src/rules/rng.ts';
 import { KINDS } from '../../game/cwn/combat/seeded-fights.ts';
 import { legalOrders, restlessTurn } from '../../game/cwn/combat/seeded-play.ts';
@@ -47,14 +54,18 @@ function offered(b: Battle, c: Combatant, most: number): Set<string> {
     const to = pressOn(b, c, x.id);
     return to && to.kind !== 'act' ? [to] : [];
   });
+  const spots = (b.ground?.spots ?? [])
+    .filter((s) => canTake(b, c, s.id))
+    .map((s): Picked => ({ kind: 'spot', id: s.id }));
   const rows = [
-    ...picks.flatMap((p) =>
+    ...[...picks, ...spots].flatMap((p) =>
       c.weapons.flatMap((_, hand) => {
         const t = p.kind === 'foe' ? b.combatants.find((x) => x.id === p.id) : targets(b)[0];
         return shownRows(b, c, p, t, hand, most);
       }),
     ),
     ...kitRows(b, c),
+    ...coverShown(b, c),
     ...targets(b).flatMap((t) => droneRows(b, c, t)),
     ...droneRows(b, c, undefined),
   ];
@@ -85,12 +96,30 @@ function check(b: Battle, c: Combatant, seen: Set<string>) {
   }
 }
 
+/** Free cover can be taken from More alone, by keyboard, and the best of it with its own key. */
+function checkCover(b: Battle, c: Combatant) {
+  const open = legalOrders(b, c)
+    .flat()
+    .filter((a) => a.kind === 'take-spot');
+  expect(
+    coverShown(b, c)
+      .map((r) => key(r.action))
+      .sort(),
+  ).toEqual(open.map(key).sort());
+  const seven = rowForKey(b, c, { kind: 'self' }, targets(b)[0], 0, '7');
+  if (seven?.why === null) expect(['cover', 'take-spot']).toContain(seven.action.kind);
+  else if (!c.spot) expect(open).toEqual([]);
+}
+
 function play(b: Battle, rng: Rng, orders: Rng, seen: Set<string>) {
   toPartyTurn(b, rng);
   while (!b.winner && b.round <= 8) {
     restlessTurn(b, rng, orders, () => {
       for (const c of b.combatants)
-        if (c.side === 'party' && c.kind === 'operator' && c.status === 'up') check(b, c, seen);
+        if (c.side === 'party' && c.kind === 'operator' && c.status === 'up') {
+          check(b, c, seen);
+          checkCover(b, c);
+        }
     });
     advance(b, rng);
   }
@@ -99,7 +128,9 @@ function play(b: Battle, rng: Rng, orders: Rng, seen: Set<string>) {
 describe('every order of a fight on foot', () => {
   it('can be given from the scene or from More, all through seeded fights', () => {
     const seen = new Set<string>();
-    for (const kind of ['foot', 'hired', 'dungeon', 'magic', 'undead', 'spirits'])
+    const grounds = Object.keys(KINDS).filter((kind) => kind.endsWith(' on ground'));
+    expect(grounds.length).toBeGreaterThan(2);
+    for (const kind of ['foot', 'hired', 'dungeon', 'magic', 'undead', 'spirits', ...grounds])
       for (let i = 0; i < 2; i++) {
         const rng = createRng(`offered-${kind}-${i}`);
         play((KINDS[kind] as (rng: Rng) => Battle)(rng), rng, createRng(`${kind}-${i}`), seen);
@@ -108,7 +139,7 @@ describe('every order of a fight on foot', () => {
     expect([...seen].sort()).toEqual(
       expect.arrayContaining([
         ...['attack', 'cast', 'charge', 'conjure', 'cover', 'first-aid', 'move', 'reflexes'],
-        ...['reload', 'shock-burst', 'thermal-charge', 'total-defense', 'withdraw'],
+        ...['reload', 'shock-burst', 'take-spot', 'thermal-charge', 'total-defense', 'withdraw'],
       ]),
     );
   }, 60_000);

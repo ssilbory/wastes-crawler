@@ -4,7 +4,6 @@
 import {
   BURST_ROUNDS,
   distance,
-  HALF_COVER,
   inMeleeModifier,
   rangeModifier,
 } from '../../../rules/cwn/bands.ts';
@@ -29,6 +28,7 @@ import {
 import { recordBlow } from './events.ts';
 import { hurt, isUp, living, moving } from './harm.ts';
 import { foresee } from './spell-state.ts';
+import { coverOf } from './spots.ts';
 import { braveAura, shieldHit } from './spirit-guard.ts';
 import { magicSave, spiritbaneReroll, withInstinct } from './arts.ts';
 import { discharge } from './gear-actions.ts';
@@ -92,7 +92,7 @@ export function aim(b: Battle, attacker: Combatant, weapon: CombatWeapon, target
     if (!close.ok) return { ok: false, reason: 'two-handed guns can’t fire in melee' };
     modifier += close.modifier;
   }
-  if (target.cover && target.band !== 'melee') modifier += HALF_COVER;
+  modifier += coverOf(b, weapon, target);
   // 2.4.8: personal weapons fired out of a moving vehicle's windows.
   if (attacker.aboard && !weapon.mounted && moving(b, attacker.aboard))
     modifier += WINDOW_FIRE_PENALTY;

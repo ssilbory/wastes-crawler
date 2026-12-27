@@ -7,6 +7,7 @@ import '../../src/ui/chrome/chrome.css';
 import { render } from 'preact';
 import type { Operator } from '../../src/data/schemas/cwn/index.ts';
 import { toPartyTurn } from '../../src/game/cwn/combat/ai.ts';
+import { betterSpot } from '../../src/game/cwn/combat/spots.ts';
 import { skirmishBattle } from '../../src/game/cwn/combat/skirmish.ts';
 import { recruitStarterCrew } from '../../src/game/cwn/starter-crew.ts';
 import type { Battle, Combatant } from '../../src/game/cwn/combat/types.ts';
@@ -46,13 +47,17 @@ function crowd(b: Battle) {
     const c = b.combatants[at];
     if (c) Object.assign(c, patch);
   };
-  set(1, { cover: true, hp: 2 });
+  set(1, { hp: 2 });
   set(2, { band: 'far' });
-  set(3, { band: 'far', cover: true });
+  set(3, { band: 'far' });
   set(5, { status: 'mortal', hp: 0 });
   set(6, { band: 'melee', hp: 1 });
-  set(11, { cover: true });
   set(13, { status: 'dead', hp: 0 });
+  for (const at of [1, 3, 11, 17]) {
+    const c = b.combatants[at];
+    const spot = c && betterSpot(b, c, true);
+    if (spot) c.spot = spot.id;
+  }
 }
 
 const machines = location.hash === '#machines';
@@ -73,11 +78,14 @@ else if (machines) {
   }));
   const biker = { kind: 'npc', id: 'gang-member', count: 1 } as never;
   const ride = { model: 'motorcycle', fittings: [], weapons: [], crew: 1 };
-  if (wheels)
+  if (wheels) {
+    // A vehicle to come leaves the ground bare, as beginning such a fight does.
+    delete battle.ground;
     battle.waves.push({
       round: 4,
       combatants: riders(wastesCtx, biker, ride, 1, 'close', { car: 0, foe: 40 }),
     });
+  }
 }
 toPartyTurn(battle, rng);
 render(

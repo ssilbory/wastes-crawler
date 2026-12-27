@@ -1,19 +1,23 @@
 // The foes' turn told one attack at a time (Sam's call, 2026-12-26): each blow the battle recorded
 // (src/game/cwn/combat/events.ts) as who did what to whom, and what everyone looked like then.
 // Pure, and only ever shown: the turn has already been played.
+import type { Place } from '../../game/cwn/combat/events.ts';
 import type { Battle, BattleEvent, Combatant, Side } from '../../game/cwn/combat/types.ts';
 import { statusText } from '../cwn-field.ts';
 
 /** What the scene shows of someone, which a replay holds back until its moment. */
-export type Shown = Pick<Combatant, 'hp' | 'status' | 'band' | 'cover' | 'totalDefense'>;
+export type Shown = Pick<Combatant, 'hp' | 'status' | 'band' | 'cover' | 'totalDefense'> & {
+  spot: string | undefined;
+};
 /** Everyone as they were before a turn, by id. */
 export type Before = ReadonlyMap<string, Shown>;
 
-const shownOf = ({ hp, status, band, cover, totalDefense }: Combatant): Shown => ({
+const shownOf = ({ hp, status, band, cover, spot, totalDefense }: Combatant): Shown => ({
   hp,
   status,
   band,
   cover,
+  spot,
   totalDefense,
 });
 
@@ -32,6 +36,8 @@ export interface Beat {
   text: string;
   /** Hit points the target has left after it. */
   hp: number;
+  /** Where everyone was then, if the battle kept it. */
+  where: BattleEvent['where'];
 }
 
 const FLOAT: Record<BattleEvent['kind'], (n: number) => string> = {
@@ -86,13 +92,15 @@ export function beatsOf(b: Battle, from: number, before: Before): Beat[] {
       float: FLOAT[e.kind](e.amount),
       text: `${tell(e, how, a.name, t.name)}${fell ? ` ${t.name} is ${statusText(t)}.` : ''}`,
       hp: Math.max(0, hp),
+      where: e.where,
     };
   });
 }
 
 /**
- * Everyone as they look at one beat of a replay: moved once they have attacked, hurt as each blow
- * lands, and down with the last one. Whoever joined since `before` isn't there yet.
+ * Everyone as they look at one beat of a replay: where they were as it landed, or, where the battle
+ * kept no such record, moved once they have attacked; hurt as each blow lands, and down with the last
+ * one. Whoever joined since `before` isn't there yet.
  */
 export function shownAt(
   b: Battle,
@@ -101,6 +109,7 @@ export function shownAt(
   before: Before,
 ): Map<string, Shown> {
   const told = beats.slice(0, at + 1);
+  const where = told.at(-1)?.where;
   const out = new Map<string, Shown>();
   for (const c of b.combatants) {
     const was = before.get(c.id);
@@ -112,13 +121,15 @@ export function shownAt(
     out.set(c.id, {
       hp: hits.at(-1)?.hp ?? was.hp,
       status: done ? now.status : was.status,
-      band: acted ? now.band : was.band,
-      cover: acted ? now.cover : was.cover,
+      ...placeOf(where?.[c.id], acted ? now : was),
       totalDefense: was.totalDefense,
     });
   }
   return out;
 }
+
+const placeOf = (there: Place | undefined, { band, cover, spot }: Shown) =>
+  there ? { band: there.band, cover, spot: there.spot } : { band, cover, spot };
 
 /** Where one side's attacks stand at a beat: whose they are, and "2 of 5". */
 export function placeIn(beats: readonly Beat[], at: number): { side: Side; n: number; of: number } {

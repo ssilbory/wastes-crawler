@@ -37,6 +37,8 @@ export interface FootFigure {
   upright: boolean;
 }
 
+/** How much taller a mohawk makes someone. */
+const MOHAWK = 4;
 /** How much larger a leader stands. */
 export const LEADER_SIZE = 1.16;
 
@@ -144,11 +146,12 @@ function builtPerson(c: Combatant, build: PersonBuild, arms: Inked[], pose: Pose
   ];
   const [mat, level] = inkOf(build.ink);
   const size = (build.size ?? 1) * (c.boss ? LEADER_SIZE : 1);
-  return upright(person(build.garb, over, pose === 'cover'), pose, size, {
+  const figure = upright(person(build.garb, over, pose === 'cover'), pose, size, {
     body: [mat, level],
     cut: [mat, 0.14],
     ramps: {},
   });
+  return build.head === 'mohawk' ? { ...figure, top: figure.top - MOHAWK } : figure;
 }
 
 const ANYONE: FootBuild = {

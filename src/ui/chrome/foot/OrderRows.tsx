@@ -68,7 +68,7 @@ export function OrderRows(props: {
       )}
       <ul class="foot-orders-list">
         {props.rows.map((r) => (
-          <li key={r.id}>
+          <li key={r.id} class={r.long && 'foot-order-long'}>
             <Row row={r} onAct={props.onAct} />
           </li>
         ))}

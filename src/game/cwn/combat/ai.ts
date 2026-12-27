@@ -19,6 +19,7 @@ import { hasWorkingVehicle, hired } from './harm.ts';
 import { closeIn, engage } from './engage.ts';
 import { nearer } from '../../../rules/cwn/bands.ts';
 import { canRunOver } from './road-actions.ts';
+import { betterSpot } from './spots.ts';
 import { betweenWaves } from './waves.ts';
 
 /** After every action: foes and hired NPCs may break, and the fight may be over (5.2.1). */
@@ -112,6 +113,12 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
     if (betweenWaves(b, c)) break;
     if (tryAct({ kind: 'move', actor: c.id, toward: true })) engage(b, c);
     else if (!closeIn(b, c)) break;
+  }
+  // With the Move still to spend and no one to close with, into the best cover to hand.
+  if (b.ground) {
+    const spot = !c.moveUsed && c.band !== 'melee' ? betterSpot(b, c, true) : undefined;
+    if (spot) tryAct({ kind: 'take-spot', actor: c.id, spot: spot.id });
+    return;
   }
   if (
     !c.aboard &&

@@ -50,12 +50,12 @@ test('fights a skirmish: orders, an end turn, then auto-resolve', async ({ page 
   const more = page.getByRole('dialog', { name: 'More orders' });
   const preset = more.getByRole('combobox', { name: 'Default order' });
   await preset.selectOption('cover');
-  await more.getByRole('button', { name: 'Use default · Take cover' }).click();
+  await more.getByRole('button', { name: /^Use default · Take cover: / }).click();
   await expect(more).toHaveCount(0);
   await open.click();
   await expect(more.getByRole('button', { name: /Use default/ })).toBeDisabled();
   await more.getByRole('button', { name: 'Close' }).click();
-  await expect(crew.getByTitle(/in cover/)).toBeVisible();
+  await expect(crew.getByTitle(/heavy cover: /)).toBeVisible();
   // With this seed, a gunman's burst brings Rook down once the foes act.
   await page.getByRole('button', { name: 'End turn' }).click();
   await expect(page.getByRole('status')).toHaveText('Defeat.');

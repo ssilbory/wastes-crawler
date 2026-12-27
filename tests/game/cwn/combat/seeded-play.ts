@@ -56,6 +56,7 @@ export function legalOrders(b: Battle, c: Combatant): Action[][] {
       { kind: 'move', actor, toward: false },
       { kind: 'cover', actor },
       { kind: 'withdraw', actor },
+      ...(b.ground?.spots ?? []).map((s): Action => ({ kind: 'take-spot', actor, spot: s.id })),
     ],
   ];
   return groups.map((g) => g.filter((a) => whyNot(b, a) === null)).filter((g) => g.length > 0);

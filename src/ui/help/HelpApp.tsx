@@ -21,8 +21,10 @@ const CHROME: readonly [Topic, ...Topic[]] = [
         </p>
         <p>
           At a ruin, enter the site and use the crawl controls to explore. In a fight, pick the
-          active operator’s weapon, then choose an order. Return to the entrance and tap Back to the
-          rig to leave.
+          active operator’s weapon, then choose an order. On foot, press free cover on your side to
+          stand behind it: light cover takes 2 off shots at that operator and heavy cover 4, until
+          they move, rush, or are drawn into melee. Return to the entrance and tap Back to the rig
+          to leave.
         </p>
         <p>
           People in the settlements offer jobs: take one from its giver on the town page. Open the

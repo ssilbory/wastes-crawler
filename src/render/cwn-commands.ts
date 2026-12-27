@@ -7,6 +7,7 @@ import { aim, isUp } from '../game/cwn/combat/attack.ts';
 import { canRunOver } from '../game/cwn/combat/road-actions.ts';
 import { ROAD_BANDS } from '../game/cwn/combat/driving.ts';
 import { hasWorkingVehicle } from '../game/cwn/combat/harm.ts';
+import { betterSpot } from '../game/cwn/combat/spots.ts';
 import type { Battle, Combatant, CombatWeapon } from '../game/cwn/combat/types.ts';
 import { diceText } from './bestiary-view.ts';
 
@@ -169,7 +170,10 @@ export function commandsFor(b: Battle, c: Combatant, t: Combatant | undefined): 
     add('Move', 'Move in', { kind: 'move', actor: c.id, toward: true });
     add('Move', 'Move back', { kind: 'move', actor: c.id, toward: false });
     add('Move', 'Fighting withdrawal', { kind: 'withdraw', actor: c.id });
-    add('Defend', 'Take cover', { kind: 'cover', actor: c.id });
+    const best = betterSpot(b, c);
+    if (best)
+      add('Defend', `Take cover: ${best.name}`, { kind: 'take-spot', actor: c.id, spot: best.id });
+    else add('Defend', 'Take cover', { kind: 'cover', actor: c.id });
     add('Defend', 'Total defense', { kind: 'total-defense', actor: c.id });
   }
   for (const d of dyingOf(b, c))

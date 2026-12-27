@@ -3,6 +3,7 @@
 // into melee with it (vendor/cwn-srd/ 2.4.4 Run; the bands are Sam's, Range bands).
 import { engaged } from './attack.ts';
 import { hired } from './harm.ts';
+import { leaveSpot } from './spots.ts';
 import { bestPrey } from './targeting.ts';
 import type { Battle, Combatant } from './types.ts';
 
@@ -19,7 +20,7 @@ export function engage(b: Battle, c: Combatant): boolean {
   const prey = bestPrey(b, c);
   if (!prey) return false;
   prey.band = 'melee';
-  prey.cover = false;
+  leaveSpot(prey);
   b.log.push(`${c.name} closes with ${prey.name}.`);
   return true;
 }

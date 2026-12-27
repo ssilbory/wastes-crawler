@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleEvent } from '../../../src/game/cwn/combat/types.ts';
+import { recordBlow } from '../../../src/game/cwn/combat/events.ts';
 import { attackers, beatsOf, placeIn, shownAt, snapshot } from '../../../src/render/foot/beats.ts';
+import { asShown } from '../../../src/render/foot/foot-view.ts';
 import { battle, fighter, foe, knife, nth, weapon } from '../../game/cwn/combat/helpers.ts';
+import { ground } from './setup.ts';
 
 const e = (kind: BattleEvent['kind'], actor: string, target: string, amount = 0) => ({
   ...{ kind, actor, target, amount },
@@ -65,6 +68,30 @@ describe('a turn told an attack at a time', () => {
     expect(at(3).get('two')?.band).toBe('melee');
     expect(at(3).get('mara')).toMatchObject({ hp: 0, status: 'mortal', band: 'close' });
     expect(at(3).has('late')).toBe(false);
+  });
+
+  it('shows them behind cover, and out of it, as they were when each blow landed', () => {
+    const [a, one] = [fighter('a'), foe('one', { weapons: [weapon()] })];
+    const b = battle([a, one], { ground: ground() });
+    const before = snapshot(b);
+    recordBlow(b, 'miss', one, a);
+    one.spot = 'theirs';
+    recordBlow(b, 'miss', a, one);
+    delete one.spot;
+    one.band = 'melee';
+    recordBlow(b, 'miss', one, a);
+    const beats = beatsOf(b, 0, before);
+    const at = (n: number) => shownAt(b, beats, n, before).get('one');
+    expect([0, 1, 2].map((n) => [at(n)?.band, at(n)?.spot])).toEqual([
+      ['close', undefined],
+      ['close', 'theirs'],
+      ['melee', undefined],
+    ]);
+    const then = asShown(b, shownAt(b, beats, 1, before));
+    expect(then.map((c) => c.spot)).toEqual([undefined, 'theirs']);
+    expect(asShown(b)).toBe(b.combatants);
+    one.status = 'dead';
+    expect(asShown(b, shownAt(b, beats, 1, before))[1]?.spot).toBeUndefined();
   });
 
   it('counts each side’s attacks, and lists who makes them', () => {

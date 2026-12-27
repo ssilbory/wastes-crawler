@@ -1,6 +1,7 @@
 // System Strain in a fight (vendor/cwn-srd/ 2.5.2, 6.1.3.3), and the spells that change an attack
 // (6.1.3.5 Bless, Curse, Combat Precognition).
 import { precognitionStrain } from '../../../rules/cwn/magic.ts';
+import { freeSpot } from './spots.ts';
 import type { Battle, Combatant } from './types.ts';
 
 /** Whether it can take this much System Strain (2.5.2); those who don't track it always can. */
@@ -23,6 +24,7 @@ export function forceStrain(b: Battle, c: Combatant, n: number): boolean {
     return true;
   }
   addStrain(c, c.strain.room);
+  freeSpot(c);
   c.status = 'down';
   c.hp = 1;
   c.spell.outUntil = null;

@@ -8,6 +8,7 @@ import { hired, isUp, living } from './harm.ts';
 import { addStrain, canStrain, forceStrain } from './spell-state.ts';
 import { applySpell, immunityOf } from './spell-effects.ts';
 import { biostabilize } from './gear-actions.ts';
+import { freeSpot } from './spots.ts';
 import type { Battle, Combatant, MageKit, PreparedSpell } from './types.ts';
 
 export type CastAction =
@@ -173,4 +174,5 @@ export function castAct(b: Battle, rng: Rng, actor: Combatant, a: CastAction): v
     order: a.order ?? 'flee',
   });
   if (a.overcast) overcastFallout(b, rng, actor, mage, commit === 'day');
+  if (!isUp(actor)) freeSpot(actor);
 }

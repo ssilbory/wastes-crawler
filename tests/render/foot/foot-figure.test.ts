@@ -9,7 +9,7 @@ import {
   type FootFigure,
 } from '../../../src/render/foot/foot-figure.ts';
 import { shapeOf } from '../../../src/render/foot/foot-art.ts';
-import { bakeFigure } from '../../../src/render/foot/foot-sprite.ts';
+import { bakeFigure, bakePiece } from '../../../src/render/foot/foot-sprite.ts';
 import { emptyMask } from '../../../src/render/pixel/mask.ts';
 import type { OperatorLook } from '../../../src/render/pixel/operator.ts';
 import { MAT, SHADES } from '../../../src/render/pixel/palette.ts';
@@ -195,6 +195,15 @@ describe('a figure in whole pixels', () => {
     expect(at(bake(figure, { struck: true }), 20, 20)).not.toEqual(at(bake(figure), 20, 20));
     expect(bake({ ...figure, pose: 'fallen' }).width).toBe(bake(figure).width);
     expect(bake({ ...figure, pose: 'fallen', upright: false }).width).toBe(bake(figure).width);
+  });
+
+  it('draws a piece of cover the same way, turned toward the other side for the foes', () => {
+    const piece = (flip: boolean) => bakePiece('car', 48, { flip, place: 'wastes' }, raster);
+    const [ours, theirs] = [piece(false), piece(true)];
+    expect(at(ours, 0, 0)[3]).toBe(0);
+    expect(at(ours, 20, 20)[3]).toBe(255);
+    expect(ours.foot.y).toBeLessThan(ours.height);
+    expect(ours.foot.x + theirs.foot.x).toBe(ours.width);
   });
 
   it('uses an operator’s own colours over the palette’s', () => {

@@ -7,7 +7,12 @@ export interface BattleEvent {
   actor: string;
   target: string;
   amount: number;
+  /** On ground with cover: where everyone was as it landed, by id. */
+  where?: Record<string, Place>;
 }
+
+/** Someone's range band and the cover they are behind. */
+export type Place = Pick<Combatant, 'band' | 'spot'>;
 
 /** Records a blow; a battle begun before events were kept starts its list here. */
 export function recordBlow(
@@ -17,5 +22,10 @@ export function recordBlow(
   target: Combatant,
   amount = 0,
 ): void {
-  (b.events ??= []).push({ kind, actor: actor.id, target: target.id, amount });
+  const e: BattleEvent = { kind, actor: actor.id, target: target.id, amount };
+  if (b.ground)
+    e.where = Object.fromEntries(
+      b.combatants.map((c) => [c.id, c.spot ? { band: c.band, spot: c.spot } : { band: c.band }]),
+    );
+  (b.events ??= []).push(e);
 }

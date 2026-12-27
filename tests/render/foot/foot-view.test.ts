@@ -36,11 +36,12 @@ describe('everyone in a fight on foot', () => {
   });
 
   it('shows who is hurt, out, in cover, and braced', () => {
-    expect(nth(all, 0)).toMatchObject({ health: 0.5, fate: '', cover: true, defending: true });
+    const half = { heavy: false, takes: '−2', words: 'In cover' };
+    expect(nth(all, 0)).toMatchObject({ health: 0.5, fate: '', cover: half, defending: true });
     expect(nth(all, 0).detail).toBe(
       'Mara Vale · close · HP 5/10 · in cover · Heavy Pistol 8/8 · 16 spare rounds · total defense',
     );
-    expect(nth(all, 1)).toMatchObject({ hp: 0, fate: 'dying', cover: false, defending: false });
+    expect(nth(all, 1)).toMatchObject({ hp: 0, fate: 'dying', cover: null, defending: false });
     expect(nth(all, 2)).toMatchObject({ fate: 'wrecked' });
   });
 

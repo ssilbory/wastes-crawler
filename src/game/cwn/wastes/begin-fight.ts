@@ -2,6 +2,7 @@
 // for the game to play (Sam's calls, docs/rules-adaptation.md, Chrome Wastes: Encounters).
 import type { WastesEncounter, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import type { Rng } from '../../../rules/rng.ts';
+import { layGround } from '../combat/ground.ts';
 import { startBattle } from '../combat/round.ts';
 import type { Battle } from '../combat/types.ts';
 import { tableOf } from './meetings.ts';
@@ -36,5 +37,6 @@ export function beginFight(ctx: WastesContext, w: WastesWorld, rng: Rng, fromRig
     surprised ? 'party' : undefined,
   );
   b.access = { ...w.access };
-  return b;
+  const { maps } = ctx.rules.grounds;
+  return layGround(b, rng, ctx.rules.grounds, maps[w.map]);
 }

@@ -1,18 +1,15 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import type { GroundPlace } from '../../../data/schemas/cwn/index.ts';
 import type { Beat } from '../../../render/foot/beats.ts';
 import { chestOf, muzzleOf } from '../../../render/foot/foot-lines.ts';
-import {
-  footScene,
-  PIXEL,
-  turnKey,
-  type More,
-  type Turned,
-} from '../../../render/foot/foot-scene.ts';
-import type { Place } from '../../../render/foot/foot-sprite.ts';
+import { footScene, turnKey, type More, type Turned } from '../../../render/foot/foot-scene.ts';
+import { PIXEL } from '../../../render/foot/foot-shape.ts';
+import type { FreeSpot } from '../../../render/foot/foot-cover.ts';
 import type { FootFighter } from '../../../render/foot/foot-view.ts';
 import type { BattleEffects } from '../../../render/fight-cues.ts';
 import { paintScene, type Drawn } from './foot-canvas.ts';
 import { Blow, Numbers } from './FootBlow.tsx';
+import { FreeCover } from './FreeCover.tsx';
 import { Plate } from './Plate.tsx';
 import { useBox } from './use-box.ts';
 
@@ -20,12 +17,20 @@ export type Mark = 'acting' | 'target' | null;
 
 /**
  * The fight from the side (Sam's call, 2026-12-26): the crew on the left and the foes on the right,
- * in columns by range with melee in the middle, drawn on a street or in a tunnel, with a plate over
- * each for their name and health. Press one to pick them; "+N more" shows those who don't fit.
+ * in columns by range with melee in the middle, drawn on a street, in the wastes, or in a tunnel,
+ * with a plate over each for their name and health and a tag over free cover. Press one to pick it;
+ * "+N more" shows those who don't fit.
  */
 export function FootScene(props: {
   fighters: readonly FootFighter[];
-  place: Place;
+  place: GroundPlace;
+  /** Cover with room behind it, and how many pieces the side with the most has. */
+  free: readonly FreeSpot[];
+  pieces: number;
+  /** The free spot picked. */
+  spot: string | null;
+  canTake: (spot: string) => boolean;
+  onSpot: (spot: string) => void;
   actor: string | null;
   target: string | null;
   canPick: (f: FootFighter) => boolean;
@@ -47,6 +52,7 @@ export function FootScene(props: {
     fighters.map((f) => f.stander),
     box,
     turned,
+    { free: props.free, pieces: props.pieces },
   );
   const by = new Map(fighters.map((f) => [f.id, f]));
   const markOf = (id: string): Mark =>
@@ -73,9 +79,10 @@ export function FootScene(props: {
     gone: fighter.fate === 'fled',
   }));
   const [w, h] = [Math.ceil(box.w / PIXEL), Math.ceil(box.h / PIXEL)];
-  const look = JSON.stringify([w, h, props.place, scene, drawn]);
+  const look = JSON.stringify([w, h, props.place, scene, drawn, props.spot]);
   useLayoutEffect(() => {
-    if (canvas.current && box.w > 0) paintScene(canvas.current, scene, props.place, drawn);
+    if (canvas.current && box.w > 0)
+      paintScene(canvas.current, scene, props.place, drawn, props.spot);
   }, [look]);
   const place = (id: string) => shown.find((s) => s.standing.id === id);
   const blow = beat ?? props.own;
@@ -137,6 +144,18 @@ export function FootScene(props: {
               >
                 {!beat && <Numbers key={props.stamp} floats={props.fx.numbers.get(fighter.id)} />}
               </Plate>
+            ))}
+          {scene.free
+            .filter((f) => f.side === side)
+            .map((at) => (
+              <FreeCover
+                key={at.spot}
+                at={at}
+                of={props.free.find((f) => f.spot === at.spot) as FreeSpot}
+                small={scene.plate === 'small'}
+                picked={at.spot === props.spot}
+                onPick={!beat && props.canTake(at.spot) ? () => props.onSpot(at.spot) : null}
+              />
             ))}
           {!beat && scene.more.filter((m) => m.side === side).map(more)}
         </section>

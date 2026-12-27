@@ -8,8 +8,8 @@ import type { FootFighter } from '../../../render/foot/foot-view.ts';
 import { plateName } from '../../../render/chip-name.ts';
 import { hpLevel } from '../../../render/hp-level.ts';
 import { PickRow } from '../PickRow.tsx';
+import { CoverBadge } from './CoverBadge.tsx';
 import { OrderRows } from './OrderRows.tsx';
-import { CoverBadge } from './Plate.tsx';
 import type { Telling } from './use-replay.ts';
 
 /** Whom the orders are for: the one picked, with their health and what is known of them. */
@@ -21,7 +21,12 @@ function PickedCard(props: {
   onPick: () => void;
 }) {
   const { of: f, on } = props;
-  const notes = [...f.notes.filter((n) => n !== 'cover'), ...(f.fate ? [f.fate] : [])];
+  const notes = [
+    f.stander.band,
+    ...(f.cover ? [f.cover.words] : []),
+    ...f.notes,
+    ...(f.fate ? [f.fate] : []),
+  ];
   return (
     <button
       type="button"
@@ -38,9 +43,9 @@ function PickedCard(props: {
         <span class="foot-hp">
           {f.hp}/{f.maxHp}
         </span>
-        {f.cover && <CoverBadge />}
+        {f.cover && <CoverBadge of={f.cover} />}
       </span>
-      <span class="foot-card-notes">{[f.stander.band, ...notes].join(' · ')}</span>
+      <span class="foot-card-notes">{notes.join(' · ')}</span>
     </button>
   );
 }
@@ -53,7 +58,7 @@ export function FootPanel(props: {
   actor: Combatant;
   /** What they go by where there's little room. */
   short: string;
-  /** The foe or friend picked, or null when the orders are the operator's own. */
+  /** The foe or friend picked, if one is. */
   picked: FootFighter | null;
   /** The foe aimed at, to go back to. */
   aimed: FootFighter | null;
@@ -61,6 +66,8 @@ export function FootPanel(props: {
   hands: readonly Hand[];
   hand: number;
   rows: readonly OrderRow[];
+  /** The operator's own orders show. */
+  self: boolean;
   onSelf: () => void;
   onFoe: () => void;
   onHand: (key: string) => void;
@@ -103,12 +110,7 @@ export function FootPanel(props: {
       tabIndex={-1}
     >
       <div class="foot-who" role="group" aria-label="Orders to show">
-        <button
-          type="button"
-          class="foot-self"
-          aria-pressed={picked === null}
-          onClick={props.onSelf}
-        >
+        <button type="button" class="foot-self" aria-pressed={props.self} onClick={props.onSelf}>
           <b>{phone ? props.short : c.name}</b> <span>Move or defend</span>
         </button>
         {!phone && weapon}

@@ -10,6 +10,7 @@ import {
   npcCombatant,
   passengerCombatant,
 } from '../../../../src/game/cwn/combat/foes.ts';
+import { layGround } from '../../../../src/game/cwn/combat/ground.ts';
 import { startBattle } from '../../../../src/game/cwn/combat/round.ts';
 import { skirmishBattle } from '../../../../src/game/cwn/combat/skirmish.ts';
 import type { Battle, Combatant } from '../../../../src/game/cwn/combat/types.ts';
@@ -163,46 +164,58 @@ function dungeon(rng: Rng, rung: string, magic: boolean): Battle {
   return beginCrawlFight(ctx, w, rng);
 }
 
+const footFight = (rng: Rng) =>
+  skirmishBattle(
+    cwn,
+    rules,
+    crew(false, 1),
+    [
+      { npc: 'gang-member', count: 3 },
+      { npc: 'vicious-guard-dog', count: 1 },
+      { npc: 'veteran-gang-gunman', count: 1 },
+    ],
+    'far',
+    rng,
+  );
+
+const hiredFight = (rng: Rng) =>
+  startBattle(
+    rng,
+    [
+      ...specialists(),
+      guardCombatant(
+        cwn,
+        npc('veteran-gang-gunman'),
+        { id: 'guard', name: 'Guard', hp: 15, strain: 0, dayUses: {} },
+        'close',
+      ),
+      passengerCombatant(cwn, npc('gang-member'), { id: 'rider', name: 'Rider', hp: 5 }, 'close'),
+      ...ctx.content.machines.map((m, i) => machineCombatant(cwn, rules.drones, m, i, 'close')),
+      npcCombatant(cwn, npc('response-team-commander-or-swat-captain'), 1, 'far'),
+    ],
+    undefined,
+    undefined,
+    { waves: [{ round: 3, combatants: [npcCombatant(cwn, npc('gang-member'), 9, 'close')] }] },
+  );
+
+const magicFight = (rng: Rng) =>
+  skirmishBattle(cwn, rules, crew(true, 3), [{ npc: 'gang-member', count: 5 }], 'close', rng);
+
+/** A fight as it was before any had ground: cover is wherever someone takes it. */
+function bare(b: Battle): Battle {
+  delete b.ground;
+  return b;
+}
+
 /** One battle of each kind of fight, by name. */
 export const KINDS: Record<string, (rng: Rng) => Battle> = {
-  foot: (rng) =>
-    skirmishBattle(
-      cwn,
-      rules,
-      crew(false, 1),
-      [
-        { npc: 'gang-member', count: 3 },
-        { npc: 'vicious-guard-dog', count: 1 },
-        { npc: 'veteran-gang-gunman', count: 1 },
-      ],
-      'far',
-      rng,
-    ),
-  hired: (rng) =>
-    startBattle(
-      rng,
-      [
-        ...specialists(),
-        guardCombatant(
-          cwn,
-          npc('veteran-gang-gunman'),
-          { id: 'guard', name: 'Guard', hp: 15, strain: 0, dayUses: {} },
-          'close',
-        ),
-        passengerCombatant(cwn, npc('gang-member'), { id: 'rider', name: 'Rider', hp: 5 }, 'close'),
-        ...ctx.content.machines.map((m, i) => machineCombatant(cwn, rules.drones, m, i, 'close')),
-        npcCombatant(cwn, npc('response-team-commander-or-swat-captain'), 1, 'far'),
-      ],
-      undefined,
-      undefined,
-      { waves: [{ round: 3, combatants: [npcCombatant(cwn, npc('gang-member'), 9, 'close')] }] },
-    ),
+  foot: (rng) => bare(footFight(rng)),
+  hired: hiredFight,
   road: (rng) => road(rng, false),
   'magic road': (rng) => road(rng, true),
-  dungeon: (rng) => dungeon(rng, 'razor', false),
-  'deeper dungeon': (rng) => dungeon(rng, 'dogfather', true),
-  magic: (rng) =>
-    skirmishBattle(cwn, rules, crew(true, 3), [{ npc: 'gang-member', count: 5 }], 'close', rng),
+  dungeon: (rng) => bare(dungeon(rng, 'razor', false)),
+  'deeper dungeon': (rng) => bare(dungeon(rng, 'dogfather', true)),
+  magic: (rng) => bare(magicFight(rng)),
   undead: (rng) =>
     startBattle(rng, [
       ...specialists('melee'),
@@ -223,4 +236,8 @@ export const KINDS: Record<string, (rng: Rng) => Battle> = {
         spirit('wisp', 'spirit-caller-0', { side: 'enemy', aura: 5 }),
       ].map((c): Combatant => ({ ...c, band: 'melee' })),
     ]),
+  'foot on ground': footFight,
+  'hired on ground': (rng) => layGround(hiredFight(rng), rng, rules.grounds, 'wastes'),
+  'dungeon on ground': (rng) => dungeon(rng, 'razor', false),
+  'magic on ground': magicFight,
 };

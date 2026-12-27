@@ -7,6 +7,7 @@ import { rollMajorInjury } from '../../../rules/cwn/injury.ts';
 import { crashOutcome, wreckDamage } from '../../../rules/cwn/vehicles.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { biostabilize } from './gear-actions.ts';
+import { freeSpot, leaveSpot } from './spots.ts';
 import type { Battle, Combatant, Side } from './types.ts';
 
 export const isUp = (c: Combatant) => c.status === 'up';
@@ -24,6 +25,7 @@ export const living = (c: Combatant) =>
 /** Takes someone out of the fight as fled; false for a ladder boss, who never runs (Sam's call). */
 export function flee(c: Combatant): boolean {
   if (c.boss) return false;
+  freeSpot(c);
   c.status = 'fled';
   return true;
 }
@@ -83,7 +85,7 @@ function fall(
   injured = false,
 ): void {
   c.hp = 0;
-  c.cover = false;
+  leaveSpot(c);
   if (nonLethal) {
     c.status = 'down';
     b.log.push(`${c.name} is knocked out.`);
