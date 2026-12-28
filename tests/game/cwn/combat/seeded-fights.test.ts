@@ -46,7 +46,7 @@ describe('seeded fights play out as they always have', { timeout: 60_000 }, () =
         "dungeon": "9b3d8f0a769bdb88",
         "dungeon on ground": "7b4cbf405d7ea2ab",
         "foot": "9f313eb7545f6ec7",
-        "foot on ground": "02b13f22237be3d4",
+        "foot on ground": "dc7ed7e7fa534b78",
         "hired": "06db5a2149d9abec",
         "hired on ground": "b616fcf4fcc708bf",
         "magic": "756a1425cb588289",

@@ -142,6 +142,19 @@ describe('covering fire', () => {
     expect(lost(b)).toEqual([0, 4]);
   });
 
+  it('goes through them in the order they stand in the fight, passengers too', () => {
+    const b = fight([gunner(), foe('t', { ...hale, kind: 'passenger' }), foe('u', hale)]);
+    expect(rakeOdds(b, nth(b.combatants, 0), auto(), 'close').caught.map((x) => x.id)).toEqual([
+      't',
+      'u',
+    ]);
+    order(b, rake(), scriptedRng([6, 20, 1, 1]));
+    expect(b.events?.map((e) => [e.target, e.kind])).toEqual([
+      ['t', 'miss'],
+      ['u', 'hit'],
+    ]);
+  });
+
   it('ends the fight once, when the last of them falls partway through', () => {
     const b = fight([
       gunner(),

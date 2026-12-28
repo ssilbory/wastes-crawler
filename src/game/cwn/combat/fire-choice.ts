@@ -17,8 +17,12 @@ const most = <T>(all: readonly T[], rank: (x: T) => number): T | undefined =>
 const open = (b: Battle, c: Combatant, fire: Fire) =>
   fireWhyNot(b, c, { ...fire, actor: c.id }) === null;
 
-/** The covering fire that would take most off the other side, and how many it would catch. */
-function bestRake(b: Battle, c: Combatant): { fire: Fire; worth: number; of: number } | undefined {
+/** The covering fire that would take most off the other side, of what catches at least so many. */
+function bestRake(
+  b: Battle,
+  c: Combatant,
+  least: number,
+): { fire: Fire; worth: number } | undefined {
   const all = c.weapons.flatMap((w, weapon) =>
     BANDS.flatMap((band) => {
       const fire: Fire = { kind: 'suppress', weapon, band };
@@ -27,7 +31,7 @@ function bestRake(b: Battle, c: Combatant): { fire: Fire; worth: number; of: num
         const t = b.combatants.find((y) => y.id === x.id) as Combatant;
         return t.kind === 'passenger' ? [] : [x.chance * Math.min(t.hp, (x.min + x.max) / 2)];
       });
-      return [{ fire, worth: caught.reduce((n, x) => n + x, 0), of: caught.length }];
+      return caught.length < least ? [] : [{ fire, worth: caught.reduce((n, x) => n + x, 0) }];
     }),
   );
   return most(all, (x) => x.worth);
@@ -49,8 +53,8 @@ const pins = (b: Battle, c: Combatant): { fire: Pin; t: Combatant }[] =>
  */
 export function fireFor(b: Battle, c: Combatant, role: Role): Fire | null {
   if (role.fights === 'rusher' && !role.leads) return null;
-  const rake = bestRake(b, c);
-  if (rake && rake.of > 1) return rake.fire;
+  const rake = bestRake(b, c, 2);
+  if (rake) return rake.fire;
   const others = b.combatants.filter((x) => x !== c && x.side === c.side && isUp(x));
   if (others.length < 2 || b.combatants.some((x) => x.side !== c.side && x.pinned)) return null;
   const bare = pins(b, c).filter(({ t }) => spotOf(b, t)?.cover !== 'heavy');
@@ -64,7 +68,7 @@ const PIN_WORTH = 1.5;
 /** Covering fire or a pin that one of the crew would do better with than a shot worth so much. */
 export function betterFire(b: Battle, c: Combatant, shot: number): FireAction | null {
   const alone = shot * c.attacksPerAction;
-  const rake = bestRake(b, c);
+  const rake = bestRake(b, c, 1);
   if (rake && rake.worth > alone * RAKE_WORTH) return { ...rake.fire, actor: c.id };
   const gains = pins(b, c).map(({ fire, t }) => ({ fire, worth: pinChance(t) * pinCost(b, t) }));
   const pin = most(gains, (x) => x.worth);

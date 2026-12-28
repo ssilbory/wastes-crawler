@@ -9,7 +9,7 @@ import { halfUp, inNormalRange, SUPPRESS_ROUNDS } from '../../../rules/cwn/fire.
 import { maxRoll, minRoll, roll } from '../../../rules/dice.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { blowBonuses, unliving } from './attack-numbers.ts';
-import { aim, foesOf } from './attack.ts';
+import { aim } from './attack.ts';
 import { recordBlow, type BattleEvent } from './events.ts';
 import { hurt, isUp } from './harm.ts';
 import { shieldHit } from './spirit-guard.ts';
@@ -23,8 +23,12 @@ export interface Caught {
   safe: Combatant[];
 }
 
+/** Everyone up on the other side in a band, in the order they stand in the fight. */
+const across = (b: Battle, c: Combatant, band: Band): Combatant[] =>
+  b.combatants.filter((t) => t.side !== c.side && isUp(t) && t.band === band);
+
 export function inBand(b: Battle, c: Combatant, w: CombatWeapon, band: Band): Caught {
-  const there = foesOf(b, c).filter((t) => isUp(t) && t.band === band && aim(b, c, w, t).ok);
+  const there = across(b, c, band).filter((t) => aim(b, c, w, t).ok);
   const heavy = (t: Combatant) => spotOf(b, t)?.cover === 'heavy';
   return { caught: there.filter((t) => !heavy(t)), safe: there.filter(heavy) };
 }
@@ -34,7 +38,7 @@ export function bandProblem(b: Battle, c: Combatant, w: CombatWeapon, band: Band
   if (!inNormalRange(w.range, distance(c.band, band))) return 'past its normal range';
   if (band === 'melee' && b.combatants.some((x) => x.side === c.side && isUp(x) && x.band === band))
     return 'a friend is in the way';
-  const there = foesOf(b, c).filter((t) => isUp(t) && t.band === band);
+  const there = across(b, c, band);
   if (there.length === 0) return 'no one there';
   const { caught, safe } = inBand(b, c, w, band);
   if (caught.length > 0) return null;

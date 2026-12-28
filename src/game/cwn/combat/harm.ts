@@ -39,7 +39,7 @@ export function flee(c: Combatant): boolean {
 
 /** How the log says someone who should have fled is still here. */
 export const staysPut = (c: Combatant, otherwise: string): string =>
-  c.pinned ? `${c.name} would run, but is pinned down.` : otherwise;
+  c.pinned?.runs ? `${c.name} would run, but is pinned down.` : otherwise;
 
 export const hasWorkingVehicle = (b: Battle, side: Side): boolean =>
   b.combatants.some((c) => c.side === side && c.kind === 'vehicle' && isUp(c));

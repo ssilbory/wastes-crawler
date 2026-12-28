@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { whyNot, type Action } from '../../../../src/game/cwn/combat/actions.ts';
 import { finishTurn } from '../../../../src/game/cwn/combat/ai.ts';
-import { flee } from '../../../../src/game/cwn/combat/harm.ts';
+import { shieldFor } from '../../../../src/game/cwn/combat/crew-team.ts';
+import { flee, staysPut } from '../../../../src/game/cwn/combat/harm.ts';
 import { attackOdds } from '../../../../src/game/cwn/combat/odds.ts';
 import { endTurn } from '../../../../src/game/cwn/combat/round.ts';
 import type { Combatant } from '../../../../src/game/cwn/combat/types.ts';
@@ -132,6 +133,55 @@ describe('those pinned', () => {
     expect([shields('close'), shields('melee')]).toEqual([null, 'pinned down']);
   });
 
+  it('shield a friend from right where they are, or not at all', () => {
+    const spots = [spot('wall', { room: 2 }), spot('car', { room: 2 })];
+    const shield = by({ kind: 'shield', target: 'f' });
+    const stand = (mine?: string, theirs?: string) =>
+      onFoot(
+        [
+          crew({ ...guard(1), ...(mine && { spot: mine }) }),
+          fighter('f', { ...(theirs && { spot: theirs }) }),
+          foe('t'),
+        ],
+        {},
+        spots,
+      );
+    for (const [mine, theirs] of [[], [undefined, 'wall'], ['wall', 'wall']]) {
+      const b = stand(mine, theirs);
+      order(b, shield, low);
+      const p = nth(b.combatants, 0);
+      expect(p.team?.shield?.ward).toBe('f');
+      expect([p.spot, p.band, p.moveUsed]).toEqual([mine, 'close', true]);
+    }
+    for (const [mine, theirs] of [['wall'], ['wall', 'car']])
+      expect(whyNot(stand(mine, theirs), shield)).toBe('pinned down behind other cover');
+  });
+
+  it('stop shielding a friend who leaves their cover, and keep it', () => {
+    const team = { shield: { ward: 'f', met: {} } };
+    const go = (made: typeof crew) => {
+      const p = made({ ...guard(1), spot: 'wall', team });
+      const list = [p, fighter('f', { spot: 'wall' }), foe('t')];
+      const b = onFoot(list, {}, [spot('wall', { room: 2 }), spot('car')]);
+      order(b, { kind: 'take-spot', actor: 'f', spot: 'car' }, low);
+      return [p.spot, p.team?.shield?.ward];
+    };
+    expect(go(crew)).toEqual(['wall', undefined]);
+    expect(go(loose)).toEqual([undefined, 'f']);
+  });
+
+  it('shield on auto-resolve only where they needn’t move', () => {
+    const hurt = (theirs: string) => {
+      const c = crew({ ...guard(3), hp: 90, maxHp: 90, spot: 'wall' });
+      const f = fighter('f', { hp: 1, maxHp: 10, spot: theirs });
+      const plans = { t: { kind: 'rush', target: 'f' } } as const;
+      const spots = [spot('wall', { room: 2 }), spot('car', { room: 2 })];
+      return shieldFor(onFoot([c, f, foe('t', { weapons: [knife()] })], { plans }, spots), c);
+    };
+    expect(hurt('car')).toBeNull();
+    expect(hurt('wall')).toMatchObject({ kind: 'shield', target: 'f' });
+  });
+
   it('are free again when their own side’s turn ends, and not before', () => {
     const b = onFoot([pinner(), foe('t', { weapons: [weapon()], ...pinned }), crew()]);
     endTurn(b);
@@ -163,6 +213,13 @@ describe('those pinned', () => {
     const b = onFoot([pinner(), t], { turn: 'enemy', surprise: { first: 'party', log: 'Now.' } });
     endTurn(b);
     expect([t.status, b.winner]).toEqual(['fled', 'party']);
+  });
+
+  it('are not said to be about to run if they never would', () => {
+    const [t, boss] = [foe('t', pinned), foe('boss', { ...pinned, boss: true })];
+    for (const c of [t, boss]) expect(flee(c)).toBe(false);
+    expect(staysPut(t, 'stands.')).toBe('t would run, but is pinned down.');
+    expect(staysPut(boss, 'stands.')).toBe('stands.');
   });
 
   it('say so when their nerve breaks', () => {

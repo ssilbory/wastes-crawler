@@ -61,6 +61,12 @@ describe('what a foe does instead of a shot', () => {
       ...{ kind: 'suppress', weapon: 0, band: 'far' },
     });
     expect(choice(gunner(), [fighter('a'), far('b')])).toBeNull();
+    // One worth more alone than two together doesn't keep the two from being raked.
+    const frail = { ...hale, evasionSave: 20 };
+    const quick = { ...hale, evasionSave: 2, band: 'far' } as const;
+    expect(
+      choice(gunner(), [fighter('a', frail), fighter('b', quick), fighter('c', quick)]),
+    ).toMatchObject({ kind: 'suppress', band: 'far' });
     const rider = fighter('rider', { kind: 'passenger' });
     expect(choice(gunner(), [fighter('a'), rider])).toBeNull();
     expect(choice(shooter({ weapons: [auto()] }), [fighter('a'), fighter('b')])).toBeNull();
