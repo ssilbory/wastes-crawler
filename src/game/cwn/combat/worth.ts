@@ -33,13 +33,16 @@ const best = (b: Battle, c: Combatant, t: Combatant, melee = false): number =>
 export function threat(b: Battle, c: Combatant): number {
   const foes = foesOf(b, c).filter((t) => isUp(t) && t.kind !== 'passenger');
   const closes = c.band === 'close' && !c.pinned && !c.fixed && !c.spell.snared;
-  const inMelee = (x: Combatant): Combatant => ({ ...x, band: 'melee' });
+  const inMelee = (x: Combatant): Combatant => (x.band === 'melee' ? x : { ...x, band: 'melee' });
+  const closed = closes && c.weapons.some((w) => w.melee) ? inMelee(c) : null;
   const by = foes.map((t) =>
-    Math.max(best(b, c, t), closes && t.band !== 'far' ? best(b, inMelee(c), inMelee(t), true) : 0),
+    Math.max(best(b, c, t), closed && t.band !== 'far' ? best(b, closed, inMelee(t), true) : 0),
   );
   return Math.max(0, ...by) * c.attacksPerAction;
 }
 
-/** How much of that being pinned down would take away. */
-export const pinCost = (b: Battle, t: Combatant): number =>
-  threat(b, t) - threat(b, { ...t, pinned: { by: '' } });
+/** How much of that being pinned down would take away, or 0 if it can't be over `least`. */
+export function pinCost(b: Battle, t: Combatant, least = 0): number {
+  const free = threat(b, t);
+  return free <= least ? 0 : free - threat(b, { ...t, pinned: { by: '' } });
+}

@@ -70,7 +70,11 @@ export function betterFire(b: Battle, c: Combatant, shot: number): FireAction | 
   const alone = shot * c.attacksPerAction;
   const rake = bestRake(b, c, 1);
   if (rake && rake.worth > alone * RAKE_WORTH) return { ...rake.fire, actor: c.id };
-  const gains = pins(b, c).map(({ fire, t }) => ({ fire, worth: pinChance(t) * pinCost(b, t) }));
-  const pin = most(gains, (x) => x.worth);
-  return pin && pin.worth > alone * PIN_WORTH ? { ...pin.fire, actor: c.id } : null;
+  let pin: Pin | null = null;
+  let least = alone * PIN_WORTH;
+  for (const { fire, t } of pins(b, c)) {
+    const worth = pinChance(t) * pinCost(b, t, least / pinChance(t));
+    if (worth > least) [pin, least] = [fire, worth];
+  }
+  return pin && { ...(pin as Pin), actor: c.id };
 }
