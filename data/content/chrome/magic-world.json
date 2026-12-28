@@ -3318,7 +3318,7 @@
             "sides": 2,
             "modifier": 0
           },
-          "weight": 2,
+          "weight": 0,
           "bullets": {
             "count": 3,
             "sides": 6,
@@ -3872,6 +3872,23 @@
               "fuel": null
             }
           ]
+        },
+        {
+          "kind": "creature",
+          "id": "vr-enforcer",
+          "count": 1,
+          "weight": 2,
+          "bullets": {
+            "count": 3,
+            "sides": 6,
+            "modifier": 0
+          },
+          "scrap": {
+            "count": 1,
+            "sides": 6,
+            "modifier": 0
+          },
+          "fuel": null
         }
       ],
       "hideouts": [

@@ -45,6 +45,21 @@ describe('the shipped groups', () => {
     for (const m of w.maps)
       expect(m.encounters.filter((e) => e.followers && e.weight > 0).length).toBeGreaterThan(4);
   });
+
+  it('bring one VR Enforcer, alone, with the line that brought two kept for older saves', () => {
+    const lines = w.maps.flatMap((m) =>
+      m.encounters.flatMap((e, entry) =>
+        [e, ...(e.followers ?? [])].some((x) => x.id === 'vr-enforcer')
+          ? [{ at: `${m.id} ${entry}`, count: e.count, weight: e.weight, brings: e.followers }]
+          : [],
+      ),
+    );
+    const two = { count: 1, sides: 2, modifier: 0 };
+    expect(lines).toEqual([
+      { at: 'dragon-wastes 4', count: two, weight: 0, brings: undefined },
+      { at: 'dragon-wastes 24', count: 1, weight: 2, brings: undefined },
+    ]);
+  });
 });
 
 describe('the groups check', () => {
