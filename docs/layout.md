@@ -22,7 +22,7 @@ Snapshot: 2026-10-26, about 1,120 tracked files.
 | `playwright.config.ts`                  | E2E config for `e2e/`: Chromium, and Firefox and WebKit for the layout specs                                                                        |
 | `Dockerfile`, `.dockerignore`           | Two-stage build: pnpm build, then serve `dist/` from unprivileged nginx on 8080                                                                     |
 | `docker/`                               | nginx config for the image: `default.conf` (caching, SPA fallback) and `security-headers.conf` (CSP and other headers on every location)            |
-| `.github/workflows/ci.yml`              | CI: typecheck, lint, format:check, test:coverage, srd:check, license:check, build, sim, e2e on two machines, Pages deploy                           |
+| `.github/workflows/ci.yml`              | CI: typecheck, lint, format:check, test:coverage, srd:check, license:check, build, sim, e2e on three machines, Pages deploy                         |
 | `.github/dependabot.yml`                | Dependency update config                                                                                                                            |
 | `.gitattributes`, `.gitignore`          | Git config                                                                                                                                          |
 
