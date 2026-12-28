@@ -4,17 +4,13 @@
 import { act, whyNot, type Action } from '../../src/game/cwn/combat/actions.ts';
 import { advance, settle, toPartyTurn } from '../../src/game/cwn/combat/ai.ts';
 import { aim, foesOf, isUp } from '../../src/game/cwn/combat/attack.ts';
-import {
-  gangUp,
-  holdFor,
-  markFor,
-  shieldFor,
-  worthOf,
-} from '../../src/game/cwn/combat/crew-team.ts';
+import { gangUp, holdFor, markFor, shieldFor } from '../../src/game/cwn/combat/crew-team.ts';
+import { betterFire } from '../../src/game/cwn/combat/fire-choice.ts';
 import { magicOf } from '../../src/game/cwn/combat/foe-magic.ts';
 import { attackOdds } from '../../src/game/cwn/combat/odds.ts';
 import { betterSpot } from '../../src/game/cwn/combat/spots.ts';
 import { bestOf } from '../../src/game/cwn/combat/team-actions.ts';
+import { worthOf } from '../../src/game/cwn/combat/worth.ts';
 import type { Battle, Combatant } from '../../src/game/cwn/combat/types.ts';
 import type { Rng } from '../../src/rules/rng.ts';
 
@@ -81,6 +77,8 @@ function mainOf(b: Battle, c: Combatant, t: Combatant | undefined): Action | nul
   if (t && at) {
     const charge = chargeAt(b, c, t, at.worth);
     if (charge) return charge;
+    const fire = betterFire(b, c, at.worth);
+    if (fire) return fire;
     const w = c.weapons[at.weapon];
     const burst = w?.burst === true && (w.loaded as number) >= 3;
     const { weapon } = at;

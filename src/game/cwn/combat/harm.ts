@@ -22,13 +22,24 @@ export const hired = (c: Combatant) => c.side === 'party' && c.kind === 'npc';
 export const living = (c: Combatant) =>
   c.kind === 'npc' || c.kind === 'operator' || c.kind === 'passenger';
 
-/** Takes someone out of the fight as fled; false for a ladder boss, who never runs (Sam's call). */
+/**
+ * Takes someone out of the fight as fled; false for a ladder boss, who never runs (Sam's call), and
+ * for anyone pinned down, who runs once the pin ends (pins.ts).
+ */
 export function flee(c: Combatant): boolean {
   if (c.boss) return false;
+  if (c.pinned) {
+    c.pinned = { ...c.pinned, runs: true };
+    return false;
+  }
   freeSpot(c);
   c.status = 'fled';
   return true;
 }
+
+/** How the log says someone who should have fled is still here. */
+export const staysPut = (c: Combatant, otherwise: string): string =>
+  c.pinned?.runs ? `${c.name} would run, but is pinned down.` : otherwise;
 
 export const hasWorkingVehicle = (b: Battle, side: Side): boolean =>
   b.combatants.some((c) => c.side === side && c.kind === 'vehicle' && isUp(c));
@@ -86,6 +97,7 @@ function fall(
 ): void {
   c.hp = 0;
   leaveSpot(c);
+  delete c.pinned;
   if (nonLethal) {
     c.status = 'down';
     b.log.push(`${c.name} is knocked out.`);

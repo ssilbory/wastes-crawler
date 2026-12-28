@@ -22,7 +22,7 @@ import { nearer } from '../../../rules/cwn/bands.ts';
 import { canRunOver } from './road-actions.ts';
 import { goesOn, type Trigger } from './holds.ts';
 import { betterSpot } from './spots.ts';
-import { gangUp, holdFor, markFor, shieldFor } from './crew-team.ts';
+import { attackFor, holdFor, markFor, shieldFor } from './crew-team.ts';
 import { gangsStrike, tidy } from './team-actions.ts';
 import { betweenWaves } from './waves.ts';
 
@@ -120,7 +120,7 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
   for (let i = 0; i < 3 && !c.mainUsed && !b.winner && isUp(c) && !roadExit(b); i++) {
     const shot = bestAttack(b, c);
     if (shot) {
-      tryAct(teams ? gangUp(b, c, shot) : shot);
+      tryAct(attackFor(b, c, shot));
       break;
     }
     const empty = c.weapons.findIndex((w) => w.loaded === 0);

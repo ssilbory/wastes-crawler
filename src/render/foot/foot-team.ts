@@ -9,11 +9,9 @@ import { combatSkill, gangOn, shieldBonus, stops } from '../../game/cwn/combat/t
 import type { Battle, Combatant, CombatWeapon } from '../../game/cwn/combat/types.ts';
 import { MARK_HIT, shieldChance } from '../../rules/cwn/team.ts';
 import { createRng } from '../../rules/rng.ts';
+import { allRakes, pinRow } from './foot-fire.ts';
 import { FOOT_KEYS, rowOf, type OrderRow } from './foot-orders.ts';
-import { percent } from './odds-text.ts';
-
-export const listed = (names: readonly string[]): string =>
-  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+import { listed, percent } from './odds-text.ts';
 
 /** Only to fill the shape of an order that rolls nothing. */
 const NO_DICE = createRng('no dice');
@@ -90,6 +88,7 @@ export function teamRows(b: Battle, c: Combatant, t: Combatant, hand: number): O
       odds: [odds],
       action: { kind: 'hold', actor: c.id, weapon: hand, target: t.id },
     }),
+    pinRow(b, c, t, hand),
   ];
 }
 
@@ -146,7 +145,7 @@ export function ownTeamRows(b: Battle, c: Combatant, hand: number): OrderRow[] {
   return [...(shield ? [{ ...shield, team: true as const }] : []), nearRow(b, c, hand)];
 }
 
-/** What the More window's Team tab has: every team move they could make now, with no keys. */
+/** What the More window's Team tab has: every team move, pin, and rake they can make now, keyless. */
 export const teamShown = (
   b: Battle,
   c: Combatant,
@@ -156,6 +155,7 @@ export const teamShown = (
   (b.ground
     ? [
         ...(t ? [...gangRows(b, c, t), ...teamRows(b, c, t, hand)] : []),
+        ...allRakes(b, c, hand),
         nearRow(b, c, hand),
         ...shieldRows(b, c),
       ]

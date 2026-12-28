@@ -61,6 +61,9 @@ export function carryOut(
     case 'rush':
       rush(b, c, find(b, i.target), tryAct, nears);
       return true;
+    case 'pin':
+    case 'suppress':
+      return tryAct({ ...i, actor: c.id });
     case 'magic':
       return tryAct(i.does);
     case 'reload':

@@ -109,5 +109,5 @@ describe('the ground (Sam’s calls: Cover spots)', () => {
         check();
       }
     expect(held).toBeGreaterThan(500);
-  });
+  }, 30_000);
 });

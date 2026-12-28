@@ -50,12 +50,13 @@ export function recruitStarterCrew(
         freeSkill: starter.freeSkill,
         cyber: starter.cyber,
         programs: starter.programs,
-        gear: { bought: starter.bought, freeItem: starter.freeItem },
+        gear: { bought: starter.bought, freeItem: starter.freeItem ?? null },
         magic: starter.magic ?? false,
         spells: starter.spells ?? [],
       },
       id,
       createRng(starter.id),
+      starter.issued,
     );
     if ('error' in result) throw new Error(`Starter ${starter.name}: ${result.error}`);
     let operator = result.operator;

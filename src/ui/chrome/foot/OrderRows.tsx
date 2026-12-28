@@ -6,6 +6,7 @@ function wordsOf(r: OrderRow): string {
   const { odds } = r;
   return [
     `${r.name}: ${r.detail}`,
+    ...(r.chance ? [`${r.chance} to work`] : []),
     `uses ${r.uses}`,
     ...(odds ? [`${odds.hit} to hit`, `${odds.dice} damage, ${odds.range}`, ...odds.notes] : []),
     ...(r.why ? [reasonText(r.why)] : []),
@@ -61,7 +62,7 @@ function TeamOrder(props: { row: OrderRow; onAct: (a: Action) => void }) {
     >
       <kbd aria-hidden="true">{r.key?.toUpperCase()}</kbd>
       <b>{r.name}</b>
-      <span>{r.odds?.hit ?? r.uses}</span>
+      <span>{r.chance ?? r.odds?.hit ?? r.uses}</span>
     </button>
   );
 }

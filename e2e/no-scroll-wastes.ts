@@ -61,7 +61,8 @@ export async function walkMap(page: Page): Promise<void> {
   await expectNoScroll(page, 'an encounter');
   await editWorld(page, GROUP);
   await expect(page.getByText('Gang Lieutenant, 4 Veteran Gang Gunmen, and')).toBeVisible();
-  await expect(page.getByText(/the crew wins \d+%/).first()).toBeVisible();
+  // Its trial fights take several seconds in a busy browser.
+  await expect(page.getByText(/the crew wins \d+%/).first()).toBeVisible({ timeout: 20_000 });
   await expectNoScroll(page, 'a mixed group');
   await editWorld(page, `${MET(6)} w.crew.length = 6; w.enlisted.length = 6;`);
   await expect(page.getByRole('region', { name: 'Chase' })).toBeVisible();

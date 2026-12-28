@@ -3,20 +3,15 @@
 import { shieldChance } from '../../../rules/cwn/team.ts';
 import type { Action } from './actions.ts';
 import { aim, isUp } from './attack.ts';
-import { attackOdds } from './odds.ts';
+import { betterFire } from './fire-choice.ts';
 import { hasRoom, spotOf } from './spots.ts';
 import { bestAttack } from './targeting.ts';
 import { teamWhyNot } from './team-actions.ts';
 import { gangOn, shieldBonus, stops } from './team.ts';
 import type { Battle, Combatant, CombatWeapon } from './types.ts';
+import { worthOf, type Hitter } from './worth.ts';
 
 type Shot = Extract<Action, { kind: 'attack' }>;
-
-/** Someone who could attack a foe this turn, and the weapon for it. */
-interface Hitter {
-  c: Combatant;
-  weapon: number;
-}
 
 const find = (b: Battle, id: string) => b.combatants.find((c) => c.id === id) as Combatant;
 
@@ -25,19 +20,6 @@ const waiting = (b: Battle, but: Combatant): Combatant[] =>
   b.combatants.filter(
     (c) => c !== but && c.side === but.side && c.kind === 'operator' && isUp(c) && !c.mainUsed,
   );
-
-/** What an attack takes off a foe on average, with so many others in a gang helping. */
-export function worthOf(b: Battle, { c, weapon }: Hitter, t: Combatant, help = 0): number {
-  const w = c.weapons[weapon] as CombatWeapon;
-  const gang = Array<string>(help).fill(c.id);
-  const by = [false, ...(w.burst && (w.loaded as number) >= 3 ? [true] : [])].map((burst) => {
-    const o = attackOdds(b, c, w, t, { burst, gang });
-    if (!o) return 0;
-    const mean = Math.min(t.hp, (o.damage.min + o.damage.max) / 2);
-    return o.hit * mean + (1 - o.hit) * Math.min(t.hp, o.shock);
-  });
-  return Math.max(...by);
-}
 
 /** The most a gang of these would do with one attack. */
 const together = (b: Battle, all: readonly Hitter[], t: Combatant) =>
@@ -78,6 +60,11 @@ export function gangUp(b: Battle, c: Combatant, shot: Shot): Action {
   return Math.max(0, ...gangs) > 0 ? join : shot;
 }
 
+/** What one of the crew does with a shot to take on foot: covering fire, a pin, a gang, or the shot. */
+export const attackFor = (b: Battle, c: Combatant, shot: Shot): Action =>
+  (b.ground && betterFire(b, c, worthOf(b, { c, weapon: shot.weapon }, find(b, shot.target)))) ||
+  (b.ground && c.kind === 'operator' ? gangUp(b, c, shot) : shot);
+
 /** A badly hurt friend a foe means to strike, whom they are fit to shield, if any. */
 export function shieldFor(b: Battle, c: Combatant): Action | null {
   if (c.hp * 2 < c.maxHp) return null;
@@ -111,7 +98,8 @@ export function markFor(b: Battle, c: Combatant): Action | null {
 /** With nothing in reach, a loaded gun held for foes who mean to come closer. */
 export function holdFor(b: Battle, c: Combatant): Action | null {
   const comes = Object.entries(b.plans ?? {}).some(
-    ([id, i]) => isUp(find(b, id)) && (i.kind === 'rush' || i.kind === 'move'),
+    ([id, i]) =>
+      isUp(find(b, id)) && !find(b, id).pinned && (i.kind === 'rush' || i.kind === 'move'),
   );
   const guns = c.weapons.map((w) => (w.melee || w.loaded === 0 ? -1 : w.hit + w.damageBonus));
   const weapon = guns.indexOf(Math.max(...guns));

@@ -10,7 +10,7 @@ import { holdProblem } from './holds.ts';
 import { leaveMelee } from './moves.ts';
 import { attackOdds, type AttackOdds } from './odds.ts';
 import { hasRoom, leaveSpot, spotOf } from './spots.ts';
-import { combatSkill, gangOn, setTeam, tidyTeam } from './team.ts';
+import { combatSkill, gangOn, setTeam, staysWith, tidyTeam } from './team.ts';
 import type { Battle, Combatant, CombatWeapon } from './types.ts';
 
 export type TeamAction =
@@ -48,8 +48,9 @@ function shieldProblem(b: Battle, c: Combatant, t: Combatant | undefined): strin
   if (combatSkill(c) < 1) return 'it takes a combat skill of 1';
   if (c.moveUsed) return MOVE;
   if (c.team?.shield?.ward === t.id) return 'already shielding them';
-  if (c.band === t.band) return null;
+  if (c.band === t.band) return staysWith(c, t) ? null : 'pinned down behind other cover';
   if (c.fixed || c.spell.snared) return 'held fast';
+  if (c.pinned) return 'pinned down';
   return step(c.band, nearer(t.band, c.band)) === t.band ? null : 'too far away';
 }
 
@@ -92,11 +93,14 @@ function standBy(b: Battle, rng: Rng, c: Combatant, t: Combatant): void {
   c.moveUsed = true;
   if (c.band === 'melee' && t.band !== 'melee') leaveMelee(b, rng, c);
   if (!isUp(c)) return;
-  const spot = spotOf(b, t);
-  const shares = spot && (c.spot === spot.id || hasRoom(b, spot));
-  leaveSpot(c);
-  c.band = t.band;
-  if (shares) c.spot = spot.id;
+  // Pinned down, they shield from right where they are.
+  if (!c.pinned) {
+    const spot = spotOf(b, t);
+    const shares = spot && (c.spot === spot.id || hasRoom(b, spot));
+    leaveSpot(c);
+    c.band = t.band;
+    if (shares) c.spot = spot.id;
+  }
   setTeam(c, { shield: { ward: t.id, met: {} } });
   b.log.push(`${c.name} shields ${t.name}.`);
 }

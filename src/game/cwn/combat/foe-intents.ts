@@ -5,6 +5,8 @@ import { BANDS, type Band } from '../../../rules/cwn/bands.ts';
 import { whyNot } from './actions.ts';
 import { aim, engaged, foesOf, isUp } from './attack.ts';
 import { closesForMelee } from './engage.ts';
+import { fireWhyNot, type Fire } from './fire-actions.ts';
+import { fireFor } from './fire-choice.ts';
 import { buffed, magicOf, type FoeMagic } from './foe-magic.ts';
 import { roleOf } from './roles.ts';
 import { betterSpot } from './spots.ts';
@@ -15,6 +17,7 @@ export type Intent =
   | { kind: 'shoot'; target: string; weapon: number }
   | { kind: 'rush'; target: string }
   | { kind: 'magic'; target: string; does: FoeMagic }
+  | Fire
   | { kind: 'reload'; weapon: number }
   | { kind: 'move' }
   | { kind: 'cover' };
@@ -23,7 +26,7 @@ type Fight = Extract<Intent, { target: string }>;
 
 const find = (b: Battle, id: string) => b.combatants.find((c) => c.id === id) as Combatant;
 
-const held = (c: Combatant) => c.fixed || c.spell.snared;
+const held = (c: Combatant) => c.fixed || c.spell.snared || c.pinned !== undefined;
 /** Moves left: the Move action, and the Main as a second move (2.4.3). */
 const moves = (c: Combatant) => (held(c) ? 0 : Number(!c.moveUsed) + Number(!c.mainUsed));
 
@@ -72,21 +75,37 @@ export const nearest = (c: Combatant): Band => (roleOf(c).fights === 'rusher' ? 
 
 /** Why a foe can't do what it meant to any more, or null; worse odds alone are no reason. */
 export function problem(b: Battle, c: Combatant, i: Intent): string | null {
+  const why = hindrance(b, c, i);
+  if (!why || !c.pinned) return why;
+  const free = { ...c };
+  delete free.pinned;
+  return hindrance(b, free, i) === why ? why : 'it’s pinned down';
+}
+
+function hindrance(b: Battle, c: Combatant, i: Intent): string | null {
   if ('target' in i) {
     const t = find(b, i.target);
     if (t.side === c.side) return `${t.name} is on its side now`;
     if (!isUp(t)) return `${t.name} is out of the fight`;
     if (i.kind === 'rush') return rushProblem(b, c, t);
     if (i.kind === 'shoot') return shotProblem(b, c, t, c.weapons[i.weapon] as CombatWeapon);
+    if (i.kind === 'pin') {
+      const why = fireWhyNot(b, c, { ...i, actor: c.id });
+      return why && `it can’t pin ${t.name}, ${why}`;
+    }
     if (i.does.kind === 'cast' && i.does.spell === 'dispel' && !buffed(b, t))
       return `${t.name} has no spell to end`;
     return whyNot(b, i.does);
+  }
+  if (i.kind === 'suppress') {
+    const why = fireWhyNot(b, c, { ...i, actor: c.id });
+    return why && `no covering fire at ${i.band} range, ${why}`;
   }
   return reached(b, c, i) ?? idleProblem(b, c, i);
 }
 
 /** Why a foe can't reload, move, or take cover. */
-function idleProblem(b: Battle, c: Combatant, i: Exclude<Intent, Fight>) {
+function idleProblem(b: Battle, c: Combatant, i: Exclude<Intent, Fight | { kind: 'suppress' }>) {
   if (i.kind === 'reload') return whyNot(b, { kind: 'reload', actor: c.id, weapon: i.weapon });
   if (i.kind === 'move') return moves(c) > 0 ? null : 'it can’t move';
   if (c.band === 'melee') return 'it’s in melee';
@@ -101,7 +120,7 @@ function idleProblem(b: Battle, c: Combatant, i: Exclude<Intent, Fight>) {
  */
 function reached(b: Battle, c: Combatant, i: Intent): string | null {
   if (i.kind === 'reload' && !(engaged(b, c) && (magicOf(b, c) ?? bestAttack(b, c)))) return null;
-  const now = fight(b, c);
+  const now = someone(b, c);
   return now ? `${find(b, now.target).name} has come within reach` : null;
 }
 
@@ -143,7 +162,7 @@ function ready(b: Battle, c: Combatant): Intent | null {
 }
 
 /** Whom a foe would use magic on, rush, or shoot now, by its role. */
-function fight(b: Battle, c: Combatant): Fight | null {
+function someone(b: Battle, c: Combatant): Fight | null {
   const magic = magicOf(b, c);
   if (magic)
     return {
@@ -152,6 +171,12 @@ function fight(b: Battle, c: Combatant): Fight | null {
       does: magic,
     };
   return (roleOf(c).fights === 'rusher' ? rush(b, c) : null) ?? shoot(b, c);
+}
+
+/** Someone to fight, or, in place of a shot, covering fire or a pin. */
+function fight(b: Battle, c: Combatant): Intent | null {
+  const one = someone(b, c);
+  return (one?.kind === 'shoot' && fireFor(b, c, roleOf(c))) || one;
 }
 
 /** What a foe would do now with the actions it has left, or null for nothing. */

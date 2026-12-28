@@ -2,6 +2,7 @@
 // damage and Shock), worked out without rolling or changing anything: attack.ts rolls them and
 // odds.ts weighs them.
 import { BURST_BONUS, CHARGE_AC, CHARGE_HIT, TOTAL_DEFENSE_AC } from '../../../rules/cwn/bands.ts';
+import { PIN_HIT } from '../../../rules/cwn/fire.ts';
 import { gangBonus } from '../../../rules/cwn/team.ts';
 import { vehicleAc } from '../../../rules/cwn/vehicles.ts';
 import { spiritbaneBonus } from './arts.ts';
@@ -40,6 +41,9 @@ export const disrupting = (attacker: Combatant, weapon: CombatWeapon): MageKit |
 export const attackBonus = (attacker: Combatant, weapon: CombatWeapon): number =>
   weapon.mounted ? attacker.gunnery : weapon.hit;
 
+/** Being pinned down spoils ranged attacks (docs/rules-adaptation.md, Chrome Wastes: Pin). */
+export const pinPenalty = (attacker: Combatant): number => (attacker.pinned ? PIN_HIT : 0);
+
 /** What the attack adds to its hit roll besides the attack bonus and what aim() found. */
 export function hitModifier(
   b: Battle,
@@ -58,6 +62,7 @@ export function hitModifier(
     // Disrupt's punch adds Cast to hit (6.1.3.5).
     (disrupting(attacker, weapon)?.cast ?? 0) +
     frenzyPenalty(attacker) +
+    (weapon.melee ? 0 : pinPenalty(attacker)) +
     // A machine spirit in the vehicle steadies its mounted guns (8g).
     (weapon.mounted && attacker.aboard && possessed(b, attacker.aboard) ? GHOST_HIT : 0)
   );

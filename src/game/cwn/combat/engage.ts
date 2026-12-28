@@ -42,7 +42,7 @@ export function closeIn(
   on?: Combatant,
   nears: () => boolean = () => true,
 ): boolean {
-  if (c.fixed || c.aboard || c.spell.snared || (c.moveUsed && c.mainUsed)) return false;
+  if (c.fixed || c.aboard || c.spell.snared || c.pinned || (c.moveUsed && c.mainUsed)) return false;
   if (!preyOf(b, c, on) || !nears()) return false;
   engage(b, c, on);
   if (!c.moveUsed) c.moveUsed = true;

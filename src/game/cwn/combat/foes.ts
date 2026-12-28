@@ -12,6 +12,7 @@ import type {
 } from '../../../data/schemas/cwn/index.ts';
 import type { Band } from '../../../rules/cwn/bands.ts';
 import { autonomousAttackBonus } from '../../../rules/cwn/drones.ts';
+import { suppressing } from '../../../rules/cwn/fire.ts';
 import { NPC_STRAIN_MAX } from '../../../rules/cwn/injury.ts';
 import { droneStats } from '../drones.ts';
 import { base, twoHandedGun } from './setup.ts';
@@ -49,6 +50,7 @@ export function npcCombatant(data: CwnData, npc: Npc, index: number, band: Band)
         range: melee ? null : (record as CwnWeapon).range,
         twoHanded: record ? twoHandedGun(record) : false,
         burst: w.burst,
+        ...(record && suppressing(record)),
         magazine: w.magazine,
         loaded: w.magazine,
         quickReload: record?.quickReload ?? false,
@@ -207,6 +209,7 @@ export function machineCombatant(
           range: w.range,
           twoHanded: false,
           burst: w.burst,
+          ...suppressing(w),
           magazine: w.magazine,
           loaded: w.magazine,
           quickReload: false,

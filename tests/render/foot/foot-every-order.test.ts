@@ -18,6 +18,7 @@ import { createRng, type Rng } from '../../../src/rules/rng.ts';
 import { KINDS } from '../../game/cwn/combat/seeded-fights.ts';
 import { legalOrders, restlessTurn } from '../../game/cwn/combat/seeded-play.ts';
 import { battle, fighter, foe, knife, weapon } from '../../game/cwn/combat/helpers.ts';
+import { ground } from './setup.ts';
 
 /** Every order the engine would take from an operator on foot now. */
 function legal(b: Battle, c: Combatant): Action[] {
@@ -167,5 +168,14 @@ describe('every order of a fight on foot', () => {
     expect([...seen]).toEqual(
       expect.arrayContaining(['command', 'drone-attack', 'drone-move', 'first-aid', 'hack']),
     );
+  });
+
+  it('covers pins and covering fire, over every band', () => {
+    const auto = weapon({ burst: true, suppress: 'braced', range: { normal: 100, max: 300 } });
+    const c = fighter('c', { spot: 'wall', weapons: [knife(), auto] });
+    const b = battle([c, foe('near'), foe('far', { band: 'far' })], { ground: ground() });
+    const seen = new Set<string>();
+    check(b, c, seen);
+    expect([...seen]).toEqual(expect.arrayContaining(['pin', 'suppress']));
   });
 });

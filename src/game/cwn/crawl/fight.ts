@@ -10,6 +10,7 @@ import type {
   Npc,
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
+import { suppressing } from '../../../rules/cwn/fire.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { layGround } from '../combat/ground.ts';
 import { startBattle } from '../combat/round.ts';
@@ -55,6 +56,7 @@ export function sentryCombatant(data: CwnData, s: CrawlSentry): Combatant {
     range: w.range,
     twoHanded: false,
     burst: w.burst,
+    ...suppressing(w),
     magazine: null,
     loaded: null,
     quickReload: false,

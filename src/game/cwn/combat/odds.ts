@@ -11,6 +11,7 @@ import {
   blowBonuses,
   disrupting,
   hitModifier,
+  pinPenalty,
   shockShielded,
   targetAc,
   type AttackOptions,
@@ -36,6 +37,8 @@ export type OddsNote =
   | { kind: 'guarded'; by: string }
   /** Someone may take the attack for the target, on this chance (2.4.4 Screen an Ally). */
   | { kind: 'shielded'; by: string[]; chance: number }
+  /** The attacker is pinned down, which is in the chance to hit already (Pin). */
+  | { kind: 'pinned'; hit: number }
   /** A gang's help is in the dice, but takes them no higher than this (2.4.4 Swarm Attack). */
   | { kind: 'capped'; most: number }
   /** A vehicle's Armor, still to come off the damage (2.4.8). */
@@ -137,6 +140,9 @@ export function attackOdds(
     },
     shock,
     notes: [
+      ...(attacker.pinned && !weapon.melee
+        ? [{ kind: 'pinned', hit: pinPenalty(attacker) } as const]
+        : []),
       ...(bonus.help > 0 ? [{ kind: 'capped', most: maxRoll(dice) } as const] : []),
       ...(aura === null ? [] : [{ kind: 'aura', damage: aura } as const]),
       ...(burst

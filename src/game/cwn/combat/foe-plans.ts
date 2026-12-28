@@ -33,6 +33,8 @@ function rehearsal(b: Battle): Battle {
       spell: { ...c.spell, immune: [...c.spell.immune] },
     })),
   };
+  // The crew's own pins end with the turn they are taking.
+  for (const c of copy.combatants) if (c.side === 'party') delete c.pinned;
   if (!sameRound) endSpellRound(copy);
   for (const c of copy.combatants.filter((x) => x.side === 'enemy')) {
     c.mainUsed = false;
@@ -85,6 +87,7 @@ const pretend =
       justMove(b, c, a);
     } else c.mainUsed = true;
     if (a.kind === 'cast') pretendCast(b, c, a);
+    if (a.kind === 'pin') find(b, a.target).pinned = { by: c.id };
     return true;
   };
 

@@ -230,6 +230,11 @@ export function loadNetworks(): NetworkContent {
   return parseShipped(NetworkContentSchema, SHIPPED_NETWORKS) as NetworkContent;
 }
 
-export function loadStarterCrew(): StarterCrew {
-  return StarterCrewSchema.parse(starterCrew);
+/** The ready-made crew (data/content/chrome/starter-crew.json), issued only weapons there are. */
+export function loadStarterCrew(shipped: unknown = starterCrew): StarterCrew {
+  const crew = StarterCrewSchema.parse(shipped);
+  for (const { name, issued } of crew)
+    if (issued !== undefined && !weapons.some((w) => w.id === issued))
+      throw new Error(`Starter ${name}: unknown weapon ${issued}`);
+  return crew;
 }

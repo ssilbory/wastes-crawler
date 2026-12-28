@@ -69,6 +69,10 @@
   gap: 2px;
 }
 
+.foot-chips b {
+  font-weight: inherit;
+}
+
 .foot-chips > span {
   display: inline-flex;
   gap: 2px;
@@ -80,6 +84,28 @@
   color: #dcefe9;
   background: #1d3a3a;
   box-shadow: inset 0 0 0 1px #4f8f8a;
+}
+
+/* Pinned down, on either side. */
+.foot-plan.foot-tag-pinned,
+.foot-chips > .foot-chip-pinned {
+  color: #ffe9b8;
+  background: #4d3a12;
+  box-shadow: inset 0 0 0 1px #c79a3c;
+}
+
+.foot-scene-small .foot-tag-pinned {
+  font-size: 0.7rem;
+}
+
+.foot-scene-small .foot-chip-pinned b {
+  display: none;
+}
+
+.foot-card .foot-card-pinned {
+  flex: none;
+  color: #ffd985;
+  white-space: nowrap;
 }
 
 .foot-card-team {

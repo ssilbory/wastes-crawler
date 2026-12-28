@@ -3,6 +3,7 @@
 import type { CwnShock, Drone, Trauma } from '../../../data/schemas/cwn/index.ts';
 import type { Dice } from '../../../data/schemas/index.ts';
 import type { Band } from '../../../rules/cwn/bands.ts';
+import type { Suppress } from '../../../rules/cwn/fire.ts';
 import type { BattleEvent } from './events.ts';
 import type { Biomonitor, HeatCells, ShockBurst } from './gear-kit.ts';
 import type { Intent } from './foe-intents.ts';
@@ -11,6 +12,7 @@ import type { WandKit } from './item-kit.ts';
 import type { Look } from './look.ts';
 import type { MageKit, SpellState, SpiritTraits, SummonKit } from './magic-kit.ts';
 import type { MoraleChecks } from './morale.ts';
+import type { Pinned } from './pins.ts';
 import type { Role } from './roles.ts';
 import type { Ground } from './spots.ts';
 import type { Shielding, TeamState } from './team.ts';
@@ -51,6 +53,8 @@ export interface CombatWeapon {
   range: { normal: number; max: number } | null;
   twoHanded: boolean;
   burst: boolean;
+  /** Can fire to suppress, with this under it (fire.ts). */
+  suppress?: Suppress;
   /** Rounds a magazine holds, or null for weapons that never reload. */
   magazine: number | null;
   /** Rounds loaded now. */
@@ -143,6 +147,10 @@ export interface Combatant {
   /** What an operator shields a friend with, and a foe's skill bonus against it (2.4.5.1). */
   shielding?: Shielding;
   skillBonus?: number;
+  /** Pinned down until the end of their next turn, on foot (pins.ts). */
+  pinned?: Pinned;
+  /** Without a mind to scare, by its content. */
+  mindless?: true;
   /** Immune to melee Shock (Close Combatant). */
   ignoresMeleeShock: boolean;
   /** Ignores the first Shock each round (Dermal Armor II and III). */

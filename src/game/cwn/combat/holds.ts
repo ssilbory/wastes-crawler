@@ -51,6 +51,7 @@ export function goesOn(
 const comesIn = (f: Combatant): boolean =>
   !f.fixed &&
   !f.spell.snared &&
+  !f.pinned &&
   f.kind !== 'drone' &&
   (f.spirit
     ? f.band === 'close' && f.weapons.length > 0 && f.weapons.every((w) => w.melee)

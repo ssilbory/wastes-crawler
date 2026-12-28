@@ -31,11 +31,11 @@ export async function pack(input: string): Promise<string> {
 }
 
 /** Opens a fight of harness/fight.tsx: foes still to come, on foot or with a vehicle
- * among them, machines to hack, a crowd, or every team move in force.
+ * among them, machines to hack, a crowd, every team move in force, or pins and covering fire.
  * The foes' turn isn't told unless `told`. */
 export async function openFight(
   page: Page,
-  kind: 'waves' | 'wheels' | 'machines' | 'crowd' | 'teams',
+  kind: 'waves' | 'wheels' | 'machines' | 'crowd' | 'teams' | 'pins',
   operators: object[],
   told = false,
 ) {

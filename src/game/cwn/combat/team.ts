@@ -47,6 +47,10 @@ export const shieldsOf = (b: Battle, ward: Combatant): Combatant[] =>
       c.team?.shield?.ward === ward.id && c.side === ward.side && c.band === ward.band && isUp(c),
   );
 
+/** Whether they could shield this friend, in their own band, from where a pin leaves them (Pin). */
+export const staysWith = (c: Combatant, ward: Combatant): boolean =>
+  !c.pinned || c.spot === undefined || c.spot === ward.spot;
+
 /** Changes one part of what an operator has in force; undefined ends it. */
 export function setTeam(c: Combatant, patch: { [K in keyof TeamState]: TeamState[K] | undefined }) {
   const entries = Object.entries({ ...c.team, ...patch }).filter(([, v]) => v !== undefined);
@@ -161,7 +165,7 @@ export function tidyTeam(b: Battle, reaches: (c: Combatant, w: number, t: Combat
     if (gang && !(on && reaches(c, gang.weapon, on))) setTeam(c, { gang: undefined });
     if (hold?.until != null && !foe(c, hold.until)) setTeam(c, { hold: undefined });
     const ward = shield && find(b, shield.ward);
-    if (ward && isUp(ward) && shieldsOf(b, ward).includes(c)) {
+    if (ward && isUp(ward) && shieldsOf(b, ward).includes(c) && staysWith(c, ward)) {
       // Out of cover, unless both are behind the same piece.
       if (c.spot !== ward.spot) leaveSpot(c);
     } else if (shield) setTeam(c, { shield: undefined });

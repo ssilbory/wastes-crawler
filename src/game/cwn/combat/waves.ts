@@ -96,8 +96,8 @@ export function runnerLeaves(b: Battle): void {
   if (r?.round !== b.round) return;
   const c = b.combatants.find((x) => x.id === r.id && x.side === 'enemy' && isUp(x));
   if (!c) return;
-  // Stunned (6.1.3.3), or held by a snare (6.2.8); the paralyzed and knocked out aren't up.
-  if (c.spell.skipTurn || c.spell.snared) {
+  // Stunned (6.1.3.3), or held by a snare (6.2.8) or a pin; the paralyzed and knocked out aren't up.
+  if (c.spell.skipTurn || c.spell.snared || c.pinned) {
     b.log.push(`${c.name} can’t get to the ${r.vehicle}.`);
     return;
   }

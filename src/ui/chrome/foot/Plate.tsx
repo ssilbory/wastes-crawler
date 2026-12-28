@@ -43,9 +43,9 @@ export function Plate(props: {
       {f.chips.length > 0 && (
         <span class="foot-chips" style={{ top: plate.h + 2 }} aria-hidden="true">
           {f.chips.map((c) => (
-            <span key={c.icon} title={c.words}>
+            <span key={c.icon} class={`foot-chip-${c.icon}`} title={c.words}>
               <PlanGlyph of={c.icon} />
-              {c.count}
+              {c.count && <b>{c.count}</b>}
             </span>
           ))}
         </span>

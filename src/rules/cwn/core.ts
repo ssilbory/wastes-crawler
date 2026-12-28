@@ -52,6 +52,9 @@ export function cwnSave(rng: Rng, target: number, modifier = 0): CwnSaveResult {
   return { natural, score, success: natural === 20 || (natural !== 1 && score >= target) };
 }
 
+/** 2.2.0: the chance a save fails, from 0.05 to 0.95. */
+export const cwnSaveFails = (target: number): number => Math.max(1, Math.min(19, target - 1)) / 20;
+
 /** 2.3.0: lacking even level-0 in the skill is -1. */
 export const CWN_UNTRAINED_CHECK = -1;
 

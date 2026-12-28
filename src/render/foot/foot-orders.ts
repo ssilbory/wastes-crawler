@@ -8,7 +8,7 @@ import { attackOdds, type AttackOdds } from '../../game/cwn/combat/odds.ts';
 import type { Battle, Combatant, CombatWeapon } from '../../game/cwn/combat/types.ts';
 import { BURST_ROUNDS } from '../../rules/cwn/bands.ts';
 import { nameParts } from '../chip-name.ts';
-import { oddsText, type OddsText } from './odds-text.ts';
+import { capital, oddsText, type OddsText } from './odds-text.ts';
 
 /** What the player clicked, for the list of orders to show. */
 export type Picked = { kind: 'foe' | 'friend' | 'spot'; id: string } | { kind: 'self' };
@@ -25,6 +25,8 @@ export interface OrderRow {
   long?: true;
   /** A team move, which stands beside the others of its kind on a line of their own. */
   team?: true;
+  /** The chance it works, for one with no attack in it. */
+  chance?: string;
   /** What it spends: "Main", "Move + Main". */
   uses: string;
   odds: OddsText | null;
@@ -51,13 +53,13 @@ export const FOOT_KEYS = {
   mark: 'k',
   shield: 's',
   hold: 'h',
+  pin: 'p',
+  rake: 'f',
 } as const;
 
 /** What an attack does on average, hit or miss. */
 const worth = (o: AttackOdds) =>
   o.hit * ((o.damage.min + o.damage.max) / 2) + (1 - o.hit) * o.shock;
-
-const capital = (s: string) => s.slice(0, 1).toUpperCase() + s.slice(1);
 
 export type Draft = Omit<OrderRow, 'why' | 'odds'> & { odds?: readonly (AttackOdds | null)[] };
 
