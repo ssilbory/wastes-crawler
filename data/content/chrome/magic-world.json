@@ -1073,7 +1073,7 @@
             "sides": 4,
             "modifier": 0
           },
-          "weight": 2,
+          "weight": 0,
           "bullets": null,
           "scrap": null,
           "fuel": null
@@ -1170,7 +1170,7 @@
             "sides": 2,
             "modifier": 0
           },
-          "weight": 2,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -1208,7 +1208,7 @@
             "sides": 2,
             "modifier": 0
           },
-          "weight": 2,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -1401,7 +1401,7 @@
           "kind": "creature",
           "id": "orc-veteran",
           "count": 1,
-          "weight": 4,
+          "weight": 0,
           "bullets": {
             "count": 2,
             "sides": 6,
@@ -1445,7 +1445,7 @@
           "kind": "creature",
           "id": "street-summoner",
           "count": 1,
-          "weight": 3,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -1489,7 +1489,7 @@
           "kind": "creature",
           "id": "orc-veteran",
           "count": 1,
-          "weight": 3,
+          "weight": 0,
           "bullets": {
             "count": 2,
             "sides": 6,
@@ -1534,7 +1534,7 @@
           "kind": "npc",
           "id": "veteran-gang-bruiser",
           "count": 1,
-          "weight": 3,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -1572,6 +1572,179 @@
                 "sides": 4,
                 "modifier": 3
               }
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "petty-mage",
+          "count": 1,
+          "weight": 2,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "npc",
+              "id": "basic-corp-guard-or-city-cop",
+              "count": { "count": 1, "sides": 2, "modifier": 0 },
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 3, "modifier": 0 },
+              "fuel": null
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "graced-brawler",
+          "count": 1,
+          "weight": 2,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "npc",
+              "id": "basic-corp-guard-or-city-cop",
+              "count": { "count": 1, "sides": 2, "modifier": 0 },
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 3, "modifier": 0 },
+              "fuel": null
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "zombie-dog",
+          "count": { "count": 1, "sides": 2, "modifier": 0 },
+          "weight": 2,
+          "bullets": null,
+          "scrap": null,
+          "fuel": null,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "cannibal-zombie",
+              "count": { "count": 1, "sides": 2, "modifier": 1 },
+              "bullets": null,
+              "scrap": { "count": 1, "sides": 2, "modifier": -1 },
+              "fuel": null
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "orc-veteran",
+          "count": 1,
+          "weight": 4,
+          "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+          "fuel": null,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "orc-raider",
+              "count": { "count": 1, "sides": 2, "modifier": 0 },
+              "bullets": { "count": 1, "sides": 4, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 4, "modifier": 1 },
+              "fuel": { "count": 1, "sides": 4, "modifier": 3 }
+            },
+            {
+              "kind": "creature",
+              "id": "orc-warrior",
+              "count": 1,
+              "bullets": { "count": 1, "sides": 4, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 4, "modifier": 1 },
+              "fuel": { "count": 1, "sides": 4, "modifier": 3 }
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "orc-veteran",
+          "count": 1,
+          "weight": 3,
+          "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+          "fuel": null,
+          "captive": "seed-keeper",
+          "leads": true,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "orc-raider",
+              "count": { "count": 1, "sides": 2, "modifier": 0 },
+              "bullets": { "count": 1, "sides": 4, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 4, "modifier": 1 },
+              "fuel": { "count": 1, "sides": 4, "modifier": 3 }
+            },
+            {
+              "kind": "creature",
+              "id": "orc-warrior",
+              "count": 1,
+              "bullets": { "count": 1, "sides": 4, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 4, "modifier": 1 },
+              "fuel": { "count": 1, "sides": 4, "modifier": 3 }
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "street-summoner",
+          "count": 1,
+          "weight": 3,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "npc",
+              "id": "gang-member",
+              "count": { "count": 1, "sides": 2, "modifier": 1 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 4, "modifier": 1 },
+              "fuel": { "count": 1, "sides": 4, "modifier": 3 }
+            },
+            {
+              "kind": "npc",
+              "id": "basic-corp-guard-or-city-cop",
+              "count": 1,
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+              "fuel": { "count": 1, "sides": 4, "modifier": 0 }
+            }
+          ]
+        },
+        {
+          "kind": "npc",
+          "id": "veteran-gang-bruiser",
+          "count": 1,
+          "weight": 3,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+          "fuel": null,
+          "captive": "shroud-sewer",
+          "leads": true,
+          "followers": [
+            {
+              "kind": "npc",
+              "id": "gang-member",
+              "count": { "count": 1, "sides": 2, "modifier": 1 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 4, "modifier": 1 },
+              "fuel": { "count": 1, "sides": 4, "modifier": 3 }
+            },
+            {
+              "kind": "npc",
+              "id": "basic-corp-guard-or-city-cop",
+              "count": 1,
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+              "fuel": { "count": 1, "sides": 4, "modifier": 0 }
             }
           ]
         }
@@ -2176,7 +2349,7 @@
             "sides": 4,
             "modifier": 0
           },
-          "weight": 1,
+          "weight": 0,
           "bullets": null,
           "scrap": null,
           "fuel": null
@@ -2270,7 +2443,7 @@
           "kind": "creature",
           "id": "skilled-sorcerer",
           "count": 1,
-          "weight": 1,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -2287,7 +2460,7 @@
           "kind": "creature",
           "id": "spirit-caller",
           "count": 1,
-          "weight": 1,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -2429,7 +2602,7 @@
           "kind": "creature",
           "id": "orc-veteran",
           "count": 1,
-          "weight": 12,
+          "weight": 0,
           "bullets": {
             "count": 2,
             "sides": 6,
@@ -2607,7 +2780,7 @@
           "kind": "creature",
           "id": "graced-duelist",
           "count": 1,
-          "weight": 2,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -2647,7 +2820,7 @@
           "kind": "creature",
           "id": "troll",
           "count": 1,
-          "weight": 2,
+          "weight": 0,
           "bullets": null,
           "scrap": {
             "count": 1,
@@ -2682,7 +2855,7 @@
           "kind": "creature",
           "id": "orc-veteran",
           "count": 1,
-          "weight": 3,
+          "weight": 0,
           "bullets": {
             "count": 2,
             "sides": 6,
@@ -2732,6 +2905,177 @@
                 "sides": 2,
                 "modifier": -1
               }
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "trioxin-corpse",
+          "count": { "count": 1, "sides": 3, "modifier": 1 },
+          "weight": 1,
+          "bullets": null,
+          "scrap": { "count": 1, "sides": 2, "modifier": -1 },
+          "fuel": null,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "zombie-dog",
+              "count": { "count": 1, "sides": 2, "modifier": 0 },
+              "bullets": null,
+              "scrap": null,
+              "fuel": null
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "skilled-sorcerer",
+          "count": 1,
+          "weight": 1,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "orc-raider",
+              "count": { "count": 1, "sides": 2, "modifier": 2 },
+              "bullets": { "count": 1, "sides": 4, "modifier": 0 },
+              "scrap": null,
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "spirit-caller",
+          "count": 1,
+          "weight": 1,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "orc-veteran",
+              "count": { "count": 1, "sides": 2, "modifier": 1 },
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+              "fuel": null
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "orc-veteran",
+          "count": 1,
+          "weight": 12,
+          "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+          "fuel": null,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "orc-warrior",
+              "count": { "count": 1, "sides": 3, "modifier": 1 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": null,
+              "fuel": null
+            },
+            {
+              "kind": "creature",
+              "id": "orc-raider",
+              "count": { "count": 1, "sides": 3, "modifier": 1 },
+              "bullets": { "count": 1, "sides": 4, "modifier": 0 },
+              "scrap": null,
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "orc-veteran",
+          "count": 1,
+          "weight": 3,
+          "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+          "fuel": null,
+          "captive": "millhand",
+          "leads": true,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "orc-warrior",
+              "count": { "count": 1, "sides": 3, "modifier": 1 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": null,
+              "fuel": null
+            },
+            {
+              "kind": "creature",
+              "id": "orc-raider",
+              "count": { "count": 1, "sides": 3, "modifier": 1 },
+              "bullets": { "count": 1, "sides": 4, "modifier": 0 },
+              "scrap": null,
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "graced-duelist",
+          "count": 1,
+          "weight": 2,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "graced-brawler",
+              "count": { "count": 1, "sides": 2, "modifier": 1 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+              "fuel": null
+            },
+            {
+              "kind": "creature",
+              "id": "orc-raider",
+              "count": 1,
+              "bullets": { "count": 1, "sides": 4, "modifier": 0 },
+              "scrap": null,
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "troll",
+          "count": 1,
+          "weight": 2,
+          "bullets": null,
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "orc-raider",
+              "count": { "count": 1, "sides": 2, "modifier": 2 },
+              "bullets": { "count": 1, "sides": 4, "modifier": 0 },
+              "scrap": null,
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            },
+            {
+              "kind": "creature",
+              "id": "orc-warrior",
+              "count": 1,
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": null,
+              "fuel": null
             }
           ]
         }
@@ -3301,7 +3645,7 @@
           "kind": "creature",
           "id": "drake",
           "count": 1,
-          "weight": 2,
+          "weight": 0,
           "bullets": null,
           "scrap": {
             "count": 2,
@@ -3378,7 +3722,7 @@
           "kind": "creature",
           "id": "master-wizard",
           "count": 1,
-          "weight": 1,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -3395,7 +3739,7 @@
           "kind": "creature",
           "id": "arch-mage",
           "count": 1,
-          "weight": 1,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -3556,7 +3900,7 @@
           "kind": "creature",
           "id": "tribal-shaman",
           "count": 1,
-          "weight": 6,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -3596,7 +3940,7 @@
           "kind": "creature",
           "id": "troll-brute",
           "count": 1,
-          "weight": 3,
+          "weight": 0,
           "bullets": null,
           "scrap": {
             "count": 2,
@@ -3624,7 +3968,7 @@
           "kind": "creature",
           "id": "troll-brute",
           "count": 1,
-          "weight": 2,
+          "weight": 0,
           "bullets": null,
           "scrap": {
             "count": 2,
@@ -3656,7 +4000,7 @@
           "kind": "creature",
           "id": "vr-overseer",
           "count": 1,
-          "weight": 2,
+          "weight": 0,
           "bullets": {
             "count": 3,
             "sides": 6,
@@ -3779,7 +4123,7 @@
           "kind": "creature",
           "id": "tribal-shaman",
           "count": 1,
-          "weight": 3,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -3877,7 +4221,7 @@
           "kind": "creature",
           "id": "vr-enforcer",
           "count": 1,
-          "weight": 2,
+          "weight": 0,
           "bullets": {
             "count": 3,
             "sides": 6,
@@ -3889,6 +4233,217 @@
             "modifier": 0
           },
           "fuel": null
+        },
+        {
+          "kind": "creature",
+          "id": "drake",
+          "count": 1,
+          "weight": 2,
+          "bullets": null,
+          "scrap": { "count": 2, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "orc-veteran",
+              "count": { "count": 1, "sides": 2, "modifier": 0 },
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+              "fuel": null
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "master-wizard",
+          "count": 1,
+          "weight": 1,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "orc-veteran",
+              "count": { "count": 1, "sides": 2, "modifier": 0 },
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+              "fuel": null
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "arch-mage",
+          "count": 1,
+          "weight": 1,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "orc-veteran",
+              "count": 1,
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+              "fuel": null
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "tribal-shaman",
+          "count": 1,
+          "weight": 6,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "orc-veteran",
+              "count": { "count": 1, "sides": 2, "modifier": 2 },
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+              "fuel": null
+            },
+            {
+              "kind": "creature",
+              "id": "orc-raider",
+              "count": { "count": 1, "sides": 2, "modifier": 0 },
+              "bullets": { "count": 1, "sides": 4, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "tribal-shaman",
+          "count": 1,
+          "weight": 3,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "captive": "lamp-trimmer",
+          "leads": true,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "orc-veteran",
+              "count": { "count": 1, "sides": 2, "modifier": 2 },
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+              "fuel": null
+            },
+            {
+              "kind": "creature",
+              "id": "orc-raider",
+              "count": { "count": 1, "sides": 2, "modifier": 0 },
+              "bullets": { "count": 1, "sides": 4, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "troll-brute",
+          "count": 1,
+          "weight": 3,
+          "bullets": null,
+          "scrap": { "count": 2, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "troll",
+              "count": 1,
+              "bullets": null,
+              "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+              "fuel": null
+            },
+            {
+              "kind": "creature",
+              "id": "orc-warrior",
+              "count": 1,
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": null,
+              "fuel": null
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "troll-brute",
+          "count": 1,
+          "weight": 2,
+          "bullets": null,
+          "scrap": { "count": 2, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "orc-warrior",
+              "count": { "count": 1, "sides": 3, "modifier": 1 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": null,
+              "fuel": null
+            },
+            {
+              "kind": "creature",
+              "id": "orc-raider",
+              "count": { "count": 1, "sides": 2, "modifier": 0 },
+              "bullets": { "count": 1, "sides": 4, "modifier": 0 },
+              "scrap": null,
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "vr-overseer",
+          "count": 1,
+          "weight": 2,
+          "bullets": { "count": 3, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 2, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "vr-shambler",
+              "count": { "count": 1, "sides": 2, "modifier": 2 },
+              "bullets": { "count": 1, "sides": 4, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 2, "modifier": -1 },
+              "fuel": null
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "vr-enforcer",
+          "count": 1,
+          "weight": 2,
+          "bullets": { "count": 3, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 6, "modifier": 0 },
+          "fuel": null,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "vr-shambler",
+              "count": { "count": 1, "sides": 2, "modifier": 1 },
+              "bullets": { "count": 1, "sides": 4, "modifier": 0 },
+              "scrap": null,
+              "fuel": null
+            }
+          ]
         }
       ],
       "hideouts": [
