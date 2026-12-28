@@ -106,3 +106,28 @@ export function generateLevels(site: CrawlSite, p: CrawlProfile, seed: string): 
   const rng = createRng(`${site.id}:${seed}`);
   return Array.from({ length: p.levels }, (_, i) => level(rng, site, p, i));
 }
+
+/** How many stockings of a site stay drawn. */
+const KEPT = 4;
+const drawn = new WeakMap<CrawlProfile, Map<string, readonly CrawlLevel[]>>();
+
+/** Shuts a level against changes, all but the content's own foes and loot in it. */
+function shut(l: CrawlLevel): CrawlLevel {
+  for (const x of [...l.features, ...l.locks]) {
+    Object.freeze(x.at);
+    Object.freeze(x);
+  }
+  for (const list of [l.rows, l.features, l.locks]) Object.freeze(list);
+  return Object.freeze(l);
+}
+
+/** generateLevels, drawn once for a profile and seed and shared, so read only. */
+export function drawnLevels(site: CrawlSite, p: CrawlProfile, seed: string): readonly CrawlLevel[] {
+  const known = drawn.get(p) ?? new Map<string, readonly CrawlLevel[]>();
+  drawn.set(p, known);
+  const key = JSON.stringify([site.id, site.name, seed]);
+  const levels = known.get(key) ?? Object.freeze(generateLevels(site, p, seed).map(shut));
+  known.set(key, levels);
+  if (known.size > KEPT) known.delete(known.keys().next().value as string);
+  return levels;
+}

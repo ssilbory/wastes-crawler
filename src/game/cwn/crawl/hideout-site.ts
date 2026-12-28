@@ -14,13 +14,22 @@ export function findHideout(
   return null;
 }
 
-/** The crawl site a hideout is walked as: its foes sleep in the bunks and walk the patrols. */
-export const hideoutSite = (h: Hideout): CrawlSite => ({
-  id: h.id,
-  name: h.name,
-  kind: 'stronghold',
-  levels: [],
-  profile: { ...h.layout, levels: 1, groups: [h.foes], vehicle: true },
-  wanderers: [h.foes],
-  ...(h.view && { view: h.view }),
-});
+const sites = new WeakMap<Hideout, CrawlSite>();
+
+/**
+ * The crawl site a hideout is walked as: its foes sleep in the bunks and walk the patrols. A camp
+ * keeps one site, so its drawn level is found again by its profile (generate.ts).
+ */
+export function hideoutSite(h: Hideout): CrawlSite {
+  const site: CrawlSite = sites.get(h) ?? {
+    id: h.id,
+    name: h.name,
+    kind: 'stronghold',
+    levels: [],
+    profile: { ...h.layout, levels: 1, groups: [h.foes], vehicle: true },
+    wanderers: [h.foes],
+    ...(h.view && { view: h.view }),
+  };
+  sites.set(h, site);
+  return site;
+}

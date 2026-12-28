@@ -10,20 +10,17 @@
 //
 //   pnpm chrome:fights -- --runs 200 --rolls 20 --size 4 --seed fights --only Dogfather --covered
 import { wastesCtx } from '../src/ui/chrome/data.ts';
+import { arg, flag, row } from './args.ts';
 import { FIGHTS } from './chrome-fights/fights.ts';
 import { autoPlayer, measure, sameAttack, type Player, type Tally } from './chrome-fights/play.ts';
 import { thinker } from './chrome-fights/think.ts';
 
-const arg = (name: string, fallback: string) => {
-  const i = process.argv.indexOf(`--${name}`);
-  return i >= 0 ? (process.argv[i + 1] ?? fallback) : fallback;
-};
 const RUNS = Number(arg('runs', '200'));
 const SEED = arg('seed', 'fights');
 const SIZE = arg('size', '');
 const PLAN = { size: SIZE ? Number(SIZE) : null, rolls: Number(arg('rolls', '20')) };
 const ONLY = new RegExp(arg('only', ''));
-const COVERED = process.argv.includes('--covered');
+const COVERED = flag('covered');
 if (COVERED)
   Object.assign(wastesCtx.rules.grounds.openFoes, { npcs: [], creatures: [], rungs: [] });
 
@@ -38,7 +35,6 @@ const SHOWN: readonly [string, (t: Tally) => string][] = [
   ['Down', (t) => t.down.toFixed(1)],
   ['Dead', (t) => t.dead.toFixed(1)],
 ];
-const row = (xs: readonly (string | number)[]) => console.log(`| ${xs.join(' | ')} |`);
 const cells = (tallies: readonly Tally[]) =>
   SHOWN.flatMap(([, text]) => tallies.map((t) => text(t)));
 

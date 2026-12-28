@@ -1,0 +1,130 @@
+import { createHash } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
+import { loadCrawl, loadWastes } from '../../../../src/data/cwn.ts';
+import type {
+  CrawlFeature,
+  CrawlLevel,
+  CrawlSite,
+} from '../../../../src/data/schemas/cwn/index.ts';
+import { drawnLevels, generateLevels } from '../../../../src/game/cwn/crawl/generate.ts';
+import { hideoutSite } from '../../../../src/game/cwn/crawl/hideout-site.ts';
+import { nth } from '../combat/helpers.ts';
+
+/** What a feature is, by id: loot tables and foes' numbers may change without moving anything. */
+function named(f: CrawlFeature): string {
+  if (f.kind === 'foes') return f.foes.id;
+  if (f.kind === 'trap') return f.trap;
+  if (f.kind === 'sentry') return f.sentry;
+  if (f.kind === 'boss') return f.rung;
+  return f.kind === 'safe' ? String(f.difficulty) : '';
+}
+
+const drawn = (l: CrawlLevel) => [
+  ...l.rows,
+  ...l.features.map((f) => `${f.kind} ${f.at.x},${f.at.y} ${named(f)}`),
+  ...l.locks.map((k) => `lock ${k.at.x},${k.at.y} ${k.side} ${k.difficulty}`),
+];
+
+const SEEDS = ['1:0', '1:1', '7:0', '42:3', '99:12', 'abc:0'];
+
+/** One mark for a site's levels over every seed. */
+function mark(site: CrawlSite): string {
+  const profile = site.profile as NonNullable<CrawlSite['profile']>;
+  const text = SEEDS.flatMap((seed) => generateLevels(site, profile, seed).flatMap(drawn));
+  return createHash('sha256').update(text.join('\n')).digest('hex').slice(0, 12);
+}
+
+const marks = (sites: readonly CrawlSite[]) =>
+  Object.fromEntries(sites.map((s) => [s.id, mark(s)]));
+
+// Saves keep what's done in a site by its square, so a changed layout would lose a crew's place.
+describe('generated layouts', () => {
+  it('stay the same for every generated site', () => {
+    expect(marks(loadCrawl().sites.filter((s) => s.profile))).toEqual({
+      'arcology-annex': '42195bf71bd4',
+      'charnel-mall': 'cdf173b1299d',
+      'dragon-roost': '653a51df9e92',
+      'orc-hold': '945d0d8dfa31',
+      'saint-agnes': '2b59fe705491',
+      'the-heap': '8b7d424f41bd',
+      'the-silo': '25caca774c0e',
+      'transit-hub': '9a6cc3dfa1b4',
+      'troll-bridge': '54d0a8905a41',
+      'vr-farm': '13ae76cf8229',
+    });
+  });
+
+  it('stay the same for every raider camp', () => {
+    expect(marks(loadWastes().maps.flatMap((m) => m.hideouts.map(hideoutSite)))).toEqual({
+      'ashgrin-camp': '238f860b459c',
+      'black-banner-camp': '611290fca5d7',
+      'bloodtusk-camp': '740c4616861c',
+      'bone-choir-camp': '05fb67e0509b',
+      'chrome-jackals-camp': '6345257d571b',
+      'dust-wolves-camp': '0a4030336e80',
+      'emberhide-camp': '1d6bd5b1ed10',
+      'gutter-kings-lot': '8fb99f8c0fad',
+      'hollow-kin-camp': '9f2cadcc1a25',
+      'mallrats-hideout': 'a47b6d7e1ecb',
+      'mire-raiders-camp': 'a9feb9f4711d',
+      'pale-riders-camp': '620f9e871145',
+      'rotfang-camp': 'd53b228fd290',
+      'rust-saints-yard': 'df43dc2c5c1e',
+      'saltmen-fort': '1c7f5b0efef8',
+      'saltskull-camp': '9a1d29b66e77',
+      'scrapjaw-camp': '23e563fadc64',
+      'splitjaw-camp': 'a599e2e05d61',
+    });
+  });
+});
+
+describe('drawn levels', () => {
+  const heap = nth(loadCrawl().sites, 0);
+  const profile = heap.profile as NonNullable<CrawlSite['profile']>;
+  const draw = (seed: string, site = heap, p = profile) => drawnLevels(site, p, seed);
+
+  it('are drawn once for a profile, site, and seed', () => {
+    const first = draw('1:0');
+    expect(first).toEqual(generateLevels(heap, profile, '1:0'));
+    expect(draw('1:0')).toBe(first);
+    expect(draw('1:1')).not.toEqual(first);
+    expect(draw('1:0', { ...heap, id: 'other' })).not.toEqual(first);
+    expect(draw('1:0', { ...heap, name: 'Other' })[0]?.name).toBe('Other, level 1');
+    const fewer = draw('1:0', heap, { ...profile, foes: 0 });
+    expect(fewer[0]?.features.some((f) => f.kind === 'foes')).toBe(false);
+  });
+
+  it('forget the oldest seeds, and come out the same drawn again', () => {
+    const first = draw('old');
+    for (const seed of ['a', 'b', 'c', 'd']) draw(seed);
+    const again = draw('old');
+    expect(again).not.toBe(first);
+    expect(again).toEqual(first);
+  });
+
+  it('can’t be changed by anyone who reads them', () => {
+    const level = nth(draw('1:0'), 0);
+    const feature = nth(level.features, 0);
+    const lock = nth(level.locks, 0);
+    for (const change of [
+      () => level.rows.push(''),
+      () => level.features.pop(),
+      () => level.locks.pop(),
+      () => (level.name = ''),
+      () => (feature.at.x = 9),
+      () => (feature.kind = 'camera'),
+      () => (lock.at.x = 9),
+      () => (lock.difficulty = 2),
+    ])
+      expect(change).toThrow(TypeError);
+  });
+
+  it('are found again for a raider camp, whose site is made from its hideout', () => {
+    const camp = nth(nth(loadWastes().maps, 0).hideouts, 0);
+    const levels = () => {
+      const site = hideoutSite(camp);
+      return drawnLevels(site, site.profile as NonNullable<CrawlSite['profile']>, '1:0');
+    };
+    expect(levels()).toBe(levels());
+  });
+});
