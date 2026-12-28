@@ -182,6 +182,7 @@ export function evaluateOperator(
   data: CwnData,
   rules: ChromeRules,
   choices: OperatorChoices,
+  issued?: string,
 ): OperatorEvaluation {
   const attributes = evaluateAttributes(choices.attributes);
   const background = evaluateBackground(
@@ -215,10 +216,8 @@ export function evaluateOperator(
     picks.held,
     drones.free,
   );
-  const gear = evaluateGear(data, choices.gear, {
-    cash: drones.cash + vehicles.cash,
-    free: drones.free || vehicles.free,
-  });
+  const spent = { cash: drones.cash + vehicles.cash, free: drones.free || vehicles.free };
+  const gear = evaluateGear(data, choices.gear, spent, issued);
   const worn = bestArmor(data, gear.inventory);
   const steps: Record<OperatorStep, StepStatus> = {
     attributes: attributes.status,

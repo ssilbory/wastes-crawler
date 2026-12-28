@@ -32,12 +32,16 @@ import { ctx } from '../wastes/helpers.ts';
 import { fighter, knife, nth, weapon } from './helpers.ts';
 import { caster, kit } from './spell-helpers.ts';
 
+/** The crew these fights were first played with: Mara's rifle, not the combat rifle she's issued. */
+const STARTERS = loadStarterCrew().map(({ issued, ...s }) =>
+  issued ? { ...s, freeItem: { kind: 'weapon' as const, id: 'rifle' } } : s,
+);
 const crews = new Map<string, Operator[]>();
 function crew(magic: boolean, level: number): Operator[] {
   const key = `${magic}-${level}`;
   const made =
     crews.get(key) ??
-    recruitStarterCrew(cwn, rules, loadStarterCrew(), [], magic).roster.map((o) =>
+    recruitStarterCrew(cwn, rules, STARTERS, [], magic).roster.map((o) =>
       gainXp(cwn, rules, o, FAST_XP[level - 1] ?? 0, createRng(`${o.id}-${level}`)),
     );
   crews.set(key, made);
