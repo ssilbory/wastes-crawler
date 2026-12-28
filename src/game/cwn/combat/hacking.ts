@@ -7,6 +7,7 @@ import { cwnSkillCheck } from '../../../rules/cwn/core.ts';
 import { glitchRounds, opposedRoll } from '../../../rules/cwn/cyberspace.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { aim, attack, isUp } from './attack.ts';
+import { goesOn } from './holds.ts';
 import { freeSpot } from './spots.ts';
 import type { Battle, Combatant, HackKit } from './types.ts';
 
@@ -173,7 +174,7 @@ export function endPrograms(b: Battle): void {
  * Sam's call (Hacking in fights): each round the Warden tries to Hijack one of the crew's drones,
  * at 7 plus a third of its pilot's level (4.2.2); a drone it holds fights the crew.
  */
-export function wardenTurn(b: Battle, rng: Rng): void {
+export function wardenTurn(b: Battle, rng: Rng, settle: (b: Battle, rng: Rng) => void): void {
   const w = b.warden;
   if (!w) return;
   const drone = b.combatants.find((c) => c.kind === 'drone' && c.side === 'party' && isUp(c));
@@ -192,6 +193,6 @@ export function wardenTurn(b: Battle, rng: Rng): void {
     const t = b.combatants.find(
       (c) => c.side === 'party' && isUp(c) && m.weapons.some((wp) => aim(b, m, wp, c).ok),
     );
-    if (t) strike(b, rng, m, t);
+    if (t && goesOn(b, rng, m, 'acts', settle)) strike(b, rng, m, t);
   }
 }

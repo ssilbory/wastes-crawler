@@ -1,0 +1,98 @@
+// The team moves in force, as a fight on foot shows them (docs/rules-adaptation.md, Chrome Wastes:
+// Gang up, Shield a friend, Hold a shot, and Mark): a tag over each of the crew in one or shielded,
+// and chips on the foes they are for. Pure.
+import { gangOn, shieldsOf } from '../../game/cwn/combat/team.ts';
+import type { Battle, Combatant } from '../../game/cwn/combat/types.ts';
+import { listed } from './foot-team.ts';
+
+export type TeamIcon = 'gang' | 'shield' | 'shielded' | 'hold' | 'marked';
+
+export interface TeamMark {
+  icon: TeamIcon;
+  /** "Shielding Ives", and where there's little room "Ives" alone, beside the icon. */
+  tag: string;
+  brief: string;
+  /** In full, for the panel and screen readers. */
+  words: string;
+}
+
+/** One of the crew's own moves, then who shields them. `names` gives someone's plate name. */
+export function crewMarks(b: Battle, c: Combatant, names: (c: Combatant) => string): TeamMark[] {
+  if (c.status !== 'up') return [];
+  const find = (id: string | undefined) => b.combatants.find((x) => x.id === id);
+  const { gang, shield, hold } = c.team ?? {};
+  const on = find(gang?.on);
+  const ward = find(shield?.ward);
+  const until = hold?.until === null ? null : find(hold?.until);
+  const others = on ? gangOn(b, on.id).filter((x) => x !== c) : [];
+  const by = shieldsOf(b, c);
+  const mark = (icon: TeamIcon, doing: string, t: Combatant, more = ''): TeamMark => ({
+    ...{ icon, tag: `${doing} ${names(t)}`, brief: names(t), words: `${doing} ${t.name}${more}` },
+  });
+  const with_ = others.length > 0 ? ` with ${listed(others.map((x) => x.name))}` : '';
+  const weapon = hold && c.weapons[hold.weapon];
+  const blow = weapon?.melee === true;
+  return [
+    ...(on ? [mark('gang', 'Gang on', on, with_)] : []),
+    ...(ward ? [mark('shield', 'Shielding', ward)] : []),
+    ...(until
+      ? [
+          mark(
+            'hold',
+            'Holding for',
+            until,
+            ` to ${blow ? 'act within reach' : 'act'}, with ${weapon?.name}`,
+          ),
+        ]
+      : []),
+    ...(until === null
+      ? [
+          {
+            ...({
+              icon: 'hold',
+              tag: blow ? 'On guard' : 'Holding fire',
+              brief: 'Anyone',
+            } as const),
+            words: `Holding ${weapon?.name} for any foe who comes ${blow ? 'within reach' : 'closer'}`,
+          },
+        ]
+      : []),
+    ...(by.length > 0
+      ? [
+          {
+            icon: 'shielded',
+            tag: `Shielded by ${listed(by.map(names))}`,
+            brief: listed(by.map(names)),
+            words: `Shielded by ${listed(by.map((s) => s.name))}`,
+          } as const,
+        ]
+      : []),
+  ];
+}
+
+export interface FoeChip {
+  icon: 'gang' | 'marked';
+  /** How many are in the gang; empty for a mark. */
+  count: string;
+  words: string;
+}
+
+/** What the crew have in force on a foe: a gang and how many are in it, and a mark. */
+export function foeChips(b: Battle, c: Combatant): FoeChip[] {
+  if (c.status !== 'up') return [];
+  const gang = gangOn(b, c.id);
+  const marker = b.combatants.find((x) => x.id === c.markedBy);
+  const who = listed(gang.map((x) => x.name));
+  return [
+    ...(gang.length > 0
+      ? [
+          {
+            icon: 'gang',
+            count: `${gang.length}`,
+            words: `gang of ${gang.length} on it: ${who}`,
+          } as const,
+        ]
+      : []),
+    ...(marker ? [{ icon: 'marked', count: '', words: `marked by ${marker.name}` } as const] : []),
+  ];
+}

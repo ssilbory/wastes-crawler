@@ -200,9 +200,9 @@ describe('hacking machines in a fight (CWN 4.2.2, 4.3.4; Sam’s calls)', () => 
       weapons: [weapon({ hit: 20 })],
     });
     const b = battle([pilot, drone, foe('f')], { warden: { skill: 2, int: 1 }, turn: 'enemy' });
-    wardenTurn(b, s([1, 1]));
+    wardenTurn(b, s([1, 1]), settle);
     expect(drone.side).toBe('party');
-    wardenTurn(b, s());
+    wardenTurn(b, s(), settle);
     expect([drone.side, drone.hijackedBy]).toEqual(['enemy', 'warden']);
     expect(b.log).toContain('The Warden seizes d.');
     expect(pilot.hp).toBeLessThan(100);
@@ -210,15 +210,16 @@ describe('hacking machines in a fight (CWN 4.2.2, 4.3.4; Sam’s calls)', () => 
     expect(whyNot(b, { kind: 'drone-attack', actor: 'p', drone: 'd', target: 'f' })).toBe(
       'the drone isn’t answering',
     );
-    wardenTurn(battle([pilot]), s());
+    wardenTurn(battle([pilot]), s(), settle);
     const unarmed = fighter('u', { kind: 'drone', hackable: true, weapons: [] });
-    wardenTurn(battle([fighter('q'), unarmed], { warden: { skill: 2, int: 1 } }), s());
+    wardenTurn(battle([fighter('q'), unarmed], { warden: { skill: 2, int: 1 } }), s(), settle);
     expect(unarmed.hijackedBy).toBe('warden');
     wardenTurn(
       battle([fighter('x', { kind: 'drone', pilot: 'gone', hackable: true })], {
         warden: { skill: 0, int: 0 },
       }),
       s([1, 1]),
+      settle,
     );
     b.turn = 'enemy';
     playSide(b, s());

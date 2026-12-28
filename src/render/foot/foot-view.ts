@@ -9,6 +9,7 @@ import type { Plan } from '../../game/cwn/combat/foe-plans.ts';
 import { spotOf } from '../../game/cwn/combat/spots.ts';
 import type { Shown } from './beats.ts';
 import { coverMark, type CoverMark } from './foot-cover.ts';
+import { crewMarks, foeChips, type FoeChip, type TeamMark } from './foot-marks.ts';
 import { planMarks, roleWords, type PlanMark } from './foot-plans.ts';
 import { figureFor, operatorFigure, type FootFigure } from './foot-figure.ts';
 import type { Stander } from './foot-cells.ts';
@@ -29,6 +30,9 @@ export interface FootFighter {
   defending: boolean;
   /** What a foe means to do, if it has shown it. */
   plan: PlanMark | null;
+  /** The team moves one of the crew is in, and what the crew have in force on a foe. */
+  team: TeamMark[];
+  chips: FoeChip[];
   /** A foe's role on foot, in words, and whether the rest look to it. */
   role: string;
   leads: boolean;
@@ -93,8 +97,12 @@ export const asShown = (b: Battle, shown?: ReadonlyMap<string, Shown>): Combatan
     : b.combatants.flatMap((c) => {
         const then = shown.get(c.id);
         if (!then) return [];
-        const { spot, ...rest } = then;
+        const { spot, team, markedBy, ...rest } = then;
         const now: Combatant = { ...c, ...rest };
+        if (team) now.team = team;
+        else delete now.team;
+        if (markedBy === undefined) delete now.markedBy;
+        else now.markedBy = markedBy;
         // The blow that fells someone leaves their cover free.
         if (spot === undefined || now.status !== 'up') delete now.spot;
         else now.spot = spot;
@@ -113,7 +121,10 @@ export function footFighters(
   const everyone = asShown(b, shown);
   const marks = planMarks(plans, everyone, (c) => shortName(b, c));
   const victim = marks.get(focus.target ?? '')?.target;
+  const then = { ...b, combatants: everyone };
   const all = everyone.map((c): FootFighter => {
+    const team = c.side === 'party' ? crewMarks(then, c, (x) => shortName(b, x)) : [];
+    const chips = c.side === 'enemy' ? foeChips(then, c) : [];
     const plan = marks.get(c.id) ?? null;
     const role = roleWords(b, c);
     const spot = spotOf(b, c);
@@ -131,12 +142,13 @@ export function footFighters(
       fate: FATE[c.status],
       cover: chip.out ? null : coverMark(b, c),
       defending: c.totalDefense && !chip.out,
-      ...{ plan, role, leads: role.startsWith('Leader') },
+      ...{ plan, team, chips, role, leads: role.startsWith('Leader') },
       detail: [
         chip.detail,
         ...(c.totalDefense && !chip.out ? ['total defense'] : []),
         ...(role ? [role.toLowerCase()] : []),
         ...(plan ? [plan.words] : []),
+        ...[...team, ...chips].map((m) => m.words),
       ].join(' · '),
       notes: chip.tags.filter((t) => t !== 'cover'),
       figure,
@@ -147,6 +159,7 @@ export function footFighters(
         band: c.band === 'extreme' ? 'far' : c.band,
         out: chip.out,
         recent: focus.recent.has(c.id),
+        tagged: team.length > 0,
         pinned: [focus.actor, focus.target, victim].includes(c.id),
         size: lying ? 1 : figure.size,
         top: lying ? LYING : figure.top,

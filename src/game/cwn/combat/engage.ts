@@ -5,6 +5,7 @@ import { engaged } from './attack.ts';
 import { hired } from './harm.ts';
 import { leaveSpot } from './spots.ts';
 import { bestPrey } from './targeting.ts';
+import { pulledAlong } from './team.ts';
 import type { Battle, Combatant } from './types.ts';
 
 /**
@@ -14,24 +15,36 @@ import type { Battle, Combatant } from './types.ts';
 export const closesForMelee = (c: Combatant) =>
   (c.side === 'enemy' || hired(c)) && c.weapons.some((w) => w.melee && w.id !== 'unarmed-attack');
 
-/** Pulls prey, the best in the close band, into melee with a foe alone in the melee band. */
+/** Whom a foe alone in the melee band would pull into it: the best in the close band. */
+const preyOf = (b: Battle, c: Combatant, on?: Combatant): Combatant | null =>
+  c.band !== 'melee' || engaged(b, c) || !closesForMelee(c) ? null : (on ?? bestPrey(b, c));
+
+/** Pulls prey into melee with a foe alone in the melee band. */
 export function engage(b: Battle, c: Combatant, on?: Combatant): boolean {
-  if (c.band !== 'melee' || engaged(b, c) || !closesForMelee(c)) return false;
-  const prey = on ?? bestPrey(b, c);
+  const prey = preyOf(b, c, on);
   if (!prey) return false;
-  prey.band = 'melee';
-  leaveSpot(prey);
+  pulledAlong(b, prey, (x) => {
+    x.band = 'melee';
+    leaveSpot(x);
+  });
   b.log.push(`${c.name} closes with ${prey.name}.`);
   return true;
 }
 
 /**
  * A foe already in the melee band with no one there closes in on prey with a move, the Move
- * action or the Main as a second move (2.4.3), as a step in from close would.
+ * action or the Main as a second move (2.4.3), as a step in from close would. `nears` is told of it
+ * first, and says whether it still can.
  */
-export function closeIn(b: Battle, c: Combatant, on?: Combatant): boolean {
+export function closeIn(
+  b: Battle,
+  c: Combatant,
+  on?: Combatant,
+  nears: () => boolean = () => true,
+): boolean {
   if (c.fixed || c.aboard || c.spell.snared || (c.moveUsed && c.mainUsed)) return false;
-  if (!engage(b, c, on)) return false;
+  if (!preyOf(b, c, on) || !nears()) return false;
+  engage(b, c, on);
   if (!c.moveUsed) c.moveUsed = true;
   else c.mainUsed = true;
   return true;

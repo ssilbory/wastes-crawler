@@ -3,6 +3,7 @@ import type { Action } from '../../../../src/game/cwn/combat/actions.ts';
 import { advance, toPartyTurn } from '../../../../src/game/cwn/combat/ai.ts';
 import type { AttackOptions } from '../../../../src/game/cwn/combat/attack-numbers.ts';
 import { attackOdds } from '../../../../src/game/cwn/combat/odds.ts';
+import { gangOn } from '../../../../src/game/cwn/combat/team.ts';
 import type { Battle, Combatant, CombatWeapon } from '../../../../src/game/cwn/combat/types.ts';
 import { createRng, type Rng } from '../../../../src/rules/rng.ts';
 import { exactAttack } from './exact.ts';
@@ -13,6 +14,13 @@ import { restlessTurn } from './seeded-play.ts';
 describe('whole fights', () => {
   /** The attack an order makes first, with the weapon and options it uses. */
   function swing(b: Battle, a: Action): [Combatant, CombatWeapon, Combatant, AttackOptions] | null {
+    if (a.kind === 'gang-attack') {
+      const c = b.combatants.find((x) => x.id === a.actor) as Combatant;
+      const { on, weapon } = c.team?.gang as { on: string; weapon: number };
+      const gang = gangOn(b, on).flatMap((x) => (x === c ? [] : [x.id]));
+      const target = b.combatants.find((x) => x.id === on) as Combatant;
+      return [c, c.weapons[weapon] as CombatWeapon, target, { burst: a.burst === true, gang }];
+    }
     if (a.kind !== 'attack' && a.kind !== 'fire-mount' && a.kind !== 'drone-attack') return null;
     const get = (id: string | null) => b.combatants.find((c) => c.id === id) as Combatant;
     const actor = get(a.kind === 'drone-attack' ? a.drone : a.actor);

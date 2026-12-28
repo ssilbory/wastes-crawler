@@ -116,7 +116,7 @@ export function FootScene(props: {
   return (
     <div
       ref={ref}
-      class={`foot-scene foot-scene-${scene.plate}${props.plans ? ' foot-planned' : ''}`}
+      class={`foot-scene foot-scene-${scene.plate}${props.plans ? ' foot-planned' : ''}${fighters.some((f) => f.team.length > 0) ? ' foot-tagged' : ''}`}
       role="group"
       aria-label="The fight"
       data-place={props.place}

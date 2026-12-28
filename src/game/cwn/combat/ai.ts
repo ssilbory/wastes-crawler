@@ -20,7 +20,10 @@ import { hasWorkingVehicle, hired } from './harm.ts';
 import { closeIn, engage } from './engage.ts';
 import { nearer } from '../../../rules/cwn/bands.ts';
 import { canRunOver } from './road-actions.ts';
+import { goesOn, type Trigger } from './holds.ts';
 import { betterSpot } from './spots.ts';
+import { gangUp, holdFor, markFor, shieldFor } from './crew-team.ts';
+import { gangsStrike, tidy } from './team-actions.ts';
 import { betweenWaves } from './waves.ts';
 
 /** After every action: foes and hired NPCs may break, and the fight may be over (5.2.1). */
@@ -28,6 +31,7 @@ export function settle(b: Battle, rng: Rng): void {
   // A hacker who goes down drops their programs (4.3.0).
   endPrograms(b);
   checkMorale(b, rng);
+  if (b.ground) tidy(b);
   checkWinner(b);
 }
 
@@ -86,6 +90,9 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
     if (done) settle(b, rng);
     return done;
   };
+  const foot = b.ground !== undefined && c.side === 'enemy';
+  const stillUp = (does: Trigger) => goesOn(b, rng, c, does, settle);
+  if (foot && !stillUp('acts')) return;
   // Neither the Deluded nor the Compelled do what they meant to.
   if (b.plans && (c.deluded || c.spell.compelled)) mind(b, c, null);
   // A Deluded machine fires at phantoms (4.3.4).
@@ -98,13 +105,14 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
     settle(b, rng);
     return;
   }
-  if (b.ground && c.side === 'enemy') {
-    foeTurn(b, c, tryAct);
+  if (foot) {
+    foeTurn(b, c, tryAct, stillUp);
     return;
   }
   const dying = b.combatants.find((x) => x.side === c.side && x.status === 'mortal');
   if (dying && c.skills.heal !== undefined)
     tryAct({ kind: 'first-aid', actor: c.id, target: dying.id });
+  const teams = b.ground !== undefined && c.kind === 'operator';
   // Hired NPCs fire their own guns out of the windows, and leave the wheel and the mounts alone.
   if (c.aboard && !hired(c)) roadTurn(b, c, tryAct);
   // Foe mages and summoners use their magic first (8f3).
@@ -112,12 +120,14 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
   for (let i = 0; i < 3 && !c.mainUsed && !b.winner && isUp(c) && !roadExit(b); i++) {
     const shot = bestAttack(b, c);
     if (shot) {
-      tryAct(shot);
+      tryAct(teams ? gangUp(b, c, shot) : shot);
       break;
     }
     const empty = c.weapons.findIndex((w) => w.loaded === 0);
     if (empty >= 0 && tryAct({ kind: 'reload', actor: c.id, weapon: empty })) continue;
     if (betweenWaves(b, c)) break;
+    const hold = teams && !c.moveUsed ? holdFor(b, c) : null;
+    if (hold && tryAct(hold)) break;
     if (tryAct({ kind: 'move', actor: c.id, toward: true })) engage(b, c);
     else if (!closeIn(b, c)) break;
   }
@@ -125,6 +135,8 @@ export function autoTurn(b: Battle, rng: Rng, c: Combatant): void {
   if (b.ground) {
     const spot = !c.moveUsed && c.band !== 'melee' ? betterSpot(b, c, true) : undefined;
     if (spot) tryAct({ kind: 'take-spot', actor: c.id, spot: spot.id });
+    const help = teams && !c.moveUsed ? (shieldFor(b, c) ?? markFor(b, c)) : null;
+    if (help) tryAct(help);
     return;
   }
   if (
@@ -181,7 +193,7 @@ function hiredAct(b: Battle, rng: Rng, start: number): number | undefined {
 /** Plays every fighter on the acting side (operators, foes), then ends its turn. */
 export function playSide(b: Battle, rng: Rng): void {
   const side = b.turn;
-  if (side === 'enemy') wardenTurn(b, rng);
+  if (side === 'enemy') wardenTurn(b, rng, settle);
   for (const c of b.combatants.filter(
     (x) =>
       x.side === side &&
@@ -193,8 +205,11 @@ export function playSide(b: Battle, rng: Rng): void {
       isUp(x),
   )) {
     if (roadExit(b)) return;
+    // On foot, one that fell or fled since the turn began, or won the fight, has no turn.
+    if (b.ground && (b.winner || !isUp(c))) continue;
     autoTurn(b, rng, c);
   }
+  if (b.ground && side === 'party' && !b.winner) gangsStrike(b, rng, settle, true);
   // Whatever a foe who lost its turn had meant to do is past.
   if (side === 'enemy') delete b.plans;
   finishTurn(b, rng);
@@ -212,6 +227,10 @@ export function finishTurn(b: Battle, rng: Rng): void {
     return;
   }
   if (roadExit(b)) return;
+  if (b.ground && b.turn === 'party') {
+    gangsStrike(b, rng, settle);
+    if (b.winner) return;
+  }
   const phase = b.endPhase;
   const pause = () => roadExit(b) !== undefined;
   const party: [Stage, (start: number) => number | undefined][] = [

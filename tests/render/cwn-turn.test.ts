@@ -103,6 +103,18 @@ describe('what is still open to an operator', () => {
     expect(open(haste(1))).toBe(false);
   });
 
+  it('is a mark or a shield on foot, for one held fast by a snare', () => {
+    const snared = { ...freshSpellState(), snared: true };
+    const left = (patch: Partial<Combatant>, others: Combatant[]) => {
+      const c = fighter('a', { mainUsed: true, spell: snared, ...patch });
+      return canStillAct(battle([c, ...others], { ground: { place: 'street', spots: [] } }), c);
+    };
+    expect(left({}, [foe('f')])).toBe(true);
+    expect(left({}, [foe('f', { markedBy: 'z' })])).toBe(false);
+    expect(left({ skills: { stab: 1 } }, [fighter('z')])).toBe(true);
+    expect(left({ moveUsed: true }, [foe('f')])).toBe(false);
+  });
+
   it('is reflexes, or a blade to conjure', () => {
     const reflexes = { uses: 1, move: false, usedRound: null, action: false };
     expect(open({ reflexes })).toBe(true);

@@ -15,6 +15,7 @@ import { gearAct, gearWhyNot, isGearAction, type GearAction } from './gear-actio
 import { artCheck } from './arts.ts';
 import { moveAct, moveWhyNot, type MoveAction } from './moves.ts';
 import { leaveSpot } from './spots.ts';
+import { isTeamAction, teamAct, teamWhyNot, type TeamAction } from './team-actions.ts';
 import { isWandAction, wandAct, wandWhyNot, type WandAction } from './wands.ts';
 import type { Battle, Combatant, CombatWeapon } from './types.ts';
 
@@ -27,6 +28,7 @@ export type Action =
   | WandAction
   | GearAction
   | MoveAction
+  | TeamAction
   | { kind: 'attack'; actor: string; weapon: number; target: string; burst?: boolean }
   | { kind: 'charge'; actor: string; weapon: number; target: string }
   | { kind: 'withdraw'; actor: string }
@@ -105,6 +107,7 @@ export function whyNot(b: Battle, a: Action): string | null {
   if (isGracedAction(a)) return gracedWhyNot(b, actor, a);
   // Weapon mods ready a passenger's attack; the driver makes none.
   if (isGearAction(a)) return actor.driving ? 'the driver is busy driving' : gearWhyNot(actor, a);
+  if (isTeamAction(a)) return teamWhyNot(b, actor, a);
   // The crew's side reload their own guns aboard; foes don't.
   const reloads = a.kind === 'reload' && actor.side === 'party';
   if (actor.aboard && a.kind !== 'attack' && a.kind !== 'first-aid' && !reloads)
@@ -193,6 +196,10 @@ export function act(b: Battle, rng: Rng, a: Action): string | null {
   }
   if (isGearAction(a)) {
     gearAct(b, actor, a);
+    return null;
+  }
+  if (isTeamAction(a)) {
+    teamAct(b, rng, actor, a);
     return null;
   }
   const target = 'target' in a ? (find(b, a.target) as Combatant) : actor;

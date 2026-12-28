@@ -26,6 +26,8 @@ interface Turn {
   targetAfter?: Combatant;
   log: string[];
   struck: string[];
+  /** Hit once the crew’s orders were given: by a gang, a held attack, or a spirit. */
+  late: boolean;
 }
 
 /** Turns in which a foe that could attack didn't, or a rusher held back a blow it could strike. */
@@ -59,6 +61,7 @@ function foesPlay(
   shown: ReturnType<typeof plansNow>,
   turns: Turn[],
   crew: string,
+  given: number,
 ): void {
   for (const c of b.combatants.filter((x) => x.side === 'enemy' && /npc|machine/.test(x.kind))) {
     const plan = b.plans?.[c.id];
@@ -69,7 +72,9 @@ function foesPlay(
     const [could, met] = [canFight(b, c), c.band === 'melee' && bestAttack(b, c) !== null];
     autoTurn(b, rng, c);
     const log = b.log.slice(logged);
-    const fought = (b.events?.length ?? 0) > blows || log.some((l) => FOUGHT.test(l));
+    const fought =
+      (b.events ?? []).slice(blows).some((e) => e.actor === c.id) ||
+      log.some((l) => FOUGHT.test(l));
     const reloads = plan?.kind === 'reload' && !met;
     const holds =
       roleOf(c).fights === 'rusher' &&
@@ -90,7 +95,9 @@ function foesPlay(
       struck: (b.events ?? [])
         .slice(blows)
         .filter((e) => e.actor === c.id)
-        .map((e) => e.target),
+        // Whoever shields the one it meant takes the blow.
+        .map((e) => e.ward ?? e.target),
+      late: (b.events ?? []).slice(given).some((e) => e.target === c.id),
     });
   }
   delete b.plans;
@@ -111,15 +118,18 @@ function watch(kind: string, seed: string, restless: boolean): Turn[] {
     plansNow(b);
     expect(rng.state()).toEqual(state);
     if (b.winner) break;
+    const given = b.events?.length ?? 0;
     finishTurn(b, rng);
     if ((b.turn as string) === 'enemy')
-      foesPlay(b, rng, shown, turns, restless ? 'restless' : 'idle');
+      foesPlay(b, rng, shown, turns, restless ? 'restless' : 'idle', given);
     toPartyTurn(b, rng);
   }
   return turns;
 }
 
 const spoiled = (t: Turn) => t.log.some((l) => l.includes('changes plans'));
+/** Whether a held attack felled the foe, or its side broke and ran, before it could. */
+const stopped = (t: Turn) => t.late && t.after.status !== 'up';
 /** Whether the foe did what its plan says, read off the blows, the log, and where it stands. */
 function kept({ plan, before, after, targetAfter, log, struck }: Turn): boolean {
   const said = (what: string) => log.some((l) => l.startsWith(`${before.name} ${what}`));
@@ -168,7 +178,7 @@ describe('foes keep to the plans they show', { timeout: 60_000 }, () => {
   it('whatever the crew does, a foe does what it showed or says that it changed plans', () => {
     for (const turns of Object.values(all)) {
       expect(turns.length).toBeGreaterThan(1000);
-      expect(turns.filter((t) => !spoiled(t) && !kept(t))).toEqual([]);
+      expect(turns.filter((t) => !spoiled(t) && !kept(t) && !stopped(t))).toEqual([]);
       for (const kind of ['shoot', 'rush', 'magic', 'reload', 'move'])
         expect(turns.some((t) => t.plan.kind === kind && kept(t))).toBe(true);
     }
@@ -188,7 +198,9 @@ describe('foes keep to the plans they show', { timeout: 60_000 }, () => {
   it('a plan shown as holding is spoiled only by what comes after the crew’s orders', () => {
     const late = (all.restless as Turn[]).filter((t) => t.shown === null && spoiled(t));
     expect(late.length).toBeGreaterThan(0);
-    expect(late.filter((t) => t.target?.status === 'up').map((t) => t.log[0])).toEqual([]);
+    expect(late.filter((t) => t.target?.status === 'up' && !t.late).map((t) => t.log[0])).toEqual(
+      [],
+    );
   });
 
   it('a plan shown as spoiled is hardly ever kept', () => {

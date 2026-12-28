@@ -4,6 +4,7 @@ import type { Action } from './actions.ts';
 import { engaged, isUp } from './attack.ts';
 import { closeIn, engage } from './engage.ts';
 import { coverFor, footing, intentOf, nearest, problem, type Intent } from './foe-intents.ts';
+import type { Trigger } from './holds.ts';
 import { roleOf } from './roles.ts';
 import { spotsInReach } from './spots.ts';
 import { bestStrike } from './targeting.ts';
@@ -11,6 +12,8 @@ import type { Battle, Combatant, CombatWeapon } from './types.ts';
 
 /** Takes an action if it is legal, and says whether it was. */
 export type Try = (a: Action) => boolean;
+/** Told as a foe pulls someone into melee, before and after; says whether it still can go on. */
+export type Nears = (does: Trigger) => boolean;
 
 const find = (b: Battle, id: string) => b.combatants.find((c) => c.id === id) as Combatant;
 
@@ -32,21 +35,31 @@ function shoot(b: Battle, c: Combatant, i: Extract<Intent, { kind: 'shoot' }>, t
 }
 
 /** Closes with someone, and strikes if the way there leaves the Main action. */
-function rush(b: Battle, c: Combatant, t: Combatant, tryAct: Try): void {
+function rush(b: Battle, c: Combatant, t: Combatant, tryAct: Try, nears: Nears): void {
   const near = c.band === 'melee';
   while (c.band !== 'melee' && tryAct({ kind: 'move', actor: c.id, toward: true }));
-  if (t.band !== 'melee') (near ? closeIn : engage)(b, c, t);
+  if (!isUp(c) || b.winner) return;
+  if (t.band !== 'melee') {
+    const met = near ? closeIn(b, c, t, () => nears('comes closer')) : engage(b, c, t);
+    if (met && !nears('comes within reach')) return;
+  }
   const blow = bestStrike(b, c, t);
   if (blow && !c.mainUsed) tryAct(blow);
 }
 
 /** Does what it means to; false if something on the way stopped it. */
-export function carryOut(b: Battle, c: Combatant, i: Intent | null, tryAct: Try): boolean {
+export function carryOut(
+  b: Battle,
+  c: Combatant,
+  i: Intent | null,
+  tryAct: Try,
+  nears: Nears = () => true,
+): boolean {
   switch (i?.kind) {
     case 'shoot':
       return shoot(b, c, i, tryAct);
     case 'rush':
-      rush(b, c, find(b, i.target), tryAct);
+      rush(b, c, find(b, i.target), tryAct, nears);
       return true;
     case 'magic':
       return tryAct(i.does);
@@ -80,18 +93,18 @@ export const mind = (b: Battle, c: Combatant, i: Intent | null): void => {
 };
 
 /** Plays a foe's turn on foot. What it does stands as its plan until it is done. */
-export function foeTurn(b: Battle, c: Combatant, tryAct: Try): void {
+export function foeTurn(b: Battle, c: Combatant, tryAct: Try, nears?: Nears): void {
   const plan = b.plans?.[c.id];
   const why = plan ? problem(b, c, plan) : null;
   if (why) b.log.push(`${c.name} changes plans: ${why}.`);
   let i = plan && !why ? plan : intentOf(b, c);
   mind(b, c, i);
   // Only a spirit's Mislead stops it on the way (6.2.8); it makes what it can of the actions left.
-  if (!carryOut(b, c, i, tryAct) && isUp(c)) {
+  if (!carryOut(b, c, i, tryAct, nears) && isUp(c) && !b.winner) {
     if (plan && !why) b.log.push(`${c.name} changes plans, led astray.`);
     i = intentOf(b, c);
     mind(b, c, i);
-    carryOut(b, c, i, tryAct);
+    carryOut(b, c, i, tryAct, nears);
   }
   takeCover(b, c, i, tryAct);
   mind(b, c, null);

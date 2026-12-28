@@ -48,6 +48,24 @@ function Row(props: { row: OrderRow; onAct: (a: Action) => void }) {
   );
 }
 
+/** A team move, in as little room as will do: its key, its name, and its chance to hit. */
+function TeamOrder(props: { row: OrderRow; onAct: (a: Action) => void }) {
+  const { row: r } = props;
+  return (
+    <button
+      type="button"
+      class="foot-team-order"
+      aria-label={wordsOf(r)}
+      title={wordsOf(r)}
+      onClick={() => props.onAct(r.action)}
+    >
+      <kbd aria-hidden="true">{r.key?.toUpperCase()}</kbd>
+      <b>{r.name}</b>
+      <span>{r.odds?.hit ?? r.uses}</span>
+    </button>
+  );
+}
+
 /** Orders as a table, one to a row, with a heading for each column. */
 export function OrderRows(props: {
   rows: readonly OrderRow[];
@@ -55,7 +73,9 @@ export function OrderRows(props: {
   /** With the column headings, where there's room. */
   headed?: boolean;
 }) {
-  const odds = props.rows.some((r) => r.odds);
+  const rows = props.rows.filter((r) => !r.team);
+  const team = props.rows.filter((r) => r.team);
+  const odds = rows.some((r) => r.odds);
   return (
     <div class="foot-orders-table">
       {props.headed && (
@@ -67,12 +87,21 @@ export function OrderRows(props: {
         </div>
       )}
       <ul class="foot-orders-list">
-        {props.rows.map((r) => (
+        {rows.map((r) => (
           <li key={r.id} class={r.long && 'foot-order-long'}>
             <Row row={r} onAct={props.onAct} />
           </li>
         ))}
       </ul>
+      {team.length > 0 && (
+        <ul class="foot-team-orders" aria-label="With the crew">
+          {team.map((r) => (
+            <li key={r.id}>
+              <TeamOrder row={r} onAct={props.onAct} />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

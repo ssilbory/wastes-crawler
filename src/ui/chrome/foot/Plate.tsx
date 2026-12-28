@@ -4,7 +4,7 @@ import type { FootScene, Standing } from '../../../render/foot/foot-scene.ts';
 import type { FootFighter } from '../../../render/foot/foot-view.ts';
 import { hpLevel } from '../../../render/hp-level.ts';
 import { CoverBadge } from './CoverBadge.tsx';
-import { PlanGlyph, PlanTag } from './PlanTag.tsx';
+import { PlanGlyph, PlanTag, TeamTag } from './PlanTag.tsx';
 import type { Mark } from './FootScene.tsx';
 import { textWidth } from './text-width.ts';
 
@@ -39,6 +39,17 @@ export function Plate(props: {
   const inner = (
     <>
       {f.plan && at.plan && <PlanTag of={f.plan} at={at.plan} room={props.room} text={text} />}
+      {at.plan && <TeamTag of={f.team} at={at.plan} room={props.room} text={text} />}
+      {f.chips.length > 0 && (
+        <span class="foot-chips" style={{ top: plate.h + 2 }} aria-hidden="true">
+          {f.chips.map((c) => (
+            <span key={c.icon} title={c.words}>
+              <PlanGlyph of={c.icon} />
+              {c.count}
+            </span>
+          ))}
+        </span>
+      )}
       <span class="foot-plate" style={{ height: plate.h }} data-box>
         <span class="foot-plate-line">
           <span class="foot-name">

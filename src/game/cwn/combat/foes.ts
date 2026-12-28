@@ -69,6 +69,7 @@ export function npcCombatant(data: CwnData, npc: Npc, index: number, band: Band)
     spareRounds: null,
     // An NPC's skill bonus covers driving, for those who drive (2.3.2).
     skills: { drive: npc.skill },
+    skillBonus: npc.skill,
     dexModifier: 0,
     alert: false,
     intDexModifier: 0,

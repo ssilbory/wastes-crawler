@@ -58,6 +58,17 @@ export function legalOrders(b: Battle, c: Combatant): Action[][] {
       { kind: 'withdraw', actor },
       ...(b.ground?.spots ?? []).map((s): Action => ({ kind: 'take-spot', actor, spot: s.id })),
     ],
+    each((weapon, target) => ({ kind: 'gang-up', actor, weapon, target })),
+    [
+      { kind: 'gang-attack', actor },
+      { kind: 'gang-attack', actor, burst: true },
+    ],
+    c.weapons.map((_, weapon): Action => ({ kind: 'hold', actor, weapon, target: null })),
+    each((weapon, target) => ({ kind: 'hold', actor, weapon, target })),
+    b.combatants.flatMap((t): Action[] => [
+      { kind: 'shield', actor, target: t.id },
+      { kind: 'mark', actor, target: t.id },
+    ]),
   ];
   return groups.map((g) => g.filter((a) => whyNot(b, a) === null)).filter((g) => g.length > 0);
 }

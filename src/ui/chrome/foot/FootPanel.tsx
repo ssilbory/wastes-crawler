@@ -60,6 +60,12 @@ function PickedCard(props: {
           <span>{props.short ? f.plan.tag : f.plan.words}</span>
         </span>
       )}
+      {[...f.team, ...f.chips].map((m, i) => (
+        <span key={i} class="foot-card-team" title={m.words}>
+          <PlanGlyph of={m.icon} />
+          <span>{m.words}</span>
+        </span>
+      ))}
       <span class="foot-card-notes">{notes.join(' · ')}</span>
     </button>
   );
@@ -88,6 +94,8 @@ export function FootPanel(props: {
   onHand: (key: string) => void;
   onAct: (a: Action) => void;
   onMore: () => void;
+  /** Has the friend picked act instead, if they are one of the crew who can. */
+  onTakeOver: (() => void) | null;
   /** The log or the last word on the turn, over Done. */
   side: ComponentChildren;
   done: ComponentChildren;
@@ -118,6 +126,11 @@ export function FootPanel(props: {
       <kbd aria-hidden="true">M</kbd>More…
     </button>
   );
+  const takeOver = props.onTakeOver && (
+    <button type="button" class="foot-take-over" onClick={props.onTakeOver}>
+      Act as {picked?.short}
+    </button>
+  );
   return (
     <section
       class="sheet battle-orders foot-orders"
@@ -133,8 +146,9 @@ export function FootPanel(props: {
       </div>
       <OrderRows key={c.id} rows={props.rows} onAct={props.onAct} headed={!phone} />
       <div class="foot-side">
-        {phone ? weapon : null}
+        {phone && (props.onTakeOver ? takeOver : weapon)}
         {more}
+        {!phone && props.onTakeOver && takeOver}
         {!phone && props.side}
         {props.done}
       </div>

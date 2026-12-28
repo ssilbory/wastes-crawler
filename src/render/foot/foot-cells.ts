@@ -14,6 +14,8 @@ export interface Stander {
   pinned: boolean;
   /** Hurt or missed in the last step, so among the first to show. */
   recent: boolean;
+  /** One of the crew with a tag over their plate, as every foe with a plan has. */
+  tagged?: boolean;
   /** Against the usual size, and how far down its 48-unit box its top is (foot-figure.ts). */
   size: number;
   top: number;

@@ -4,8 +4,10 @@
 import { step } from '../../../rules/cwn/bands.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { attack, engaged, foesOf, isUp } from './attack.ts';
+import { setOff } from './holds.ts';
 import { misled } from './spirits.ts';
 import { leaveSpot, movesIn, spotProblem, type Spot } from './spots.ts';
+import { setTeam } from './team.ts';
 import type { Battle, Combatant } from './types.ts';
 
 export type MoveAction =
@@ -39,7 +41,7 @@ export function moveWhyNot(b: Battle, c: Combatant, a: MoveAction): string | nul
 /** Leaving melee without a Fighting Withdrawal draws a free attack from each foe there. */
 export const drawsBlows = (b: Battle, c: Combatant): boolean => engaged(b, c) && !c.withdrawn;
 
-function leaveMelee(b: Battle, rng: Rng, c: Combatant): void {
+export function leaveMelee(b: Battle, rng: Rng, c: Combatant): void {
   if (!drawsBlows(b, c)) return;
   for (const foe of foesOf(b, c).filter((f) => isUp(f) && f.band === 'melee')) {
     const weapon = foe.weapons.find((w) => w.melee);
@@ -80,11 +82,16 @@ export function moveAct(b: Battle, rng: Rng, c: Combatant, a: MoveAction): void 
     return;
   }
   spendMove(c);
+  const ward = b.combatants.find((x) => x.id === c.team?.shield?.ward);
   const spot = a.kind === 'take-spot' ? b.ground?.spots.find((s) => s.id === a.spot) : undefined;
   const nearing = a.kind === 'move' ? a.toward : movesIn(c, spot as Spot);
   // A spirit's Mislead can turn a foe's advance into a retreat (6.2.8).
   const turned = nearing && misled(b, rng, c);
-  if (!nearing || turned) leaveMelee(b, rng, c);
+  if (nearing && !turned) setOff(b, rng, c, 'comes closer');
+  else leaveMelee(b, rng, c);
   if (!isUp(c)) return;
+  // Going anywhere but behind the same cover leaves a friend they shield.
+  if (ward && !(spot && ward.spot === spot.id)) setTeam(c, { shield: undefined });
   justMove(b, c, a, turned);
+  if (nearing && !turned) setOff(b, rng, c, 'comes within reach');
 }

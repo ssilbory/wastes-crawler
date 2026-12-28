@@ -175,6 +175,7 @@ export function creatureCombatant(
     attacksPerAction: l.attacks,
     spareRounds: null,
     skills: { drive: l.skill },
+    skillBonus: l.skill,
     dexModifier: 0,
     alert: false,
     intDexModifier: 0,

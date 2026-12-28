@@ -4,6 +4,7 @@ import { battleOnFoot } from '../src/game/cwn/combat/waves.ts';
 import { createRng } from '../src/rules/rng.ts';
 import { FIGHTS } from '../tools/chrome-fights/fights.ts';
 import { autoPlayer, measure, sameAttack } from '../tools/chrome-fights/play.ts';
+import { thinker, thinkingTurn } from '../tools/chrome-fights/think.ts';
 import { battle, fighter, foe, knife, nth, weapon } from './game/cwn/combat/helpers.ts';
 
 /** Dice that hit and hurt, or miss, forever. */
@@ -64,5 +65,27 @@ describe('the same attack every turn', () => {
       'c misses t with Knife.',
     ]);
     expect([b.winner, b.round]).toEqual([null, 51]);
+  });
+});
+
+describe('the player who thinks', () => {
+  it('goes for the foe most worth dropping, from cover, with friends helping', () => {
+    const f = nth(FIGHTS, 6);
+    const b = f.begin(createRng('think'), { size: null, rolls: 1 }, 0);
+    thinker(b, createRng('think'));
+    const log = b.log.join('\n');
+    expect(log).toMatch(/ takes cover behind /);
+    expect(log).toMatch(/ marks /);
+    expect(b.winner).not.toBeNull();
+  });
+
+  it('gangs up on a foe hard to hit, and strikes for the gang', () => {
+    const crew = ['a', 'c', 'd', 'e'].map((id) => fighter(id, { hp: 90, maxHp: 90 }));
+    const b = battle([...crew, foe('t', { hp: 60, rangedAc: 20, morale: null })], {
+      ground: { place: 'street', spots: [] },
+    });
+    thinkingTurn(b, always(false));
+    expect(b.log.join('\n')).toMatch(/ and . gang up on t\./);
+    expect(b.events?.filter((e) => e.gang)).toHaveLength(1);
   });
 });

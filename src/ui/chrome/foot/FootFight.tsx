@@ -43,6 +43,7 @@ import './foot-panel.css';
 import './foot-orders.css';
 import './foot-phone.css';
 import './foot-phone-orders.css';
+import './foot-team.css';
 
 /** The scene over the orders, or beside them on a phone held sideways. */
 const SHAPE = { stacked: 'wide', split: 'wide', tall: 'upright', side: 'sideways' } as const;
@@ -97,7 +98,8 @@ export function FootFight(props: {
 
   const short = useMedia('(max-height: 700px)');
   const large = useSettings().textSize === 'large';
-  const most = !phone ? 5 : layout === 'tall' && !short && !large ? 4 : 3;
+  // The team moves have a line of their own under these.
+  const most = !phone ? 4 : layout === 'tall' && !short && !large ? 4 : 3;
   const foes = foesInReach(battle);
   const aimed = foes.find((c) => c.id === target) ?? foes[0];
   const hands = current ? handsOf(current) : [];
@@ -139,10 +141,13 @@ export function FootFight(props: {
     const c = battle.combatants.find((x) => x.id === id);
     return c ? shortName(battle, c) : '';
   };
+  const takesOver = (id: string) => fight.actors.some((a) => a.id === id);
   const press = (id: string) => {
     const to = current && pressOn(battle, current, id);
     if (!to) return;
-    if (to.kind === 'act') fight.setPicked(id);
+    // A friend already picked for an order takes over on a second press.
+    const again = to.kind === 'friend' && picked.kind === 'friend' && picked.id === id;
+    if (to.kind === 'act' || (again && takesOver(id))) fight.setPicked(id);
     else pick(to);
   };
 
@@ -229,6 +234,11 @@ export function FootFight(props: {
           onHand={takeUp}
           onAct={onAct}
           onMore={() => setMore(true)}
+          onTakeOver={
+            picked.kind === 'friend' && takesOver(picked.id)
+              ? () => fight.setPicked(picked.id)
+              : null
+          }
           side={
             <>
               {log(3, true)}

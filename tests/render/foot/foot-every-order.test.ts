@@ -140,6 +140,7 @@ describe('every order of a fight on foot', () => {
       expect.arrayContaining([
         ...['attack', 'cast', 'charge', 'conjure', 'cover', 'first-aid', 'move', 'reflexes'],
         ...['reload', 'shock-burst', 'take-spot', 'thermal-charge', 'total-defense', 'withdraw'],
+        ...['gang-attack', 'gang-up', 'hold', 'mark', 'shield'],
       ]),
     );
   }, 60_000);

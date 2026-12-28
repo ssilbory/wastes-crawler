@@ -2,11 +2,13 @@
 // damage and Shock), worked out without rolling or changing anything: attack.ts rolls them and
 // odds.ts weighs them.
 import { BURST_BONUS, CHARGE_AC, CHARGE_HIT, TOTAL_DEFENSE_AC } from '../../../rules/cwn/bands.ts';
+import { gangBonus } from '../../../rules/cwn/team.ts';
 import { vehicleAc } from '../../../rules/cwn/vehicles.ts';
 import { spiritbaneBonus } from './arts.ts';
 import { driverOf, moving } from './harm.ts';
 import { GHOST_AC, GHOST_HIT, possessed } from './possession.ts';
 import { spellBonus } from './spell-state.ts';
+import { markBonus } from './team.ts';
 import type { Battle, Combatant, CombatWeapon, MageKit } from './types.ts';
 import { frenzyPenalty } from './zombies.ts';
 
@@ -15,7 +17,16 @@ export const UNARMED = 'unarmed-attack';
 export interface AttackOptions {
   burst?: boolean;
   charge?: boolean;
+  /** Those in a gang with the attacker, who help it (team.ts). */
+  gang?: readonly string[];
+  /** A held attack going off. */
+  held?: boolean;
 }
+
+/** What the rest of a gang adds. */
+const helped = (options: AttackOptions) => gangBonus(options.gang?.length ?? 0);
+/** 2.4.4: only Total Defense saves anyone from a gang's Shock. */
+const swarmed = (options: AttackOptions): boolean => (options.gang?.length ?? 0) > 0;
 
 /** Whether the attack is a burst: asked for, from a gun that fires them (3.4.1.1). */
 export const bursting = (weapon: CombatWeapon, options: AttackOptions): boolean =>
@@ -34,11 +45,14 @@ export function hitModifier(
   b: Battle,
   attacker: Combatant,
   weapon: CombatWeapon,
+  target: Combatant,
   options: AttackOptions,
 ): number {
   return (
     (bursting(weapon, options) ? BURST_BONUS : 0) +
     (options.charge ? CHARGE_HIT : 0) +
+    helped(options).hit +
+    markBonus(b, attacker, weapon, target) +
     // Bless and Curse (6.1.3.5) count on hit rolls, damage, and Shock.
     spellBonus(b, attacker) +
     // Disrupt's punch adds Cast to hit (6.1.3.5).
@@ -75,26 +89,41 @@ export function targetAc(b: Battle, weapon: CombatWeapon, target: Combatant): nu
 export const unliving = (target: Combatant): boolean =>
   target.kind === 'drone' || target.kind === 'machine';
 
-/** What the attack adds to its damage and its Shock, and whether the target feels Shock at all. */
+export interface BlowBonuses {
+  damage: number;
+  /** A gang's, which can't take the damage past the weapon's most. */
+  help: number;
+  shock: number;
+  /** Whether the target feels Shock at all, and only up to its rating of Melee AC. */
+  shockImmune: boolean;
+  shockAc: number;
+}
+
+/** What the attack adds to its damage and its Shock, and what the target feels of the Shock. */
 export function blowBonuses(
   b: Battle,
   attacker: Combatant,
   weapon: CombatWeapon,
   target: Combatant,
   options: AttackOptions,
-): { damage: number; shock: number; shockImmune: boolean } {
+): BlowBonuses {
   // 3.4.1.1: a burst adds +2 to damage, against vehicles too.
   const damage = weapon.damageBonus + (bursting(weapon, options) ? BURST_BONUS : 0);
-  if (target.kind === 'vehicle') return { damage, shock: 0, shockImmune: true };
+  const shockAc = swarmed(options) ? 0 : target.meleeAc;
+  const { damage: help } = helped(options);
+  if (target.kind === 'vehicle') return { damage, help, shock: 0, shockImmune: true, shockAc };
   const magic = spellBonus(b, attacker) + spiritbaneBonus(attacker, target);
   const venom = unliving(target) ? undefined : weapon.toxin;
   return {
     damage: damage + (venom?.damage ?? 0) + magic,
+    help,
+    shockAc,
     shock: weapon.shockBonus + (venom?.shock ?? 0) + magic,
-    shockImmune: target.totalDefense || (weapon.melee && target.ignoresMeleeShock),
+    shockImmune:
+      target.totalDefense || (weapon.melee && target.ignoresMeleeShock && !swarmed(options)),
   };
 }
 
 /** Whether Dermal Armor's once-a-round Shock immunity is still to be used. */
-export const shockShielded = (c: Combatant): boolean =>
-  c.ignoresFirstShock && !c.shockIgnoredThisRound;
+export const shockShielded = (c: Combatant, options: AttackOptions): boolean =>
+  c.ignoresFirstShock && !c.shockIgnoredThisRound && !swarmed(options);
