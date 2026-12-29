@@ -10,52 +10,63 @@ import { drawnLevels, generateLevels } from '../../../../src/game/cwn/crawl/gene
 import { hideoutSite } from '../../../../src/game/cwn/crawl/hideout-site.ts';
 import { nth } from '../combat/helpers.ts';
 
-/** What a feature is, by id: loot tables and foes' numbers may change without moving anything. */
-function named(f: CrawlFeature): string {
-  if (f.kind === 'foes') return f.foes.id;
+/** What a feature is, by id, and who waits there if asked: they may change without moving anything. */
+function named(f: CrawlFeature, foes: boolean): string {
+  if (f.kind === 'foes') return foes ? f.foes.id : '';
   if (f.kind === 'trap') return f.trap;
   if (f.kind === 'sentry') return f.sentry;
   if (f.kind === 'boss') return f.rung;
   return f.kind === 'safe' ? String(f.difficulty) : '';
 }
 
-const drawn = (l: CrawlLevel) => [
+const drawn = (foes: boolean) => (l: CrawlLevel) => [
   ...l.rows,
-  ...l.features.map((f) => `${f.kind} ${f.at.x},${f.at.y} ${named(f)}`),
+  ...l.features.map((f) => `${f.kind} ${f.at.x},${f.at.y} ${named(f, foes)}`),
   ...l.locks.map((k) => `lock ${k.at.x},${k.at.y} ${k.side} ${k.difficulty}`),
 ];
 
 const SEEDS = ['1:0', '1:1', '7:0', '42:3', '99:12', 'abc:0'];
 
-/** One mark for a site's levels over every seed. */
-function mark(site: CrawlSite): string {
-  const profile = site.profile as NonNullable<CrawlSite['profile']>;
-  const text = SEEDS.flatMap((seed) => generateLevels(site, profile, seed).flatMap(drawn));
+/** One mark for a site's levels over every seed, the foes it draws and drops with the rest. */
+function mark(site: CrawlSite, foes: boolean): string {
+  const profile = { ...(site.profile as NonNullable<CrawlSite['profile']>) };
+  delete profile.keep;
+  const text = SEEDS.flatMap((seed) => generateLevels(site, profile, seed).flatMap(drawn(foes)));
   return createHash('sha256').update(text.join('\n')).digest('hex').slice(0, 12);
 }
 
-const marks = (sites: readonly CrawlSite[]) =>
-  Object.fromEntries(sites.map((s) => [s.id, mark(s)]));
+const marks = (sites: readonly CrawlSite[], foes: boolean) =>
+  Object.fromEntries(sites.map((s) => [s.id, mark(s, foes)]));
 
 // Saves keep what's done in a site by its square, so a changed layout would lose a crew's place.
 describe('generated layouts', () => {
   it('stay the same for every generated site', () => {
-    expect(marks(loadCrawl().sites.filter((s) => s.profile))).toEqual({
-      'arcology-annex': '42195bf71bd4',
-      'charnel-mall': 'cdf173b1299d',
-      'dragon-roost': '653a51df9e92',
-      'orc-hold': '945d0d8dfa31',
-      'saint-agnes': '2b59fe705491',
-      'the-heap': '8b7d424f41bd',
-      'the-silo': '25caca774c0e',
-      'transit-hub': '9a6cc3dfa1b4',
-      'troll-bridge': '54d0a8905a41',
-      'vr-farm': '13ae76cf8229',
+    expect(
+      marks(
+        loadCrawl().sites.filter((s) => s.profile),
+        false,
+      ),
+    ).toEqual({
+      'arcology-annex': 'f08d8293da32',
+      'charnel-mall': 'd8d502b46426',
+      'dragon-roost': 'fc1c506e91b2',
+      'orc-hold': '0c35482ac06c',
+      'saint-agnes': '8c81ac871f7d',
+      'the-heap': 'ac1baba6c577',
+      'the-silo': 'ded88aa0ea9b',
+      'transit-hub': '3aa753501714',
+      'troll-bridge': '4d97118c3e78',
+      'vr-farm': '4a176d812911',
     });
   });
 
   it('stay the same for every raider camp', () => {
-    expect(marks(loadWastes().maps.flatMap((m) => m.hideouts.map(hideoutSite)))).toEqual({
+    expect(
+      marks(
+        loadWastes().maps.flatMap((m) => m.hideouts.map(hideoutSite)),
+        true,
+      ),
+    ).toEqual({
       'ashgrin-camp': '238f860b459c',
       'black-banner-camp': '611290fca5d7',
       'bloodtusk-camp': '740c4616861c',

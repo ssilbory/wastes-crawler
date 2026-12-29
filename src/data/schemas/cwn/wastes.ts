@@ -111,10 +111,12 @@ export const WastesWorldSchema = z.strictObject({
           /** A boss fight: the rung. */
           rung: IdSchema.nullable().default(null),
           count: z.int().min(1),
-          /** A boss's other guards, beside the first kind. */
+          /** A boss's other guards, or a group's followers, beside the first kind. */
           also: z
             .array(z.strictObject({ foes: WastesEncounterSchema, count: z.int().min(1) }))
             .optional(),
+          /** Its first kind leads the others (Mixed groups). */
+          leads: z.literal(true).optional(),
           /** Met on the Known foes list: begun again after a reload, it isn't met twice. */
           counted: z.boolean().optional(),
           /** In a raid: which defenders, whether they haven't seen the party, and a free round. */

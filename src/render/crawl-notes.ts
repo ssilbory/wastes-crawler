@@ -4,7 +4,7 @@ import { findHideout } from '../game/cwn/crawl/hideout-site.ts';
 import { fightGroups, liveAt, lockKey, type Here } from '../game/cwn/crawl/levels.ts';
 import { ALERT_WORDS, vehicleParked } from '../game/cwn/crawl/raid.ts';
 import { rideName } from '../game/cwn/wastes/hideouts.ts';
-import { foeName } from '../game/cwn/wastes/meetings.ts';
+import { foeName, mixedText } from '../game/cwn/wastes/groups.ts';
 import { findRung } from '../game/cwn/wastes/setting.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { ahead } from '../rules/grid.ts';
@@ -59,7 +59,13 @@ export function crawlTarget(ctx: WastesContext, h: Here): string {
   const fight = h.crawl.fight;
   if (fight) {
     if (fight.sentry && !fight.foes) return 'A sentry gun';
-    const groups = fightGroups(fight).map((g) => `${g.count} × ${foeName(ctx, g.foes)}`);
+    const kinds = fightGroups(fight);
+    if (!fight.rung && kinds.length > 1)
+      return mixedText(
+        ctx,
+        kinds.map((g) => ({ e: g.foes, count: g.count })),
+      ) as string;
+    const groups = kinds.map((g) => `${g.count} × ${foeName(ctx, g.foes)}`);
     if (groups.length === 0) groups.push(`${fight.count} × foes`);
     const leader = fight.sentry
       ? ctx.crawl.sentries.find((s) => s.id === fight.sentry)?.name

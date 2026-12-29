@@ -19,6 +19,11 @@ const each = (rs: Runs, value: (r: Report) => number, digits: number): string =>
 const ending = (end: Report['end']) => (rs: Runs) => share(rs.map((r) => r.end === end));
 const met = (kind: FightKind) => (rs: Runs) =>
   each(rs, (r) => r.fights.filter((f) => f.kind === kind).length, 1);
+const rounds = (kind: FightKind) => (rs: Runs) =>
+  fixed(
+    rs.flatMap((r) => r.fights.filter((f) => f.kind === kind).map((f) => f.rounds)),
+    1,
+  );
 const only = (rs: Runs, end: Report['end']): Runs => rs.filter((r) => r.end === end);
 
 const COLUMNS: readonly [string, (rs: Runs) => string][] = [
@@ -33,6 +38,8 @@ const COLUMNS: readonly [string, (rs: Runs) => string][] = [
   ['Sentry', met('sentry')],
   ['Boss', met('boss')],
   ['Rounds', (rs) => fixed(rs.map((r) => r.fights.map((f) => f.rounds)).flat(), 1)],
+  ['Rounds, placed', rounds('placed')],
+  ['Rounds, wandering', rounds('wandering')],
   ['Fights won', (rs) => share(rs.map((r) => r.fights.map((f) => f.won)).flat())],
   ['HP % left, finished', (rs) => each(only(rs, 'finished'), (r) => 100 * r.health, 0)],
   ['Minutes', (rs) => each(rs, (r) => r.minutes, 0)],
@@ -41,6 +48,9 @@ const COLUMNS: readonly [string, (rs: Runs) => string][] = [
   ['Out of bullets', (rs) => share(rs.map((r) => r.dry))],
   ['Loot $', (rs) => each(rs, (r) => r.dollars, 0)],
   ['Magic loot $', (rs) => each(rs, (r) => r.magic, 0)],
+  ['Loot $, finished', (rs) => each(only(rs, 'finished'), (r) => r.dollars, 0)],
+  ['From foes $, finished', (rs) => each(only(rs, 'finished'), (r) => r.foeDollars, 0)],
+  ['Magic loot $, finished', (rs) => each(only(rs, 'finished'), (r) => r.magic, 0)],
   ['Components', (rs) => each(rs, (r) => r.components, 1)],
   ['Days', (rs) => each(rs, (r) => r.days, 1)],
   ['Cut off', (rs) => share(rs.map((r) => r.cutOff))],

@@ -40,6 +40,8 @@ export interface Report extends Haul {
   bullets: number;
   /** Whether the crew ended with no bullets but those in their guns. */
   dry: boolean;
+  /** Of the dollars found, those the foes left. */
+  foeDollars: number;
   days: number;
   /** Whether something was left that no way led to. */
   cutOff: boolean;
@@ -130,10 +132,12 @@ function fight(run: Run): void {
   const { w, rng, r } = run;
   const kind = fightKind((w.crawl as Crawl).fight as NonNullable<Crawl['fight']>);
   const before = w.stash.bullets;
+  const found = r.dollars;
   const b = gather(run, () => fightOut(w, rng));
   const spent = before - Math.max(0, roundsLeft(b));
   r.bullets += spent;
   r.dollars += spent * ctx.content.currency.bullet;
+  if (kind !== 'boss') r.foeDollars += r.dollars - found;
   r.fights.push({ kind, won: b.winner === 'party', rounds: b.round });
 }
 
@@ -153,6 +157,7 @@ export function play(v: Visit, s: Settings, i: number): Report {
     lockMinutes: 0,
     bullets: 0,
     dry: false,
+    foeDollars: 0,
     days: 0,
     cutOff: false,
     dollars: 0,

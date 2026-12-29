@@ -5,9 +5,9 @@
 import type {
   CrawlFeature,
   CrawlLevel,
+  CrawlLine,
   CrawlProfile,
   CrawlSite,
-  WastesEncounter,
 } from '../../../data/schemas/cwn/index.ts';
 import type { Facing } from '../../../data/schemas/index.ts';
 import { weightedPick } from '../../../rules/cwn/wastes.ts';
@@ -65,13 +65,13 @@ function level(rng: Rng, site: CrawlSite, p: CrawlProfile, index: number): Crawl
   const place = (n: number, make: (at: Cell) => CrawlFeature) => {
     for (let i = 0; i < n && free.length > 0; i++) features.push(make(takeCell(rng, free)));
   };
-  const group = (): WastesEncounter =>
+  const group = (): CrawlLine =>
     p.groups[
       weightedPick(
         rng,
         p.groups.map((g) => g.weight),
       )
-    ] as WastesEncounter;
+    ] as CrawlLine;
   place(p.foes, (at) => ({ kind: 'foes', at, foes: group() }));
   place(p.caches, (at) => ({ kind: 'cache', at, loot: p.loot }));
   place(p.safes, (at) => ({
@@ -90,13 +90,15 @@ function level(rng: Rng, site: CrawlSite, p: CrawlProfile, index: number): Crawl
     features.push({ kind: 'boss', at: cellOf(free.at(-1) as string), rung: p.boss });
   // A raider camp's vehicle takes the farthest square left the same way.
   else if (last && p.vehicle) features.push({ kind: 'vehicle', at: cellOf(free.at(-1) as string) });
+  // Foes come first on the list, so a place in it past `keep` is one of theirs to drop.
+  const { keep = p.foes } = p;
   const glyphs = new Map([[`${up.x},${up.y}`, '<']]);
   if (down) glyphs.set(`${down.x},${down.y}`, '>');
   return {
     id: `level-${index + 1}`,
     name: `${site.name}, level ${index + 1}`,
     rows: render(edges, w, h, glyphs),
-    features,
+    features: features.filter((f, i) => f.kind !== 'foes' || i < keep),
     locks,
   };
 }

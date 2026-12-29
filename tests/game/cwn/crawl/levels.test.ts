@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadCrawl, loadCwnSrd, loadWastes } from '../../../../src/data/cwn.ts';
 import { crawlLevelProblems, crawlProblems } from '../../../../src/data/crawl-check.ts';
-import type { CrawlContent } from '../../../../src/data/schemas/cwn/index.ts';
+import type { CrawlContent, CrawlLine } from '../../../../src/data/schemas/cwn/index.ts';
 import { generateLevels } from '../../../../src/game/cwn/crawl/generate.ts';
 import {
   crawlSite,
@@ -22,6 +22,13 @@ import { atSite, crawlCtx, testSite } from './helpers.ts';
 const crawl = loadCrawl();
 const cwn = loadCwnSrd();
 const wastes = loadWastes();
+const cat = {
+  kind: 'creature' as const,
+  count: 1,
+  bullets: null,
+  scrap: null,
+  fuel: null,
+};
 
 describe('crawl rules (2.1.3, 2.3.0; Sam’s calls)', () => {
   it('counts checks, halves trap damage, turns minutes to eighths, and stocks by the month', () => {
@@ -70,6 +77,21 @@ describe('crawl sites', () => {
     expect(lockKey(1, { x: 2, y: 3 }, 'n')).toBe(lockKey(1, { x: 2, y: 2 }, 's'));
   });
 
+  it('has creatures only where the magical world alone goes', () => {
+    const dogs = { ...nth(crawl.sites, 0).wanderers[0], ...cat, id: 'zombie-dog', pack: true };
+    const wandered = (id: string) =>
+      crawlProblems(cwn, wastes, {
+        ...crawl,
+        sites: crawl.sites.map((x) =>
+          x.id === id ? { ...x, wanderers: [{ ...dogs, weight: 1 } as CrawlLine] } : x,
+        ),
+      });
+    expect(wandered('the-heap')).toEqual([
+      'sites/the-heap wanderers: zombie-dog: the plain wastes have no creatures',
+    ]);
+    expect(wandered('charnel-mall')).toEqual([]);
+  });
+
   it('flags broken content', () => {
     const level = nth(testSite.levels, 0);
     const broken: CrawlContent = {
@@ -93,7 +115,12 @@ describe('crawl sites', () => {
                   at: { x: 0, y: 0 },
                   foes: {
                     ...nth(testSite.wanderers, 0),
-                    ride: { model: 'car', fittings: [], weapons: [], crew: 1 },
+                    count: 1,
+                    followers: [
+                      { ...cat, id: 'zombie-cat' },
+                      { ...cat, id: 'zombie-dog', count: 6 },
+                      { ...cat, id: 'troll' },
+                    ],
                   },
                 },
                 {
@@ -121,6 +148,7 @@ describe('crawl sites', () => {
             ...(nth(crawl.sites, 0).profile as NonNullable<
               CrawlContent['sites'][number]['profile']
             >),
+            keep: 3,
             groups: [{ ...nth(testSite.wanderers, 0), kind: 'machine', id: 'nope' }],
             trapKinds: ['nope'],
             sentryKinds: ['nope'],
@@ -146,12 +174,17 @@ describe('crawl sites', () => {
       'sites/test-site/top: 0 locked doors but 1 locks listed',
       'sites/test-site/top: unknown trap nope',
       'sites/test-site/top: unknown sentry nope',
-      "sites/test-site/top: foes inside don't ride",
+      'sites/test-site/top: unknown creature zombie-cat',
+      'sites/test-site/top: unaffiliated-street-thug: up to 9 foes, more than 6',
+      'sites/test-site/top: unaffiliated-street-thug: more than 3 kinds',
+      'sites/test-site/top: unaffiliated-street-thug: people never travel with machines or mindless foes',
       'sites/test-site/top: unknown gear nope',
       'sites/test-site/top: unknown cyber nope',
       'sites/test-site/top: row 1, column 1: unknown cell glyph x',
       'sites/test-site/top: not every square can be reached',
       'sites/p groups: unknown machine nope',
+      'sites/p groups: nope: foes inside come as a group or a pack',
+      'sites/p: keeps 3 of 3 foes',
       'sites/p: unknown trap nope',
       'sites/p: unknown sentry nope',
       'city-edge: Gate Nine must be a crawl site with a crawl, or neither',

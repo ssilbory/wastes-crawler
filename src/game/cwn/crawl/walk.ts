@@ -10,15 +10,16 @@ import type { Rng } from '../../../rules/rng.ts';
 import { operatorSheet } from '../sheet.ts';
 import { artSkillBonus } from '../graced.ts';
 import { raceNotice } from '../race.ts';
+import { syncJobs } from '../jobs/progress.ts';
 import { passSteps } from '../wastes/infection.ts';
 import { siteHere } from '../wastes/sites.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
-import { groupSize } from '../wastes/meetings.ts';
 import { spend, springTrap } from './hazards.ts';
-import { bossFight, rungOf } from './ladder.ts';
+import { bossFight, checkCleared, rungOf } from './ladder.ts';
 import { deviceQuiet } from '../net/effects.ts';
 import { leaveHackerBehind, leaveNetwork, rejoinHacker, tiedToJack } from '../net/session.ts';
 import { bunkAt, cameraSees, inVehicle, joinBattle } from './raid.ts';
+import { foesFight } from './site-foes.ts';
 import {
   crawlSite,
   featureKey,
@@ -158,13 +159,7 @@ function arrive(ctx: WastesContext, w: WastesWorld, rng: Rng, h: Here): void {
     return;
   }
   if (foes?.kind === 'foes') {
-    h.crawl.fight = {
-      key: featureKey(h.crawl.level, foes),
-      foes: foes.foes,
-      sentry: null,
-      rung: null,
-      count: groupSize(rng, foes.foes),
-    };
+    h.crawl.fight = foesFight(ctx, w, rng, foes.foes, featureKey(h.crawl.level, foes));
     addLog(w, 'Foes! They were waiting here.');
     return;
   }
@@ -190,6 +185,11 @@ function arrive(ctx: WastesContext, w: WastesWorld, rng: Rng, h: Here): void {
   else if (!h.crawl.alerted && watched.some((f) => f.kind === 'camera')) {
     h.crawl.alerted = true;
     addLog(w, 'A camera turns to follow the crew. The site is alerted.');
+  }
+  // An older save may have left only foes the site no longer keeps, with no fight to clear it by.
+  if (!h.crawl.raid && !h.state.cleared) {
+    checkCleared(ctx, w, rng);
+    if (h.state.cleared) syncJobs(ctx, w, rng);
   }
 }
 
