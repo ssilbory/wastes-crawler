@@ -54,6 +54,7 @@ describe('reading scrolls (docs/rules-adaptation.md, Scrolls; SRD 4.9.1)', () =>
     // The Coffin slays a foe of 1 hit die outright.
     expect(who(b, 'foe-0-0').status).toBe('dead');
     expect(snag.caster).toBeNull();
+    expect(b.reports?.at(-1)?.cost).toEqual(['1 scroll']);
     expect(snag.character?.inventory[at]).toBeUndefined();
     expect(b.log?.join('\n')).toContain('Snag reads Scroll of The Coruscating Coffin');
   });
@@ -189,6 +190,7 @@ describe('wands and staves (docs/rules-adaptation.md, Devices; SRD 4.9.4)', () =
     expect(who(b, 'foe-0-0').status).toBe('dead');
     const left = snag.character?.inventory.find((e) => e.id === 'wand');
     expect(left?.charges).toBe(1);
+    expect(b.reports?.at(-1)?.cost).toEqual(['1 charge']);
     const again = snag.character?.inventory.indexOf(left as InventoryEntry) as number;
     act(b, snag, { kind: 'invoke', item: again, spell: COFFIN, target: 'foe-0-1' });
     expect(who(b, 'foe-0-1').status).toBe('dead');

@@ -71,7 +71,8 @@ test('lists the fight keys, and the number keys wait while the list is open', as
   await expect(page.getByRole('heading', { name: /Skirmish, round/ })).toBeVisible();
   await page.keyboard.press('?');
   const keys = page.getByRole('dialog', { name: 'Keys' });
-  await expect(keys).toContainText('1 to 9, 0');
+  await expect(keys).toContainText('Shoot, or strike with a melee weapon in hand');
+  await expect(keys).toContainText('Pick the next target');
   await expect(keys).toContainText('Pick the previous or next weapon');
   await expect(keys).toContainText('Flip to the previous or next of the crew');
   const lines = page.getByRole('region', { name: 'Fight log' }).getByRole('listitem');
@@ -92,22 +93,29 @@ test('picks a weapon with Up and Down, then gives its orders from 1', async ({ p
   await page.getByRole('button', { name: 'Fight' }).click();
   const orders = page.getByRole('region', { name: "Rook's orders" });
   const held = orders.getByRole('group', { name: 'Weapon' }).getByRole('button', { pressed: true });
-  await expect(held).toHaveText('Rifle');
-  const useDefault = orders.getByRole('button', { name: /^Use default/ });
+  await expect(held).toHaveAttribute('title', 'Rifle');
+  /** What the default order in More would do now. */
+  const wouldUse = async (what: string) => {
+    await page.keyboard.press('m');
+    const more = page.getByRole('dialog', { name: 'More orders' });
+    await expect(more.getByRole('button', { name: /^Use default/ })).toContainText(what);
+    await page.keyboard.press('Escape');
+    await expect(more).toHaveCount(0);
+  };
   // A rifle can't fire in melee, so the default falls to a weapon that can attack.
-  await expect(useDefault).toContainText('Knife');
+  await wouldUse('Knife');
   await page.keyboard.press('ArrowDown');
   await expect(held).toHaveText('Knife');
-  await expect(useDefault).toContainText('Knife');
+  await wouldUse('Knife');
   await page.keyboard.press('ArrowDown');
   await expect(held).toHaveText(/Unarmed/);
-  await expect(useDefault).toContainText('Unarmed');
+  await wouldUse('Unarmed');
   await page.keyboard.press('ArrowDown');
-  await expect(held).toHaveText('Rifle');
+  await expect(held).toHaveAttribute('title', 'Rifle');
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('ArrowUp');
   await expect(held).toHaveText('Knife');
-  await expect(orders.locator('button.cmd').first()).toHaveText(/^1Knife/);
+  await expect(orders.locator('.foot-order').first()).toHaveText(/^1Strike.*Knife/);
   // On the keys: the log in focus keeps the arrows to scroll by.
   await page.getByRole('region', { name: 'Fight log' }).getByRole('log').focus();
   await page.keyboard.press('ArrowDown');

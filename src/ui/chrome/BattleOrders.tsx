@@ -1,23 +1,19 @@
 import { castWhyNot } from '../../game/cwn/combat/casting.ts';
 import type { Action } from '../../game/cwn/combat/actions.ts';
-import { isUp } from '../../game/cwn/combat/attack.ts';
 import type { Battle, Combatant } from '../../game/cwn/combat/types.ts';
-import { dyingOf, type Command, type Weapon } from '../../render/cwn-commands.ts';
+import { dyingOf, targets, type Command, type Weapon } from '../../render/cwn-commands.ts';
+import { canHack } from '../../render/cwn-hacking.ts';
 import { Select } from '../builder/Field.tsx';
 import { panelProps, Tabs } from '../tabs.tsx';
 import { DefaultOrder } from './DefaultOrder.tsx';
 import { onPhone, type FightLayout } from './fight-layout.ts';
 import { GracedOrders } from './GracedOrders.tsx';
-import { canHack, HackOrders } from './HackOrders.tsx';
+import { HackOrders } from './HackOrders.tsx';
 import { OrderButtons } from './OrderButtons.tsx';
 import { PickRow } from './PickRow.tsx';
 import { SpellOrders } from './SpellOrders.tsx';
 import { SummonOrders } from './SummonOrders.tsx';
 import { WandOrders } from './WandOrders.tsx';
-
-/** Who can be aimed at: foes still up and not riding inside something (shoot the vehicle). */
-export const targets = (b: Battle) =>
-  b.combatants.filter((x) => x.side === 'enemy' && isUp(x) && !x.aboard);
 
 export type OrdersTab = 'combat' | 'move' | 'hack' | 'spells' | 'wands' | 'summons' | 'arts';
 
@@ -87,7 +83,7 @@ export function BattleOrders(props: {
     />
   );
   return (
-    <section class="sheet battle-orders" aria-label={`${c.name}'s orders`}>
+    <section class="sheet battle-orders" aria-label={`${c.name}'s orders`} tabIndex={-1}>
       <div class={aims ? 'orders-head' : 'orders-head no-aim'}>
         <h2>
           {c.name}: {c.mainUsed ? 'Main spent' : 'Main ready'},{' '}

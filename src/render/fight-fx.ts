@@ -41,7 +41,13 @@ const TEXT: Record<BattleEvent['kind'], (n: number) => string> = {
 
 /** Either game's fight: its blows (same shape in src/game/cwn/combat/events.ts) and HP now. */
 export interface FxSource {
-  events?: readonly Pick<BattleEvent, 'kind' | 'target' | 'amount'>[] | null | undefined;
+  events?:
+    | readonly (Pick<BattleEvent, 'kind' | 'target' | 'amount'> & {
+        /** A Chrome pin that took, which does no harm. */
+        pin?: boolean;
+      })[]
+    | null
+    | undefined;
   combatants: readonly { id: string; hp: number }[];
 }
 
@@ -58,7 +64,7 @@ export function floats(
   const lost = new Map<string, number>();
   const add = (id: string, f: Float) => out.set(id, [...(out.get(id) ?? []), f]);
   for (const e of (b.events ?? []).slice(eventsFrom)) {
-    add(e.target, { text: TEXT[e.kind](e.amount), kind: e.kind });
+    add(e.target, { text: e.pin ? 'pinned' : TEXT[e.kind](e.amount), kind: e.kind });
     if (e.kind === 'hit' || e.kind === 'shock')
       lost.set(e.target, (lost.get(e.target) ?? 0) + e.amount);
   }

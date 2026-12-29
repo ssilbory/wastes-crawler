@@ -53,6 +53,13 @@ describe('map tooltip (Sam’s asks)', () => {
     ).toEqual({ title: 'The Old Barrow', lines: ['Quest: The Barrow Bones'] });
   });
 
+  it('ties the rumor to the known entrance', () => {
+    expect(hexTip(cell({ dungeon: 'Barrow', rumor: true }))).toEqual({
+      title: 'Barrow',
+      lines: ['Tavern rumor'],
+    });
+  });
+
   it('names where a quest leads when nothing else stands there', () => {
     expect(hexTip(cell({ quest: true, questName: 'Hunt the Ridge Wolf' })).title).toBe(
       'Quest: Hunt the Ridge Wolf',

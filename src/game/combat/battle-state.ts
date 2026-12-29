@@ -1,5 +1,6 @@
 // Battle state for the combat engine. The engine mutates a Battle it owns; callers get it back
 // from runBattle or step through it round by round.
+import type { Report } from './reports.ts';
 import type { Dice, Hardcore } from '../../data/schemas/index.ts';
 import type { Rng } from '../../rules/rng.ts';
 import type { GameData } from '../character/context.ts';
@@ -112,6 +113,7 @@ export interface Battle {
   /** The side whose turn is being played, or null between turns. */
   acting: SideId | null;
   events: BattleEvent[] | null;
+  reports: Report[] | null;
   outcome: Outcome | null;
 }
 

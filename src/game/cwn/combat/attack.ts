@@ -2,37 +2,42 @@
 // damage, Trauma, and Shock, 2.5.1 and 2.5.6 falling) in range bands. Shock goes through Soak
 // (Sam's call). Drones take Traumatic Hits only from weapons marked to (3.4.4 "!"; 2.4.6.3).
 import {
-  BURST_BONUS,
   BURST_ROUNDS,
-  CHARGE_AC,
-  CHARGE_HIT,
   distance,
-  HALF_COVER,
   inMeleeModifier,
   rangeModifier,
-  TOTAL_DEFENSE_AC,
 } from '../../../rules/cwn/bands.ts';
 import { applySoak, cwnAttack, cwnHitDamage, cwnShockDamage } from '../../../rules/cwn/combat.ts';
 import {
   damageThroughArmor,
-  vehicleAc,
   WINDOW_FIRE_PENALTY,
   canHarmVehicle,
 } from '../../../rules/cwn/vehicles.ts';
-import { recordBlow } from './events.ts';
-import { driverOf, hurt, isUp, living, moving } from './harm.ts';
-import { foresee, spellBonus } from './spell-state.ts';
+import {
+  attackBonus,
+  blowBonuses,
+  bursting,
+  disrupting,
+  hitModifier,
+  shockShielded,
+  targetAc,
+  UNARMED,
+  unliving,
+  type AttackOptions,
+} from './attack-numbers.ts';
+import { recordBlow, type BattleEvent } from './events.ts';
+import { hurt, isUp, living, moving } from './harm.ts';
+import { foresee } from './spell-state.ts';
+import { coverOf } from './spots.ts';
+import { takerOf, useMark } from './team.ts';
 import { braveAura, shieldHit } from './spirit-guard.ts';
-import { magicSave, spiritbaneBonus, spiritbaneReroll, withInstinct } from './arts.ts';
+import { magicSave, spiritbaneReroll, withInstinct } from './arts.ts';
 import { discharge } from './gear-actions.ts';
 import { isMagicWeapon } from './weapon-lines.ts';
-import { GHOST_AC, GHOST_HIT, possessed } from './possession.ts';
-import { bite, frenzyPenalty, headShot, zombieDamage } from './zombies.ts';
+import { bite, headShot, zombieDamage } from './zombies.ts';
 import { rollDice } from '../../../rules/dice.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import type { Battle, Combatant, CombatWeapon, MageKit } from './types.ts';
-
-const UNARMED = 'unarmed-attack';
 
 export { driverOf, hurt, isUp, moving } from './harm.ts';
 /** Everyone against this combatant, those who don't fight last: they're spared while others stand. */
@@ -88,7 +93,7 @@ export function aim(b: Battle, attacker: Combatant, weapon: CombatWeapon, target
     if (!close.ok) return { ok: false, reason: 'two-handed guns can’t fire in melee' };
     modifier += close.modifier;
   }
-  if (target.cover && target.band !== 'melee') modifier += HALF_COVER;
+  modifier += coverOf(b, weapon, target);
   // 2.4.8: personal weapons fired out of a moving vehicle's windows.
   if (attacker.aboard && !weapon.mounted && moving(b, attacker.aboard))
     modifier += WINDOW_FIRE_PENALTY;
@@ -96,15 +101,10 @@ export function aim(b: Battle, attacker: Combatant, weapon: CombatWeapon, target
 }
 
 /** Uses up a Dermal Armor's once-a-round Shock immunity, if it applies. */
-function shockShield(c: Combatant): boolean {
-  if (!c.ignoresFirstShock || c.shockIgnoredThisRound) return false;
+function shockShield(c: Combatant, options: AttackOptions): boolean {
+  if (!shockShielded(c, options)) return false;
   c.shockIgnoredThisRound = true;
   return true;
-}
-
-export interface AttackOptions {
-  burst?: boolean;
-  charge?: boolean;
 }
 
 /** Rolls one attack and applies it, if aim() allows it. The caller has spent the action. */
@@ -113,69 +113,58 @@ export function attack(
   rng: Rng,
   attacker: Combatant,
   weapon: CombatWeapon,
-  target: Combatant,
+  meant: Combatant,
   options: AttackOptions = {},
 ): void {
-  const sighted = aim(b, attacker, weapon, target);
-  if (!sighted.ok) return;
-  const burst = options.burst === true && weapon.burst;
-  if (weapon.loaded !== null) weapon.loaded -= burst ? BURST_ROUNDS : 1;
-  // Bless and Curse (6.1.3.5) count on hit rolls, damage, and Shock.
-  const spell = spellBonus(b, attacker);
-  // Disrupt's charge rides the next punch, with Cast added to hit (6.1.3.5).
-  const touch = weapon.id === UNARMED && attacker.mage?.disrupt != null ? attacker.mage : null;
-  const modifier =
-    sighted.modifier +
-    (burst ? BURST_BONUS : 0) +
-    (options.charge ? CHARGE_HIT : 0) +
-    spell +
-    (touch ? touch.cast : 0) +
-    frenzyPenalty(attacker) +
-    // A machine spirit in the vehicle steadies its mounted guns (8g).
-    (weapon.mounted && attacker.aboard && possessed(b, attacker.aboard) ? GHOST_HIT : 0);
-  if (target.kind === 'vehicle')
-    return hitVehicle(b, rng, attacker, weapon, target, modifier, burst ? BURST_BONUS : 0);
-  if (!braveAura(b, rng, attacker, weapon, target)) return;
-  const ac =
-    (weapon.melee ? target.meleeAc : target.rangedAc) +
-    (target.totalDefense ? TOTAL_DEFENSE_AC : 0) +
-    (target.charging ? CHARGE_AC : 0);
+  if (!aim(b, attacker, weapon, meant).ok) return;
+  // Whoever shields them stands in the same band, so the attack reaches them too.
+  const target = takerOf(b, rng, attacker, weapon, meant);
+  const sighted = aim(b, attacker, weapon, target) as { ok: true; modifier: number };
+  const { gang } = options;
+  const tell = (kind: BattleEvent['kind'], amount = 0) =>
+    recordBlow(b, kind, attacker, target, amount, {
+      ...(options.held && { held: true }),
+      ...(gang && gang.length > 0 && { gang }),
+      ...(target !== meant && { ward: meant.id }),
+    });
+  if (weapon.loaded !== null) weapon.loaded -= bursting(weapon, options) ? BURST_ROUNDS : 1;
+  const modifier = sighted.modifier + hitModifier(b, attacker, weapon, target, options);
+  useMark(b, attacker, weapon, target);
   const swing = () =>
     cwnAttack(rng, {
-      attackBonus: bonusOf(attacker, weapon),
+      attackBonus: attackBonus(attacker, weapon),
       attributeModifier: 0,
       skill: 0,
       modifier,
-      targetAc: ac,
+      targetAc: targetAc(b, weapon, target),
     });
+  const bonus = blowBonuses(b, attacker, weapon, target, options);
+  if (target.kind === 'vehicle')
+    return hitVehicle(b, rng, attacker, weapon, target, swing(), bonus.damage);
+  if (!braveAura(b, rng, attacker, weapon, target)) return;
   // Martial Instinct rolls twice while its rolls last (6.3.1.1).
   let roll = withInstinct(attacker, swing);
   // Combat Precognition: a miss is rolled again, the better kept (6.1.3.5).
   if (!roll.hit && foresee(b, attacker)) roll = swing();
   // Spiritbane: a missed spirit is swung at again for a point of Strain (6.3.1.1).
   if (!roll.hit && spiritbaneReroll(b, attacker, target)) roll = swing();
-  const bane = spiritbaneBonus(attacker, target);
   const jolt = discharge(b, rng, attacker, weapon, roll.hit);
   // A natural 20 kills an undead zombie outright (Sam's call, 8f2).
   const hpBefore = target.hp;
   if (roll.hit && headShot(b, rng, roll.natural, target)) {
-    recordBlow(b, 'hit', attacker, target, hpBefore);
+    tell('hit', hpBefore);
     return;
   }
-  const machine = target.kind === 'drone' || target.kind === 'machine';
-  // Integral Toxins: poison can't touch drones and machines (3.4.5).
-  const venom = machine ? { damage: 0, shock: 0 } : (weapon.toxin ?? { damage: 0, shock: 0 });
-  const shockImmune = target.totalDefense || (weapon.melee && target.ignoresMeleeShock);
-  const shockBonus = weapon.shockBonus + venom.shock + jolt.shock + spell + bane;
-  const ctx = () => ({ meleeAc: target.meleeAc, immune: shockImmune, shieldNegates: false });
+  const shockBonus = bonus.shock + jolt.shock;
+  const ctx = () => ({ meleeAc: bonus.shockAc, immune: bonus.shockImmune, shieldNegates: false });
   if (!roll.hit) {
     const shock = weapon.melee ? cwnShockDamage(weapon.shock, 0, shockBonus, ctx()) : 0;
-    if (shock > 0 && shockShield(target)) {
-      recordBlow(b, 'turned', attacker, target);
+    if (shock > 0 && shockShield(target, options)) {
+      tell('turned');
       b.log.push(`${attacker.name} misses ${target.name}; their armor shrugs off the Shock.`);
       return;
     }
-    recordBlow(b, shock > 0 ? 'shock' : 'miss', attacker, target, shock);
+    tell(shock > 0 ? 'shock' : 'miss', shock);
     b.log.push(
       shock > 0
         ? `${attacker.name} misses ${target.name} but deals ${shock} Shock.`
@@ -189,10 +178,10 @@ export function attack(
     {
       dice: weapon.damage,
       attributeModifier: 0,
-      bonus:
-        weapon.damageBonus + venom.damage + jolt.damage + (burst ? BURST_BONUS : 0) + spell + bane,
+      bonus: bonus.damage + jolt.damage,
+      help: bonus.help,
       shockBonus,
-      trauma: machine && !weapon.vsMachines ? null : weapon.trauma,
+      trauma: unliving(target) && !weapon.vsMachines ? null : weapon.trauma,
       traumaBonus: weapon.traumaBonus,
       traumaTarget: target.traumaTarget,
       nonLethal: weapon.nonLethal,
@@ -200,6 +189,8 @@ export function attack(
     },
     ctx(),
   );
+  // Disrupt's charge rides the next punch (6.1.3.5).
+  const touch = disrupting(attacker, weapon);
   const extra = touch ? disrupted(b, rng, touch, target) : 0;
   const shielded = shieldHit(b, rng, target, weapon, hit);
   // Bullets do half damage to the undead (Sam's call, 8f2).
@@ -207,11 +198,11 @@ export function attack(
   bite(b, attacker, target);
   // The once-a-round Shock immunity goes only on a Shock floor that raises the damage (2.4.6.4).
   const bare = applySoak({ damage: landed.damage + extra, shock: 0 }, target.soak).toHp;
-  const shock = hit.shock > bare && shockShield(target) ? 0 : hit.shock;
+  const shock = hit.shock > bare && shockShield(target, options) ? 0 : hit.shock;
   const soaked = applySoak({ damage: landed.damage + extra, shock }, target.soak);
   target.soak = soaked.soakLeft;
   if (landed.traumatic) target.traumatized = true;
-  recordBlow(b, soaked.toHp > 0 ? 'hit' : 'turned', attacker, target, soaked.toHp);
+  tell(soaked.toHp > 0 ? 'hit' : 'turned', soaked.toHp);
   b.log.push(
     `${attacker.name} hits ${target.name} with ${weapon.name}${landed.traumatic ? ', a Traumatic Hit,' : ''} for ${soaked.toHp}` +
       (soaked.toHp < landed.damage ? ` (${landed.damage - soaked.toHp} soaked)` : '') +
@@ -233,14 +224,9 @@ function disrupted(b: Battle, rng: Rng, mage: MageKit, target: Combatant): numbe
   return extra;
 }
 
-/** A mounted gun hits with its gunner's bonus (3.9.3); any other weapon with its own. */
-function bonusOf(attacker: Combatant, weapon: CombatWeapon): number {
-  return weapon.mounted ? attacker.gunnery : weapon.hit;
-}
-
 /**
- * 2.4.8: a vehicle's AC rises by its driver's Drive while it moves and drops by 4 when it doesn't;
- * Armor comes off the damage after any Traumatic Hit, which only machine-breaking weapons make.
+ * 2.4.8: Armor comes off the damage to a vehicle after any Traumatic Hit, which only
+ * machine-breaking weapons make.
  */
 function hitVehicle(
   b: Battle,
@@ -248,21 +234,9 @@ function hitVehicle(
   attacker: Combatant,
   weapon: CombatWeapon,
   v: Combatant,
-  modifier: number,
-  burstDamage: number,
+  roll: { hit: boolean },
+  bonus: number,
 ): void {
-  const driver = driverOf(b, v.id);
-  // A machine spirit aboard adds to it (8g).
-  const ac =
-    vehicleAc(v.rangedAc, moving(b, v.id), driver?.skills.drive ?? null) +
-    (possessed(b, v.id) ? GHOST_AC : 0);
-  const roll = cwnAttack(rng, {
-    attackBonus: bonusOf(attacker, weapon),
-    attributeModifier: 0,
-    skill: 0,
-    modifier,
-    targetAc: ac,
-  });
   const jolt = discharge(b, rng, attacker, weapon, roll.hit);
   if (!roll.hit) {
     recordBlow(b, 'miss', attacker, v);
@@ -274,8 +248,7 @@ function hitVehicle(
     {
       dice: weapon.damage,
       attributeModifier: 0,
-      // 3.4.1.1: a burst adds +2 to damage, against vehicles too.
-      bonus: weapon.damageBonus + burstDamage + jolt.damage,
+      bonus: bonus + jolt.damage,
       trauma: weapon.vsMachines ? weapon.trauma : null,
       traumaBonus: weapon.traumaBonus,
       traumaTarget: v.traumaTarget,

@@ -21,6 +21,7 @@ export function hexTip(c: HexCell): HexTip {
   const places = [
     c.site,
     c.dungeon,
+    c.rumor ? 'Tavern rumor' : null,
     questLine(c),
     c.work,
     c.grove,

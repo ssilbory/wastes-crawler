@@ -1,8 +1,12 @@
 // Read-only drawing data for the overland map: flat-topped hexes in odd-q layout
 // (src/rules/hex.ts), fog over unseen hexes, sites, the party, and the planned route.
+import type { MarkerFigure } from '../data/schemas/index.ts';
 import { knownHexes, type RegionMap } from '../game/world/region.ts';
 import type { World } from '../game/world/types.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
+
+/** How the party gets about: on its own feet, all of it riding, or aboard a coach. */
+export type TravelForm = 'foot' | 'coach' | MarkerFigure;
 
 export interface HexCell {
   key: string;
@@ -21,6 +25,12 @@ export interface HexCell {
   visited: boolean;
   site: string | null;
   party: boolean;
+  /** How the party travels, on the hex where it stands. */
+  form?: TravelForm | undefined;
+  /** How the party travels, on the hex it is setting off from. */
+  leaving?: TravelForm;
+  /** At the screen's left edge, where a town has little room to step aside. */
+  atEdge?: boolean;
   destination: boolean;
   route: boolean;
   /** A quest step waits here; shown even under fog, since the giver said where. */
@@ -33,6 +43,8 @@ export interface HexCell {
   work?: string | null;
   /** A dungeon entrance's name, once the hex is known or a rumor has told of it. */
   dungeon: string | null;
+  /** A tavern rumor already heard about this entrance. */
+  rumor?: boolean;
   /** A road off the map, once the hex is known (Phase 12). */
   exit: string | null;
   /** A grove of walking trees not yet cleared, once the hex is known. */
@@ -86,6 +98,7 @@ export function hexCells(
   lairs: readonly (Hex & { name: string })[] = [],
   /** Besieging armies' camps. */
   camps: readonly (Hex & { name: string })[] = [],
+  form: TravelForm = 'foot',
 ): HexCell[] {
   const tents = new Map(camps.map((c) => [hexKey(c), c.name]));
   const dens = new Map(lairs.map((l) => [hexKey(l), l.name]));
@@ -120,10 +133,12 @@ export function hexCells(
         visited: w.visited.has(key),
         site,
         party: key === hexKey(w.position),
+        form: key === hexKey(w.position) ? form : undefined,
         destination: w.destination !== null && key === hexKey(w.destination),
         route: onRoute.has(key),
         quest: quests.has(key),
         questName: quests.get(key)?.join('; ') || null,
+        rumor: ways.get(key)?.heard === true,
         dungeon: known || ways.get(key)?.heard ? (ways.get(key)?.name ?? null) : null,
         exit: known ? (map.exitAt(h)?.name ?? null) : null,
         grove: known ? (woods.get(key) ?? null) : null,
@@ -136,12 +151,77 @@ export function hexCells(
 }
 
 /**
- * What the land layers draw from: each known hex's terrain, whether it is visited, a road or a
- * town. The party, its route and the hour change far more often, and none of them redraw the land.
+ * What the land layers draw from: each known hex's terrain, whether it is visited, a road, a
+ * town or a landmark that clears the centre for its icon. Party moves, route changes
+ * and new light leave the land alone.
  */
 export function landSignature(cells: HexCell[]): string {
   return cells
     .filter((c) => c.terrain)
-    .map((c) => `${c.key}:${c.terrain}${c.visited ? 'v' : ''}${c.road ? 'r' : ''}:${c.site ?? ''}`)
+    .map(
+      (c) =>
+        `${c.key}:${c.terrain}${c.visited ? 'v' : ''}${c.road ? 'r' : ''}:${c.site ?? ''}:${c.dungeon ?? ''}:${c.grove ?? ''}`,
+    )
     .join('|');
+}
+
+const PLACES = ['site', 'dungeon', 'grove', 'lair', 'camp', 'exit', 'wreck'] as const;
+export type PlaceIcon = 'town' | 'party' | Exclude<(typeof PLACES)[number], 'site'>;
+/** The drawing an icon uses: the party has one for each way it travels. */
+export type PlaceArt = PlaceIcon | Exclude<TravelForm, 'foot'>;
+
+export const partyArt = (form: TravelForm = 'foot'): PlaceArt => (form === 'foot' ? 'party' : form);
+
+/** Where the party's marker stands beside a landmark, in hex sizes from the middle. */
+const BESIDE = 0.49;
+/** How far apart a town and the party stand, in hex sizes, so that neither covers the other. */
+const apart = (form: TravelForm = 'foot') => (form === 'foot' ? 1.05 : 1.33);
+/** The furthest left a town moves at the screen's left edge without leaving the map. */
+const EDGE = -0.34;
+
+/** How far landmarks step aside: for a party in town, or one just setting off from it. */
+function stepAside(c: HexCell): number {
+  if (!c.party && !c.leaving) return 0;
+  if (!c.site) return -0.32;
+  const dx = BESIDE - apart(c.form ?? c.leaving);
+  return c.atEdge ? Math.max(dx, EDGE) : dx;
+}
+
+/** Both renderers leave the lower edge for badges. Step aside for the traveler only when sharing. */
+export function placeIcons(c: HexCell) {
+  const icons: { kind: PlaceIcon; art: PlaceArt; dx: number; dy: number; name: string }[] = [];
+  const dy = c.quest || c.rumor ? -0.12 : 0.04;
+  const aside = stepAside(c);
+  for (const key of PLACES) {
+    const name = c[key];
+    const kind = key === 'site' ? 'town' : key;
+    if (name) icons.push({ kind, art: kind, dx: aside, dy, name });
+  }
+  const party = { kind: 'party', art: partyArt(c.form), name: 'Party' } as const;
+  // In town the marker stands lower, clear of the name above it.
+  if (c.party && c.site) icons.push({ ...party, dx: aside + apart(c.form ?? c.leaving), dy: 0.22 });
+  else if (c.party) icons.push({ ...party, dx: icons.length ? BESIDE : 0, dy });
+  return icons;
+}
+
+/** How far a hex's badges move, in hex sizes, to stay under a town that has stepped aside. */
+export const badgeAside = (c: HexCell): number => (c.site ? stepAside(c) : 0);
+
+/**
+ * The towns as the map shows them: those at the screen's left edge marked, which is the last row
+ * when west is up, and the one a trip sets off from still aside until its marker has gone.
+ */
+export function townsAsShown(
+  cells: readonly HexCell[],
+  westUp: boolean,
+  trip?: { path: readonly Hex[]; form: TravelForm } | null,
+): HexCell[] {
+  const last = cells.at(-1)?.row;
+  const start = trip?.path[0];
+  return cells.map((c) => {
+    if (!c.site) return c;
+    const left = trip && !c.party && c.col === start?.col && c.row === start.row;
+    const atEdge = westUp ? c.row === last : c.col === 0;
+    return { ...c, atEdge, ...(left && { leaving: trip.form }) };
+  });
 }

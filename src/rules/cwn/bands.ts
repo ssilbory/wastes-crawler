@@ -49,6 +49,10 @@ export function inMeleeModifier(twoHanded: boolean): RangeCheck {
 
 /** 2.4.5.2 cover: half cover is -2 to ranged attacks; there's none in the melee band. */
 export const HALF_COVER = -2;
+/** 2.4.5.2: almost completely behind cover. */
+export const HEAVY_COVER = -4;
+/** 2.4.5.2: a Gunlink ignores so much of cover's penalty. */
+export const GUNLINK_COVER = 2;
 
 /** 2.4.4 Charge: +2 to hit, and -2 to the charger's ACs until the round ends. */
 export const CHARGE_HIT = 2;

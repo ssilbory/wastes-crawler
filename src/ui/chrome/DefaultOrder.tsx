@@ -39,7 +39,9 @@ export function DefaultOrder(props: {
       if (action.kind === 'set-range') return action.band === (toward ? 'close' : 'extreme');
       return action.kind === 'drive' && action.toward === toward;
     }
-    return action.kind === preset;
+    return (
+      action.kind === (preset === 'cover' && action.kind === 'take-spot' ? 'take-spot' : preset)
+    );
   });
   return (
     <div class="cmd-group default-order">

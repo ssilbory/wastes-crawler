@@ -1,6 +1,7 @@
 // Spells and arts in combat, from data/content/combat-magic.json (each entry's mechanics follow its
 // SRD text in vendor/wwn-srd/4.0 Magic and Spellcasting/, including 4.6.0's Smite the Dead, and
 // 1.5.7/1.5.9/1.5.10 arts). Slots and Effort as in 4.2.0; strain casting from docs/rules-adaptation.md.
+import { payment, reportSpell } from './reports.ts';
 import { spellWard } from '../character/rods.ts';
 import type { CombatMagic } from '../../data/schemas/index.ts';
 import { roll } from '../../rules/dice.ts';
@@ -92,18 +93,28 @@ export function castMagic(
   targetId: string | undefined,
   row: number | undefined,
   strain = false,
+  held?: 'scroll' | 'charge',
 ): boolean {
   const m = combatMagic(b, id);
   if (!m || !canUse(b, actor, m, strain, targetId)) return false;
   const c = actor.caster as CasterState;
   const target = b.combatants.find((x) => x.id === targetId);
+  const cost = payment(actor, c, held);
   pay(b, actor, m, strain);
   hardcore.payHealerStrain(b, actor, m.effect.kind);
   c.usedThisScene.add(m.limit === 'target-scene' ? `${m.id}:${targetId ?? ''}` : m.id);
-  say(b, `${actor.name} ${m.source === 'art' ? 'uses' : 'casts'} ${magicName(b, m.id)}.`);
+  const title = magicName(b, m.id);
+  say(b, `${actor.name} ${m.source === 'art' ? 'uses' : 'casts'} ${title}.`);
   if (m.source !== 'spell' || !counterSpell(b, actor)) {
     hardcore.noteHealed(b, m.effect.kind, targetId);
-    resolveMagic(b, actor, m, target, row);
+    reportSpell(
+      b,
+      actor,
+      title,
+      cost,
+      (t, type, mod) => enemySave(b, actor, t, type, mod),
+      (resists, direct) => resolveMagic(b, actor, m, target, row, resists, direct),
+    );
   }
   if (strain && m.source === 'spell' && b.hardcore.noStrainCasting)
     overcastFallout(b, actor, spellLevel(b, id));
@@ -116,6 +127,8 @@ function resolveMagic(
   m: CombatMagic,
   target: Combatant | undefined,
   row: number | undefined,
+  resists: Resists,
+  direct: Resists,
 ): void {
   const c = actor.caster as CasterState;
   const e = m.effect;
@@ -134,7 +147,7 @@ function resolveMagic(
         harm(b, target, target.hp);
         return;
       }
-      harm(b, target, enemySave(b, actor, target, e.save) ? Math.floor(total / 2) : total);
+      harm(b, target, resists(target, e.save) ? Math.floor(total / 2) : total);
       return;
     }
     case 'sleep':
@@ -152,14 +165,13 @@ function resolveMagic(
       }
       return;
     case 'blind':
-      if (target)
-        target.blindRounds = enemySave(b, actor, target, e.save) ? 1 : Number.POSITIVE_INFINITY;
+      if (target) target.blindRounds = resists(target, e.save) ? 1 : Number.POSITIVE_INFINITY;
       return;
     case 'ward':
       if (target) target.wardRounds = Math.ceil(c.level / 2);
       return;
     case 'enthrall':
-      if (target && !enemySave(b, actor, target, e.save, -(actor.skills[e.penaltySkill] ?? 0))) {
+      if (target && !resists(target, e.save, -(actor.skills[e.penaltySkill] ?? 0))) {
         target.status = 'out';
         target.spellbound = true;
         say(b, `${target.name} is enthralled and stops fighting.`);
@@ -179,7 +191,7 @@ function resolveMagic(
       for (const t of b.combatants.filter(
         (x) => x.side !== actor.side && x.row === row && isUp(x) && x.tags.has(e.requiresTag),
       )) {
-        if (t.hitDice <= c.level && !enemySave(b, actor, t, e.save)) {
+        if (t.hitDice <= c.level && !resists(t, e.save)) {
           say(b, `${t.name} is destroyed.`);
           harm(b, t, t.hp);
         } else harm(b, t, roll(b.rng, dice).total);
@@ -226,7 +238,7 @@ function resolveMagic(
       for (const t of foes) {
         if (t.hitDice > budget) continue;
         budget -= t.hitDice;
-        if (enemySave(b, actor, t, e.save)) continue;
+        if (resists(t, e.save)) continue;
         t.status = 'out';
         t.spellbound = true;
         say(b, `${t.name} cowers.`);
@@ -240,15 +252,14 @@ function resolveMagic(
       if (
         target &&
         (target.kind === 'pc' || target.tags.has(e.requiresTag)) &&
-        !enemySave(b, actor, target, e.save)
+        !resists(target, e.save)
       ) {
         target.stunned = true;
       }
       return;
     default:
-      if (!artEffect(b, actor, e, target)) {
-        const resists: Resists = (t, type, mod) => enemySave(b, actor, t, type, mod);
-        if (!highMagicEffect(b, actor, e, target, row, resists))
+      if (!artEffect(b, actor, e, target, direct)) {
+        if (!highMagicEffect(b, actor, e, target, row, resists, direct))
           if (!elementalistEffect(b, actor, e, target, row, resists))
             if (!sanctuaryEffect(b, actor, e, target))
               necromancerEffect(b, actor, e, target, row, resists);

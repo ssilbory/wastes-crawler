@@ -7,6 +7,8 @@ import { cwnSkillCheck } from '../../../rules/cwn/core.ts';
 import { glitchRounds, opposedRoll } from '../../../rules/cwn/cyberspace.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { aim, attack, isUp } from './attack.ts';
+import { goesOn } from './holds.ts';
+import { freeSpot } from './spots.ts';
 import type { Battle, Combatant, HackKit } from './types.ts';
 
 /** 4.2.2: a drone with no operator jacked in is difficulty 8 (Sam's call: all of them). */
@@ -72,6 +74,7 @@ function apply(
   if (ONGOING.includes(a.verb))
     b.programs.push({ hacker: actor.id, verb: a.verb, target: t.id, until });
   if (a.verb === 'glitch' || a.verb === 'deactivate' || a.verb === 'sabotage') {
+    freeSpot(t);
     t.status = 'disabled';
     t.glitchedUntil = until;
     if (a.verb === 'sabotage') b.sabotaged.push(t.id);
@@ -79,6 +82,7 @@ function apply(
   if (a.verb === 'blind') t.blinded = true;
   if (a.verb === 'delude') t.deluded = true;
   if (a.verb === 'hijack') {
+    freeSpot(t);
     t.side = actor.side;
     t.hijackedBy = actor.id;
     t.order = a.order ?? null;
@@ -150,6 +154,7 @@ function end(b: Battle, p: Battle['programs'][number]): void {
   if (p.verb === 'blind') t.blinded = false;
   if (p.verb === 'delude') t.deluded = false;
   if (p.verb === 'hijack' && t.hijackedBy === p.hacker) {
+    freeSpot(t);
     t.side = other(t.side);
     t.hijackedBy = null;
     t.order = null;
@@ -169,7 +174,7 @@ export function endPrograms(b: Battle): void {
  * Sam's call (Hacking in fights): each round the Warden tries to Hijack one of the crew's drones,
  * at 7 plus a third of its pilot's level (4.2.2); a drone it holds fights the crew.
  */
-export function wardenTurn(b: Battle, rng: Rng): void {
+export function wardenTurn(b: Battle, rng: Rng, settle: (b: Battle, rng: Rng) => void): void {
   const w = b.warden;
   if (!w) return;
   const drone = b.combatants.find((c) => c.kind === 'drone' && c.side === 'party' && isUp(c));
@@ -188,6 +193,6 @@ export function wardenTurn(b: Battle, rng: Rng): void {
     const t = b.combatants.find(
       (c) => c.side === 'party' && isUp(c) && m.weapons.some((wp) => aim(b, m, wp, c).ok),
     );
-    if (t) strike(b, rng, m, t);
+    if (t && goesOn(b, rng, m, 'acts', settle)) strike(b, rng, m, t);
   }
 }

@@ -5,7 +5,7 @@
 // the party or crew once that grows past a dozen squares a side, keeping the nearest marks in view
 // while they fit. Presentation only.
 import type { Cell } from '../rules/grid.ts';
-import { MAP_CELL } from './automap-view.ts';
+import { MAP_CELL, type Automap } from './automap-view.ts';
 
 /** The fewest and the most squares a side the window shows, where the level has that many. */
 export const WINDOW_LEAST = 7;
@@ -74,12 +74,21 @@ export function automapWindow(
     cells: readonly Cell[];
     named?: readonly Cell[];
     located?: readonly Cell[];
+    sensed?: readonly Cell[];
   },
   at: Cell,
   size = MAP_CELL,
 ): MapWindow {
   const [w, h] = [map.width / size, map.height / size];
-  const kept = [at, ...nearestMarks([...(map.named ?? []), ...(map.located ?? [])], at, w, h)];
+  const kept = [
+    at,
+    ...nearestMarks(
+      [...(map.named ?? []), ...(map.located ?? []), ...(map.sensed ?? [])],
+      at,
+      w,
+      h,
+    ),
+  ];
   const all = [...kept, ...map.cells];
   const side = (axis: 'x' | 'y', n: number) =>
     span(
@@ -92,4 +101,19 @@ export function automapWindow(
   const [x, width] = side('x', w);
   const [y, height] = side('y', h);
   return { x: x * size, y: y * size, width: width * size, height: height * size };
+}
+
+/** Fit the known area on a full map. Leave enough room for the scale and compass. */
+export function knownWindow(map: Automap, at: Cell): MapWindow {
+  const all = [at, ...map.cells, ...map.named, ...map.located, ...map.sensed];
+  const side = (axis: 'x' | 'y') => {
+    const values = all.map((c) => c[axis]);
+    const min = Math.min(...values) - 1;
+    const length = Math.max(...values) - min + 2;
+    const count = Math.max(WINDOW_LEAST, length);
+    return [(min - Math.floor((count - length) / 2)) * MAP_CELL, count * MAP_CELL] as const;
+  };
+  const [x, width] = side('x');
+  const [y, height] = side('y');
+  return { x, y, width, height };
 }

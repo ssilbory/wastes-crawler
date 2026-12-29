@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { ModRules, OperatorItem } from '../../../../src/data/schemas/cwn/index.ts';
+import type { ModRules, Operator, OperatorItem } from '../../../../src/data/schemas/cwn/index.ts';
 import { attack } from '../../../../src/game/cwn/combat/attack.ts';
 import {
   droneCombatant,
   operatorCombatant,
   operatorWeapons,
 } from '../../../../src/game/cwn/combat/setup.ts';
+import { npcCombatant } from '../../../../src/game/cwn/combat/foes.ts';
 import { droneStats } from '../../../../src/game/cwn/drones.ts';
 import { droneSheet } from '../../../../src/game/cwn/sheet.ts';
 import { careKey, maintainCyber } from '../../../../src/game/cwn/wastes/care.ts';
@@ -25,7 +26,7 @@ const modded = (id: string, serial: string, mods: OperatorItem['mods']): Operato
   serial,
   mods: mods ?? [],
 });
-const lines = (inventory: OperatorItem[], cyber: { id: string; complication: null }[] = []) =>
+const lines = (inventory: OperatorItem[], cyber: Operator['cyber'] = []) =>
   operatorWeapons(cwn, rules.mods, operator('a', { inventory, cyber }), 0, {
     str: 0,
     dex: 0,
@@ -35,6 +36,44 @@ const lines = (inventory: OperatorItem[], cyber: { id: string; complication: nul
     cha: 0,
   });
 const line = (ls: ReturnType<typeof lines>, id: string) => ls.find((l) => l.id === id);
+
+describe('a Gunlink (CWN 3.6.7.5)', () => {
+  const carried = ['rifle', 'hvy-machine-gun', 'knife'].map((id): OperatorItem => ({
+    kind: 'weapon',
+    id,
+    quantity: 1,
+  }));
+  const linked = (cyber: Parameters<typeof lines>[1]) =>
+    lines([...carried, modded('rifle', 's1', [{ id: 'customized' }])], cyber)
+      .filter((l) => l.gunlink)
+      .map((l) => l.id);
+
+  it('aims an operator’s firearms while it works, and nothing heavy or bladed', () => {
+    const gunlink = { id: 'gunlink', complication: null };
+    expect(linked([gunlink])).toEqual(['rifle', 'mod:s1']);
+    expect(linked([])).toEqual([]);
+    const mods = [{ id: 'low-maintenance', days: 99 }];
+    expect(linked([{ ...gunlink, mods }])).toEqual([]);
+  });
+
+  it('comes with the stat lines that list one', () => {
+    const guns = (id: string) =>
+      npcCombatant(
+        cwn,
+        nth(
+          cwn.npcs.filter((n) => n.id === id),
+          0,
+        ),
+        0,
+        'close',
+      ).weapons.map((w) => [w.id, w.gunlink]);
+    expect(guns('gang-member')).toEqual([
+      ['heavy-pistol', true],
+      ['knife', undefined],
+    ]);
+    expect(guns('breaching-team-member').some(([, link]) => link)).toBe(false);
+  });
+});
 
 describe('modded weapons in a fight (CWN 3.4.5, 2.8.3)', () => {
   it('give each modded unit a line of its own beside the plain stack', () => {

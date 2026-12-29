@@ -5,7 +5,6 @@
 import { applySoak, cwnAttack } from '../../../rules/cwn/combat.ts';
 import { cwnMoraleBreaks } from '../../../rules/cwn/core.ts';
 import { roll } from '../../../rules/dice.ts';
-import { HALF_COVER } from '../../../rules/cwn/bands.ts';
 import {
   cursePenalty,
   hasteRounds,
@@ -14,8 +13,10 @@ import {
   spellLevel,
 } from '../../../rules/cwn/magic.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { flee, hurt, isUp, living } from './harm.ts';
+import { pinPenalty } from './attack-numbers.ts';
+import { flee, hurt, isUp, living, staysPut } from './harm.ts';
 import { addStrain } from './spell-state.ts';
+import { coverOf, freeSpot } from './spots.ts';
 import type { Battle, Combatant, MageKit, PreparedSpell } from './types.ts';
 import { magicSave } from './arts.ts';
 import { fireFright } from './zombies.ts';
@@ -91,7 +92,9 @@ function fear(c: Cast, t: Combatant) {
     return;
   }
   if (cwnMoraleBreaks(c.rng, t.morale))
-    c.b.log.push(flee(t) ? `${t.name} panics and flees.` : `${t.name} is afraid, but won’t run.`);
+    c.b.log.push(
+      flee(t) ? `${t.name} panics and flees.` : staysPut(t, `${t.name} is afraid, but won’t run.`),
+    );
   else c.b.log.push(`${t.name} is shaken but holds.`);
 }
 
@@ -101,7 +104,8 @@ function arson(c: Cast) {
     attackBonus: c.mage.shootHit + c.mage.cast,
     attributeModifier: 0,
     skill: 0,
-    modifier: t.cover && t.band !== 'melee' ? HALF_COVER : 0,
+    // Arson is thrown as a shot is, so a pin spoils it too.
+    modifier: coverOf(c.b, null, t) + pinPenalty(c.caster),
     targetAc: t.rangedAc,
   }).hit;
   if (!hit) {
@@ -126,6 +130,7 @@ function paralysis(c: Cast) {
     c.b.log.push(`${t.name} fights the Paralysis off, but loses their next action.`);
     return;
   }
+  freeSpot(t);
   t.status = 'disabled';
   t.spell.paralyzed = true;
   c.b.log.push(`${t.name} is paralyzed.`);

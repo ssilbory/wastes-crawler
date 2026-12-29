@@ -158,5 +158,7 @@ export function invokeHeld(b: Battle, actor: Combatant, action: Invoke): void {
       say(b, `The spell twists loose of ${actor.name}'s grasp.`);
     }
   }
-  withHeld(actor, line, action.spell, () => castMagic(b, actor, action.spell, aim.target, aim.row));
+  withHeld(actor, line, action.spell, () =>
+    castMagic(b, actor, action.spell, aim.target, aim.row, false, scroll ? 'scroll' : 'charge'),
+  );
 }

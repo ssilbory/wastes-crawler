@@ -8,6 +8,7 @@ import {
   turnsWestUp,
   PAN_SLOP,
   refocus,
+  revealScroll,
   stepZoom,
   viewCentre,
   ZOOMS,
@@ -155,6 +156,52 @@ describe('map zoom', () => {
     expect(fitZoom({ x0: 0.4, y0: 0, x1: 0.5, y1: 1 }, frame, map)).toBe(1.5);
     // Too big for any zoom: Fit.
     expect(fitZoom({ x0: 0, y0: 0, x1: 1, y1: 1 }, { width: 400, height: 100 }, map)).toBe(1);
+  });
+
+  it('scrolls to a mark only when part of it is out of view', () => {
+    const box = {
+      left: 100,
+      top: 50,
+      width: 200,
+      height: 100,
+      scrollWidth: 1000,
+      scrollHeight: 500,
+    };
+    const mark = (x: number, y: number) => ({
+      x0: x - 0.01,
+      x1: x + 0.01,
+      y0: y - 0.02,
+      y1: y + 0.02,
+    });
+    const reveal = (x: number, y: number) => revealScroll(box, mark(x, y), { x, y });
+    expect(reveal(0.2, 0.2)).toBeNull();
+    // Touching the frame's edges still shows it all.
+    expect(reveal(0.11, 0.12)).toBeNull();
+    expect(reveal(0.29, 0.28)).toBeNull();
+    // Cut off or gone on any side, it moves to the middle.
+    expect(reveal(0.295, 0.2)).toEqual({ left: 195, top: 50 });
+    expect(reveal(0.105, 0.2)).toEqual({ left: 5, top: 50 });
+    expect(reveal(0.2, 0.3)).toEqual({ left: 100, top: 100 });
+    expect(reveal(0.2, 0.115)).toEqual({ left: 100, top: 8 });
+    // As far as the map's edges allow.
+    expect(reveal(0.98, 0.96)).toEqual({ left: 800, top: 400 });
+    expect(reveal(0.02, 0.04)).toEqual({ left: 0, top: 0 });
+
+    // Under the buttons in the frame's corner it counts as hidden; beside them it doesn't.
+    const under = (x: number, y: number) =>
+      revealScroll(box, mark(x, y), { x, y }, [{ x0: 10, y0: 10, x1: 60, y1: 30 }]);
+    expect(under(0.13, 0.14)).toEqual({ left: 30, top: 20 });
+    expect(under(0.165, 0.14)).toEqual({ left: 65, top: 20 });
+    expect(under(0.18, 0.14)).toBeNull();
+    expect(under(0.13, 0.19)).toBeNull();
+    expect(under(0.105, 0.16)).toEqual({ left: 5, top: 30 });
+    // In the map's own corner there is nowhere left to scroll.
+    const corner = { ...box, left: 0, top: 0 };
+    expect(
+      revealScroll(corner, mark(0.03, 0.04), { x: 0.03, y: 0.04 }, [
+        { x0: 10, y0: 10, x1: 60, y1: 30 },
+      ]),
+    ).toBeNull();
   });
 
   it('drags the map against the pointer, past a little slop', () => {

@@ -2,7 +2,7 @@
 // rig first, then the land, a site and its services, a highway off the map, a wreck, and what a
 // scout saw.
 import type { WastesSite, WastesWorld } from '../data/schemas/cwn/index.ts';
-import { foeName } from '../game/cwn/wastes/meetings.ts';
+import { foesText } from '../game/cwn/wastes/groups.ts';
 import { route, viewOf } from '../game/cwn/wastes/map.ts';
 import { rigHex } from '../game/cwn/wastes/party.ts';
 import { siteAt } from '../game/cwn/wastes/sites.ts';
@@ -88,7 +88,11 @@ export function wastesHexInfo(
       ...(wreckAt(ctx, w, h) ? ['A wreck with fuel to siphon'] : []),
       ...(scouted === undefined
         ? []
-        : [entry ? `Scouted: ${foeName(ctx, entry)} waiting` : 'Scouted: nothing moving']),
+        : [
+            entry
+              ? `Scouted: ${foesText(ctx, entry, w.scoutedGroups[key])} waiting`
+              : 'Scouted: nothing moving',
+          ]),
     ],
   };
 }

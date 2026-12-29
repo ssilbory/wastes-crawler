@@ -40,7 +40,8 @@ describe('the shipped raider camps', () => {
   });
 });
 
-describe('the camps on each map', () => {
+// Slow under coverage on a busy machine: every route on every map.
+describe('the camps on each map', { timeout: 60_000 }, () => {
   it('cut no way between two places the rig drives to', () => {
     for (const m of w.maps) {
       const view = viewOf(w, m.id);
@@ -77,7 +78,12 @@ describe('the camps check', () => {
         id: 'odd',
         col: site.col,
         row: site.row,
-        foes: { ...camp.foes, kind: 'machine', id: 'nothing' },
+        foes: {
+          ...camp.foes,
+          kind: 'machine',
+          id: 'nothing',
+          ride: { model: 'car', fittings: [], weapons: [], crew: 1 },
+        },
         layout: { ...camp.layout, trapKinds: ['nope'], sentryKinds: ['nada'] },
         loot: { ...none, items: [{ kind: 'gear', id: 'unobtainium', odds: 1 }] },
       },
@@ -93,6 +99,7 @@ describe('the camps check', () => {
       `${at('odd')}: on a site or an exit`,
       `${at('odd')}: shares its hex`,
       `${at('odd')}: unknown machine nothing`,
+      `${at('odd')}: foes inside don't ride`,
       `${at('odd')}: machines can't be snuck past`,
       `${at('odd')}: unknown trap nope`,
       `${at('odd')}: unknown sentry nada`,

@@ -154,7 +154,7 @@ function strike(
     return;
   }
   if (target.wardRounds > 0 && !save(b, actor, 'physical').success) {
-    record(b, 'turned', actor, target);
+    record(b, 'ward', actor, target);
     say(b, `${actor.name}'s blow slides off the ward around ${target.name}.`);
     return;
   }

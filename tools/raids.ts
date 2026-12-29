@@ -1,16 +1,12 @@
 // pnpm raids: a bot raids each depth's camps by night and by day, many seeds (Raider camps).
 //   pnpm raids -- --runs 500 --seed raids
 import type { Hideout, WastesWorld } from '../src/data/schemas/cwn/index.ts';
-import { autoResolve, toPartyTurn } from '../src/game/cwn/combat/ai.ts';
 import { gainXp } from '../src/game/cwn/advance.ts';
-import { beginCrawlFight, endCrawlFight } from '../src/game/cwn/crawl/fight.ts';
-import { featureKey, here, liveAt, lockKey } from '../src/game/cwn/crawl/levels.ts';
-import { disarmTrap, workLock } from '../src/game/cwn/crawl/act.ts';
+import { featureKey, here, liveAt } from '../src/game/cwn/crawl/levels.ts';
 import { slipPast, strikeFirst, vehicleParked } from '../src/game/cwn/crawl/raid.ts';
 import { driveToRig, raidCamp, takeVehicle } from '../src/game/cwn/crawl/raid-camp.ts';
 import { driveHome, driveProblem } from '../src/game/cwn/wastes/ride-home.ts';
 import { camp } from '../src/game/cwn/wastes/travel.ts';
-import { stepCrew, turnCrew } from '../src/game/cwn/crawl/walk.ts';
 import { recruitStarterCrew } from '../src/game/cwn/starter-crew.ts';
 import { leadPrice, ridePrice } from '../src/game/cwn/wastes/hideouts.ts';
 import { leaveRig } from '../src/game/cwn/wastes/leave.ts';
@@ -18,19 +14,16 @@ import { viewOf } from '../src/game/cwn/wastes/map.ts';
 import { purseWorth } from '../src/game/cwn/wastes/money.ts';
 import { newWastesWorld } from '../src/game/cwn/wastes/world.ts';
 import { FAST_XP } from '../src/rules/cwn/advancement.ts';
-import { cellKey, type Cell } from '../src/rules/grid.ts';
-import { facingTo, gridPath, turnTo } from '../src/rules/grid-path.ts';
+import { cellKey } from '../src/rules/grid.ts';
 import { neighbors } from '../src/rules/hex.ts';
 import { createRng, type Rng } from '../src/rules/rng.ts';
 import { starterCrew, wastesCtx as ctx } from '../src/ui/chrome/data.ts';
+import { arg } from './args.ts';
+import { LEVELS } from './chrome-fights/crews.ts';
+import { fightOut, stepToward } from './chrome-sites/walk.ts';
 
-const arg = (name: string, fallback: string) => {
-  const i = process.argv.indexOf(`--${name}`);
-  return i >= 0 ? (process.argv[i + 1] ?? fallback) : fallback;
-};
 const RUNS = Number(arg('runs', '500'));
 const SEED = arg('seed', 'raids');
-const LEVELS = [1, 3, 5];
 
 const crewAt = (level: number, magic: boolean) => {
   const { roster } = recruitStarterCrew(ctx.data, ctx.rules, starterCrew, [], magic);
@@ -53,26 +46,6 @@ function atCamp(h: Hideout, mapId: string, level: number, night: boolean, rng: R
   return w;
 }
 
-/** One step toward the target: a lock in the way is picked, then forced. */
-function stepToward(w: WastesWorld, rng: Rng, to: Cell): boolean {
-  const h = here(ctx, w);
-  const path = gridPath(
-    h.crawl.at,
-    to,
-    () => true,
-    (c, side) => ['open', 'door'].includes(h.map.edge(c, side)),
-  );
-  const next = path?.[0];
-  if (!next) return false;
-  const turn = turnTo(h.crawl.facing, facingTo(h.crawl.at, next));
-  if (turn) turnCrew(w, turn);
-  const { at, facing } = h.crawl;
-  if (h.map.locked(at, facing) && !h.state.unlocked.includes(lockKey(h.crawl.level, at, facing)))
-    return workLock(ctx, w, rng, 'pick') === null || workLock(ctx, w, rng, 'force') === null;
-  // A spotted trap ahead is disarmed, or set off trying.
-  return stepCrew(ctx, w, rng, 'forward') === null || disarmTrap(ctx, w, rng) === null;
-}
-
 type Outcome = { won: boolean; lost: boolean; profit: number; fights: number; ride: boolean };
 
 function raid(h: Hideout, mapId: string, level: number, night: boolean, n: number): Outcome {
@@ -89,10 +62,7 @@ function raid(h: Hideout, mapId: string, level: number, night: boolean, n: numbe
       continue;
     }
     if (crawl.fight) {
-      const b = beginCrawlFight(ctx, w, rng);
-      toPartyTurn(b, rng);
-      autoResolve(b, rng);
-      endCrawlFight(ctx, w, b, rng);
+      fightOut(w, rng);
       fights++;
       continue;
     }

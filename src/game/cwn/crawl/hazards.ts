@@ -2,11 +2,11 @@
 // Wandering foes, Traps): mission time and its wandering-foe checks (2.1.3), and traps that hit the
 // lead for their damage, an Evasion save for half (2.3.0). Hurt outside a fight, the dying get one
 // try at stabilizing (2.5.1).
-import type { CrawlTrap, WastesEncounter, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import type { CrawlTrap, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { checksDue, trapDamage } from '../../../rules/cwn/crawl.ts';
 import { cwnSave, cwnSkillCheck } from '../../../rules/cwn/core.ts';
 import { cwnStabilizeDifficulty } from '../../../rules/cwn/injury.ts';
-import { encounterCheck, weightedPick } from '../../../rules/cwn/wastes.ts';
+import { encounterCheck } from '../../../rules/cwn/wastes.ts';
 import { roll } from '../../../rules/dice.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { MEDKITS } from '../combat/setup.ts';
@@ -16,11 +16,11 @@ import { armorModEffects, wornMods } from '../mod-effects.ts';
 import { artSkillBonus, hasArt } from '../graced.ts';
 import { addLog, replaceOperator, type WastesContext } from '../wastes/world.ts';
 import { restMods, suitTried } from '../wastes/mod-charges.ts';
-import { groupSize } from '../wastes/meetings.ts';
 import { afterLoss, loseOperator } from '../wastes/losses.ts';
 import { crawlSite, walkers, type Crawl } from './levels.ts';
 import { sealedLevel } from '../net/effects.ts';
 import { patrolCheck, raiseAlert } from './raid.ts';
+import { bringWanderers } from './site-foes.ts';
 import { shedFuel } from '../wastes/fuel.ts';
 
 /** Mission time passes; each wandering-foe check that falls due may bring the site's wanderers. */
@@ -43,14 +43,7 @@ export function wanderCheck(ctx: WastesContext, w: WastesWorld, rng: Rng): void 
   if (crawl.fight || sealedLevel(w, crawl.site, crawl.level)) return;
   const r = ctx.crawl.rules;
   if (!encounterCheck(rng, crawl.alerted ? r.alertOdds : r.wanderOdds)) return;
-  const site = crawlSite(ctx, crawl.site);
-  const foes = site.wanderers[
-    weightedPick(
-      rng,
-      site.wanderers.map((e) => e.weight),
-    )
-  ] as WastesEncounter;
-  crawl.fight = { key: null, foes, sentry: null, rung: null, count: groupSize(rng, foes) };
+  bringWanderers(ctx, w, rng, crawlSite(ctx, crawl.site));
   addLog(w, 'Footsteps: something is coming.');
 }
 

@@ -6,12 +6,14 @@ import { cellsOf, reachable } from './level-reach.ts';
 import type {
   CrawlContent,
   CrawlLevel,
+  CrawlLine,
   CrawlLoot,
   CwnData,
   WastesContent,
   WastesEncounter,
 } from './schemas/cwn/index.ts';
 import { foeKnown } from './cwn-check.ts';
+import { siteGroupProblems } from './groups-check.ts';
 
 /** Problems with one level, which is the `index`th of `count` (the first leads out by its `<`). */
 export function crawlLevelProblems(
@@ -66,7 +68,7 @@ export function foeProblems(
   cwn: CwnData,
   w: WastesContent,
   where: string,
-  e: WastesEncounter,
+  e: Pick<WastesEncounter, 'kind' | 'id' | 'ride'>,
 ): string[] {
   const known = foeKnown(cwn, w, e);
   return [
@@ -82,11 +84,19 @@ export function crawlProblems(cwn: CwnData, w: WastesContent, c: CrawlContent): 
   for (const s of c.sentries)
     if (!cwn.weapons.some((x) => x.id === s.weapon))
       problems.push(`sentries/${s.id}: unknown weapon ${s.weapon}`);
+  const shared = new Set(
+    w.maps.filter((m) => !w.magicMaps.includes(m.id)).flatMap((m) => m.sites.map((s) => s.crawl)),
+  );
   for (const site of c.sites) {
     const at = `sites/${site.id}`;
+    const line = (where: string, e: CrawlLine) =>
+      problems.push(
+        ...[e, ...(e.followers ?? [])].flatMap((f) => foeProblems(cwn, w, where, f)),
+        ...siteGroupProblems(w, e, shared.has(site.id)).map((p) => `${where}: ${e.id}: ${p}`),
+      );
     if (site.levels.length > 0 === (site.profile !== null))
       problems.push(`${at}: give either levels or a profile`);
-    site.wanderers.forEach((e) => problems.push(...foeProblems(cwn, w, `${at} wanderers`, e)));
+    site.wanderers.forEach((e) => line(`${at} wanderers`, e));
     site.levels.forEach((l, i) => {
       const where = `${at}/${l.id}`;
       problems.push(...crawlLevelProblems(where, l, i, site.levels.length));
@@ -95,14 +105,16 @@ export function crawlProblems(cwn: CwnData, w: WastesContent, c: CrawlContent): 
           problems.push(`${where}: unknown trap ${f.trap}`);
         if (f.kind === 'sentry' && !sentries.has(f.sentry))
           problems.push(`${where}: unknown sentry ${f.sentry}`);
-        if (f.kind === 'foes') problems.push(...foeProblems(cwn, w, where, f.foes));
+        if (f.kind === 'foes') line(where, f.foes);
         if (f.kind === 'cache' || f.kind === 'safe')
           problems.push(...lootProblems(cwn, where, f.loot));
       }
     });
     const p = site.profile;
     if (p) {
-      p.groups.forEach((e) => problems.push(...foeProblems(cwn, w, `${at} groups`, e)));
+      p.groups.forEach((e) => line(`${at} groups`, e));
+      if (p.keep !== undefined && p.keep >= p.foes)
+        problems.push(`${at}: keeps ${p.keep} of ${p.foes} foes`);
       for (const t of p.trapKinds) if (!traps.has(t)) problems.push(`${at}: unknown trap ${t}`);
       for (const t of p.sentryKinds)
         if (!sentries.has(t)) problems.push(`${at}: unknown sentry ${t}`);

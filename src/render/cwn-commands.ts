@@ -7,6 +7,7 @@ import { aim, isUp } from '../game/cwn/combat/attack.ts';
 import { canRunOver } from '../game/cwn/combat/road-actions.ts';
 import { ROAD_BANDS } from '../game/cwn/combat/driving.ts';
 import { hasWorkingVehicle } from '../game/cwn/combat/harm.ts';
+import { betterSpot } from '../game/cwn/combat/spots.ts';
 import type { Battle, Combatant, CombatWeapon } from '../game/cwn/combat/types.ts';
 import { diceText } from './bestiary-view.ts';
 
@@ -42,7 +43,7 @@ export function oddsOf(b: Battle, c: Combatant, w: CombatWeapon, t: Combatant): 
 }
 
 /** A weapon's mods at work: its heat cells lit, its Shock Burst armed. */
-function stateOf(w: CombatWeapon): string {
+export function stateOf(w: CombatWeapon): string {
   const on = [w.heat?.lit && 'lit', w.shockBurst?.state === 'armed' && 'armed'];
   const text = on.filter(Boolean).join(', ');
   return text.slice(0, 1).toUpperCase() + text.slice(1);
@@ -52,6 +53,10 @@ function stateOf(w: CombatWeapon): string {
 function burstText({ damage, shock }: NonNullable<CombatWeapon['shockBurst']>, w: CombatWeapon) {
   return `next hit +${diceText(damage)}${w.melee && w.shock ? `, miss +${shock} Shock` : ''}`;
 }
+
+/** Who can be aimed at: foes still up and not riding inside something (shoot the vehicle). */
+export const targets = (b: Battle) =>
+  b.combatants.filter((x) => x.side === 'enemy' && isUp(x) && !x.aboard);
 
 /** The dying on an operator's side, for first aid. */
 export const dyingOf = (b: Battle, c: Combatant) =>
@@ -165,7 +170,10 @@ export function commandsFor(b: Battle, c: Combatant, t: Combatant | undefined): 
     add('Move', 'Move in', { kind: 'move', actor: c.id, toward: true });
     add('Move', 'Move back', { kind: 'move', actor: c.id, toward: false });
     add('Move', 'Fighting withdrawal', { kind: 'withdraw', actor: c.id });
-    add('Defend', 'Take cover', { kind: 'cover', actor: c.id });
+    const best = betterSpot(b, c);
+    if (best)
+      add('Defend', `Take cover: ${best.name}`, { kind: 'take-spot', actor: c.id, spot: best.id });
+    else add('Defend', 'Take cover', { kind: 'cover', actor: c.id });
     add('Defend', 'Total defense', { kind: 'total-defense', actor: c.id });
   }
   for (const d of dyingOf(b, c))

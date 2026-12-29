@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
-import { encounterLine, foeName } from '../../game/cwn/wastes/meetings.ts';
+import { groupText } from '../../game/cwn/wastes/groups.ts';
+import { encounterLine } from '../../game/cwn/wastes/meetings.ts';
 import { passBy } from '../../game/cwn/wastes/encounters.ts';
 import { heldBy } from '../../game/cwn/wastes/captives.ts';
 import { walking } from '../../game/cwn/wastes/party.ts';
@@ -53,9 +54,7 @@ export function EncounterText({ ctx, world }: Pick<Props, 'ctx' | 'world'>) {
         </p>
       )}
       <p>
-        <strong>
-          {enc.count} × {foeName(ctx, line)}
-        </strong>{' '}
+        <strong>{groupText(ctx, line, enc)}</strong>{' '}
         {raidDo(ctx, world) ?? foesDo(world, Boolean(line.ride))}
       </p>
       {walking(world) && enc.hostile && (

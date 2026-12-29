@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { raidCamp } from '../../game/cwn/crawl/raid-camp.ts';
 import { enterSite } from '../../game/cwn/crawl/walk.ts';
@@ -82,6 +83,8 @@ function HereActions(props: {
   onDrive: () => void;
 }) {
   const { ctx, world, act } = props;
+  const [units, setUnits] = useState('1');
+  const [barter, setBarter] = useState('1');
   const parked = needsRig(world) !== null;
   const here = siteHere(ctx, world);
   const exit = viewOf(ctx.content, world.map).exit(world.position);
@@ -180,10 +183,12 @@ function HereActions(props: {
           credits={here.services.credits}
           payment={props.pay}
           onPayment={props.onPay}
+          units={units}
+          onUnits={setUnits}
           play={act}
         />
       )}
-      <FuelBarter ctx={ctx} world={world} play={act} />
+      <FuelBarter ctx={ctx} world={world} units={barter} onUnits={setBarter} play={act} />
     </>
   );
 }

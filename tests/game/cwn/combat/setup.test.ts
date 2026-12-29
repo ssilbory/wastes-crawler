@@ -259,7 +259,7 @@ describe('skirmishBattle', () => {
         { npc: 'vicious-guard-dog', count: 1 },
       ],
       'far',
-      scriptedRng([5, 3, 3]),
+      { ...scriptedRng([5, 3, 3]), state: () => [1, 2, 3, 4] },
     );
     expect(b.combatants.map((c) => c.id)).toEqual([
       'rook',

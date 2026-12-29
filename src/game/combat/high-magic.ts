@@ -9,7 +9,6 @@ import { roll, rollDie } from '../../rules/dice.ts';
 import type { SaveType } from '../../rules/saves.ts';
 import { harm, say } from './damage.ts';
 import { moraleBonus } from './morale.ts';
-import { save } from './saves.ts';
 import { monsterCombatant } from './monster-combatant.ts';
 import { dispel } from './conditions.ts';
 import { flying, inLine, isUp } from './targeting.ts';
@@ -42,6 +41,7 @@ function burst(
   row: number | undefined,
   level: number,
   resists: Resists,
+  direct: Resists,
 ): void {
   const victims = rowOf(b, actor, row).filter(
     (t) =>
@@ -61,7 +61,7 @@ function burst(
       say(b, `${t.name} is numbed by the cold.`);
     }
   }
-  if (e.backlash && !save(b, actor, e.backlash).success) {
+  if (e.backlash && !direct(actor, e.backlash)) {
     say(b, `The ruin lashes back at ${actor.name}.`);
     harm(b, actor, Math.ceil(total / 4));
   }
@@ -87,6 +87,7 @@ function skyward(
   actor: Combatant,
   e: Effect<'skyward'>,
   target: Combatant,
+  direct: Resists,
   level: number,
 ): void {
   if (target.side === actor.side) {
@@ -99,7 +100,7 @@ function skyward(
   const flyers = foesOf(b, actor).filter(flying);
   const first = flyers.filter((x) => x === target);
   for (const x of [...first, ...flyers.filter((y) => y !== target)].slice(0, level)) {
-    if (save(b, x, e.save, -penalty).success) continue;
+    if (direct(x, e.save, -penalty)) continue;
     x.tags.delete('flying');
     x.flyingRounds = 0;
     say(b, `${x.name} is dragged down to the earth.`);
@@ -141,10 +142,16 @@ function summon(b: Battle, actor: Combatant, e: Effect<'summon'>): void {
   say(b, `${actor.name} calls up ${s.name}.`);
 }
 
-function banish(b: Battle, actor: Combatant, e: Effect<'banish'>, row: number | undefined): void {
+function banish(
+  b: Battle,
+  actor: Combatant,
+  e: Effect<'banish'>,
+  row: number | undefined,
+  direct: Resists,
+): void {
   for (const t of rowOf(b, actor, row)) {
     t.status = 'out';
-    if (t.hitDice > e.trappedHitDice && save(b, t, e.save).success) {
+    if (t.hitDice > e.trappedHitDice && direct(t, e.save)) {
       t.returnsRound = b.round + 1;
       say(b, `${t.name} vanishes into the black glass maze, but finds the way back.`);
     } else say(b, `${t.name} vanishes into the black glass maze.`);
@@ -184,11 +191,12 @@ export function highMagicEffect(
   target: Combatant | undefined,
   row: number | undefined,
   resists: Resists,
+  direct: Resists,
 ): boolean {
   const level = (actor.caster as CasterState).level;
   switch (e.kind) {
     case 'burst':
-      burst(b, actor, e, row, level, resists);
+      burst(b, actor, e, row, level, resists, direct);
       return true;
     case 'step':
       if (!target) return true;
@@ -216,7 +224,7 @@ export function highMagicEffect(
       fear(b, actor, e, level);
       return true;
     case 'skyward':
-      if (target) skyward(b, actor, e, target, level);
+      if (target) skyward(b, actor, e, target, direct, level);
       return true;
     case 'torment':
       // Only a living creature can be tormented (4.4.0).
@@ -249,7 +257,7 @@ export function highMagicEffect(
     }
     case 'gust':
       for (const t of rowOf(b, actor, row).filter((x) => !x.tags.has('large'))) {
-        if (save(b, t, e.save).success) continue;
+        if (direct(t, e.save)) continue;
         t.stunned = true;
         say(b, `${t.name} is bowled over by the wind.`);
         harm(b, t, roll(b.rng, e.damage).total);
@@ -259,7 +267,7 @@ export function highMagicEffect(
       summon(b, actor, e);
       return true;
     case 'banish':
-      banish(b, actor, e, row);
+      banish(b, actor, e, row, direct);
       return true;
     case 'prismatic':
       for (const t of foesOf(b, actor)) {

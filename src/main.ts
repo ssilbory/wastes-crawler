@@ -42,6 +42,13 @@ import './ui/hint.css';
 // Last: phone and touch overrides of every screen's layout, all in one file.
 import './ui/theme/mobile.css';
 import './ui/world/exploration.css';
+import './ui/world/overland-key.css';
+import './ui/world/character-portrait.css';
+import './ui/world/inventory.css';
+import './ui/world/mounts.css';
+import './ui/world/notices.css';
+import './ui/world/party-faces.css';
+import './ui/town/town-bar.css';
 
 watchInstallPrompt();
 registerServiceWorker();

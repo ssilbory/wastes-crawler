@@ -1,9 +1,10 @@
 import type { CwnData, Operator } from '../../data/schemas/cwn/index.ts';
 import { hpLevel } from '../hp-level.ts';
+import { bust, BUST } from './bust.ts';
 import { FACE, HAIR, JACKET, LEATHERS, PLATES } from './operator-art.ts';
 import { noise, seedOf } from './texel.ts';
 
-export const BUST = 32;
+export { BUST };
 
 type Subject = Pick<Operator, 'id' | 'cyber' | 'worn' | 'deck' | 'hp' | 'maxHp'>;
 
@@ -53,12 +54,28 @@ const CLOTH = [
   [0x1e2230, 0x444757, 0x788998, 0xcbdad0],
 ];
 
-/** Hand-drawn layers in a single 32px frame, with the same face at every zoom. */
-export function operatorPixels(look: OperatorLook): Uint8ClampedArray<ArrayBuffer> {
-  const seed = seedOf(look.id);
+const seeded = (id: string) => {
+  const seed = seedOf(id);
   const pick = <T>(choices: T[], channel: number) =>
     choices[Math.floor(noise(seed, channel) * choices.length)] as T;
-  const ink: Record<string, number> = {
+  return { seed, pick };
+};
+
+/** An operator's skin, hair, and clothes, darkest first, as their portrait has them. */
+export function operatorColors(id: string) {
+  const { pick } = seeded(id);
+  return { skin: pick(SKIN, 12), hair: pick(DYE, 9), cloth: pick(CLOTH, 5) };
+}
+
+/** Hand-drawn layers in a single 32px frame, with the same face at every zoom. */
+export function operatorPixels(look: OperatorLook): Uint8ClampedArray<ArrayBuffer> {
+  const { seed, pick } = seeded(look.id);
+  const { skin, hair, cloth } = operatorColors(look.id);
+  const {
+    pixels,
+    ramp,
+    stamp: lay,
+  } = bust({
     k: 0x090d19,
     W: 0xfff6d5,
     R: 0x9d2731,
@@ -71,31 +88,13 @@ export function operatorPixels(look: OperatorLook): Uint8ClampedArray<ArrayBuffe
     g: 0x142330,
     G: 0x1c3541,
     h: 0x2d5056,
-  };
-  function ramp(keys: string, values: number[]) {
-    [...keys].forEach((key, i) => (ink[key] = values[i] as number));
-  }
-  ramp('12345', pick(SKIN, 12));
-  ramp('abcd', pick(DYE, 9));
-  ramp('pqrs', pick(CLOTH, 5));
+  });
+  ramp('12345', skin);
+  ramp('abcd', hair);
+  ramp('pqrs', cloth);
 
-  const pixels = new Uint8ClampedArray(BUST * BUST * 4);
   const reverse = noise(seed, 3) < 0.5;
-  function stamp(x: number, y: number, rows: string[]) {
-    rows.forEach((row, dy) => {
-      for (let dx = 0; dx < row.length; dx++) {
-        const key = row.charAt(dx);
-        if (key === '.') continue;
-        const color = ink[key] as number;
-        const col = reverse ? BUST - 1 - x - dx : x + dx;
-        const i = ((y + dy) * BUST + col) * 4;
-        pixels[i] = color >> 16;
-        pixels[i + 1] = (color >> 8) & 255;
-        pixels[i + 2] = color & 255;
-        pixels[i + 3] = 255;
-      }
-    });
-  }
+  const stamp = (x: number, y: number, rows: string[]) => lay(x, y, rows, reverse);
 
   for (let y = 0; y < BUST; y++) stamp(0, y, [(y % 3 === 0 ? 'g' : 'G').repeat(BUST)]);
   stamp(1, 1, ['hhhh', 'h', 'h', 'h']);

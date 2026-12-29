@@ -1,0 +1,187 @@
+/* A Chrome fight on foot on a phone: the orders under the scene, or beside it. */
+:is(.foot-upright, .foot-sideways) {
+  & .foot-orders:not(.foot-telling) {
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: 5px;
+    padding: 5px 6px 6px;
+  }
+
+  /* Whom the orders are for, and the two lists to turn between. */
+  & .foot-who {
+    flex-direction: row;
+    gap: 5px;
+  }
+
+  & .foot-who > button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 2.3rem;
+    padding: 2px 7px;
+    line-height: 1.15;
+  }
+
+  & .foot-self {
+    flex-direction: column;
+    gap: 0;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  & .foot-self b {
+    max-width: 100%;
+    font-size: 0.9rem;
+  }
+
+  & .foot-self span {
+    font-size: 0.78rem;
+  }
+
+  & .foot-card {
+    gap: 0;
+    justify-content: center;
+    order: -1;
+  }
+
+  & .foot-card > b {
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  & .foot-card .hp-bar {
+    height: 5px;
+  }
+
+  & .foot-card :is(.foot-hp, .foot-shield) {
+    font-size: 0.78rem;
+  }
+
+  & .foot-card-notes {
+    display: none;
+  }
+
+  /* The bar goes thin along the bottom, to leave a line for what a foe means to do. */
+  & .foot-card:has(.foot-card-plan) {
+    display: grid;
+    grid-template: 'name hp' auto 'plan cover' auto 'bar bar' 4px / minmax(0, 1fr) auto;
+    gap: 0 6px;
+    align-items: center;
+
+    & .foot-card-line {
+      display: contents;
+    }
+
+    & .hp-bar {
+      grid-area: bar;
+      height: 3px;
+    }
+
+    & .foot-hp {
+      grid-area: hp;
+      justify-self: end;
+    }
+
+    & .foot-shield {
+      grid-area: cover;
+    }
+
+    &:not(:has(.foot-shield)) .foot-card-plan {
+      grid-column: 1 / -1;
+    }
+  }
+
+  & .foot-card-plan {
+    grid-area: plan;
+    gap: 4px;
+    font-size: 0.8rem;
+    line-height: 1.15;
+  }
+
+  & .foot-card-plan > span {
+    white-space: nowrap;
+  }
+
+  /* The weapon in hand, More, and Done along the bottom. */
+  & .foot-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 1fr);
+    gap: 5px;
+    align-items: stretch;
+  }
+
+  & .foot-side > :is(.foot-more-button, .turn-next) {
+    min-height: 2.6rem;
+    padding: 2px 4px;
+    font-size: 0.95rem;
+  }
+
+  & .foot-side .turn-why {
+    display: block;
+    margin: 0;
+    font-size: 0.7rem;
+    line-height: 1;
+  }
+
+  & .foot-orders .pick-row {
+    gap: 2px;
+  }
+
+  & .foot-orders .pick-line > button {
+    flex-direction: column;
+    gap: 0;
+    align-items: center;
+    min-width: 3.6rem;
+    height: 100%;
+    padding: 1px 3px;
+    font-size: 0.8rem;
+    line-height: 1.1;
+  }
+
+  & .foot-orders .pick-line {
+    align-self: stretch;
+  }
+
+  & .foot-orders .pick-name {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  & .foot-orders .pick-arrow {
+    align-self: stretch;
+    padding: 2px 5px;
+  }
+
+  & .foot-orders .pick-count {
+    display: none;
+  }
+
+  & .foot-weapon {
+    align-self: center;
+    padding: 0 2px;
+    font-size: 0.85rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  & .foot-telling {
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  & .foot-telling > * {
+    grid-area: auto;
+  }
+
+  & .foot-told {
+    font-size: 1.25rem;
+  }
+
+  & .foot-skip {
+    align-self: stretch;
+    min-height: 2.8rem;
+  }
+}

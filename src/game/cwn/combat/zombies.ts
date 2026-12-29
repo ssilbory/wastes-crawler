@@ -10,14 +10,21 @@ import type { Battle, Combatant, CombatWeapon } from './types.ts';
 /** Bullets: ranged weapons short of heavy ones. */
 const bullets = (w: CombatWeapon) => !w.melee && !w.heavy;
 
+/** Whether the target shrugs off half of what this weapon does: the undead and bullets. */
+export const bulletsHalved = (weapon: CombatWeapon, target: Combatant): boolean =>
+  target.zombie?.undead === true && bullets(weapon);
+
 /** Half damage from bullets to the undead. */
 export function zombieDamage(weapon: CombatWeapon, target: Combatant, damage: number): number {
-  return target.zombie?.undead && bullets(weapon) ? halfDamage(damage) : damage;
+  return bulletsHalved(weapon, target) ? halfDamage(damage) : damage;
 }
+
+/** Whether a natural 20 that hits kills it: only the undead. */
+export const diesToHeadShot = (target: Combatant): boolean => target.zombie?.undead === true;
 
 /** A natural 20 that hits an undead zombie kills it: true if it did. */
 export function headShot(b: Battle, rng: Rng, natural: number, target: Combatant): boolean {
-  if (natural !== 20 || !target.zombie?.undead) return false;
+  if (natural !== 20 || !diesToHeadShot(target)) return false;
   b.log.push(`A head shot drops ${target.name}.`);
   hurt(b, rng, target, target.hp, false);
   return true;

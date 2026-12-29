@@ -52,7 +52,7 @@
       "sides": 6
     },
     "mind": "sapient",
-    "figure": "soldier"
+    "figure": "swordsman"
   },
   {
     "id": "elites-or-special-guards",
@@ -63,7 +63,7 @@
       "sides": 6
     },
     "mind": "sapient",
-    "figure": "soldier"
+    "figure": "halberdier"
   },
   {
     "id": "knight-or-minor-hero",
@@ -74,7 +74,7 @@
       "sides": 6
     },
     "mind": "sapient",
-    "figure": "soldier"
+    "figure": "swordsman"
   },
   {
     "id": "warrior-baron",
@@ -85,7 +85,7 @@
       "sides": 6
     },
     "mind": "sapient",
-    "figure": "soldier"
+    "figure": "champion"
   },
   {
     "id": "barbarian-warlord",
@@ -107,7 +107,7 @@
       "sides": 6
     },
     "mind": "sapient",
-    "figure": "soldier"
+    "figure": "swordsman"
   },
   {
     "id": "major-hero",
@@ -118,7 +118,7 @@
       "sides": 6
     },
     "mind": "sapient",
-    "figure": "soldier"
+    "figure": "champion"
   },
   {
     "id": "great-warrior-king",
@@ -129,7 +129,7 @@
       "sides": 6
     },
     "mind": "sapient",
-    "figure": "soldier"
+    "figure": "champion"
   },
   {
     "id": "petty-mage",
@@ -140,7 +140,7 @@
       "sides": 6
     },
     "mind": "sapient",
-    "figure": "caster",
+    "figure": "sorcerer",
     "caster": {
       "tradition": "high-mage",
       "slots": "full-high-mage-arts-and-spells",
@@ -157,7 +157,7 @@
       "sides": 6
     },
     "mind": "sapient",
-    "figure": "caster",
+    "figure": "shaman",
     "caster": {
       "tradition": "elementalist",
       "slots": "full-elementalist-arts-and-spells",
@@ -174,7 +174,7 @@
       "sides": 6
     },
     "mind": "sapient",
-    "figure": "caster",
+    "figure": "sorcerer",
     "caster": {
       "tradition": "high-mage",
       "slots": "full-high-mage-arts-and-spells",
@@ -345,7 +345,7 @@
     "id": "terrible-warbeast",
     "tags": ["reach", "large"],
     "mind": "monster",
-    "figure": "great-beast"
+    "figure": "war-beast"
   },
   {
     "id": "legendary-god-titan",
@@ -357,7 +357,7 @@
     "id": "death-hare",
     "tags": [],
     "mind": "monster",
-    "figure": "vermin"
+    "figure": "hare"
   },
   {
     "id": "death-hare-beastman",
@@ -367,7 +367,7 @@
       "sides": 6
     },
     "mind": "sapient",
-    "figure": "brute",
+    "figure": "hare-folk",
     "routine": [
       {
         "name": "Claw",
@@ -511,7 +511,7 @@
     "id": "giant-ant",
     "tags": [],
     "mind": "animal",
-    "figure": "crawler"
+    "figure": "ant"
   },
   {
     "id": "cave-bear",
@@ -548,7 +548,7 @@
       "sides": 6
     },
     "mind": "monster",
-    "figure": "wyrm",
+    "figure": "chimera",
     "routine": [
       {
         "name": "Lion's bite",
@@ -599,7 +599,7 @@
       "sides": 6
     },
     "mind": "sapient",
-    "figure": "brute"
+    "figure": "gnoll"
   },
   {
     "id": "hill-giant",
@@ -619,7 +619,7 @@
       "sides": 6
     },
     "mind": "monster",
-    "figure": "winged",
+    "figure": "manticore",
     "routine": [
       {
         "name": "Claw",
@@ -656,7 +656,7 @@
     "id": "giant-scorpion",
     "tags": [],
     "mind": "animal",
-    "figure": "crawler",
+    "figure": "scorpion",
     "followUp": { "after": "Claw", "strike": "Sting", "hit": 2 },
     "routine": [
       {
@@ -789,7 +789,7 @@
       "sides": 6
     },
     "mind": "sapient",
-    "figure": "soldier",
+    "figure": "vampire",
     "regenerate": 3,
     "charm": { "save": "mental" },
     "onHit": {
@@ -824,7 +824,7 @@
     "id": "raised-skeleton",
     "tags": ["unliving", "undead"],
     "mind": "mindless",
-    "figure": "walking-dead",
+    "figure": "skeleton",
     "resist": {
       "edged": "half"
     }
@@ -833,7 +833,7 @@
     "id": "grave-knight",
     "tags": ["unliving", "undead", "humanoid"],
     "mind": "sapient",
-    "figure": "soldier"
+    "figure": "grave-knight"
   },
   {
     "id": "mushroom-sporeling",
@@ -909,7 +909,7 @@
     "id": "wood-golem",
     "tags": ["plant", "unliving"],
     "mind": "mindless",
-    "figure": "tree"
+    "figure": "wood-golem"
   },
   {
     "id": "phantasmal-eidolon",
@@ -979,7 +979,7 @@
     "id": "giant-fly",
     "tags": [],
     "mind": "animal",
-    "figure": "swarm",
+    "figure": "fly",
     "routine": [
       {
         "name": "Bite",
@@ -996,7 +996,7 @@
     "id": "ghoul",
     "tags": ["undead"],
     "mind": "monster",
-    "figure": "walking-dead",
+    "figure": "ghoul",
     "routine": [
       {
         "name": "Claw",
@@ -1064,7 +1064,7 @@
     "id": "yeti",
     "tags": [],
     "mind": "animal",
-    "figure": "giant",
+    "figure": "yeti",
     "routine": [
       {
         "name": "Claw",
@@ -1081,7 +1081,7 @@
     "id": "cyclops",
     "tags": ["large"],
     "mind": "monster",
-    "figure": "giant",
+    "figure": "cyclops",
     "routine": [
       {
         "name": "Club",
@@ -1144,7 +1144,7 @@
     "id": "bone-golem",
     "tags": ["unliving"],
     "mind": "mindless",
-    "figure": "walking-dead",
+    "figure": "bone-golem",
     "weapon": "sword-short"
   },
   {
@@ -1168,7 +1168,7 @@
     "id": "ettin",
     "tags": ["large"],
     "mind": "monster",
-    "figure": "giant",
+    "figure": "ettin",
     "routine": [
       {
         "name": "Left Head",
@@ -1222,7 +1222,7 @@
     "id": "hydra",
     "tags": ["large"],
     "mind": "monster",
-    "figure": "serpent",
+    "figure": "hydra",
     "routine": [
       {
         "name": "Heads, first four",
@@ -1248,7 +1248,7 @@
     "id": "giant-slug",
     "tags": ["large"],
     "mind": "animal",
-    "figure": "ooze",
+    "figure": "slug",
     "routine": [
       {
         "name": "Slam",
@@ -1299,7 +1299,7 @@
     "id": "gallows-hulk",
     "tags": ["large", "unliving", "undead"],
     "mind": "mindless",
-    "figure": "brute",
+    "figure": "stitched-hulk",
     "routine": [
       {
         "name": "Slam",
@@ -1316,7 +1316,7 @@
     "id": "barrow-crawler",
     "tags": ["large", "unliving", "undead"],
     "mind": "mindless",
-    "figure": "crawler",
+    "figure": "grave-crawler",
     "routine": [
       {
         "name": "Drag",
@@ -1333,7 +1333,7 @@
     "id": "mummy",
     "tags": ["undead", "unliving"],
     "mind": "mindless",
-    "figure": "walking-dead",
+    "figure": "mummy",
     "routine": [
       {
         "name": "Touch",
@@ -1354,7 +1354,7 @@
     "id": "werewolf",
     "tags": [],
     "mind": "monster",
-    "figure": "brute",
+    "figure": "werewolf",
     "routine": [
       {
         "name": "Bite",
@@ -1371,7 +1371,7 @@
     "id": "lich",
     "tags": ["undead", "unliving", "humanoid"],
     "mind": "sapient",
-    "figure": "caster",
+    "figure": "lich",
     "routine": [
       {
         "name": "Touch",
@@ -1402,7 +1402,7 @@
     "id": "mummy-lord",
     "tags": ["undead", "unliving", "humanoid"],
     "mind": "sapient",
-    "figure": "caster",
+    "figure": "mummy-lord",
     "routine": [
       {
         "name": "Touch",
@@ -1434,7 +1434,7 @@
       "sides": 6
     },
     "mind": "sapient",
-    "figure": "caster",
+    "figure": "vampire-lord",
     "onHit": {
       "kind": "drain",
       "dice": {

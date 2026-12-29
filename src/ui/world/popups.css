@@ -37,7 +37,33 @@
     0 12px 48px rgb(0 0 0 / 70%);
 }
 
-.pop-out-card .encounter h2 {
+/* Long descriptions and parley options scroll above the party's decision. */
+.pop-out-card:has(> .encounter),
+.pop-out-card > .encounter {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.encounter-body {
+  min-height: 1.75em;
+  overflow-y: auto;
+  padding: 3px;
+}
+
+.encounter-options:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pop-out-card .actions.encounter-choice {
+  flex: none;
+  align-items: center;
+  margin-bottom: 0;
+}
+
+.pop-out-card .encounter-body > h2 {
   font-size: 1.8rem;
   color: var(--accent-hi);
 }

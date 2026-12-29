@@ -1,0 +1,123 @@
+/* What the foes mean to do (PlanTag.tsx, FootThreat.tsx), and who leads them. */
+.foot-plan {
+  position: absolute;
+  left: 0;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 6px 0 5px;
+  overflow: hidden;
+  font-size: 0.87rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #ffd9cf;
+  white-space: nowrap;
+  background: #5a211a;
+  box-shadow: inset 0 0 0 1px #a24334;
+}
+
+.foot-glyph {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+/* Off its plan, or only getting ready, it is no danger to anyone yet. */
+.foot-plan:is(.foot-plan-reload, .foot-plan-move, .foot-plan-cover) {
+  color: #efe2c8;
+  background: #3a3129;
+  box-shadow: inset 0 0 0 1px #7b6a54;
+}
+
+.foot-plan-spoiled {
+  color: #d8d0c4;
+  background: #26221f;
+  box-shadow: inset 0 0 0 1px #6b6259;
+}
+
+.foot-target .foot-plan {
+  color: #fff;
+  background: #8c2c20;
+  box-shadow: inset 0 0 0 1px #ff8a78;
+}
+
+.foot-name .foot-glyph,
+.foot-card .foot-leads .foot-glyph {
+  align-self: center;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  color: #f2cf6a;
+}
+
+.foot-threat {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.foot-threat-line {
+  fill: none;
+  stroke: #ff6a55;
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  opacity: 0.75;
+}
+
+.foot-threat-edge {
+  fill: none;
+  stroke: #1a0a08;
+  stroke-width: 5;
+}
+
+.foot-threat-mark {
+  fill: none;
+  stroke: #ff6a55;
+  stroke-width: 2;
+}
+
+.foot-card-plan {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  overflow: hidden;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  color: #ffd9cf;
+}
+
+.foot-card-plan > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* All of it, where the panel has the height. */
+@media (min-height: 701px) {
+  .foot-card-plan > span {
+    white-space: normal;
+  }
+}
+
+.foot-scene-mid .foot-plan {
+  padding: 0 5px 0 4px;
+  font-size: 0.83rem;
+}
+
+.foot-scene-small {
+  & .foot-plan {
+    gap: 3px;
+    padding: 0 4px 0 3px;
+    font-size: 0.76rem;
+  }
+
+  & .foot-name .foot-glyph {
+    margin-right: 2px;
+  }
+}
+
+/* Clear of the plan of whoever stands in front. */
+.foot-scene-small.foot-planned .foot-enemy .foot-shield {
+  bottom: 1.3rem;
+}

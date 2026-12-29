@@ -42,6 +42,7 @@ test('fights a chosen party against chosen monsters', async ({ page }, testInfo)
     .getByRole('button', { name: /^Target / })
     .first()
     .click();
+  await page.locator('.aim-confirm').click();
   await page.screenshot({ path: testInfo.outputPath('arena-fight.png'), fullPage: true });
 
   // The rest by each character's default action, a round at a time.
@@ -179,9 +180,9 @@ test('says what the fight still needs, and plays a turn from the keyboard', asyn
   const key = (await attack.getAttribute('aria-keyshortcuts')) ?? '';
   expect(key).toMatch(/^[1-9]$/);
   await page.keyboard.press(key);
-  await expect(menu.getByRole('button', { name: 'Back' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible();
   await page.keyboard.press('Backspace');
-  await expect(menu.getByRole('button', { name: 'Back' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toHaveCount(0);
   await page.keyboard.press('d');
   await expect(menu.getByRole('heading')).not.toHaveText(actor);
 });

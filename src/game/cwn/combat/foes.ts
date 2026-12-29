@@ -12,6 +12,7 @@ import type {
 } from '../../../data/schemas/cwn/index.ts';
 import type { Band } from '../../../rules/cwn/bands.ts';
 import { autonomousAttackBonus } from '../../../rules/cwn/drones.ts';
+import { suppressing } from '../../../rules/cwn/fire.ts';
 import { NPC_STRAIN_MAX } from '../../../rules/cwn/injury.ts';
 import { droneStats } from '../drones.ts';
 import { base, twoHandedGun } from './setup.ts';
@@ -25,6 +26,7 @@ export function npcWeaponRecord(data: CwnData, name: string): CwnWeapon | undefi
 
 /** An SRD stat block as a foe (5.3.0 to 5.6.0); damage on its weapon lines already has bonuses. */
 export function npcCombatant(data: CwnData, npc: Npc, index: number, band: Band): Combatant {
+  const linked = npc.traits.some((t) => t.name.startsWith('Gunlink'));
   const weapons: CombatWeapon[] = npc.weapons
     .filter((w) => !/grenade|frag/i.test(w.name))
     .map((w) => {
@@ -48,13 +50,16 @@ export function npcCombatant(data: CwnData, npc: Npc, index: number, band: Band)
         range: melee ? null : (record as CwnWeapon).range,
         twoHanded: record ? twoHandedGun(record) : false,
         burst: w.burst,
+        ...(record && suppressing(record)),
         magazine: w.magazine,
         loaded: w.magazine,
         quickReload: record?.quickReload ?? false,
+        ...(linked && record?.category === 'firearm' && { gunlink: true }),
       };
     });
   return {
     ...base(`${npc.id}-${index}`, `${npc.name} ${index + 1}`, 'enemy', 'npc', band),
+    look: { from: 'npc', id: npc.id },
     hp: npc.hp,
     maxHp: npc.hp,
     soak: npc.soak,
@@ -66,6 +71,7 @@ export function npcCombatant(data: CwnData, npc: Npc, index: number, band: Band)
     spareRounds: null,
     // An NPC's skill bonus covers driving, for those who drive (2.3.2).
     skills: { drive: npc.skill },
+    skillBonus: npc.skill,
     dexModifier: 0,
     alert: false,
     intDexModifier: 0,
@@ -175,6 +181,7 @@ export function machineCombatant(
   const hit = autonomousAttackBonus(stats.targetingLogic, 1, null);
   return {
     ...base(`${machine.id}-${index}`, `${machine.name} ${index + 1}`, 'enemy', 'machine', band),
+    look: { from: 'machine', id: machine.id },
     hp: stats.hp,
     maxHp: stats.hp,
     soak: 0,
@@ -202,6 +209,7 @@ export function machineCombatant(
           range: w.range,
           twoHanded: false,
           burst: w.burst,
+          ...suppressing(w),
           magazine: w.magazine,
           loaded: w.magazine,
           quickReload: false,

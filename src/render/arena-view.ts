@@ -1,7 +1,7 @@
 // Read-only views of a battle for the arena UI: each side's slots with HP and conditions. Nothing
 // here changes the battle.
 import { describe } from '../game/combat/commands.ts';
-import { canAct, flying } from '../game/combat/targeting.ts';
+import { canAct, flying, isUp } from '../game/combat/targeting.ts';
 import { inSlot } from '../game/combat/mounted.ts';
 import type { Battle, Combatant, Outcome, SideId } from '../game/combat/types.ts';
 import { ROW_SLOTS } from '../rules/formation.ts';
@@ -25,9 +25,16 @@ export interface SlotView {
   ally?: boolean;
   /** The war mount fighting from this slot under its rider (docs/rules-adaptation.md, Mounts). */
   mount?: SlotView;
+  /** An advancing monster can share a place with a rooted one. */
+  shared?: SlotView[];
   /** How it is drawn (src/render/figure-view.ts); set by sideView. */
   figure?: FigureView;
   idle?: { pose: 'hover' | 'breathe' | 'shift'; offset: number };
+}
+
+/** The field and picker use the same order for combatants sharing a space. */
+export function slotFighters(slot: SlotView): SlotView[] {
+  return [slot, ...(slot.mount ? [slot.mount] : []), ...(slot.shared ?? [])];
 }
 
 export interface SideView {
@@ -133,9 +140,11 @@ export function sideView(b: Battle, side: SideId): SideView {
     Array.from({ length: width }, (_, column) => {
       // Fallen monsters keep their slot; a living one that advanced takes precedence.
       const here = members.filter((c) => c.row === row && c.column === column && inSlot(c));
-      const shown = here.find((c) => c.status === 'active' || c.status === 'asleep') ?? here[0];
+      const standing = here.filter(isUp);
+      const shown = standing[0] ?? here[0];
       if (!shown) return null;
       const slot = fighter(b, shown);
+      if (standing.length > 1) slot.shared = standing.slice(1).map((c) => fighter(b, c));
       if (side === 'party' && formation && shown.kind === 'monster') slot.ally = true;
       const mount = members.find((c) => c.rider === shown.id);
       if (mount) {

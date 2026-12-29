@@ -5,9 +5,11 @@ import { regionMap } from '../../game/world/region.ts';
 import { hexKey } from '../../rules/hex.ts';
 import { data } from '../builder/data.ts';
 import { HexMap } from './HexMap.tsx';
+import { OverlandKey } from './OverlandKey.tsx';
 import { ZoomFrame } from './ZoomFrame.tsx';
 import { dayTint } from '../../render/hex-art.ts';
-import { PartyPanel } from './PartyPanel.tsx';
+import { overlandSky } from '../../render/overland-sky.ts';
+import { PartyFooter } from './PartyFooter.tsx';
 import { EncounterPanel } from './EncounterPanel.tsx';
 import { RevivePopOut, useReviveAsk } from './HealerPanel.tsx';
 import { ScreenWindows } from './ScreenWindows.tsx';
@@ -30,6 +32,8 @@ import type { QuarterPlan } from '../../game/world/types.ts';
 import { useMedia, PHONE_LANDSCAPE } from '../media.ts';
 import { useMapView } from './map-view.ts';
 import { MapReadouts } from './MapReadouts.tsx';
+import { travelForm, type Trip } from './trip.ts';
+import { useTrip } from './use-trip.ts';
 
 const stampOf = (w: World) => `${w.day}/${w.quarter}/${hexKey(w.position)}`;
 
@@ -37,14 +41,15 @@ export function MapScreen(props: {
   world: World;
   version: number;
   onChange: () => void;
-  onPass: (plan: QuarterPlan) => void;
-  /** Travels on toward the destination (travel-on.ts); returns why it stopped. */
-  onTravel: () => string;
+  /** These three return the trip they made, for the map to play back (trip.ts). */
+  onPass: (plan: QuarterPlan) => Trip | null;
+  /** Travels on toward the destination (travel-on.ts); also tells why it stopped. */
+  onTravel: () => { trip: Trip | null; stop: string };
   onFight: () => void;
   onLeave: () => void;
   onTown: () => void;
   onOpen: (screen: PartyScreen, memberId?: string) => void;
-  onRide: () => void;
+  onRide: () => Trip | null;
   onEnter: () => void;
   onCross: () => void;
   onExport: () => void;
@@ -55,6 +60,7 @@ export function MapScreen(props: {
   const w = props.world;
   const westUp = useMedia(PHONE_LANDSCAPE);
   const { wideOverlandMaps, finerMapZoom } = useSettings();
+  const [showKey, setShowKey] = useState(false);
   const [showPlan, setShowPlan] = useState(false);
   const closePlan = useCallback(() => setShowPlan(false), []);
   // Asks about reviving the fallen before the party moves on (Sam's call).
@@ -70,7 +76,13 @@ export function MapScreen(props: {
   // Why Travel on stopped, shown until the party is somewhere else or time moves on.
   const [travelled, setTravelled] = useState<{ at: string; text: string } | null>(null);
   const stamp = stampOf(w);
-  const travel = () => setTravelled({ text: props.onTravel(), at: stampOf(w) });
+  const { trip, play, end, arrive, arrivals } = useTrip(westUp);
+  const travel = () => {
+    const { trip: made, stop } = props.onTravel();
+    play(made);
+    setTravelled({ text: stop, at: stampOf(w) });
+  };
+  const ride = () => play(props.onRide());
   const nearestTown = () => {
     const name = headForTown(w, data);
     setTravelled({
@@ -82,13 +94,8 @@ export function MapScreen(props: {
   const able = w.members.filter((m) => !m.dead && m.character.hp.current > 0);
   const hike = () => choose(suggestPlan(w, data, 'hike'));
   const camp = () => choose(suggestPlan(w, data, 'camp'));
-  const { cells, destination, routeLength, partyFocus, display, known, width, height } = useMapView(
-    w,
-    map,
-    props.version,
-    westUp,
-    wideOverlandMaps,
-  );
+  const view = useMapView(w, map, props.version, westUp, wideOverlandMaps);
+  const { cells, destination, routeLength, partyFocus, partyStop, display, width, height } = view;
   const town = map.siteAt(w.position);
   const here = town?.name ?? map.terrainAt(w.position).name;
   const way = wayDownHere(w, data);
@@ -98,7 +105,7 @@ export function MapScreen(props: {
   // visits the town or goes down the way here. Only while the quarter's plan is on show, so never
   // over an encounter or on a coach.
   const planning = !w.encounter && !w.coach;
-  const pass = () => props.onPass(current);
+  const pass = () => play(props.onPass(current));
   const canPlan = !w.encounter && !blocked && !ladenOpen(w);
   const target = destination
     ? (destination.dungeon ?? destination.lair ?? destination.label)
@@ -120,8 +127,17 @@ export function MapScreen(props: {
             ? props.onEnter
             : undefined,
   });
+  const tools = (
+    <>
+      <JournalPanel world={w} compact />
+      <KeyHelp rows={MAP_KEYS} />
+    </>
+  );
   return (
-    <div class="world map-screen exploration">
+    <div class="world map-screen exploration overland">
+      {showKey && (
+        <OverlandKey westUp={westUp} form={travelForm(w, data)} close={() => setShowKey(false)} />
+      )}
       <MapReadouts
         world={w}
         here={here}
@@ -136,9 +152,22 @@ export function MapScreen(props: {
             class="map-wrap"
             pan
             focus={partyFocus}
-            start={known}
+            start={view.known}
+            reveal={partyStop && { ...partyStop, turn: arrivals, held: trip !== null }}
             size={display}
             finerZoom={finerMapZoom}
+            overlay={
+              travelled?.at === stamp && (
+                <p class="exploration-feedback" role="status">
+                  {travelled.text}
+                </p>
+              )
+            }
+            controls={
+              <button type="button" aria-haspopup="dialog" onClick={() => setShowKey(true)}>
+                Key
+              </button>
+            }
           >
             <HexMap
               cells={cells}
@@ -146,7 +175,10 @@ export function MapScreen(props: {
               height={height}
               display={display}
               tint={dayTint(w.quarter)}
+              sky={overlandSky(w.quarter, map.weather)}
+              travel={trip && { trip, onEnd: arrive }}
               onPick={(col, row) => {
+                end();
                 if (!w.encounter && !w.coach && setDestination(w, data, { col, row }))
                   props.onChange();
               }}
@@ -159,7 +191,7 @@ export function MapScreen(props: {
               </button>
             )}
             {canPlan && w.coach && (
-              <button type="button" onClick={props.onRide}>
+              <button type="button" onClick={ride}>
                 Ride on
               </button>
             )}
@@ -199,17 +231,12 @@ export function MapScreen(props: {
                 Take {road.name}
               </button>
             )}
-            <JournalPanel world={w} compact />
-            <KeyHelp rows={MAP_KEYS} />
+            {!w.encounter && tools}
           </div>
-          {travelled?.at === stamp && (
-            <p class="exploration-feedback" role="status">
-              {travelled.text}
-            </p>
-          )}
           {w.encounter && (
             <PopOut label="Encounter">
               <EncounterPanel
+                tools={tools}
                 world={w}
                 onFight={props.onFight}
                 onLeave={props.onLeave}
@@ -245,7 +272,7 @@ export function MapScreen(props: {
                     world={w}
                     onRide={() => {
                       closePlan();
-                      props.onRide();
+                      ride();
                     }}
                   />
                 ) : (
@@ -290,9 +317,7 @@ export function MapScreen(props: {
           )}
         </div>
       </div>
-      <footer class="exploration-party">
-        <PartyPanel members={w.members} strip onMember={(id) => props.onOpen('character', id)} />
-      </footer>
+      <PartyFooter members={w.members} onMember={(id) => props.onOpen('character', id)} />
     </div>
   );
 }

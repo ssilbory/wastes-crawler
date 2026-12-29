@@ -15,6 +15,8 @@ export interface Wave {
 /** A wave that has joined, with Morale checks of its own (5.2.1). */
 export interface Arrival {
   ids: string[];
+  /** The round they arrived in. */
+  round: number;
   checks: MoraleChecks;
 }
 
@@ -60,6 +62,15 @@ export function readPlan(
 
 export const waveComing = (b: Battle): boolean => (b.waves ?? []).length > 0;
 
+/**
+ * A fight on foot: no vehicle in it, wrecked ones included, and none in a wave still to come. The
+ * one a runner leaves in stands parked, and isn't a combatant, so it doesn't count.
+ */
+export const battleOnFoot = (b: Battle): boolean =>
+  ![...b.combatants, ...(b.waves ?? []).flatMap((w) => w.combatants)].some(
+    (c) => c.kind === 'vehicle',
+  );
+
 /** Between waves: no one stands against this combatant, so there is no one to close with. */
 export const betweenWaves = (b: Battle, c: Combatant): boolean =>
   waveComing(b) && !b.combatants.some((x) => x.side !== c.side && isUp(x));
@@ -69,7 +80,8 @@ export function bringWaves(b: Battle): void {
   const waves = b.waves ?? [];
   for (const { combatants } of waves.filter((w) => w.round <= b.round)) {
     b.combatants.push(...combatants);
-    b.arrived = [...(b.arrived ?? []), { ids: combatants.map((c) => c.id), checks: freshChecks() }];
+    const wave = { ids: combatants.map((c) => c.id), round: b.round, checks: freshChecks() };
+    b.arrived = [...(b.arrived ?? []), wave];
     b.lull = false;
     // With wheels under the foes again, the crew is asked afresh once they're wrecked.
     if (combatants.some((c) => c.kind === 'vehicle')) b.roadExitAnswered = false;
@@ -84,8 +96,8 @@ export function runnerLeaves(b: Battle): void {
   if (r?.round !== b.round) return;
   const c = b.combatants.find((x) => x.id === r.id && x.side === 'enemy' && isUp(x));
   if (!c) return;
-  // Stunned (6.1.3.3), or held by a snare (6.2.8); the paralyzed and knocked out aren't up.
-  if (c.spell.skipTurn || c.spell.snared) {
+  // Stunned (6.1.3.3), or held by a snare (6.2.8) or a pin; the paralyzed and knocked out aren't up.
+  if (c.spell.skipTurn || c.spell.snared || c.pinned) {
     b.log.push(`${c.name} can’t get to the ${r.vehicle}.`);
     return;
   }

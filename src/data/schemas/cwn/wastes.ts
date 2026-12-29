@@ -4,7 +4,7 @@ import { QuestStateSchema } from '../quest-core.ts';
 import { OperatorSchema, SpiritDesignSchema } from './operator.ts';
 import { NetSessionSchema, NetStateSchema } from './wastes-net.ts';
 import { AwaySchema, EncounterSchema, HandoverSchema } from './wastes-away.ts';
-import { WastesEncounterSchema } from './wastes-foes.ts';
+import { GroupCountSchema, WastesEncounterSchema } from './wastes-foes.ts';
 import { StashSchema } from './wastes-stash.ts';
 import { CampPlanSchema } from './wastes-camp.ts';
 import { PassengerSchema } from './passengers.ts';
@@ -111,10 +111,12 @@ export const WastesWorldSchema = z.strictObject({
           /** A boss fight: the rung. */
           rung: IdSchema.nullable().default(null),
           count: z.int().min(1),
-          /** A boss's other guards, beside the first kind. */
+          /** A boss's other guards, or a group's followers, beside the first kind. */
           also: z
             .array(z.strictObject({ foes: WastesEncounterSchema, count: z.int().min(1) }))
             .optional(),
+          /** Its first kind leads the others (Mixed groups). */
+          leads: z.literal(true).optional(),
           /** Met on the Known foes list: begun again after a reload, it isn't met twice. */
           counted: z.boolean().optional(),
           /** In a raid: which defenders, whether they haven't seen the party, and a free round. */
@@ -227,6 +229,8 @@ export const WastesWorldSchema = z.strictObject({
     .default(null),
   /** Today's encounter checks already made by scouting drones: hex key to table line, or -1. */
   scouted: z.record(z.string(), z.int().min(-1)),
+  /** How many the drones counted where a scouted line brings a group, by hex key. */
+  scoutedGroups: z.record(z.string(), GroupCountSchema).default({}),
   /** Drones flown today, as "operator:index". */
   dronesFlown: z.array(z.string()),
   /** An encounter waiting to be fought or passed by. */

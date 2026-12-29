@@ -2,13 +2,15 @@
 // foes, each wave of reinforcements on its own, and the crew's hired NPCs.
 import { cwnBreaks, cwnMoraleRoll } from '../../../rules/cwn/core.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { flee, hired, isUp } from './harm.ts';
+import { flee, hired, isUp, staysPut } from './harm.ts';
 import type { Battle, Combatant } from './types.ts';
 
 /** The checks a group has already made this fight (5.2.1). */
 export interface MoraleChecks {
   firstDeath: boolean;
   halfDown: boolean;
+  /** Their leader fell, in a fight on foot (house rule: Foe roles). */
+  leaderFell?: true;
 }
 
 export const freshChecks = (): MoraleChecks => ({ firstDeath: false, halfDown: false });
@@ -20,7 +22,14 @@ const died = (c: Combatant) =>
 /** A runner who got away is no loss to those still fighting (Sam's call). */
 const lost = (b: Battle, c: Combatant) => !isUp(c) && !(b.runner?.away && b.runner.id === c.id);
 
-/** 5.2.1: one roll for the group on its first death, and one when more than half are down. */
+/** A leader who has fallen, not run, in a fight on foot. */
+const ledThem = (b: Battle, c: Combatant) =>
+  b.ground !== undefined && c.role?.leads === true && !isUp(c) && c.status !== 'fled';
+
+/**
+ * 5.2.1: one roll for the group on its first death, and one when more than half are down; on foot, one
+ * when its leader falls (house rule: Foe roles). A loss that is more than one of these is one roll.
+ */
 function checkGroup(
   b: Battle,
   rng: Rng,
@@ -31,15 +40,19 @@ function checkGroup(
 ): void {
   const dead = group.some(died);
   const half = group.filter((c) => lost(b, c)).length * 2 > group.length;
-  const trigger = (dead && !checks.firstDeath) || (half && !checks.halfDown);
+  const fallen = checks.leaderFell ? undefined : group.find((c) => ledThem(b, c));
+  const trigger =
+    (dead && !checks.firstDeath) || (half && !checks.halfDown) || (fallen && testers.some(isUp));
   if (dead) checks.firstDeath = true;
   if (half) checks.halfDown = true;
+  if (fallen) checks.leaderFell = true;
   if (!trigger) return;
   const roll = cwnMoraleRoll(rng);
-  b.log.push(`${who} check their morale (${roll}).`);
+  const why = fallen ? ` with ${fallen.name} down` : '';
+  b.log.push(`${who} check their morale${why} (${roll}).`);
   for (const c of testers.filter(isUp)) {
     if (cwnBreaks(roll, c.morale as number))
-      b.log.push(flee(c) ? `${c.name} breaks and runs.` : `${c.name} won’t run.`);
+      b.log.push(flee(c) ? `${c.name} breaks and runs.` : staysPut(c, `${c.name} won’t run.`));
   }
 }
 

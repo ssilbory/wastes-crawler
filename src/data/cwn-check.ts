@@ -1,5 +1,6 @@
 // Referential checks for the authored Chrome Wastes content against data/cwn-srd.
 import { captiveProblems } from './captives-check.ts';
+import { groupProblems } from './groups-check.ts';
 import { guardProblems } from './guards-check.ts';
 import type {
   CwnData,
@@ -123,8 +124,8 @@ export function wastesProblems(cwn: CwnData, w: WastesContent): string[] {
         problems.push(`${m.id}: ${e.name} leads nowhere`);
     }
     for (const e of m.encounters) {
-      const known = foeKnown(cwn, w, e);
-      if (!known) problems.push(`${m.id}: unknown ${e.kind} ${e.id}`);
+      for (const f of [e, ...(e.followers ?? [])])
+        if (!foeKnown(cwn, w, f)) problems.push(`${m.id}: unknown ${f.kind} ${f.id}`);
       if (e.ride && e.kind === 'machine') problems.push(`${m.id}: only people ride (${e.id})`);
       if (e.ride && !cwn.vehicles.some((v) => v.id === e.ride?.model))
         problems.push(`${m.id}: unknown vehicle ${e.ride.model}`);
@@ -152,6 +153,7 @@ export function wastesProblems(cwn: CwnData, w: WastesContent): string[] {
     ...creatureProblems(cwn, w),
     ...captiveProblems(cwn, w),
     ...guardProblems(cwn, w),
+    ...groupProblems(cwn, w),
   ];
 }
 

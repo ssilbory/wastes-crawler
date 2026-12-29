@@ -10,7 +10,9 @@ import type {
   Npc,
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
+import { suppressing } from '../../../rules/cwn/fire.ts';
 import type { Rng } from '../../../rules/rng.ts';
+import { layGround } from '../combat/ground.ts';
 import { startBattle } from '../combat/round.ts';
 import { base } from '../combat/setup.ts';
 import type { Battle, Combatant, CombatWeapon } from '../combat/types.ts';
@@ -20,6 +22,7 @@ import { spoils } from '../wastes/spoils.ts';
 import { creatureGroup } from '../combat/creatures.ts';
 import { npcCombatant } from '../combat/foes.ts';
 import { bringBackPassengers } from '../wastes/parting.ts';
+import { ledBy } from '../wastes/groups.ts';
 import { footFoes } from '../wastes/road-fight.ts';
 import { shedFuel } from '../wastes/fuel.ts';
 import { crewSide, guardSide } from '../wastes/party-side.ts';
@@ -54,12 +57,14 @@ export function sentryCombatant(data: CwnData, s: CrawlSentry): Combatant {
     range: w.range,
     twoHanded: false,
     burst: w.burst,
+    ...suppressing(w),
     magazine: null,
     loaded: null,
     quickReload: false,
   };
   return {
     ...base(s.id, s.name, 'enemy', 'machine', 'close'),
+    look: { from: 'sentry', id: s.id },
     hp: s.hp,
     maxHp: s.hp,
     soak: 0,
@@ -114,7 +119,9 @@ export function beginCrawlFight(ctx: WastesContext, w: WastesWorld, rng: Rng): B
   // At full alert the camp comes in the plan's waves instead.
   const alarm = fight.raid?.kind === 'alarm';
   const foes = [
-    ...(alarm ? [] : fightGroups(fight)).flatMap((g) => footFoes(ctx, g.foes, g.count, 'close')),
+    ...(alarm ? [] : fightGroups(fight)).flatMap((g, i) =>
+      ledBy(footFoes(ctx, g.foes, g.count, 'close'), i === 0 ? fight.leads : undefined),
+    ),
     ...(fight.sentry
       ? [
           sentryCombatant(
@@ -157,7 +164,7 @@ export function beginCrawlFight(ctx: WastesContext, w: WastesWorld, rng: Rng): B
   );
   b.access = { ...w.access };
   b.warden = wardenOf(ctx, (w.crawl as Crawl).site);
-  return b;
+  return layGround(b, rng, ctx.rules, 'tunnel', fight.rung);
 }
 
 /**

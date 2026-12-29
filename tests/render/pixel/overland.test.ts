@@ -97,7 +97,9 @@ function map(): HexCell[] {
 const raster: Rasterize = (s) => {
   const m = emptyMask(s.box.x, s.box.y, s.box.w, s.box.h);
   const y = Math.floor(m.h / 2);
-  for (let x = 0; x < m.w; x++) m.on[y * m.w + x] = 1;
+  const radius = s.stroke === 6 ? 1 : 0;
+  for (let row = y - radius; row <= y + radius; row++)
+    for (let x = 0; x < m.w; x++) m.on[row * m.w + x] = 1;
   return m;
 };
 
@@ -136,11 +138,14 @@ describe('pixel overland: hexes and sprites (docs/presentation-plan.md, V8)', ()
 
   it('blits a sprite centred, outlined if asked, keeping or setting depth', () => {
     const f = newFrame(12, 12);
+    f.mat.fill(MAT.grass);
     blit(f, ICONS.dungeon, 6, 6);
-    const m = bitmapMask(ICONS.dungeon, 3, 4);
+    const m = bitmapMask(ICONS.dungeon, 2, 3);
     expect(m.on.filter(Boolean).length).toBeGreaterThan(10);
     // The outline lies just outside the sprite, and nothing took a new depth.
-    expect(f.mat[3 * 12 + 5]).toBe(MAT.void);
+    expect(f.mat[1 * 12 + 5]).toBe(MAT.grass);
+    expect(f.mat[2 * 12 + 5]).toBe(MAT.void);
+    expect(f.mat[3 * 12 + 5]).toBe(MAT.snow);
     expect(f.depth.every((d) => d === BEYOND)).toBe(true);
     const g = newFrame(12, 12);
     blit(g, GLYPHS.plains as NonNullable<(typeof GLYPHS)['plains']>, 6, 6, 0);
@@ -246,7 +251,7 @@ describe('pixel overland: the land', () => {
 });
 
 describe('pixel overland: icons and light', () => {
-  it('sets each place’s icon, the party’s banner, and the compass on a clear layer', () => {
+  it('sets each place’s icon, the traveler, and the compass on a clear layer', () => {
     const cells = [
       cell(0, 0, { site: 'Rubblegate', party: true }),
       cell(1, 0, { dungeon: 'The Old Barrow' }),
@@ -262,6 +267,13 @@ describe('pixel overland: icons and light', () => {
     const rgba = overlandRGBA(f, overlandLight());
     expect(rgba[3]).toBe(0);
     expect([...rgba].some((v, i) => i % 4 === 3 && v === 255)).toBe(true);
+  });
+
+  it('leaves the traveler off the icon layer, though its hex makes room', () => {
+    const [alone, shared] = [cell(1, 1, { party: true }), cell(1, 1, { site: 'A', party: true })];
+    const icons = (c: HexCell) => [...marksFrame([c], SIZE, W, H).mat];
+    expect(icons(alone)).toEqual(icons(cell(1, 1)));
+    expect(icons(shared)).not.toEqual(icons(cell(1, 1, { site: 'A' })));
   });
 
   it('draws a wreck mark on a wreck hex', () => {

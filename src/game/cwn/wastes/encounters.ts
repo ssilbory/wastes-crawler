@@ -8,7 +8,8 @@ import { bringBackCrew } from './aftermath.ts';
 import { freeCaptive, heldBy } from './captives.ts';
 import { bringBackPassengers } from './parting.ts';
 import { syncJobs } from '../jobs/progress.ts';
-import { encounterKey, noteBeaten } from './known-foes.ts';
+import { groupKeys } from './groups.ts';
+import { noteBeaten } from './known-foes.ts';
 import { onFoot, partyRides, rigCrew, rigGuards } from './party.ts';
 import { raidedCamp, tableOf } from './meetings.ts';
 import { beaten, defendersFell, nextFight } from './rig-fights.ts';
@@ -65,8 +66,8 @@ export function endFight(ctx: WastesContext, w: WastesWorld, b: Battle, rng: Rng
     // The crew is on the camp's hex now.
     if (won) syncJobs(ctx, w, rng);
   } else if (won) {
-    noteBeaten(w, [encounterKey(e)]);
-    spoils(ctx, w, b, e, rng);
+    noteBeaten(w, groupKeys(e, enc));
+    spoils(ctx, w, b, e, rng, e.followers);
     salvage(ctx, w, b, rng);
     const held = heldBy(ctx, w, e);
     if (held) freeCaptive(ctx, w, held);

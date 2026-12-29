@@ -5,6 +5,8 @@
 import type { Held, MonsterFigure, PeopleLook } from '../data/schemas/index.ts';
 import type { GameData } from '../game/character/context.ts';
 import type { Combatant } from '../game/combat/types.ts';
+import { centaurBeast, type CentaurBeast } from './centaur-art.ts';
+import { faceOf } from './pixel/character/portrait.ts';
 
 export type FigureView =
   | {
@@ -22,6 +24,8 @@ export type FigureView =
       held: Held;
       shield: boolean;
       mount?: MonsterFigure;
+      /** The beast a centaur is half of. */
+      beast?: CentaurBeast;
     };
 
 /** Armor at this AC or better reads as armor rather than clothes (medium and heavy, SRD 3.4.1). */
@@ -60,5 +64,6 @@ export function figureOf(data: GameData, c: Combatant): FigureView {
   const garb = armor !== null && armor >= ARMORED_AC ? 'armor' : c.caster ? 'robe' : 'cloak';
   const weapon = c.attacks[0]?.id;
   const held = (weapon && data.content.equipmentRules.held[weapon]) || 'fist';
-  return { kind: 'person', ...look, garb, held, shield: c.shield };
+  const beast = look.body === 'centaur' && ch ? { beast: centaurBeast(faceOf(data, ch)) } : {};
+  return { kind: 'person', ...look, ...beast, garb, held, shield: c.shield };
 }

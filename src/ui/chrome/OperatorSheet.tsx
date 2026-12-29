@@ -216,6 +216,7 @@ export function OperatorSheet(props: {
           System Strain {v.cyber.strain} of {v.cyber.strainMax} permanent · Alienation{' '}
           {v.alienation ?? v.cyber.alienation} of {v.cyber.alienationMax}
           {v.cyber.ignoresFirstShock ? ' · ignores the first Shock each round' : ''}
+          {v.cyber.blocksGunfire ? ' · can shield a friend from gunfire' : ''}
         </p>
       )}
       {v.drones.map((d, i) => (

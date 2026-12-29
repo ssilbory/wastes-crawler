@@ -11,7 +11,13 @@ export const HideoutSchema = z.strictObject({
   col: z.int().min(0),
   row: z.int().min(0),
   /** Its level's size and what's on it besides the defenders and the vehicle. */
-  layout: CrawlProfileSchema.omit({ levels: true, groups: true, boss: true, vehicle: true }),
+  layout: CrawlProfileSchema.omit({
+    levels: true,
+    keep: true,
+    groups: true,
+    boss: true,
+    vehicle: true,
+  }),
   /** Who holds it: each bunk's sleepers, every patrol, and every wave are this line. */
   foes: WastesEncounterSchema,
   /** How many hold it in all. */

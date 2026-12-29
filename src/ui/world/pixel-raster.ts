@@ -59,3 +59,12 @@ export const rasterize: Rasterize = (s) => {
   for (let i = 0; i < m.on.length; i++) m.on[i] = (px[i * 4 + 3] as number) >= COVER ? 1 : 0;
   return m;
 };
+
+/** Pixels as an image the SVG can scale with the map's zoom. */
+export function imageURL(rgba: Uint8ClampedArray<ArrayBuffer>, w: number, h: number): string {
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext('2d')?.putImageData(new ImageData(rgba, w, h), 0, 0);
+  return canvas.toDataURL('image/png');
+}

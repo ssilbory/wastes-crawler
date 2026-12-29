@@ -3,7 +3,10 @@
 import { maxRoll } from '../../../rules/dice.ts';
 import type { Action } from './actions.ts';
 import { aim, foesOf, isUp } from './attack.ts';
+import type { Band } from '../../../rules/cwn/bands.ts';
 import type { Battle, Combatant, CombatWeapon } from './types.ts';
+
+type AttackAction = Extract<Action, { kind: 'attack' }>;
 
 /** How much a shot is worth: the hardest-hitting gun at the weakest foe, less its Armor. */
 const worth = (w: CombatWeapon, target: Combatant, burst: boolean) =>
@@ -19,14 +22,23 @@ function sparing<T>(b: Battle, c: Combatant, pick: (foes: Combatant[]) => T | nu
 }
 
 /** The best attack this combatant can make now with its own weapons. */
-export const bestAttack = (b: Battle, c: Combatant): Action | null =>
+export const bestAttack = (b: Battle, c: Combatant): AttackAction | null =>
   sparing(b, c, (foes) => bestShot(b, c, foes));
 
-function bestShot(b: Battle, c: Combatant, foes: readonly Combatant[]): Action | null {
-  let best: { action: Action; score: number } | null = null;
+/** The best blow this combatant can strike at one foe now. */
+export const bestStrike = (b: Battle, c: Combatant, target: Combatant): AttackAction | null =>
+  bestShot(b, c, [target], (w) => w.melee);
+
+function bestShot(
+  b: Battle,
+  c: Combatant,
+  foes: readonly Combatant[],
+  using: (w: CombatWeapon) => boolean = () => true,
+): AttackAction | null {
+  let best: { action: AttackAction; score: number } | null = null;
   for (const target of foes) {
     c.weapons.forEach((w, i) => {
-      if (!aim(b, c, w, target).ok) return;
+      if (!using(w) || !aim(b, c, w, target).ok) return;
       const burst = w.burst && (w.loaded as number) >= 3;
       const score = worth(w, target, burst);
       if (!best || score > best.score) {
@@ -37,7 +49,7 @@ function bestShot(b: Battle, c: Combatant, foes: readonly Combatant[]): Action |
       }
     });
   }
-  return (best as { action: Action } | null)?.action ?? null;
+  return (best as { action: AttackAction } | null)?.action ?? null;
 }
 
 /** The best shot with a vehicle's mounted guns that haven't fired this turn (3.9.3). */
@@ -64,15 +76,22 @@ function bestMountShot(
 }
 
 /**
- * The foe in the close band this combatant's melee weapons would best strike were it in melee with
- * them, for a foe closing in to engage (Sam's call: Melee engage); vehicles and riders can't be.
+ * The foe in the close band, or another, this combatant's melee weapons would best strike were it in
+ * melee with them, for a foe closing in to engage (Sam's call: Melee engage); vehicles and riders
+ * can't be.
  */
-export const bestPrey = (b: Battle, c: Combatant): Combatant | null =>
-  sparing(b, c, (foes) => preyAmong(b, c, foes));
+export const bestPrey = (b: Battle, c: Combatant, band: Band = 'close'): Combatant | null =>
+  sparing(b, c, (foes) =>
+    preyAmong(
+      b,
+      c,
+      foes.filter((t) => t.band === band),
+    ),
+  );
 
 function preyAmong(b: Battle, c: Combatant, foes: readonly Combatant[]): Combatant | null {
   let best: { target: Combatant; score: number } | null = null;
-  const prey = foes.filter((t) => !t.aboard && t.kind !== 'vehicle' && t.band === 'close');
+  const prey = foes.filter((t) => !t.aboard && t.kind !== 'vehicle');
   for (const target of prey) {
     for (const w of c.weapons.filter((x) => x.melee)) {
       if (!aim(b, c, w, { ...target, band: 'melee' }).ok) continue;

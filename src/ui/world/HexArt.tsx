@@ -1,4 +1,5 @@
 import { paperGrain } from '../../render/paper-grain.ts';
+import { RiderArt } from './RiderArt.tsx';
 
 const GRAIN = paperGrain(97, 90, 14);
 
@@ -112,16 +113,31 @@ export function HexArtDefs() {
         <circle class="stone" cx="0.55" cy="-0.3" r="0.13" />
       </symbol>
 
-      <symbol id="hi-town" viewBox="-1 -1 2 2">
-        <path d="M-0.85,0.75V-0.05L-0.45,-0.45L-0.05,-0.05V0.75ZM-0.05,0.75V-0.35L0.4,-0.85L0.85,-0.35V0.75Z" />
-        <path
-          class="door"
-          d="M-0.55,0.75V0.35H-0.35V0.75ZM0.3,0.75V0.25H0.5V0.75ZM0.3,-0.25h0.2v0.2h-0.2Z"
-        />
+      <symbol id="hi-town" viewBox="0 0 20 20">
+        <g stroke="#301e17" stroke-width="1.15" stroke-linejoin="round">
+          <path fill="#ccac78" d="M3 17V10L10 5L17 10V17Z" />
+          <path fill="#a43723" d="M2 10L10 4L18 10Z" />
+          <path fill="#ffe2aa" d="M1.5 6h5v11h-5zM13.5 6h5v11h-5z" />
+          <path fill="#cf4429" d="M.6 7 4 1l3.4 6ZM12.6 7 16 1l3.4 6Z" />
+          <path fill="#281811" d="M8 17v-3a2 2 0 0 1 4 0v3Z" />
+          <path d="M4 9v3m12-3v3M1 17h18" />
+        </g>
       </symbol>
-      <symbol id="hi-dungeon" viewBox="-1 -1 2 2">
-        <path class="stone" d="M-0.9,0.8V-0.1Q-0.9,-0.85 0,-0.85Q0.9,-0.85 0.9,-0.1V0.8Z" />
-        <path class="mouth" d="M-0.45,0.8V0.05Q-0.45,-0.4 0,-0.4Q0.45,-0.4 0.45,0.05V0.8Z" />
+      <symbol id="hi-town-lights" viewBox="0 0 20 20">
+        <path
+          fill="#1d2a4a"
+          fill-opacity="0.45"
+          d="M2.1 7.6h3.8v8.8H2.1zM14.1 7.6h3.8v8.8h-3.8zM7 10.6h6v5.8H7z"
+        />
+        <path fill="#ffb13d" d="M8.5 16.5V14a1.5 1.5 0 0 1 3 0v2.5Z" />
+        <path stroke="#ffd54a" stroke-width="1.5" d="M4 8.8v3.4m12-3.4v3.4" />
+      </symbol>
+      <symbol id="hi-dungeon" viewBox="0 0 20 20">
+        <path fill="#ada99b" stroke="#2d2521" stroke-width="1.4" d="M1 17V9A9 8 0 0 1 19 9V17Z" />
+        <path fill="#171319" d="M5 17V9A5 4.5 0 0 1 15 9V17Z" />
+        <path stroke="#534739" stroke-width="1" d="M1 10H5M15 10H19M10 1V5M3 4L6 6.5M17 4L14 6.5" />
+        <path stroke="#b1a18d" stroke-width="1.5" d="M7.5 11H12.5M6 14H14" />
+        <path stroke="#f7e3c6" stroke-width="1.6" d="M4 17H16" />
       </symbol>
       <symbol id="hi-grove" viewBox="-1 -1 2 2">
         <circle class="ring" cx="0" cy="0" r="0.9" />
@@ -150,10 +166,41 @@ export function HexArtDefs() {
         <path class="post" d="M-0.55,0.95V-0.6" />
         <path class="sign" d="M-0.75,-0.65H0.5L0.9,-0.3L0.5,0.05H-0.75Z" />
       </symbol>
-      <symbol id="hi-party" viewBox="-1 -1 2 2">
-        <path class="pole" d="M-0.45,0.95V-0.95" />
-        <path class="flag" d="M-0.45,-0.95H0.85L0.45,-0.55L0.85,-0.15H-0.45Z" />
-        <ellipse class="foot" cx="-0.45" cy="0.92" rx="0.4" ry="0.12" />
+      <symbol id="hi-party" viewBox="0 0 20 20">
+        <g stroke="#240f0c" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.25">
+          <path fill="none" stroke-width="2" d="M8 14L6 18H4M10 14L12 18H14M16 5V18" />
+          <path fill="#e33526" d="M3 15L6 7Q3 2 9 1Q14 2 12 7L15 10L13 12L11 11L12 15Q8 13 3 15Z" />
+          <path fill="#ffcb7b" d="M8 5L12 4L11 8L8 7Z" />
+          <path fill="#ffc744" d="M6 8H10L8 10Z" />
+          <circle cx="16" cy="5" r="1.6" fill="#ffcd59" />
+        </g>
+      </symbol>
+      <RiderArt />
+      <symbol id="hi-coach" viewBox="0 0 20 20">
+        <g stroke="#240f0c" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.25">
+          <path fill="#7a4a2a" d="M5 4V2H10V4Z" />
+          <path fill="#a8713f" d="M2.5 5H14.5V13H2.5Z" />
+          <path fill="#ffc744" d="M1 4H16V6H1Z" />
+          <path fill="#ffe9b8" d="M4.5 7.5H8V10.5H4.5Z" />
+          <path fill="none" d="M10 6V13M14.5 10H18.5V13M18.5 10V7" />
+          <path fill="#5a3520" d="M1 12.5H19V14.5H1Z" />
+          <circle cx="4.5" cy="15.5" r="3.4" fill="#d6c7a4" />
+          <circle cx="14.5" cy="15.5" r="3.4" fill="#d6c7a4" />
+          <path stroke-width=".9" d="M4.5 12.5V18.5M1.5 15.5H7.5M14.5 12.5V18.5M11.5 15.5H17.5" />
+        </g>
+      </symbol>
+      <symbol id="hi-rumor" viewBox="0 0 12 12">
+        <circle cx="6" cy="6" r="5.25" fill="#ffe093" stroke="#362012" stroke-width="1.3" />
+        <path
+          fill="none"
+          stroke="#362012"
+          stroke-width="1.65"
+          d="M4 4.6C4 1.8 8.2 1.8 8.2 4.4C8.2 6 6 5.4 6 7.2M6 8.1V9.65"
+        />
+      </symbol>
+      <symbol id="hi-quest" viewBox="0 0 12 12">
+        <path fill="#602292" stroke="#28113c" stroke-width="1" d="M6 .6 11.4 6 6 11.4 .6 6Z" />
+        <path stroke="#fff5d5" stroke-width="1.8" d="M6 2.6V7M6 7.9V9.4" />
       </symbol>
       <symbol id="hi-bridge" viewBox="-1 -1 2 2">
         <path class="deck" d="M-0.95,-0.24H0.95V0.24H-0.95Z" />

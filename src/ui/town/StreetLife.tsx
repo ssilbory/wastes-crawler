@@ -56,3 +56,31 @@ export function Traveler() {
     </g>
   );
 }
+
+export function Pilgrim() {
+  return (
+    <g transform="translate(194 61)">
+      <g class="cairn-pilgrim">
+        <path fill="#100e20" opacity=".6" d="M-7-1H6v2H-7z" />
+        <g fill="#191425">
+          <path class="stride" d="M-4-5h3v5h-4v-2h1z M1-5h3v3H1z" />
+          <path class="stride rest" opacity="0" d="M-4-5h3v3h-3z M1-5h3v3h1v2H1z" />
+        </g>
+        <path fill="#261a2c" d="M-8-15h2V0h-2z" />
+        <path fill="#d29060" d="M-8-15h1v6h-1z" />
+        <g class="walker-coat">
+          <path fill="#1a1426" d="M-6-3v-3h1v-3h-3v-2h3l2-3v-4h2v-2h4v2h1v5l3 3v2H5v3h1v2z" />
+          <path fill="#63304a" d="M-4-4l1-9h6l2 9z M-2-17l2-2h2l1 5h-5z" />
+          <path fill="#ad4642" d="M-4-13h8v2H1v2h-3z M1-18h1v3h-2z M2-9l2 4H2z" />
+          <path fill="#f39c53" d="M-3-12h6v1h-6z M3-10h3v1H3z M4-8h1v3H4z" />
+          <path fill="#bdcada" d="M-2-18h2v1h-2z M-3-17h1v3h-1z M-5-12h2v1h-2z" />
+          <path fill="#28182b" d="M-4-10h5v5h-5z M6-10h2v2h1v5H5v-5h1z" />
+          <path fill="#926050" d="M-3-9h3v2h-3z" />
+          <path fill="#ff932e" opacity=".35" d="M3-9h8v6H3z" />
+          <path fill="#ffbc58" d="M6-8h2v4H6z" />
+          <path fill="#fffbc3" d="M6-7h2v2H6z" />
+        </g>
+      </g>
+    </g>
+  );
+}

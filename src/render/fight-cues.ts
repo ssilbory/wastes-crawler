@@ -10,6 +10,7 @@ export interface Cue {
 export interface BattleEffects {
   cues: Map<string, Cue[]>;
   numbers: Map<string, Float[]>;
+  signals?: ReadonlyMap<string, string>;
 }
 
 /** Both games record the same blows. Older saves and unlogged fights can lack events. */

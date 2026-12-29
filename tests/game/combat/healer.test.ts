@@ -97,6 +97,10 @@ describe('Healing Touch', () => {
     b.rng = scriptedRng([3, 4]);
     expect(castMagic(b, snag, 'healing-touch', grukk.id, undefined)).toBe(true);
     expect(grukk.hp).toBe(9);
+    expect(b.reports?.at(-1)).toMatchObject({
+      cost: ['1 Effort', '1 System Strain to Grukk'],
+      impacts: [{ id: grukk.id, hp: 8 }],
+    });
     expect(grukk.strain?.strain).toBe(1);
     expect(casterOf(snag)).toMatchObject({ effortUsed: 1, effortDay: 0 });
     // Later uses this scene cost nothing, even with no Effort left.

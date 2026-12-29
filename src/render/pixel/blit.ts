@@ -26,13 +26,18 @@ export function bitmapMask(b: Bitmap, x: number, y: number): Mask {
   return m;
 }
 
+/** The pixel a bitmap's top-left falls on when its centre is set at (cx, cy). */
+export const cornerOf = (b: Bitmap, cx: number, cy: number) => ({
+  x: Math.round(cx - widthOf(b) / 2),
+  y: Math.round(cy - heightOf(b) / 2),
+});
+
 /**
  * Lays a bitmap with its centre at (cx, cy). With `depth`, its pixels take that depth (the marks
  * layer, laid over nothing); without, they keep the depth of what lies beneath.
  */
 export function blit(f: Frame, b: Bitmap, cx: number, cy: number, depth?: number): void {
-  const x = Math.round(cx - widthOf(b) / 2);
-  const y = Math.round(cy - heightOf(b) / 2);
+  const { x, y } = cornerOf(b, cx, cy);
   if (b.outline) {
     const r = ring(bitmapMask(b, x, y));
     for (let ly = 0; ly < r.h; ly++)

@@ -229,6 +229,9 @@ export function VectorDungeonView(props: DungeonViewProps) {
                     />
                   )}
                   {p.detail.lines && <path class="detail" d={p.detail.lines} />}
+                  {p.trim?.map(({ color, path }) => (
+                    <path key={color} fill={color} d={path} />
+                  ))}
                   {p.frame && p.leaf && (
                     <>
                       <polygon class="door-frame" points={p.frame} fill={p.leaf.fill} />

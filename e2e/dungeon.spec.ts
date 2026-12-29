@@ -199,6 +199,9 @@ test('searches out the secret closet and works on a known trap', async ({ page }
   ]);
   await explore.screenshot({ path: testInfo.outputPath('trap-first.png') });
   await page.getByRole('button', { name: 'Disarm the dart trap (1 turn)' }).click();
+  await expect(page.locator('.work-result')).toHaveText(
+    /(disarms|can't work out|fumbles) the dart trap/,
+  );
   expect(await readJournal(page)).toMatch(/(disarms|can't work out|fumbles) the dart trap/);
 });
 
@@ -227,7 +230,7 @@ test('shows a notice on picking up a quest item', async ({ page }) => {
     `save.quests['barrow-torc'] = { status: 'active', step: 2, acceptedDay: 0 };
      Object.assign(save.dungeon, { at: { x: 4, y: 0 }, facing: 'e' });`,
   );
-  const notice = page.getByRole('status', { name: 'Quest item found' });
+  const notice = page.getByRole('group', { name: 'Quest item found' });
   await expect(notice).toBeHidden();
   await page.getByRole('button', { name: 'Forward' }).click();
   await expect(notice).toContainText(
@@ -437,6 +440,10 @@ test('marks on the automap what the dead have located, until it is taken', async
   await expect(map.locator('.located.boss title')).toHaveText("The level's boss");
   await expect(map.locator('.located.hoard title')).toHaveText('A hoard');
   await map.screenshot({ path: testInfo.outputPath('located.png') });
+  await page.getByRole('button', { name: /A hoard/ }).press('Enter');
+  await expect(map.locator('[data-place="9,3"] .map-selection')).toBeVisible();
+  await expect(page.locator('.map-info')).toContainText('Unexplored');
+  await expect(page.getByRole('button', { name: 'Walk here' })).toHaveCount(0);
   await edit(page, `save.caches.push('buried-waterworks/buried-waterworks-1/9,3');`);
   await page.getByRole('button', { name: 'Expand dungeon map' }).click();
   await expect(map.locator('.located')).toHaveCount(1);
@@ -470,6 +477,12 @@ test('marks on the automap and minimap the stairs the dead name, seen or not', a
   const map = page.getByRole('region', { name: 'Automap' }).locator('svg.automap');
   await expect(map.locator('.mark.down')).toHaveCount(1);
   await expect(map.locator('.mark.out')).toHaveCount(1);
+  const before = await page.evaluate((key) => localStorage.getItem(key), WORLD_KEY);
+  await map.locator('.mark.down').click();
+  await expect(page.locator('.map-info')).toContainText('Unexplored');
+  await expect(page.getByRole('button', { name: 'Walk here' })).toHaveCount(0);
+  await page.keyboard.press('w');
+  expect(await page.evaluate((key) => localStorage.getItem(key), WORLD_KEY)).toBe(before);
 });
 
 test('walks to a square clicked on the automap, and to the stairs', async ({ page }) => {
@@ -482,10 +495,12 @@ test('walks to a square clicked on the automap, and to the stairs', async ({ pag
      save.dungeon.seen['barrow-upper'] = Array.from({ length: 100 }, (_, i) => (i % 10) + ',' + Math.floor(i / 10));`,
   );
   await page.getByRole('button', { name: 'Expand dungeon map' }).click();
-  // The key names only what the map draws (Sam's call).
-  await expect(page.getByRole('region', { name: 'Automap' }).locator('.map-key')).toHaveText(
-    '⇧ way out to the surface · ↓ stairs down',
-  );
+  const key = page.getByRole('group', { name: 'Map key' });
+  await expect(key).toContainText('Way out to the surface');
+  await expect(key).toContainText('Stairs down');
+  await expect(key).toContainText('held by guards');
+  await expect(key).not.toContainText('Trap');
+  await expect(key).not.toContainText('Stairs up');
   const map = page.getByRole('region', { name: 'Automap' }).locator('svg.automap');
   const point = await map.evaluate((svg: SVGSVGElement) => {
     const matrix = svg.getScreenCTM();

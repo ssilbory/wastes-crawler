@@ -1,5 +1,6 @@
 // More animals for monster-art.ts (docs/presentation-plan.md, V7: Sam's ask to split the shared
-// beast figures): vermin, a big cat, a boar, a tusker, a unicorn, a shelled beast, and a lizard.
+// beast figures): vermin, a big cat, a boar, a laden bison, a tusker, a unicorn, a shelled beast,
+// and a lizard.
 // Each faces left in the same 48 by 48 box, feet on y = 44 like the other beasts.
 import { ring, type Part } from './figure-art.ts';
 
@@ -7,7 +8,8 @@ const fill = (d: string): Part => ({ kind: 'fill', d });
 const line = (d: string, width = 2): Part => ({ kind: 'line', d, width });
 const cut = (d: string, width = 1): Part => ({ kind: 'cut', d, width });
 
-export type Animal = 'vermin' | 'big-cat' | 'boar' | 'tusker' | 'unicorn' | 'shelled' | 'lizard';
+export type Animal =
+  'vermin' | 'big-cat' | 'boar' | 'pack-bison' | 'tusker' | 'unicorn' | 'shelled' | 'lizard';
 
 export const ANIMALS: Record<Animal, () => Part[]> = {
   /** A rat or a stoat: low and long, a pointed snout, a round ear, a long bare tail. */
@@ -38,6 +40,18 @@ export const ANIMALS: Record<Animal, () => Part[]> = {
     fill('M13.6,20.6L15.6,15L18,19.2L20.6,13.8L23,18.2L25.8,13.4L28.2,17.6L31,14L32.4,17.6Z'),
     cut('M6.4,31Q3.8,28.4 5.4,25.6', 1.3),
     cut('M9.2,26.4H10.6', 1.2),
+  ],
+  /** A pack bison: a shaggy hump over a low bearded head, short horns, and bundles on its back. */
+  'pack-bison': () => [
+    line('M43.6,21Q47.4,26 46,32.6', 1.4),
+    fill(
+      'M3.4,30Q3,25 6.6,23Q8,14.6 13.6,11.4Q19,8.6 23.4,12.4Q26.6,17 38,18.6Q43.8,19.6 44.2,25L43.4,31L43.8,44L39.8,44L38.4,34L26,34L24.8,44L20.8,44L20,35.4Q16.4,36.4 13.8,34.4L11.2,40L8.6,35.4Q3.8,34.4 3.4,30Z',
+    ),
+    line('M8,23.6Q3.6,22 5,17.4M13.4,22.6Q17.4,20.6 15.6,16.6', 1.9),
+    fill('M26,8.6Q26,7.4 27.2,7.4H38.4Q39.6,7.4 39.6,8.6V17.8L26,16.2Z'),
+    cut('M26.4,16.2L39.4,18.2V28H26.4Z', 1.1),
+    cut('M30,8V28M35.8,8V28', 0.9),
+    cut('M8.4,27H10', 1.3),
   ],
   /** An elephantine grazer: a great domed body, a hanging trunk, a tusk, a broad ear. */
   tusker: () => [

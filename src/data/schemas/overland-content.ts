@@ -44,6 +44,31 @@ export const SiteSchema = z.strictObject({
   id: IdSchema,
   name: z.string().min(1),
   kind: z.literal('town'),
+  panorama: z
+    .enum([
+      'gatehouse',
+      'caravan',
+      'cairns',
+      'forge',
+      'workshops',
+      'lanterns',
+      'ferry',
+      'salt-pans',
+      'bakery',
+      'well-house',
+      'cistern',
+      'carts',
+      'salt-road',
+      'glass-pool',
+      'grove',
+      'sand-ship',
+      'ruined-gate',
+      'ash-well',
+      'signal-tower',
+      'sunscar',
+      'vale',
+    ])
+    .optional(),
   /** Sets the town's spending and loot thresholds. */
   size: TownSizeSchema,
   col: z.int().min(0),
@@ -59,6 +84,13 @@ export const RegionExitSchema = z.strictObject({
   to: z.strictObject({ region: IdSchema, col: z.int().min(0), row: z.int().min(0) }),
 });
 export type RegionExit = z.infer<typeof RegionExitSchema>;
+
+/** What hangs over a region's known land on the map, and at which quarters (0 morning to 3 night). */
+export const RegionWeatherSchema = z.strictObject({
+  kind: z.enum(['mist']),
+  quarters: z.array(z.int().min(0).max(3)).min(1),
+});
+export type RegionWeather = z.infer<typeof RegionWeatherSchema>;
 
 /** An overland region as glyph rows in odd-q offset layout (src/rules/hex.ts). */
 export const RegionSchema = z.strictObject({
@@ -81,6 +113,8 @@ export const RegionSchema = z.strictObject({
   ),
   /** Encounter tables by terrain id, in place of each terrain's own. */
   encounters: z.record(IdSchema, IdSchema),
+  /** Weather drawn on the map; presentation only. */
+  weather: RegionWeatherSchema.optional(),
 });
 export type Region = z.infer<typeof RegionSchema>;
 

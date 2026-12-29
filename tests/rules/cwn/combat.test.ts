@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applySoak,
   cwnAttack,
+  cwnHittingFaces,
   cwnHitDamage,
   cwnInitiative,
   cwnShockDamage,
@@ -33,6 +34,15 @@ describe('cwnAttack (CWN 2.4.5)', () => {
   it('takes -2 untrained and situational modifiers', () => {
     expect(cwnAttack(scriptedRng([10]), { ...base, skill: null }).score).toBe(10);
     expect(cwnAttack(scriptedRng([10]), { ...base, modifier: -4 }).score).toBe(9);
+  });
+
+  it('counts the faces that hit, for every total and AC, with nothing special at 1 or 20', () => {
+    for (let targetAc = -5; targetAc <= 45; targetAc++)
+      for (const skill of [null, 0, 2]) {
+        const input = { ...base, skill, modifier: -1, targetAc };
+        const faces = Array.from({ length: 20 }, (_, i) => cwnAttack(scriptedRng([i + 1]), input));
+        expect(cwnHittingFaces(input)).toBe(faces.filter((r) => r.hit).length);
+      }
   });
 });
 

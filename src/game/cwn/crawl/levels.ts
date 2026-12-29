@@ -15,7 +15,7 @@ import { ahead, FACINGS } from '../../../rules/grid.ts';
 import { viewOf } from '../wastes/map.ts';
 import { party } from '../wastes/party.ts';
 import type { WastesContext } from '../wastes/world.ts';
-import { generateLevels } from './generate.ts';
+import { drawnLevels } from './generate.ts';
 import { findHideout, hideoutSite } from './hideout-site.ts';
 
 export type Crawl = NonNullable<WastesWorld['crawl']>;
@@ -76,7 +76,7 @@ export function levelsOf(ctx: WastesContext, w: WastesWorld, site: CrawlSite): C
   if (!site.profile) return site.levels;
   // A beaten boss stays dead through every restock.
   const stands = (f: CrawlFeature) => f.kind !== 'boss' || !w.ladder.beaten.includes(f.rung);
-  return generateLevels(site, site.profile, `${w.stockSeed}:${epochOf(ctx, w, site)}`).map((l) => ({
+  return drawnLevels(site, site.profile, `${w.stockSeed}:${epochOf(ctx, w, site)}`).map((l) => ({
     ...l,
     features: l.features.filter(stands),
   }));

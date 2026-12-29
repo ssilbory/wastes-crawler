@@ -28,6 +28,8 @@ export const SettingsSchema = z.strictObject({
   sound: z.strictObject({ on: z.boolean(), volume: z.number().min(0).max(1) }),
   /** How fast auto-resolve plays out a fight. */
   combatSpeed: CombatSpeedSchema,
+  /** Whether a Chrome fight on foot shows the foes' turn one attack at a time. */
+  tellFoesTurn: z.boolean().default(true),
   textSize: TextSizeSchema,
   /** Settings stored before there was a choice take the pixel view. */
   graphics: GraphicsSchema.default('pixel'),
@@ -44,6 +46,10 @@ export const SettingsDefaultsSchema = z.strictObject({
   settings: SettingsSchema,
   /** Milliseconds between rounds at each combat speed. */
   roundDelays: z.record(CombatSpeedSchema, z.int().min(0)),
+  /** Milliseconds a finished turn waits before it ends by itself in a Chrome fight. */
+  turnEndDelay: z.int().min(1),
+  /** Milliseconds after a turn ends when a second press of the same button does nothing. */
+  turnGuard: z.int().min(0),
 });
 export type SettingsDefaults = z.infer<typeof SettingsDefaultsSchema>;
 

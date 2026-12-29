@@ -17,8 +17,9 @@ function problems(): string[] {
   const shows = (el: Element) =>
     el.checkVisibility({ visibilityProperty: true }) && el.getClientRects().length > 0;
 
-  // A sheet covers the window, so what is under it is its own screen's to check.
-  const sheet = [...document.querySelectorAll('.sheet-dialog-backdrop')].at(-1) ?? document;
+  // A sheet, or a window from the ☰ menu, covers the screen, whose own walk checks it.
+  const sheet =
+    [...document.querySelectorAll('.sheet-dialog-backdrop, .map-window')].at(-1) ?? document;
   for (const el of sheet.querySelectorAll<HTMLElement>('*')) {
     if (el.closest('svg') || !shows(el)) continue;
     const overY = el.scrollHeight - el.clientHeight;
@@ -98,6 +99,11 @@ export async function expectNoScroll(page: Page, where: string): Promise<void> {
     // A page is measured and cut within a frame of showing.
     for (let i = 0; i < 2; i += 1) await new Promise((done) => requestAnimationFrame(done));
   });
+  await expectFitsNow(page, where);
+}
+
+/** The same without waiting for a frame, for a page whose clock stands still. */
+export async function expectFitsNow(page: Page, where: string): Promise<void> {
   expect(await page.evaluate(problems), where).toEqual([]);
 }
 

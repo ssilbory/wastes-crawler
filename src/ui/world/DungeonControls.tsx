@@ -52,14 +52,17 @@ export function MovePad(props: { onMove: (m: Move) => void }) {
  * the party can do here (search, dig, disarm, the stairs), passed in as `children`.
  */
 export function DungeonControls(props: {
-  bump: string | null;
+  bump: string | { result: string } | null;
   onMove: (m: Move) => void;
   children: ComponentChildren;
 }) {
   return (
     <div class="dungeon-controls">
-      <p class="bump" aria-live="polite">
-        {props.bump}
+      <p
+        class={props.bump && typeof props.bump === 'object' ? 'bump work-result' : 'bump'}
+        aria-live="polite"
+      >
+        {typeof props.bump === 'string' ? props.bump : props.bump?.result}
       </p>
       <MovePad onMove={props.onMove} />
       <div class="actions" role="group" aria-label="Explore">

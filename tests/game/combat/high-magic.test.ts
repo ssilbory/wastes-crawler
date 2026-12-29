@@ -346,6 +346,10 @@ describe('High Magic on every foe, or everyone', () => {
     const f = mage(b, ['sigil-of-aeolian-auctoritas'], 4);
     b.rng = scriptedRng([1, 4, 20]);
     cast(b, f, 'sigil-of-aeolian-auctoritas', { row: 0 });
+    expect(b.reports?.at(-1)?.impacts).toEqual([
+      { id: a.id, hp: -4, tags: [] },
+      { id: c.id, hp: 0, tags: ['saved'] },
+    ]);
     expect([a.stunned, a.hp, bear.stunned, c.stunned]).toEqual([true, 36, false, false]);
   });
 

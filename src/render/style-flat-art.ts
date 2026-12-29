@@ -1,9 +1,10 @@
 // The smooth-shapes view's floors and ceilings for styled dungeons (style-view.ts), laid in a quad
 // turned to the world (`turned`), so a channel or a runner keeps its way as the party turns.
-import { hash01, inset, line, shape, type Quad } from './dungeon-quad.ts';
+import { hash01, inQuad, inset, line, shape, type Quad } from './dungeon-quad.ts';
 import { grain, NO_RELIEF, relief, type Stone } from './dungeon-relief.ts';
 import type { DungeonViewStyle } from '../data/schemas/index.ts';
-import { rock, TIMBER, type Art } from './style-art.ts';
+import { ironwork } from './style-fixtures.ts';
+import { face, rock, TIMBER, type Art } from './style-art.ts';
 
 /**
  * The quad with its corners turned a quarter `turn`s, so (u, v) in it follows the world as the
@@ -48,14 +49,34 @@ function cryptFloor(q: Quad, key: string, turn = 0): Art {
     shape(inset(q, 0.06, 0.44, 0.06, 0.94)),
     shape(inset(q, 0.56, 0.94, 0.06, 0.94)),
   ];
+  const leaves: string[] = [];
+  for (const slab of slabs) {
+    const u = slab.u0 + 0.25;
+    leaves.push(shape(inset(q, u - 0.006, u + 0.006, 0.2, 0.77)));
+    for (let i = 0; i < 4; i++) {
+      const v = (21 + i * 9) / 64;
+      for (const side of [-1, 1]) {
+        if (hash01(slab.key + ':leaf' + i + ':' + side) < 0.18) continue;
+        const tip = u + side * 0.11;
+        leaves.push(
+          shape([
+            inQuad(q, u, v),
+            inQuad(q, tip, v - 0.11),
+            inQuad(q, tip, v - 0.08),
+            inQuad(q, u, v + 0.03),
+          ]),
+        );
+      }
+    }
+  }
   return {
     detail: {
       lines: lines.join(''),
-      patches: '',
+      patches: leaves.join(''),
       relief: relief(
         turned(q, (4 - (turn % 4)) % 4),
         slabs.map((s) => unturned(s, turn)),
-        { lit: 'near', grime: false, cracks: true },
+        { lit: 'near', grime: false, cracks: false },
       ),
     },
   };
@@ -63,10 +84,17 @@ function cryptFloor(q: Quad, key: string, turn = 0): Art {
 
 /** A ribbed vault: two ribs crossing corner to corner, a boss where they meet. */
 const cryptCeiling = (q: Quad): Art => ({
-  detail: plain(
-    [line(q, 0, 0, 1, 1), line(q, 1, 0, 0, 1)],
-    [shape(inset(q, 0.44, 0.56, 0.44, 0.56))],
-  ),
+  detail: {
+    lines: line(q, 0, 0, 1, 1) + line(q, 1, 0, 0, 1) + shape(inset(q, 0.41, 0.59, 0.41, 0.59)),
+    patches: shape(inset(q, 0.46, 0.54, 0.46, 0.54)),
+    relief: {
+      ...NO_RELIEF,
+      bevels:
+        [q, turned(q, 1)]
+          .map((r) => shape([r[0], inQuad(r, 0.06, 0), r[2], inQuad(r, 0.94, 1)]))
+          .join('') + shape(inset(q, 0.41, 0.59, 0.41, 0.59)),
+    },
+  },
 });
 
 /** Boards running the length of the cell, butt-jointed, one now and then darker. */
@@ -99,7 +127,8 @@ function keepFloor(q: Quad, key: string): Art {
 const keepCeiling = (q: Quad): Art => ({
   detail: plain([0.16, 0.34, 0.66, 0.84].map((u) => line(q, u, 0, u, 1))),
   accent: shape(inset(q, 0.16, 0.34, 0, 1)) + shape(inset(q, 0.66, 0.84, 0, 1)),
-  accentColor: '#4a3322',
+  accentColor: '#583a22',
+  trim: ironwork(q, true),
 });
 
 /** Wet flags either side of a water channel down the cell, between lit curbs. */
@@ -112,15 +141,38 @@ function waterFloor(q: Quad, key: string): Art {
     line(q, 0.625, 1 - joint, 1, 1 - joint),
   ];
   const side = hash01(`${key}:puddle`) < 0.5 ? 0.06 : 0.7;
-  const curbs = shape(inset(q, 0.375, 0.42, 0, 1)) + shape(inset(q, 0.58, 0.625, 0, 1));
+  const { box, polygon } = face(q);
+  let stone = '',
+    chips = '',
+    moss = '',
+    glints = '';
+  let ripples = '';
+  for (let y = 2; y < 64; y += 6) ripples += box(27 + hash01(key + ':water' + y) * 5, y, 4, 0.65);
+  for (const x of [23, 37]) {
+    const lip = x === 23 ? 25 : 38;
+    for (let y = 0; y < 64; y += 16) {
+      const chip = y + 3 + hash01(key + ':chip' + x + ':' + y) * 10;
+      stone += box(x, y, 4, 15.3);
+      chips += polygon([lip - 1, chip], [lip + 2, chip - 1], [lip, chip + 2]);
+      moss += box(x === 23 ? 26 : 37, y + 2, 1, 10);
+      glints += box(lip, y, 0.8, chip - y - 1);
+    }
+  }
   return {
     detail: {
       lines: lines.join(''),
       patches: shape(inset(q, side, side + 0.22, 0.2, 0.45)),
-      relief: { ...NO_RELIEF, bevels: curbs },
+      relief: NO_RELIEF,
     },
     accent: shape(inset(q, 0.42, 0.58, 0, 1)),
     accentColor: '#2d5a70',
+    trim: [
+      { color: '#658792', path: ripples },
+      { color: '#87887b', path: stone },
+      { color: '#485d37', path: moss },
+      { color: '#3a3e3b', path: chips },
+      { color: '#c6c8b2', path: glints },
+    ],
   };
 }
 
@@ -140,12 +192,15 @@ function mineFloor(q: Quad, key: string): Art {
     const [u, v] = [hash01(`${key}:pu${i}`) * 0.94, hash01(`${key}:pv${i}`) * 0.94];
     return shape(inset(q, u, u + 0.05, v, v + 0.04));
   });
+  const { box } = face(q);
+  const banks = [16, 39].map((x) => box(x, 0, 2, 64) + box(x + 7, 0, 2, 64)).join('');
+  const grooves = box(19, 0, 3, 64) + box(42, 0, 3, 64);
   const lines = [0.28, 0.36, 0.64, 0.72].map((u) => line(q, u, 0, u, 1));
   return {
     detail: {
       lines: lines.join(''),
       patches: ruts.join(''),
-      relief: { ...NO_RELIEF, lights: pebbles.join('') },
+      relief: { ...NO_RELIEF, lights: pebbles.join(''), bevels: banks, undersides: grooves },
     },
   };
 }
@@ -159,6 +214,21 @@ const mineCeiling = (q: Quad, key: string): Art => ({
 
 /** Boards under a long carpet runner with a border. */
 function libraryFloor(q: Quad, key: string): Art {
+  const { box, polygon } = face(q);
+  let weave = '',
+    binding = '';
+  for (const y of [8, 24, 40, 56]) {
+    for (const r of [4, 7]) {
+      const diamond = (s: number) => polygon([32, y - s], [32 + s, y], [32, y + s], [32 - s, y]);
+      weave +=
+        diamond(r) + polygon([32, y - r + 1], [32 - r + 1, y], [32, y + r - 1], [32 + r - 1, y]);
+    }
+    for (const x of [19, 41]) {
+      const gap = hash01(key + ':fray' + x + ':' + y) * 3;
+      binding +=
+        box(x, y - 8, 1, 16 - gap) + box(x + 3, y - 8 + gap, 1, 16 - gap) + box(x + 1, y - 1, 2, 2);
+    }
+  }
   const left = boards(q, key, 0, 1);
   const right = boards(q, key, 4, 5);
   const lines = [
@@ -171,6 +241,10 @@ function libraryFloor(q: Quad, key: string): Art {
     detail: plain(lines, [...left.dark, ...right.dark]),
     accent: shape(inset(q, 0.28, 0.72, 0, 1)),
     accentColor: '#5e2620',
+    trim: [
+      { color: '#843f30', path: weave },
+      { color: '#ad854b', path: binding },
+    ],
   };
 }
 

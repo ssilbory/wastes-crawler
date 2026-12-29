@@ -53,6 +53,18 @@ describe('shorelines', () => {
     expect(segments(shores([lake, ...ring.slice(2)], SIZE).line)).toBe(3);
   });
 
+  it('inks a terrain change once, leaving fog, water and like land alone', () => {
+    const cells = [
+      cell(0, 0),
+      cell(0, 1, { terrain: 'forest' }),
+      cell(0, 2, { terrain: 'forest' }),
+      cell(0, 3, { terrain: null }),
+      cell(0, 4, { terrain: 'lake' }),
+    ];
+    expect(segments(shores(cells, SIZE).border)).toBe(1);
+    expect(shores([...cells].reverse(), SIZE)).toEqual(shores(cells, SIZE));
+  });
+
   it('lays the shore on the shared edge, the shallows just inside the water', () => {
     const lake = cell(0, 0, { terrain: 'lake' });
     const land = cell(0, 1);
@@ -64,7 +76,7 @@ describe('shorelines', () => {
     );
     const [, inY] = (shallows.match(/M[\d.]+,([\d.]+)/) as RegExpMatchArray).map(Number);
     expect(inY).toBeLessThan(Number(y));
-    expect(shores([cell(0, 0), cell(0, 1)], SIZE)).toEqual({ line: '', shallows: '' });
+    expect(shores([cell(0, 0), cell(0, 1)], SIZE)).toEqual({ border: '', line: '', shallows: '' });
   });
 });
 

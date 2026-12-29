@@ -19,6 +19,24 @@ export function shorten(name: string, max: number): string {
   return `${stem.slice(0, Math.max(1, max - 1 - end.length)).trimEnd()}…${end}`;
 }
 
+/**
+ * A name for a plate with room for `max` letters: whole, else its last word, which says what they
+ * are, such as "Zombie 3" for Cannibal Zombie 3, else that cut short.
+ */
+export function plateName(name: string, max: number): string {
+  if (name.length <= max) return name;
+  const { stem, no } = nameParts(name);
+  const word = stem.split(/\s+/).at(-1) as string;
+  return shorten(`${word.slice(0, 1).toUpperCase()}${word.slice(1)}${no && ` ${no}`}`, max);
+}
+
+/** The longest name for a plate that fits, as `fits` measures it. */
+export function fitName(name: string, fits: (name: string) => boolean): string {
+  let short = name;
+  for (let max = name.length; max > 3 && !fits(short); max--) short = plateName(name, max);
+  return short;
+}
+
 /** A few letters for the smallest chip: "GM12" for Gang Member 12, "Mara" for Mara Vale. */
 export function token(name: string): string {
   const { stem, no } = nameParts(name);

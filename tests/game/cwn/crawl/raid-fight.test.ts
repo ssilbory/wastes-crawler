@@ -92,6 +92,8 @@ describe('a reload in the middle of the camp’s fight', () => {
       b.waves?.map((x) => [x.round, ids(x.combatants)]),
     );
     expect(again.runner).toEqual(b.runner);
+    expect(b.ground?.place).toBe('tunnel');
+    expect(again.ground).toEqual(b.ground);
   });
 });
 
