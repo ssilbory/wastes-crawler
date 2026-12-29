@@ -11,7 +11,7 @@ import { foeName, rollGroup } from '../../src/game/cwn/wastes/groups.ts';
 import { maxRoll, minRoll } from '../../src/rules/dice.ts';
 import type { Rng } from '../../src/rules/rng.ts';
 import { wastesCtx as ctx } from '../../src/ui/chrome/data.ts';
-import { gameFor, type CrewKind, type CrewPlan } from './crews.ts';
+import { crewFor, gameFor, mapsFor, type CrewPlan } from './crews.ts';
 
 /** Bosses fought with their guards, by the map their site is on. */
 const BOSSES: Record<string, string> = {
@@ -19,9 +19,6 @@ const BOSSES: Record<string, string> = {
   'dead-suburbs': 'dogfather',
   'hollow-reach': 'spirit-caller',
 };
-
-/** The crew's level on a map of each depth, as in pnpm raids. */
-const LEVELS = [1, 3, 5] as const;
 
 export interface Fight {
   crew: 'plain' | 'magic';
@@ -55,14 +52,11 @@ function boss(w: WastesWorld, rung: string, rng: Rng): Battle {
 
 /** A map's fights for one crew: each line on foot once, met close, and its boss. */
 function fightsOn(map: WastesMap, magic: boolean): Fight[] {
-  const setting = ctx.content.magicMaps.includes(map.id) ? 'magic' : 'wastes';
-  const level = LEVELS[map.depth];
-  if (level === undefined) throw new Error(`no level for ${map.name}`);
-  const kind: CrewKind = { magic, setting, level };
+  const kind = crewFor(map, magic);
   const fight = (foes: string, start: (w: WastesWorld, rng: Rng) => Battle): Fight => ({
     crew: magic ? 'magic' : 'plain',
     map: map.name,
-    level,
+    level: kind.level,
     foes,
     begin: (rng, plan, i) => {
       const w = gameFor(kind, plan, i);
@@ -100,7 +94,5 @@ function fightsOn(map: WastesMap, magic: boolean): Fight[] {
 
 /** The wastes with each crew, then the magical world with the crew that belongs there. */
 export const FIGHTS: readonly Fight[] = [false, true].flatMap((magic) =>
-  ctx.content.maps
-    .filter((m) => magic || !ctx.content.magicMaps.includes(m.id))
-    .flatMap((m) => fightsOn(m, magic)),
+  mapsFor(magic).flatMap((m) => fightsOn(m, magic)),
 );

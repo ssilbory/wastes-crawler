@@ -63,6 +63,10 @@ export function groupParts(
 export const groupKeys = (line: WastesRoadLine, n: GroupCount): string[] =>
   groupParts(line, n).map((p) => encounterKey(p.e));
 
+/** A group's first kind, marked as leading the rest if it does; its spirits don't. */
+export const ledBy = (own: readonly Combatant[], leads: true | undefined): Combatant[] =>
+  own.map((c) => (leads && !c.spirit ? { ...c, leads } : c));
+
 /** The group on foot, its leader marked. */
 export function groupFoes(
   ctx: WastesContext,
@@ -71,10 +75,7 @@ export function groupFoes(
   band: Band,
 ): Combatant[] {
   const [own, ...others] = groupParts(line, n).map((p) => footFoes(ctx, p.e, p.count, band));
-  const main = (own as Combatant[]).map((c) =>
-    line.leads && !c.spirit ? { ...c, leads: true as const } : c,
-  );
-  return [...main, ...others.flat()];
+  return [...ledBy(own as Combatant[], line.leads), ...others.flat()];
 }
 
 export function foeName(ctx: WastesContext, e: Foe): string {
@@ -88,8 +89,10 @@ export function foeName(ctx: WastesContext, e: Foe): string {
 const list = new Intl.ListFormat('en', { type: 'conjunction' });
 
 /** "Gang Lieutenant, 4 Gang Members, and Vicious Guard Dog", or null for a single kind. */
-function mixedText(ctx: WastesContext, line: WastesRoadLine, n: GroupCount): string | null {
-  const parts = groupParts(line, n);
+export function mixedText(
+  ctx: WastesContext,
+  parts: readonly { e: Foe; count: number }[],
+): string | null {
   if (parts.length === 1) return null;
   return list.format(
     parts.map(({ e, count }) => {
@@ -105,8 +108,10 @@ function mixedText(ctx: WastesContext, line: WastesRoadLine, n: GroupCount): str
 
 /** Who came and how many: "3 × Gang Member", or a mixed group's kinds. */
 export const groupText = (ctx: WastesContext, line: WastesRoadLine, n: GroupCount): string =>
-  mixedText(ctx, line, n) ?? `${n.count} × ${foeName(ctx, line)}`;
+  mixedText(ctx, groupParts(line, n)) ?? `${n.count} × ${foeName(ctx, line)}`;
 
 /** Who came, where only a group's numbers are told. */
 export const foesText = (ctx: WastesContext, line: WastesRoadLine, n?: GroupCount): string =>
-  n && (line.pack || mixedText(ctx, line, n)) ? groupText(ctx, line, n) : foeName(ctx, line);
+  n && (line.pack || mixedText(ctx, groupParts(line, n)))
+    ? groupText(ctx, line, n)
+    : foeName(ctx, line);

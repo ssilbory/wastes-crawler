@@ -1,10 +1,18 @@
 import { z } from 'zod';
 import { MonsterFigureSchema } from '../figure-content.ts';
 import { DiceSchema, IdSchema } from '../common.ts';
-import { WastesEncounterSchema } from './wastes-foes.ts';
+import { WastesRoadLineSchema } from './wastes-foes.ts';
 
 const CellSchema = z.strictObject({ x: z.int().min(0), y: z.int().min(0) });
 const FacingSchema = z.enum(['n', 'e', 's', 'w']);
+
+/** Foes in a crawl site: a group sized to the crew, as on the road (Mixed groups). */
+export const CrawlLineSchema = WastesRoadLineSchema.omit({
+  captive: true,
+  ride: true,
+  magic: true,
+}).extend({ weight: z.int().min(1) });
+export type CrawlLine = z.infer<typeof CrawlLineSchema>;
 
 /** What a cache or safe holds: dice of each currency, and goods each on a 1 in N chance. */
 export const CrawlLootSchema = z.strictObject({
@@ -36,7 +44,7 @@ export const CrawlFeatureSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('trap'), at: CellSchema, trap: IdSchema }),
   z.strictObject({ kind: z.literal('sentry'), at: CellSchema, sentry: IdSchema }),
   z.strictObject({ kind: z.literal('camera'), at: CellSchema }),
-  z.strictObject({ kind: z.literal('foes'), at: CellSchema, foes: WastesEncounterSchema }),
+  z.strictObject({ kind: z.literal('foes'), at: CellSchema, foes: CrawlLineSchema }),
   /** A rung of the boss ladder: its boss and guards (data/content/chrome/ladder.json). */
   z.strictObject({ kind: z.literal('boss'), at: CellSchema, rung: IdSchema }),
   /** A terminal for hacking, which comes later. */
@@ -91,6 +99,8 @@ export const CrawlProfileSchema = z.strictObject({
   width: z.int().min(4).max(16),
   height: z.int().min(4).max(16),
   foes: z.int().min(0),
+  /** How many of them stay, when not all: the rest are drawn and dropped, moving nothing else. */
+  keep: z.int().min(1).optional(),
   caches: z.int().min(0),
   safes: z.int().min(0),
   traps: z.int().min(0),
@@ -100,7 +110,7 @@ export const CrawlProfileSchema = z.strictObject({
   /** The difficulties locks and safes are drawn from. */
   lockDifficulty: z.array(z.int().min(6).max(14)).min(1),
   /** The groups placed on each level, picked by weight. */
-  groups: z.array(WastesEncounterSchema).min(1),
+  groups: z.array(CrawlLineSchema).min(1),
   trapKinds: z.array(IdSchema).min(1),
   sentryKinds: z.array(IdSchema).min(1),
   loot: CrawlLootSchema,
@@ -120,7 +130,7 @@ export const CrawlSiteSchema = z.strictObject({
   levels: z.array(CrawlLevelSchema),
   profile: CrawlProfileSchema.nullable(),
   /** Who wanders the site, picked by weight. */
-  wanderers: z.array(WastesEncounterSchema).min(1),
+  wanderers: z.array(CrawlLineSchema).min(1),
   /** How the first-person view draws it; entry is the note for a display inside the way in. */
   view: z
     .strictObject({

@@ -1,9 +1,12 @@
 // Problems with the groups of foes on the maps' tables (docs/rules-adaptation.md, Chrome Wastes:
 // Mixed groups): foes who wouldn't come together, too many of them, and leaders with no one to lead.
-import type { CwnData, WastesContent, WastesRoadLine } from './schemas/cwn/index.ts';
+import type { CrawlLine, CwnData, WastesContent, WastesRoadLine } from './schemas/cwn/index.ts';
 
-/** The most foes a group can bring (Sam's call). */
+/** The most foes a group can bring, and a crawl site's (Sam's calls). */
 const MOST = 10;
+const SITE_MOST = 6;
+/** A site's portraits show a row for each of this many kinds. */
+const SITE_KINDS = 3;
 
 type Foe = Pick<WastesRoadLine, 'kind' | 'id'>;
 
@@ -15,7 +18,7 @@ const mindless = (w: WastesContent, f: Foe): boolean =>
 const most = ({ count }: Pick<WastesRoadLine, 'count'>): number =>
   typeof count === 'number' ? count : count.count * count.sides + count.modifier;
 
-function lineProblems(w: WastesContent, e: WastesRoadLine): string[] {
+function lineProblems(w: WastesContent, e: WastesRoadLine, limit = MOST): string[] {
   const { followers = [] } = e;
   const all = [e, ...followers];
   const problems: string[] = [];
@@ -27,10 +30,21 @@ function lineProblems(w: WastesContent, e: WastesRoadLine): string[] {
     problems.push('a kind is listed twice');
   if (all.length > 1 || e.pack) {
     const n = all.reduce((sum, f) => sum + most(f), 0);
-    if (n > MOST) problems.push(`up to ${n} foes, more than ${MOST}`);
+    if (n > limit) problems.push(`up to ${n} foes, more than ${limit}`);
   }
   if (e.leads && (!e.followers || e.count !== 1))
     problems.push('a leader is one foe with followers');
+  return problems;
+}
+
+/** Problems with a crawl site's line; `shared` is a site the plain wastes have, with no creatures. */
+export function siteGroupProblems(w: WastesContent, e: CrawlLine, shared: boolean): string[] {
+  const all: Foe[] = [e, ...(e.followers ?? [])];
+  const problems = lineProblems(w, e, SITE_MOST);
+  if (!e.followers && !e.pack) problems.push('foes inside come as a group or a pack');
+  if (all.length > SITE_KINDS) problems.push(`more than ${SITE_KINDS} kinds`);
+  if (shared && all.some((f) => f.kind === 'creature'))
+    problems.push('the plain wastes have no creatures');
   return problems;
 }
 

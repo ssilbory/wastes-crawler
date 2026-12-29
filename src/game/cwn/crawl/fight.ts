@@ -22,6 +22,7 @@ import { spoils } from '../wastes/spoils.ts';
 import { creatureGroup } from '../combat/creatures.ts';
 import { npcCombatant } from '../combat/foes.ts';
 import { bringBackPassengers } from '../wastes/parting.ts';
+import { ledBy } from '../wastes/groups.ts';
 import { footFoes } from '../wastes/road-fight.ts';
 import { shedFuel } from '../wastes/fuel.ts';
 import { crewSide, guardSide } from '../wastes/party-side.ts';
@@ -118,7 +119,9 @@ export function beginCrawlFight(ctx: WastesContext, w: WastesWorld, rng: Rng): B
   // At full alert the camp comes in the plan's waves instead.
   const alarm = fight.raid?.kind === 'alarm';
   const foes = [
-    ...(alarm ? [] : fightGroups(fight)).flatMap((g) => footFoes(ctx, g.foes, g.count, 'close')),
+    ...(alarm ? [] : fightGroups(fight)).flatMap((g, i) =>
+      ledBy(footFoes(ctx, g.foes, g.count, 'close'), i === 0 ? fight.leads : undefined),
+    ),
     ...(fight.sentry
       ? [
           sentryCombatant(

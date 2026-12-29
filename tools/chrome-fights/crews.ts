@@ -1,6 +1,6 @@
 // The starter crews pnpm chrome:fights sends out: whole or in part, and with hit points rolled over
 // again, since one crew's rolls can decide who the foes drop first.
-import type { Operator, WastesWorld } from '../../src/data/schemas/cwn/index.ts';
+import type { Operator, WastesMap, WastesWorld } from '../../src/data/schemas/cwn/index.ts';
 import { gainXp } from '../../src/game/cwn/advance.ts';
 import { recruitStarterCrew } from '../../src/game/cwn/starter-crew.ts';
 import { newWastesWorld } from '../../src/game/cwn/wastes/world.ts';
@@ -19,6 +19,20 @@ export interface CrewPlan {
   /** Crews to roll hit points for, which take turns too. */
   rolls: number;
 }
+
+/** The crew's level on a map of each depth. */
+export const LEVELS = [1, 3, 5] as const;
+
+/** The crew that comes to a map: a magic one in the magical world. */
+export function crewFor(map: WastesMap, magic: boolean): CrewKind {
+  const level = LEVELS[map.depth];
+  if (level === undefined) throw new Error(`no level for ${map.name}`);
+  return { magic, setting: ctx.content.magicMaps.includes(map.id) ? 'magic' : 'wastes', level };
+}
+
+/** The maps a crew goes to: the wastes, and the magical world for those with magic. */
+export const mapsFor = (magic: boolean): WastesMap[] =>
+  ctx.content.maps.filter((m) => magic || !ctx.content.magicMaps.includes(m.id));
 
 function choose<T>(xs: readonly T[], n: number): T[][] {
   if (n === 0) return [[]];

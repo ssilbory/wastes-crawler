@@ -2,7 +2,7 @@
 // their command lines, 4.4.2 watchdogs, 4.2.6 Alert the Network), with Sam's calls in
 // docs/rules-adaptation.md (Chrome Wastes: Networks): two alerts alert the site and send guards to
 // the crew; ten rounds make a minute of mission time; a knocked-out hacker wakes ten minutes on.
-import type { Operator, WastesEncounter, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import type { Operator, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import {
   absorb,
   ALERTS_TO_TRIGGER,
@@ -10,14 +10,13 @@ import {
   BOTCHES_PER_ALERT,
   opposedRoll,
 } from '../../../rules/cwn/cyberspace.ts';
-import { weightedPick } from '../../../rules/cwn/wastes.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { operatorSheet } from '../sheet.ts';
 import { addLog, replaceOperator, type WastesContext } from '../wastes/world.ts';
 import { afterLoss, loseOperator } from '../wastes/losses.ts';
-import { groupSize } from '../wastes/meetings.ts';
 import { spend } from '../crawl/hazards.ts';
 import { crawlSite, type Crawl, type SiteState } from '../crawl/levels.ts';
+import { bringWanderers } from '../crawl/site-foes.ts';
 import { defendersOf, netAlerted, networkOf, SERVER, type Defender } from './graph.ts';
 import { hackerPenalty, jackOut } from './session.ts';
 import { shedFuel } from '../wastes/fuel.ts';
@@ -49,14 +48,7 @@ export function raiseAlert(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
   crawl.alerted = true;
   addLog(w, 'The network raises the alarm. Guards are coming.');
   if (crawl.fight) return;
-  const site = crawlSite(ctx, crawl.site);
-  const foes = site.wanderers[
-    weightedPick(
-      rng,
-      site.wanderers.map((e) => e.weight),
-    )
-  ] as WastesEncounter;
-  crawl.fight = { key: null, foes, sentry: null, rung: null, count: groupSize(rng, foes) };
+  bringWanderers(ctx, w, rng, crawlSite(ctx, crawl.site));
 }
 
 /** 4.1.4: a botched check; every second one counts as an Alert the Network. */
