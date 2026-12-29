@@ -13,6 +13,7 @@ import { hexKey, neighbors } from '../../../../src/rules/hex.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { nth } from '../combat/helpers.ts';
 import { content, ctx, operator } from './helpers.ts';
+import { MIXED_LINES } from './mixed-lines.ts';
 import { OLD_LINES } from './old-lines.ts';
 
 // A save names foes by their line's place on the map's table (docs/rules-adaptation.md, Chrome
@@ -142,6 +143,19 @@ describe('a save from before mixed groups', () => {
           ? [e.count, e.count]
           : [Math.max(1, minRoll(e.count)), maxRoll(e.count)];
       expect(n >= least && n <= most).toBe(true);
+    }
+  });
+});
+
+describe('a save from after mixed groups', () => {
+  it('finds every group where it was, with the foes and numbers it had', () => {
+    const foes = (e: WastesRoadLine) =>
+      [e, ...(e.followers ?? [])].map((x) => `${x.id} ${dice(x.count)}`).join(', ');
+    for (const map of content.maps) {
+      const from = (OLD_LINES[map.id] ?? []).length;
+      const lines = MIXED_LINES[map.id] ?? [];
+      expect(lines.length).toBeGreaterThan(0);
+      expect(map.encounters.slice(from, from + lines.length).map(foes)).toEqual(lines);
     }
   });
 });

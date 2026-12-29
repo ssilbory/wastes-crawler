@@ -1629,7 +1629,7 @@
             "sides": 2,
             "modifier": 0
           },
-          "weight": 2,
+          "weight": 0,
           "bullets": null,
           "scrap": {
             "count": 1,
@@ -1725,7 +1725,7 @@
             "sides": 4,
             "modifier": 0
           },
-          "weight": 1,
+          "weight": 0,
           "bullets": null,
           "scrap": null,
           "fuel": null
@@ -1752,7 +1752,7 @@
           "kind": "creature",
           "id": "skilled-sorcerer",
           "count": 1,
-          "weight": 1,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -1770,7 +1770,7 @@
           "kind": "creature",
           "id": "spirit-caller",
           "count": 1,
-          "weight": 1,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -1972,7 +1972,7 @@
           "kind": "npc",
           "id": "veteran-gang-gunman",
           "count": 1,
-          "weight": 5,
+          "weight": 0,
           "bullets": {
             "count": 2,
             "sides": 6,
@@ -2115,7 +2115,7 @@
           "kind": "npc",
           "id": "veteran-gang-gunman",
           "count": 1,
-          "weight": 3,
+          "weight": 0,
           "bullets": {
             "count": 2,
             "sides": 6,
@@ -2176,7 +2176,7 @@
           "kind": "creature",
           "id": "graced-duelist",
           "count": 1,
-          "weight": 2,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -2241,7 +2241,7 @@
           "kind": "creature",
           "id": "tribal-shaman",
           "count": 1,
-          "weight": 2,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -2295,6 +2295,224 @@
                 "sides": 2,
                 "modifier": -1
               }
+            }
+          ]
+        },
+        {
+          "kind": "npc",
+          "id": "cybered-attack-beast",
+          "count": 1,
+          "weight": 2,
+          "bullets": null,
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "followers": [
+            {
+              "kind": "npc",
+              "id": "basic-corp-guard-or-city-cop",
+              "count": { "count": 1, "sides": 2, "modifier": 0 },
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 3, "modifier": 0 },
+              "fuel": null
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "rage-zombie",
+          "count": { "count": 1, "sides": 2, "modifier": 8 },
+          "weight": 1,
+          "bullets": null,
+          "scrap": null,
+          "fuel": null,
+          "pack": true
+        },
+        {
+          "kind": "creature",
+          "id": "skilled-sorcerer",
+          "count": 1,
+          "weight": 1,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "magic": true,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "npc",
+              "id": "veteran-gang-gunman",
+              "count": { "count": 1, "sides": 2, "modifier": 0 },
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": null,
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "spirit-caller",
+          "count": 1,
+          "weight": 1,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "magic": true,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "npc",
+              "id": "basic-corp-guard-or-city-cop",
+              "count": { "count": 1, "sides": 2, "modifier": 1 },
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 3, "modifier": 0 },
+              "fuel": null
+            }
+          ]
+        },
+        {
+          "kind": "npc",
+          "id": "veteran-gang-gunman",
+          "count": 1,
+          "weight": 5,
+          "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+          "scrap": null,
+          "fuel": { "count": 1, "sides": 2, "modifier": -1 },
+          "leads": true,
+          "followers": [
+            {
+              "kind": "npc",
+              "id": "veteran-gang-bruiser",
+              "count": { "count": 1, "sides": 2, "modifier": 1 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+              "fuel": null
+            },
+            {
+              "kind": "npc",
+              "id": "gang-member",
+              "count": { "count": 1, "sides": 2, "modifier": 2 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 2, "modifier": -1 },
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            },
+            {
+              "kind": "npc",
+              "id": "vicious-guard-dog",
+              "count": { "count": 1, "sides": 2, "modifier": 0 },
+              "bullets": null,
+              "scrap": null,
+              "fuel": null
+            }
+          ]
+        },
+        {
+          "kind": "npc",
+          "id": "veteran-gang-gunman",
+          "count": 1,
+          "weight": 3,
+          "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+          "scrap": null,
+          "fuel": { "count": 1, "sides": 2, "modifier": -1 },
+          "captive": "fence-watcher",
+          "leads": true,
+          "followers": [
+            {
+              "kind": "npc",
+              "id": "veteran-gang-bruiser",
+              "count": { "count": 1, "sides": 2, "modifier": 1 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+              "fuel": null
+            },
+            {
+              "kind": "npc",
+              "id": "gang-member",
+              "count": { "count": 1, "sides": 2, "modifier": 2 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 2, "modifier": -1 },
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            },
+            {
+              "kind": "npc",
+              "id": "vicious-guard-dog",
+              "count": { "count": 1, "sides": 2, "modifier": 0 },
+              "bullets": null,
+              "scrap": null,
+              "fuel": null
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "graced-duelist",
+          "count": 1,
+          "weight": 2,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "magic": true,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "npc",
+              "id": "gang-member",
+              "count": { "count": 1, "sides": 3, "modifier": 2 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": null,
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            },
+            {
+              "kind": "npc",
+              "id": "low-end-private-security-and-street-muscle",
+              "count": { "count": 1, "sides": 2, "modifier": 0 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 4, "modifier": 2 },
+              "fuel": { "count": 1, "sides": 2, "modifier": 0 }
+            },
+            {
+              "kind": "npc",
+              "id": "veteran-gang-gunman",
+              "count": 1,
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": null,
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "tribal-shaman",
+          "count": 1,
+          "weight": 2,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "magic": true,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "npc",
+              "id": "veteran-gang-bruiser",
+              "count": { "count": 1, "sides": 3, "modifier": 1 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+              "fuel": null
+            },
+            {
+              "kind": "npc",
+              "id": "gang-member",
+              "count": { "count": 1, "sides": 3, "modifier": 1 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": null,
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            },
+            {
+              "kind": "npc",
+              "id": "veteran-gang-gunman",
+              "count": 1,
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": null,
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
             }
           ]
         }
@@ -2914,7 +3132,7 @@
           "kind": "npc",
           "id": "experimental-bioweapon",
           "count": 1,
-          "weight": 2,
+          "weight": 0,
           "bullets": null,
           "scrap": {
             "count": 2,
@@ -3031,7 +3249,7 @@
             "sides": 4,
             "modifier": 0
           },
-          "weight": 1,
+          "weight": 0,
           "bullets": null,
           "scrap": null,
           "fuel": null
@@ -3058,7 +3276,7 @@
           "kind": "creature",
           "id": "arch-mage",
           "count": 1,
-          "weight": 1,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -3224,7 +3442,7 @@
           "kind": "npc",
           "id": "gang-lieutenant-or-minor-boss",
           "count": 1,
-          "weight": 5,
+          "weight": 0,
           "bullets": {
             "count": 3,
             "sides": 6,
@@ -3407,7 +3625,7 @@
           "kind": "npc",
           "id": "gang-lieutenant-or-minor-boss",
           "count": 1,
-          "weight": 3,
+          "weight": 0,
           "bullets": {
             "count": 3,
             "sides": 6,
@@ -3472,7 +3690,7 @@
           "kind": "creature",
           "id": "spirit-caller",
           "count": 1,
-          "weight": 3,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -3529,7 +3747,7 @@
           "kind": "creature",
           "id": "master-wizard",
           "count": 1,
-          "weight": 2,
+          "weight": 0,
           "bullets": {
             "count": 1,
             "sides": 6,
@@ -3567,6 +3785,171 @@
                 "sides": 4,
                 "modifier": 3
               }
+            }
+          ]
+        },
+        {
+          "kind": "npc",
+          "id": "experimental-bioweapon",
+          "count": 1,
+          "weight": 2,
+          "bullets": null,
+          "scrap": { "count": 2, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "followers": [
+            {
+              "kind": "npc",
+              "id": "unaffiliated-street-thug",
+              "count": { "count": 1, "sides": 2, "modifier": 0 },
+              "bullets": { "count": 1, "sides": 4, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+              "fuel": null
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "rage-zombie",
+          "count": { "count": 1, "sides": 2, "modifier": 8 },
+          "weight": 1,
+          "bullets": null,
+          "scrap": null,
+          "fuel": null,
+          "pack": true
+        },
+        {
+          "kind": "creature",
+          "id": "arch-mage",
+          "count": 1,
+          "weight": 1,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "magic": true,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "npc",
+              "id": "gang-member",
+              "count": { "count": 1, "sides": 2, "modifier": 1 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": null,
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            }
+          ]
+        },
+        {
+          "kind": "npc",
+          "id": "gang-lieutenant-or-minor-boss",
+          "count": 1,
+          "weight": 5,
+          "bullets": { "count": 3, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": { "count": 1, "sides": 4, "modifier": 0 },
+          "leads": true,
+          "followers": [
+            {
+              "kind": "npc",
+              "id": "veteran-gang-gunman",
+              "count": { "count": 1, "sides": 3, "modifier": 1 },
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": null,
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            },
+            {
+              "kind": "npc",
+              "id": "veteran-gang-bruiser",
+              "count": { "count": 1, "sides": 2, "modifier": 1 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+              "fuel": null
+            }
+          ]
+        },
+        {
+          "kind": "npc",
+          "id": "gang-lieutenant-or-minor-boss",
+          "count": 1,
+          "weight": 3,
+          "bullets": { "count": 3, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": { "count": 1, "sides": 4, "modifier": 0 },
+          "captive": "convoy-driver",
+          "leads": true,
+          "followers": [
+            {
+              "kind": "npc",
+              "id": "veteran-gang-gunman",
+              "count": { "count": 1, "sides": 3, "modifier": 1 },
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": null,
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            },
+            {
+              "kind": "npc",
+              "id": "veteran-gang-bruiser",
+              "count": { "count": 1, "sides": 2, "modifier": 1 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+              "fuel": null
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "spirit-caller",
+          "count": 1,
+          "weight": 3,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "magic": true,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "creature",
+              "id": "graced-duelist",
+              "count": 1,
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+              "fuel": null
+            },
+            {
+              "kind": "npc",
+              "id": "veteran-gang-gunman",
+              "count": { "count": 1, "sides": 2, "modifier": 1 },
+              "bullets": { "count": 2, "sides": 6, "modifier": 0 },
+              "scrap": null,
+              "fuel": { "count": 1, "sides": 2, "modifier": -1 }
+            }
+          ]
+        },
+        {
+          "kind": "creature",
+          "id": "master-wizard",
+          "count": 1,
+          "weight": 2,
+          "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+          "scrap": { "count": 1, "sides": 4, "modifier": 0 },
+          "fuel": null,
+          "magic": true,
+          "leads": true,
+          "followers": [
+            {
+              "kind": "npc",
+              "id": "gang-member",
+              "count": { "count": 1, "sides": 3, "modifier": 1 },
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 4, "modifier": 1 },
+              "fuel": { "count": 1, "sides": 4, "modifier": 3 }
+            },
+            {
+              "kind": "npc",
+              "id": "veteran-gang-bruiser",
+              "count": 1,
+              "bullets": { "count": 1, "sides": 6, "modifier": 0 },
+              "scrap": { "count": 1, "sides": 2, "modifier": 0 },
+              "fuel": null
             }
           ]
         }
