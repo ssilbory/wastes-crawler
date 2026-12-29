@@ -225,8 +225,12 @@ describe('climbing the magical world’s ladder', () => {
   it('meets the warboss and the dragon only as bosses', () => {
     const ordinary = [
       ...ctx.content.maps.flatMap((m) => m.encounters),
-      ...ctx.crawl.sites.flatMap((s) => [...s.wanderers, ...(s.profile?.groups ?? [])]),
-    ].map((e) => e.id);
+      ...ctx.crawl.sites.flatMap((s) => [
+        ...s.wanderers,
+        ...(s.profile?.groups ?? []),
+        ...s.levels.flatMap((l) => l.features.flatMap((x) => (x.kind === 'foes' ? [x.foes] : []))),
+      ]),
+    ].flatMap((e) => [e, ...(e.followers ?? [])].map((x) => x.id));
     expect(ordinary).toContain('drake');
     expect(ordinary).not.toContain('orc-warboss');
     expect(ordinary).not.toContain('dragon');
