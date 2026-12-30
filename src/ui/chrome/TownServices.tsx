@@ -75,8 +75,8 @@ export function TownServices(props: {
         <p class="hint">{servicesOf(here).join(' · ') || 'Nothing for sale here.'}</p>
         {here.services.workshop && (
           <p class="hint">
-            Change your vehicles’ mods, fittings, and guns on the Garage tab of Crew and rig while
-            you’re here.
+            Buy a vehicle, or change your vehicles’ mods, fittings, and guns, on the Garage tab of
+            Crew and rig while you’re here.
           </p>
         )}
         <div class="actions" role="group" aria-label="The rig">

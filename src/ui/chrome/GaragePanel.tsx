@@ -56,7 +56,7 @@ type View = 'mods' | 'refit' | 'vehicles';
 const TITLES: Record<View, string> = {
   mods: 'Vehicle mods',
   refit: 'Fittings and guns',
-  vehicles: 'Kept vehicles',
+  vehicles: 'Vehicles',
 };
 
 /** What each view says when there's no garage here. */
@@ -119,7 +119,7 @@ function ModsView(props: {
 
 /**
  * The garage's views: a vehicle's mods (ModsView), its fittings and mounted guns (RefitPanel), and
- * the kept vehicles (FleetPanel).
+ * the kept vehicles and those for sale (FleetPanel).
  */
 export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; play: Play }) {
   const { ctx, world, play } = props;

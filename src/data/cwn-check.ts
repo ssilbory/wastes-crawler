@@ -1,5 +1,6 @@
 // Referential checks for the authored Chrome Wastes content against data/cwn-srd.
 import { captiveProblems } from './captives-check.ts';
+import { fleetProblems } from './fleet-check.ts';
 import { groupProblems } from './groups-check.ts';
 import { guardProblems } from './guards-check.ts';
 import { refitProblems } from './refit-check.ts';
@@ -155,6 +156,7 @@ export function wastesProblems(cwn: CwnData, w: WastesContent): string[] {
     ...captiveProblems(cwn, w),
     ...guardProblems(cwn, w),
     ...groupProblems(cwn, w),
+    ...fleetProblems(cwn, w),
   ];
 }
 
