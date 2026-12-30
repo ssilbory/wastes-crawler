@@ -1,56 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import type { WastesWorld } from '../../../../src/data/schemas/cwn/index.ts';
-import { beginFight, endFight } from '../../../../src/game/cwn/wastes/encounters.ts';
+import { beginFight } from '../../../../src/game/cwn/wastes/encounters.ts';
 import { encounterLine, raidedCamp } from '../../../../src/game/cwn/wastes/meetings.ts';
 import { fightWays, threatKey, weighEncounter } from '../../../../src/game/cwn/wastes/threat.ts';
 import { step } from '../../../../src/game/cwn/wastes/travel.ts';
-import { campsInReach, driveIn, driveInProblem } from '../../../../src/game/cwn/wastes/drive-in.ts';
-import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
+import {
+  afterDriveIn,
+  campsInReach,
+  driveIn,
+  driveInCost,
+  driveInProblem,
+} from '../../../../src/game/cwn/wastes/drive-in.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
-import { byCamp, campOf, JACKALS } from '../crawl/raid-helpers.ts';
-import { ctx, kept, operator } from './helpers.ts';
-import { withCaptive } from './passenger-helpers.ts';
+import { byCamp, JACKALS } from '../crawl/raid-helpers.ts';
+import { BESIDE, beside, CAMP, inCar, jackals, limited } from './drive-in-helpers.ts';
+import { ctx, operator } from './helpers.ts';
 import { away } from './split-helpers.ts';
-
-const { hideout: jackals } = campOf();
-const CAMP = { col: jackals.col, row: jackals.row };
-/** A hex beside the Jackals' camp. */
-const BESIDE = { col: 15, row: 4 };
-const car = { model: 'car', hp: 30, fuel: 5, fault: false };
-
-/** Three operators in the rig beside the Jackals' camp, its lead bought, six holding it. */
-function beside(): WastesWorld {
-  const w = newWastesWorld(
-    ctx,
-    ['a', 'b', 'c'].map((id) => operator(id)),
-    createRng('drive'),
-  );
-  w.position = { ...BESIDE };
-  w.leads = [JACKALS];
-  w.hideouts = { [JACKALS]: { taken: false, defendersLeft: 6, ran: false } };
-  return w;
-}
-
-/** The party out in the car on the camp's hex, b at the wheel. */
-function inCar(): WastesWorld {
-  const w = byCamp();
-  w.fleet = [{ ...kept(car), driver: 'b' }];
-  away(w).vehicle = 'vehicle-1';
-  return w;
-}
-
-/** Drives in, then ends the fight as given: every defender down on a win, `fallen` on a loss. */
-function fight(w: WastesWorld, winner: 'party' | 'enemy', fallen: string[] = [], escaped = false) {
-  expect(driveIn(ctx, w, JACKALS)).toBeNull();
-  const b = beginFight(ctx, w, createRng('fight'));
-  for (const c of b.combatants) {
-    const down = winner === 'party' ? c.side === 'enemy' : fallen.includes(c.id);
-    if (down) Object.assign(c, { status: 'dead', hp: 0 });
-  }
-  Object.assign(b, { winner, escaped });
-  endFight(ctx, w, b, createRng('after'));
-  return b;
-}
 
 describe('whether the crew can drive into a camp', () => {
   it('lists the held camps it knows beside it', () => {
@@ -79,7 +44,7 @@ describe('whether the crew can drive into a camp', () => {
   it('keeps plain travel out: driving in is the deliberate act', () => {
     const w = beside();
     expect(step(ctx, w, CAMP, createRng('d'))).toBe(
-      "the rig can’t drive into the Chrome Jackals' camp: park it and go on foot",
+      "travel won’t take the rig into the Chrome Jackals' camp: park it and go on foot, or drive in from beside it",
     );
   });
 
@@ -142,6 +107,20 @@ describe('driving into a camp', () => {
     expect(w.foes['npc:veteran-gang-bruiser']).toEqual({ met: 1, beaten: 0 });
   });
 
+  it('meets no more than come out, or everyone once fewer are left', () => {
+    const met = (left: number) => {
+      const w = beside();
+      w.hideouts[JACKALS] = { taken: false, defendersLeft: left, ran: false };
+      expect(driveIn(limited(4), w, JACKALS)).toBeNull();
+      const foes = beginFight(limited(4), w, createRng('fight')).waves ?? [];
+      const later = foes.reduce((n, x) => n + x.combatants.length, 0);
+      expect(w.log.at(-1)).toContain(`${w.encounter?.count} × Veteran Gang Bruiser`);
+      expect(later).toBeLessThan(4);
+      return w.encounter?.count;
+    };
+    expect([met(6), met(4), met(3)]).toEqual([4, 4, 3]);
+  });
+
   it('stops if the last operator turns on the way', () => {
     const w = beside();
     w.crew = [operator('a')];
@@ -159,6 +138,7 @@ describe('driving into a camp', () => {
     const foes = b.combatants.filter((c) => c.side === 'enemy');
     expect(foes[0]).toMatchObject({ kind: 'vehicle', name: 'Motorcycle', band: 'close' });
     expect(b.combatants.find((c) => c.id === 'rig')).toMatchObject({ side: 'party' });
+    expect(b.ground).toBeUndefined();
     expect(fightWays(ctx, w)).toEqual(['only']);
   });
 
@@ -171,6 +151,7 @@ describe('driving into a camp', () => {
     );
     const b = beginFight(ctx, w, createRng('fight'));
     expect(b.combatants.some((c) => c.side === 'enemy' && c.kind === 'vehicle')).toBe(false);
+    expect([b.first, b.ground]).toEqual(['enemy', undefined]);
     expect(
       encounterLine(ctx, w, w.encounter as NonNullable<WastesWorld['encounter']>),
     ).not.toHaveProperty('ride');
@@ -178,62 +159,39 @@ describe('driving into a camp', () => {
   });
 });
 
-describe('the end of a vehicle raid', () => {
-  it('takes the camp on a win: spoils, loot, experience, and a wreck', () => {
+describe('weighing a drive into a camp first', () => {
+  it('sees the world as the drive would leave it, and spends nothing', () => {
     const w = beside();
-    fight(w, 'party');
-    expect(w.hideouts[JACKALS]).toEqual({ taken: true, defendersLeft: 0, ran: false });
-    expect(w.position).toEqual(CAMP);
-    expect(w.encounter).toBeNull();
-    expect(w.log).toContain("The Chrome Jackals' camp is the crew’s; its motorcycle is a wreck.");
-    expect(w.log.at(-1)).toBe("The crew earns 1 experience for taking the Chrome Jackals' camp.");
-    expect(w.fleet).toEqual([]);
-    expect(w.foes['npc:veteran-gang-bruiser']).toEqual({ met: 1, beaten: 1 });
+    const before = structuredClone(w);
+    const after = afterDriveIn(ctx, w, JACKALS) as WastesWorld;
+    expect(w).toEqual(before);
+    expect(driveIn(ctx, w, JACKALS)).toBeNull();
+    expect(after).toEqual(w);
+    expect(threatKey(after)).toBe(threatKey(w));
+    expect(driveInCost(ctx, before, jackals)).toEqual({
+      steps: w.steps - before.steps,
+      fuel: expect.closeTo(before.rig.fuel - w.rig.fuel, 9) as number,
+    });
   });
 
-  it('names no wreck when the vehicle was driven off, and a party takes it', () => {
-    const w = inCar();
-    w.hideouts[JACKALS] = { taken: false, defendersLeft: 2, ran: true };
-    fight(w, 'party');
-    expect(w.log).toContain("The Chrome Jackals' camp is the party’s.");
+  it('costs a party on the camp’s hex nothing, nor one on foot any fuel', () => {
+    expect(driveInCost(ctx, inCar(), jackals)).toEqual({ steps: 0, fuel: 0 });
+    expect(driveInCost(ctx, byCamp(), jackals)).toEqual({ steps: 0, fuel: 0 });
   });
 
-  it('leaves the camp held, those beaten gone, when the crew gets away', () => {
+  it('has no fight to weigh when the crew can’t go, or won’t get there', () => {
     const w = beside();
-    fight(w, 'enemy', ['veteran-gang-bruiser-0', 'ride-0'], true);
-    expect(w.hideouts[JACKALS]).toEqual({ taken: false, defendersLeft: 5, ran: false });
-    expect(w.log.at(-1)).toBe("The Chrome Jackals' camp still holds.");
-    expect(w.position).toEqual(BESIDE);
-    expect(w.over).toBe(false);
-  });
-
-  it('lets the camp fall when no defender is left, the crew driven off', () => {
-    const w = beside();
-    w.hideouts[JACKALS] = { taken: false, defendersLeft: 1, ran: false };
-    fight(w, 'enemy', ['veteran-gang-bruiser-0'], true);
-    expect(w.hideouts[JACKALS]).toEqual({ taken: true, defendersLeft: 0, ran: false });
-    expect(w.log.at(-1)).toBe("The Chrome Jackals' camp falls: none of its defenders is left.");
-    expect(w.position).toEqual(BESIDE);
-  });
-
-  it('moves jobs on from the camp’s hex once it is won', () => {
-    const w = withCaptive(beside());
-    w.explored = {};
-    fight(w, 'party');
-    expect(Object.values(w.explored).flat()).not.toEqual([]);
-  });
-
-  it('counts the defenders beaten in a fight lost, and the crew is beaten', () => {
-    const w = beside();
-    driveIn(ctx, w, JACKALS);
-    const b = beginFight(ctx, w, createRng('fight'));
-    const npcs = b.combatants.filter((c) => c.side === 'enemy' && c.kind === 'npc');
-    for (const c of [...npcs.slice(0, 2), ...b.combatants.filter((c) => c.side === 'party')])
-      Object.assign(c, { status: 'dead', hp: 0 });
-    b.winner = 'enemy';
-    endFight(ctx, w, b, createRng('after'));
-    expect(w.hideouts[JACKALS]).toEqual({ taken: false, defendersLeft: 4, ran: false });
-    expect(w.over).toBe(true);
+    w.rig.fuel = w.rig.spare = 0;
+    expect(afterDriveIn(ctx, w, JACKALS)).toBeNull();
+    const turning = beside();
+    Object.assign(turning, {
+      crew: [operator('a')],
+      infected: ['a'],
+      strain: { a: 100 },
+      steps: 1,
+    });
+    expect(afterDriveIn(ctx, turning, JACKALS)).toBeNull();
+    expect(turning.over).toBe(false);
   });
 });
 

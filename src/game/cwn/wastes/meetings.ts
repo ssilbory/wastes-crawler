@@ -16,7 +16,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { findHideout } from '../crawl/hideout-site.ts';
 import { operatorSheet } from '../sheet.ts';
 import { groupKeys, groupText, rollGroup } from './groups.ts';
-import { hideoutState } from './hideouts.ts';
+import { hideoutState, vehicleLeft } from './hideouts.ts';
 import { noteMet } from './known-foes.ts';
 import { viewOf } from './map.ts';
 import { present } from './party.ts';
@@ -48,8 +48,8 @@ export function encounterLine(
 ): WastesRoadLine {
   const camp = raidedCamp(ctx, enc);
   if (!camp) return tableOf(ctx, w)[enc.entry] as WastesRoadLine;
-  // A runner who drove the vehicle off left the camp on foot.
-  if (hideoutState(w, camp).ran) return { ...camp.foes };
+  // Its vehicle driven off or wrecked, the camp is on foot.
+  if (!vehicleLeft(hideoutState(w, camp))) return { ...camp.foes };
   return { ...camp.foes, ride: { model: camp.vehicle, fittings: [], weapons: [], crew: 1 } };
 }
 

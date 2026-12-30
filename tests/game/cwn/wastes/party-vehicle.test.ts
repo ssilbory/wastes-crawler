@@ -125,7 +125,7 @@ describe('a party’s vehicle at a raider camp', () => {
     const rig = byCamp();
     rig.away = null;
     expect(rigBarred(ctx, rig, camp)).toBe(
-      "the rig can’t drive into the Chrome Jackals' camp: park it and go on foot",
+      "travel won’t take the rig into the Chrome Jackals' camp: park it and go on foot, or drive in from beside it",
     );
   });
 

@@ -81,8 +81,11 @@ export async function walkMap(page: Page): Promise<void> {
     .getByRole('dialog', { name: 'Here' })
     .getByRole('button', { name: 'Drive in…' })
     .click();
-  await expect(page.getByRole('dialog', { name: 'Drive in' })).toBeVisible();
+  const driveIn = page.getByRole('dialog', { name: 'Drive in' });
+  await expect(driveIn).toBeVisible();
   await expectNoScroll(page, 'the Drive in card');
+  await expect(driveIn.getByText(/the crew wins \d+%/)).toBeAttached({ timeout: 20_000 });
+  await expectNoScroll(page, 'the Drive in card, its odds weighed');
   await page.keyboard.press('Escape');
 }
 

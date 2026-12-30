@@ -16,6 +16,7 @@ import type { Rng } from '../../rules/rng.ts';
 import { play as playSound } from '../sound.ts';
 import { Pages } from '../Pages.tsx';
 import { PopOut } from '../world/PopOut.tsx';
+import { ThreatLines } from './ThreatLines.tsx';
 import { useWastesThreat } from './useWastesThreat.ts';
 import './paged-card.css';
 
@@ -68,11 +69,7 @@ export function EncounterText({ ctx, world }: Pick<Props, 'ctx' | 'world'>) {
             Weigh the odds
           </button>
         ) : (
-          (threat ?? ['Weighing the odds…']).map((text) => (
-            <p key={text} class="hint">
-              {text}
-            </p>
-          ))
+          <ThreatLines lines={threat} />
         )}
       </div>
     </>

@@ -1060,6 +1060,7 @@
           },
           "defenders": 10,
           "vehicle": "motorcycle",
+          "drive": { "aboard": 1, "waveSize": 10, "waveEvery": 2 },
           "lead": 100,
           "loot": {
             "bullets": {
@@ -1182,6 +1183,7 @@
           },
           "defenders": 10,
           "vehicle": "car",
+          "drive": { "aboard": 1, "waveSize": 10, "waveEvery": 2 },
           "lead": 100,
           "loot": {
             "bullets": {
@@ -1304,6 +1306,7 @@
           },
           "defenders": 10,
           "vehicle": "car",
+          "drive": { "aboard": 1, "waveSize": 10, "waveEvery": 2 },
           "lead": 100,
           "loot": {
             "bullets": {
@@ -2608,6 +2611,7 @@
           },
           "defenders": 13,
           "vehicle": "car",
+          "drive": { "aboard": 5, "waveSize": 1, "waveEvery": 2, "out": 11 },
           "lead": 200,
           "loot": {
             "bullets": {
@@ -2730,6 +2734,7 @@
           },
           "defenders": 13,
           "vehicle": "truck",
+          "drive": { "aboard": 2, "waveSize": 1, "waveEvery": 3, "out": 6 },
           "lead": 200,
           "loot": {
             "bullets": {
@@ -2852,6 +2857,7 @@
           },
           "defenders": 13,
           "vehicle": "car",
+          "drive": { "aboard": 1, "waveSize": 8, "waveEvery": 1 },
           "lead": 200,
           "loot": {
             "bullets": {
@@ -4049,6 +4055,7 @@
           },
           "defenders": 19,
           "vehicle": "truck",
+          "drive": { "aboard": 2, "waveSize": 2, "waveEvery": 3, "out": 10 },
           "lead": 300,
           "loot": {
             "bullets": {
@@ -4175,6 +4182,7 @@
           },
           "defenders": 19,
           "vehicle": "apc",
+          "drive": { "aboard": 8, "waveSize": 2, "waveEvery": 2 },
           "lead": 300,
           "loot": {
             "bullets": {
@@ -4301,6 +4309,7 @@
           },
           "defenders": 19,
           "vehicle": "truck",
+          "drive": { "aboard": 2, "waveSize": 3, "waveEvery": 2 },
           "lead": 300,
           "loot": {
             "bullets": {
@@ -4523,13 +4532,7 @@
         { "aboard": 5, "waveSize": 2, "waveEvery": 2 },
         { "aboard": 5, "waveSize": 2, "waveEvery": 2 },
         { "aboard": 2, "waveSize": 2, "waveEvery": 3 }
-      ],
-      "byVehicle": {
-        "apc": {
-          "plain": { "aboard": 3, "waveSize": 2, "waveEvery": 3 },
-          "magic": { "aboard": 6, "waveSize": 6, "waveEvery": 3 }
-        }
-      }
+      ]
     },
     "vehicleCheck": 8,
     "vehicleMinutes": 1,

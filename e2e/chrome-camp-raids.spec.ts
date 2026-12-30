@@ -94,7 +94,7 @@ test('buys a lead, raids the camp by night, and drives the motorcycle home to se
   await expectRoadLog(page, /The garage buys the motorcycle for \$\d+\./);
 });
 
-test('drives the rig into a camp, wins, and takes it with no vehicle handed over', async ({
+test('weighs driving the rig into a camp, goes in, and wins it, its vehicle wrecked', async ({
   page,
 }) => {
   await seedRoster(page, [JIN, { ...PLAIN, id: 'rook', name: 'Rook' }]);
@@ -112,16 +112,21 @@ test('drives the rig into a camp, wins, and takes it with no vehicle handed over
   await expect(hex(page, '16,4')).toHaveAccessibleName(/Chrome Jackals' camp/);
   await hex(page, '16,4').click();
   await button(page, 'Drive today only').click();
-  await expect(page.getByRole('alert')).toContainText('park it and go on foot');
+  await expect(page.getByRole('alert')).toContainText(
+    'park it and go on foot, or drive in from beside it',
+  );
 
   await hereAction(page, 'Drive in…');
   const card = page.getByRole('dialog', { name: 'Drive in' });
   await expect(card).toContainText(/At 16,4, with a motorcycle parked and about \d+ holding it\./);
+  await expect(card).toContainText('All of them come out to fight.');
   await expect(card).toContainText('The rig goes in alone.');
+  await expect(card).toContainText(/The drive takes \d eighths of the day and \d\.\d fuel\./);
+  const odds = await card.getByText(/the crew wins \d+% of trial fights/).innerText();
   await page.setViewportSize({ width: 390, height: 680 });
   await expectNoScroll(page, 'the Drive in card');
   await page.setViewportSize({ width: 1280, height: 720 });
-  await button(card, "Drive into The Chrome Jackals' camp").click();
+  await button(card, "Drive into the Chrome Jackals' camp").click();
   await expectRoadLog(
     page,
     /The rig drives into the Chrome Jackals' camp: 1 × .+ and their motorcycle come at it\./,
@@ -129,8 +134,10 @@ test('drives the rig into a camp, wins, and takes it with no vehicle handed over
 
   // Foes in a vehicle meet the crew on the chase strip, the encounter's buttons under it.
   await expect(page.getByRole('region', { name: 'Chase' })).toContainText(
-    "hold the Chrome Jackals' camp, and come at the rig in waves, the first in their motorcycle.",
+    "come at the rig from the Chrome Jackals' camp all at once, the first of them in their motorcycle.",
   );
+  // The fight is the one the card weighed, so the odds are the same.
+  await expect(page.getByText(odds)).toBeVisible();
   const encounter = page.getByRole('group', { name: 'Encounter' });
   await expect(button(encounter, /^(Run|Drive off)$/)).toHaveCount(0);
   await button(encounter, 'Fight').click();

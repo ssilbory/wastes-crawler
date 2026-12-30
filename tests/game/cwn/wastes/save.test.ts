@@ -4,6 +4,7 @@ import {
   readWastesSlot,
   wastesWorldText,
 } from '../../../../src/game/cwn/wastes/save.ts';
+import { vehicleLeft, type HideoutState } from '../../../../src/game/cwn/wastes/hideouts.ts';
 import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { nth } from '../combat/helpers.ts';
@@ -70,6 +71,17 @@ describe('a Chrome Wastes save slot', () => {
       kind: 'world',
       world: inside,
     });
+  });
+
+  it('loads a camp saved before its vehicle could be wrecked, and one whose vehicle was', () => {
+    const w = world();
+    w.hideouts = {
+      old: { taken: false, defendersLeft: 4, ran: false },
+      new: { taken: false, defendersLeft: 4, ran: false, wrecked: true },
+    };
+    expect(readWastesSlot(wastesWorldText(w))).toEqual({ kind: 'world', world: w });
+    expect(vehicleLeft(w.hideouts.old as HideoutState)).toBe(true);
+    expect(vehicleLeft(w.hideouts.new as HideoutState)).toBe(false);
   });
 
   it('loads a raid saved with a begun-by-day flag, and a party with no vehicle field', () => {

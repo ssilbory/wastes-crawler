@@ -6,7 +6,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { isUp } from '../combat/harm.ts';
 import type { Battle } from '../combat/types.ts';
 import type { BattlePlan } from '../combat/waves.ts';
-import { campName, rideName } from '../wastes/hideouts.ts';
+import { campName, rideName, rideWord } from '../wastes/hideouts.ts';
 import { footFoes } from '../wastes/road-fight.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
 import { takeLoot } from './act.ts';
@@ -69,6 +69,22 @@ export function rollRide(ctx: WastesContext, rng: Rng, model: string): Ride {
   };
 }
 
+/**
+ * A fallen camp hands over the vehicle it still has, in bad shape, and in no better than a fight
+ * left it.
+ */
+export function handOver(
+  ctx: WastesContext,
+  w: WastesWorld,
+  rng: Rng,
+  model: string,
+  hpLeft = Infinity,
+): Ride {
+  const ride = rollRide(ctx, rng, model);
+  addLog(w, `The ${rideWord(ctx, ride)} is theirs, if it will run.`);
+  return { ...ride, hp: Math.min(ride.hp, hpLeft) };
+}
+
 /** The camp falls: its loot, experience for those there, and its vehicle if it's still parked. */
 export function winRaid(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
   const { raid, hideout } = raidHere(ctx, w);
@@ -77,9 +93,8 @@ export function winRaid(ctx: WastesContext, w: WastesWorld, rng: Rng): void {
   takeLoot(ctx, w, rng, hideout.loot);
   award(ctx, w, ctx.content.raids.xp, rng, `taking ${campName(hideout)}`);
   if (raid.ride || raid.runnerAt === null) return;
-  raid.ride = rollRide(ctx, rng, hideout.vehicle);
+  raid.ride = handOver(ctx, w, rng, hideout.vehicle);
   raid.runnerAt = null;
-  addLog(w, `The ${rideName(ctx, raid.ride).toLowerCase()} is theirs, if it will run.`);
 }
 
 /** After a fight the party won: with no defender left the camp falls; at full alert, it comes. */

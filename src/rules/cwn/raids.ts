@@ -28,18 +28,8 @@ export function waves(
   return out;
 }
 
-/**
- * A camp's vehicle raid numbers (Sam's calls): its vehicle's own, if it has them, else its depth's,
- * or the last depth's for deeper camps.
- */
-export function driveAt(
-  drive: RaidRules['drive'],
-  world: 'plain' | 'magic',
-  depth: number,
-  vehicle: string,
-): Drive {
-  const own = drive.byVehicle[vehicle];
-  if (own) return own[world];
+/** A depth's vehicle raid numbers (Sam's calls), or the last depth's for deeper camps. */
+export function driveAt(drive: RaidRules['drive'], world: 'plain' | 'magic', depth: number): Drive {
   const byDepth = drive[world];
   return byDepth[Math.min(depth, byDepth.length - 1)] as Drive;
 }

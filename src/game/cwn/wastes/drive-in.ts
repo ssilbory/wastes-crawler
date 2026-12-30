@@ -3,9 +3,16 @@
 import type { Hideout, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { hexSteps } from '../../../rules/cwn/wastes.ts';
 import { distance } from '../../../rules/hex.ts';
-import { burnHex, hexShort } from './convoy-fuel.ts';
+import { burnHex, driveFuel, hexShort } from './convoy-fuel.ts';
 import { blocked } from './day.ts';
-import { campName, hideoutState, knownHideouts, rideName } from './hideouts.ts';
+import {
+  campName,
+  comingOut,
+  hideoutState,
+  knownHideouts,
+  rideWord,
+  vehicleLeft,
+} from './hideouts.ts';
 import { passSteps } from './infection.ts';
 import { encounterKey, noteMet } from './known-foes.ts';
 import { viewOf } from './map.ts';
@@ -23,6 +30,16 @@ const stepsTo = (ctx: WastesContext, w: WastesWorld, h: Hideout): number =>
   distance(w.position, h) === 0
     ? 0
     : hexSteps(viewOf(ctx.content, w.map).danger(h) === 'road', paceOf(ctx, w));
+
+/** What the drive onto a camp's hex takes: eighths of the day, and fuel from every vehicle in it. */
+export function driveInCost(
+  ctx: WastesContext,
+  w: WastesWorld,
+  h: Hideout,
+): { steps: number; fuel: number } {
+  const steps = stepsTo(ctx, w, h);
+  return { steps, fuel: driveFuel(ctx, w, steps)?.need ?? 0 };
+}
 
 /**
  * Why the crew can't drive into a camp now, or null: it must be held and beside them, and the
@@ -45,7 +62,7 @@ export function driveInProblem(ctx: WastesContext, w: WastesWorld, id: string): 
 
 /**
  * Drives the rig, the convoy, or a party's vehicle into a held camp: the hex's time and fuel,
- * then every defender left comes at them as one road fight (Vehicle raids).
+ * then the defenders who come out meet them in one road fight (Vehicle raids).
  */
 export function driveIn(ctx: WastesContext, w: WastesWorld, id: string): string | null {
   const why = driveInProblem(ctx, w, id);
@@ -56,14 +73,23 @@ export function driveIn(ctx: WastesContext, w: WastesWorld, id: string): string 
   burnHex(ctx, w, steps);
   passSteps(ctx, w, steps);
   if (w.over || w.away !== away) return null;
-  const count = hideoutState(w, h).defendersLeft;
+  const count = comingOut(ctx, w, h);
   w.encounter = { entry: 0, count, hostile: true, scouted: false, caught: true, raid: h.id };
   noteMet(w, [encounterKey(h.foes)]);
-  const vehicle = rideName(ctx, { model: h.vehicle }).toLowerCase();
-  const their = hideoutState(w, h).ran ? '' : ` and their ${vehicle}`;
+  const vehicle = rideWord(ctx, { model: h.vehicle });
+  const their = vehicleLeft(hideoutState(w, h)) ? ` and their ${vehicle}` : '';
   addLog(
     w,
     `The ${w.away ? 'party' : 'rig'} drives into ${campName(h)}: ${count} × ${foeName(ctx, h.foes)}${their} come at it.`,
   );
   return null;
+}
+
+/**
+ * The world once the crew has driven into a camp, for weighing its fight first (threat.ts): a copy,
+ * so nothing is spent; null when the crew can't, or no fight would come of it.
+ */
+export function afterDriveIn(ctx: WastesContext, w: WastesWorld, id: string): WastesWorld | null {
+  const copy = structuredClone(w);
+  return driveIn(ctx, copy, id) === null && copy.encounter ? copy : null;
 }
