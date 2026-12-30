@@ -23,6 +23,8 @@ import {
 
 /** The smallest the strip is drawn, in pixels to a unit, while its labels can still be read. */
 export const STRIP_MIN = 0.9;
+/** Pixels from the edge of the box within which a unit counts as out of view. */
+export const EDGE = 52;
 /** The road an empty range band keeps for its name. */
 const LANE = 70;
 
@@ -131,4 +133,23 @@ export function xOf(strip: Strip, place: Place): number | null {
   if (place.id === null) return place.past;
   const unit = strip.units.find((u) => u.chip.id === place.id);
   return unit ? unit.x + place.past : null;
+}
+
+/** Pixels a unit needs from its middle to the edge of the box, all its riders' columns included. */
+const clearOf = (u: StripUnit, scale: number) =>
+  EDGE + ((riderColumns(u.riders.length, u.rows) - 1) * RIDER_WIDE * scale) / 2;
+
+/**
+ * Where along the strip a box `width` pixels wide is centred as a fight opens: between `from` and
+ * the nearest foe still up, or, where they don't both fit, with that foe at its edge.
+ */
+export function openingX(strip: Strip, from: StripUnit, width: number, scale: number): number {
+  const [foe] = strip.units
+    .filter((u) => u.chip.side === 'enemy' && [u.chip, ...u.riders].some((c) => !c.out))
+    .sort((a, b) => Math.abs(a.x - from.x) - Math.abs(b.x - from.x));
+  if (!foe) return from.x;
+  const toward = Math.sign(from.x - foe.x);
+  const beyond = clearOf(foe, scale);
+  const span = beyond + Math.abs(from.x - foe.x) * scale + clearOf(from, scale);
+  return foe.x + (toward * (Math.min(span, width) / 2 - beyond)) / scale;
 }

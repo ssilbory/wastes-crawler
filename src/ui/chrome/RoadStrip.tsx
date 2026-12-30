@@ -1,19 +1,17 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { FieldChip, FieldSide } from '../../render/cwn-field.ts';
 import { flashDelay, type BattleEffects } from '../../render/fight-cues.ts';
-import { fitStrip, placeAt, xOf, type Place } from '../../render/road-fit.ts';
+import { EDGE, fitStrip, openingX, placeAt, xOf, type Place } from '../../render/road-fit.ts';
 import { unitFx, type Strip } from '../../render/road-strip.ts';
 import { usePan } from '../use-pan.ts';
 import { RoadFx, RoadUnit } from './RoadUnit.tsx';
-
-/** Pixels from the edge of the box within which a unit counts as out of view. */
-const EDGE = 52;
 
 /**
  * A road fight drawn as the chase strip (Sam's ask, 2026-11-29): the vehicles by range band on
  * the road, the crew in front, riders listed under their vehicle. Click a vehicle or someone on
  * foot to aim at it, or one of the crew to give them orders. Where the road can't be drawn whole
- * at a readable size it drags sideways like the zoomed map, starting at the rig.
+ * at a readable size it drags sideways like the zoomed map, starting between the rig and the
+ * nearest foe.
  */
 export function RoadStrip(props: {
   party: FieldSide;
@@ -66,11 +64,9 @@ export function RoadStrip(props: {
     setBraking(movement);
   }, [props.stamp]);
 
-  /** Where a combatant, or the vehicle they ride in, is drawn across the strip. */
-  const placeOf = (id: string | null) => {
-    const unit = strip.units.find((u) => u.chip.id === id || u.riders.some((r) => r.id === id));
-    return unit ? (unit.x - left) * scale : null;
-  };
+  /** A combatant on the strip, or the vehicle they ride in. */
+  const unitOf = (id: string | null) =>
+    strip.units.find((u) => u.chip.id === id || u.riders.some((r) => r.id === id));
   const rig = strip.units.find(({ chip }) => chip.side === 'party' && chip.vehicle && !chip.out);
   // Read while the road is still as it was last drawn.
   const scrolled = box.current?.scrollLeft ?? 0;
@@ -85,17 +81,20 @@ export function RoadStrip(props: {
       return;
     if (was) place.current = placeAt(was.strip, (scrolled + was.width / 2) / was.scale);
     if (!el || !now) return;
-    const kept = place.current && xOf(strip, place.current);
-    const x = kept === null ? placeOf(rig?.chip.id ?? props.actor) : kept * scale;
-    if (x !== null) el.scrollLeft = x - now.width / 2;
+    const from = rig ?? unitOf(props.actor);
+    const x =
+      (place.current && xOf(strip, place.current)) ??
+      (from ? openingX(strip, from, now.width, scale) : null);
+    if (x !== null) el.scrollLeft = x * scale - now.width / 2;
   });
   const aimed = useRef(props.target);
   useLayoutEffect(() => {
     const el = box.current;
-    const x = placeOf(props.target);
+    const unit = unitOf(props.target);
     const picked = aimed.current !== props.target;
     aimed.current = props.target;
-    if (!el || x === null || !picked) return;
+    if (!el || !unit || !picked) return;
+    const x = (unit.x - left) * scale;
     if (x < el.scrollLeft + EDGE || x > el.scrollLeft + el.clientWidth - EDGE)
       el.scrollLeft = x - el.clientWidth / 2;
   }, [props.target]);
