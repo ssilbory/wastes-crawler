@@ -10,6 +10,7 @@ import { driveAt, salePrice } from '../../../rules/cwn/raids.ts';
 import { hexKey, type Hex } from '../../../rules/hex.ts';
 import { createRng } from '../../../rules/rng.ts';
 import { findHideout } from '../crawl/hideout-site.ts';
+import { midSentence } from './chassis.ts';
 import { passSteps } from './infection.ts';
 import { viewOf } from './map.ts';
 import { payFromStash, purseWorth } from './money.ts';
@@ -143,10 +144,8 @@ export const rideName = (ctx: WastesContext, ride: Pick<Ride, 'model'>): string 
   model(ctx, ride).name;
 
 /** A vehicle's name mid-sentence: "car", but "APC". */
-export function rideWord(ctx: WastesContext, ride: Pick<Ride, 'model'>): string {
-  const name = rideName(ctx, ride);
-  return name === name.toUpperCase() ? name : name.toLowerCase();
-}
+export const rideWord = (ctx: WastesContext, ride: Pick<Ride, 'model'>): string =>
+  midSentence(rideName(ctx, ride));
 
 /** What a garage pays for a stolen vehicle. */
 export function ridePrice(ctx: WastesContext, ride: Ride): number {

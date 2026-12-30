@@ -19,7 +19,7 @@ export function footFuelMost(ctx: WastesContext, w: WastesWorld, stay?: readonly
 function tanks(ctx: WastesContext, w: WastesWorld): { v: FleetVehicle | null; room: number }[] {
   const fleet = (onFoot(w) ? [partyVehicle(w)] : rigFleet(w)).filter((v) => v !== null);
   const rig = onFoot(w) ? [] : [{ v: null, room: fittedTank(ctx, w) - w.rig.fuel }];
-  return [...rig, ...fleet.map((v) => ({ v, room: fleetTank(ctx, v) - v.fuel }))].map((t) => ({
+  return [...rig, ...fleet.map((v) => ({ v, room: fleetTank(ctx, w, v) - v.fuel }))].map((t) => ({
     ...t,
     room: Math.max(0, t.room),
   }));

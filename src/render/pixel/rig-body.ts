@@ -168,10 +168,31 @@ function hover(b: Bay) {
   b.disc(63, 50, 3, ICE);
 }
 
+function motorcycle(b: Bay) {
+  b.line(107, 78, 17, -15, STEEL);
+  b.line(108, 78, 17, -15, dark);
+  b.line(150, 78, -9, -27, SILVER);
+  b.line(151, 78, -9, -27, STEEL);
+  b.panel(114, 60, 28, 6, dark);
+  b.panel(119, 64, 15, 10, 0x47536b);
+  for (let x = 121; x < 133; x += 3) b.rect(x, 66, 1, 6, SILVER);
+  b.line(118, 74, 20, 0, STEEL);
+  b.panel(124, 51, 17, 9, red, orange);
+  b.rect(126, 53, 12, 2, 0xffdc8d);
+  b.panel(103, 54, 22, 5, INK);
+  b.rect(104, 54, 20, 1, 0x65748a);
+  b.panel(97, 57, 8, 4, rust, orange);
+  b.rect(138, 47, 9, 2, STEEL);
+  b.rect(145, 45, 2, 4, INK);
+  wheel(b, 107, 9);
+  wheel(b, 150, 9);
+}
+
 export const bodies = {
   truck: { draw: truck, rear: 39, nose: 200, roof: 29, glass: 160, sill: 72 },
   car: { draw: car, rear: 61, nose: 180, roof: 46, glass: 121, sill: 74 },
   apc: { draw: carrier, rear: 39, nose: 202, roof: 38, glass: 162, sill: 71 },
   gev: { draw: hover, rear: 47, nose: 193, roof: 39, glass: 134, sill: 69 },
+  motorcycle: { draw: motorcycle, rear: 97, nose: 156, roof: 45, glass: 140, sill: 74 },
 };
 export type Body = (typeof bodies)[keyof typeof bodies];

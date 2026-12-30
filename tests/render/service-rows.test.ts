@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Operator } from '../../src/data/schemas/cwn/index.ts';
 import { quote } from '../../src/game/cwn/wastes/doc.ts';
-import { docRows, garageRows } from '../../src/render/service-rows.ts';
+import { garageRows } from '../../src/render/garage-rows.ts';
+import { docRows } from '../../src/render/service-rows.ts';
 import { dollars } from '../../src/render/money-text.ts';
 import { inTown, shop, tech } from '../game/cwn/wastes/mod-helpers.ts';
 import { tinyCtx } from '../game/cwn/wastes/helpers.ts';

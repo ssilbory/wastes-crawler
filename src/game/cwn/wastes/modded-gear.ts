@@ -76,11 +76,12 @@ export function setMods(w: WastesWorld, place: GearPlace, mods: readonly FittedM
   });
 }
 
-/** The next place in the order mods went on: past every mod the crew has now. */
+/** The next place in the order mods went on: past every mod the crew and its vehicles have now. */
 export function nextSeq(w: WastesWorld): number {
   const gear = w.crew.flatMap((o) => [...o.inventory, ...o.drones, ...o.cyber]);
   const seqs = gear.flatMap((g) => (g.mods ?? []).map((m) => m.seq ?? 0));
-  return 1 + Math.max(0, ...seqs, ...(w.rig.seq ?? []));
+  const vehicles = [w.rig, ...w.fleet].flatMap((v) => v.seq ?? []);
+  return 1 + Math.max(0, ...seqs, ...vehicles);
 }
 
 /** Splits one unit off its stack, the one worn if any is, with a serial of its own; its serial. */

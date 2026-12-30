@@ -349,7 +349,7 @@ test('builds a mod onto the rig at the Gate Nine garage', async ({ page }) => {
     sheet.getByRole('listitem').filter({ hasText: 'Supplementary Tanks' }),
   ).toContainText('(factory-fitted, no upkeep)');
   await openTab(page, 'Garage');
-  const mods = page.getByRole('region', { name: 'Rig mods' });
+  const mods = page.getByRole('region', { name: 'Vehicle mods' });
   const tanks = mods.getByRole('option', { name: /^On the rig: Supplementary Tanks/ });
   await expect(tanks).toHaveCount(1);
   await expect(tanks).toContainText('factory-fitted, no upkeep');

@@ -48,7 +48,7 @@ function Seats(props: { ctx: WastesContext; row: FleetRow; play: Play }) {
         <label key={p.id} class="fleet-seat">
           <input
             type="checkbox"
-            aria-label={`Rides in the ${row.name.toLowerCase()}: ${p.name}`}
+            aria-label={`Rides in ${row.name}: ${p.name}`}
             disabled={blocked !== null}
             checked={row.riders.includes(p.id)}
             onChange={(e) => {
@@ -65,16 +65,18 @@ function Seats(props: { ctx: WastesContext; row: FleetRow; play: Play }) {
 }
 
 /**
- * The crew's kept vehicles (Kept vehicles): each one's state and seats, and the garage's repair,
- * mending, and purchase, or leaving one behind.
+ * The crew's kept vehicles (Kept vehicles): each one's state and seats, its mods, and the garage's
+ * repair, mending, and purchase, or leaving one behind.
  */
 export function FleetPanel(props: {
   ctx: WastesContext;
   world: WastesWorld;
   play: Play;
   pay: Payment;
+  /** Opens the garage's mods on this vehicle. */
+  onMods: (uid: string) => void;
 }) {
-  const { ctx, world, play, pay } = props;
+  const { ctx, world, play, pay, onMods } = props;
   return (
     <ListDetail
       label="Vehicles"
@@ -84,6 +86,11 @@ export function FleetPanel(props: {
       text={(row) => (
         <>
           {lines(row.text)}
+          <p class="fleet-seat">
+            <button type="button" aria-label={`Mods: ${row.name}`} onClick={() => onMods(row.uid)}>
+              Mods
+            </button>
+          </p>
           {(row.sell.problem ?? row.leave) && <p class="hint">{row.sell.problem ?? row.leave}</p>}
           <p class="fleet-seat">
             <button

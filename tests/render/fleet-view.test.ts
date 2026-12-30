@@ -23,6 +23,16 @@ const world = (at = TOWN) => {
 };
 
 describe('the kept vehicles at a garage', () => {
+  it('are numbered when two share a model, and an APC keeps its capitals', () => {
+    const w = world();
+    w.fleet = [kept(car), kept(bike, 'vehicle-2'), kept({ ...car, hp: 0 }, 'vehicle-3')];
+    w.fleet.push(kept({ ...car, model: 'apc' }, 'vehicle-4'));
+    const rows = fleetRows(ctx, w);
+    expect(rows.map((r) => r.name)).toEqual(['Car 1', 'Motorcycle', 'Car 2', 'APC']);
+    expect(rows[2]?.seats).toBe('The car is disabled.');
+    expect(rows[3]?.ride).toBe('The APC needs a driver first.');
+  });
+
   it('show their state, seats, and the garage’s prices', () => {
     const w = world();
     const [first, second] = fleetRows(ctx, w);

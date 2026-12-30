@@ -22,6 +22,14 @@
   box-shadow: var(--px-bevel-in);
 }
 
+.rig-view-detail {
+  margin: 0;
+  padding: 0 10px 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .rig-view strong {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -69,11 +77,36 @@
     column-gap: 16px;
   }
 
+  .rig-garage.wastes-panel > :not(.rig-view) {
+    grid-column: 2;
+  }
+
   .rig-garage .rig-view {
     display: block;
-    grid-row: 1 / 3;
+    grid-row: 1 / -1;
+    grid-column: 1;
     align-self: center;
     width: min(100%, calc((100cqh - 3rem) * 20 / 9));
+  }
+}
+
+/* The picker gives up its width before the row wraps, and the count is cut short to sit beside Pay in. */
+@media (max-width: 760px), (max-height: 500px) {
+  .garage-pick {
+    flex: 1 1 9rem;
+
+    & select {
+      flex: 1 1 0;
+      width: 0;
+    }
+  }
+
+  .garage-parts {
+    font-size: 0.8rem;
+
+    & > span {
+      display: none;
+    }
   }
 }
 

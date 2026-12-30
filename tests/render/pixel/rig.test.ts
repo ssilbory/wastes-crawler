@@ -21,6 +21,12 @@ describe('garage side views', () => {
     expect(draw({ model: 'unknown' }).equals(draw())).toBe(true);
   });
 
+  it('draws a kept motorcycle on a body of its own', () => {
+    const bike = draw({ model: 'motorcycle', fittings: [], mods: [], hp: 10, maxHp: 10 });
+    for (const model of ['truck', 'car'])
+      expect(bike.equals(draw({ model, fittings: [], mods: [], hp: 10, maxHp: 10 }))).toBe(false);
+  });
+
   it('shows each installed mod on the base chassis', () => {
     for (const model of models) {
       const blank = draw({ model, mods: [], fittings: [] });

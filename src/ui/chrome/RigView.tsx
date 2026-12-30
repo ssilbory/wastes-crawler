@@ -1,35 +1,43 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import {
-  fittedMods,
-  rigDesign,
-  rigStats,
-  type WastesContext,
-} from '../../game/cwn/wastes/world.ts';
+  fittedOf,
+  hostOf,
+  hostStats,
+  loadoutOf,
+  type VehicleRef,
+} from '../../game/cwn/wastes/chassis.ts';
+import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { BAY_HEIGHT, BAY_WIDTH } from '../../render/pixel/garage.ts';
 import { rigPixels, type RigLook } from '../../render/pixel/rig.ts';
 import { hpLevel } from '../../render/hp-level.ts';
 import './rig-view.css';
 
-export function InstalledRig({ ctx, world }: { ctx: WastesContext; world: WastesWorld }) {
-  const { model, fittings } = rigDesign(ctx, world);
-  const stats = rigStats(ctx, world);
-  return (
-    <RigView
-      name={stats.name}
-      look={{ model, fittings, mods: fittedMods(world), hp: world.rig.hp, maxHp: stats.hp }}
-    />
-  );
+/** The rig or a kept vehicle as it stands, with a line under it if given. */
+export function InstalledVehicle(props: {
+  ctx: WastesContext;
+  world: WastesWorld;
+  target?: VehicleRef;
+  detail?: string;
+}) {
+  const { ctx, world, target = 'rig', detail } = props;
+  const { model, fittings } = loadoutOf(ctx, world, target);
+  const stats = hostStats(ctx, world, target);
+  const h = hostOf(world, target);
+  const look = { model, fittings, mods: fittedOf(h), hp: h.hp, maxHp: stats.hp };
+  return <RigView name={stats.name} look={look} detail={detail} />;
 }
 
 export function RigView({
   name,
   look,
   preview,
+  detail,
 }: {
   name: string;
   look: RigLook;
   preview?: boolean;
+  detail?: string | undefined;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const percent = Math.min(100, (100 * look.hp) / look.maxHp);
@@ -58,6 +66,7 @@ export function RigView({
           </strong>
         </figcaption>
       )}
+      {detail && <p class="rig-view-detail">{detail}</p>}
     </figure>
   );
 }

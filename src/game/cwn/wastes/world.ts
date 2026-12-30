@@ -7,7 +7,6 @@ import type {
   NetworkContent,
   CwnData,
   Operator,
-  VehicleSize,
   WastesContent,
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
@@ -15,9 +14,19 @@ import { WASTES_SCHEMA_VERSION } from '../../../data/schemas/cwn/index.ts';
 import { hexKey } from '../../../rules/hex.ts';
 import { rngFromState, type Rng } from '../../../rules/rng.ts';
 import type { ChromeRules } from '../evaluate.ts';
-import { vehicleStats, type VehicleStats } from '../vehicles.ts';
+import type { VehicleStats } from '../vehicles.ts';
+import {
+  dailyOf,
+  factorySlotsOf,
+  fittedOf,
+  fittedTankOf,
+  hostStats,
+  loadoutOf,
+  tankOf,
+  workingOf,
+  type Loadout,
+} from './chassis.ts';
 import { around, viewOf } from './map.ts';
-import { rigCrew } from './party.ts';
 import { builtSeats, checkRig, chipIn, stockSeats } from './rig-design.ts';
 import { crewTracks, poolBullets } from './crew-tracks.ts';
 
@@ -32,66 +41,19 @@ export interface WastesContext {
   networks: NetworkContent;
 }
 
-/**
- * Where the rig's factory mods sit in its mods: each at the first place its id isn't taken. A
- * factory id the mods no longer hold has no place.
- */
-export function factorySlots(w: WastesWorld): Set<number> {
-  const slots = new Set<number>();
-  for (const id of w.rig.factory) {
-    const at = w.rig.mods.findIndex((m, i) => m === id && !slots.has(i));
-    if (at >= 0) slots.add(at);
-  }
-  return slots;
-}
-
-/** Ace Driver 2's free mod on the rig, with or without its driver aboard (1.6.1). */
-const aceMod = (w: WastesWorld): string[] => (w.rig.ace ? [w.rig.ace.mod] : []);
-
-/** Every mod on the rig, working or not, the free one last. */
-export const fittedMods = (w: WastesWorld): string[] => [...w.rig.mods, ...aceMod(w)];
-
-/**
- * The rig's mods that work (vendor/cwn-srd/ 2.8.3): factory mods, the rest unless their id is
- * backlogged, and Ace Driver 2's free one while its driver is in the crew. The backlog names
- * built mods only, so a factory copy of a backlogged id still works. With the crew split, the
- * driver must be with the rig.
- */
-export function workingMods(w: WastesWorld): string[] {
-  const factory = factorySlots(w);
-  const built = w.rig.mods.filter((m, i) => factory.has(i) || !(m in w.rig.backlog));
-  return rigCrew(w).some((o) => o.id === w.rig.ace?.driver) ? [...built, ...aceMod(w)] : built;
-}
-
-export type RigDesign = { model: string; fittings: string[]; weapons: string[] };
-
-/** The rig as the crew built it, or the stock rig (Sam's call, 9c). */
-export function rigDesign(ctx: WastesContext, w?: WastesWorld): RigDesign {
-  const stock = ctx.rules.vehicles.rig;
-  return w?.rig.design ?? { model: stock.model, fittings: stock.fittings, weapons: stock.weapons };
-}
-
-/** The rig's numbers: as built, or with a game's working mods, or with the `mods` given. */
-export const rigStats = (
-  ctx: WastesContext,
-  w?: WastesWorld,
-  mods: string[] = w ? workingMods(w) : [],
-): VehicleStats => vehicleStats(ctx.data, ctx.rules.vehicles, { ...rigDesign(ctx, w), mods });
-
-/** Fuel units a day of driving burns: a tank for a vehicle the rig's size (Sam's call, Fuel). */
-export function rigDaily(ctx: WastesContext, w?: WastesWorld): number {
-  // Every chassis a rig can be built on is a ground vehicle with a size.
-  return ctx.content.fuel.tankUnits[rigStats(ctx, w).size as VehicleSize];
-}
-
-/** The rig's tank: a day of driving, or three with Supplementary Tanks (3.9.4). */
-export function rigTank(ctx: WastesContext, w?: WastesWorld, mods?: string[]): number {
-  return rigDaily(ctx, w) * rigStats(ctx, w, mods).tankDays;
-}
-
-/** The tank as built, every fitted mod counted: one out of upkeep still holds what it held. */
+/** The rig's chassis.ts helpers, by their older names. */
+export const factorySlots = (w: WastesWorld): Set<number> => factorySlotsOf(w.rig);
+export const fittedMods = (w: WastesWorld): string[] => fittedOf(w.rig);
+export const workingMods = (w: WastesWorld): string[] => workingOf(w, 'rig');
+export type RigDesign = Loadout;
+export const rigDesign = (ctx: WastesContext, w?: WastesWorld): Loadout => loadoutOf(ctx, w);
+export const rigStats = (ctx: WastesContext, w?: WastesWorld, mods?: string[]): VehicleStats =>
+  hostStats(ctx, w, 'rig', mods);
+export const rigDaily = (ctx: WastesContext, w?: WastesWorld): number => dailyOf(ctx, w);
+export const rigTank = (ctx: WastesContext, w?: WastesWorld, mods?: string[]): number =>
+  tankOf(ctx, w, 'rig', mods);
 export const fittedTank = (ctx: WastesContext, w: WastesWorld): number =>
-  rigTank(ctx, w, fittedMods(w));
+  fittedTankOf(ctx, w, 'rig');
 
 /** How far the crew sees, in hexes (Sam's call, Sight). */
 export const SIGHT = 2;

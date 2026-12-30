@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { aceOffers, buildAceMod } from '../../game/cwn/wastes/ace-mod.ts';
+import { hostOf, type VehicleRef } from '../../game/cwn/wastes/chassis.ts';
 import type { Payment } from '../../game/cwn/wastes/money.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { cueDone } from '../sound.ts';
@@ -14,17 +15,18 @@ interface AceProps {
   play: Play;
 }
 
-/** At a garage, the free mod an Ace Driver 2 can add to the rig, or swap (CWN 1.6.1). */
-export function AceModPicker({ ctx, world, play, pay }: AceProps & { pay: Payment }) {
+/** At a garage, the free mod an Ace Driver 2 can add to a vehicle, or swap (CWN 1.6.1). */
+export function AceModPicker(props: AceProps & { pay: Payment; target: VehicleRef }) {
+  const { ctx, world, play, pay, target } = props;
   const [id, setId] = useState('');
-  const offers = aceOffers(ctx, world);
+  const offers = aceOffers(ctx, world, target);
   const offer = offers.find((o) => o.mod.id === id) ?? offers.find((o) => !o.problem) ?? offers[0];
   if (!offer) return null;
   return (
     <div class="mod-bench">
       <p class="hint">
-        One mod for the rent alone, with no upkeep, working while its driver is in the crew. A week
-        changes it for another.
+        One mod to a vehicle for the rent alone, with no upkeep, working while its driver is aboard.
+        A week changes it for another.
       </p>
       <label>
         Free mod
@@ -46,10 +48,10 @@ export function AceModPicker({ ctx, world, play, pay }: AceProps & { pay: Paymen
           type="button"
           disabled={offer.problem !== null}
           onClick={() =>
-            play((w, rng) => cueDone(buildAceMod(ctx, w, offer.mod.id, pay, rng), 'coin'))
+            play((w, rng) => cueDone(buildAceMod(ctx, w, offer.mod.id, pay, rng, target), 'coin'))
           }
         >
-          {world.rig.ace ? 'Change to' : 'Add'} {offer.mod.name}
+          {hostOf(world, target).ace ? 'Change to' : 'Add'} {offer.mod.name}
         </button>
       </div>
     </div>

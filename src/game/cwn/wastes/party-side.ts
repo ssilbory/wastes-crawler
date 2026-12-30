@@ -9,7 +9,8 @@ import type { Combatant } from '../combat/types.ts';
 import { board, vehicleCombatant } from '../combat/vehicles.ts';
 import { possess } from '../combat/possession.ts';
 import { operatorSheet } from '../sheet.ts';
-import { fleetId, fleetName, fleetStats, rigFleet, rigHands } from './fleet.ts';
+import { brokenDownOf } from './chassis.ts';
+import { driven, fleetId, fleetName, fleetStats, rigFleet, rigHands } from './fleet.ts';
 import { effortLeft, strainRoom, usesOf } from './magic.ts';
 import { equipMagic } from './magic-gear.ts';
 import { ammo, onFoot, partyVehicle, present, presentGuards } from './party.ts';
@@ -29,10 +30,10 @@ type Fighters = Pick<WastesWorld, 'away' | 'encounter' | 'fleet' | 'rig'>;
 export function fleetInFight(w: Fighters & Pick<WastesWorld, 'crew'>): FleetVehicle[] {
   if (onFoot(w)) {
     const v = partyVehicle(w);
-    return v && v.hp > 0 ? [v] : [];
+    return v && v.hp > 0 && !brokenDownOf(v) ? [v] : [];
   }
   const here = new Set(present(w).map((o) => o.id));
-  return rigFleet(w).filter((v) => v.hp > 0 && v.driver !== null && here.has(v.driver));
+  return rigFleet(w).filter((v) => v.hp > 0 && driven(v) && here.has(v.driver as string));
 }
 
 /** Whether the rig is in a fight with the group being played: running, with someone at its wheel. */
@@ -53,11 +54,16 @@ function seat(w: WastesWorld, mounted: boolean): string | null {
   return rigFights(w) ? RIG : null;
 }
 
-/** A kept vehicle as a combatant, named for its model. */
-function fleetCombatant(ctx: WastesContext, v: FleetVehicle, band: Band): Combatant {
+/** A kept vehicle as a combatant, named for its model, with its guns and working mods. */
+function fleetCombatant(
+  ctx: WastesContext,
+  w: WastesWorld,
+  v: FleetVehicle,
+  band: Band,
+): Combatant {
   const car = vehicleCombatant(
     ctx.data,
-    fleetStats(ctx, v),
+    fleetStats(ctx, w, v),
     v.weapons,
     v.hp,
     fleetId(v),
@@ -96,7 +102,7 @@ function boardAll(ctx: WastesContext, w: WastesWorld, band: Band, ops: Combatant
   const vehicles: Combatant[] = [];
   let left = ops;
   for (const v of fleetInFight(w)) {
-    const car = fleetCombatant(ctx, v, band);
+    const car = fleetCombatant(ctx, w, v, band);
     const driver = left.find((o) => o.id === v.driver);
     const seats = onFoot(w) ? left : left.filter((o) => v.riders.includes(o.id));
     const aboard = driver

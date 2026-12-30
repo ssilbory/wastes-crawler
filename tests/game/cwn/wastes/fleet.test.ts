@@ -46,9 +46,10 @@ describe('a kept vehicle', () => {
       'the car',
       'fleet-vehicle-1',
     ]);
-    expect(fleetStats(calm, v)).toMatchObject({ hp: 30, crew: 5, size: 'medium' });
+    const w = convoy();
+    expect(fleetStats(calm, w, v)).toMatchObject({ hp: 30, crew: 5, size: 'medium' });
     expect(fleetDaily(calm, v)).toBe(calm.content.fuel.tankUnits.medium);
-    expect(fleetTank(calm, v)).toBe(calm.content.fuel.tankUnits.medium);
+    expect(fleetTank(calm, w, v)).toBe(calm.content.fuel.tankUnits.medium);
     expect([driven(v), driven({ ...v, driver: 'a' })]).toEqual([false, true]);
   });
 

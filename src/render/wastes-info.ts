@@ -2,15 +2,16 @@
 // rig first, then the land, a site and its services, a highway off the map, a wreck, and what a
 // scout saw.
 import type { WastesSite, WastesWorld } from '../data/schemas/cwn/index.ts';
+import { driveFuel } from '../game/cwn/wastes/convoy-fuel.ts';
 import { foesText } from '../game/cwn/wastes/groups.ts';
 import { route, viewOf } from '../game/cwn/wastes/map.ts';
 import { rigHex } from '../game/cwn/wastes/party.ts';
 import { siteAt } from '../game/cwn/wastes/sites.ts';
 import { paceOf } from '../game/cwn/wastes/travel.ts';
-import { rigDaily, type WastesContext } from '../game/cwn/wastes/world.ts';
+import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { wreckAt } from '../game/cwn/wastes/wrecks.ts';
 import { lowFuel } from '../game/cwn/wastes/low-fuel.ts';
-import { fuelForSteps, hexSteps } from '../rules/cwn/wastes.ts';
+import { hexSteps } from '../rules/cwn/wastes.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
 
 export interface HexInfo {
@@ -34,18 +35,20 @@ export function servicesOf(site: WastesSite): string[] {
   ];
 }
 
-/** The way there: hexes, eighths of the day, days, and, driving, fuel. */
+/** The way there: hexes, eighths of the day, days, and, driving, the fuel the group's vehicles burn. */
 function drive(ctx: WastesContext, w: WastesWorld, path: readonly Hex[] | null): string {
   const view = viewOf(ctx.content, w.map);
   if (!path) return 'No way there from here.';
-  const t = paceOf(ctx, w);
+  // Foes at the parked rig bring its crew into play, but it's the party that travels.
+  const going = w.away ? { ...w, encounter: null } : w;
+  const t = paceOf(ctx, going);
   const steps = path.reduce((n, x) => n + hexSteps(view.danger(x) === 'road', t), 0);
-  const fuel = fuelForSteps(rigDaily(ctx, w), steps, t.stepsPerDay);
+  const fuel = driveFuel(ctx, going, steps);
   const days = steps / t.stepsPerDay;
   const away = `${path.length} hex${path.length === 1 ? '' : 'es'} away: ${steps} eighths of`;
-  return w.away
-    ? `${away} walking (${days.toFixed(1)} days).`
-    : `${away} driving (${days.toFixed(1)} days), about ${fuel.toFixed(1)} fuel.`;
+  return fuel
+    ? `${away} driving (${days.toFixed(1)} days), about ${fuel.need.toFixed(1)} fuel.`
+    : `${away} walking (${days.toFixed(1)} days).`;
 }
 
 export function wastesHexInfo(

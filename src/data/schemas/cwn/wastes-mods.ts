@@ -16,7 +16,7 @@ export const ModProjectSchema = z.strictObject({
 });
 export type ModProject = z.infer<typeof ModProjectSchema>;
 
-/** Ace Driver 2's free mod on the rig: it works while its driver is in the crew. */
+/** Ace Driver 2's free mod on a vehicle: it works while its driver is aboard. */
 export const AceModSchema = z.strictObject({ mod: IdSchema, driver: IdSchema });
 export type AceMod = z.infer<typeof AceModSchema>;
 

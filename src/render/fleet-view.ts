@@ -1,10 +1,10 @@
 // The kept vehicles in words (docs/rules-adaptation.md, Chrome Wastes: Kept vehicles): each one's
 // state, its seats, and why a garage or the crew can't do something with it now.
 import type { FleetVehicle, Operator, WastesWorld } from '../data/schemas/cwn/index.ts';
+import { brokenDownOf, numberedName } from '../game/cwn/wastes/chassis.ts';
 import {
   abandonProblem,
   driven,
-  fleetName,
   fleetStats,
   fleetTank,
   groupOf,
@@ -13,13 +13,13 @@ import {
   towProblem,
 } from '../game/cwn/wastes/fleet.ts';
 import {
+  fleetPrice,
   mendPrice,
   mendProblem,
   repairPrice,
   repairProblem,
   saleProblem,
 } from '../game/cwn/wastes/fleet-garage.ts';
-import { ridePrice } from '../game/cwn/wastes/hideouts.ts';
 import { tenthDown } from '../game/cwn/wastes/fuel.ts';
 import { fleetInFight, rigFights } from '../game/cwn/wastes/party-side.ts';
 import { partyRides } from '../game/cwn/wastes/party.ts';
@@ -60,9 +60,11 @@ export interface FleetRow {
 const said = (why: string | null): string | null => why && sentence(why);
 
 /** Where a vehicle is, and how it moves. */
-function state(w: WastesWorld, v: FleetVehicle): string {
+export function vehicleState(w: WastesWorld, v: FleetVehicle): string {
   if (v.hp === 0) return 'disabled';
-  if (v.uid === w.away?.vehicle) return 'with the party';
+  const out = v.uid === w.away?.vehicle;
+  if (brokenDownOf(v)) return `broken down, ${out ? 'with the party' : 'towed'}`;
+  if (out) return 'with the party';
   return driven(v) ? 'driven' : 'towed';
 }
 
@@ -70,6 +72,7 @@ function state(w: WastesWorld, v: FleetVehicle): string {
 function seatsText(w: WastesWorld, v: FleetVehicle): string {
   const name = (id: string) => (w.crew.find((o) => o.id === id) as Operator).name;
   if (!v.driver) return 'No one drives it: it’s towed behind the convoy.';
+  if (brokenDownOf(v)) return `${name(v.driver)} drives it once it runs again.`;
   const riders = v.riders.map(name).join(', ');
   return `${name(v.driver)} drives${riders ? `, with ${riders} aboard` : ''}.`;
 }
@@ -77,8 +80,8 @@ function seatsText(w: WastesWorld, v: FleetVehicle): string {
 /** The crew's kept vehicles, with what each can have done to it now. */
 export function fleetRows(ctx: WastesContext, w: WastesWorld): FleetRow[] {
   return w.fleet.map((v) => {
-    const max = fleetStats(ctx, v).hp;
-    const name = fleetName(ctx, v);
+    const max = fleetStats(ctx, w, v).hp;
+    const name = numberedName(ctx, w, v);
     const blocked = busy(w);
     const where =
       v.uid === w.away?.vehicle
@@ -90,21 +93,26 @@ export function fleetRows(ctx: WastesContext, w: WastesWorld): FleetRow[] {
       key: v.uid,
       uid: v.uid,
       name,
-      line: `${name} · ${v.hp}/${max} HP · ${state(w, v)}`,
+      line: `${name} · ${v.hp}/${max} HP · ${vehicleState(w, v)}`,
       text: [
         `${v.hp}/${max} HP${v.hp === 0 ? ': disabled until a garage repairs it' : ''}.`,
-        `Fuel ${tenthDown(v.fuel).toFixed(1)}/${fleetTank(ctx, v)}${v.fault ? ', with a fault that burns double fuel' : ''}.`,
+        `Fuel ${tenthDown(v.fuel).toFixed(1)}/${fleetTank(ctx, w, v)}${v.fault ? ', with a fault that burns double fuel' : ''}.`,
+        ...(brokenDownOf(v)
+          ? [
+              'Broken down: a mod went a week without upkeep. It runs again once a tech keeps the mod up or it’s stripped.',
+            ]
+          : []),
         where,
         seatsText(w, v),
       ],
       driver: v.driver,
       riders: v.riders,
       picks: groupOf(w, v).map((o) => ({ id: o.id, name: o.name })),
-      seats: said(blocked ?? (v.hp === 0 ? `the ${name.toLowerCase()} is disabled` : null)),
-      ride: v.driver ? null : said(`the ${name.toLowerCase()} needs a driver first`),
+      seats: said(blocked ?? (v.hp === 0 ? `${theVehicle(ctx, v)} is disabled` : null)),
+      ride: v.driver ? null : said(`${theVehicle(ctx, v)} needs a driver first`),
       repair: { price: repairPrice(ctx, w, v), problem: said(repairProblem(ctx, w, v.uid)) },
       mend: { price: mendPrice(ctx, w, v), problem: said(mendProblem(ctx, w, v.uid)) },
-      sell: { price: ridePrice(ctx, v), problem: said(saleProblem(ctx, w, v.uid)) },
+      sell: { price: fleetPrice(ctx, w, v), problem: said(saleProblem(ctx, w, v.uid)) },
       leave: said(abandonProblem(w, v.uid)),
     };
   });
