@@ -12,7 +12,7 @@ import {
 } from '../../src/render/chase-view.ts';
 import { createRng } from '../../src/rules/rng.ts';
 import { nth } from '../game/cwn/combat/helpers.ts';
-import { kept, operator, tiny, tinyCtx } from '../game/cwn/wastes/helpers.ts';
+import { ctx as shipped, kept, operator, tiny, tinyCtx } from '../game/cwn/wastes/helpers.ts';
 
 // The chase screen's road strip (Sam's call, phase 9d; vendor/cwn-srd/ 2.6.2 Vehicle Chases).
 const bikers: WastesEncounter = {
@@ -55,6 +55,13 @@ describe('the chase scene', () => {
     expect(chaseScene(ctx, w)).toEqual(scene);
     w.encounter = { entry: RIDE, count: 1, hostile: true, scouted: true, caught: true };
     expect(chaseScene(ctx, w)).toMatchObject({ pursuers: [bike], band: 'far', caught: true });
+  });
+
+  it('fields a camp driven into as its one vehicle (Vehicle raids)', () => {
+    const w = newWastesWorld(shipped, [operator('a')], createRng('c'));
+    const raid = 'chrome-jackals-camp';
+    w.encounter = { entry: 0, count: 6, hostile: true, scouted: false, caught: true, raid };
+    expect(chaseScene(shipped, w)).toMatchObject({ pursuers: [bike], band: 'close', caught: true });
   });
 
   it('is nothing without a hostile encounter in vehicles', () => {

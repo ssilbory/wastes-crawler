@@ -1,10 +1,10 @@
 // The chase strip (Sam's call, phase 9d): the rig fleeing right along a road, each pursuer behind
 // it by range band (src/rules/cwn/bands.ts), moved by the chase's dice (vendor/cwn-srd/ 2.6.2
 // Vehicle Chases: those under the pace are lost, the rest catch up).
-import type { Vehicle, WastesEncounter, WastesWorld } from '../data/schemas/cwn/index.ts';
+import type { Vehicle, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { onFoot, partyVehicle, walking } from '../game/cwn/wastes/party.ts';
 import { fleetInFight } from '../game/cwn/wastes/party-side.ts';
-import { viewOf } from '../game/cwn/wastes/map.ts';
+import { encounterLine } from '../game/cwn/wastes/meetings.ts';
 import type { ChaseResult } from '../game/cwn/wastes/road.ts';
 import { rigDesign, type RigDesign, type WastesContext } from '../game/cwn/wastes/world.ts';
 import type { Band } from '../rules/cwn/bands.ts';
@@ -77,7 +77,7 @@ export function partyArt(ctx: WastesContext, w: WastesWorld): ChaseArt {
 export function chaseScene(ctx: WastesContext, w: WastesWorld): ChaseScene | null {
   const enc = w.encounter;
   if (!enc?.hostile || walking(w)) return null;
-  const line = viewOf(ctx.content, w.map).map.encounters[enc.entry] as WastesEncounter;
+  const line = encounterLine(ctx, w, enc);
   if (!line.ride) return null;
   const ride = vehicleArt(ctx, line.ride.model);
   const cars = fleetInFight(w).map((v) => vehicleArt(ctx, v.model));
@@ -85,7 +85,11 @@ export function chaseScene(ctx: WastesContext, w: WastesWorld): ChaseScene | nul
   return {
     rig: onFoot(w) ? (cars[0] as ChaseScene['rig']) : rigCar(ctx, rigDesign(ctx, w)),
     convoy: onFoot(w) ? [] : cars,
-    pursuers: Array.from({ length: enc.count }, () => ({ vehicle: ride.name, art: ride.art })),
+    // A camp driven into fields its one vehicle.
+    pursuers: Array.from({ length: enc.raid ? 1 : enc.count }, () => ({
+      vehicle: ride.name,
+      art: ride.art,
+    })),
     band: enc.scouted ? 'far' : 'close',
     caught: enc.caught,
   };

@@ -1,9 +1,10 @@
-// In and out of a raider camp, and its vehicle (docs/rules-adaptation.md, Raider camps).
+// In and out of a raider camp, and its vehicle (docs/rules-adaptation.md, Raider camps, Stolen
+// vehicles; vendor/cwn-srd/ 2.1.3 mission time, 2.3.1 skill checks).
 import type { Away, Ride, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { cwnSkillCheck } from '../../../rules/cwn/core.ts';
 import { byNight } from '../../../rules/cwn/raids.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { campName, hideoutAt, hideoutState, rideName } from '../wastes/hideouts.ts';
+import { campName, hideoutAt, hideoutState, rideName, vehicleLeft } from '../wastes/hideouts.ts';
 import { onFoot } from '../wastes/party.ts';
 import { busy } from '../wastes/sites.ts';
 import { driveHome, driveProblem } from '../wastes/ride-home.ts';
@@ -47,7 +48,7 @@ export function raidCamp(ctx: WastesContext, w: WastesWorld): string | null {
     hideout: h.id,
     alert: night ? 0 : r.dayAlert,
     pool: state.defendersLeft,
-    runnerAt: state.ran ? null : r.runnerRound,
+    runnerAt: vehicleLeft(state) ? r.runnerRound : null,
     ride: null,
   };
   enterCrawl(ctx, w, h.id, raid);

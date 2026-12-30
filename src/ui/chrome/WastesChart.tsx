@@ -267,7 +267,7 @@ export function WastesMarkers({
               </text>
             )}
             {c.rig && (
-              <text class="chart-name chart-rig-name" y={place ? 24 : 18}>
+              <text class="chart-name" y={place ? 24 : 18}>
                 Rig
               </text>
             )}

@@ -1,4 +1,5 @@
-// A camp's alert, patrols, bunks, and sneaking (rules-adaptation.md, Camp alert; CWN 2.1.3, 2.3.4).
+// A camp's alert, patrols, bunks, and sneaking (rules-adaptation.md, Camp alert; vendor/cwn-srd/
+// 2.1.3, 2.3.4).
 import type {
   CrawlFeature,
   Hideout,
@@ -17,7 +18,7 @@ import { foeName, foeSkill, groupSize } from '../wastes/meetings.ts';
 import { partyGuards } from '../wastes/party.ts';
 import { addLog, type WastesContext } from '../wastes/world.ts';
 import { findHideout } from './hideout-site.ts';
-import { featureKey, walkers, type Crawl, type Here } from './levels.ts';
+import { featureKey, walkers, type Crawl, type Here, type SiteState } from './levels.ts';
 
 export type Raid = NonNullable<Crawl['raid']>;
 type Fight = NonNullable<Crawl['fight']>;
@@ -207,7 +208,10 @@ export function strikeFirst(ctx: WastesContext, w: WastesWorld): string | null {
 export function slipPast(w: WastesWorld): string | null {
   const fight = w.crawl?.fight;
   if (!fight?.raid?.sneaked) return 'they’ve seen the party';
-  (w.crawl as Crawl).fight = null;
+  const crawl = w.crawl as Crawl;
+  crawl.fight = null;
+  // The sleepers slipped past aren't met again on that bunk.
+  if (fight.key) (w.sites[crawl.site] as SiteState).done.push(fight.key);
   addLog(
     w,
     fight.raid.kind === 'patrol' ? 'The patrol goes by.' : 'The party slips past the bunks.',

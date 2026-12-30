@@ -151,11 +151,18 @@ export const WastesWorldSchema = z.strictObject({
     .default({ beaten: [], ended: false }),
   /** Raider camps whose lead the crew has bought, by id. */
   leads: z.array(IdSchema).default([]),
-  /** Raider camps raided: taken, the defenders left, and whether their vehicle was driven off. */
+  /** Raider camps raided: taken, the defenders left, and what became of their vehicle. */
   hideouts: z
     .record(
       IdSchema,
-      z.strictObject({ taken: z.boolean(), defendersLeft: z.int().min(0), ran: z.boolean() }),
+      z.strictObject({
+        taken: z.boolean(),
+        defendersLeft: z.int().min(0),
+        /** Their vehicle was driven off. */
+        ran: z.boolean(),
+        /** Their vehicle was wrecked in a vehicle raid. */
+        wrecked: z.literal(true).optional(),
+      }),
     )
     .default({}),
   /** Each crawl site's state: its stocking, and what's been done there (keys of features, locks). */

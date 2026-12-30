@@ -4,6 +4,19 @@ import { DiceSchema, IdSchema } from '../common.ts';
 import { CrawlLootSchema, CrawlProfileSchema, CrawlSiteSchema } from './crawl.ts';
 import { WastesEncounterSchema } from './wastes-foes.ts';
 
+/**
+ * A vehicle raid's numbers: up to `aboard` defenders ride the camp's vehicle in round 1, with the
+ * rest of a first wave of `waveSize` on foot; then waves of `waveSize` every `waveEvery` rounds.
+ */
+export const DriveSchema = z.strictObject({
+  aboard: z.int().min(1),
+  waveSize: z.int().min(1),
+  waveEvery: z.int().min(1),
+  /** The most defenders who come out in one raid; all of them if not given. */
+  out: z.int().min(1).optional(),
+});
+export type Drive = z.infer<typeof DriveSchema>;
+
 /** A raider camp: one level drawn once from the world's seed, never restocked. */
 export const HideoutSchema = z.strictObject({
   id: IdSchema,
@@ -24,6 +37,8 @@ export const HideoutSchema = z.strictObject({
   defenders: z.int().min(1),
   /** The SRD vehicle parked inside. */
   vehicle: IdSchema,
+  /** How it meets a vehicle raid, if not by its depth's numbers (RaidRulesSchema). */
+  drive: DriveSchema.optional(),
   /** Dollars a lead to it costs before the map's markup. */
   lead: z.int().min(1),
   /** What the crew takes when the camp falls. */
@@ -50,6 +65,14 @@ export const RaidRulesSchema = z.strictObject({
   waves: z.strictObject({ size: z.int().min(1), every: z.int().min(1) }),
   /** The round a defender drives the vehicle off at, at full alert. */
   runnerRound: z.int().min(1),
+  /**
+   * A vehicle raid's numbers by depth, from 0, in a plain game and with magic on, for a camp with
+   * none of its own.
+   */
+  drive: z.strictObject({
+    plain: z.array(DriveSchema).min(1),
+    magic: z.array(DriveSchema).min(1),
+  }),
   /** The Fix or Sneak check to take the vehicle. */
   vehicleCheck: z.int().min(6).max(14),
   /** Minutes the try takes: hotwiring a car is a minute (2.1.3). */

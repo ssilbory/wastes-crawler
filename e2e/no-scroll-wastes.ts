@@ -70,6 +70,23 @@ export async function walkMap(page: Page): Promise<void> {
   await button(page, 'Run').click();
   await expect(button(page, /^(Fight|Drive on)$/)).toBeVisible();
   await expectNoScroll(page, 'a chase, run');
+
+  // Beside the Saltmen's fort at 12,9 on the Deep Wastes, its lead bought: the card for driving in.
+  await editWorld(
+    page,
+    "w.encounter = null; w.position = { col: 12, row: 10 }; w.leads = [...w.leads, 'saltmen-fort'];",
+  );
+  await button(page, 'Here').click();
+  await page
+    .getByRole('dialog', { name: 'Here' })
+    .getByRole('button', { name: 'Drive in…' })
+    .click();
+  const driveIn = page.getByRole('dialog', { name: 'Drive in' });
+  await expect(driveIn).toBeVisible();
+  await expectNoScroll(page, 'the Drive in card');
+  await expect(driveIn.getByText(/the crew wins \d+%/)).toBeAttached({ timeout: 20_000 });
+  await expectNoScroll(page, 'the Drive in card, its odds weighed');
+  await page.keyboard.press('Escape');
 }
 
 const BOSS = `

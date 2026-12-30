@@ -1,4 +1,5 @@
 // Raid numbers on the CWN SRD (vendor/cwn-srd/), with Sam's calls (rules-adaptation.md).
+import type { Drive, RaidRules } from '../../data/schemas/cwn/index.ts';
 
 /** The highest alert: the whole camp is up and coming. */
 export const FULL_ALERT = 3;
@@ -9,7 +10,7 @@ export const byNight = (steps: number, nightStep: number): boolean => steps >= n
 /** The alert after something rouses the camp. */
 export const roused = (alert: number): number => Math.min(FULL_ALERT, alert + 1);
 
-/** 2.3.1: a stirring camp is a hostile circumstance, -1 to Sneak; awake, it's a fight anyway. */
+/** 2.3.1: a stirring camp is a hostile circumstance, -1 to Sneak; awake, sneaking is at +0. */
 export const sneakModifier = (alert: number): number => (alert === 1 ? -1 : 0);
 
 /** 2.4.2.2: only a camp not yet awake can be caught unawares by a party it hasn't seen. */
@@ -25,6 +26,33 @@ export function waves(
   for (let left = pool, i = 0; left > 0; left -= size, i++)
     out.push({ round: 1 + i * every, count: Math.min(size, left) });
   return out;
+}
+
+/** A depth's vehicle raid numbers (Sam's calls), or the last depth's for deeper camps. */
+export function driveAt(drive: RaidRules['drive'], world: 'plain' | 'magic', depth: number): Drive {
+  const byDepth = drive[world];
+  return byDepth[Math.min(depth, byDepth.length - 1)] as Drive;
+}
+
+/**
+ * A vehicle raid's foes (2.4.8; Sam's call): round 1, the camp's vehicle with up to `aboard`
+ * defenders, no more than it seats, and the rest of the first wave on foot; later waves on foot.
+ */
+export function driveWaves(
+  pool: number,
+  seats: number,
+  drive: Drive,
+): { aboard: number; foot: { round: number; count: number }[] } {
+  const aboard = Math.min(drive.aboard, seats, pool);
+  const first = Math.min(pool, Math.max(aboard, drive.waveSize));
+  const later = waves(pool - first, drive.waveSize, drive.waveEvery).map((w) => ({
+    round: w.round + drive.waveEvery,
+    count: w.count,
+  }));
+  return {
+    aboard,
+    foot: [...(first > aboard ? [{ round: 1, count: first - aboard }] : []), ...later],
+  };
 }
 
 /** A stolen vehicle's hit points: tenths of its maximum, rounded up, at least 1 (3.9.1). */

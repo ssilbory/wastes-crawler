@@ -26,6 +26,7 @@
     "chrome:fights": "tsx tools/chrome-fights.ts",
     "chrome:sites": "tsx tools/chrome-sites.ts",
     "raids": "tsx tools/raids.ts",
+    "vehicle-raids": "tsx tools/vehicle-raids.ts",
     "factions": "tsx tools/factions.ts",
     "playtest": "tsx tools/playtest.ts",
     "walk": "playwright test --config e2e/walk/playwright.config.ts",

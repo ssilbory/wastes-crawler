@@ -2,7 +2,9 @@
 // Encounters): the check on entering a hex, the map's table, and a reaction roll (CWN 5.1.0).
 import type {
   Creature,
+  Encounter,
   GroupCount,
+  Hideout,
   WastesEncounter,
   WastesRoadLine,
   WastesWorld,
@@ -11,8 +13,10 @@ import { cwnReaction } from '../../../rules/cwn/core.ts';
 import { encounterCheck, weightedPick } from '../../../rules/cwn/wastes.ts';
 import type { Hex } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
+import { findHideout } from '../crawl/hideout-site.ts';
 import { operatorSheet } from '../sheet.ts';
 import { groupKeys, groupText, rollGroup } from './groups.ts';
+import { hideoutState, vehicleLeft } from './hideouts.ts';
 import { noteMet } from './known-foes.ts';
 import { viewOf } from './map.ts';
 import { present } from './party.ts';
@@ -28,6 +32,26 @@ export const foeSkill = (ctx: WastesContext, e: { id: string }): number =>
 /** The lines of foes the map's encounters draw on. */
 export const tableOf = (ctx: WastesContext, w: WastesWorld) =>
   viewOf(ctx.content, w.map).map.encounters;
+
+/** The camp a vehicle raid drove into, or null for a meeting on the road. */
+export const raidedCamp = (ctx: WastesContext, enc: Pick<Encounter, 'raid'>): Hideout | null =>
+  enc.raid ? (findHideout(ctx, enc.raid)?.hideout ?? null) : null;
+
+/**
+ * The line of foes an encounter is: the table's, or for a vehicle raid the camp's defenders with
+ * its vehicle as their ride, if it's still there (Vehicle raids).
+ */
+export function encounterLine(
+  ctx: WastesContext,
+  w: WastesWorld,
+  enc: Pick<Encounter, 'entry' | 'raid'>,
+): WastesRoadLine {
+  const camp = raidedCamp(ctx, enc);
+  if (!camp) return tableOf(ctx, w)[enc.entry] as WastesRoadLine;
+  // Its vehicle driven off or wrecked, the camp is on foot.
+  if (!vehicleLeft(hideoutState(w, camp))) return { ...camp.foes };
+  return { ...camp.foes, ride: { model: camp.vehicle, fittings: [], weapons: [], crew: 1 } };
+}
 
 /** The encounter check for a hex: -1 for none, else the table line met. */
 export function rollEncounter(ctx: WastesContext, w: WastesWorld, h: Hex, rng: Rng): number {

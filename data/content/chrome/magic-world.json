@@ -1840,6 +1840,7 @@
           },
           "defenders": 9,
           "vehicle": "motorcycle",
+          "drive": { "aboard": 1, "waveSize": 2, "waveEvery": 3 },
           "lead": 100,
           "loot": {
             "bullets": {
@@ -1962,6 +1963,7 @@
           },
           "defenders": 9,
           "vehicle": "car",
+          "drive": { "aboard": 5, "waveSize": 1, "waveEvery": 2 },
           "lead": 100,
           "loot": {
             "bullets": {
@@ -2084,6 +2086,7 @@
           },
           "defenders": 9,
           "vehicle": "car",
+          "drive": { "aboard": 1, "waveSize": 4, "waveEvery": 2 },
           "lead": 100,
           "loot": {
             "bullets": {
@@ -3171,6 +3174,7 @@
           },
           "defenders": 10,
           "vehicle": "car",
+          "drive": { "aboard": 4, "waveSize": 2, "waveEvery": 2 },
           "lead": 200,
           "loot": {
             "bullets": {
@@ -3293,6 +3297,7 @@
           },
           "defenders": 10,
           "vehicle": "truck",
+          "drive": { "aboard": 2, "waveSize": 2, "waveEvery": 4, "out": 7 },
           "lead": 200,
           "loot": {
             "bullets": {
@@ -3415,6 +3420,7 @@
           },
           "defenders": 10,
           "vehicle": "car",
+          "drive": { "aboard": 4, "waveSize": 2, "waveEvery": 2 },
           "lead": 200,
           "loot": {
             "bullets": {
@@ -4541,6 +4547,7 @@
           },
           "defenders": 14,
           "vehicle": "truck",
+          "drive": { "aboard": 2, "waveSize": 2, "waveEvery": 3, "out": 10 },
           "lead": 300,
           "loot": {
             "bullets": {
@@ -4667,6 +4674,7 @@
           },
           "defenders": 14,
           "vehicle": "truck",
+          "drive": { "aboard": 2, "waveSize": 2, "waveEvery": 3, "out": 10 },
           "lead": 300,
           "loot": {
             "bullets": {
@@ -4793,6 +4801,7 @@
           },
           "defenders": 14,
           "vehicle": "apc",
+          "drive": { "aboard": 6, "waveSize": 6, "waveEvery": 3 },
           "lead": 300,
           "loot": {
             "bullets": {
