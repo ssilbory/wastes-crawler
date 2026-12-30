@@ -6,7 +6,8 @@ import type { Rng } from '../../../rules/rng.ts';
 import { syncJobs } from '../jobs/progress.ts';
 import { partWithFreed } from './captives.ts';
 import { footFuelMost } from './fuel.ts';
-import { addRide, fleetStats, seat, theVehicle, unseat } from './fleet.ts';
+import { brokenDownOf, seatsWith } from './chassis.ts';
+import { addRide, brokenText, seat, theVehicle, unseat } from './fleet.ts';
 import { guardsOf, needsRig, party } from './party.ts';
 import { driveScore } from './party-side.ts';
 import { operatorCombatant } from '../combat/setup.ts';
@@ -30,6 +31,20 @@ export function evenShare(w: WastesWorld, stay: readonly string[]): number {
   return Math.floor((w.stash.bullets * going) / w.crew.length);
 }
 
+/** How many a kept vehicle seats with everyone but these gone out in it. */
+export const partySeats = (
+  ctx: WastesContext,
+  w: WastesWorld,
+  uid: string,
+  stay: readonly string[],
+): number =>
+  seatsWith(
+    ctx,
+    w,
+    uid,
+    w.crew.map((o) => o.id).filter((id) => !stay.includes(id)),
+  );
+
 /** Why the crew can't leave the rig this way now, or null. */
 export function leaveProblem(
   ctx: WastesContext,
@@ -47,8 +62,9 @@ export function leaveProblem(
   const v = vehicle === null ? null : w.fleet.find((x) => x.uid === vehicle);
   if (v === undefined) return 'there’s no such vehicle';
   if (v?.hp === 0) return `${theVehicle(ctx, v)} is disabled: a garage repairs it`;
+  if (v && brokenDownOf(v)) return brokenText(ctx, v);
   const goers = [...w.crew, ...guardsOf(w)].filter((x) => !stay.includes(x.id)).length;
-  const seats = v && fleetStats(ctx, w, v).crew;
+  const seats = v && partySeats(ctx, w, v.uid, stay);
   if (v && goers > (seats as number)) return `${theVehicle(ctx, v)} seats ${seats}`;
   const most = v ? w.rig.spare : Math.min(w.rig.spare, footFuelMost(ctx, w, stay));
   return fuel >= 0 && fuel <= most ? null : `take from 0 to ${most} fuel`;

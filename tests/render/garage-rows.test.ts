@@ -54,7 +54,7 @@ describe('a garage’s rows for a kept vehicle', () => {
     carOf(w).mods = ['engine-1'];
     const rows = garageRows(tinyCtx, w, 'vehicle-1');
     expect(rows[0]).toMatchObject({
-      line: 'On the car: Engine I · kept up',
+      line: 'On Car 1: Engine I · kept up',
       does: { kind: 'strip', id: 'engine-1', problem: null },
     });
     const chassis = rows.find((r) => r.key === 'build-chassis-1');
@@ -74,8 +74,8 @@ describe('a garage’s rows for a kept vehicle', () => {
     const w = convoy();
     carOf(w).ace = { mod: 'chassis-1', driver: 'a' };
     const ace = () => garageRows(tinyCtx, w, 'vehicle-1').find((r) => r.key === 'ace-fitted');
-    expect(ace()?.line).toBe('On the car: Chassis I · not working: a isn’t aboard');
+    expect(ace()?.line).toBe('On Car 1: Chassis I · not working: a isn’t aboard');
     carOf(w).driver = 'a';
-    expect(ace()?.line).toBe('On the car: Chassis I · a’s free mod, no upkeep');
+    expect(ace()?.line).toBe('On Car 1: Chassis I · a’s free mod, no upkeep');
   });
 });

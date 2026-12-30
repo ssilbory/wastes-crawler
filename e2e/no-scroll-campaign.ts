@@ -13,10 +13,10 @@ const ROWS: Record<string, string | RegExp> = {
   Doc: /^Mod Jin Park/,
 };
 
-/** Three kept vehicles: a car with a mod, a driver, and riders, a towed motorcycle, and a wreck. */
+/** Three kept vehicles: a car with a mod, a driver, and riders, a broken-down motorcycle, and a wreck. */
 const FLEET = `
-  const kept = (uid, model, hp, driver, riders, mods = []) => ({ uid, model, hp, fuel: 2, fault: true, driver, riders, fittings: [], weapons: [], mods, backlog: {} });
-  w.fleet = [kept('vehicle-1', 'car', 9, w.crew[1].id, [w.crew[2].id, w.crew[3].id], ['engine-1']), kept('vehicle-2', 'motorcycle', 10, null, []), kept('vehicle-3', 'car', 0, null, [])];
+  const kept = (uid, model, hp, driver, riders, mods = [], backlog = {}) => ({ uid, model, hp, fuel: 2, fault: true, driver, riders, fittings: [], weapons: [], mods, backlog });
+  w.fleet = [kept('vehicle-1', 'car', 9, w.crew[1].id, [w.crew[2].id, w.crew[3].id], ['engine-1']), kept('vehicle-2', 'motorcycle', 10, w.crew[6].id, [], ['engine-1'], { 'engine-1': 9 }), kept('vehicle-3', 'car', 0, null, [])];
 `;
 
 /** A list, its first row, and the row that has the most to show. */
@@ -52,8 +52,11 @@ async function walkFleetGarage(page: Page) {
   const pick = page.getByRole('combobox', { name: 'Vehicle to work on' });
   await pick.selectOption({ label: 'Car 1 · driven' });
   await walkList(page, page, 'Garage tab, a kept car', /^Build: Chassis I/);
+  await pick.selectOption({ label: 'Motorcycle · broken down, towed' });
+  await walkList(page, page, 'Garage tab, a motorcycle', /^On the motorcycle: Engine I/);
   await page.getByRole('button', { name: 'Vehicles · 3', exact: true }).click();
-  await walkList(page, page, 'Vehicles on the Garage tab', /^Car · 9\/30 HP · driven/);
+  await walkList(page, page, 'Vehicles on the Garage tab', /^Car 1 · 9\/30 HP · driven/);
+  await walkList(page, page, 'a broken-down vehicle', /^Motorcycle · 10\/10 HP · broken down/);
 }
 
 /** The town and crew pages with sixteen crew and over 80 items, then the bar with six. */

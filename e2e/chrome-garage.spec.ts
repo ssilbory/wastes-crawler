@@ -49,7 +49,7 @@ test('shows installed mods through damage, camp repairs and stripping', async ({
   await openTab(page, 'Rig');
   const sheet = page.getByRole('region', { name: 'The rig' });
   const truck = sheet.getByRole('img', { name: 'Truck side view' });
-  const mods = page.getByRole('region', { name: 'Rig mods' });
+  const mods = page.getByRole('region', { name: 'Vehicle mods' });
   const inGarage = mods.getByRole('img', { name: 'Truck side view' });
   await expect(sheet.locator('.rig-view')).toHaveScreenshot('truck-desktop.png');
   expect(await pixels(truck)).toBe(stock);
@@ -129,7 +129,7 @@ test('builds and strips a mod on a kept car, apart from the rig', async ({ page 
   await page.reload();
   await button('Crew and rig').click();
   await openTab(page, 'Garage');
-  const mods = page.getByRole('region', { name: 'Rig mods' });
+  const mods = page.getByRole('region', { name: 'Vehicle mods' });
   const pick = mods.getByRole('combobox', { name: 'Vehicle to work on' });
   await expect(pick.locator('option')).toHaveText(['The rig', 'Car · towed']);
   await pick.selectOption({ label: 'Car · towed' });

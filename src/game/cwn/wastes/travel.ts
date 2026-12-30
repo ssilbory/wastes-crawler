@@ -17,7 +17,7 @@ import { addLog, explore, type WastesContext } from './world.ts';
 import { fuelPrice, fuelSpace, noRoomForFuel, storeFuel } from './fuel.ts';
 import { needsRig, onFoot, partyVehicle, walking } from './party.ts';
 import { burnHex, hexShort } from './convoy-fuel.ts';
-import { driven, rigFleet, theVehicle, towProblem } from './fleet.ts';
+import { brokenText, driven, rigFleet, theVehicle, towProblem } from './fleet.ts';
 import { blocked, passDay } from './day.ts';
 import { heldAt, rigBarred } from './hideouts.ts';
 import { spendNight } from './night.ts';
@@ -42,8 +42,7 @@ export function rigStopped(ctx: WastesContext, w: WastesWorld): string | null {
   const v = partyVehicle(w);
   if (v && onFoot(w)) {
     if (v.hp === 0) return `${theVehicle(ctx, v)} is disabled: leave it behind to go on on foot`;
-    if (brokenDown(w, v.uid))
-      return `${theVehicle(ctx, v)} has broken down: a mod went a week without upkeep`;
+    if (brokenDown(w, v.uid)) return brokenText(ctx, v);
     return v.driver ? null : `the party needs someone at the wheel of ${theVehicle(ctx, v)}`;
   }
   if (w.rig.hp === 0) {

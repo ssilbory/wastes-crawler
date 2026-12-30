@@ -30,7 +30,7 @@ function VehiclePick(props: {
   onChange: (ref: VehicleRef) => void;
 }) {
   return (
-    <label>
+    <label class="garage-pick">
       <span>Work on</span>
       <select
         aria-label="Vehicle to work on"
@@ -82,9 +82,9 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
   return (
     <section
       class={`panel wastes-panel ${cars ? 'rig-fleet' : 'rig-garage'}`}
-      aria-label={cars ? 'Kept vehicles' : 'Rig mods'}
+      aria-label={cars ? 'Kept vehicles' : 'Vehicle mods'}
     >
-      <h2 class="sr-only">{cars ? 'Kept vehicles' : 'Rig mods'}</h2>
+      <h2 class="sr-only">{cars ? 'Kept vehicles' : 'Vehicle mods'}</h2>
       {!cars && (
         <InstalledVehicle
           ctx={ctx}
@@ -106,7 +106,11 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
         {!cars && world.fleet.length > 0 && (
           <VehiclePick ctx={ctx} world={world} value={target} onChange={setPicked} />
         )}
-        {!cars && <span>{world.stash.components} special components</span>}
+        {!cars && (
+          <span class="garage-parts">
+            {world.stash.components} <span>special </span>components
+          </span>
+        )}
         {blocked && !cars ? (
           <span class="hint">{blocked}</span>
         ) : garage ? (
@@ -125,7 +129,7 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
         <FleetPanel ctx={ctx} world={world} play={play} pay={pay} onMods={openMods} />
       ) : (
         <ListDetail
-          label="Rig mods"
+          label="Vehicle mods"
           items={garageRows(ctx, world, target)}
           empty="No mods yet."
           note="Each tech keeps up Int + Con + 3 × Fix mods they could build, the vehicles' and the crew's gear together; a Tinker keeps up twice as many, and factory-fitted mods need no upkeep. A mod without upkeep stops working, and a week without stops the vehicle."

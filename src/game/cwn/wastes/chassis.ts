@@ -43,13 +43,28 @@ export const hostOf = (w: Pick<WastesWorld, 'fleet' | 'rig'>, ref: VehicleRef): 
 export const modelOf = (ctx: WastesContext, v: Pick<FleetVehicle, 'model'>): Vehicle =>
   ctx.data.vehicles.find((x) => x.id === v.model) as Vehicle;
 
+/** A vehicle's name mid-sentence: "car", but "APC". */
+export const midSentence = (name: string): string =>
+  name === name.toUpperCase() ? name : name.toLowerCase();
+
 /** A kept vehicle's name mid-sentence: "the car". */
 export const theVehicle = (ctx: WastesContext, v: Pick<FleetVehicle, 'model'>): string =>
-  `the ${modelOf(ctx, v).name.toLowerCase()}`;
+  `the ${midSentence(modelOf(ctx, v).name)}`;
 
-/** A vehicle's name mid-sentence: "the rig", "the car". */
-export const hostName = (ctx: WastesContext, w: Kept, ref: VehicleRef): string =>
-  ref === 'rig' ? 'the rig' : theVehicle(ctx, kept(w, ref));
+/** A kept vehicle's name, numbered when the crew has more of its model: "Car 2". */
+export function numberedName(ctx: WastesContext, w: Kept, v: FleetVehicle): string {
+  const same = w.fleet.filter((x) => x.model === v.model);
+  const { name } = modelOf(ctx, v);
+  return same.length > 1 ? `${name} ${same.indexOf(v) + 1}` : name;
+}
+
+/** A vehicle's name mid-sentence: "the rig", "the car", or "Car 2" when there are more of them. */
+export function hostName(ctx: WastesContext, w: Kept, ref: VehicleRef): string {
+  if (ref === 'rig') return 'the rig';
+  const v = kept(w, ref);
+  const name = numberedName(ctx, w, v);
+  return name === modelOf(ctx, v).name ? theVehicle(ctx, v) : name;
+}
 
 /** The rig as the crew built it, or the stock rig (Sam's call, 9c); a kept vehicle as it is. */
 export function loadoutOf(
@@ -84,8 +99,16 @@ export const fittedOf = (h: Pick<ModHost, 'ace' | 'mods'>): string[] => [
   ...(h.ace ? [h.ace.mod] : []),
 ];
 
-/** Who sits in a kept vehicle: its driver and riders, and no one while it's towed. */
-const seatsOf = (v: FleetVehicle): string[] => (v.driver ? [v.driver, ...v.riders] : []);
+/** 2.8.3: a mod a week without upkeep stops the vehicle it's on. */
+export const brokenDownOf = (h: Pick<ModHost, 'backlog'>): boolean =>
+  Object.values(h.backlog).some((d) => d >= ITEM_FAILS_AFTER_DAYS);
+
+/** Whether a kept vehicle runs under its own power: someone at the wheel, and not broken down. */
+export const driven = (v: FleetVehicle): boolean => v.driver !== null && !brokenDownOf(v);
+
+/** Who rides in a kept vehicle: its driver and riders, and no one while it's towed. */
+export const ridersOf = (v: FleetVehicle): string[] =>
+  driven(v) ? [v.driver as string, ...v.riders] : [];
 
 /**
  * The operators aboard a vehicle, by id: in the rig, those with it but in no kept vehicle's seat;
@@ -93,8 +116,8 @@ const seatsOf = (v: FleetVehicle): string[] => (v.driver ? [v.driver, ...v.rider
  */
 export function aboardOf(w: WastesWorld, ref: VehicleRef): string[] {
   if (ref === w.away?.vehicle) return party(w).map((o) => o.id);
-  if (ref !== 'rig') return seatsOf(kept(w, ref));
-  const seated = new Set(w.fleet.filter((v) => v.uid !== w.away?.vehicle).flatMap(seatsOf));
+  if (ref !== 'rig') return ridersOf(kept(w, ref));
+  const seated = new Set(w.fleet.filter((v) => v.uid !== w.away?.vehicle).flatMap(ridersOf));
   return rigCrew(w).flatMap((o) => (seated.has(o.id) ? [] : [o.id]));
 }
 
@@ -103,11 +126,15 @@ export function aboardOf(w: WastesWorld, ref: VehicleRef): string[] {
  * Ace Driver 2's free one while its driver is aboard (1.6.1; Sam's call). The backlog names built
  * mods only, so a factory copy of a backlogged id still works.
  */
-export function workingOf(w: WastesWorld, ref: VehicleRef): string[] {
+export function workingOf(
+  w: WastesWorld,
+  ref: VehicleRef,
+  aboard: readonly string[] = aboardOf(w, ref),
+): string[] {
   const h = hostOf(w, ref);
   const factory = factorySlotsOf(h);
   const built = h.mods.filter((m, i) => factory.has(i) || !(m in h.backlog));
-  return h.ace && aboardOf(w, ref).includes(h.ace.driver) ? [...built, h.ace.mod] : built;
+  return h.ace && aboard.includes(h.ace.driver) ? [...built, h.ace.mod] : built;
 }
 
 /** A vehicle's numbers: as built, or with a game's working mods, or with the `mods` given. */
@@ -117,6 +144,14 @@ export const hostStats = (
   ref: VehicleRef = 'rig',
   mods: string[] = w ? workingOf(w, ref) : [],
 ): VehicleStats => vehicleStats(ctx.data, ctx.rules.vehicles, { ...loadoutOf(ctx, w, ref), mods });
+
+/** How many a vehicle seats with these operators aboard, whose Ace Driver works its free mod. */
+export const seatsWith = (
+  ctx: WastesContext,
+  w: WastesWorld,
+  ref: VehicleRef,
+  aboard: readonly string[],
+): number => hostStats(ctx, w, ref, workingOf(w, ref, aboard)).crew;
 
 /** Fuel units a day of driving burns: a tank for a vehicle its size (Sam's call, Fuel). */
 export const dailyOf = (ctx: WastesContext, w?: WastesWorld, ref: VehicleRef = 'rig'): number =>
@@ -133,7 +168,3 @@ export const tankOf = (
 /** The tank as built, every fitted mod counted: one out of upkeep still holds what it held. */
 export const fittedTankOf = (ctx: WastesContext, w: WastesWorld, ref: VehicleRef): number =>
   tankOf(ctx, w, ref, fittedOf(hostOf(w, ref)));
-
-/** 2.8.3: a mod a week without upkeep stops the vehicle it's on. */
-export const brokenDownOf = (h: Pick<ModHost, 'backlog'>): boolean =>
-  Object.values(h.backlog).some((d) => d >= ITEM_FAILS_AFTER_DAYS);

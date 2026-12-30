@@ -48,7 +48,7 @@ function Seats(props: { ctx: WastesContext; row: FleetRow; play: Play }) {
         <label key={p.id} class="fleet-seat">
           <input
             type="checkbox"
-            aria-label={`Rides in the ${row.name.toLowerCase()}: ${p.name}`}
+            aria-label={`Rides in ${row.name}: ${p.name}`}
             disabled={blocked !== null}
             checked={row.riders.includes(p.id)}
             onChange={(e) => {

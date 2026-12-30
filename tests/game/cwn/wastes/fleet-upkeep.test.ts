@@ -56,7 +56,7 @@ describe('kept vehicles’ mod upkeep (CWN 2.8.3; Sam’s calls)', () => {
     (w.fleet[1] as WastesWorld['fleet'][number]).mods = ['chassis-1'];
     carOf(w).driver = 'a';
     expect(leaveRig(tinyCtx, w, { stay: ['b'], vehicle: 'vehicle-1' })).toBeNull();
-    expect(keepers(w)).toEqual(['Engine I on the car: a', 'Chassis I on the car: b']);
+    expect(keepers(w)).toEqual(['Engine I on Car 1: a', 'Chassis I on Car 2: b']);
   });
 
   it('counts days without, and a week without breaks the vehicle down: it’s towed', () => {

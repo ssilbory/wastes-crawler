@@ -5,7 +5,7 @@ import { leaveRig } from '../../src/game/cwn/wastes/leave.ts';
 import { newWastesWorld } from '../../src/game/cwn/wastes/world.ts';
 import { hexKey } from '../../src/rules/hex.ts';
 import { createRng } from '../../src/rules/rng.ts';
-import { operator, tiny, tinyCtx } from '../game/cwn/wastes/helpers.ts';
+import { kept, operator, tiny, tinyCtx } from '../game/cwn/wastes/helpers.ts';
 
 // What the side panel says of a hex on the wastes map (Sam's call: hex info, phase 9b).
 const fresh = () => {
@@ -49,6 +49,19 @@ describe('hex info', () => {
       '1 hex away: 4 eighths of walking (0.5 days).',
       'The rig is parked here.',
     ]);
+    const foes = { entry: 0, count: 1, hostile: true, scouted: false, caught: false };
+    w.encounter = { ...foes, group: 'rig' };
+    expect(line(3)[0]).toBe('1 hex away: 4 eighths of walking (0.5 days).');
+  });
+
+  it('counts every driven vehicle’s fuel, and a party’s own when it’s out in one', () => {
+    const w = fresh();
+    w.crew = [operator('a'), operator('b')];
+    w.fleet = [{ ...kept({ model: 'car', hp: 30, fuel: 5, fault: false }), driver: 'a' }];
+    const line = () => wastesHexInfo(tinyCtx, w, { col: 3, row: 1 }).lines[0];
+    expect(line()).toBe('2 hexes away: 2 eighths of driving (0.3 days), about 3.8 fuel.');
+    expect(leaveRig(tinyCtx, w, { stay: ['b'], vehicle: 'vehicle-1' })).toBeNull();
+    expect(line()).toBe('2 hexes away: 2 eighths of driving (0.3 days), about 1.3 fuel.');
   });
 
   it('marks impassable land, exits, danger, and what a scout saw', () => {

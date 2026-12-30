@@ -177,6 +177,10 @@ describe('a party out in a kept vehicle', () => {
     expect(guardSide(ctx, w, 'close', true).map((c) => c.aboard)).toEqual(['fleet-vehicle-1']);
     expect(passengerSide(ctx, w, 'close', true)).toEqual([]);
     expect(guardSide(ctx, w, 'close', false).map((c) => c.aboard)).toEqual([null]);
+    Object.assign(nth(w.fleet, 0), { mods: ['engine-1'], backlog: { 'engine-1': 7 } });
+    expect(chase(ctx, w, createRng('x'))).toBe(
+      'the car has broken down: a mod went a week without upkeep',
+    );
     nth(w.fleet, 0).hp = 0;
     expect(guardSide(ctx, w, 'close', true).map((c) => c.aboard)).toEqual([null]);
     expect(chase(ctx, w, createRng('x'))).toBe('the party’s vehicle is disabled');

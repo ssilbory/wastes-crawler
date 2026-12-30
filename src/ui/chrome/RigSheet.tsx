@@ -10,6 +10,7 @@ import {
   fittedTank,
   type WastesContext,
 } from '../../game/cwn/wastes/world.ts';
+import { aceIdle } from '../../render/garage-rows.ts';
 import { rigReason } from '../../render/split-view.ts';
 import { lowFuelWarning } from '../../render/wastes-info.ts';
 import { useMedia } from '../media.ts';
@@ -104,10 +105,8 @@ export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
           ))}
           {w.rig.ace && (
             <li>
-              {mod(w.rig.ace.mod)}{' '}
-              {w.crew.some((o) => o.id === w.rig.ace?.driver)
-                ? '(an Ace Driver’s free mod, no upkeep)'
-                : '(not working: its Ace Driver is gone)'}
+              {mod(w.rig.ace.mod)} (
+              {aceIdle(w, 'rig', w.rig.ace.driver) ?? 'an Ace Driver’s free mod, no upkeep'})
             </li>
           )}
         </ul>

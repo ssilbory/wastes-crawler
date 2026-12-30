@@ -117,10 +117,10 @@ describe('a garage’s mods on a kept vehicle (CWN 2.8.2, 3.9.4)', () => {
     v.driver = 'a';
     v.riders = ['b', 'c', 'd', 'e', 'f'];
     expect(seatsProblem(tinyCtx, w, [], 'vehicle-1')).toBe(
-      '6 ride in the car, and it would seat 5',
+      '6 have seats in the car, and it would seat 5: take a rider out first',
     );
     expect(rigStripProblem(tinyCtx, w, 'extra-seating', 'vehicle-1')).toBe(
-      '6 ride in the car, and it would seat 5',
+      '6 have seats in the car, and it would seat 5: take a rider out first',
     );
   });
 });

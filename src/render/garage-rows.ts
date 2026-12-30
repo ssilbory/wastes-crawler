@@ -1,19 +1,19 @@
 // What a garage can do to the rig or a kept vehicle, a row each, with what picking it does
 // (vendor/cwn-srd/Cities_Without_Number_SRD_v1.0.txt 1.6.1, 2.8.2, 2.8.3, 3.9.4), and the vehicles
 // the crew can pick to work on. Pure.
-import type { WastesWorld } from '../data/schemas/cwn/index.ts';
+import type { Operator, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { modsOf } from '../game/cwn/vehicle-mods.ts';
 import { aceOffers, aceStripProblem } from '../game/cwn/wastes/ace-mod.ts';
 import {
   aboardOf,
   hasVehicle,
   hostName,
+  numberedName,
   hostOf,
   hostStats,
   loadoutOf,
   type VehicleRef,
 } from '../game/cwn/wastes/chassis.ts';
-import { fleetName } from '../game/cwn/wastes/fleet.ts';
 import { garageHere, hostProblem, modOffers, rigStripProblem } from '../game/cwn/wastes/garage.ts';
 import { keptUp, modSlots } from '../game/cwn/wastes/upkeep.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
@@ -38,12 +38,11 @@ export interface GarageTarget {
 
 /** The rig, then each kept vehicle by model and state, a number told apart those of one model. */
 export function garageTargets(ctx: WastesContext, w: WastesWorld): GarageTarget[] {
-  const kept = w.fleet.map((v, i) => {
-    const before = w.fleet.slice(0, i).filter((x) => x.model === v.model).length;
-    const many = w.fleet.filter((x) => x.model === v.model).length > 1;
-    const name = `${fleetName(ctx, v)}${many ? ` ${before + 1}` : ''} · ${vehicleState(w, v)}`;
-    return { ref: v.uid, name, problem: hostProblem(w, v.uid) };
-  });
+  const kept = w.fleet.map((v) => ({
+    ref: v.uid,
+    name: `${numberedName(ctx, w, v)} · ${vehicleState(w, v)}`,
+    problem: hostProblem(w, v.uid),
+  }));
   return [{ ref: 'rig', name: 'The rig', problem: hostProblem(w, 'rig') }, ...kept];
 }
 
@@ -67,13 +66,16 @@ function upkeepState(factory: boolean, days: number | null, kept: boolean): stri
   return kept ? 'kept up' : 'no one to keep it up';
 }
 
-/** How an Ace Driver's free mod works: while its driver is aboard (1.6.1; Sam's call). */
-function aceState(w: WastesWorld, ref: VehicleRef, id: string): string {
+/** Why an Ace Driver's free mod doesn't work now: its driver must be aboard (1.6.1; Sam's call). */
+export function aceIdle(w: WastesWorld, ref: VehicleRef, id: string): string | null {
   const driver = w.crew.find((o) => o.id === id);
   if (!driver) return 'not working: its Ace Driver is gone';
-  if (!aboardOf(w, ref).includes(id)) return `not working: ${driver.name} isn’t aboard`;
-  return `${driver.name}’s free mod, no upkeep`;
+  return aboardOf(w, ref).includes(id) ? null : `not working: ${driver.name} isn’t aboard`;
 }
+
+const aceState = (w: WastesWorld, ref: VehicleRef, id: string): string =>
+  aceIdle(w, ref, id) ??
+  `${(w.crew.find((o) => o.id === id) as Operator).name}’s free mod, no upkeep`;
 
 /**
  * A vehicle's mods to strip, then, at a garage, the ones to build. A vehicle the crew no longer

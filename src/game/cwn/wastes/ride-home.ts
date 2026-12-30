@@ -4,7 +4,8 @@ import { fuelPerHex } from '../../../rules/cwn/raids.ts';
 import { hexKey, type Hex } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { heldAt, rideName } from './hideouts.ts';
-import { modelOf, theVehicle } from './fleet.ts';
+import { brokenDownOf } from './chassis.ts';
+import { brokenText, modelOf, theVehicle } from './fleet.ts';
 import { partyVehicle } from './party.ts';
 import { passSteps } from './infection.ts';
 import { rejoinRig } from './leave.ts';
@@ -44,6 +45,7 @@ export function driveProblem(ctx: WastesContext, w: WastesWorld): string | null 
   if (w.crawl?.fight) return 'deal with the foes first';
   const v = partyVehicle(w);
   if (v?.hp === 0) return `${theVehicle(ctx, v)} is disabled and can’t tow it`;
+  if (v && brokenDownOf(v)) return brokenText(ctx, v);
   if (v && !v.driver) return `the party needs someone at the wheel of ${theVehicle(ctx, v)}`;
   if (!needs.path) return 'there’s no way to the rig that keeps clear of the camps';
   if (needs.need <= needs.have + 1e-9) return null;

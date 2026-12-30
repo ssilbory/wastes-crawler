@@ -116,8 +116,8 @@ function makeRoom(m: UpkeepMod, keepers: readonly Keeper[], tried: Set<Keeper>):
 
 /**
  * One group's upkeep: each mod, oldest first, goes to the least-capable tech who could build it, so
- * specialists stay free, swapping mods between techs to fit one more. Vehicles with no gear mods
- * aboard keeps its own order: the first such tech in the crew with room.
+ * specialists stay free, swapping mods between techs to fit one more. With no gear mods aboard,
+ * each vehicle mod goes to the first such tech in the crew with room.
  */
 function keepUp(
   ctx: WastesContext,

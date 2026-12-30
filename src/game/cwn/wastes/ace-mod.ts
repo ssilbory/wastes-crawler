@@ -16,15 +16,23 @@ import {
 import type { Rng } from '../../../rules/rng.ts';
 import { focusLevel, modTech } from '../gear-mods.ts';
 import { modsOf } from '../vehicle-mods.ts';
-import { passDay } from './day.ts';
 import { turnedBefore } from './infection.ts';
 import { hasVehicle, hostName, hostOf, type VehicleRef } from './chassis.ts';
-import { clampHost, fitProblem, garageHere, hostProblem, neededBy, toolsReach } from './garage.ts';
+import {
+  clampHost,
+  fitProblem,
+  garageHere,
+  hostProblem,
+  neededBy,
+  toolsReach,
+  vehicleGone,
+} from './garage.ts';
 import { modCrew, needsText } from './mod-crew.ts';
 import { payFor, type Payment } from './money.ts';
 import { seatsProblem } from './passengers.ts';
 import { busy, paymentProblem, siteHere } from './sites.ts';
 import { present } from './party.ts';
+import { passDays } from './rig-fights.ts';
 import { addLog, type WastesContext } from './world.ts';
 
 export interface AceOffer {
@@ -35,15 +43,22 @@ export interface AceOffer {
   problem: string | null;
 }
 
-const aces = (w: WastesWorld): Operator[] =>
-  present(w).filter((o) => aceDriverFreeMod(focusLevel(o, 'ace-driver'), false));
+const aces = (crew: readonly Operator[]): Operator[] =>
+  crew.filter((o) => aceDriverFreeMod(focusLevel(o, 'ace-driver'), false));
 
 export const rigModName = (ctx: WastesContext, id: string): string =>
   modsOf(ctx.data, ctx.rules.vehicles).find((m) => m.id === id)?.name ?? id;
 
 /** The Ace Driver who'd build the mod: whoever built the last one, if they can, else the first. */
-const builder = (w: WastesWorld, mod: VehicleMod, ref: VehicleRef): Operator | undefined => {
-  const able = aces(w).filter((o) => canBuildMod(modTech(o), { fix: mod.fix, drive: mod.drive }));
+const builder = (
+  w: WastesWorld,
+  mod: VehicleMod,
+  ref: VehicleRef,
+  crew: readonly Operator[] = present(w),
+): Operator | undefined => {
+  const able = aces(crew).filter((o) =>
+    canBuildMod(modTech(o), { fix: mod.fix, drive: mod.drive }),
+  );
   return able.find((o) => o.id === hostOf(w, ref).ace?.driver) ?? able[0];
 };
 
@@ -53,7 +68,7 @@ const builder = (w: WastesWorld, mod: VehicleMod, ref: VehicleRef): Operator | u
  * such a driver.
  */
 export function aceOffers(ctx: WastesContext, w: WastesWorld, ref: VehicleRef = 'rig'): AceOffer[] {
-  if (aces(w).length === 0 || !hasVehicle(w, ref)) return [];
+  if (aces(present(w)).length === 0 || !hasVehicle(w, ref)) return [];
   const garage = garageHere(ctx, w);
   const h = hostOf(w, ref);
   const now = h.ace?.mod;
@@ -64,7 +79,8 @@ export function aceOffers(ctx: WastesContext, w: WastesWorld, ref: VehicleRef = 
       const { assistant } = modCrew(w, needs, { dollars: 0, components: 0 });
       const days = now ? ACE_FREE_MOD_CHANGE_DAYS : modBuildDays(needs, assistant, true);
       const mods = [...h.mods, mod.id];
-      let problem = fitProblem(ctx, w, mods, ref) ?? seatsProblem(ctx, w, mods, ref);
+      let problem =
+        hostProblem(w, ref) ?? fitProblem(ctx, w, mods, ref) ?? seatsProblem(ctx, w, mods, ref);
       if (!garage) problem = 'there’s no garage here';
       else if (!builder(w, mod, ref)) problem = `needs an Ace Driver with ${needsText(needs)}`;
       return { mod, dollars: (garage?.rentPerDay ?? 0) * days, days, problem };
@@ -97,12 +113,21 @@ export function buildAceMod(
   const driver = builder(w, offer.mod, ref) as Operator;
   hostOf(w, ref).ace = { mod: id, driver: driver.id };
   clampHost(ctx, w, ref);
+  const on = hostName(ctx, w, ref);
   addLog(
     w,
-    `${driver.name} builds ${offer.mod.name} onto ${hostName(ctx, w, ref)} for free: ${offer.days} days, $${offer.dollars} of rent.`,
+    `${driver.name} builds ${offer.mod.name} onto ${on} for free: ${offer.days} days, $${offer.dollars} of rent.`,
   );
-  for (let i = 0; i < offer.days; i++) passDay(ctx, w, rng);
-  const finisher = builder(w, offer.mod, ref);
+  const began = present(w).map((o) => o.id);
+  passDays(ctx, w, rng, offer.days);
+  if (vehicleGone(w, ref, on)) return null;
+  // Foes at a parked rig bring its crew into play, so those who began are looked up by id.
+  const finisher = builder(
+    w,
+    offer.mod,
+    ref,
+    w.crew.filter((o) => began.includes(o.id)),
+  );
   if (!finisher) {
     turnedBefore(w, driver, `${offer.mod.name} was done`);
     takeAceOff(ctx, w, ref);

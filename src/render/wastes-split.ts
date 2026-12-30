@@ -1,10 +1,17 @@
 // A split Chrome Wastes crew in words (docs/rules-adaptation.md, Chrome Wastes: Leaving the rig):
 // what leaving the rig offers and costs, where it is parked, who is where, and its last night. Pure.
 import type { RigNight, WastesRoadLine, WastesWorld } from '../data/schemas/cwn/index.ts';
-import { fleetName, fleetStats, fleetTank, theVehicle } from '../game/cwn/wastes/fleet.ts';
+import { brokenDownOf } from '../game/cwn/wastes/chassis.ts';
+import { fleetName, fleetTank, theVehicle } from '../game/cwn/wastes/fleet.ts';
 import { footFuelMost, tenthDown } from '../game/cwn/wastes/fuel.ts';
 import { foesText } from '../game/cwn/wastes/groups.ts';
-import { evenShare, leaveProblem, rejoinProblem, type Leaving } from '../game/cwn/wastes/leave.ts';
+import {
+  evenShare,
+  leaveProblem,
+  partySeats,
+  rejoinProblem,
+  type Leaving,
+} from '../game/cwn/wastes/leave.ts';
 import { route, viewOf } from '../game/cwn/wastes/map.ts';
 import {
   guardsOf,
@@ -71,12 +78,14 @@ export function leaveView(ctx: WastesContext, w: WastesWorld, leaving: Leaving):
     staying,
     bullets: { share: evenShare(w, leaving.stay), most: w.stash.bullets },
     fuel: tenthDown(car ? w.rig.spare : Math.min(w.rig.spare, footFuelMost(ctx, w, leaving.stay))),
-    vehicles: w.fleet.filter((v) => v.hp > 0).map((v) => ({ uid: v.uid, name: fleetName(ctx, v) })),
+    vehicles: w.fleet
+      .filter((v) => v.hp > 0 && !brokenDownOf(v))
+      .map((v) => ({ uid: v.uid, name: fleetName(ctx, v) })),
     notes: [
       ...(car
         ? [
             `In ${theVehicle(ctx, car)} the party drives at the rig’s pace on its tank (${tenthDown(car.fuel)}/${fleetTank(ctx, w, car)}), then the fuel it takes, and fights from it and sleeps in it.`,
-            `${fleetName(ctx, car)} seats ${fleetStats(ctx, w, car).crew}, and if the party is beaten it is lost.`,
+            `${fleetName(ctx, car)} seats ${partySeats(ctx, w, car.uid, leaving.stay)}, and if the party is beaten it is lost.`,
           ]
         : [
             `On foot a hex takes ${footSteps} eighths of a day, ${Math.floor(stepsPerDay / footSteps)} hexes a day, and burns no fuel.`,

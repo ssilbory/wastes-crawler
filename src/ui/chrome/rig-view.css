@@ -90,6 +90,26 @@
   }
 }
 
+/* The picker gives up its width before the row wraps, and the count is cut short to sit beside Pay in. */
+@media (max-width: 760px), (max-height: 500px) {
+  .garage-pick {
+    flex: 1 1 9rem;
+
+    & select {
+      flex: 1 1 0;
+      width: 0;
+    }
+  }
+
+  .garage-parts {
+    font-size: 0.8rem;
+
+    & > span {
+      display: none;
+    }
+  }
+}
+
 @container (width < 12rem) {
   .rig-view figcaption {
     gap: 5px;

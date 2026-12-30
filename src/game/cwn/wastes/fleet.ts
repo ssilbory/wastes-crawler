@@ -3,12 +3,25 @@
 import type { FleetVehicle, Operator, Ride, WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { overTow, towRoom } from '../../../rules/cwn/convoy.ts';
 import type { VehicleStats } from '../vehicles.ts';
-import { brokenDownOf, fittedTankOf, hostStats, modelOf, theVehicle } from './chassis.ts';
+import {
+  brokenDownOf,
+  driven,
+  fittedTankOf,
+  hostStats,
+  modelOf,
+  ridersOf,
+  seatsWith,
+  theVehicle,
+} from './chassis.ts';
 import { onFoot, party, partyVehicle, rigCrew } from './party.ts';
 import { busy } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
 
-export { modelOf, theVehicle };
+export { driven, modelOf, theVehicle };
+
+/** Why a broken-down vehicle can't be driven (2.8.3). */
+export const brokenText = (ctx: WastesContext, v: Pick<FleetVehicle, 'model'>): string =>
+  `${theVehicle(ctx, v)} has broken down: a mod went a week without upkeep`;
 
 /** Its name, the model's: "Car". */
 export const fleetName = (ctx: WastesContext, v: Pick<FleetVehicle, 'model'>): string =>
@@ -63,23 +76,20 @@ export function fleetHere(w: WastesWorld): FleetVehicle[] {
   return v ? [v] : [];
 }
 
-/**
- * Whether a vehicle runs under its own power: someone at the wheel, and no mod a week without
- * upkeep (2.8.3). One that doesn't is towed.
- */
-export const driven = (v: FleetVehicle): boolean => v.driver !== null && !brokenDownOf(v);
-
 /** Who can drive or ride a vehicle: the operators of its group. */
 export const groupOf = (w: WastesWorld, v: FleetVehicle): Operator[] =>
   v.uid === w.away?.vehicle ? party(w) : rigCrew(w);
 
-/** Operators of the rig's group with a seat in a kept vehicle there. */
+/** Operators of the rig's group given a seat in a kept vehicle there, broken down or not. */
 const seatedAtRig = (w: Pick<WastesWorld, 'away' | 'fleet'>): Set<string> =>
   new Set(rigFleet(w).flatMap((v) => (v.driver ? [v.driver, ...v.riders] : [])));
 
-/** The rig's group with no seat in a kept vehicle: who can take the rig's wheel. */
+/**
+ * The rig's group riding in no kept vehicle, who can take the rig's wheel; those of a broken-down
+ * one ride in the rig.
+ */
 export const rigHands = (w: Pick<WastesWorld, 'away' | 'crew' | 'fleet'>): Operator[] => {
-  const seated = seatedAtRig(w);
+  const seated = new Set(rigFleet(w).flatMap(ridersOf));
   return rigCrew(w).filter((o) => !seated.has(o.id));
 };
 
@@ -95,7 +105,8 @@ export function towProblem(ctx: WastesContext, w: WastesWorld): string | null {
   const towed = fleet.filter((v) => !driven(v)).length;
   const drivers = fleet.length - towed;
   if (overTow(towed, drivers) === 0) return null;
-  return `${towed} vehicles have no driver and the convoy can tow ${towRoom(drivers)}: give one a driver, leave one behind, or sell one at a garage`;
+  const why = fleet.some(brokenDownOf) ? 'have no driver or have broken down' : 'have no driver';
+  return `${towed} vehicles ${why} and the convoy can tow ${towRoom(drivers)}: give one a driver, leave one behind, or sell one at a garage`;
 }
 
 /** Takes an operator out of every kept vehicle's seats; one who drove leaves it towed. */
@@ -132,8 +143,10 @@ function seatProblem(
   const seats = [driver, ...riders];
   if (new Set(seats).size !== seats.length || seats.some((id) => !group.some((o) => o.id === id)))
     return 'pick operators who are with it';
-  const { crew } = fleetStats(ctx, w, v);
-  if (seats.length > crew) return `${theVehicle(ctx, v)} seats ${crew}`;
+  const crew = seatsWith(ctx, w, v.uid, seats);
+  // A lapsed mod can leave more seated than fit, so a change that adds no one is always allowed.
+  const adds = seats.some((id) => id !== v.driver && !v.riders.includes(id));
+  if (adds && seats.length > crew) return `${theVehicle(ctx, v)} seats ${crew}`;
   if (v.uid === w.away?.vehicle) return null;
   // 3.9.0: someone has to stay at the rig's wheel.
   const others = seatedAtRig({ ...w, fleet: w.fleet.filter((x) => x.uid !== v.uid) });

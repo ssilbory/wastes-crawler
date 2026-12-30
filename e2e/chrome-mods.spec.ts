@@ -107,7 +107,7 @@ test('builds and strips a drone mod at the garage', async ({ page }) => {
   await rollOut(page, 2);
   await page.getByRole('button', { name: 'Crew and rig' }).click();
   await openTab(page, 'Garage');
-  await expect(page.getByRole('region', { name: 'Rig mods' })).toContainText(
+  await expect(page.getByRole('region', { name: 'Vehicle mods' })).toContainText(
     'a Tinker keeps up twice as many',
   );
   await openTab(page, 'Drones');
@@ -150,7 +150,7 @@ test('adds an Ace Driver’s free mod to the rig', async ({ page }) => {
   const free = await pickRow(page, /^Build: an Ace Driver/);
   await free.getByRole('combobox', { name: 'Free mod' }).selectOption('chassis-1');
   await free.getByRole('button', { name: 'Add Chassis I' }).click();
-  await expect(page.getByRole('region', { name: 'Rig mods' })).toContainText(
+  await expect(page.getByRole('region', { name: 'Vehicle mods' })).toContainText(
     'Chassis I · Rook’s free mod, no upkeep',
   );
   await openTab(page, 'Rig');

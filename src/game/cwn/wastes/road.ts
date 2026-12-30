@@ -13,25 +13,30 @@ import { hired } from '../combat/harm.ts';
 import { bringBackCrew } from './aftermath.ts';
 import { bringBackPassengers } from './parting.ts';
 import { groupFoes } from './groups.ts';
-import { partyRides, present, walking } from './party.ts';
+import { partyRides, partyVehicle, present, walking } from './party.ts';
 import { encounterLine, foeSkill } from './meetings.ts';
 import { defendersFell, nextFight } from './rig-fights.ts';
 import { crewSide, groupRides, guardSide, passengerSide, RIG, rigFights } from './party-side.ts';
 import { slowest } from '../../../rules/cwn/convoy.ts';
+import { brokenText } from './fleet.ts';
 import { addLog, type WastesContext } from './world.ts';
 
 const lineOf = (ctx: WastesContext, w: WastesWorld): WastesRoadLine =>
   encounterLine(ctx, w, w.encounter as NonNullable<WastesWorld['encounter']>);
 
 /** Why the rig, or a party's kept vehicle, can't get away now, if it can't. */
-function stuck(w: WastesWorld): string | null {
+function stuck(ctx: WastesContext, w: WastesWorld): string | null {
   if (w.over) return 'the game is over';
   if (!w.encounter) return 'there is no one here';
   if (!w.encounter.hostile) return 'they mean no harm: drive on';
   if (walking(w)) return 'the rig is parked out of reach: fight on foot';
   if (w.encounter.caught) return 'they have the rig: fight';
   if (w.encounter.ambush === 'surprised') return 'they have the camp: fight';
-  if (partyRides(w)) return groupRides(w) ? null : 'the party’s vehicle is disabled';
+  const v = partyVehicle(w);
+  if (v && partyRides(w)) {
+    if (groupRides(w)) return null;
+    return v.hp > 0 ? brokenText(ctx, v) : 'the party’s vehicle is disabled';
+  }
   if (w.rig.hp === 0) return 'the rig is disabled';
   return rigFights(w) ? null : 'no one is at the rig’s wheel: fight';
 }
@@ -60,7 +65,7 @@ export function run(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null
  * fight, with no more running. Gives the dice, or why the crew can't run.
  */
 export function chase(ctx: WastesContext, w: WastesWorld, rng: Rng): ChaseResult | string {
-  const why = stuck(w);
+  const why = stuck(ctx, w);
   if (why) return why;
   const e = lineOf(ctx, w);
   if (!e.ride) return 'they’re on foot: drive off';
@@ -93,7 +98,7 @@ export function chase(ctx: WastesContext, w: WastesWorld, rng: Rng): ChaseResult
  * it, the crew is thrown out (2.4.8.1, 2.4.8.2) and must fight on foot.
  */
 export function driveOff(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
-  const why = stuck(w);
+  const why = stuck(ctx, w);
   if (why) return why;
   const e = lineOf(ctx, w);
   if (e.ride) return 'they’re mounted: run';

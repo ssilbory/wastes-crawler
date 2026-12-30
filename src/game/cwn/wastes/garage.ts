@@ -23,11 +23,11 @@ import { fleetHere } from './fleet.ts';
 import { viewOf } from './map.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, siteHere } from './sites.ts';
-import { passDay } from './day.ts';
 import { seatsProblem } from './passengers.ts';
 import { crewProblem, modCrew, unfinished } from './mod-crew.ts';
 import { nextSeq } from './modded-gear.ts';
-import { needsRig, pack } from './party.ts';
+import { needsRig, pack, present } from './party.ts';
+import { passDays } from './rig-fights.ts';
 import { addLog, type WastesContext } from './world.ts';
 
 export interface ModOffer {
@@ -147,6 +147,13 @@ export function takeOff(
   clampHost(ctx, w, ref);
 }
 
+/** Says, after a build's days, that the vehicle was lost with its party; true if so. */
+export function vehicleGone(w: WastesWorld, ref: VehicleRef, on: string): boolean {
+  if (hasVehicle(w, ref)) return false;
+  addLog(w, `Day ${w.day}. The work is lost with ${on}.`);
+  return true;
+}
+
 /** Builds a mod onto a vehicle: pays, spends the components, and lays it up for the days. */
 export function buildMod(
   ctx: WastesContext,
@@ -171,12 +178,16 @@ export function buildMod(
   const seq = nextSeq(w);
   h.seq = [...h.mods.map((_, i) => h.seq?.[i] ?? 0), seq];
   h.mods = [...h.mods, id];
+  // Ultralight Components lower a vehicle's maximum hit points (3.9.4).
+  clampHost(ctx, w, ref);
+  const on = hostName(ctx, w, ref);
   addLog(
     w,
-    `The crew rents the garage and builds ${offer.mod.name} onto ${hostName(ctx, w, ref)}: ${offer.days} days, $${offer.dollars}.`,
+    `The crew rents the garage and builds ${offer.mod.name} onto ${on}: ${offer.days} days, $${offer.dollars}.`,
   );
-  const began = w.crew;
-  for (let i = 0; i < offer.days; i++) passDay(ctx, w, rng);
+  const began = present(w);
+  passDays(ctx, w, rng, offer.days);
+  if (vehicleGone(w, ref, on)) return null;
   if (unfinished(w, began, { fix: offer.mod.fix, drive: offer.mod.drive }, offer.mod.name)) {
     takeOff(ctx, w, hostOf(w, ref).mods.lastIndexOf(id), ref);
     return null;
