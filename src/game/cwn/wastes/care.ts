@@ -10,6 +10,7 @@ import type {
 import { monthlyMaintenance, rollComplication } from '../../../rules/cwn/cyber.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { needsNoUpkeep } from '../mod-effects.ts';
+import { loadoutOf } from './chassis.ts';
 import { payGuards } from './guards.ts';
 import { payFromStash } from './money.ts';
 import { party, rigCrew } from './party.ts';
@@ -21,15 +22,47 @@ export const careKey = (operatorId: string, systemId: string) => `${operatorId}:
 export const scrounger = (o: Operator) =>
   o.foci.some((f) => f.id === 'ace-driver' || f.id === 'roamer');
 
-/** 3.2.1 and 3.9.2: the change to an operator's max System Strain from life in the rig. */
-export function livingStrain(ctx: WastesContext, w: WastesWorld, o: Operator): number {
+/** Whether these fittings give a crew somewhere to live: Living Quarters (3.9.2). */
+export const givesQuarters = (ctx: WastesContext, fittings: readonly string[]): boolean =>
+  ctx.rules.vehicles.fittings.some(
+    (f) => f.service === 'living-quarters' && fittings.includes(f.id),
+  );
+
+/** Whether the crew lives in the rig's Living Quarters; a kept vehicle's house no one (Living). */
+export const hasQuarters = (ctx: WastesContext, w: WastesWorld): boolean =>
+  givesQuarters(ctx, loadoutOf(ctx, w).fittings);
+
+/** Whether the crew squats in its quarters for want of the month's living, and sleeps badly. */
+export const squatting = (ctx: WastesContext, w: WastesWorld): boolean =>
+  w.living.squatting && hasQuarters(ctx, w);
+
+/** 3.2.1 and 3.9.2: the change to an operator's max System Strain from living in quarters. */
+export function quarteredStrain(
+  ctx: WastesContext,
+  w: Pick<WastesWorld, 'living'>,
+  o: Operator,
+): number {
   const s = ctx.content.living.strain;
   if (w.living.squatting) return s.squatter;
   return scrounger(o) ? s.middle : s.slum;
 }
 
-/** The month's living costs come due; unpaid, the crew squats until it can pay (3.2.1). */
+/**
+ * The change to an operator's max System Strain from how the crew lives: with no quarters in the
+ * rig, everyone lives as a squatter (3.2.1; Sam's call, Living).
+ */
+export const livingStrain = (ctx: WastesContext, w: WastesWorld, o: Operator): number =>
+  hasQuarters(ctx, w) ? quarteredStrain(ctx, w, o) : ctx.content.living.strain.squatter;
+
+/**
+ * The month's living costs come due; unpaid, the crew squats until it can pay (3.2.1). With no
+ * quarters there is nothing to pay for, and a month that ran out comes due once they're back.
+ */
 export function payLiving(ctx: WastesContext, w: WastesWorld): void {
+  if (!hasQuarters(ctx, w)) {
+    w.living = { ...w.living, squatting: false };
+    return;
+  }
   if (w.day <= w.living.paidThrough) return;
   const dollars = ctx.content.living.price * w.crew.length;
   if (payFromStash(ctx, w, dollars)) {

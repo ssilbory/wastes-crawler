@@ -3,18 +3,20 @@
 // the crew can pick to work on. Pure.
 import type { Operator, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { modsOf } from '../game/cwn/vehicle-mods.ts';
+import { roomOf } from '../game/cwn/vehicles.ts';
 import { aceOffers, aceStripProblem } from '../game/cwn/wastes/ace-mod.ts';
 import {
   aboardOf,
+  fitOf,
+  fitStats,
   hasVehicle,
   hostName,
   numberedName,
   hostOf,
-  hostStats,
-  loadoutOf,
   type VehicleRef,
 } from '../game/cwn/wastes/chassis.ts';
 import { garageHere, hostProblem, modOffers, rigStripProblem } from '../game/cwn/wastes/garage.ts';
+import { busy } from '../game/cwn/wastes/sites.ts';
 import { keptUp, modSlots } from '../game/cwn/wastes/upkeep.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { vehicleState } from './fleet-view.ts';
@@ -46,17 +48,20 @@ export function garageTargets(ctx: WastesContext, w: WastesWorld): GarageTarget[
   return [{ ref: 'rig', name: 'The rig', problem: hostProblem(w, 'rig') }, ...kept];
 }
 
-/** Why the crew can't work on this vehicle now, as a sentence, or null. */
+/** Why the crew can't work on this vehicle now, wherever it is, or null. */
+export const workProblem = (w: WastesWorld, ref: VehicleRef): string | null =>
+  busy(w) ?? hostProblem(w, ref);
+
+/** The same as a sentence, to say once over the garage's lists. */
 export function garageReason(w: WastesWorld, ref: VehicleRef): string | null {
-  const why = hostProblem(w, ref);
+  const why = workProblem(w, ref);
   return why && sentence(why);
 }
 
-/** A vehicle's room for more, in a line: "Power 3/5 · Mass 7/14 · Hardpoints 1/1". */
+/** A vehicle's room for more with all that's fitted, in a line: "Power 3/5 · Mass 7/14 · Hardpoints 1/1". */
 export function roomLine(ctx: WastesContext, w: WastesWorld, ref: VehicleRef): string {
-  const s = hostStats(ctx, w, ref);
-  const guns = loadoutOf(ctx, w, ref).weapons.length;
-  return `Power ${s.powerUsed}/${s.power} · Mass ${s.massUsed}/${s.mass} · Hardpoints ${guns}/${s.hardpoints}`;
+  const { power, mass, guns } = roomOf(fitStats(ctx, fitOf(ctx, w, ref)));
+  return `Power ${power.used}/${power.has} · Mass ${mass.used}/${mass.has} · Hardpoints ${guns.used}/${guns.has}`;
 }
 
 /** How a mod on a vehicle is kept up. */
@@ -92,7 +97,7 @@ export function garageRows(
   const kept = keptUp(ctx, w, ref);
   const note = stripNote(ctx, w);
   const strip = (problem: string | null) => (problem === null && note ? [note] : []);
-  const parked = hostProblem(w, ref);
+  const said = workProblem(w, ref);
   const on = hostName(ctx, w, ref);
   const rows = modSlots(w, ref).map(({ id, factory, days }, i): GarageRow => {
     const name = mod(id)?.name ?? id;
@@ -135,7 +140,7 @@ export function garageRows(
       return {
         key: `build-${o.mod.id}`,
         name: o.mod.name,
-        line: `Build: ${o.mod.name} · ${dollars(o.dollars)}${o.problem && o.problem !== parked ? ` · ${o.problem}` : ''}`,
+        line: `Build: ${o.mod.name} · ${dollars(o.dollars)}${o.problem && o.problem !== said ? ` · ${o.problem}` : ''}`,
         text: [
           `${needs} · ${o.components} components · ${o.days} days · ${dollars(o.dollars)}`,
           o.mod.text,

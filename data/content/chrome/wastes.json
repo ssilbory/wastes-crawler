@@ -4396,6 +4396,7 @@
   "travel": {
     "roadSteps": 1,
     "offroadSteps": 2,
+    "unfittedOffroadSteps": 4,
     "stepsPerDay": 8,
     "footSteps": 4
   },

@@ -7,7 +7,7 @@ import {
 } from '../../game/cwn/wastes/rig-design.ts';
 import type { RigDesign, WastesContext } from '../../game/cwn/wastes/world.ts';
 import { modsOf } from '../../game/cwn/vehicle-mods.ts';
-import { fittingsOf, vehicleStats } from '../../game/cwn/vehicles.ts';
+import { fittingsOf, mountable, vehicleStats } from '../../game/cwn/vehicles.ts';
 import { Select } from '../builder/Field.tsx';
 import { dollars } from './data.ts';
 import { vehicleLine } from './VehiclesStep.tsx';
@@ -171,7 +171,7 @@ export function RigDesigner(props: {
           placeholder="Empty"
           value={design.weapons[h] ?? ''}
           options={ctx.data.weapons
-            .filter((w) => w.category !== 'melee' && w.cost !== null)
+            .filter((w) => mountable(ctx.data, rules, w.id) || w.id === design.weapons[h])
             .map((w) => ({ value: w.id, label: `${w.name} (${dollars(w.cost ?? 0)})` }))}
           onChange={(value) => {
             const weapons = [...design.weapons];

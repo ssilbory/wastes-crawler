@@ -40,7 +40,7 @@ export const WastesWorldSchema = z.strictObject({
     hp: z.int().min(0),
     fuel: z.number().min(0),
     spare: z.number().min(0),
-    /** The rig the crew built at the start (Sam's call, 9c); null for the stock rig. */
+    /** The rig as built at the start (Sam's call, 9c) or refitted since; null for the stock rig. */
     design: z
       .strictObject({ model: IdSchema, fittings: z.array(IdSchema), weapons: z.array(IdSchema) })
       .nullable()

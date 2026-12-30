@@ -8,7 +8,7 @@ import { INFECTION_STRAIN, shiftsBetween } from '../../../rules/cwn/infection.ts
 import type { Rng } from '../../../rules/rng.ts';
 import type { Battle } from '../combat/types.ts';
 import { restMods } from './mod-charges.ts';
-import { strainSlack } from './strain.ts';
+import { quarteredSlack } from './strain.ts';
 import { addLog, type WastesContext } from './world.ts';
 import { afterLoss, loseOperator } from './losses.ts';
 import { shedFuel } from './fuel.ts';
@@ -27,10 +27,13 @@ export function catchInfections(w: WastesWorld, b: Battle, rng: Rng): void {
   }
 }
 
-/** Those whose Strain passes their maximum turn, and are lost to the crew. */
+/**
+ * Those whose Strain passes their maximum turn, and are lost to the crew. A rig with no quarters
+ * lowers the maximum, but turns no one by that alone (Infection).
+ */
 function turn(ctx: WastesContext, w: WastesWorld): void {
   for (const o of w.crew.filter((x) => w.infected.includes(x.id))) {
-    if (strainSlack(ctx, w, o) >= 0) continue;
+    if (quarteredSlack(ctx, w, o) >= 0) continue;
     loseOperator(w, o.id);
     addLog(w, `${o.name} succumbs to the infection and turns.`);
   }

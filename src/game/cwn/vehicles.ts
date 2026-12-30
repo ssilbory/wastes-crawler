@@ -35,6 +35,8 @@ export interface VehicleStats {
   mass: number;
   massUsed: number;
   hardpoints: number;
+  /** Guns mounted, each on a hardpoint of its own. */
+  guns: number;
   /** What the fittings offer a party: living quarters, a tool rack, a medbay. */
   services: string[];
   cost: number;
@@ -47,16 +49,47 @@ export interface VehicleStats {
   problems: string[];
 }
 
+/** What a vehicle can be short of: Power, Mass, and hardpoints for its guns. */
+export type Room = 'power' | 'mass' | 'guns';
+
+const OVER: Record<Room, (name: string, has: number, used: number) => string> = {
+  power: (name, has, used) => `${used} Power is more than the ${name}'s ${has}`,
+  mass: (name, has, used) => `${used} Mass is more than the ${name}'s ${has}`,
+  guns: (name, has) => `the ${name} has ${has} hardpoint${has === 1 ? '' : 's'}`,
+};
+
+/** How much of each a vehicle has, and how much is used. */
+export const roomOf = (s: VehicleStats): Record<Room, { has: number; used: number }> => ({
+  power: { has: s.power, used: s.powerUsed },
+  mass: { has: s.mass, used: s.massUsed },
+  guns: { has: s.hardpoints, used: s.guns },
+});
+
+/** What a vehicle holds too much of, with how much too much and its line in `problems`. */
+export function overloads(s: VehicleStats): { room: Room; by: number; problem: string }[] {
+  const rooms = Object.entries(roomOf(s)) as [Room, { has: number; used: number }][];
+  return rooms.flatMap(([room, { has, used }]) =>
+    used > has ? [{ room, by: used - has, problem: OVER[room](s.name, has, used) }] : [],
+  );
+}
+
 const SIZE_ORDER: Record<VehicleSize, number> = { small: 0, medium: 1, large: 2 };
 const atLeast = (size: VehicleSize, min: VehicleSize) => SIZE_ORDER[size] >= SIZE_ORDER[min];
 
-/** The SRD's fittings and the house ones (docs/rules-adaptation.md, Ram Plate). */
-export function fittingsOf(data: CwnData, rules: VehicleRules): VehicleFitting[] {
-  return [...data['vehicle-fittings'], ...rules.houseFittings];
-}
-
 const ruleOf = (rules: VehicleRules, id: string): VehicleFittingRule | undefined =>
   rules.fittings.find((f) => f.id === id);
+
+/**
+ * The SRD's fittings, in the house rules' words where those limit one further, and the house ones
+ * (docs/rules-adaptation.md, Ram Plate, Refits).
+ */
+export function fittingsOf(data: CwnData, rules: VehicleRules): VehicleFitting[] {
+  const srd = data['vehicle-fittings'].map((f) => {
+    const text = ruleOf(rules, f.id)?.text;
+    return text ? { ...f, text } : f;
+  });
+  return [...srd, ...rules.houseFittings];
+}
 
 /** Which mount a gun needs, or null if it can't be mounted (pistols and melee weapons). */
 function mountOf(
@@ -68,6 +101,13 @@ function mountOf(
   if (category !== 'firearm') return null;
   const size = weaponSize('firearm', encumbrance);
   return size === 'pistol' ? null : size;
+}
+
+/** Whether a gun can go on a vehicle: explosives and grenade launchers can't (Refits). */
+export function mountable(data: CwnData, rules: VehicleRules, id: string): boolean {
+  const { guns, crewGuns } = rules.refit;
+  const own = data.weapons.find((w) => w.id === id)?.category === 'vehicle';
+  return own || guns.includes(id) || crewGuns.includes(id);
 }
 
 export function vehicleStats(
@@ -92,6 +132,7 @@ export function vehicleStats(
       mass: 0,
       massUsed: 0,
       hardpoints: 0,
+      guns: 0,
       services: [],
       cost: 0,
       extrasCost: 0,
@@ -117,8 +158,9 @@ export function vehicleStats(
   const services = new Set<string>();
   const counts = new Map<string, number>();
 
+  const known = [...data['vehicle-fittings'], ...rules.houseFittings];
   for (const id of loadout.fittings) {
-    const fitting = fittingsOf(data, rules).find((f) => f.id === id);
+    const fitting = known.find((f) => f.id === id);
     if (!fitting) {
       problems.push(`unknown fitting ${id}`);
       continue;
@@ -126,7 +168,7 @@ export function vehicleStats(
     const rule = ruleOf(rules, id);
     const n = (counts.get(id) ?? 0) + 1;
     counts.set(id, n);
-    const max = rule?.max === 'unlimited' ? Infinity : (rule?.maxBySize?.[v.size] ?? 1);
+    const max = rule?.max === 'unlimited' ? Infinity : 1;
     if (n > max) problems.push(`${fitting.name} can't go on this ${v.name} again`);
     if (!atLeast(v.size, rule?.minSize ?? fitting.minSize)) {
       problems.push(`${fitting.name} needs a bigger vehicle than a ${v.name}`);
@@ -147,7 +189,7 @@ export function vehicleStats(
   }
 
   if (loadout.weapons.length > hardpoints)
-    problems.push(`the ${v.name} has ${hardpoints} hardpoints`);
+    problems.push(OVER.guns(v.name, hardpoints, loadout.weapons.length));
   for (const id of loadout.weapons) {
     const weapon = data.weapons.find((w) => w.id === id);
     const mount =
@@ -168,8 +210,8 @@ export function vehicleStats(
     restricted ||= weapon.restricted;
   }
 
-  if (powerUsed > power) problems.push(`${powerUsed} Power is more than the ${v.name}'s ${power}`);
-  if (massUsed > mass) problems.push(`${massUsed} Mass is more than the ${v.name}'s ${mass}`);
+  if (powerUsed > power) problems.push(OVER.power(v.name, power, powerUsed));
+  if (massUsed > mass) problems.push(OVER.mass(v.name, mass, massUsed));
   return {
     name: v.name,
     size: v.size,
@@ -185,6 +227,7 @@ export function vehicleStats(
     mass,
     massUsed,
     hardpoints,
+    guns: loadout.weapons.length,
     services: [...services],
     cost: v.cost + extrasCost,
     extrasCost,

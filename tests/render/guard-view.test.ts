@@ -32,13 +32,13 @@ describe('guards for hire', () => {
 
   it('cost the crew its wage bill each day', () => {
     const w = crewOf(1);
-    expect(wageText(w)).toBe('No guards are hired.');
+    expect(wageText(ctx, w)).toBe('No guards are hired.');
     withGuard(w, 'g', { type: CORP });
-    expect(wageText(w)).toBe(
+    expect(wageText(ctx, w)).toBe(
       'Wages: $100 a day for 1 guard, paid each morning after living costs.',
     );
     withGuard(w, 'h', { type: ELITE });
-    expect(wageText(w)).toMatch(/^Wages: \$600 a day for 2 guards,/);
+    expect(wageText(ctx, w)).toMatch(/^Wages: \$600 a day for 2 guards,/);
   });
 });
 

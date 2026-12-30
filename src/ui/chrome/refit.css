@@ -1,0 +1,43 @@
+/* A vehicle's numbers before and after a change, as many to a line as fit. */
+.refit-changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1rem;
+  margin: 0 0 0.5rem;
+  break-inside: avoid;
+
+  & > div {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  & dt {
+    color: var(--muted);
+  }
+
+  & dd {
+    margin: 0;
+  }
+}
+
+.refit-over dd {
+  color: var(--danger, #e0624a);
+}
+
+.wastes-panel-head > .tabs-fit {
+  flex: 1 1 9rem;
+}
+
+/* The view's list fills what the picker leaves. */
+.garage-view {
+  display: grid;
+  flex: 1 1 0;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The panel head shrinks its own selects to nothing beside their labels; this one has none. */
+.wastes-panel-head > .tabs-fit > select {
+  width: 100%;
+}

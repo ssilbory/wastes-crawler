@@ -6,8 +6,8 @@ import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { fleetRows, type FleetRow } from '../../render/fleet-view.ts';
 import { dollars } from '../../render/money-text.ts';
 import type { Rng } from '../../rules/rng.ts';
-import { ConfirmButton } from '../confirm.tsx';
 import { cueDone } from '../sound.ts';
+import { WarnButton } from '../WarnButton.tsx';
 import { ListDetail, lines } from './ListDetail.tsx';
 import './fleet.css';
 
@@ -65,8 +65,8 @@ function Seats(props: { ctx: WastesContext; row: FleetRow; play: Play }) {
 }
 
 /**
- * The crew's kept vehicles (Kept vehicles): each one's state and seats, its mods, and the garage's
- * repair, mending, and purchase, or leaving one behind.
+ * The crew's kept vehicles (Kept vehicles): each one's state and seats, its mods and fittings, and
+ * the garage's repair, mending, and purchase, or leaving one behind.
  */
 export function FleetPanel(props: {
   ctx: WastesContext;
@@ -75,8 +75,10 @@ export function FleetPanel(props: {
   pay: Payment;
   /** Opens the garage's mods on this vehicle. */
   onMods: (uid: string) => void;
+  /** Opens its fittings and guns. */
+  onRefit: (uid: string) => void;
 }) {
-  const { ctx, world, play, pay, onMods } = props;
+  const { ctx, world, play, pay, onMods, onRefit } = props;
   return (
     <ListDetail
       label="Vehicles"
@@ -89,6 +91,13 @@ export function FleetPanel(props: {
           <p class="fleet-seat">
             <button type="button" aria-label={`Mods: ${row.name}`} onClick={() => onMods(row.uid)}>
               Mods
+            </button>{' '}
+            <button
+              type="button"
+              aria-label={`Fittings and guns: ${row.name}`}
+              onClick={() => onRefit(row.uid)}
+            >
+              Fittings and guns
             </button>
           </p>
           {(row.sell.problem ?? row.leave) && <p class="hint">{row.sell.problem ?? row.leave}</p>}
@@ -113,7 +122,9 @@ export function FleetPanel(props: {
             </button>
           </p>
           <p class="fleet-seat">
-            <ConfirmButton
+            <WarnButton
+              heading={`Sell the ${row.name}`}
+              warning={row.loses}
               label={`Sell vehicle: ${row.name}`}
               confirm={`Sell it for ${dollars(row.sell.price)}`}
               disabled={row.sell.problem !== null}
@@ -121,11 +132,13 @@ export function FleetPanel(props: {
               onConfirm={() => play((w) => cueDone(sellVehicle(ctx, w, row.uid), 'coin'))}
             >
               Sell · {dollars(row.sell.price)}
-            </ConfirmButton>
+            </WarnButton>
           </p>
           <Seats ctx={ctx} row={row} play={play} />
           <p class="fleet-seat">
-            <ConfirmButton
+            <WarnButton
+              heading={`Leave the ${row.name} behind`}
+              warning={row.loses}
               class="secondary"
               label={`Leave behind: ${row.name}`}
               confirm="Leave it for good"
@@ -134,7 +147,7 @@ export function FleetPanel(props: {
               onConfirm={() => play((w) => abandonVehicle(ctx, w, row.uid))}
             >
               Leave behind
-            </ConfirmButton>
+            </WarnButton>
           </p>
         </>
       )}

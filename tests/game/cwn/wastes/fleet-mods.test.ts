@@ -3,7 +3,6 @@ import type { WastesWorld } from '../../../../src/data/schemas/cwn/index.ts';
 import { hostStats } from '../../../../src/game/cwn/wastes/chassis.ts';
 import {
   buildMod,
-  fitProblem,
   hostProblem,
   modOffers,
   paidAt,
@@ -12,6 +11,7 @@ import {
   toolsReach,
 } from '../../../../src/game/cwn/wastes/garage.ts';
 import { leaveRig } from '../../../../src/game/cwn/wastes/leave.ts';
+import { fitProblem } from '../../../../src/game/cwn/wastes/fit.ts';
 import { seatsProblem } from '../../../../src/game/cwn/wastes/passengers.ts';
 import { newWastesWorld, rigTank } from '../../../../src/game/cwn/wastes/world.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
@@ -40,7 +40,9 @@ describe('a garage’s mods on a kept vehicle (CWN 2.8.2, 3.9.4)', () => {
     expect(offer(w, 'chassis-1', 'rig')?.dollars).toBe(1875 + 500 * 4);
     expect(offer(w, 'chassis-1')?.dollars).toBe(1250 + 500 * 4);
     expect(modOffers(tinyCtx, w, 'gone')).toEqual([]);
-    expect(fitProblem(tinyCtx, w, ['chassis-2'], 'vehicle-1')).toBe('Chassis II needs Chassis I');
+    expect(fitProblem(tinyCtx, w, { mods: ['chassis-2'] }, 'vehicle-1')).toBe(
+      'Chassis II needs Chassis I',
+    );
   });
 
   it('builds onto the vehicle picked, not the rig, and strips it off again', () => {
@@ -68,7 +70,7 @@ describe('a garage’s mods on a kept vehicle (CWN 2.8.2, 3.9.4)', () => {
     carOf(w).driver = 'a';
     expect(leaveRig(tinyCtx, w, { stay: ['b'], vehicle: 'vehicle-1' })).toBeNull();
     expect(hostProblem(w, 'vehicle-1')).toBeNull();
-    expect(seatsProblem(tinyCtx, w, [], 'vehicle-1')).toBeNull();
+    expect(seatsProblem(tinyCtx, w, { mods: [] }, 'vehicle-1')).toBeNull();
     expect(hostProblem(w, 'vehicle-2')).toBe('it’s with the rig: go back to it first');
     expect(hostProblem(w, 'rig')).toBe('the rig is parked here: get back in first');
     // The party's own components pay for it, and it took none.
@@ -111,12 +113,12 @@ describe('a garage’s mods on a kept vehicle (CWN 2.8.2, 3.9.4)', () => {
     const v = carOf(w);
     v.mods = ['extra-seating'];
     v.factory = ['extra-seating'];
-    expect(seatsProblem(tinyCtx, w, [], 'vehicle-1')).toBeNull();
+    expect(seatsProblem(tinyCtx, w, { mods: [] }, 'vehicle-1')).toBeNull();
     const many = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => operator(id));
     w.crew = many;
     v.driver = 'a';
     v.riders = ['b', 'c', 'd', 'e', 'f'];
-    expect(seatsProblem(tinyCtx, w, [], 'vehicle-1')).toBe(
+    expect(seatsProblem(tinyCtx, w, { mods: [] }, 'vehicle-1')).toBe(
       '6 have seats in the car, and it would seat 5: take a rider out first',
     );
     expect(rigStripProblem(tinyCtx, w, 'extra-seating', 'vehicle-1')).toBe(

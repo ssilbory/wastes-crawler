@@ -268,7 +268,7 @@ describe('a party out in a kept vehicle', () => {
     expect(view.vehicles).toEqual([{ uid: 'vehicle-1', name: 'Car' }]);
     expect(view.fuel).toBe(10);
     expect(view.notes.slice(0, 2)).toEqual([
-      'In the car the party drives at the rig’s pace on its tank (4/5), then the fuel it takes, and fights from it and sleeps in it.',
+      'In the car the party covers 8 highway hexes a day or 4 others, on its tank (4/5), then the fuel it takes, and fights from it and sleeps in it.',
       'Car seats 5, and if the party is beaten it is lost.',
     ]);
   });
@@ -334,6 +334,10 @@ describe('play coming back to the rig', () => {
     finds.implants = [{ id: 'x' }, { id: 'y' }];
     finds.magic = ['a', 'b', null, null].map((linked, i) => ({ ...noted, uid: `m${i}`, linked }));
     finds.grimoires = [{ uid: 'g', spell: 's', studied: {} }];
+    finds.parts = [
+      { kind: 'weapon', id: 'rifle' },
+      { kind: 'fitting', id: 'ram-plate' },
+    ];
     finds.paydata = [
       { site: 's', value: 1, holder: 'b' },
       { site: 's', value: 2 },
@@ -342,7 +346,7 @@ describe('play coming back to the rig', () => {
     fightTo(calm, w, 'enemy', { a: 'dead', b: 'down' });
     expect(handoverView(calm, w)?.lines[1]).toBe(
       'What the party carried is lost: 2 special components, $1,500 of cyber supplies, ' +
-        '1 remote link kit, 2 removed implants, 3 magic items, 1 grimoire, and 1 paydata.',
+        '1 remote link kit, 2 removed implants, 3 magic items, 1 grimoire, 2 vehicle parts, and 1 paydata.',
     );
   });
 });

@@ -163,6 +163,7 @@ describe('fighting an encounter', () => {
       implants: [],
       magic: [],
       grimoires: [],
+      parts: [],
     });
     expect(w.encounter).toBeNull();
     expect(w.rig).toMatchObject({ fuel: 30, spare: 30 });

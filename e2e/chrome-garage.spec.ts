@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { openHeavyCampaign, openTab, pickRow, toScreen } from './campaign-saves.ts';
+import { garageView, openHeavyCampaign, openTab, pickRow, toScreen } from './campaign-saves.ts';
 import { expectNoScroll, expectNoScrollPaged } from './no-scroll.ts';
 import { makeCamp, ROSTER } from './chrome-wastes-world.ts';
 
@@ -150,7 +150,7 @@ test('builds and strips a mod on a kept car, apart from the rig', async ({ page 
 
   // A kept vehicle's row opens the garage on it.
   await pick.selectOption({ label: 'The rig' });
-  await button('Vehicles · 1').click();
+  await garageView(page, 'Vehicles');
   const car = await pickRow(page, /^Car/);
   await car.getByRole('button', { name: 'Mods: Car' }).click();
   await expect(pick).toHaveValue('vehicle-1');

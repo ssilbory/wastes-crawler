@@ -96,6 +96,8 @@ export const HandoverSchema = z.strictObject({
   /** Magic items linked to no survivor. */
   magic: z.int().min(0).default(0),
   grimoires: z.int().min(0).default(0),
+  /** Fittings and guns taken off vehicles. */
+  parts: z.int().min(0).default(0),
   /** Paydata no survivor holds. */
   paydata: z.int().min(0).default(0),
   cargo: z.array(z.string()),

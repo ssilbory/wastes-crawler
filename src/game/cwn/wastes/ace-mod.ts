@@ -18,15 +18,8 @@ import { focusLevel, modTech } from '../gear-mods.ts';
 import { modsOf } from '../vehicle-mods.ts';
 import { turnedBefore } from './infection.ts';
 import { hasVehicle, hostName, hostOf, type VehicleRef } from './chassis.ts';
-import {
-  clampHost,
-  fitProblem,
-  garageHere,
-  hostProblem,
-  neededBy,
-  toolsReach,
-  vehicleGone,
-} from './garage.ts';
+import { clampHost, garageHere, hostProblem, neededBy, toolsReach, vehicleGone } from './garage.ts';
+import { fitProblem, offProblem } from './fit.ts';
 import { modCrew, needsText } from './mod-crew.ts';
 import { payFor, type Payment } from './money.ts';
 import { seatsProblem } from './passengers.ts';
@@ -78,9 +71,12 @@ export function aceOffers(ctx: WastesContext, w: WastesWorld, ref: VehicleRef = 
       const needs = { fix: mod.fix, drive: mod.drive };
       const { assistant } = modCrew(w, needs, { dollars: 0, components: 0 });
       const days = now ? ACE_FREE_MOD_CHANGE_DAYS : modBuildDays(needs, assistant, true);
-      const mods = [...h.mods, mod.id];
+      const to = { mods: [...h.mods, mod.id] };
       let problem =
-        hostProblem(w, ref) ?? fitProblem(ctx, w, mods, ref) ?? seatsProblem(ctx, w, mods, ref);
+        busy(w) ??
+        hostProblem(w, ref) ??
+        fitProblem(ctx, w, to, ref) ??
+        seatsProblem(ctx, w, to, ref);
       if (!garage) problem = 'there’s no garage here';
       else if (!builder(w, mod, ref)) problem = `needs an Ace Driver with ${needsText(needs)}`;
       return { mod, dollars: (garage?.rentPerDay ?? 0) * days, days, problem };
@@ -150,7 +146,7 @@ export function aceStripProblem(
   if (!h.ace) return `${hostName(ctx, w, ref)} has no such mod`;
   const needed = neededBy(ctx, h.ace.mod, h.mods);
   if (needed) return needed;
-  const seats = seatsProblem(ctx, w, h.mods, ref);
-  if (seats) return seats;
+  const off = offProblem(ctx, w, { mods: h.mods }, ref);
+  if (off) return off;
   return toolsReach(ctx, w, ref) ? null : 'it takes a garage or a Tool Rack';
 }

@@ -36,14 +36,16 @@ export function vehicleCombatant(
     immunity: stats.immunity,
     speed: stats.speed,
     ramPlate: stats.ramPlate,
-    weapons: weapons.map((wid) => {
+    weapons: weapons.flatMap((wid) => {
       const w = data.weapons.find((x) => x.id === wid) as CwnWeapon;
+      // A grenade launcher has no damage of its own (3.4.4), so one on an old rig can't fire.
+      if (!w.damage) return [];
       const mount: CombatWeapon = {
         id: w.id,
         name: w.name,
         melee: false,
         hit: 0,
-        damage: w.damage as CombatWeapon['damage'],
+        damage: w.damage,
         damageBonus: 0,
         shockBonus: 0,
         shock: null,

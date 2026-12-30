@@ -36,16 +36,16 @@ describe('the rig’s seats (CWN 3.9.0)', () => {
     const w = crewOf(base);
     w.rig.mods = [SEATING];
     w.rig.factory = [];
-    expect(seatsProblem(ctx, w, [])).toBeNull();
+    expect(seatsProblem(ctx, w, { mods: [] })).toBeNull();
     withCaptive(w);
     const why = `${base + 1} ride in the rig, and it would seat ${base}`;
-    expect(seatsProblem(ctx, w, [])).toBe(why);
+    expect(seatsProblem(ctx, w, { mods: [] })).toBe(why);
     expect(removeMod(ctx, w, SEATING, rng())).toBe(why);
     expect(w.rig.mods).toEqual([SEATING]);
     // A mod that never held a seat comes off even with the rig over full.
     w.rig.mods = [SEATING, 'engine-1'];
     w.rig.backlog = { [SEATING]: 8 };
-    expect(seatsProblem(ctx, w, [SEATING])).toBeNull();
+    expect(seatsProblem(ctx, w, { mods: [SEATING] })).toBeNull();
     w.passengers = [];
     expect(removeMod(ctx, w, SEATING, rng())).toBeNull();
   });

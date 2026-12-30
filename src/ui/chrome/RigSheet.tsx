@@ -1,6 +1,7 @@
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { canFieldFix } from '../../game/cwn/wastes/repairs.ts';
-import { fittingsOf } from '../../game/cwn/vehicles.ts';
+import { fitOf, fitStats } from '../../game/cwn/wastes/chassis.ts';
+import { fittingsOf, roomOf } from '../../game/cwn/vehicles.ts';
 import { modsOf } from '../../game/cwn/vehicle-mods.ts';
 import { modSlots } from '../../game/cwn/wastes/upkeep.ts';
 import {
@@ -11,6 +12,8 @@ import {
   type WastesContext,
 } from '../../game/cwn/wastes/world.ts';
 import { aceIdle } from '../../render/garage-rows.ts';
+import { offroadLine } from '../../render/pace-view.ts';
+import { quartersLine } from '../../render/quarters-view.ts';
 import { rigReason } from '../../render/split-view.ts';
 import { lowFuelWarning } from '../../render/wastes-info.ts';
 import { useMedia } from '../media.ts';
@@ -25,8 +28,10 @@ export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
   const picture = <InstalledVehicle ctx={ctx} world={w} />;
   const d = rigDesign(ctx, w);
   const s = rigStats(ctx, w);
-  // The tank as fitted: a mod out of upkeep still holds its fuel.
+  // The tank and the room as fitted: a mod out of upkeep still holds its fuel and takes its Mass.
   const tankDays = rigStats(ctx, w, fittedMods(w)).tankDays;
+  const room = roomOf(fitStats(ctx, fitOf(ctx, w, 'rig')));
+  const lacks = [quartersLine(ctx, w), offroadLine(ctx, w)].filter((l) => l !== null);
   const disabled = w.rig.hp === 0;
   const warning = w.over ? null : lowFuelWarning(ctx, w);
   const recovery = canFieldFix(ctx, w) ? 'make camp to fix it' : 'needs a Tool Rack or workshop';
@@ -65,14 +70,19 @@ export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
                 : 'anti-tank weapons only',
           )}
           {row('Crew', String(s.crew))}
-          {row('Power', `${s.powerUsed}/${s.power}`)}
-          {row('Mass', `${s.massUsed}/${s.mass}`)}
+          {row('Power', `${room.power.used}/${room.power.has}`)}
+          {row('Mass', `${room.mass.used}/${room.mass.has}`)}
           {row(
             'Fuel',
             `${w.rig.fuel.toFixed(1)}/${fittedTank(ctx, w)} in the tank (${tankDays} day${tankDays === 1 ? '' : 's'} of driving), ${w.rig.spare.toFixed(1)} in jerrycans`,
           )}
         </dl>
         {warning && <p class="hud-warn">{warning}</p>}
+        {lacks.map((line) => (
+          <p key={line} class="hint">
+            {line}
+          </p>
+        ))}
         <h3>Fittings</h3>
         <ul>
           {d.fittings.length === 0 && <li>None</li>}
@@ -83,7 +93,7 @@ export function RigSheet(props: { ctx: WastesContext; world: WastesWorld }) {
           ))}
         </ul>
         <h3>
-          Guns ({d.weapons.length} of {s.hardpoints} mounts)
+          Guns ({room.guns.used} of {room.guns.has} mounts)
         </h3>
         <ul>
           {d.weapons.length === 0 && <li>None</li>}

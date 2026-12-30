@@ -264,6 +264,7 @@ export function handoverView(
     ...some(h.implants, count(h.implants, 'removed implant')),
     ...some(h.magic, count(h.magic, 'magic item')),
     ...some(h.grimoires, count(h.grimoires, 'grimoire')),
+    ...some(h.parts, count(h.parts, 'vehicle part')),
     ...some(h.paydata, `${h.paydata} paydata`),
     ...h.cargo,
     ...(vehicle ? [`${theVehicle(ctx, { model: vehicle })} it went in`] : []),

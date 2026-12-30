@@ -13,8 +13,8 @@ import { salePrice } from '../../../rules/cwn/raids.ts';
 import { fittedOf, hostStats } from './chassis.ts';
 import { fleetHere, fleetStats, modelOf, theVehicle } from './fleet.ts';
 import { garageHere } from './garage.ts';
-import { payFor, type Payment } from './money.ts';
-import { gain, present } from './party.ts';
+import { payFor, payOut, type Payment } from './money.ts';
+import { present } from './party.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
 import { addLog, type WastesContext } from './world.ts';
 
@@ -130,13 +130,9 @@ export function sellVehicle(ctx: WastesContext, w: WastesWorld, uid: string): st
   if (why) return why;
   const v = kept(w, uid);
   const price = fleetPrice(ctx, w, v);
-  const { currency } = ctx.content;
-  const scrap = Math.floor(price / currency.scrap);
-  const bullets = Math.floor((price - scrap * currency.scrap) / currency.bullet);
   w.fleet = w.fleet.filter((x) => x.uid !== uid);
   if (w.away?.vehicle === uid) w.away.vehicle = null;
-  gain(w, 'scrap', scrap);
-  gain(w, 'bullets', bullets);
+  payOut(ctx, w, price);
   addLog(w, `The garage buys ${theVehicle(ctx, v)} for $${price}.`);
   return null;
 }

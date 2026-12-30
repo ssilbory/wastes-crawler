@@ -10,6 +10,8 @@ import {
   isStockDesign,
   stockSeats,
 } from '../../game/cwn/wastes/rig-design.ts';
+import { offroadHint } from '../../render/pace-view.ts';
+import { quartersHint } from '../../render/quarters-view.ts';
 import { RigDesigner } from './RigDesigner.tsx';
 import { createRng } from '../../rules/rng.ts';
 import { freshRng } from '../builder/data.ts';
@@ -50,6 +52,9 @@ export function NewGame(props: {
   const crew = picked.filter((id) => props.operators.some((o) => o.id === id && allowed(o)));
   const team = props.operators.filter((o) => crew.includes(o.id));
   const rig = checkRig(props.ctx, design, team, unlimited);
+  const lacks = [quartersHint(props.ctx, design), offroadHint(props.ctx, design)].filter(
+    (l) => l !== null,
+  );
   const start =
     setting === 'magic'
       ? (props.ctx.content.magicStart ?? props.ctx.content.start)
@@ -173,6 +178,11 @@ export function NewGame(props: {
             Fit a Tool Rack to get the rig moving again at camp after it is disabled.
           </p>
         )}
+        {lacks.map((line) => (
+          <p key={line} class="hint">
+            {line}
+          </p>
+        ))}
         {crew.length > limit && (
           <p class="error" role="alert">
             That rig carries {limit}.

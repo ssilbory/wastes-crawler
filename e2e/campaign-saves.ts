@@ -121,6 +121,10 @@ export async function openTab(
   await select.selectOption(value);
 }
 
+/** Opens a view of the Garage tab: its mods, its fittings and guns, or the kept vehicles. */
+export const garageView = (page: Page, name: 'Mods' | 'Fittings' | 'Vehicles'): Promise<void> =>
+  openTab(page, name, page.locator('.wastes-panel-head'));
+
 /** Opens an operator's sheet from the map's, the crawl's, or a page's crew, at one of its tabs. */
 export async function openSheet(page: Page, who: string, tab?: string): Promise<Locator> {
   await page.getByRole('button', { name: `Open ${who}'s character sheet` }).click();

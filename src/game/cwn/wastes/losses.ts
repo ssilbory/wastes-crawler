@@ -74,6 +74,7 @@ export function playFromRig(w: WastesWorld, away: Away): void {
     implants: finds.implants.length,
     magic: finds.magic.length - linked.length,
     grimoires: finds.grimoires.length,
+    parts: finds.parts.length,
     paydata: finds.paydata.length - held.length,
     cargo: finds.cargo.map((c) => c.item),
     vehicle: partyVehicle(w)?.model ?? null,

@@ -156,6 +156,7 @@ export function newWastesWorld(
       implants: [],
       magic: [],
       grimoires: [],
+      parts: [],
     },
     fleet: [],
     stockSeed,

@@ -2,6 +2,7 @@
 import { captiveProblems } from './captives-check.ts';
 import { groupProblems } from './groups-check.ts';
 import { guardProblems } from './guards-check.ts';
+import { refitProblems } from './refit-check.ts';
 import type {
   CwnData,
   CyberRules,
@@ -86,7 +87,7 @@ export function vehicleRulesProblems(cwn: CwnData, rules: VehicleRules): string[
     if (!vehicles.has(m)) problems.push(`rigBudget: unknown vehicle ${m}`);
   if (!rules.rigBudget.models.includes(rules.rig.model))
     problems.push(`rigBudget: the stock rig's ${rules.rig.model} isn't a model`);
-  return problems;
+  return [...problems, ...refitProblems(cwn, rules)];
 }
 
 /**

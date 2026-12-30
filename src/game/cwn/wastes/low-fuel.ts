@@ -5,6 +5,8 @@ import type { WastesSite, WastesWorld } from '../../../data/schemas/cwn/index.ts
 import { hexKey } from '../../../rules/hex.ts';
 import { stepsFrom, viewOf } from './map.ts';
 import { driveFuel } from './convoy-fuel.ts';
+import { paceOf } from './pace.ts';
+import { travelling } from './party.ts';
 import { siteAt } from './sites.ts';
 import type { WastesContext } from './world.ts';
 
@@ -20,12 +22,11 @@ export interface PumpReach {
 
 /**
  * The settlement the crew has seen on this map selling fuel that the vehicles reach on the least
- * fuel, or null, as for a party on foot. Uncharted settlements stay secret.
+ * fuel, or null, as for a party on foot, even with foes at the parked rig. Uncharted settlements stay secret.
  */
 export function nearestPump(ctx: WastesContext, w: WastesWorld): PumpReach | null {
   const view = viewOf(ctx.content, w.map);
-  const travel = ctx.content.travel;
-  const steps = stepsFrom(view, w.position, travel);
+  const steps = stepsFrom(view, w.position, paceOf(ctx, w));
   const seen = new Set(w.explored[w.map] ?? []);
   let best: { site: WastesSite; steps: number } | null = null;
   for (const s of view.map.sites) {
@@ -34,7 +35,7 @@ export function nearestPump(ctx: WastesContext, w: WastesWorld): PumpReach | nul
     if (!site?.services.fuel || away === undefined || !seen.has(hexKey(s))) continue;
     if (!best || away < best.steps) best = { site, steps: away };
   }
-  const fuel = best && driveFuel(ctx, w, best.steps);
+  const fuel = best && driveFuel(ctx, travelling(w), best.steps);
   return best && fuel ? { site: best.site, ...fuel } : null;
 }
 
