@@ -6,11 +6,11 @@ import {
   fuelExit,
   fuelShortfall,
   NO_FUEL,
-  paceOf,
   scavengeFuel,
   step,
   takeExit,
 } from '../../../../src/game/cwn/wastes/travel.ts';
+import { paceOf } from '../../../../src/game/cwn/wastes/pace.ts';
 import { calm, crewOut, dice, splitCrew } from './split-helpers.ts';
 import { kept } from './helpers.ts';
 

@@ -26,6 +26,7 @@ import { partyRides } from '../game/cwn/wastes/party.ts';
 import { busy } from '../game/cwn/wastes/sites.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { sentence } from './job-view.ts';
+import { goesWith } from './refit-rows.ts';
 
 const list = new Intl.ListFormat('en', { type: 'conjunction' });
 
@@ -55,6 +56,8 @@ export interface FleetRow {
   mend: { price: number; problem: string | null };
   sell: { price: number; problem: string | null };
   leave: string | null;
+  /** What goes with it when it's sold or left, as a warning, or null. */
+  loses: string | null;
 }
 
 const said = (why: string | null): string | null => why && sentence(why);
@@ -114,6 +117,7 @@ export function fleetRows(ctx: WastesContext, w: WastesWorld): FleetRow[] {
       mend: { price: mendPrice(ctx, w, v), problem: said(mendProblem(ctx, w, v.uid)) },
       sell: { price: fleetPrice(ctx, w, v), problem: said(saleProblem(ctx, w, v.uid)) },
       leave: said(abandonProblem(w, v.uid)),
+      loses: goesWith(ctx, w, v.uid),
     };
   });
 }

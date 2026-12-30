@@ -5,9 +5,9 @@ import type { WastesSite, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { driveFuel } from '../game/cwn/wastes/convoy-fuel.ts';
 import { foesText } from '../game/cwn/wastes/groups.ts';
 import { route, viewOf } from '../game/cwn/wastes/map.ts';
-import { rigHex } from '../game/cwn/wastes/party.ts';
+import { paceOf } from '../game/cwn/wastes/pace.ts';
+import { rigHex, travelling } from '../game/cwn/wastes/party.ts';
 import { siteAt } from '../game/cwn/wastes/sites.ts';
-import { paceOf } from '../game/cwn/wastes/travel.ts';
 import type { WastesContext } from '../game/cwn/wastes/world.ts';
 import { wreckAt } from '../game/cwn/wastes/wrecks.ts';
 import { lowFuel } from '../game/cwn/wastes/low-fuel.ts';
@@ -39,11 +39,9 @@ export function servicesOf(site: WastesSite): string[] {
 function drive(ctx: WastesContext, w: WastesWorld, path: readonly Hex[] | null): string {
   const view = viewOf(ctx.content, w.map);
   if (!path) return 'No way there from here.';
-  // Foes at the parked rig bring its crew into play, but it's the party that travels.
-  const going = w.away ? { ...w, encounter: null } : w;
-  const t = paceOf(ctx, going);
+  const t = paceOf(ctx, w);
   const steps = path.reduce((n, x) => n + hexSteps(view.danger(x) === 'road', t), 0);
-  const fuel = driveFuel(ctx, going, steps);
+  const fuel = driveFuel(ctx, travelling(w), steps);
   const days = steps / t.stepsPerDay;
   const away = `${path.length} hex${path.length === 1 ? '' : 'es'} away: ${steps} eighths of`;
   return fuel

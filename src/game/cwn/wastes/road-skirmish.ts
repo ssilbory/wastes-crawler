@@ -19,6 +19,7 @@ import { foeName, foeSkill } from './meetings.ts';
 import { riders } from './road-fight.ts';
 import { crewSide } from './party-side.ts';
 import { type ChaseResult } from './road.ts';
+import { quarteredSlack } from './strain.ts';
 import { newWastesWorld, rigStats, rigTank, type RigDesign, type WastesContext } from './world.ts';
 
 /** One group of foe vehicles: who rides, in what, and how many vehicles. */
@@ -96,7 +97,17 @@ export function roadSkirmishBattle(
     from.car += g.count;
     from.foe += g.count * g.ride.crew;
   }
-  return startBattle(rng, [...crewSide(ctx, w, band, true), ...foes]);
+  return startBattle(rng, [...practiceSide(ctx, w, band), ...foes]);
+}
+
+/** The crew's side, whose System Strain takes no note of how the skirmish's rig would house them. */
+function practiceSide(ctx: WastesContext, w: WastesWorld, band: Band): Combatant[] {
+  const side = crewSide(ctx, w, band, true);
+  for (const o of w.crew) {
+    const c = side.find((x) => x.id === o.id) as Combatant;
+    c.strain = { taken: 0, room: Math.max(0, quarteredSlack(ctx, w, o)) };
+  }
+  return side;
 }
 
 /**

@@ -153,14 +153,21 @@ export const WastesContentSchema = z.strictObject({
   /** The magical world's maps, by id; every other map is the wastes'. */
   magicMaps: z.array(IdSchema),
   start: z.strictObject({ map: IdSchema, col: z.int().min(0), row: z.int().min(0) }),
-  travel: z.strictObject({
-    /** Eighths of a day a hex takes: on a highway, and off it. */
-    roadSteps: z.int().min(1),
-    offroadSteps: z.int().min(1),
-    stepsPerDay: z.int().min(1),
-    /** On foot, without the rig. */
-    footSteps: z.int().min(1),
-  }),
+  travel: z
+    .strictObject({
+      /** Eighths of a day a hex takes: on a highway, and off it. */
+      roadSteps: z.int().min(1),
+      offroadSteps: z.int().min(1),
+      /** Off the highway in a rig with no Offroad Package (Sam's call, Speed). */
+      unfittedOffroadSteps: z.int().min(1),
+      stepsPerDay: z.int().min(1),
+      /** On foot, without the rig. */
+      footSteps: z.int().min(1),
+    })
+    .refine(
+      ({ stepsPerDay, ...steps }) => Object.values(steps).every((n) => n <= stepsPerDay),
+      'every hex must be crossable in a day',
+    ),
   fuel: z.strictObject({
     /** Dollars a fuel unit costs. */
     unitPrice: z.int().min(1),

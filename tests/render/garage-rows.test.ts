@@ -46,6 +46,20 @@ describe('the vehicles a garage can work on', () => {
     expect(garageReason(w, 'vehicle-2')).toBe('It’s with the rig: go back to it first.');
     expect(garageReason(w, 'vehicle-1')).toBeNull();
   });
+
+  it('says once that nothing can be done with a fight waiting, or the game over', () => {
+    const w = convoy();
+    w.encounter = { entry: 0, count: 1, hostile: true, scouted: false, caught: false };
+    expect(garageReason(w, 'rig')).toBe('Deal with the encounter first.');
+    const builds = garageRows(tinyCtx, w).filter((r) => r.key.startsWith('build-'));
+    expect(builds.length).toBeGreaterThan(0);
+    for (const { line, does } of builds) {
+      expect(does.problem).toBe('deal with the encounter first');
+      expect(line).not.toMatch(/encounter/);
+    }
+    w.over = true;
+    expect(garageReason(w, 'vehicle-1')).toBe('The game is over.');
+  });
 });
 
 describe('a garage’s rows for a kept vehicle', () => {

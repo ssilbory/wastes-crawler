@@ -357,6 +357,12 @@ describe('data/cwn-srd', () => {
         mods: ['tanks'],
       },
       rigBudget: { dollars: 1, models: ['zep'] },
+      refit: {
+        ...rules.refit,
+        fittings: ['sofa', 'crash-pod', 'power-system-small', 'power-system-small'],
+        guns: ['spoon', 'knife', 'automatic-rifle'],
+        crewGuns: ['grnd-launcher', 'combat-rifle'],
+      },
     };
     expect(vehicleRulesProblems(cwn, broken)).toEqual([
       'fittings: unknown fitting nope',
@@ -373,6 +379,13 @@ describe('data/cwn-srd', () => {
       'rig: unknown mod tanks',
       'rigBudget: unknown vehicle zep',
       "rigBudget: the stock rig's bus isn't a model",
+      'refit: power-system-small is listed twice',
+      'refit: unknown fitting sofa',
+      'refit: crash-pod does nothing',
+      'refit: unknown gun spoon',
+      "refit: knife can't be mounted",
+      "refit: automatic-rifle isn't sold openly",
+      "refit: grnd-launcher can't be mounted",
     ]);
   });
 

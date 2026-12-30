@@ -8,6 +8,7 @@ import type {
 } from '../../../data/schemas/cwn/index.ts';
 import { thievesTake } from '../../../rules/cwn/wastes.ts';
 import type { Rng } from '../../../rules/rng.ts';
+import { squatting } from './care.ts';
 import { bringsGroup, groupKeys, groupText, rollGroup } from './groups.ts';
 import { noteMet } from './known-foes.ts';
 import { viewOf } from './map.ts';
@@ -86,6 +87,6 @@ export function rigNight(ctx: WastesContext, w: WastesWorld, away: Away, rng: Rn
     noteMet(w, groupKeys(e, n));
     addLog(w, `${groupText(ctx, e, n)} come at the parked rig in the night.`);
   }
-  away.lostRest = waiting || ambush !== null || w.living.squatting || w.rig.hp === 0;
+  away.lostRest = waiting || ambush !== null || squatting(ctx, w) || w.rig.hp === 0;
   return !away.lostRest;
 }

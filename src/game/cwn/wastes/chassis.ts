@@ -19,6 +19,9 @@ export type ModHost = Pick<
 /** A vehicle's chassis, fittings, and mounted guns. */
 export type Loadout = { model: string; fittings: string[]; weapons: string[] };
 
+/** What can be changed on a vehicle: its fittings, guns, and mods. */
+export type Fit = Loadout & { mods: string[] };
+
 type Kept = Pick<WastesWorld, 'fleet'>;
 
 /** A kept vehicle by ref, or null for the rig or one the crew no longer has. */
@@ -80,6 +83,18 @@ export function loadoutOf(
   return w?.rig.design ?? { model: stock.model, fittings: stock.fittings, weapons: stock.weapons };
 }
 
+/** Gives a vehicle these fittings and guns, on its own chassis: the stock rig gets its own design. */
+export function setLoadout(
+  ctx: WastesContext,
+  w: WastesWorld,
+  ref: VehicleRef,
+  to: Pick<Loadout, 'fittings' | 'weapons'>,
+): void {
+  const own = { fittings: [...to.fittings], weapons: [...to.weapons] };
+  if (ref === 'rig') w.rig.design = { model: loadoutOf(ctx, w).model, ...own };
+  else Object.assign(kept(w, ref), own);
+}
+
 /**
  * Where a vehicle's factory mods sit in its mods: each at the first place its id isn't taken. A
  * factory id the mods no longer hold has no place.
@@ -98,6 +113,19 @@ export const fittedOf = (h: Pick<ModHost, 'ace' | 'mods'>): string[] => [
   ...h.mods,
   ...(h.ace ? [h.ace.mod] : []),
 ];
+
+/**
+ * A vehicle as it stands, every fitted mod counted: one out of upkeep still takes and gives its Mass
+ * and Power (Refits).
+ */
+export const fitOf = (ctx: WastesContext, w: WastesWorld, ref: VehicleRef): Fit => ({
+  ...loadoutOf(ctx, w, ref),
+  mods: fittedOf(hostOf(w, ref)),
+});
+
+/** The numbers of a vehicle fitted out like this. */
+export const fitStats = (ctx: WastesContext, fit: Fit): VehicleStats =>
+  vehicleStats(ctx.data, ctx.rules.vehicles, fit);
 
 /** 2.8.3: a mod a week without upkeep stops the vehicle it's on. */
 export const brokenDownOf = (h: Pick<ModHost, 'backlog'>): boolean =>

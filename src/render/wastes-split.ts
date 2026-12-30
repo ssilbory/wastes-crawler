@@ -13,6 +13,7 @@ import {
   type Leaving,
 } from '../game/cwn/wastes/leave.ts';
 import { route, viewOf } from '../game/cwn/wastes/map.ts';
+import { paceOf } from '../game/cwn/wastes/pace.ts';
 import {
   guardsOf,
   onFoot,
@@ -24,7 +25,6 @@ import {
 } from '../game/cwn/wastes/party.ts';
 import { statLine } from '../game/cwn/wastes/passengers.ts';
 import { siteAt } from '../game/cwn/wastes/sites.ts';
-import { paceOf } from '../game/cwn/wastes/travel.ts';
 import { fittedTank, rigStats, type WastesContext } from '../game/cwn/wastes/world.ts';
 import { hexKey, type Hex } from '../rules/hex.ts';
 
@@ -62,7 +62,7 @@ export function leaveView(ctx: WastesContext, w: WastesWorld, leaving: Leaving):
       .map((o) => o.name);
   const staying = names(true);
   const waiting = w.passengers.filter((p) => p.kind !== 'guard').map((p) => p.name);
-  const { footSteps, stepsPerDay } = ctx.content.travel;
+  const { roadSteps, offroadSteps, footSteps, stepsPerDay } = ctx.content.travel;
   const odds = nightOdds(ctx, w, w.position);
   const { spare, tank, bullets, scrap } = ctx.content.thieves;
   const crewStays = w.crew.some((o) => leaving.stay.includes(o.id));
@@ -84,7 +84,7 @@ export function leaveView(ctx: WastesContext, w: WastesWorld, leaving: Leaving):
     notes: [
       ...(car
         ? [
-            `In ${theVehicle(ctx, car)} the party drives at the rig’s pace on its tank (${tenthDown(car.fuel)}/${fleetTank(ctx, w, car)}), then the fuel it takes, and fights from it and sleeps in it.`,
+            `In ${theVehicle(ctx, car)} the party covers ${Math.floor(stepsPerDay / roadSteps)} highway hexes a day or ${Math.floor(stepsPerDay / offroadSteps)} others, on its tank (${tenthDown(car.fuel)}/${fleetTank(ctx, w, car)}), then the fuel it takes, and fights from it and sleeps in it.`,
             `${fleetName(ctx, car)} seats ${partySeats(ctx, w, car.uid, leaving.stay)}, and if the party is beaten it is lost.`,
           ]
         : [

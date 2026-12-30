@@ -64,7 +64,7 @@ export function CrewList(props: {
     <section class="panel wastes-panel" aria-label="The crew">
       <h2 class="sr-only">The crew</h2>
       {world.passengers.some((p) => p.kind === 'guard') && (
-        <p class="hint panel-note">{wageText(world)}</p>
+        <p class="hint panel-note">{wageText(ctx, world)}</p>
       )}
       <ListDetail
         label="Aboard"

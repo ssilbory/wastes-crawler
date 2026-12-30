@@ -17,8 +17,9 @@ import { passSteps } from './infection.ts';
 import { encounterKey, noteMet } from './known-foes.ts';
 import { viewOf } from './map.ts';
 import { foeName } from './meetings.ts';
+import { paceOf } from './pace.ts';
 import { walking } from './party.ts';
-import { DAY_SPENT, NO_FUEL, paceOf, rigStopped } from './travel.ts';
+import { DAY_SPENT, NO_FUEL, rigStopped } from './travel.ts';
 import { addLog, type WastesContext } from './world.ts';
 
 /** The known camps still held beside the group being played, or under a party's vehicle. */

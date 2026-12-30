@@ -30,6 +30,12 @@ export const withRig = (w: Split, id: string): boolean => !w.away || stayed(w, i
 export const onFoot = (w: Pick<WastesWorld, 'away' | 'encounter'>): boolean =>
   Boolean(w.away) && w.encounter?.group !== 'rig';
 
+/**
+ * The world as the group that travels sees it: foes at the parked rig bring its crew into play,
+ * but it's the party that moves on.
+ */
+export const travelling = (w: WastesWorld): WastesWorld => (w.away ? { ...w, encounter: null } : w);
+
 type Fleeted = Pick<WastesWorld, 'away' | 'fleet'>;
 
 /** The kept vehicle the party left the rig in, or null for a party on foot (Kept vehicles). */

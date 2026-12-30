@@ -96,6 +96,7 @@ export function leaveRig(ctx: WastesContext, w: WastesWorld, leaving: Leaving): 
       implants: [],
       magic: stash.magic.filter((m) => going(m.linked)),
       grimoires: [],
+      parts: [],
     },
     nights: 0,
     lostRest: false,
@@ -185,6 +186,7 @@ export function rejoinRig(ctx: WastesContext, w: WastesWorld, rng: Rng): string 
     implants: [...stash.implants, ...finds.implants],
     magic: [...stash.magic, ...finds.magic],
     grimoires: [...stash.grimoires, ...finds.grimoires],
+    parts: [...stash.parts, ...finds.parts],
   };
   if (ride) addRide(w, ride);
   addLog(w, 'The party is back at the rig.');

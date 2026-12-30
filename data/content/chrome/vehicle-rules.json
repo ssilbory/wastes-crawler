@@ -3,11 +3,7 @@
     {
       "id": "armor-plating",
       "armor": 3,
-      "maxBySize": {
-        "small": 1,
-        "medium": 2,
-        "large": 3
-      }
+      "text": "Increase the vehicle’s Armor rating by 3 points. A vehicle of any size can apply this fitting once. (A house limit; the SRD allows Medium ones two and Large ones three.)"
     },
     {
       "id": "cargo-space",
@@ -45,6 +41,10 @@
     {
       "id": "medbay",
       "service": "medbay"
+    },
+    {
+      "id": "offroad-package",
+      "offroad": true
     },
     {
       "id": "smugglers-hold",
@@ -256,6 +256,33 @@
         "weapon": "main-tank-gun",
         "vehicles": ["tank"]
       }
+    ]
+  },
+  "refit": {
+    "days": 1,
+    "salePercent": 25,
+    "fittings": [
+      "armor-plating",
+      "extra-durability",
+      "extra-passengers",
+      "hardpoint-support",
+      "living-quarters",
+      "offroad-package",
+      "power-system-small",
+      "power-system-medium",
+      "power-system-large",
+      "ram-plate",
+      "tool-rack"
+    ],
+    "guns": ["rifle", "shotgun", "semi-auto-shotgun", "sniper-rifle"],
+    "crewGuns": [
+      "combat-rifle",
+      "combat-shotgun",
+      "automatic-rifle",
+      "anti-materiel-rifle",
+      "hvy-machine-gun",
+      "mortar",
+      "rocket-launcher"
     ]
   },
   "fuel": {

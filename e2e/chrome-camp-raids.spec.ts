@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createRng } from '../src/rules/rng.ts';
-import { editWorld, openTab, pickRow, toScreen } from './campaign-saves.ts';
+import { editWorld, garageView, openTab, pickRow, toScreen } from './campaign-saves.ts';
 import { JIN, PLAIN, seedRoster } from './chrome-fighters.ts';
 import { expectRoadLog, hereAction } from './chrome-wastes-world.ts';
 import { expectNoScroll } from './no-scroll.ts';
@@ -78,7 +78,7 @@ test('buys a lead, raids the camp by night, and drives the motorcycle home to se
 
   await toScreen(page, /^Crew and rig/);
   await openTab(page, 'Garage');
-  await button(page, 'Vehicles · 1').click();
+  await garageView(page, 'Vehicles');
   await pickRow(page, /^Motorcycle · \d+\/10 HP · towed$/);
   const sell = button(page, 'Sell vehicle: Motorcycle');
   await expect(sell).toBeDisabled();
@@ -86,7 +86,7 @@ test('buys a lead, raids the camp by night, and drives the motorcycle home to se
   await editWorld(page, 'w.position = { col: 14, row: 12 };');
   await toScreen(page, /^Crew and rig/);
   await openTab(page, 'Garage');
-  await button(page, 'Vehicles · 1').click();
+  await garageView(page, 'Vehicles');
   await expect(sell).toBeEnabled();
   await sell.click();
   await page.getByRole('button', { name: /^Sell it for \$\d+$/ }).click();
@@ -159,5 +159,6 @@ test('weighs driving the rig into a camp, goes in, and wins it, its vehicle wrec
 
   await toScreen(page, /^Crew and rig/);
   await openTab(page, 'Garage');
-  await expect(button(page, /^Vehicles · /)).toHaveCount(0);
+  await garageView(page, 'Vehicles');
+  await expect(page.getByText('No kept vehicles.')).toBeVisible();
 });

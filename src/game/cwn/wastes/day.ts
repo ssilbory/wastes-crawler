@@ -4,7 +4,7 @@ import type { WastesWorld } from '../../../data/schemas/cwn/index.ts';
 import { naturalHealing } from '../../../rules/cwn/wastes.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { repairRig, type RigWork } from './repairs.ts';
-import { dailyCare } from './care.ts';
+import { dailyCare, squatting } from './care.ts';
 import { refreshAccess } from './access.ts';
 import { morningMagic } from './magic.ts';
 import { restMods } from './mod-charges.ts';
@@ -32,7 +32,7 @@ export function blocked(w: WastesWorld): string | null {
  * sleep in, or a party on foot camping cold, away from any bed.
  */
 export function lostRest(ctx: WastesContext, w: WastesWorld): string | null {
-  if (w.living.squatting) return 'the crew is squatting';
+  if (squatting(ctx, w)) return 'the crew is squatting';
   const v = partyVehicle(w);
   if (v && onFoot(w)) return v.hp === 0 ? 'the party’s vehicle is disabled' : null;
   if (onFoot(w)) {

@@ -15,6 +15,7 @@ import { paymentProblem, siteHere } from './sites.ts';
 import { brokenDown } from './upkeep.ts';
 import { addLog, explore, type WastesContext } from './world.ts';
 import { fuelPrice, fuelSpace, noRoomForFuel, storeFuel } from './fuel.ts';
+import { paceOf } from './pace.ts';
 import { needsRig, onFoot, partyVehicle, walking } from './party.ts';
 import { burnHex, hexShort } from './convoy-fuel.ts';
 import { brokenText, driven, rigFleet, theVehicle, towProblem } from './fleet.ts';
@@ -28,14 +29,6 @@ export { passDay } from './day.ts';
 export const NO_FUEL = 'not enough fuel';
 /** What a drive says when there isn't time left today for the next hex. */
 export const DAY_SPENT = 'the day is spent: make camp';
-
-/** Eighths of a day each kind of hex takes the group being played: walking is slower, and the same. */
-export function paceOf(ctx: WastesContext, w: WastesWorld) {
-  const { travel } = ctx.content;
-  return walking(w)
-    ? { ...travel, roadSteps: travel.footSteps, offroadSteps: travel.footSteps }
-    : travel;
-}
 
 /** What stops the vehicles of the group being played from driving, or null. */
 export function rigStopped(ctx: WastesContext, w: WastesWorld): string | null {
@@ -97,7 +90,7 @@ export function fuelExit(ctx: WastesContext, w: WastesWorld, next?: Hex) {
   const view = viewOf(ctx.content, w.map);
   const adjacent = neighbors(w.position).filter(view.passable);
   if (adjacent.length === 0) return null;
-  const travel = ctx.content.travel;
+  const travel = paceOf(ctx, w);
   const canDrive = (h: Hex) => hexShort(ctx, w, hexSteps(view.danger(h) === 'road', travel)) === 0;
   return {
     reachable: adjacent.find(canDrive),
@@ -200,7 +193,7 @@ export function refuel(
 export function fuelShortfall(ctx: WastesContext, w: WastesWorld): number {
   if (walking(w) || rigStopped(ctx, w)) return 0;
   const view = viewOf(ctx.content, w.map);
-  const travel = ctx.content.travel;
+  const travel = paceOf(ctx, w);
   const missing = neighbors(w.position)
     .filter(view.passable)
     .map((h) => hexShort(ctx, w, hexSteps(view.danger(h) === 'road', travel)))

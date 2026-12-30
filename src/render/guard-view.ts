@@ -2,6 +2,7 @@
 // here, at what wage and why not, each guard the crew has, and the day's wage bill. Pure.
 import type { Guard, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { npcCombatant } from '../game/cwn/combat/foes.ts';
+import { hasQuarters } from '../game/cwn/wastes/care.ts';
 import { guardsForHire, guardType, hireProblem, wageBill } from '../game/cwn/wastes/guards.ts';
 import { guardsOf } from '../game/cwn/wastes/party.ts';
 import { statLine } from '../game/cwn/wastes/passengers.ts';
@@ -41,12 +42,16 @@ export function hireRows(ctx: WastesContext, w: WastesWorld): HireRow[] {
   });
 }
 
+/** When guards are paid: after the living costs, if the crew has quarters to pay for (Living). */
+export const payTime = (ctx: WastesContext, w: WastesWorld): string =>
+  hasQuarters(ctx, w) ? 'each morning after living costs' : 'each morning';
+
 /** "Wages: $150 a day for 2 guards, paid each morning after living costs." */
-export function wageText(w: WastesWorld): string {
+export function wageText(ctx: WastesContext, w: WastesWorld): string {
   const n = guardsOf(w).length;
   if (n === 0) return 'No guards are hired.';
   const who = n === 1 ? '1 guard' : `${n} guards`;
-  return `Wages: ${dollars(wageBill(w))} a day for ${who}, paid each morning after living costs.`;
+  return `Wages: ${dollars(wageBill(w))} a day for ${who}, paid ${payTime(ctx, w)}.`;
 }
 
 /** "Ash Vega, guard · 3/10 HP · Street muscle · $50 a day · at the rig": a guard's crew row. */

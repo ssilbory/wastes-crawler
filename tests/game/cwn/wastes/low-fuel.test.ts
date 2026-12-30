@@ -112,3 +112,28 @@ it('counts the driven kept vehicles’ tanks, and a party’s own vehicle', () =
   (w.fleet[0] as WastesWorld['fleet'][number]).fuel = 1;
   expect(lowFuel(ctx, w)).toMatchObject({ need: 1.25, carried: 1, short: 0.25 });
 });
+
+it('says nothing to a party on foot while a fight waits at the parked rig', () => {
+  const w = fresh();
+  w.crew.push(operator('b'));
+  w.position = { col: 18, row: 12 };
+  w.rig.fuel = 10;
+  w.rig.spare = 2;
+  expect(lowFuel(ctx, w)).toBeNull();
+  expect(leaveRig(ctx, w, { stay: ['a'] })).toBeNull();
+  const waiting = { entry: 0, count: 1, hostile: true, scouted: false, caught: false };
+  w.encounter = { ...waiting, group: 'rig' };
+  expect(nearestPump(ctx, w)).toBeNull();
+  expect(lowFuelWarning(ctx, w)).toBeNull();
+});
+
+it('counts a party’s vehicle, not the parked rig, while a fight waits there', () => {
+  const w = fresh();
+  w.crew.push(operator('b'));
+  w.position = { col: 16, row: 12 };
+  w.fleet = [{ ...kept({ model: 'car', hp: 30, fuel: 1, fault: false }), driver: 'b' }];
+  expect(leaveRig(ctx, w, { stay: ['a'], vehicle: 'vehicle-1' })).toBeNull();
+  const waiting = { entry: 0, count: 1, hostile: true, scouted: false, caught: false };
+  w.encounter = { ...waiting, group: 'rig' };
+  expect(lowFuel(ctx, w)).toMatchObject({ need: 1.25, carried: 1, short: 0.25 });
+});

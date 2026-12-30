@@ -36,6 +36,14 @@ export function payFor(
   return null;
 }
 
+/** Takes a garage's dollars for something sold: in scrap, and the rest in bullets. */
+export function payOut(ctx: WastesContext, w: WastesWorld, dollars: number): void {
+  const { currency } = ctx.content;
+  const scrap = Math.floor(dollars / currency.scrap);
+  gain(w, 'scrap', scrap);
+  gain(w, 'bullets', Math.floor((dollars - scrap * currency.scrap) / currency.bullet));
+}
+
 /** What both purses are worth in dollars, for the running costs payFromStash pays. */
 export function purseWorth(ctx: WastesContext, w: WastesWorld): number {
   const { away, stash } = w;

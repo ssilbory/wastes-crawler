@@ -44,11 +44,19 @@ describe('vehicleStats (CWN 3.9.0 to 3.9.3)', () => {
     });
   });
 
-  it('applies fittings: plating by size, durability, power systems, and hardpoints', () => {
-    expect(stats('car', ['armor-plating', 'armor-plating']).armor).toBe(12);
-    expect(stats('motorcycle', ['armor-plating', 'armor-plating']).problems).toContain(
-      "Armor Plating can't go on this Motorcycle again",
-    );
+  it('applies fittings: plating, durability, power systems, and hardpoints', () => {
+    expect(stats('car', ['armor-plating']).armor).toBe(9);
+    // One on any vehicle, a house limit (the SRD allows Medium ones two and Large ones three).
+    for (const [model, name] of [
+      ['motorcycle', 'Motorcycle'],
+      ['car', 'Car'],
+      ['truck', 'Truck'],
+    ] as const) {
+      expect(stats(model, ['armor-plating']).problems).toEqual([]);
+      expect(stats(model, ['armor-plating', 'armor-plating']).problems).toContain(
+        `Armor Plating can't go on this ${name} again`,
+      );
+    }
     expect(stats('truck', ['extra-durability']).hp).toBe(44);
     expect(stats('truck', ['power-system-large'])).toMatchObject({ power: 11, massUsed: 5 });
     expect(stats('truck', ['hardpoint-support']).hardpoints).toBe(2);
@@ -83,7 +91,7 @@ describe('vehicleStats (CWN 3.9.0 to 3.9.3)', () => {
     expect(stats('car', [], ['light-pistol']).problems).toEqual([
       "Light Pistol can't be mounted on a vehicle",
     ]);
-    expect(stats('car', [], ['knife', 'rifle']).problems).toContain('the Car has 1 hardpoints');
+    expect(stats('car', [], ['knife', 'rifle']).problems).toContain('the Car has 1 hardpoint');
     expect(stats('car', [], ['mounted-autogun']).problems).toContain(
       'Mounted Autogun needs a bigger vehicle than a Car',
     );

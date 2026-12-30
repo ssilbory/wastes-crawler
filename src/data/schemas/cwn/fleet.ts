@@ -6,7 +6,7 @@ import { AceModSchema } from './wastes-mods.ts';
 /**
  * A kept vehicle: its SRD model, hit points (0 is disabled), fuel in its tank, its fault, and who
  * drives it and rides in it, by operator id. One with no driver is towed. Its mods and their
- * upkeep are kept as the rig's are; fittings and guns are as it came.
+ * upkeep are kept as the rig's are; a garage changes its fittings and guns (Refits).
  */
 export const FleetVehicleSchema = z.strictObject({
   uid: IdSchema,

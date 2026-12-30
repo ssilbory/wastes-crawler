@@ -1,5 +1,12 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { editWorld, openHeavyCampaign, openTab, pickRow, toScreen } from './campaign-saves.ts';
+import {
+  editWorld,
+  garageView,
+  openHeavyCampaign,
+  openTab,
+  pickRow,
+  toScreen,
+} from './campaign-saves.ts';
 import { expectNoScroll } from './no-scroll.ts';
 import { openWindow } from './windows.ts';
 
@@ -15,8 +22,9 @@ const ROWS: Record<string, string | RegExp> = {
 
 /** Three kept vehicles: a car with a mod, a driver, and riders, a broken-down motorcycle, and a wreck. */
 const FLEET = `
-  const kept = (uid, model, hp, driver, riders, mods = [], backlog = {}) => ({ uid, model, hp, fuel: 2, fault: true, driver, riders, fittings: [], weapons: [], mods, backlog });
+  const kept = (uid, model, hp, driver, riders, mods = [], backlog = {}) => ({ uid, model, hp, fuel: 2, fault: true, driver, riders, fittings: ['ram-plate', 'armor-plating'], weapons: [], mods, backlog });
   w.fleet = [kept('vehicle-1', 'car', 9, w.crew[1].id, [w.crew[2].id, w.crew[3].id], ['engine-1']), kept('vehicle-2', 'motorcycle', 10, w.crew[6].id, [], ['engine-1'], { 'engine-1': 9 }), kept('vehicle-3', 'car', 0, null, [])];
+  w.stash.parts = ['rocket-launcher', 'rocket-launcher', 'rifle'].map((id) => ({ kind: 'weapon', id }));
 `;
 
 /** A list, its first row, and the row that has the most to show. */
@@ -44,6 +52,17 @@ async function walkTabs(page: Page, tabs: readonly string[]) {
   }
 }
 
+/** The popup that says what a change to a vehicle loses, opened and closed. */
+async function walkWarning(page: Page, row: RegExp, button: string) {
+  const detail = await pickRow(page, row);
+  await detail.getByRole('button', { name: button, exact: true }).click();
+  const popup = page.getByRole('dialog', { name: new RegExp(`^${button}`) });
+  await expect(popup).toBeVisible();
+  await expectNoScroll(page, `the warning for ${String(row)}`);
+  await popup.getByRole('button', { name: 'Keep' }).click();
+  await expect(popup).toHaveCount(0);
+}
+
 /** The garage's vehicle picker, a kept car's mods, and the kept vehicles' list. */
 async function walkFleetGarage(page: Page) {
   await editWorld(page, FLEET);
@@ -54,7 +73,14 @@ async function walkFleetGarage(page: Page) {
   await walkList(page, page, 'Garage tab, a kept car', /^Build: Chassis I/);
   await pick.selectOption({ label: 'Motorcycle · broken down, towed' });
   await walkList(page, page, 'Garage tab, a motorcycle', /^On the motorcycle: Engine I/);
-  await page.getByRole('button', { name: 'Vehicles · 3', exact: true }).click();
+  await garageView(page, 'Fittings');
+  await walkList(page, page, 'a motorcycle’s fittings', /^Buy: Hardpoint Support/);
+  await pick.selectOption({ label: 'Car 1 · driven' });
+  await walkList(page, page, 'a car’s fittings', /^On Car 1: Ram Plate/);
+  await pick.selectOption({ label: 'The rig' });
+  await walkList(page, page, 'the rig’s fittings', /^In parts: Rocket Launcher ×2/);
+  await walkWarning(page, /^On the rig: Tool Rack/, 'Take it off');
+  await garageView(page, 'Vehicles');
   await walkList(page, page, 'Vehicles on the Garage tab', /^Car 1 · 9\/30 HP · driven/);
   await walkList(page, page, 'a broken-down vehicle', /^Motorcycle · 10\/10 HP · broken down/);
 }

@@ -2,7 +2,7 @@
 // The rig): a ground chassis from the allowed models, with fittings (3.9.2) and mounted guns
 // (3.9.3), on the game's rig budget plus whatever the operators chip in from their own cash.
 import type { Operator } from '../../../data/schemas/cwn/index.ts';
-import { vehicleStats, type VehicleStats } from '../vehicles.ts';
+import { mountable, vehicleStats, type VehicleStats } from '../vehicles.ts';
 import type { RigDesign, WastesContext } from './world.ts';
 
 /** Whether a design is the stock rig, its fittings and guns in any order (saved as no design). */
@@ -67,9 +67,12 @@ export function checkBuild(
   models: readonly string[] = ctx.rules.vehicles.rigBudget.models,
 ): { stats: VehicleStats; problem: string | null } {
   const stats = vehicleStats(ctx.data, ctx.rules.vehicles, design);
+  const barred = ctx.data.weapons.find(
+    (w) => design.weapons.includes(w.id) && !mountable(ctx.data, ctx.rules.vehicles, w.id),
+  );
   const problem = !models.includes(design.model)
     ? `it can't be built on that`
-    : (stats.problems[0] ?? null);
+    : (stats.problems[0] ?? (barred ? `the ${barred.name} can't be mounted` : null));
   return { stats, problem };
 }
 

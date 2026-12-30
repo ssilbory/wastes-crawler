@@ -2,7 +2,7 @@ import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { hireGuard } from '../../game/cwn/wastes/guards.ts';
 import { aboard } from '../../game/cwn/wastes/passengers.ts';
 import { rigStats, type WastesContext } from '../../game/cwn/wastes/world.ts';
-import { hireRows, wageText } from '../../render/guard-view.ts';
+import { hireRows, payTime, wageText } from '../../render/guard-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { ListDetail } from './ListDetail.tsx';
 
@@ -19,7 +19,7 @@ export function GuardsPanel(props: {
       <ListDetail
         label="For hire"
         items={hireRows(ctx, world)}
-        note={`Each takes a seat: ${aboard(world)} of the rig’s ${rigStats(ctx, world).crew} are taken. The first day is paid on hiring, then each morning after living costs, in bullets and then scrap. Guards fight beside the crew, keep watch over a parked rig, and get no XP, loot, or gear.`}
+        note={`Each takes a seat: ${aboard(world)} of the rig’s ${rigStats(ctx, world).crew} are taken. The first day is paid on hiring, then ${payTime(ctx, world)}, in bullets and then scrap. Guards fight beside the crew, keep watch over a parked rig, and get no XP, loot, or gear.`}
         text={(r) => (
           <>
             <p>{r.stats}.</p>
@@ -37,7 +37,7 @@ export function GuardsPanel(props: {
           </button>
         )}
       />
-      <p class="hint panel-note">{wageText(world)}</p>
+      <p class="hint panel-note">{wageText(ctx, world)}</p>
     </section>
   );
 }

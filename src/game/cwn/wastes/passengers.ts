@@ -9,7 +9,7 @@ import type {
   WastesWorld,
 } from '../../../data/schemas/cwn/index.ts';
 import { naturalHealing } from '../../../rules/cwn/wastes.ts';
-import { fittedOf, hostName, hostOf, hostStats, keptVehicle, type VehicleRef } from './chassis.ts';
+import { fitOf, fitStats, hostName, keptVehicle, type Fit, type VehicleRef } from './chassis.ts';
 import { party, partyGuards } from './party.ts';
 import { rigStats, type WastesContext } from './world.ts';
 
@@ -37,15 +37,16 @@ function seated(w: WastesWorld, ref: VehicleRef): { n: number; are: string; out:
   return { n: driver ? 1 + riders.length : 0, are: 'have seats', out: ': take a rider out first' };
 }
 
-/** Why a vehicle can't go down to these mods, or null: someone aboard would lose their seat. */
+/** Why a vehicle can't be fitted out like this, or null: someone aboard would lose their seat. */
 export function seatsProblem(
   ctx: WastesContext,
   w: WastesWorld,
-  mods: readonly string[],
+  to: Partial<Fit>,
   ref: VehicleRef = 'rig',
 ): string | null {
-  const left = hostStats(ctx, w, ref, [...mods]).crew;
-  const fewer = left < hostStats(ctx, w, ref, fittedOf(hostOf(w, ref))).crew;
+  const now = fitOf(ctx, w, ref);
+  const left = fitStats(ctx, { ...now, ...to }).crew;
+  const fewer = left < fitStats(ctx, now).crew;
   const { n, are, out } = seated(w, ref);
   return fewer && left < n
     ? `${n} ${are} in ${hostName(ctx, w, ref)}, and it would seat ${left}${out}`

@@ -2,6 +2,9 @@
 // depth's level: 1, 3, or 5 (Raider camps, vehicle raids).
 //   pnpm vehicle-raids -- --runs 500 --seed vehicle-raids [--camps chrome-jackals-camp,…]
 //   [--levels] [--drive 2,2,2/2,2,3,8]
+//   [--drop living-quarters,…] [--fit armor-plating,…] [--guns rifle,…] [--cars car,car:3:rifle]
+// --drop and --fit change the stock rig's fittings, --guns replaces its guns, and --cars brings kept
+// vehicles, each with how many of the crew aboard and its guns.
 import type { Drive, Hideout, Operator } from '../src/data/schemas/cwn/index.ts';
 import { gainXp } from '../src/game/cwn/advance.ts';
 import { autoResolve, toPartyTurn } from '../src/game/cwn/combat/ai.ts';
@@ -17,6 +20,7 @@ import { createRng } from '../src/rules/rng.ts';
 import { starterCrew, wastesCtx as ctx } from '../src/ui/chrome/data.ts';
 import { arg, flag } from './args.ts';
 import { LEVELS } from './chrome-fights/crews.ts';
+import { readyVehicles, vehiclePlan } from './raid-vehicles.ts';
 
 const RUNS = Number(arg('runs', '500'));
 const SEED = arg('seed', 'vehicle-raids');
@@ -32,6 +36,14 @@ const TRIALS = arg('drive', '')
     const [aboard, waveSize, waveEvery, out] = d.split(',').map(Number);
     return { aboard, waveSize, waveEvery, ...(out && { out }) } as Drive;
   });
+
+/** What the crew drives in place of the stock rig alone. */
+const PLAN = vehiclePlan({
+  drop: arg('drop', ''),
+  fit: arg('fit', ''),
+  guns: flag('guns') ? arg('guns', '') : null,
+  cars: arg('cars', ''),
+});
 
 const crews = new Map<string, Operator[]>();
 const crewAt = (level: number, magic: boolean): Operator[] => {
@@ -65,6 +77,7 @@ function raid(
   );
   w.map = mapId;
   w.stash.bullets = 400;
+  readyVehicles(ctx, w, PLAN);
   const b = startBattle(
     rng,
     [...crewSide(ctx, w, 'close', true), ...guardSide(ctx, w, 'close', true)],

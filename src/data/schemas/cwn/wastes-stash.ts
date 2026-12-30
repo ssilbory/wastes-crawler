@@ -2,6 +2,10 @@
 import { z } from 'zod';
 import { IdSchema } from '../common.ts';
 
+/** A vehicle's fitting or mounted gun off any vehicle, by its id in the SRD's or the house list. */
+export const PartSchema = z.strictObject({ kind: z.enum(['fitting', 'weapon']), id: IdSchema });
+export type Part = z.infer<typeof PartSchema>;
+
 /** Everything in common but bullets, which a party on foot counts apart. */
 const finds = {
   scrap: z.int().min(0),
@@ -44,6 +48,8 @@ const finds = {
       }),
     )
     .default([]),
+  /** Fittings and guns taken off vehicles at a garage, kept to fit again or sell (Refits). */
+  parts: z.array(PartSchema).default([]),
 };
 
 export const FindsSchema = z.strictObject(finds);

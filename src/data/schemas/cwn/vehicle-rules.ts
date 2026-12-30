@@ -9,8 +9,6 @@ import { VehicleFittingSchema, VehicleModSchema, VehicleSizeSchema } from './veh
 export const VehicleFittingRuleSchema = z.strictObject({
   id: IdSchema,
   max: z.literal('unlimited').optional(),
-  /** Armor Plating: taken once on Small vehicles, twice on Medium, three times on Large. */
-  maxBySize: z.record(VehicleSizeSchema, z.int().min(1)).optional(),
   /** Overrides the table's minimum size (a Medium limpet needs a Large carrier). */
   minSize: VehicleSizeSchema.optional(),
   /** Field Portable is only for Small or Medium vehicles. */
@@ -21,6 +19,10 @@ export const VehicleFittingRuleSchema = z.strictObject({
   hardpoints: z.int().min(1).optional(),
   /** Ram Plate (Sam's call): halves the ram damage the vehicle takes when it does the ramming. */
   ramPlate: z.literal(true).optional(),
+  /** Offroad Package: keeps the rig's full pace off the highway (Sam's call, Speed). */
+  offroad: z.literal(true).optional(),
+  /** Shown in place of the SRD's text where a house limit makes that wrong. */
+  text: z.string().min(1).optional(),
   /** What the fitting offers a party: a place to live, a workshop, or a clinic. */
   service: z.enum(['living-quarters', 'tool-rack', 'medbay']).optional(),
 });
@@ -77,6 +79,19 @@ export const VehicleRulesSchema = z.strictObject({
     vehicle: MountSchema,
     /** Guns only some vehicles can carry, such as the Main Tank Gun on tanks. */
     only: z.array(z.strictObject({ weapon: IdSchema, vehicles: z.array(IdSchema).min(1) })),
+  }),
+  /** Changing fittings and mounted guns at a garage (Sam's calls, 2026-12-20 and 2026-12-30). */
+  refit: z.strictObject({
+    /** Days each part takes to put on or take off (vendor/cwn-srd/ 3.9.2). */
+    days: z.int().min(1),
+    /** What a garage pays for a part: this percent of its list price. */
+    salePercent: z.int().min(0).max(100),
+    /** Fittings garages sell: those that change something the game tracks. */
+    fittings: z.array(IdSchema),
+    /** Guns garages sell and mount. */
+    guns: z.array(IdSchema),
+    /** Guns garages don't sell, but mount if one of the crew brings theirs. */
+    crewGuns: z.array(IdSchema),
   }),
   /** Days of driving on a tank, without and with the Supplementary Tanks mod. */
   fuel: z.strictObject({ tankDays: z.int().min(1), supplementaryTankDays: z.int().min(1) }),

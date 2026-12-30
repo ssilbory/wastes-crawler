@@ -136,6 +136,9 @@ describe('getting back in the rig', () => {
     finds.cargo = [{ job: 'j', item: 'a box' }];
     finds.implants = [{ id: 'skinmod' }];
     finds.grimoires = [{ uid: 'grimoire-1', spell: 'blast', studied: {} }];
+    finds.parts = [{ kind: 'weapon', id: 'rifle' }];
+    before.stash.parts = [{ kind: 'fitting', id: 'ram-plate' }];
+    w.stash.parts = [...before.stash.parts];
     expect(rejoinRig(calm, w, dice())).toBeNull();
     const { stash } = before;
     expect(w.away).toBeNull();
@@ -149,6 +152,7 @@ describe('getting back in the rig', () => {
       cargo: finds.cargo,
       implants: finds.implants,
       grimoires: finds.grimoires,
+      parts: [...stash.parts, ...finds.parts],
     });
     expect(w.log.at(-1)).toBe('The party is back at the rig.');
   });

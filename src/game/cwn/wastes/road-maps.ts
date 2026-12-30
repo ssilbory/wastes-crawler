@@ -2,9 +2,9 @@ import type { WastesSite, WastesWorld } from '../../../data/schemas/cwn/index.ts
 import { hexSteps } from '../../../rules/cwn/wastes.ts';
 import { hexKey, type Hex } from '../../../rules/hex.ts';
 import { route, viewOf } from './map.ts';
+import { paceOf } from './pace.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, priceHere, siteHere } from './sites.ts';
-import { paceOf } from './travel.ts';
 import { addLog, type WastesContext } from './world.ts';
 
 interface ChartedRoute {

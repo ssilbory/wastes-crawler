@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { editWorld, openTab, pickRow, toScreen } from './campaign-saves.ts';
+import { editWorld, garageView, openTab, pickRow, toScreen } from './campaign-saves.ts';
 import { JIN, PLAIN, seedRoster } from './chrome-fighters.ts';
 import { expectRoadLog } from './chrome-wastes-world.ts';
 
@@ -14,7 +14,7 @@ const BIKERS = `w.encounter = { entry: 5, count: 1, hostile: true, scouted: fals
 async function vehicles(page: Page) {
   await toScreen(page, /^Crew and rig/);
   await openTab(page, 'Garage');
-  await button(page, 'Vehicles · 1').click();
+  await garageView(page, 'Vehicles');
   return pickRow(page, /^Car · \d+\/30 HP · /);
 }
 

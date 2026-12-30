@@ -19,11 +19,11 @@ import {
   modelOf,
   type VehicleRef,
 } from './chassis.ts';
+import { fitProblem, offProblem } from './fit.ts';
 import { fleetHere } from './fleet.ts';
 import { viewOf } from './map.ts';
 import { payFor, type Payment } from './money.ts';
 import { busy, paymentProblem, siteHere } from './sites.ts';
-import { seatsProblem } from './passengers.ts';
 import { crewProblem, modCrew, unfinished } from './mod-crew.ts';
 import { nextSeq } from './modded-gear.ts';
 import { needsRig, pack, present } from './party.ts';
@@ -65,7 +65,7 @@ export function hostProblem(w: WastesWorld, ref: VehicleRef): string | null {
 export function modOffers(ctx: WastesContext, w: WastesWorld, ref: VehicleRef = 'rig'): ModOffer[] {
   if (!hasVehicle(w, ref)) return [];
   const garage = garageHere(ctx, w);
-  const parked = hostProblem(w, ref);
+  const why = busy(w) ?? hostProblem(w, ref);
   const fitted = fittedOf(hostOf(w, ref));
   // cwn-check makes sure the stock rig is a real model, and a built one was checked when built.
   const base = modelOf(ctx, loadoutOf(ctx, w, ref)).cost;
@@ -79,21 +79,13 @@ export function modOffers(ctx: WastesContext, w: WastesWorld, ref: VehicleRef = 
     const days = modBuildDays(needs, crew.assistant, true);
     const dollars = bill.dollars + (garage?.rentPerDay ?? 0) * days;
     const problem = garage
-      ? (parked ?? crewProblem(w, needs, crew) ?? fitProblem(ctx, w, [...fitted, mod.id], ref))
+      ? (why ??
+        crewProblem(w, needs, crew) ??
+        fitProblem(ctx, w, { mods: [...fitted, mod.id] }, ref))
       : 'there’s no garage here';
     return { mod, dollars, components: bill.components, days, problem };
   });
 }
-
-/** What's wrong with a vehicle carrying these mods, or null. */
-export const fitProblem = (
-  ctx: WastesContext,
-  w: WastesWorld,
-  mods: string[],
-  ref: VehicleRef = 'rig',
-): string | null =>
-  vehicleStats(ctx.data, ctx.rules.vehicles, { ...loadoutOf(ctx, w, ref), mods }).problems[0] ??
-  null;
 
 /** The next tier among these mods that needs this one under it, in words, or null. */
 export function neededBy(ctx: WastesContext, id: string, mods: readonly string[]): string | null {
@@ -222,7 +214,7 @@ export function rigStripProblem(
   const left = h.ace ? [...rest, h.ace.mod] : rest;
   const needed = neededBy(ctx, id, left);
   if (needed) return needed;
-  const seats = seatsProblem(ctx, w, left, ref);
-  if (seats) return seats;
+  const off = offProblem(ctx, w, { mods: left }, ref);
+  if (off) return off;
   return toolsReach(ctx, w, ref) ? null : 'it takes a garage or a Tool Rack';
 }
