@@ -214,8 +214,8 @@ test('keeps targets and range labels readable on a phone', async ({ page }) => {
   const road = page.getByRole('group', { name: 'The road' });
   const field = page.locator('.battle-field');
   expect(await field.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
-  // It starts at the rig, and drags along the road.
-  await expect(road.locator('.rs-name', { hasText: 'The Rig' })).toBeInViewport({ ratio: 1 });
+  // Too long for both sides at far range, it starts with the nearest foe in view, and drags.
+  await expect(road.locator('.rs-name', { hasText: 'Motorcycle 1' })).toBeInViewport({ ratio: 1 });
   const box = await field.boundingBox();
   if (!box) throw new Error('no road');
   const before = await field.evaluate((el) => el.scrollLeft);
@@ -246,7 +246,7 @@ test('keeps to where the player dragged the road as the window changes', async (
   const road = page.getByRole('group', { name: 'The road' });
   const box = await page.locator('.battle-field').boundingBox();
   if (!box) throw new Error('no road');
-  for (const to of [240, 340]) {
+  for (const to of [80, 85]) {
     await page.mouse.move(box.x + 40, box.y + box.height - 30);
     await page.mouse.down();
     await page.mouse.move(box.x + to, box.y + box.height - 30, { steps: 4 });
