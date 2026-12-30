@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { hasVehicle, type VehicleRef } from '../../game/cwn/wastes/chassis.ts';
 import { buildMod, garageHere, hostProblem } from '../../game/cwn/wastes/garage.ts';
@@ -61,6 +61,12 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
   const parked = hostProblem(world, target);
   const blocked = garageReason(world, target);
   const [view, setView] = useState<'mods' | 'vehicles'>('mods');
+  const cars = view === 'vehicles' && world.fleet.length > 0;
+  const none = world.fleet.length === 0;
+  // The last vehicle sold or left: the next one kept opens on the mods again.
+  useEffect(() => {
+    if (none) setView('mods');
+  }, [none]);
   const run = ({ does }: GarageRow) =>
     play((w, rng) =>
       does.kind === 'build'
@@ -73,19 +79,35 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
     setPicked(uid);
     setView('mods');
   };
-  const vehicles = view === 'vehicles' && world.fleet.length > 0;
   return (
-    <section class="panel wastes-panel rig-garage" aria-label="Rig mods">
-      <h2 class="sr-only">Rig mods</h2>
-      <InstalledVehicle
-        ctx={ctx}
-        world={world}
-        target={target}
-        detail={roomLine(ctx, world, target)}
-      />
+    <section
+      class={`panel wastes-panel ${cars ? 'rig-fleet' : 'rig-garage'}`}
+      aria-label={cars ? 'Kept vehicles' : 'Rig mods'}
+    >
+      <h2 class="sr-only">{cars ? 'Kept vehicles' : 'Rig mods'}</h2>
+      {!cars && (
+        <InstalledVehicle
+          ctx={ctx}
+          world={world}
+          target={target}
+          detail={roomLine(ctx, world, target)}
+        />
+      )}
       <div class="wastes-panel-head">
-        <span>{world.stash.components} special components</span>
-        {blocked && !vehicles ? (
+        {world.fleet.length > 0 && (
+          <span role="group" aria-label="Show">
+            {(['mods', 'vehicles'] as const).map((v) => (
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+                {v === 'mods' ? 'Mods' : `Vehicles · ${world.fleet.length}`}
+              </button>
+            ))}
+          </span>
+        )}
+        {!cars && world.fleet.length > 0 && (
+          <VehiclePick ctx={ctx} world={world} value={target} onChange={setPicked} />
+        )}
+        {!cars && <span>{world.stash.components} special components</span>}
+        {blocked && !cars ? (
           <span class="hint">{blocked}</span>
         ) : garage ? (
           <PaySelect
@@ -96,20 +118,10 @@ export function GaragePanel(props: { ctx: WastesContext; world: WastesWorld; pla
             onChange={setPay}
           />
         ) : (
-          <span class="hint">New mods are built at a garage.</span>
+          !cars && <span class="hint">New mods are built at a garage.</span>
         )}
       </div>
-      {world.fleet.length > 0 && (
-        <div class="wastes-panel-head" role="group" aria-label="Show">
-          {(['mods', 'vehicles'] as const).map((v) => (
-            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
-              {v === 'mods' ? 'Mods' : `Vehicles · ${world.fleet.length}`}
-            </button>
-          ))}
-          {!vehicles && <VehiclePick ctx={ctx} world={world} value={target} onChange={setPicked} />}
-        </div>
-      )}
-      {vehicles ? (
+      {cars ? (
         <FleetPanel ctx={ctx} world={world} play={play} pay={pay} onMods={openMods} />
       ) : (
         <ListDetail

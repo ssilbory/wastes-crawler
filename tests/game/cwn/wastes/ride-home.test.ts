@@ -94,6 +94,15 @@ describe('the vehicle out on the map', () => {
     ]);
   });
 
+  it('can’t be towed by the party’s vehicle while it’s disabled or has no one at the wheel', () => {
+    const w = withRide(2, 0);
+    w.fleet = [{ ...kept({ model: 'car', hp: 0, fuel: 3, fault: false }), driver: null }];
+    (w.away as NonNullable<WastesWorld['away']>).vehicle = 'vehicle-1';
+    expect(driveProblem(ctx, w)).toBe('the car is disabled and can’t tow it');
+    (w.fleet[0] as WastesWorld['fleet'][number]).hp = 30;
+    expect(driveHome(ctx, w, rng())).toBe('the party needs someone at the wheel of the car');
+  });
+
   it('waits on an encounter, and stops if the road ends the game', () => {
     const w = withRide(2);
     w.encounter = { entry: 0, count: 1, hostile: true, scouted: false, caught: false };

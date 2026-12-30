@@ -339,10 +339,12 @@ test.describe('on a phone', () => {
     await page.getByRole('checkbox', { name: 'Rook' }).check();
     await page.getByRole('button', { name: 'Fight', exact: true }).tap();
     const orders = page.getByRole('region', { name: "Rook's orders" });
-    const rifle = orders.getByRole('button', { name: /^Rifle / });
+    const rifle = orders.getByRole('button', { name: /^Shoot: Rifle/ });
     await expect(rifle).toBeInViewport({ ratio: 1 });
     await rifle.tap();
-    await expect(page.getByRole('region', { name: 'Your crew' })).toContainText('Rifle 5/6');
+    await expect(
+      page.getByRole('region', { name: 'Your crew' }).getByTitle(/Rifle 5\/6/),
+    ).toBeVisible();
   });
 
   test('plays the map, a town, and a dungeon in one column', async ({ page }) => {
@@ -430,9 +432,10 @@ test.describe('on a phone', () => {
     const stage = await page.locator('.dungeon-main').boundingBox();
     if (!view || !mapButton || !stage) throw new Error('Dungeon scene did not render');
     expect(view.width).toBeCloseTo(stage.width, 0);
-    expect(mapButton.width).toBeGreaterThanOrEqual(150);
+    expect(mapButton.width).toBeGreaterThanOrEqual(90);
+    expect(mapButton.x).toBeGreaterThan(view.x + view.width * 0.65);
     expect(mapButton.x).toBeLessThan(view.x + view.width);
-    expect(mapButton.y).toBeGreaterThan(view.y);
+    expect(mapButton.y).toBeCloseTo(stage.y, 0);
     expect(mapButton.y + mapButton.height).toBeLessThan(view.y + view.height);
     const forward = page.getByRole('button', { name: 'Forward' });
     const pad = await forward.boundingBox();

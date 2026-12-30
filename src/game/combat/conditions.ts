@@ -211,7 +211,8 @@ export function dispel(b: Battle, target: Combatant): void {
   );
   for (const x of affected) {
     if (x.status === 'asleep') x.status = 'active';
-    if (x.status === 'out' && x.spellbound) x.status = 'active';
+    if (x.status === 'out' && x.spellbound)
+      Object.assign(x, { status: 'active', petrified: false });
     if (x.amber && x.status === 'dying') Object.assign(x, { status: 'stable', frail: true });
     Object.assign(x, {
       spellbound: false,

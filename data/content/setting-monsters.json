@@ -3,54 +3,64 @@
     "id": "human-raider",
     "name": "Human Raider",
     "base": "thug-or-militia",
+    "figure": "raider",
     "description": "A hard-bitten raider from the coast or the strongholds, paid in overseas silver to keep the Dark Lands down. Most think they are doing honest work."
   },
   {
     "id": "alliance-ranger",
     "name": "Alliance Ranger",
     "base": "veteran-soldier",
+    "figure": "ranger",
     "description": "A ranger who stayed when the alliance went home. They track goblins the way other people track deer."
   },
   {
     "id": "paladin",
     "name": "Paladin",
     "base": "skilled-veteran",
+    "figure": "paladin",
     "description": "A fanatic in polished mail who believes every orc and goblin is a sleeping weapon. To an elf, they offer 'rescue' and a trial."
   },
   {
     "id": "paladin-champion",
     "name": "Paladin Champion",
     "base": "knight-or-minor-hero",
+    "figure": "paladin",
     "description": "A stronghold's champion, sworn to finish the war the alliance walked away from."
   },
   {
     "id": "bound-goblin-sentry",
     "name": "Bound Goblin Sentry",
     "base": "thug-or-militia",
+    "figure": "goblin-sentry",
     "description": "An old goblin still keeping a post the Dark Lord gave it twenty years ago. It cannot leave, and it will not listen."
   },
   {
     "id": "bound-orc-guard",
     "name": "Bound Orc Guard",
     "base": "veteran-soldier",
+    "figure": "orc-guard",
     "description": "An orc of an older breed, still guarding what it was ordered to guard. It asks for a countersign nobody remembers."
   },
   {
     "id": "bound-orc-captain",
     "name": "Bound Orc Captain",
     "base": "elites-or-special-guards",
+    "figure": "orc-captain",
     "description": "A garrison captain holding until relieved, as ordered. The relief is never coming."
   },
   {
     "id": "beastman-trooper",
+    "portrait": "beastman-trooper",
     "name": "Beastman Trooper",
     "base": "barbarian-fighter",
     "description": "A herd-born beastman soldier, a year old and already a veteran, loyal to whoever owns its unit."
   },
   {
     "id": "predator-beastman",
+    "portrait": "predator-beastman",
     "name": "Predator Beastman",
     "base": "skilled-veteran",
+    "figure": "clawed-beastman",
     "description": "A beastman made from predator stock and set loose behind enemy lines long ago. Some still raid; some have gone feral."
   },
   {
@@ -89,6 +99,7 @@
     "id": "slaver",
     "name": "Slaver",
     "base": "thug-or-militia",
+    "figure": "raider",
     "description": "A dealer in beastman stock and stolen labor, armed and paranoid."
   },
   {
@@ -126,18 +137,21 @@
     "id": "barrow-golem",
     "name": "Barrow Golem",
     "base": "automaton-humanlike",
+    "figure": "barrow-golem",
     "description": "A golem of grave clay and old bones, raised by a flesh crafter to guard a dead king's goods."
   },
   {
     "id": "stone-golem",
     "name": "Stone Golem",
     "base": "automaton-laborer",
+    "figure": "stone-golem",
     "description": "A slab-bodied golem quarried from a fortress wall and bound to guard it. It does not tire, and it does not leave."
   },
   {
     "id": "iron-golem",
     "name": "Iron Golem",
     "base": "automaton-warbot",
+    "figure": "iron-golem",
     "description": "One of the Dark Lord's great iron golems, built to break alliance shield walls. A few still stand where the war left them."
   },
   {
@@ -150,6 +164,7 @@
     "id": "half-elf-zealot",
     "name": "Half-Elf Zealot",
     "base": "veteran-soldier",
+    "figure": "acolyte",
     "description": "A half-elf raised in the alliance strongholds, sent to bring elves and gnomes \"home\" for trial and penance."
   },
   {
@@ -168,6 +183,7 @@
     "id": "faithful-acolyte",
     "name": "Faithful Acolyte",
     "base": "thug-or-militia",
+    "figure": "acolyte",
     "description": "A loyalist in ember-red who sings the old hymns to the Dark Lord and waits for his return. Most were born after he vanished."
   },
   {
@@ -186,6 +202,7 @@
     "id": "hierophant",
     "name": "The Hierophant",
     "base": "mighty-general",
+    "figure": "crowned-knight",
     "description": "The Hierophant of the Faithful, a human agent the Dark Lord bound before the alliance landed. Bound or believer, no one can tell, and the Hierophant has never said."
   },
   {
@@ -216,6 +233,7 @@
     "id": "pack-bison",
     "name": "Pack Bison",
     "base": "herd-beast",
+    "figure": "pack-bison",
     "description": "A patient bison under a mountain of bundles. It goes where it is led, even underground, and will not be ridden."
   },
   {
@@ -240,6 +258,7 @@
     "id": "gallows-wood-seer",
     "name": "Gallows Wood Seer",
     "base": "tribal-shaman",
+    "figure": "shaman",
     "description": "Reads omens in bone and smoke for a clan in the Gallows Wood. Calls the spirits of the trees into the fight and into the sick."
   },
   {
@@ -319,12 +338,14 @@
     "id": "grave-robber",
     "name": "Grave Robber",
     "base": "thug-or-militia",
+    "figure": "ranger",
     "description": "A digger who works the barrows and roadside graves by lantern light. Grave goods sell; the dead do not complain, or did not used to."
   },
   {
     "id": "claim-jumper",
     "name": "Claim Jumper",
     "base": "thug-or-militia",
+    "figure": "ranger",
     "description": "A scavenger who moved into an abandoned dig and means to keep it. The old machines leave them alone, mostly."
   },
   {
@@ -349,6 +370,7 @@
     "id": "orc-pit-champion",
     "name": "Orc Pit Champion",
     "base": "barbarian-fighter",
+    "figure": "orc-axeman",
     "description": "The arena's favorite, an orc built for the old wars and spending that strength on applause instead."
   },
   {
@@ -392,6 +414,7 @@
     "id": "beastman-hexer",
     "name": "Beastman Hexer",
     "base": "tribal-shaman",
+    "figure": "shaman",
     "description": "A beastman who picked up a few hexes from a dead crafter's notes. Its troop trusts it more than they trust any officer."
   },
   {
@@ -404,7 +427,7 @@
     "id": "ridge-ravager",
     "name": "Ridge Ravager",
     "base": "predator-large-vicious",
-    "description": "A long-limbed predator loosed in the broken country during the civil wars. It runs down anything slower than a horse."
+    "description": "A long-limbed predator loosed in the broken country during the civil wars. It runs down anything slower than a riding elk."
   },
   {
     "id": "barrow-midges",
@@ -422,6 +445,7 @@
     "id": "dust-raider",
     "name": "Dust Raider",
     "base": "thug-or-militia",
+    "figure": "raider",
     "description": "A wrapped and goggled scavenger who picks the dead towns clean and the living ones too."
   },
   {
@@ -477,12 +501,14 @@
     "id": "raider-veteran",
     "name": "Raider Veteran",
     "base": "veteran-soldier",
+    "figure": "raider",
     "description": "A raider who has crossed the flats a dozen times and buried the ones who didn't."
   },
   {
     "id": "sand-shaman",
     "name": "Sand Shaman",
     "base": "tribal-shaman",
+    "figure": "shaman",
     "description": "A raider seer who reads the wind and calls the dust to blind and bury."
   },
   {
@@ -495,6 +521,7 @@
     "id": "glass-golem",
     "name": "Glass Golem",
     "base": "automaton-military",
+    "figure": "glass-golem",
     "description": "A war-engine of the old towns, its plates melted to green glass and its orders long since mad."
   },
   {
@@ -550,6 +577,7 @@
     "id": "bone-reaver",
     "name": "Bone Reaver",
     "base": "predator-large-vicious",
+    "figure": "bone-reaver",
     "description": "A long-limbed hunter of the bonefields, plated in the ribs of what it has eaten."
   },
   {
@@ -600,12 +628,14 @@
     "id": "dread-sandbeast",
     "name": "Dread Sandbeast",
     "base": "predator-hellbeast",
+    "figure": "war-beast",
     "description": "A thing of horn and furnace-breath that the noon sun does not trouble."
   },
   {
     "id": "throne-champion",
     "name": "Throne Champion",
     "base": "major-hero",
+    "figure": "grave-knight",
     "description": "One of the Sun King's chosen, kept alive past death by oath and hatred."
   },
   {
@@ -618,18 +648,21 @@
     "id": "scrap-prince",
     "name": "Scrap Prince",
     "base": "skilled-veteran",
+    "figure": "crowned-knight",
     "description": "The Scrap King's eldest, in a crown of beaten tin, who rides the Fringe taking tithes in water and blood."
   },
   {
     "id": "scrap-king",
     "name": "The Scrap King",
     "base": "knight-or-minor-hero",
+    "figure": "crowned-knight",
     "description": "The lord of the Fringe's pumps, plated in road signs and old boiler iron, who sells water to the villages he has dried out."
   },
   {
     "id": "gnoll-packlord",
     "name": "Gnoll Packlord",
     "base": "knight-or-minor-hero",
+    "figure": "gnoll-chief",
     "description": "A grizzled hyena-headed chief who leads the Salt Baron's gnolls and is paid in the salt of the dead."
   },
   {
@@ -698,12 +731,14 @@
     "id": "chest-golem",
     "name": "Chest Golem",
     "base": "automaton-laborer",
+    "figure": "chest-golem",
     "description": "An iron-bound chest on stubby brass legs, built to guard a hoard and long outlasting its maker. It snaps its lid like a jaw at whoever opens it."
   },
   {
     "id": "iron-chest-golem",
     "name": "Iron Chest Golem",
     "base": "automaton-military",
+    "figure": "iron-chest-golem",
     "description": "A strongbox of riveted plate that unfolds into a squat war-engine when its lock is breached, steel arms swinging."
   }
 ]

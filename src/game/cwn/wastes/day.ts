@@ -92,5 +92,6 @@ export function passDay(
   morningMagic(ctx, w, rested);
   w.dronesFlown = [];
   w.scouted = {};
+  w.scoutedGroups = {};
   repairRig(ctx, w, options.rigWork);
 }

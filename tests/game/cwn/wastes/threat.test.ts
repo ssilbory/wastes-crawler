@@ -20,7 +20,7 @@ import { newWastesWorld, type WastesContext } from '../../../../src/game/cwn/was
 import { createRng } from '../../../../src/rules/rng.ts';
 import { nth } from '../combat/helpers.ts';
 import { mage, summoner } from '../mage-fixture.ts';
-import { operator, tiny, tinyCtx } from './helpers.ts';
+import { ctx as shipped, operator, tiny, tinyCtx } from './helpers.ts';
 
 const bikers: WastesEncounter = {
   kind: 'npc',
@@ -134,6 +134,16 @@ describe('weighing a wastes encounter by trial fights', () => {
         autoResolve(beginFight(ctx, watched, rng, fromRig), rng);
       }
     }
+    // A camp driven into reads what's left of it.
+    const raid = newWastesWorld(shipped, [operator('a')], createRng('t'));
+    raid.encounter = { entry: 0, count: 2, hostile: true, scouted: false, caught: true };
+    raid.encounter.raid = 'chrome-jackals-camp';
+    const seen = new Proxy(raid, {
+      get: (t, p, r) => (reads.add(String(p)), Reflect.get(t, p, r)),
+    });
+    fightWays(shipped, seen);
+    const rng = createRng('read-raid');
+    autoResolve(beginFight(shipped, seen, rng), rng);
     expect([...reads].sort()).toEqual([...FIGHT_FIELDS]);
   });
 

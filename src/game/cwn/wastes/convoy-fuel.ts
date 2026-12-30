@@ -50,11 +50,26 @@ function hexDraw(ctx: WastesContext, w: WastesWorld, steps: number): Draw | null
   };
 }
 
-/** Fuel the group still lacks for a hex of `steps` eighths; 0 when it has enough. */
-export function hexShort(ctx: WastesContext, w: WastesWorld, steps: number): number {
+const sum = (xs: readonly number[]): number => xs.reduce((s, x) => s + x, 0);
+
+/**
+ * A drive of `steps` eighths for the group's vehicles: the fuel it burns, the fuel aboard, and what
+ * the group still lacks; null for a party on foot.
+ */
+export function driveFuel(
+  ctx: WastesContext,
+  w: WastesWorld,
+  steps: number,
+): { need: number; carried: number; short: number } | null {
   const d = hexDraw(ctx, w, steps);
-  return d ? fuelShort(d.tanks, d.burns, d.cans) : 0;
+  if (!d) return null;
+  const short = fuelShort(d.tanks, d.burns, d.cans);
+  return { need: sum(d.burns), carried: sum(d.tanks) + d.cans, short };
 }
+
+/** Fuel the group still lacks for a hex of `steps` eighths; 0 when it has enough. */
+export const hexShort = (ctx: WastesContext, w: WastesWorld, steps: number): number =>
+  driveFuel(ctx, w, steps)?.short ?? 0;
 
 /** Burns a hex's fuel; false, burning none, when there isn't enough. */
 export function burnHex(ctx: WastesContext, w: WastesWorld, steps: number): boolean {

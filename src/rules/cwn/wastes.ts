@@ -56,6 +56,16 @@ export function weightedPick(rng: Rng, weights: readonly number[]): number {
   throw new Error('no weights');
 }
 
+/**
+ * How many of a group's foes come for a crew this size (docs/rules-adaptation.md, Chrome Wastes:
+ * Mixed groups): all of them for a full crew, none for one of `alone` or fewer, and an even share
+ * for each operator between, rounded down.
+ */
+export function foesForCrew(foes: number, crew: number, full: number, alone: number): number {
+  const beyond = Math.min(full, Math.max(alone, crew)) - alone;
+  return Math.floor((foes * beyond) / (full - alone));
+}
+
 /** What bullets and scrap are worth in dollars. */
 export function dollarValue(
   goods: { bullets: number; scrap: number },

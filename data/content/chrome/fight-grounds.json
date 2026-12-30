@@ -1,0 +1,398 @@
+{
+  "openFoes": {
+    "npcs": [],
+    "creatures": [],
+    "rungs": ["dogfather"]
+  },
+  "maps": {
+    "city-edge": "street",
+    "dead-suburbs": "street",
+    "deep-wastes": "wastes",
+    "blight-edge": "street",
+    "hollow-reach": "wastes",
+    "dragon-wastes": "wastes"
+  },
+  "pieces": {
+    "car": {
+      "name": "wrecked car",
+      "cover": "heavy",
+      "room": 1
+    },
+    "wall": {
+      "name": "concrete wall",
+      "cover": "heavy",
+      "room": 2
+    },
+    "crates": {
+      "name": "crates",
+      "cover": "light",
+      "room": 1
+    },
+    "barrier": {
+      "name": "steel barrier",
+      "cover": "light",
+      "room": 2
+    },
+    "rocks": {
+      "name": "rocks",
+      "cover": "heavy",
+      "room": 2
+    },
+    "tires": {
+      "name": "tire stack",
+      "cover": "light",
+      "room": 1
+    },
+    "scrap": {
+      "name": "scrap heap",
+      "cover": "light",
+      "room": 2
+    },
+    "pillar": {
+      "name": "fallen pillar",
+      "cover": "heavy",
+      "room": 2
+    },
+    "generator": {
+      "name": "generator",
+      "cover": "heavy",
+      "room": 1
+    },
+    "drums": {
+      "name": "oil drums",
+      "cover": "light",
+      "room": 1
+    },
+    "pipes": {
+      "name": "stacked pipes",
+      "cover": "light",
+      "room": 2
+    }
+  },
+  "grounds": [
+    {
+      "id": "roadblock",
+      "place": "street",
+      "party": [
+        {
+          "band": "far",
+          "piece": "barrier"
+        },
+        {
+          "band": "close",
+          "piece": "wall"
+        },
+        {
+          "band": "close",
+          "piece": "crates"
+        }
+      ],
+      "enemy": [
+        {
+          "band": "far",
+          "piece": "wall"
+        },
+        {
+          "band": "close",
+          "piece": "barrier"
+        },
+        {
+          "band": "close",
+          "piece": "crates"
+        }
+      ]
+    },
+    {
+      "id": "crossroads",
+      "place": "street",
+      "party": [
+        {
+          "band": "far",
+          "piece": "wall"
+        },
+        {
+          "band": "far",
+          "piece": "crates"
+        },
+        {
+          "band": "close",
+          "piece": "car"
+        },
+        {
+          "band": "close",
+          "piece": "barrier"
+        }
+      ],
+      "enemy": [
+        {
+          "band": "far",
+          "piece": "car"
+        },
+        {
+          "band": "far",
+          "piece": "barrier"
+        },
+        {
+          "band": "close",
+          "piece": "wall"
+        },
+        {
+          "band": "close",
+          "piece": "crates"
+        }
+      ]
+    },
+    {
+      "id": "pile-up",
+      "place": "street",
+      "party": [
+        {
+          "band": "far",
+          "piece": "wall"
+        },
+        {
+          "band": "close",
+          "piece": "crates"
+        },
+        {
+          "band": "close",
+          "piece": "barrier"
+        }
+      ],
+      "enemy": [
+        {
+          "band": "far",
+          "piece": "car"
+        },
+        {
+          "band": "far",
+          "piece": "crates"
+        },
+        {
+          "band": "close",
+          "piece": "car"
+        },
+        {
+          "band": "close",
+          "piece": "barrier"
+        }
+      ]
+    },
+    {
+      "id": "outcrop",
+      "place": "wastes",
+      "party": [
+        {
+          "band": "far",
+          "piece": "scrap"
+        },
+        {
+          "band": "close",
+          "piece": "rocks"
+        },
+        {
+          "band": "close",
+          "piece": "tires"
+        }
+      ],
+      "enemy": [
+        {
+          "band": "far",
+          "piece": "rocks"
+        },
+        {
+          "band": "close",
+          "piece": "scrap"
+        },
+        {
+          "band": "close",
+          "piece": "tires"
+        }
+      ]
+    },
+    {
+      "id": "dry-wash",
+      "place": "wastes",
+      "party": [
+        {
+          "band": "far",
+          "piece": "rocks"
+        },
+        {
+          "band": "far",
+          "piece": "tires"
+        },
+        {
+          "band": "close",
+          "piece": "car"
+        },
+        {
+          "band": "close",
+          "piece": "scrap"
+        }
+      ],
+      "enemy": [
+        {
+          "band": "far",
+          "piece": "car"
+        },
+        {
+          "band": "far",
+          "piece": "scrap"
+        },
+        {
+          "band": "close",
+          "piece": "rocks"
+        },
+        {
+          "band": "close",
+          "piece": "tires"
+        }
+      ]
+    },
+    {
+      "id": "dumping-ground",
+      "place": "wastes",
+      "party": [
+        {
+          "band": "far",
+          "piece": "rocks"
+        },
+        {
+          "band": "close",
+          "piece": "tires"
+        },
+        {
+          "band": "close",
+          "piece": "scrap"
+        }
+      ],
+      "enemy": [
+        {
+          "band": "far",
+          "piece": "car"
+        },
+        {
+          "band": "far",
+          "piece": "tires"
+        },
+        {
+          "band": "close",
+          "piece": "car"
+        },
+        {
+          "band": "close",
+          "piece": "scrap"
+        }
+      ]
+    },
+    {
+      "id": "cave-in",
+      "place": "tunnel",
+      "party": [
+        {
+          "band": "far",
+          "piece": "pipes"
+        },
+        {
+          "band": "close",
+          "piece": "pillar"
+        },
+        {
+          "band": "close",
+          "piece": "drums"
+        }
+      ],
+      "enemy": [
+        {
+          "band": "far",
+          "piece": "pillar"
+        },
+        {
+          "band": "close",
+          "piece": "pipes"
+        },
+        {
+          "band": "close",
+          "piece": "drums"
+        }
+      ]
+    },
+    {
+      "id": "pump-room",
+      "place": "tunnel",
+      "party": [
+        {
+          "band": "far",
+          "piece": "pillar"
+        },
+        {
+          "band": "far",
+          "piece": "drums"
+        },
+        {
+          "band": "close",
+          "piece": "generator"
+        },
+        {
+          "band": "close",
+          "piece": "pipes"
+        }
+      ],
+      "enemy": [
+        {
+          "band": "far",
+          "piece": "generator"
+        },
+        {
+          "band": "far",
+          "piece": "pipes"
+        },
+        {
+          "band": "close",
+          "piece": "pillar"
+        },
+        {
+          "band": "close",
+          "piece": "drums"
+        }
+      ]
+    },
+    {
+      "id": "junction",
+      "place": "tunnel",
+      "party": [
+        {
+          "band": "far",
+          "piece": "pillar"
+        },
+        {
+          "band": "close",
+          "piece": "drums"
+        },
+        {
+          "band": "close",
+          "piece": "pipes"
+        }
+      ],
+      "enemy": [
+        {
+          "band": "far",
+          "piece": "generator"
+        },
+        {
+          "band": "far",
+          "piece": "drums"
+        },
+        {
+          "band": "close",
+          "piece": "generator"
+        },
+        {
+          "band": "close",
+          "piece": "pipes"
+        }
+      ]
+    }
+  ]
+}

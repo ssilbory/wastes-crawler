@@ -15,6 +15,7 @@ import type { World } from '../../game/world/types.ts';
 import { daysText } from '../../game/world/wording.ts';
 import { crowns } from '../../render/town-view.ts';
 import { data } from '../builder/data.ts';
+import { GearIcon } from '../world/ItemIcon.tsx';
 import type { Act } from './TownScreen.tsx';
 import { priceHere } from '../../game/world/town-prices.ts';
 
@@ -57,7 +58,7 @@ export function ForgePanel(props: { world: World; act: Act }) {
         </select>
       </label>{' '}
       <label>
-        Item{' '}
+        Item <GearIcon of={item} />{' '}
         <select value={item} onChange={(e) => setItem((e.target as HTMLSelectElement).value)}>
           {items.map((id) => (
             <option key={id} value={id}>

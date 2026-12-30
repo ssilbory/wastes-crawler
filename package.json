@@ -23,9 +23,13 @@
     "sim": "tsx tools/sim/index.ts",
     "economy": "tsx tools/economy.ts",
     "balance": "tsx tools/balance.ts",
+    "chrome:fights": "tsx tools/chrome-fights.ts",
+    "chrome:sites": "tsx tools/chrome-sites.ts",
     "raids": "tsx tools/raids.ts",
+    "vehicle-raids": "tsx tools/vehicle-raids.ts",
     "factions": "tsx tools/factions.ts",
     "playtest": "tsx tools/playtest.ts",
+    "walk": "playwright test --config e2e/walk/playwright.config.ts",
     "validate:levels": "tsx tools/validate-levels.ts"
   },
   "dependencies": {
@@ -50,5 +54,5 @@
     "vite": "^8.3.1",
     "vitest": "^4.1.11"
   },
-  "packageManager": "pnpm@12.7.0"
+  "packageManager": "pnpm@12.10.0"
 }

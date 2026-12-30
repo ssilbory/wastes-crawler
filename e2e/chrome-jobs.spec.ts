@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openTab, pickRow } from './campaign-saves.ts';
 import { expectRoadLog, hereAction, ROSTER } from './chrome-wastes-world.ts';
+import { more } from './chrome-turns.ts';
 import { inWindow, openWindow } from './windows.ts';
 
 // Chrome Wastes jobs (docs/rules-adaptation.md, Chrome Wastes: Jobs): givers' boards, the Contracts
@@ -68,6 +69,7 @@ test('a boss job pays in the field and opens the next', async ({ page }) => {
       { kind: 'npc', id: 'gang-member', count: 1, weight: 1, bullets: null, scrap: null, fuel: null } };`,
   );
   await page.getByRole('button', { name: 'Fight', exact: true }).click();
+  await more(page);
   await page.getByRole('button', { name: 'Auto-resolve' }).click();
   await page.getByRole('button', { name: 'Back to the crawl' }).click();
   await expectRoadLog(page, 'Dez Marchetti pays for Razor Kane: 400 bullets, 60 scrap.');

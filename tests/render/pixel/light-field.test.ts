@@ -8,6 +8,8 @@ import { encounterPortrait } from '../../../src/render/encounter-portrait.ts';
 import { newFrame, put } from '../../../src/render/pixel/frame.ts';
 import {
   castShadow,
+  groundFoe,
+  SURFACE,
   LightField,
   scatter,
   surfaceLight,
@@ -125,6 +127,44 @@ describe('local light in the pixel view', () => {
     const feet = 196 * scene.width + 160;
     expect(scene.level[feet]).toBeLessThan(bare.level[feet] as number);
     expect(scene.level[feet + 5 * scene.width]).toBe(bare.level[feet + 5 * scene.width]);
+  });
+
+  it('keeps the contact shadow tight and breaks up reflections only on exposed water', () => {
+    const f = newFrame(64, 48);
+    const field = (f.field = new LightField(f.mat.length));
+    f.level.fill(0.5);
+    f.mat.fill(MAT.water);
+    field.surface.fill(SURFACE.floor);
+    const foot = f.width * 7 + 32;
+    put(f, foot - 2, MAT.chalk, 0.8, 0);
+    put(f, foot + 1, MAT.darkness, 0, 0);
+    const far = foot + 12 * f.width;
+    f.mat[far] = MAT.stone;
+    field.surface[far - 1] = SURFACE.backdrop;
+    put(f, far + 1, MAT.foe, 0.5, 0);
+    groundFoe(f, field, 32, 7, 96);
+    expect(f.level[foot]).toBeLessThan(0.2);
+    expect(f.level[foot - 2]).toBeCloseTo(0.8);
+    expect(f.level[foot + 1]).toBe(0);
+    expect(f.level.slice(far - 1, far + 2)).toEqual(new Float32Array([0.5, 0.5, 0.5]));
+    const wet = f.level.slice(far);
+    expect(Math.min(...wet)).toBeLessThan(0.5);
+    expect(Math.max(...wet)).toBeGreaterThan(0.5);
+    expect(f.level.at(-1)).toBe(0.5);
+  });
+
+  it('keeps the original cast shadow in Chrome', () => {
+    const foes = encounterPortrait(data, [['gnawing-dead']]);
+    const chrome = foes.map((foe) => ({ ...foe, campaign: 'chrome' as const }));
+    const raster = () => emptyMask(0, 0, 0, 0);
+    const foot = 201 * 320 + 160;
+    const original = renderScene([floor], chrome, raster);
+    expect(renderScene([floor], foes, raster).level[foot]).toBeLessThan(
+      original.level[foot] as number,
+    );
+    expect(original.level[foot]).toBeLessThan(
+      renderScene([floor], [], raster).level[foot] as number,
+    );
   });
 
   it('grounds illustrated foes without painting a second sprite or pinning a hovering foe to the floor', () => {

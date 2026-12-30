@@ -48,8 +48,10 @@ export function createOperator(
   choices: OperatorChoices,
   id: string,
   rng: Rng,
+  /** A ready-made starter's own weapon (gear.ts). */
+  issued?: string,
 ): { operator: Operator } | { error: string } {
-  const e = evaluateOperator(data, rules, choices);
+  const e = evaluateOperator(data, rules, choices, issued);
   if (!e.complete || !e.baseScores || !e.modifiers || !e.cyber || !choices.background) {
     // A complete evaluation always has scores and a background, so some step is unfinished here.
     const step = OPERATOR_STEPS.find((s) => e.steps[s].state !== 'ok') as OperatorStep;

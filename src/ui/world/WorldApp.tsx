@@ -5,13 +5,14 @@ import { coachQuarter } from '../../game/world/coach.ts';
 import { difficultySeed } from '../../game/world/difficulty.ts';
 import { encounterBattle, xpText } from '../../game/world/fight.ts';
 import { passQuarter, settleByFighting, settleByLeaving } from '../../game/world/quarter.ts';
-import { travelOn } from '../../game/world/travel-on.ts';
+import { TRAVEL_LIMIT, travelOn } from '../../game/world/travel-on.ts';
 import { realmEnding, seeRealmEnd } from '../../game/world/realm-end.ts';
 import { addStarterParty } from '../../game/character/roster.ts';
 import { mergeRoster, parseSave, savedMap, serializeBundle } from '../../game/world/bundle.ts';
 import { serializeWorld } from '../../game/world/save.ts';
 import { slotSummary } from '../../render/save-view.ts';
 import type { World } from '../../game/world/types.ts';
+import type { Hex } from '../../rules/hex.ts';
 import { createRng } from '../../rules/rng.ts';
 import { data, freshRng } from '../builder/data.ts';
 import { loadPlayable } from '../playable-store.ts';
@@ -37,19 +38,22 @@ import { EndingScreen } from './EndingScreen.tsx';
 import { IntroScreen } from './IntroScreen.tsx';
 import type { PartyScreen } from './PartyButtons.tsx';
 import { PartyScreens } from './PartyScreens.tsx';
+import { useReturnFocus } from './return-focus.ts';
 import { recruits, StartScreen } from './StartScreen.tsx';
 import { download, useLaunch } from './launch.ts';
 import { CAMPAIGN, type WorldChoice } from './WorldPicker.tsx';
 import { crossOver } from '../../game/world/crossing.ts';
-import { Toasts, useAlerts } from './Toasts.tsx';
+import { Toasts, useAlerts, useOneLine } from './Toasts.tsx';
 import { trapFallen } from '../../game/dungeon/trap-falls.ts';
 import { tending, type Fight } from './tending.ts';
+import { takeTrip } from './trip.ts';
 import { WorldFight } from './WorldFight.tsx';
 
 export function WorldApp() {
   // Before any screen reads the content, so saved dungeons are in it.
   useState(loadPlayable);
   const alerts = useAlerts();
+  const oneLine = useOneLine();
   // Storage that fills up or is blocked mid-game would otherwise leave an old save behind unseen.
   const [unsaved, setUnsaved] = useState(false);
   return (
@@ -60,8 +64,10 @@ export function WorldApp() {
           it.
         </p>
       )}
-      <WorldScreens track={alerts.track} onSaved={(ok) => setUnsaved(!ok)} />
-      <Toasts shown={alerts.shown} onDismiss={alerts.dismiss} />
+      <div class={oneLine && alerts.shown.length > 0 ? 'world-stage noticed' : 'world-stage'}>
+        <WorldScreens track={alerts.track} onSaved={(ok) => setUnsaved(!ok)} />
+      </div>
+      <Toasts alerts={alerts} oneLine={oneLine} />
     </>
   );
 }
@@ -85,7 +91,9 @@ function WorldScreens(props: {
   const [from, setFrom] = useState<'map' | 'town'>('map');
   const [member, setMember] = useState<string | undefined>(undefined);
   const [townTab, setTownTab] = useState<Tab>('quests');
+  const leaving = useReturnFocus(!['start', 'intro', 'map', 'town'].includes(screen));
   const openFrom = (back: 'map' | 'town') => (next: PartyScreen, id?: string) => {
+    leaving();
     setFrom(back);
     setMember(id);
     setScreen(next);
@@ -173,6 +181,11 @@ function WorldScreens(props: {
       xp: verdict.then((d) => xpText(data, d)).catch(() => ''),
     });
     changed();
+  };
+  const journey = <T,>(act: (trail: Hex[]) => T) => {
+    const made = takeTrip(w as World, data, act);
+    changed();
+    return made;
   };
   const leave = () => {
     if (!w) return;
@@ -296,20 +309,13 @@ function WorldScreens(props: {
       world={w}
       version={version}
       onChange={changed}
-      onPass={(plan) => {
-        passQuarter(w, data, plan);
-        changed();
-      }}
+      onPass={(plan) => journey((trail) => passQuarter(w, data, plan, trail)).trip}
       onTravel={() => {
-        const { stop } = travelOn(w, data);
-        changed();
-        return stop;
+        const { trip, result } = journey((trail) => travelOn(w, data, TRAVEL_LIMIT, trail));
+        return { trip, stop: result.stop };
       }}
       onFight={startFight}
-      onRide={() => {
-        coachQuarter(w, data);
-        changed();
-      }}
+      onRide={() => journey((trail) => coachQuarter(w, data, trail)).trip}
       onCross={() => {
         crossOver(w, data);
         changed();

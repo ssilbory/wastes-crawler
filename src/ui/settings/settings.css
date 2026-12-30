@@ -6,6 +6,15 @@
   margin: 10px 0;
 }
 
+/* A long label wraps beside its box, not under it. */
+.settings section > label:has(> [type='checkbox']) {
+  flex-wrap: nowrap;
+}
+
+.settings section > label > [type='checkbox'] {
+  flex: none;
+}
+
 .settings table {
   --row-columns: minmax(4.6rem, 1fr) repeat(2, minmax(0, 1.25fr));
   max-width: 32rem;

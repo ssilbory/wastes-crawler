@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { give, more, pass, stopClock } from './chrome-turns.ts';
 import { openTab, pickRow } from './campaign-saves.ts';
 import { checkStreetMotion } from './street-life.ts';
 
@@ -71,37 +72,38 @@ test('makes a Graced orc, the race and the arts on the sheet', async ({ page }) 
 });
 
 test('a Graced conjures a blade and calls on Alacrity in a skirmish', async ({ page }) => {
+  await page.clock.install({ time: 0 });
   await withRoster(page);
   await page.goto('/#/chrome/skirmish/seed/e2e-2');
   await page.getByRole('checkbox', { name: 'Grace' }).check();
   await page.getByRole('combobox', { name: 'Starting range' }).selectOption('close');
   await page.getByRole('button', { name: 'Fight' }).click();
+  // The clock stands still, or the turn could end by itself between two presses.
+  await stopClock(page);
   const orders = page.getByRole('region', { name: "Grace's orders" });
-  const arts = orders.getByRole('group', { name: 'Arts' });
-  // Combat, spells, summoning, and arts each have a tab (Sam's ask, 2026-11-29).
-  const artsTab = page
-    .getByRole('tablist', { name: "Grace's orders" })
-    .getByRole('tab', { name: 'Arts' });
-  const combatTab = page
-    .getByRole('tablist', { name: "Grace's orders" })
-    .getByRole('tab', { name: 'Combat' });
-  await artsTab.click();
+  const arts = page.getByRole('group', { name: 'Arts' });
+  await more(page, 'Arts');
   await expect(arts.getByRole('button', { name: 'Reflexes (1 left)' })).toBeDisabled();
   await arts
     .getByRole('combobox', { name: 'Blade of will' })
     .selectOption({ label: 'Sword of will' });
   await arts.getByRole('button', { name: 'Conjure' }).click();
+  await pass(page);
   const log = page.getByRole('region', { name: 'Fight log' });
   await expect(log).toContainText('Grace conjures a Sword of will.');
-  await combatTab.click();
-  await expect(orders.getByRole('button', { name: /^Sword of will/ })).toBeVisible();
-  await orders.getByRole('button', { name: 'Take cover' }).click();
-  await orders.getByRole('button', { name: 'Total defense' }).click();
-  await expect(orders.getByRole('heading', { level: 2 })).toContainText('Main spent');
-  await artsTab.click();
+  await expect(orders.getByRole('button', { name: /^Rush: Sword of will/ })).toBeVisible();
+  await give(page, 'Take cover');
+  await pass(page);
+  await give(page, 'Total defense');
+  await pass(page);
+  const left = page.getByRole('group', { name: 'Acting' }).locator('.acting-pips');
+  await expect(left).toHaveAttribute('title', /^Main spent/);
+  await more(page, 'Arts');
   await arts.getByRole('button', { name: 'Reflexes (1 left)' }).click();
+  await pass(page);
   await expect(log).toContainText('Grace moves in a blur: another action.');
-  await expect(orders.getByRole('heading', { level: 2 })).toContainText('Main ready');
+  await expect(left).toHaveAttribute('title', /^Main ready/);
+  await more(page, 'Arts');
   await expect(arts.getByRole('button', { name: 'Reflexes (0 left)' })).toBeDisabled();
 });
 
@@ -110,19 +112,16 @@ test('a summoner calls up a spirit mid-fight', async ({ page }) => {
   await page.goto('/#/chrome/skirmish/seed/e2e-2');
   await page.getByRole('checkbox', { name: 'Sid' }).check();
   await page.getByRole('button', { name: 'Fight' }).click();
-  await page
-    .getByRole('tablist', { name: "Sid's orders" })
-    .getByRole('tab', { name: 'Summons' })
-    .click();
-  const spirits = page
-    .getByRole('region', { name: "Sid's orders" })
-    .getByRole('group', { name: 'Spirits' });
+  await more(page, 'Summons');
+  const spirits = page.getByRole('group', { name: 'Spirits' });
   await expect(spirits).toContainText('Summoner Effort');
   await spirits.getByRole('button', { name: 'Summon' }).click();
   await expect(page.getByRole('region', { name: 'Fight log' })).toContainText(
     "Sid calls up Sid's Wolf spirit.",
   );
-  await expect(page.getByRole('region', { name: 'Your crew' })).toContainText("Sid's Wolf spirit");
+  await expect(
+    page.getByRole('region', { name: 'Your crew' }).getByTitle(/^Sid's Wolf spirit/),
+  ).toBeVisible();
 });
 
 test('the Graced buy arts and mages cast between fights at the rig', async ({ page }) => {
@@ -182,13 +181,8 @@ test('identifies, links, and fires a wand at a foe', async ({ page }) => {
     .getByRole('button', { name: 'Fight on foot', exact: true })
     .click();
   await page.getByRole('group', { name: 'Acting' }).getByRole('button', { name: /^Mox/ }).click();
-  await page
-    .getByRole('tablist', { name: "Mox's orders" })
-    .getByRole('tab', { name: 'Spells' })
-    .click();
-  const wands = page
-    .getByRole('region', { name: "Mox's orders" })
-    .getByRole('group', { name: 'Wands' });
+  await more(page, 'Spells');
+  const wands = page.getByRole('group', { name: 'Wands' });
   await expect(wands.getByRole('combobox', { name: 'Wand' })).toContainText('Wand of Stunning (4)');
   await wands.getByRole('button', { name: 'Fire wand' }).click();
   await expect(page.getByRole('region', { name: 'Fight log' })).toContainText(
@@ -232,16 +226,11 @@ test('starts in the magical world and banishes a foe summoner’s spirit', async
     .getByRole('group', { name: 'Encounter' })
     .getByRole('button', { name: 'Fight on foot', exact: true })
     .click();
-  await expect(page.getByRole('region', { name: 'Foes' })).toContainText(
-    "Street Summoner 1's Hound spirit",
-  );
-  await page
-    .getByRole('tablist', { name: "Sid's orders" })
-    .getByRole('tab', { name: 'Summons' })
-    .click();
-  const spirits = page
-    .getByRole('region', { name: "Sid's orders" })
-    .getByRole('group', { name: 'Spirits' });
+  await expect(
+    page.getByRole('region', { name: 'Foes' }).getByTitle(/^Street Summoner 1's Hound spirit/),
+  ).toBeVisible();
+  await more(page, 'Summons');
+  const spirits = page.getByRole('group', { name: 'Spirits' });
   await spirits.getByRole('button', { name: "Banish Street Summoner 1's Hound spirit" }).click();
   await expect(page.getByRole('region', { name: 'Fight log' })).toContainText(
     /Sid (tears at|tries to banish) Street Summoner 1's Hound spirit/,

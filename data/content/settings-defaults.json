@@ -16,6 +16,7 @@
       "volume": 0.5
     },
     "combatSpeed": "instant",
+    "tellFoesTurn": true,
     "textSize": "normal",
     "graphics": "pixel",
     "flicker": "normal",
@@ -27,5 +28,7 @@
     "fast": 250,
     "normal": 600,
     "slow": 1200
-  }
+  },
+  "turnEndDelay": 1800,
+  "turnGuard": 400
 }

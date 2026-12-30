@@ -44,7 +44,7 @@ export function moraleBonus(b: Battle, c: Combatant): number {
 }
 
 /** Whether the creature can give itself up to the other side: people, or beasts to a talker. */
-const yields = (b: Battle, c: Combatant) =>
+export const yields = (b: Battle, c: Combatant) =>
   c.mind === 'sapient' ||
   c.mind === 'monster' ||
   (c.mind === 'animal' && b.talksToBeasts[foeSide(c)]);

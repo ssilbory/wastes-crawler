@@ -58,10 +58,11 @@ function fuelChip(ctx: WastesContext, w: WastesWorld): { fuel: string; fuelTitle
   const { fuel, spare } = w.rig;
   const kept = rigFleet(w).reduce((n, x) => n + x.fuel, 0);
   const rig = `Fuel ${fuelText(fuel)}/${fittedTank(ctx, w)} + ${fuelText(spare)}`;
+  // The kept vehicles' fuel goes in the title: the status bar has no room for more.
   return rigFleet(w).length > 0
     ? {
-        fuel: `${rig}, kept ${fuelText(kept)}`,
-        fuelTitle: 'Fuel in the rig’s tank, in jerrycans, and in the kept vehicles’ tanks',
+        fuel: rig,
+        fuelTitle: `Fuel in the rig’s tank, and in jerrycans; the kept vehicles’ tanks hold ${fuelText(kept)} more`,
       }
     : { fuel: rig, fuelTitle: 'Fuel in the tank, and in jerrycans' };
 }

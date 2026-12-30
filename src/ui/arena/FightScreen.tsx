@@ -1,7 +1,8 @@
+import { ResultStrip } from './ResultStrip.tsx';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { DefaultPreset } from '../../data/schemas/index.ts';
 import { holdTurn, takeTurn, type BattleResult } from '../../game/combat/battle.ts';
-import { commandsFor } from '../../game/combat/commands.ts';
+import { commandsFor, isLegal } from '../../game/combat/commands.ts';
 import type { Action, Battle, Combatant } from '../../game/combat/types.ts';
 import { outcomeText, roundsText, sideTitles, sideView } from '../../render/arena-view.ts';
 import { turnOrder } from '../../render/fight-fx.ts';
@@ -11,6 +12,8 @@ import { roundDelay } from '../../game/settings.ts';
 import { data } from '../builder/data.ts';
 import { getSettings } from '../settings-store.ts';
 import { play } from '../sound.ts';
+import { fightTargets, targetAt, type FightTarget } from '../../render/fight-targets.ts';
+import { TargetBar, useTargetView } from './TargetPicker.tsx';
 import { CommandMenu } from './CommandMenu.tsx';
 import { RescuePanel } from './RescuePanel.tsx';
 import { TurnStrip } from './TurnStrip.tsx';
@@ -24,6 +27,7 @@ import {
   type Presets,
 } from './fight.ts';
 import type { KnownFoe } from '../../render/bestiary-view.ts';
+import { CharacterPortrait } from '../world/CharacterPortrait.tsx';
 import { KnownFoes } from '../world/KnownFoes.tsx';
 
 interface Session {
@@ -60,6 +64,7 @@ export function FightScreen(props: {
 }) {
   const [session, setSession] = useState<Session>(() => begin(props.createBattle()));
   const [selected, setSelected] = useState<string | null>(null);
+  const [aim, setAim] = useState<string | null>(null);
   const [presets, setPresets] = useState<Record<string, DefaultPreset>>(() =>
     Object.fromEntries(props.presets.map((preset, i) => [`pc-${i}`, preset])),
   );
@@ -70,6 +75,7 @@ export function FightScreen(props: {
   const run = (fn: (actor: Combatant | null) => Combatant | null) => {
     let next: Combatant | null = null;
     const out = batch(b, () => (next = fn(actor)));
+    setAim(null);
     setSelected(null);
     setSession({ battle: b, actor: next, ...out });
   };
@@ -101,6 +107,7 @@ export function FightScreen(props: {
   const [xpLine, setXpLine] = useState<string | null>(null);
   // Clear the previous exchange even when the next order waits for a target or a timer.
   const select = (key: string | null) => {
+    setAim(null);
     setSelected(key);
     setSession({ ...session, changes: { logFrom: changes.logFrom, ids: new Set() } });
   };
@@ -137,7 +144,26 @@ export function FightScreen(props: {
 
   const commands = actor && !result ? commandsFor(b, actor) : [];
   const current = commands.find((c) => c.key === selected);
-  const targetIds = new Set(current?.choices.flatMap((c) => (c.targetId ? [c.targetId] : [])));
+  const far = sideView(b, 'enemy');
+  const near = sideView(b, 'party');
+  const targets = current ? fightTargets(current, far, near) : [];
+  const preview = targets.find((t) => t.key === aim);
+  const main = useTargetView(preview);
+  const highlighted = new Set(preview?.fighters.map((f) => f.slot.id));
+  const targetIds = new Set(
+    targets.length
+      ? targets.flatMap((t) => t.fighters.map((f) => f.slot.id))
+      : current?.choices.flatMap((c) => (c.targetId ? [c.targetId] : [])),
+  );
+  function inspect(target: FightTarget) {
+    setAim(target.key);
+  }
+  function confirm() {
+    if (!actor || !preview) return;
+    // Recheck the exact action. A lost target must never transfer to another fighter.
+    if (!isLegal(b, actor, preview.choice.action)) return select(null);
+    choose(preview.choice.action);
+  }
   const odds = (action: Action) => (actor ? oddsText(b, actor, action) : null);
   const notes = new Map(
     current?.choices.flatMap((c) => {
@@ -146,6 +172,12 @@ export function FightScreen(props: {
     }),
   );
   const pickTarget = (id: string) => {
+    if (targets.length) {
+      if (highlighted.has(id)) return;
+      const match = targetAt(targets, preview, id);
+      if (match) inspect(match);
+      return;
+    }
     const ch = current?.choices.find((c) => c.targetId === id);
     if (ch) choose(ch.action);
   };
@@ -192,10 +224,13 @@ export function FightScreen(props: {
       {!b.outcome && !props.aftermath && (
         <TurnStrip turns={turnOrder(b, actor?.id ?? null)} round={b.round} />
       )}
-      <div class="fight-main">
+      <div class="fight-main" ref={main}>
         <Field
-          far={sideView(b, 'enemy')}
-          near={sideView(b, 'party')}
+          far={far}
+          near={near}
+          highlighted={highlighted}
+          onConfirm={confirm}
+          aiming={targets.length > 0}
           activeId={actor?.id ?? null}
           targetIds={targetIds}
           changedIds={changes.ids}
@@ -210,8 +245,21 @@ export function FightScreen(props: {
           {actor && !result && (
             <CommandMenu
               actorName={actor.name}
+              latest={b.log?.at(-1)}
+              portrait={
+                actor.character && (
+                  <CharacterPortrait
+                    character={actor.character}
+                    now={{ ...actor, dead: actor.status === 'dead' }}
+                  />
+                )
+              }
               commands={commands}
               selected={selected}
+              targets={targets}
+              preview={preview}
+              onPreview={inspect}
+              onConfirm={confirm}
               preset={p.preset(actor.id)}
               onSelect={select}
               onChoose={choose}
@@ -222,6 +270,7 @@ export function FightScreen(props: {
           )}
           {b.outcome && !result && <RescuePanel battle={b} onTend={tend} />}
           <KnownFoes foes={props.known ?? []} />
+          <ResultStrip key={changes.logFrom} changes={changes} />
           <BattleLog
             lines={[...(b.log ?? []), ...(xpLine ? [xpLine] : [])]}
             from={changes.logFrom}
@@ -230,6 +279,14 @@ export function FightScreen(props: {
           />
         </div>
       </div>
+      {current && targets.length > 0 && (
+        <TargetBar
+          label={current.label}
+          target={preview}
+          onBack={() => select(null)}
+          onConfirm={confirm}
+        />
+      )}
     </div>
   );
 }

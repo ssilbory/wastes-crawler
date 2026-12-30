@@ -58,8 +58,8 @@ test('plans a night at camp, and keeps the plan for the next', async ({ page }) 
 
 test('foes who come at the camp in the night meet the watch', async ({ page }) => {
   await rollOut(page);
-  // Seed 6's first 1d12 is a 1: the highway's encounter check meets someone tonight.
-  await editWorld(page, { rng: createRng(6).state() });
+  // Seed 62's first 1d18 is a 1: the highway's encounter check meets someone tonight.
+  await editWorld(page, { rng: createRng(62).state() });
   await makeCamp(page);
   const encounter = page.getByRole('group', { name: 'Encounter' });
   await expect(encounter).toContainText('creep up on the camp, but the crew saw them coming.');
@@ -86,7 +86,7 @@ test('a crew caught unaware must fight, and the foes strike first', async ({ pag
 
 test('a mod stripped off in the wild brings the night, and foes, to the map', async ({ page }) => {
   await rollOut(page);
-  await editWorld(page, { rng: createRng(6).state() });
+  await editWorld(page, { rng: createRng(62).state() });
   await page.getByRole('button', { name: 'Crew and rig' }).click();
   await openTab(page, 'Garage');
   const tanks = await pickRow(page, /^On the rig: Supplementary Tanks/);
@@ -127,7 +127,7 @@ async function campWithMod(page: Page, seed: number) {
 }
 
 test('a weapon mod stripped off in the camp plan says a night passes', async ({ page }) => {
-  const camp = await campWithMod(page, 6);
+  const camp = await campWithMod(page, 62);
   await expect(camp).toContainText('Foes may come: Rook keeps watch.');
   await camp.getByRole('button', { name: 'Strip Customized (a day and a night)' }).click();
   await expect(camp).toHaveCount(0);

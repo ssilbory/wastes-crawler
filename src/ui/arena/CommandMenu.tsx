@@ -1,15 +1,26 @@
+import type { ComponentChildren } from 'preact';
 import { DEFAULT_PRESETS, type DefaultPreset } from '../../data/schemas/index.ts';
 import type { Command } from '../../game/combat/commands.ts';
 import { PRESET_NAMES } from '../../game/combat/defaults.ts';
 import type { Action } from '../../game/combat/types.ts';
+import { useRef } from 'preact/hooks';
+import type { FightTarget } from '../../render/fight-targets.ts';
+import { TargetLabel, targetKeys } from './TargetPicker.tsx';
 import { useKeys } from '../keys.ts';
 import { KeyHelp } from '../world/KeyHelp.tsx';
 import { FIGHT_KEYS } from '../../render/key-help.ts';
 
 interface CommandMenuProps {
   actorName: string;
+  portrait?: ComponentChildren;
+  /** The log's newest line, for a phone whose log is out of sight under the orders. */
+  latest?: string | undefined;
   commands: Command[];
   selected: string | null;
+  targets: FightTarget[];
+  preview: FightTarget | undefined;
+  onPreview: (target: FightTarget) => void;
+  onConfirm: () => void;
   preset: DefaultPreset;
   onSelect: (key: string | null) => void;
   onChoose: (action: Action) => void;
@@ -48,6 +59,7 @@ function KeyHint(props: { index: number }) {
  * default action.
  */
 export function CommandMenu(props: CommandMenuProps) {
+  const choices = useRef<HTMLDivElement>(null);
   const current = props.commands.find((c) => c.key === props.selected);
   const pick = (c: Command) => {
     const only = c.choices[0];
@@ -56,16 +68,29 @@ export function CommandMenu(props: CommandMenuProps) {
     else props.onSelect(c.key);
   };
   const numbered: (() => void)[] = current
-    ? current.choices.map((ch) => () => props.onChoose(ch.action))
+    ? current.choices.map((ch, i) => () => {
+        const target = props.targets.find((t) => t.choice === ch);
+        if (!target) return props.onChoose(ch.action);
+        choices.current?.querySelectorAll('button')[i]?.focus();
+        props.onPreview(target);
+      })
     : props.commands.map((c) => () => pick(c));
   useKeys({
     ...Object.fromEntries(NUMBER_KEYS.map((k, i) => [k, numbered[i]])),
+    Enter: props.preview ? props.onConfirm : undefined,
     Backspace: current ? () => props.onSelect(null) : undefined,
     d: props.onDefault,
   });
   return (
     <section class="commands" aria-label="Commands">
+      {/* The log reads it out. */}
+      {props.latest && (
+        <p class="latest-result" aria-hidden="true">
+          {props.latest}
+        </p>
+      )}
       <div class="log-head">
+        {props.portrait}
         <h3>{props.actorName}’s turn</h3>
         <KeyHelp rows={FIGHT_KEYS} />
       </div>
@@ -88,7 +113,7 @@ export function CommandMenu(props: CommandMenuProps) {
         </label>
       </div>
       {current ? (
-        <div class="choices">
+        <div class="choices" ref={choices}>
           <p>
             {current.label}: choose{' '}
             {current.group === 'move'
@@ -101,6 +126,27 @@ export function CommandMenu(props: CommandMenuProps) {
           </p>
           {current.choices.map((ch, i) => {
             const odds = props.odds?.(ch.action);
+            const target = props.targets.find((t) => t.choice === ch);
+            if (target)
+              return (
+                <button
+                  type="button"
+                  key={target.key}
+                  class={target.fighters[0]?.far ? 'aim-choice foe' : 'aim-choice'}
+                  aria-pressed={target === props.preview}
+                  title={odds ?? undefined}
+                  aria-keyshortcuts={NUMBER_KEYS[i]}
+                  onFocus={() => props.onPreview(target)}
+                  onClick={() => props.onPreview(target)}
+                  onKeyDown={(e) => {
+                    if (target === props.preview) targetKeys(e, props.onConfirm);
+                  }}
+                >
+                  <KeyHint index={i} />
+                  <TargetLabel target={target} />
+                  {odds && <span class="odds">{odds}</span>}
+                </button>
+              );
             return (
               <button
                 key={ch.label}
@@ -116,14 +162,16 @@ export function CommandMenu(props: CommandMenuProps) {
               </button>
             );
           })}
-          <button
-            type="button"
-            class="secondary"
-            aria-keyshortcuts="Backspace"
-            onClick={() => props.onSelect(null)}
-          >
-            Back
-          </button>
+          {props.targets.length === 0 && (
+            <button
+              type="button"
+              class="secondary"
+              aria-keyshortcuts="Backspace"
+              onClick={() => props.onSelect(null)}
+            >
+              Back
+            </button>
+          )}
         </div>
       ) : (
         <div class="command-list">

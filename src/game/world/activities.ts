@@ -120,7 +120,14 @@ function leadTheWay(
 }
 
 /** One quarter of hiking toward the destination. Returns extra encounter checks owed. */
-export function hike(w: World, data: GameData, leaderId: string | null, dark: boolean): number {
+export function hike(
+  w: World,
+  data: GameData,
+  leaderId: string | null,
+  dark: boolean,
+  /** Gains each hex entered, in order. */
+  trail?: Hex[],
+): number {
   const map = regionMap(data, w.region);
   const plan = () =>
     w.destination &&
@@ -151,6 +158,7 @@ export function hike(w: World, data: GameData, leaderId: string | null, dark: bo
     if (cost > points) break;
     points -= cost;
     w.position = next;
+    trail?.push({ ...next });
     overloadedSaves(w, data);
     const key = hexKey(next);
     let endMarch = false;

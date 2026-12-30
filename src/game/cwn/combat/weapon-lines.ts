@@ -11,6 +11,7 @@ import type {
 } from '../../../data/schemas/cwn/index.ts';
 import { CWN_UNTRAINED_ATTACK } from '../../../rules/cwn/combat.ts';
 import { weaponSize } from '../../../rules/cwn/drones.ts';
+import { suppressing } from '../../../rules/cwn/fire.ts';
 import { HAND_OF_DOOM, levelThird } from '../../../rules/cwn/graced.ts';
 import {
   stopped,
@@ -189,6 +190,7 @@ function lineMaker(
   const has = (focus: string) => o.foci.some((f) => f.id === focus);
   const killing = o.edges.includes('killing-blow') ? Math.ceil(o.level / 2) : 0;
   const skill = (id: string): number | null => o.skills[id] ?? null;
+  const linked = workingCyber(o).includes('gunlink');
   return (w) => {
     const melee = w.category === 'melee';
     const s = skill(w.id === 'unarmed-attack' ? 'punch' : melee ? 'stab' : 'shoot');
@@ -215,9 +217,11 @@ function lineMaker(
       range: melee ? null : w.range,
       twoHanded: melee ? w.twoHanded : twoHandedGun(w),
       burst: w.burst,
+      ...suppressing(w),
       magazine: w.magazine,
       loaded: w.magazine,
       quickReload: w.quickReload,
+      ...(linked && w.category === 'firearm' && { gunlink: true }),
     };
   };
 }

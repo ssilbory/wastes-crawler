@@ -20,6 +20,8 @@ const FREED = `w.freedCaptive = 'convoy-driver';
     { id: 'captive-' + source, kind: 'captive', source, name: 'Captured ' + source, npc: 'unaffiliated-street-thug', hp: 2 + i }))];`;
 const MET = (entry: number) => `w.freedCaptive = null;
   w.encounter = { entry: ${entry}, count: 4, hostile: true, scouted: false, caught: false };`;
+/** The group with the longest names: a gang lieutenant, four gunmen, and two bruisers. */
+const GROUP = `w.encounter = { entry: 17, count: 1, followers: [4, 2], hostile: true, scouted: false, caught: false };`;
 
 /** The map and its popups, then what stops the crew there: a freed captive, foes, and a chase. */
 export async function walkMap(page: Page): Promise<void> {
@@ -57,12 +59,34 @@ export async function walkMap(page: Page): Promise<void> {
   await editWorld(page, MET(0));
   await expect(button(page, 'Fight on foot')).toBeVisible();
   await expectNoScroll(page, 'an encounter');
+  await editWorld(page, GROUP);
+  await expect(page.getByText('Gang Lieutenant, 4 Veteran Gang Gunmen, and')).toBeVisible();
+  // Its trial fights take several seconds in a busy browser.
+  await expect(page.getByText(/the crew wins \d+%/).first()).toBeVisible({ timeout: 20_000 });
+  await expectNoScroll(page, 'a mixed group');
   await editWorld(page, `${MET(6)} w.crew.length = 6; w.enlisted.length = 6;`);
   await expect(page.getByRole('region', { name: 'Chase' })).toBeVisible();
   await expectNoScroll(page, 'a chase');
   await button(page, 'Run').click();
   await expect(button(page, /^(Fight|Drive on)$/)).toBeVisible();
   await expectNoScroll(page, 'a chase, run');
+
+  // Beside the Saltmen's fort at 12,9 on the Deep Wastes, its lead bought: the card for driving in.
+  await editWorld(
+    page,
+    "w.encounter = null; w.position = { col: 12, row: 10 }; w.leads = [...w.leads, 'saltmen-fort'];",
+  );
+  await button(page, 'Here').click();
+  await page
+    .getByRole('dialog', { name: 'Here' })
+    .getByRole('button', { name: 'Drive in…' })
+    .click();
+  const driveIn = page.getByRole('dialog', { name: 'Drive in' });
+  await expect(driveIn).toBeVisible();
+  await expectNoScroll(page, 'the Drive in card');
+  await expect(driveIn.getByText(/the crew wins \d+%/)).toBeAttached({ timeout: 20_000 });
+  await expectNoScroll(page, 'the Drive in card, its odds weighed');
+  await page.keyboard.press('Escape');
 }
 
 const BOSS = `

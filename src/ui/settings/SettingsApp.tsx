@@ -17,7 +17,7 @@ import './settings.css';
 
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph']);
 
-/** Settings: keys, sound, combat speed, text size (docs/plan.md, Phase 11), and graphics. */
+/** Settings: keys, sound, fights, text size (docs/plan.md, Phase 11), and graphics. */
 export function SettingsApp() {
   const s = useSettings();
   /** The action and slot waiting for a key press, if any. */
@@ -154,6 +154,14 @@ export function SettingsApp() {
                 </option>
               ))}
             </select>
+          </label>{' '}
+          <label>
+            <input
+              type="checkbox"
+              checked={s.tellFoesTurn}
+              onChange={(e) => setSettings({ ...s, tellFoesTurn: e.currentTarget.checked })}
+            />{' '}
+            Chrome foot fights: show foes’ attacks one by one
           </label>{' '}
           <label>
             Text size{' '}

@@ -77,10 +77,6 @@
     column-gap: 16px;
   }
 
-  .rig-garage.wastes-panel:has(> [role='group']) {
-    grid-template-rows: auto auto minmax(0, 1fr);
-  }
-
   .rig-garage.wastes-panel > :not(.rig-view) {
     grid-column: 2;
   }

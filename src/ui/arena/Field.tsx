@@ -1,4 +1,4 @@
-import type { SideView, SlotView } from '../../render/arena-view.ts';
+import { slotFighters, type SideView, type SlotView } from '../../render/arena-view.ts';
 import { flash } from '../../render/fight-fx.ts';
 import type { BattleEffects } from '../../render/fight-cues.ts';
 import { logLines, type LogFilter } from '../../render/fight-log.ts';
@@ -6,6 +6,7 @@ import { hpLevel } from '../../render/hp-level.ts';
 import type { Reach } from '../../render/fight-reach.ts';
 import type { SideId } from '../../game/combat/types.ts';
 import { useState } from 'preact/hooks';
+import { targetKeys } from './TargetPicker.tsx';
 import { Figure } from './Figure.tsx';
 
 interface FieldProps {
@@ -17,6 +18,9 @@ interface FieldProps {
   activeId?: string | null;
   /** Slots that can be picked as the current command's target. */
   targetIds?: ReadonlySet<string>;
+  highlighted?: ReadonlySet<string>;
+  aiming?: boolean;
+  onConfirm?: () => void;
   /** Slots changed by the last batch of turns. */
   changedIds?: ReadonlySet<string>;
   /** Attacker and target cues from the last batch of turns. */
@@ -36,6 +40,8 @@ function Slot(props: {
   far: boolean;
   active: boolean;
   target: boolean;
+  aimed: boolean | undefined;
+  onConfirm: (() => void) | undefined;
   changed: boolean;
   effects: BattleEffects | undefined;
   batchKey: number;
@@ -51,16 +57,23 @@ function Slot(props: {
     slot.status === 'dying' || slot.status === 'stable' ? 'down' : '',
     props.active ? 'active' : '',
     props.target ? 'target' : '',
+    props.aimed ? 'aimed' : '',
     props.changed ? 'changed' : '',
     props.reach ? `reach-${props.reach}` : '',
   ]
     .filter(Boolean)
     .join(' ');
+  const signal = props.effects?.signals?.get(slot.id);
   const cues = props.effects?.cues.get(slot.id);
   const numbers = props.effects?.numbers.get(slot.id);
-  const motion = cues
-    ?.map(({ kind, delay }) => `strike-${kind} 240ms var(--pace) ${delay}s`)
-    .join(',');
+  const animations =
+    cues?.map(({ kind, delay }) => `strike-${kind} 240ms var(--pace) ${delay}s`) ?? [];
+  // Later animations own the transform during a blow. The idle cycle continues underneath.
+  if (slot.idle) {
+    const { pose, offset } = slot.idle;
+    animations.unshift(`idle-${pose} var(--${pose}-cycle) var(--idle-pace) -${offset}ms infinite`);
+  }
+  const motion = animations.join(',') || undefined;
   const down = slot.status === 'dying' || slot.status === 'stable' || slot.status === 'dead';
   const body = (
     <>
@@ -70,6 +83,13 @@ function Slot(props: {
           figure={slot.figure}
           down={down}
           far={props.far}
+        />
+      )}
+      {signal && (
+        <span
+          key={'resolution-' + props.batchKey}
+          class={'resolution ' + signal}
+          aria-hidden="true"
         />
       )}
       {cues?.map(
@@ -100,7 +120,13 @@ function Slot(props: {
           </span>
         );
       })}
-      <span class="slot-name">{slot.label}</span>
+      <span class="fighter-name">
+        {props.active && <span class="acting" role="img" aria-label="Current turn" />}
+        {slot.ally && <span class="ally-flag" role="img" aria-label="Ally" title="Ally" />}
+        <span class="slot-name" title={slot.label}>
+          {slot.label}
+        </span>
+      </span>
       {props.reach && (
         <span class="reach-tag">{props.reach === 'melee' ? 'in reach' : 'in range'}</span>
       )}
@@ -109,7 +135,10 @@ function Slot(props: {
         <span style={{ width: `${slot.hpPercent}%` }} />
       </span>
       <span class="slot-stats">
-        HP {Math.max(0, slot.hp)}/{slot.maxHp} · AC {slot.ac}
+        <span>
+          HP {Math.max(0, slot.hp)}/{slot.maxHp}
+        </span>{' '}
+        <span>AC {slot.ac}</span>
       </span>
       {slot.conditions.length > 0 && (
         <span class="conditions">
@@ -129,13 +158,26 @@ function Slot(props: {
       data-slot={slot.id}
       style={{ '--motion': motion }}
       aria-label={`Target ${slot.label}${props.note ? `, ${props.note}` : ''}`}
+      aria-current={props.active ? 'step' : undefined}
       title={props.note}
+      aria-pressed={props.aimed}
+      onFocus={() => {
+        if (props.aimed !== undefined) props.onPick?.(slot.id);
+      }}
+      onKeyDown={(e) => {
+        if (props.aimed && props.onConfirm) targetKeys(e, props.onConfirm);
+      }}
       onClick={() => props.onPick?.(slot.id)}
     >
       {body}
     </button>
   ) : (
-    <div class={classes} data-slot={slot.id} style={{ '--motion': motion }}>
+    <div
+      class={classes}
+      data-slot={slot.id}
+      aria-current={props.active ? 'step' : undefined}
+      style={{ '--motion': motion }}
+    >
       {body}
     </div>
   );
@@ -160,6 +202,8 @@ function Side(props: SideProps) {
                   slot={s}
                   far={props.isFar}
                   active={s !== null && s.id === props.activeId}
+                  aimed={props.aiming && s ? props.highlighted?.has(s.id) : undefined}
+                  onConfirm={props.onConfirm}
                   target={s !== null && (props.targetIds?.has(s.id) ?? false)}
                   changed={s !== null && (props.changedIds?.has(s.id) ?? false)}
                   effects={props.effects}
@@ -170,11 +214,9 @@ function Side(props: SideProps) {
                 />
               );
               const key = slot?.id ?? `empty-${column}`;
-              // A war mount fights from its rider's slot, shown beneath them.
-              return slot?.mount ? (
+              return slot && (slot.mount || slot.shared) ? (
                 <div class="slot-stack" key={key}>
-                  {one(slot, slot.id)}
-                  {one(slot.mount, slot.mount.id)}
+                  {slotFighters(slot).map((s) => one(s, s.id))}
                 </div>
               ) : (
                 one(slot, key)

@@ -76,6 +76,7 @@ test('fights a bout in the town arena for the prize', async ({ page }, testInfo)
   await page.getByRole('button', { name: 'Auto-resolve' }).click();
   await expect(page.getByRole('status')).toBeVisible();
   const party = page.locator('.near .strike-mark');
+  await expect(page.locator('.arena')).not.toHaveAttribute('data-air');
   const hits = page.locator('.far .slot.gone .float.hit');
   await expect(party).toHaveCount(2);
   await expect(hits).toHaveCount(2);

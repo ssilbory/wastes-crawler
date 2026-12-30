@@ -1,0 +1,78 @@
+/* The party in one row of faces, where its full cards don't fit (PartyFooter.tsx). The names,
+   numbers and conditions stay for screen readers; a "!" marks a card that has conditions. */
+.face-mark {
+  display: none;
+}
+
+/* What the row still lacks comes from the gaps and the view. */
+.world.exploration:has(> .exploration-party.faces) {
+  gap: 4px;
+  padding-bottom: 4px;
+
+  .dungeon-main,
+  .map-wrap {
+    min-height: 48px;
+  }
+}
+
+.exploration-party.faces .party-strip {
+  ul:has(> li > .character-portrait) {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 3px;
+  }
+
+  li:has(> .character-portrait) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    /* 44 to tap inside the borders. */
+    min-height: 46px;
+    padding: 1px 0;
+  }
+
+  .character-portrait {
+    display: block;
+    grid-area: 1 / 1;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+  }
+
+  .character-portrait ~ .hp-bar {
+    grid-area: 2 / 1;
+    width: calc(100% - 4px);
+    height: 5px;
+    margin: 0;
+  }
+
+  .character-portrait ~ .member-head > :is(strong, .slot-stats),
+  .conditions {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: clip;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  .face-mark {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    display: block;
+    width: 14px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 14px;
+    text-align: center;
+    color: var(--accent-ink);
+    background: var(--accent-hi);
+    border-radius: 3px;
+  }
+}

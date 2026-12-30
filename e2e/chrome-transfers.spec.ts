@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openSheet, openTab, pickRow } from './campaign-saves.ts';
+import { more } from './chrome-turns.ts';
 import { hereAction } from './chrome-wastes-world.ts';
 
 test.use({ viewport: { width: 320, height: 568 } });
@@ -217,6 +218,7 @@ test('frees space for the transit records in the crawl with a full starter deck'
   await expect(storage).toContainText('Deck memory 8/8');
   await button('Close').click();
   await button('Fight').click();
+  await more(page);
   await button('Auto-resolve').click();
   await button('Back to the crawl').click();
   await openSheet(page, 'Jin Park', 'Deck');

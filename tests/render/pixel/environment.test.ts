@@ -60,6 +60,31 @@ describe('environmental animation', () => {
     expect(environment(newFrame(1, 1), walkLight(), 0).every((s) => !s.dust)).toBe(true);
   });
 
+  it('lifts sparks only from visible shrine coals and clips them to their recess', () => {
+    const f = room(21, 28);
+    f.mat.fill(MAT.ochre);
+    const fire = 24 * f.width + 10;
+    const sparks = () => environment(f, walkLight(), 42).map((s) => s.embers);
+    put(f, fire, MAT.flame, 1, 1);
+    expect(sparks().join('')).toBe('');
+    for (const i of [fire, fire + 1, fire + f.width, 0, 20]) {
+      put(f, i, MAT.flame, 1, 1);
+      f.field.surface[i] = SURFACE.coals;
+    }
+    const cycle = sparks();
+    expect(cycle).toEqual(sparks());
+    expect(new Set(cycle).size).toBeGreaterThan(6);
+    for (const [x, y] of points(cycle.join(''))) {
+      expect(Math.abs(x - 10)).toBeLessThanOrEqual(2);
+      expect(y).toBeLessThan(24);
+      const i = y * f.width + x;
+      if (y < 13) put(f, i, MAT.darkness, 0, 1);
+      else if (y < 18) f.depth[i] = 0;
+      else f.mat[i] = MAT.stone;
+    }
+    expect(sparks().join('')).toBe('');
+  });
+
   it('dims complete rows of red lamps in sequence and leaves other light sources alone', () => {
     const f = room(5, 5);
     f.mat.fill(MAT.strip);

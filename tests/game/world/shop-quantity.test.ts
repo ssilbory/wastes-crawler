@@ -19,9 +19,10 @@ describe('buying and selling more than one at a time', () => {
   it('keeps what it could buy when it runs short, and says why', () => {
     const w = world();
     w.purse = 0.5;
-    expect(buy(w, fullShop, 'm-0', 'torch', undefined, 4)).toEqual({ ok: true });
+    const note = 'Only 2 of 4: That costs 0.2 crowns.';
+    expect(buy(w, fullShop, 'm-0', 'torch', undefined, 4)).toEqual({ ok: true, note });
     expect(torches('Snag', w)).toBe(2);
-    expect(w.log.at(-1)).toMatch(/Only 2 of 4: That costs 0\.2 crowns\.$/);
+    expect(w.log.at(-1)).toContain(note);
     w.purse = 0;
     expect(buy(w, fullShop, 'm-0', 'torch', undefined, 2)).toEqual({
       ok: false,

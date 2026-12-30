@@ -75,10 +75,12 @@ function Atmosphere({ frames, tint }: { frames: AmbientFrame[]; tint: string }) 
       paint(f.dust, '#fff4cd', 0.54);
       paint(f.wake, '#a0dbda', 0.22);
       paint(f.ripple, '#c3fff5', 0.45);
+      paint(f.embers, '#ffb241', 0.93);
       paint(f.lamps, '#420c17', 0.67);
     });
   }, [frames, tint]);
-  if (!frames.some((f) => f.dust || f.faint || f.ripple || f.wake || f.lamps)) return null;
+  if (!frames.some((f) => f.dust || f.faint || f.ripple || f.wake || f.embers || f.lamps))
+    return null;
   // Match the base canvas's pixel boundaries even when the viewport scale is fractional.
   return (
     <div class="atmosphere" ref={layer} aria-hidden="true">
@@ -167,7 +169,7 @@ export function PixelDungeonView(props: DungeonViewProps) {
             viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
             aria-hidden="true"
           >
-            <EncounterFigures foes={props.foes} panels={props.panels} light={light} />
+            <EncounterFigures pixel foes={props.foes} panels={props.panels} light={light} />
           </svg>
         )}
         {light && <Marks panels={props.panels} />}

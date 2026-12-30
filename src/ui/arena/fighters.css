@@ -1,0 +1,107 @@
+/* Room for the figure depends on the individual card, including a mount's indented card. */
+.battlefield .slot:not(.empty) {
+  container: fighter / inline-size;
+  min-height: 72px;
+  overflow-wrap: anywhere;
+}
+
+.fighter-name,
+.battlefield .slot-stats {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.battlefield .slot-stats {
+  flex-wrap: wrap;
+  gap: 0 0.65em;
+}
+
+.acting,
+.ally-flag {
+  flex: none;
+  width: 10px;
+  height: 12px;
+}
+
+.acting {
+  background: var(--focus);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.ally-flag {
+  background: var(--ok);
+  clip-path: polygon(0 0, 100% 0, 70% 30%, 100% 60%, 20% 60%, 20% 100%, 0 100%);
+}
+
+.battlefield .chip {
+  min-width: 0;
+  white-space: normal;
+}
+
+.battlefield .field-row {
+  container: formation / inline-size;
+}
+
+.battlefield .slots {
+  align-items: start;
+}
+
+@media (min-width: 761px) {
+  @container formation (width < 41rem) {
+    .slots:has(> :nth-child(5)) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}
+
+/* Reserve a column beside the text for a double-size portrait. */
+@container fighter (width >= 9rem) and (width >= 135px) {
+  .battlefield :is(.fighter-name, .hp-bar, .slot-stats, .odds, .conditions, .reach-tag) {
+    margin-right: 62px;
+  }
+}
+
+/* A name and a gauge fit above the single-size portrait on narrow cards. */
+@container fighter (width >= 7rem) and ((width < 9rem) or (width < 135px)) {
+  .battlefield :is(.slot-stats, .odds, .conditions, .reach-tag) {
+    margin-right: 38px;
+  }
+  /* Wrapped odds push the HP bar down. Keep a full portrait's height below it. */
+  .battlefield .slot-stats {
+    min-height: 32px;
+    align-content: flex-start;
+  }
+  .battlefield .slot:has(.strike-mark) > .fighter-name {
+    margin-right: 20px;
+  }
+  .battlefield .slot:has(.fx) > .fighter-name {
+    margin-right: 58px;
+  }
+  .battlefield .figure {
+    height: 32px;
+  }
+}
+
+/* In a crowded row the portrait goes below the numbers. */
+@container fighter (width < 7rem) {
+  .battlefield .figure {
+    position: static;
+    order: 1;
+    align-self: center;
+    height: 64px;
+    max-width: 100%;
+    object-fit: contain;
+  }
+  .battlefield .fx {
+    top: auto;
+    height: 64px;
+  }
+  .battlefield .slot .strike-mark {
+    top: auto;
+    bottom: 49px;
+  }
+  .battlefield .slot:has(> .fx) .strike-mark {
+    bottom: 24px;
+  }
+}

@@ -1,0 +1,212 @@
+/* The orders in a Chrome fight on foot (FootPanel.tsx): who and whom on the left,
+   the orders as a table, and the log over Done on the right. */
+.foot-screen .foot-orders {
+  display: grid;
+  grid-template-columns: 16.5rem minmax(0, 1fr) 14.5rem;
+  gap: 16px;
+  align-self: stretch;
+  max-width: none;
+  padding: 8px 12px 10px;
+  overflow: hidden;
+}
+
+.foot-orders > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.foot-who {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.foot-who button {
+  text-align: left;
+}
+
+.foot-self {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 3px 8px;
+}
+
+.foot-self b {
+  overflow: hidden;
+  color: var(--accent-hi);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.foot-self span {
+  flex: none;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.foot-who [aria-pressed='true'] {
+  background: #3d2f1e;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.foot-who .foot-card-enemy {
+  background: #2b1512;
+  box-shadow: inset 0 0 0 2px #5a2a22;
+}
+
+.foot-who .foot-card-enemy[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px #d0503c;
+}
+
+.foot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 9px 6px;
+  overflow: hidden;
+}
+
+.foot-card > b {
+  overflow: hidden;
+  font-family: var(--font-term);
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--accent-hi);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.foot-card-enemy > b {
+  color: #ffb3a4;
+}
+
+.foot-card-line {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  line-height: 1.3;
+}
+
+.foot-card-notes {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  color: #cdbfa8;
+}
+
+.foot-orders .pick-row {
+  max-width: none;
+}
+
+.foot-orders .pick-line > button {
+  min-width: 7.5rem;
+}
+
+.foot-orders .pick-line > button {
+  min-height: 1.75rem;
+  padding: 3px 6px;
+  font-size: 0.9rem;
+}
+
+.foot-weapon {
+  overflow: hidden;
+  margin: 0;
+  padding: 0 8px;
+  font-size: 0.95rem;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.foot-side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.foot-side > :is(.foot-more-button, .turn-next) {
+  flex: none;
+  width: 100%;
+  min-height: 2.5rem;
+  font-size: 1.05rem;
+}
+
+.foot-side kbd {
+  margin-right: 6px;
+  padding: 0 4px;
+  font-size: 0.72rem;
+  border: 1px solid currentcolor;
+  opacity: 0.7;
+}
+
+/* Done is what comes next, unless the turn is over and Wait takes its place. */
+.foot-side .turn-next:not([aria-disabled='true']) {
+  color: var(--accent-ink);
+  font-weight: 600;
+  background: linear-gradient(180deg, var(--accent-hi), var(--accent));
+}
+
+.foot-side .log-window {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.foot-side .battle-note {
+  max-width: none;
+  align-self: stretch;
+  overflow: visible;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+/* The foes' turn, told one attack at a time. */
+.foot-screen .foot-telling {
+  grid-template: 'head skip' auto 'told skip' auto / minmax(0, 1fr) 12.7rem;
+  align-content: center;
+  gap: 6px 18px;
+  padding: 10px 24px;
+}
+
+.foot-telling h2 {
+  grid-area: head;
+  justify-self: start;
+  margin: 0;
+}
+
+.foot-told {
+  grid-area: told;
+  margin: 0;
+  font-size: 1.7rem;
+  line-height: 1.3;
+}
+
+.foot-skip {
+  grid-area: skip;
+  align-self: center;
+  min-height: 3.6rem;
+  font-size: 1.3rem;
+}
+
+/* A window with less room gives the orders more of it. */
+@media (max-width: 1100px) {
+  .foot-screen .foot-orders:not(.foot-telling) {
+    grid-template-columns: 13.5rem minmax(0, 1fr) 12rem;
+    gap: 10px;
+  }
+
+  .foot-orders .pick-count {
+    display: none;
+  }
+}

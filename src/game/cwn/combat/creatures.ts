@@ -4,6 +4,7 @@
 import type { CwnData, CwnWeapon, Creature } from '../../../data/schemas/cwn/index.ts';
 import type { Band } from '../../../rules/cwn/bands.ts';
 import { convertedHp, convertedTraumaTarget, naturalTrauma } from '../../../rules/cwn/convert.ts';
+import { suppressing } from '../../../rules/cwn/fire.ts';
 import { base, twoHandedGun } from './setup.ts';
 import type {
   Combatant,
@@ -66,6 +67,7 @@ function creatureWeapons(data: CwnData, c: Creature): CombatWeapon[] {
       range: melee ? null : w.range,
       twoHanded: melee ? w.twoHanded : twoHandedGun(w),
       burst: w.burst,
+      ...suppressing(w),
       magazine: w.magazine,
       loaded: w.magazine,
     };
@@ -164,6 +166,7 @@ export function creatureCombatant(
   const hp = convertedHp(l.hd, c.zombie?.undead === true);
   return {
     ...base(`${c.id}-${index}`, `${c.name} ${index + 1}`, 'enemy', 'npc', band),
+    look: { from: 'creature', id: c.id },
     hp,
     maxHp: hp,
     soak: c.soak + (armor?.soak ?? 0),
@@ -174,6 +177,7 @@ export function creatureCombatant(
     attacksPerAction: l.attacks,
     spareRounds: null,
     skills: { drive: l.skill },
+    skillBonus: l.skill,
     dexModifier: 0,
     alert: false,
     intDexModifier: 0,
@@ -190,6 +194,7 @@ export function creatureCombatant(
     pilot: null,
     autonomous: false,
     hackable: c.hackable,
+    ...(c.mindless && { mindless: true }),
     zombie: c.zombie ? { ...c.zombie, frenzy: false } : null,
     mage: foeMage(data, rules, c),
     summon: foeSummon(data, c),

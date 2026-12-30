@@ -273,9 +273,14 @@ describe('Sanctified Ward (1.5.5.1)', () => {
 
   it('leaves untouched effects it does not know', () => {
     const b = battle(caster([]));
-    expect(artEffect(b, fizz(b), { kind: 'ward' }, undefined)).toBe(false);
-    expect(artEffect(b, fizz(b), { kind: 'flight' }, undefined)).toBe(true);
-    expect(artEffect(b, fizz(b), { kind: 'petrify', save: 'physical' }, undefined)).toBe(true);
+    const noSave = () => {
+      throw new Error('Unexpected save');
+    };
+    expect(artEffect(b, fizz(b), { kind: 'ward' }, undefined, noSave)).toBe(false);
+    expect(artEffect(b, fizz(b), { kind: 'flight' }, undefined, noSave)).toBe(true);
+    expect(artEffect(b, fizz(b), { kind: 'petrify', save: 'physical' }, undefined, noSave)).toBe(
+      true,
+    );
   });
 });
 

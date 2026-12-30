@@ -4,7 +4,7 @@
 import { cwnSave } from '../../../rules/cwn/core.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { addStrain, canStrain } from './spell-state.ts';
-import type { Battle, Combatant } from './types.ts';
+import type { Battle, Combatant, GracedKit } from './types.ts';
 
 export const INSTINCT = 'martial-instinct';
 
@@ -39,13 +39,27 @@ export function spiritbaneBonus(attacker: Combatant, target: Combatant): number 
     : 0;
 }
 
+/** Whether Spiritbane could buy another go at a spirit, once `spent` more Strain is taken. */
+export function canStrikeAgain(
+  b: Battle,
+  attacker: Combatant,
+  target: Combatant,
+  spent = 0,
+): boolean {
+  const kit = attacker.graced;
+  return (
+    kit?.spiritbane === true &&
+    target.kind === 'spirit' &&
+    kit.rerollRound !== b.round &&
+    canStrain(attacker, spent + 1)
+  );
+}
+
 /** Spiritbane: once a round, a point of System Strain buys another go at a spirit missed. */
 export function spiritbaneReroll(b: Battle, attacker: Combatant, target: Combatant): boolean {
-  const kit = attacker.graced;
-  if (!kit?.spiritbane || target.kind !== 'spirit' || kit.rerollRound === b.round) return false;
-  if (!canStrain(attacker, 1)) return false;
+  if (!canStrikeAgain(b, attacker, target)) return false;
   addStrain(attacker, 1);
-  kit.rerollRound = b.round;
+  (attacker.graced as GracedKit).rerollRound = b.round;
   b.log.push(`${attacker.name} strains for another blow at ${target.name}.`);
   return true;
 }

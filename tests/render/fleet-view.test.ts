@@ -126,5 +126,15 @@ describe('the vehicles in a road fight', () => {
       'The party fights from the car.',
       'the car',
     ]);
+    const home = world({ col: 3, row: 2 });
+    home.crew.push(operator('d'));
+    home.fleet.push({ ...kept(bike, 'vehicle-3'), driver: 'd' });
+    expect(leaveRig(ctx, home, { stay: ['a', 'b', 'c'], vehicle: 'vehicle-3' })).toBeNull();
+    home.encounter = { entry: 0, count: 1, hostile: true, scouted: false, caught: false };
+    home.encounter.group = 'rig';
+    expect([fightVehicles(ctx, home), fightFrom(ctx, home)]).toEqual([
+      'The rig and the car fight side by side.',
+      'the vehicles',
+    ]);
   });
 });

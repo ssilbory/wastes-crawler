@@ -48,12 +48,14 @@ function addItem(inventory: OperatorItem[], kind: ItemKind, id: string, quantity
 
 /**
  * The gear step. `drones` is what creation's drones take from it: dollars from the $500, and
- * whether one of them is the free item.
+ * whether one of them is the free item. `issued` is a ready-made starter's own weapon, in the free
+ * item's place, which no choice made in the builder can ask for (docs/rules-adaptation.md, The rig).
  */
 export function evaluateGear(
   data: CwnData,
   choice: GearChoice,
   drones: { cash: number; free: boolean } = { cash: 0, free: false },
+  issued?: string,
 ): GearOutcome {
   const shop = shopItems(data);
   const find = (kind: ItemKind, id: string) => shop.find((s) => s.kind === kind && s.id === id);
@@ -84,6 +86,13 @@ export function evaluateGear(
     };
   }
   const cash = STARTING_FUNDS - spent;
+  if (issued !== undefined) {
+    const taken = drones.free || choice.freeItem !== null;
+    if (taken)
+      return { status: fail('an issued weapon takes the free item’s place'), inventory, cash };
+    addItem(inventory, 'weapon', issued, 1);
+    return { status: OK, inventory, cash };
+  }
   if (drones.free) {
     const status = choice.freeItem ? fail('the one free item is already a drone') : OK;
     return { status, inventory, cash };

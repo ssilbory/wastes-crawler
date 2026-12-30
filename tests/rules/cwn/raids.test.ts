@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   byNight,
   canSurprise,
+  driveAt,
+  driveWaves,
   FULL_ALERT,
   fuelPerHex,
   rideHp,
@@ -38,6 +40,52 @@ describe('the waves at full alert', () => {
     ]);
     expect(waves(4, 4, 2)).toEqual([{ round: 1, count: 4 }]);
     expect(waves(0, 4, 2)).toEqual([]);
+  });
+});
+
+describe('a vehicle raid’s foes', () => {
+  const drive = { aboard: 4, waveSize: 4, waveEvery: 2 };
+
+  it('puts up to `aboard` in the vehicle, then the rest on foot in waves', () => {
+    expect(driveWaves(19, 5, drive)).toEqual({
+      aboard: 4,
+      foot: [
+        { round: 3, count: 4 },
+        { round: 5, count: 4 },
+        { round: 7, count: 4 },
+        { round: 9, count: 3 },
+      ],
+    });
+  });
+
+  it('seats no more than the vehicle holds, the first wave’s rest on foot', () => {
+    expect(driveWaves(10, 1, drive)).toEqual({
+      aboard: 1,
+      foot: [
+        { round: 1, count: 3 },
+        { round: 3, count: 4 },
+        { round: 5, count: 2 },
+      ],
+    });
+  });
+
+  it('fills the vehicle before any wave when it carries more than a wave', () => {
+    expect(driveWaves(9, 16, { aboard: 6, waveSize: 3, waveEvery: 1 })).toEqual({
+      aboard: 6,
+      foot: [{ round: 2, count: 3 }],
+    });
+  });
+
+  it('takes a depth’s own numbers, or the last for deeper depths', () => {
+    const deep = { aboard: 1, waveSize: 1, waveEvery: 2 };
+    const by = { plain: [drive, deep], magic: [deep] };
+    expect([0, 1, 5].map((d) => driveAt(by, 'plain', d))).toEqual([drive, deep, deep]);
+    expect(driveAt(by, 'magic', 0)).toEqual(deep);
+  });
+
+  it('has only those left, and none when the camp is empty', () => {
+    expect(driveWaves(2, 5, drive)).toEqual({ aboard: 2, foot: [] });
+    expect(driveWaves(0, 5, drive)).toEqual({ aboard: 0, foot: [] });
   });
 });
 

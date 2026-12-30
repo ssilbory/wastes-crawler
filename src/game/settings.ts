@@ -82,6 +82,19 @@ export function unbind(s: Settings, action: KeyAction, slot: 0 | 1): Settings {
 export const roundDelay = (data: GameData, s: Settings) =>
   data.content.settingsDefaults.roundDelays[s.combatSpeed];
 
+/** How long each attack of a told turn shows, in waits between rounds. */
+const TELLING_WAITS = 2;
+
+/**
+ * Milliseconds each attack shows for as a Chrome fight on foot tells the foes' turn: by the combat
+ * speed, or the normal one if that is instant. 0 when the turn isn't told.
+ */
+export function tellDelay(data: GameData, s: Settings): number {
+  if (!s.tellFoesTurn) return 0;
+  const { normal } = data.content.settingsDefaults.roundDelays;
+  return (roundDelay(data, s) || normal) * TELLING_WAITS;
+}
+
 export function soundCue(data: GameData, id: string) {
   const cue = data.content.soundCues.find((c) => c.id === id);
   if (!cue) throw new Error(`unknown sound cue ${id}`);

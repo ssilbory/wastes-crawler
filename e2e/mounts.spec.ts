@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { choice, loadButton, riderButton } from './mounts.ts';
 import { closeWindow, inWindow, openWindow } from './windows.ts';
 
 // Mounts (docs/rules-adaptation.md, Mounts): bought at the stable, ridden, and loaded in the shop;
@@ -35,11 +36,17 @@ test('buys a riding goat, puts Snag on it, and loads it', async ({ page }, testI
     .click();
   const mounts = await openWindow(page, 'Mounts');
   await expect(mounts).toContainText('Riding Goat');
-  // A goat carries only small riders: Grukk isn't offered.
-  const rider = mounts.getByRole('combobox', { name: "Riding Goat's rider" });
-  await expect(rider.locator('option')).toHaveText(['No rider', 'Snag', 'Fizzwick']);
-  await rider.selectOption({ label: 'Snag' });
-  await expect(mounts).toContainText('load 0/3');
+  await expect(loadButton(mounts, 'Riding Goat')).toContainText('0 of 15, 15 free');
+  // A goat carries only small riders: Grukk is told so, and can't be picked.
+  await riderButton(mounts, 'Riding Goat').click();
+  const listed = mounts.getByRole('group', { name: "Riding Goat's rider" }).getByRole('button');
+  await expect(listed.locator('strong')).toHaveText(['No rider', 'Snag', 'Grukk', 'Fizzwick']);
+  await expect(listed.and(page.locator('[aria-disabled="true"]'))).toHaveText(
+    /^Grukk.*Riding Goat can't carry Grukk\.$/,
+  );
+  await choice(mounts, 'Riding Goat', 'Snag').click();
+  await expect(riderButton(mounts, 'Riding Goat')).toContainText('Snag');
+  await expect(loadButton(mounts, 'Riding Goat')).toContainText('0 of 3, 3 free');
   await page.screenshot({ path: testInfo.outputPath('mounts-stable.png'), fullPage: true });
   await closeWindow(page);
 
@@ -53,5 +60,20 @@ test('buys a riding goat, puts Snag on it, and loads it', async ({ page }, testI
   await expect(page.getByRole('region', { name: "Riding Goat's load" })).toContainText(item);
 
   await page.getByRole('button', { name: 'Back to the map' }).click();
-  await inWindow(page, 'Mounts', (panel) => expect(panel).toContainText('Riding Goat'));
+  await inWindow(page, 'Mounts', async (panel) => {
+    await expect(riderButton(panel, 'Riding Goat')).toContainText('Snag');
+    await loadButton(panel, 'Riding Goat').click();
+    await expect(panel.locator('.item-line')).toContainText(item);
+    await panel.getByRole('button', { name: 'Set loose Riding Goat' }).click();
+    await expect(panel.getByRole('alert')).toHaveText("Take Riding Goat's load first.");
+  });
+
+  // Unloaded in the shop, it is no longer said to be loaded.
+  await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
+  await page.getByRole('tab', { name: 'Shop', exact: true }).click();
+  await page.getByRole('region', { name: "Riding Goat's load" }).getByRole('button').click();
+  await inWindow(page, 'Mounts', async (panel) => {
+    await expect(loadButton(panel, 'Riding Goat')).toContainText('0 of 3, 3 free');
+    await expect(panel.getByRole('alert')).toHaveCount(0);
+  });
 });

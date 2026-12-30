@@ -12,7 +12,7 @@ read.
   generated in code: SVG geometry from `src/render/`, drawn by `src/ui/`. If
   generated art doesn't hold up, the fallback is images made from prompts to
   an image model, checked into the repo with their prompts. The Chrome crawl
-  portraits follow [ADR 0006](decisions/0006-generated-encounter-art.md).
+  and fantasy encounter portraits follow [ADR 0006](decisions/0006-generated-encounter-art.md).
   No third-party art packs.
 - **Layers stay as they are.** `src/render/` returns plain drawing data
   (points, path strings, colors) and stays covered at 100%. `src/ui/` only
@@ -96,9 +96,9 @@ Silhouettes, added next:
 
 | Piece   | Where                                                                                         | What it does                                                                                                                                                                                                                                                 |
 | ------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Data    | `figure` in `monster-combat.json`, `look` in `peoples.json`, `held` in `equipment-rules.json` | Which of 19 figures a monster is drawn as (setting monsters take their base's), a people's build and head mark, and each SRD weapon's shape in hand. Presentation only; a content check wants a shape for every weapon                                       |
+| Data    | `figure` in `monster-combat.json`, `look` in `peoples.json`, `held` in `equipment-rules.json` | Which figure a monster is drawn as (setting monsters take their base's), a people's build and head mark, and each SRD weapon's shape in hand. Presentation only; a content check wants a shape for every weapon                                              |
 | Choice  | `src/render/figure-view.ts`                                                                   | A monster's figure from its entry (large ones drawn bigger); a character from its people's look, its armor (AC 14 or more reads as armor, else a robe for a caster or a cloak), its first weapon, and its shield; a Skinshifter in a beast's form as a beast |
-| Art     | `src/render/figure-art.ts`, `monster-art.ts`, `figure-draw.ts`                                | Path data in a 48 by 48 box: people built from parts (centaurs ride a horse body), monsters drawn whole, armed folk reusing the people's parts. Downed figures lie on their side, beasts on their back                                                       |
+| Art     | `src/render/figure-art.ts`, `monster-art.ts`, `figure-draw.ts`                                | Path data in a 48 by 48 box: people built from parts (a centaur's lower half is its lineage's deer, goat, lion or bison), monsters drawn whole, armed folk reusing the people's parts. Downed figures lie on their side, beasts on their back                |
 | Drawing | `src/ui/arena/Figure.tsx`, `fight.css`                                                        | The silhouette at the right of each slot, in the ink colour for the near side and a rust red for the far side, with cut lines in the slot's colour carving out visors, belts, and eyes                                                                       |
 
 Reach and log filters, last of V3:
@@ -121,6 +121,407 @@ blow marks only the recipient.
 The arena, spectator mode and campaign use the same timing as Chrome
 Wastes V15. Reduced motion keeps the arrows and each target's last result
 still until the next order. The battle log keeps the full exchange.
+
+### F1b. Fighter silhouettes
+
+Pixel and smooth fights share the same weapon profiles, stances and
+creature outlines. A rider sits on the mount while both are active.
+The linked cards keep separate HP bars, conditions and targets.
+
+A triangle beside the name marks the current turn. A pennant marks a
+party ally such as a hireling or companion. Names wrap so matching foes
+keep their row and column numbers visible. When space is tight, the
+portrait shrinks to 32 pixels or moves below the numbers so the HP bar,
+reach and attack odds have room.
+
+### F1c. Movement between blows
+
+Beasts breathe, people shift their weight and flying fighters hover up to
+three pixels above their resting position. Each fighter starts at a different
+point in the cycle. Attacks and reactions take priority. Fallen and
+immobilized fighters stay still. The cards and their labels never move.
+
+Dust drifts behind the cards in overland fights. Underground, a torch or
+brazier casts a warm glow that follows the Torch flicker setting. Turning
+flicker off keeps the glow steady. Darkness hides it. Both arenas keep
+their usual backgrounds. Reduced motion stops the idle poses, dust and
+firelight pulse.
+
+### F2a. The Old Barrow
+
+Carved stone arches frame the crypt niches in both graphics modes.
+The party's light catches worn sills and the ribs of the vault. Shallow
+leaf carvings run along the grave slabs. Wear and the placement of bones
+stay with the cell when the party turns.
+
+At the first door, turn left to see the broken ribs and skull on the
+floor. The bones cast a shadow and give off no light. The other crypts
+share this treatment. Plain dungeons and editor walks keep their own art.
+The minimap sits under the right end of the status bar, independent of
+the dungeon image. It shrinks on narrow screens to leave the middle of
+the view clear. Tap it to expand the map.
+
+### F2b. Five more dungeon entrances
+
+In both graphics modes, iron straps fasten the joists in Ashgate Keep.
+At the Mire Vats, water runs through barred drains and between chipped
+curbs stained green at the waterline. In the Salt Mines of Karsh, pale
+salt seams cross the rock between rough timber braces. Paired wheel ruts
+cut into the dirt. The Night Archive has gilt book spines and a worn,
+woven runner. Carved arches and raised sills frame the existing ember
+bowls at Ember Shrine. The bowls add no light to the path.
+
+These details follow each dungeon's style. Turning towards a wall keeps
+its shelves, seams and masonry in place. The entrance comparisons in
+`e2e/dungeon-looks.spec.ts` cover both graphics modes.
+
+### F3a. Fantasy encounter portraits and formations
+
+The 69 wandering tables use 118 distinct monster IDs. Fixed dungeon
+guards and garrisons add 16 more. Seven of the 118 had portraits.
+The two most frequent gaps were the Beastman Trooper (25 group entries)
+and Predator Beastman (10). Both now have full-body portraits, bringing
+the table total to nine. The trooper carries a war axe and has a ram's
+horns. The predator carries a longsword and has a mountain lion's profile.
+These are examples of herd and predator stock. The remaining creatures
+keep their silhouettes.
+
+The dungeon shows up to five foes per row. A lone figure behind three
+or five stands in a gap between shoulders. When a group exceeds the
+display limit, the encounter text gives the number out of view and the
+total. Pitch darkness hides both the figures and this additional count.
+
+The overland card tries each distinct portrait in formation order until
+one loads. The description stands alone if all fail. In a dungeon, a
+missing image leaves the creature's silhouette in its original slot.
+The main choices and Journal stay together below the description.
+On short landscape screens the dungeon view sits beside the choices.
+
+### F3b. Creature shadows, channel reflections and embers
+
+In the fantasy pixel view the floor carries the shadow. It tightens
+where the feet meet the ground and breaks into dark bands and glints
+on exposed water in the Mire Vats. The torch still warms the figure
+as it breathes. The smooth view keeps its own shadows and lighting.
+
+In the Ember Shrine a few sparks rise from visible coals within each
+alcove. They share the four-second cycle with the dust and ripples.
+Reduced motion hides that layer. Figures, trap marks and magical
+darkness mask the effects. See `e2e/encounter-light.spec.ts` for
+the three scenes in both graphics modes.
+
+### F4a. Dungeon map and key
+
+Sam’s choices for the fantasy map apply to both graphics modes.
+
+- Tap explored floor to walk. Tap a mark to inspect it. Walk here
+  appears only for a known route to a different explored square.
+- One symbol and a small plus mark overlapping discoveries. Inspecting
+  the square lists them all. Traps take priority. The party arrow stays
+  visible over a marked square.
+- The expanded map frames explored squares, the party, named stairs,
+  located caches and sensed magic. These discoveries reveal no passages.
+  The minimap leaves out furniture and plain floor.
+- The key lists known places with their symbols and directions from the
+  party. On phones, Key opens the list beside the selected details.
+  Choosing a place brings it into view. Party returns to the party.
+
+### F4b. Preview fight targets
+
+Tap a fighter on the field or in the list, use a number key, or focus
+a target to preview an attack, spell or aid action. Matching corners
+mark the selection. The picker repeats the battle figures, names,
+positions and available attack odds. A row choice brackets the fighters
+in that row and counts them without predicting saves or immunities.
+
+Use the action button or Enter to confirm. Back or Backspace cancels.
+A preview spends no turn, ammunition, item or magic. The game checks
+the action again before committing it. Turn order and formation changes
+keep their existing controls.
+
+### F4c. Resolved effects
+
+A strip above the battle log keeps the last command's results until
+the next command. Affected fighters light up briefly when motion is
+enabled. For a group, expand the counts to see each name and result.
+A fighter who saves and still takes damage counts in both categories.
+If more than four effects resolve together, show the first and the
+last three. The battle log stays available below.
+
+Each cast records visible HP changes, successful saves, sleep and
+wards before the next fighter acts. Turned blows identify a ward only
+when the attack reports one. Costs appear separately, including scrolls,
+device charges and System Strain. Effects without one of these outcomes,
+including countered spells and changes to other conditions, keep their
+existing log text.
+
+A lock or disarm attempt repeats its journal result beside the dungeon
+controls and in the lock prompt if it stays open. If the trap springs
+during an attempt or a deliberate step, include that warning too.
+
+### F5a. Grimcairn
+
+A lantern-lit stair climbs between the cottages to a stepped burial
+cairn. Smaller cairns mark the ridge against blue mountains and mist.
+The pass comes from the Grimcairn coach project and the burial cairns
+from the pilgrimage quest.
+
+The heading keeps the village name as text over the lower left of the
+320 × 72 scene. Phones crop seven pixels from the top and bottom so
+the cairn stays visible above the stairs. The lanterns use Rubblegate's
+glow and stay still with reduced motion.
+
+### F5b. The pilgrimage
+
+Thin bands of mist drift behind Grimcairn's cairns. Every sixteen
+seconds a hooded pilgrim climbs the stairs carrying a lantern.
+The pilgrim recedes into the entrance and the steps stay empty
+between visits. With reduced motion the mist rests in the pass and
+the pilgrim stands on a lower step, clear of the name and the cairn.
+The scene is independent of the party and the pilgrimage quest.
+
+### F5c. Regional streets
+
+Each of the 21 named settlements has a 320 × 72 panorama. Cinderhold's
+anvil and hammer stand against the forge fire. Saltwick's white heaps
+overlook the brine pans. Dustwell has a gated well-house under a dead
+sun. The Warden's Tower rises beyond Lastward's roofs inside the ring
+of peaks.
+
+Other streets share regional scenery and show local landmarks such
+as Mirewatch's ferry and the ribs of Anchorage's sand-ship. The art
+shows the settlement before any building projects. A site without a
+panorama keeps its compact skyline.
+
+The stable draws the party's own riding mounts, war mounts and pack
+beasts beside their names. The market list stays text-only.
+
+### F6a. Overland terrain and landmarks
+
+On the fantasy chart, pale roads with dark edges run over the terrain
+and under bridges. Stronger boundaries separate different kinds of
+known land. Towns have twin red roofs over a gate. Steps descend into
+a dark stone arch at a dungeon entrance.
+
+A red-cloaked traveler stands beside the landmark. A round question
+mark records a tavern rumor and a diamond with an exclamation mark
+shows a quest. Both can sit below the same entrance, leaving the hex
+edge for the dashed route or solid destination. These marks use the
+existing discoveries and reveal no additional terrain.
+
+Key beside Fit shows the same sprites and symbols as the chart. The
+west-up phone view keeps the symbols upright. On small phones the zoom
+controls sit below the chart in portrait and beside it in short landscape
+windows.
+
+### F6b. Travel
+
+After a hike, Travel on or a coach ride, the traveler glides through the
+hexes the party entered with a small step bob. A dark track with light
+dots follows, then fades once the party stops. The whole playback takes
+at most 1.5 seconds. The route ahead and the reason for stopping stay in
+view.
+
+The party's marker shows how it travels: on foot, as a coach, or once
+everyone rides, on the animal under the first rider in party order (elk,
+aurochs, goat or boar, in the stable's colors). A Beastmaster's ridden
+companion shows as the closest of these, a bison, a bear, a wolf, a big
+cat or a sand drake: `figure` under `companionMounts` in
+`data/content/mount-rules.json`. The moving marker, the settled one and the
+Key match, and a party leaving its coach gets down as the trail fades.
+Where the way there isn't known, the stopping hex pulses once.
+
+Travel and autosave resolve first. Any press or wheel, turning the map or a new
+order ends playback. Encounters, dungeons, endings and reduced motion
+skip it. The trail stays out of the save. If a trip ends outside a zoomed
+map's frame, or under its zoom buttons or message, the map scrolls to the
+stop, unless the player ended playback by moving the map or picking a hex.
+
+### F6c. Light and weather
+
+In the evening and at night, the windows and gate of each town the party
+knows light up and a small pool of light falls outside. Evening is the
+dimmer of the two. Towns under fog stay dark, the party casts no light
+and the Key shows the town by day.
+
+Thin banks of mist drift over known land in the Borderlands at night and
+through the morning. Other regions have no weather yet. `weather` on a
+region in `data/content/regions.json` names the kind and its quarters.
+
+Mist and light lie above roads and rivers and below the trail, icons,
+names and traveler. The fog of the unknown covers both. The banks lie
+level on the screen in north-up and west-up maps, move by whole pixels in
+pixel art and stand still for reduced motion. Neither changes travel or
+the save.
+
+### F7a. Party portraits
+
+Each character has a 32 × 32 pixel portrait on the party strip, the
+Formation screen's party panel, the character sheet and beside their name
+when they act in a fight. The same portrait shows in pixel art and smooth
+graphics. Allies with no character sheet have none.
+
+The people or lineage sets the head, and the character ID picks the skin,
+hair or horns, eyes and markings. Name, class, level, gear and party
+order don't change the face, and the save has no new data. `face` in
+`data/content/peoples.json` names the head.
+
+The collar shows worn armor, or clothes when there is no armor. `garb` in
+`data/content/equipment-rules.json` says how each looks. Weapons,
+shields, packs and barding don't show.
+
+Scratches appear at half HP, a bandage at a quarter and closed eyes at
+zero. Healing clears them. Frail pales the skin and hollows the cheeks,
+and the dead turn grey. HP, Frail and Dead are also written beside the
+portrait or, in a fight, on the fighter's card.
+
+Strip cards keep their height. A card too narrow for one line puts the
+numbers under the name. A town card with under 110 pixels inside its
+padding drops the face to leave room for the numbers. No window 320
+pixels wide or more has cards that narrow.
+
+Large text on a computer is full size, on one line or on two, and the
+strip grows about 15 pixels to hold two. In the town bar of a phone on its
+side it is a little smaller. On a phone's map, in a dungeon and in town
+upright, as many cards share a row as leave room for the longest numbers,
+and the strip takes the rows it needs. Cards on the map and in a dungeon
+in a wider window also leave that room. Where the rows don't fit, the
+cards become one row of faces (F8a).
+
+### F7b. Illustrated inventory
+
+The Inventory screen lists a member's gear under Worn, Readied and Stowed,
+with the party stash below. Each heading has a marker and an empty place
+says so. Every type of item has one 24 × 24 pixel icon beside its name.
+
+A spark at an icon's top corner marks magic. At the bottom corner a star
+marks mastercrafted gear and crossed patches mark jury-rigged gear. The
+line also says each in words.
+
+Weapons keep the shape they have in a fight and armor the look it has on
+a portrait. `icons` in `data/content/equipment-rules.json` names the
+picture for the rest, and a data check fails if an item has none.
+
+Readied and Stowed list weapons, then magic, then supplies, then the
+rest. The saved order doesn't change.
+
+The Readied and Stowed headings show load as "5 of 8, 3 free" with a bar.
+The hatched part of the bar is worn gear on Readied and the member's
+share of the stash on Stowed, and the text says how much that is. Past a
+limit the text says Overloaded or Too heavy to move and by how much, and
+a red line on the bar marks the limit.
+
+Tapping a line opens it in place, one at a time, to move, give, drop or
+salvage all or part of it. Wear shows only on what is made to be worn.
+Drop and Salvage ask first, and for a stack say how many they take. Give
+shows each living member's portrait and their load with the gift. It
+warns of an overload and gives the game's reason when they can't take it.
+The focus follows a moved line, or goes to the next one when the line is
+gone.
+
+The screen never scrolls. A long list turns by pages, and stays on the
+page that holds the focused control.
+
+The stash, the Too laden popup, the shop, pack animals' loads, the
+workshop, the craftsman and the alchemist use the same icons.
+
+### F7c. Stable and mounts
+
+The stable and the Mounts window show each animal the party owns as a
+card: its picture, name and role, hit points, load, rider and actions.
+Riding and war mounts are under Waits outside, and pack beasts under Goes
+underground. The market list stays text-only, and an empty stable says so.
+
+The five animals are drawn at one scale. At half its hit points or less
+an animal shows scratches, and at a quarter or less a bandage too. Healing
+clears them. Hit points and load are always in words beside their bars,
+which line up from card to card. Load is measured against what the animal
+can carry now, with or without a rider.
+
+The rider's portrait and name are beside the animal, or an empty saddle.
+Tapping it lists every living member. It gives the game's reason beside
+anyone who can't ride and names the animal someone is on now. Picking them
+moves them across. A pack beast has no saddle.
+
+Tapping the load lists what the animal carries, in the inventory's icons
+and order. Loading and unloading stay in the shop. One card is open at a
+time.
+
+Set loose asks once more by the animal's name. Selling takes one tap. A
+refusal shows on the animal's card. In a dungeon the mounts show as
+waiting at the entrance and can't change. A pack beast still can.
+
+The Mounts window never scrolls. Its cards turn by pages, and an open card
+breaks between its lines. The stable pages the same way on a tall, wide
+window and scrolls with the town elsewhere.
+
+### F8a. Navigation and layout
+
+A whole trip was walked with the starter party and with a mixed one (a
+caster with scrolls, a Centaur, a rider, a pack beast and a hireling), at
+six sizes. Every size was walked in normal text with pixel graphics and
+reduced motion, and only some in large text, smooth graphics or full
+motion. Only the starter party went on to the ending and the workshop.
+No rule changed.
+
+- Closing the plan, or leaving a sheet, the Inventory or the Formation
+  screen, puts the focus back on the button that opened it.
+- A search in the browser that turns a page stays on it.
+- A town's answer stays at the foot of a phone's window, whichever button
+  asked for it. Neither it nor the pinned bar covers the focused control.
+- The title uses its sideways layout from 520 pixels wide, so Help,
+  Settings and About are on the screen at 568 × 320. The line under each
+  way to start is no longer cut, except in large text beside a saved game
+  or a warning.
+- At 340 pixels tall or less, the map's zoom buttons share one row when
+  the party takes two.
+- The dungeon's buttons are at least 44 pixels tall on a phone.
+
+Sam's picks from the pictures of that walk:
+
+- Notices take one line on a phone and in any window up to 1340 pixels
+  wide (1560 in large text) or 600 tall. The line shows the newest and how
+  many more there are, and opens to show them all. It lies over the
+  readouts on the map and in a dungeon and has a row of its own at the
+  foot elsewhere, so it covers no button. Escape closes the open list, and
+  closing a notice keeps the keyboard's place.
+- A phone pins the town's name, purse, loot and Back to the map.
+  The picture, the news and the party scroll with the page.
+- Where the party's cards don't fit on the map, in a dungeon or beside an
+  encounter, they become one row of faces with HP bars. A "!" marks a
+  member with a condition, and their sheet names it. Eight cards on a
+  320-pixel phone are 35 pixels wide. The map and dungeon page scrolls only
+  in a window smaller than 320 × 568 upright or 568 × 320 sideways.
+- The newest line of the battle log also shows above the orders on an
+  upright phone.
+- The pack bison has its own fight figure, with a hump, short horns and
+  packs.
+- Setup and the Formation screen show two slots to a line on a phone, with
+  the full names over the menus.
+- A gift that only the party stash makes too heavy asks once more.
+- A purchase that stops short says so at the shop as well as in
+  the Journal.
+
+Sam's picks from F8b:
+
+- A Centaur's fight figure has the body, horns and face of its portrait's
+  beast (`src/render/centaur-art.ts`). One with no lineage is a deer.
+- The overland marker has a bear, a wolf, a big cat and a sand drake of
+  its own (`src/render/companion-art.ts` and `pixel/bitmaps.ts`).
+- While the party is in a town's hex, the town and its badges step left and
+  the party stands lower on the right, clear of the name
+  (`placeIcons` in `src/render/hex-view.ts`). When a trip starts,
+  the town it is bound for steps aside at once, before the party arrives.
+  The town being left stays aside while the party travels and goes back when
+  the trip ends.
+- A phone on its side pins the same town bar as an upright one, and shows
+  the picture and the party side by side under it. Over 760 pixels wide that
+  needs a touch screen (`SLIM_TOWN` in `src/ui/media.ts`), so a short
+  desktop window keeps Characters, Formation and Inventory in the bar.
+- The Predator Beastman has its own clawed figure.
+
+`pnpm walk` repeats the walk against this build or another
+(`docs/layout.md`). `e2e/journey.spec.ts` makes a shorter trip in CI.
 
 ## V5: combat mechanics
 
@@ -304,7 +705,7 @@ Pixel textures are in `src/render/pixel/style-walls.ts` and `style-flats.ts`, an
 its cell and side as its seed, so each wall of a square differs. Floors and ceilings follow the
 world as the party turns, and in an east-west corridor they turn a quarter so a channel, a
 runner, ruts, or boards run along it. The embers glow on their own and leave the light's tint
-alone. `e2e/dungeon-looks.spec.ts` holds one entrance screenshot per look.
+alone. `e2e/dungeon-looks.spec.ts` holds entrance screenshots for all six looks.
 
 ## Chrome Wastes: Old Transit Hub prototype
 

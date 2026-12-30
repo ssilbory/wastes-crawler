@@ -5,10 +5,13 @@ import { CWN_MORTAL_ROUNDS } from '../../../rules/cwn/injury.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { isUp } from './attack.ts';
 import { hired } from './harm.ts';
+import { settlePlans } from './foe-plans.ts';
 import { endPrograms } from './hacking.ts';
 import { endSpellRound, startSpellTurn } from './conditions.ts';
 import { freshChecks } from './morale.ts';
+import { endPins } from './pins.ts';
 import { releaseSpirits } from './spirits.ts';
+import { endTeam } from './team.ts';
 import type { Battle, Combatant, Side } from './types.ts';
 import { bringWaves, readPlan, runnerLeaves, waveComing, type BattlePlan } from './waves.ts';
 
@@ -129,6 +132,10 @@ export function beginTurn(b: Battle, side: Side): void {
     }
     if (driver) driver.mainUsed = true;
   }
+  if (b.ground && side === 'party') {
+    endTeam(b);
+    settlePlans(b);
+  }
 }
 
 /**
@@ -163,6 +170,7 @@ export function endTurn(b: Battle): void {
     const { first, log } = b.surprise;
     delete b.surprise;
     endRound(b);
+    if (!b.winner && endPins(b, b.turn)) checkWinner(b);
     if (b.winner) return;
     b.first = first;
     b.log.push(log);
@@ -171,5 +179,6 @@ export function endTurn(b: Battle): void {
   }
   const other: Side = b.turn === 'party' ? 'enemy' : 'party';
   if (b.turn !== b.first) endRound(b);
+  if (!b.winner && endPins(b, b.turn)) checkWinner(b);
   if (!b.winner) beginTurn(b, b.turn === b.first ? other : b.first);
 }

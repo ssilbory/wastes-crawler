@@ -12,7 +12,7 @@ import { onPhone, useFightLayout } from './fight-layout.ts';
 import { GuardsPanel } from './GuardsPanel.tsx';
 import { JobBoard } from './JobBoard.tsx';
 import { RecruitPanel } from './RecruitPanel.tsx';
-import { TownServices } from './TownServices.tsx';
+import { EMPTY_FUEL_FORMS, TownServices } from './TownServices.tsx';
 import { TradePanel } from './TradePanel.tsx';
 import { WastesPage } from './WastesPage.tsx';
 import type { OpenSheet } from './CharacterDialog.tsx';
@@ -37,11 +37,14 @@ export function TownScreen(props: {
   const { ctx, world, play, operators } = props;
   const phone = onPhone(useFightLayout());
   const [tab, setTab] = useState<TownTab>('town');
+  const [fuel, setFuel] = useState(EMPTY_FUEL_FORMS);
   const here = siteHere(ctx, world);
   if (!here) return null;
   const doc = docHere(ctx, world);
   const parts = { ctx, world, play };
-  const town = <TownServices {...parts} here={here} onLeave={props.onLeave} />;
+  const town = (
+    <TownServices {...parts} here={here} fuel={fuel} onFuel={setFuel} onLeave={props.onLeave} />
+  );
   const panels: Record<TownTab, () => ComponentChildren> = {
     town: () => town,
     jobs: () => <JobBoard {...parts} />,

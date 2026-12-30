@@ -1,9 +1,9 @@
 // A split Chrome Wastes crew in words (docs/rules-adaptation.md, Chrome Wastes: Leaving the rig):
 // what leaving the rig offers and costs, where it is parked, who is where, and its last night. Pure.
-import type { RigNight, WastesEncounter, WastesWorld } from '../data/schemas/cwn/index.ts';
+import type { RigNight, WastesRoadLine, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { fleetName, fleetStats, fleetTank, theVehicle } from '../game/cwn/wastes/fleet.ts';
 import { footFuelMost, tenthDown } from '../game/cwn/wastes/fuel.ts';
-import { foeName } from '../game/cwn/wastes/meetings.ts';
+import { foesText } from '../game/cwn/wastes/groups.ts';
 import { evenShare, leaveProblem, rejoinProblem, type Leaving } from '../game/cwn/wastes/leave.ts';
 import { route, viewOf } from '../game/cwn/wastes/map.ts';
 import {
@@ -213,7 +213,7 @@ export function rigNightText(ctx: WastesContext, w: WastesWorld): string | null 
     return w.away?.lostRest && rigManned(w)
       ? 'Nothing came at the rig, but no one there rested.'
       : 'A quiet night at the rig.';
-  const foe = viewOf(ctx.content, w.map).map.encounters[last.entry] as WastesEncounter;
-  const came = `${foeName(ctx, foe)} came at the rig in the night`;
+  const foe = viewOf(ctx.content, w.map).map.encounters[last.entry] as WastesRoadLine;
+  const came = `${foesText(ctx, foe, last.came)} came at the rig in the night`;
   return `${came}${last.guards ? guardsText(last.guards) : '.'}${robbed ? ` ${taken}` : ''}`;
 }

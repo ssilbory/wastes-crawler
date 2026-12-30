@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { board } from '../../src/game/cwn/combat/vehicles.ts';
 import type { Combatant } from '../../src/game/cwn/combat/types.ts';
 import { fieldSide } from '../../src/render/cwn-field.ts';
-import { fitStrip, packedStrip, placeAt, STRIP_MIN, xOf } from '../../src/render/road-fit.ts';
+import {
+  EDGE,
+  fitStrip,
+  openingX,
+  packedStrip,
+  placeAt,
+  STRIP_MIN,
+  xOf,
+} from '../../src/render/road-fit.ts';
 import {
   CLOSE_LETTERS,
   heightOf,
@@ -145,5 +153,89 @@ describe('a place on the road', () => {
     const bare = packedStrip(...sides([]), 300);
     expect(xOf(bare, placeAt(road, 10))).toBeNull();
     expect(xOf(road, placeAt(bare, 10))).toBe(10);
+  });
+});
+
+describe('where a fight opens', () => {
+  /** The strip of these, and where a box is centred on it from the rig, in units and in pixels. */
+  const open = (all: Combatant[], width: number, scale = 1) => {
+    const strip = roadStrip(...sides(all));
+    const at = (id: string) => strip.units.find((u) => u.chip.id === id)?.x ?? NaN;
+    const from = strip.units.find((u) => u.chip.id === 'rig');
+    if (!from) throw new Error('no rig');
+    const x = openingX(strip, from, width, scale);
+    return { x, at, seen: (id: string) => (at(id) - x) * scale + width / 2 };
+  };
+  const rig = (patch: Partial<Combatant> = {}) =>
+    fighter('rig', { kind: 'vehicle', model: 'car', band: 'close', ...patch });
+
+  it('is halfway from the rig to the nearest foe where both fit', () => {
+    const all = [rig(), foe('near', { band: 'close' }), foe('off', { band: 'far' })];
+    const { x, at } = open(all, 378, 0.9);
+    expect(x).toBeCloseTo((at('rig') + at('near')) / 2);
+  });
+
+  it('fits them up to the edges of the box and no further', () => {
+    const all = [rig(), foe('near', { band: 'close' })];
+    const apart = 250;
+    const snug = open(all, apart + 2 * EDGE);
+    expect([snug.seen('near'), snug.seen('rig')]).toEqual([EDGE, apart + EDGE]);
+    const tight = open(all, apart + 2 * EDGE - 10);
+    expect([tight.seen('near'), tight.seen('rig')]).toEqual([EDGE, apart + EDGE]);
+  });
+
+  it('keeps the foe at the edge, the rest toward the rig, where they are too far apart', () => {
+    const { seen } = open([rig({ band: 'far' }), foe('near', { band: 'far' })], 360, 0.9);
+    expect(seen('near')).toBeCloseTo(EDGE);
+    expect(seen('rig')).toBeGreaterThan(360);
+  });
+
+  it('keeps a foe ahead of the rig at the other edge', () => {
+    const strip = roadStrip(...sides([rig({ band: 'far' }), foe('near', { band: 'far' })]));
+    const [party, enemy] = ['rig', 'near'].map((id) => strip.units.find((u) => u.chip.id === id));
+    if (!party || !enemy) throw new Error('no units');
+    const ahead = {
+      ...strip,
+      units: [
+        { ...party, x: enemy.x },
+        { ...enemy, x: party.x },
+      ],
+    };
+    const from = ahead.units[0];
+    if (!from) throw new Error('no rig');
+    expect(party.x - openingX(ahead, from, 360, 1) + 180).toBeCloseTo(360 - EDGE);
+    expect(openingX(ahead, from, 900, 1)).toBeCloseTo((party.x + enemy.x) / 2);
+  });
+
+  it('leaves room for every column of the riders', () => {
+    const car = foe('car', { kind: 'vehicle', model: 'car', band: 'far' });
+    const gang = Array.from({ length: 6 }, (_, i) => foe(`g${i}`));
+    board(car, gang);
+    const strip = packedStrip(...sides([rig(), car, ...gang]), 200);
+    const [from, them] = ['rig', 'car'].map((id) => strip.units.find((u) => u.chip.id === id));
+    if (!from || !them) throw new Error('no units');
+    expect(riderColumns(them.riders.length, them.rows)).toBe(2);
+    const x = openingX(strip, from, 360, STRIP_MIN);
+    expect((them.x - 100 - x) * STRIP_MIN + 180).toBeGreaterThanOrEqual(0);
+  });
+
+  it('passes over foes out of the fight, but not a wreck with someone still up in it', () => {
+    const dead = foe('dead', { band: 'melee', status: 'dead' });
+    const { x, at } = open([rig(), dead, foe('up', { band: 'close' })], 600);
+    expect(x).toBe((at('rig') + at('up')) / 2);
+    const wreck = foe('wreck', {
+      ...{ kind: 'vehicle', model: 'car', band: 'melee', status: 'destroyed' },
+    } as Partial<Combatant>);
+    const inside = foe('inside');
+    board(wreck, [inside]);
+    const still = open([rig(), wreck, inside, foe('up', { band: 'close' })], 600);
+    expect(still.x).toBe((still.at('rig') + still.at('wreck')) / 2);
+  });
+
+  it('is on the rig with no foe up', () => {
+    const gone = open([rig(), foe('dead', { status: 'dead' })], 360);
+    expect(gone.x).toBe(gone.at('rig'));
+    const alone = open([rig()], 360);
+    expect(alone.x).toBe(alone.at('rig'));
   });
 });

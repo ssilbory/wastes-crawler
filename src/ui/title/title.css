@@ -58,7 +58,8 @@
   color: var(--muted);
 }
 
-/* Short on room: one line under each way to start, and none under the links. */
+/* Short on room: no line under the links, and only one under each way to start in large text beside
+   a saved game or a warning. */
 @media (max-width: 760px), (max-height: 600px) {
   .title-card > .mode-switch {
     flex: none;
@@ -84,7 +85,9 @@
     font-size: 1rem;
   }
 
-  .title-actions .title-sub {
+  html[data-text-size='large']
+    .title-card:has(.create ~ button, .confirm, > [role='alert'])
+    .title-sub {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -102,7 +105,7 @@
 }
 
 /* A phone on its side: the game and its name on the left, the ways to start on the right. */
-@media (min-width: 640px) and (max-height: 600px) {
+@media (min-width: 520px) and (max-height: 600px) {
   .screen-card.title-card {
     display: grid;
     grid-template-rows: repeat(4, auto) 1fr;
@@ -120,6 +123,19 @@
   .title-card > .title-more {
     grid-row: -2;
     align-self: end;
+  }
+
+  /* The left column is narrow, so large text there stops growing with the window's width. */
+  .title-card > h1 {
+    font-size: min(2rem, 5.3vw);
+  }
+
+  .title-card > p {
+    font-size: min(1.05rem, 2.8vw);
+  }
+
+  .mode-switch button {
+    font-size: min(0.95rem, 2.6vw);
   }
 }
 

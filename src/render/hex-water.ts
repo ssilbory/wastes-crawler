@@ -23,6 +23,8 @@ function beside(byKey: Map<string, HexCell>, c: HexCell): HexCell[] {
 }
 
 export interface Shore {
+  /** The lighter ink dividing two kinds of known dry land. */
+  border: string;
   /** The ink line along each edge where water meets land. */
   line: string;
   /** A paler line just inside the water, like a wash of shallows. */
@@ -32,22 +34,33 @@ export interface Shore {
 /** Shorelines on every edge between a known water hex and the known dry land beside it. */
 export function shores(cells: HexCell[], size: number): Shore {
   const byKey = new Map(cells.map((c) => [c.key, c]));
+  const border: string[] = [];
   const line: string[] = [];
   const shallows: string[] = [];
-  for (const c of cells.filter((x) => WATER.has(x.terrain ?? ''))) {
-    for (const n of beside(byKey, c).filter((x) => !WATER.has(x.terrain as string))) {
+  for (const c of cells) {
+    if (!c.terrain) continue;
+    const water = WATER.has(c.terrain);
+    for (const n of beside(byKey, c)) {
+      // Draw each shared edge once, from the water or from the lower key on land.
+      if (WATER.has(n.terrain as string) || c.terrain === n.terrain || (!water && c.key > n.key))
+        continue;
       // The two corners of this hex that the neighbour shares lie one radius from its centre.
       const [a, b] = corners(c, size).filter(
         ([x, y]) => Math.abs(Math.hypot(x - n.cx, y - n.cy) - size) < size * 0.05,
       ) as [[number, number], [number, number]];
-      line.push(`M${fmt(a[0])},${fmt(a[1])}L${fmt(b[0])},${fmt(b[1])}`);
+      const edge = `M${fmt(a[0])},${fmt(a[1])}L${fmt(b[0])},${fmt(b[1])}`;
+      if (!water) {
+        border.push(edge);
+        continue;
+      }
+      line.push(edge);
       // The same edge drawn a fifth of the way in toward the water's centre.
       const inward = ([x, y]: [number, number]) =>
         `${fmt(x + (c.cx - x) * 0.2)},${fmt(y + (c.cy - y) * 0.2)}`;
       shallows.push(`M${inward(a)}L${inward(b)}`);
     }
   }
-  return { line: line.join(''), shallows: shallows.join('') };
+  return { border: border.join(''), line: line.join(''), shallows: shallows.join('') };
 }
 
 /** A bridge: its centre, and the angle of the road across it, in degrees. */

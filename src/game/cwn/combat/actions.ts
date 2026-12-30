@@ -4,15 +4,19 @@ import { step } from '../../../rules/cwn/bands.ts';
 import { cwnSkillCheck } from '../../../rules/cwn/core.ts';
 import { cwnStabilizeDifficulty } from '../../../rules/cwn/injury.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { aim, attack, engaged, foesOf, isUp } from './attack.ts';
+import { aim, attack, engaged, isUp } from './attack.ts';
 import { hackAct, hackWhyNot, isHackAction, type HackAction } from './hacking.ts';
 import { castAct, castWhyNot, isCastAction, type CastAction } from './casting.ts';
-import { isSummonAction, misled, summonAct, summonWhyNot, type SummonAction } from './spirits.ts';
+import { isSummonAction, summonAct, summonWhyNot, type SummonAction } from './spirits.ts';
 import { isRoadAction, roadAct, roadWhyNot, type RoadAction } from './road-actions.ts';
 import { roadExit } from './driving.ts';
+import { fireAct, fireWhyNot, isFireAction, type FireAction } from './fire-actions.ts';
 import { gracedAct, gracedWhyNot, isGracedAction, type GracedAction } from './graced-actions.ts';
 import { gearAct, gearWhyNot, isGearAction, type GearAction } from './gear-actions.ts';
 import { artCheck } from './arts.ts';
+import { moveAct, moveWhyNot, type MoveAction } from './moves.ts';
+import { leaveSpot } from './spots.ts';
+import { isTeamAction, teamAct, teamWhyNot, type TeamAction } from './team-actions.ts';
 import { isWandAction, wandAct, wandWhyNot, type WandAction } from './wands.ts';
 import type { Battle, Combatant, CombatWeapon } from './types.ts';
 
@@ -24,11 +28,12 @@ export type Action =
   | GracedAction
   | WandAction
   | GearAction
+  | MoveAction
+  | TeamAction
+  | FireAction
   | { kind: 'attack'; actor: string; weapon: number; target: string; burst?: boolean }
   | { kind: 'charge'; actor: string; weapon: number; target: string }
-  | { kind: 'move'; actor: string; toward: boolean }
   | { kind: 'withdraw'; actor: string }
-  | { kind: 'cover'; actor: string }
   | { kind: 'total-defense'; actor: string }
   | { kind: 'reload'; actor: string; weapon: number }
   | { kind: 'first-aid'; actor: string; target: string }
@@ -38,16 +43,12 @@ export type Action =
 export const find = (b: Battle, id: string): Combatant | undefined =>
   b.combatants.find((c) => c.id === id);
 
-/** A move takes the Move action, or the Main action as a second move (2.4.3). */
-function moveSlot(c: Combatant): 'move' | 'main' | null {
-  if (!c.moveUsed) return 'move';
-  return c.mainUsed ? null : 'main';
-}
-
 /** A charge reaches close or melee, pulling a foe on foot into melee (Sam's call, Range bands). */
 export const chargeable = (t: Combatant) =>
   !t.aboard && t.kind !== 'vehicle' && (t.band === 'close' || t.band === 'melee');
 
+/** What a snare holds them from, and bolts too. */
+const MOVES = ['move', 'charge', 'take-spot'];
 const NEEDS_MAIN = ['attack', 'charge', 'withdraw', 'total-defense', 'first-aid', 'drone-attack'];
 
 function attackProblem(
@@ -108,28 +109,28 @@ export function whyNot(b: Battle, a: Action): string | null {
   if (isGracedAction(a)) return gracedWhyNot(b, actor, a);
   // Weapon mods ready a passenger's attack; the driver makes none.
   if (isGearAction(a)) return actor.driving ? 'the driver is busy driving' : gearWhyNot(actor, a);
+  if (isTeamAction(a)) return teamWhyNot(b, actor, a);
+  if (isFireAction(a)) return fireWhyNot(b, actor, a);
   // The crew's side reload their own guns aboard; foes don't.
   const reloads = a.kind === 'reload' && actor.side === 'party';
   if (actor.aboard && a.kind !== 'attack' && a.kind !== 'first-aid' && !reloads)
     return 'not while aboard a vehicle';
   if (actor.driving) return 'the driver is busy driving';
-  if (actor.fixed && (a.kind === 'move' || a.kind === 'charge' || a.kind === 'withdraw'))
+  if (actor.fixed && (MOVES.includes(a.kind) || a.kind === 'withdraw'))
     return 'it’s bolted in place';
-  if (actor.spell.snared && (a.kind === 'move' || a.kind === 'charge'))
-    return 'held fast by a snare';
+  if (actor.spell.snared && MOVES.includes(a.kind)) return 'held fast by a snare';
+  if (actor.pinned && (MOVES.includes(a.kind) || a.kind === 'withdraw')) return 'pinned down';
   if (NEEDS_MAIN.includes(a.kind) && actor.mainUsed) return 'the Main action is spent';
   switch (a.kind) {
     case 'attack':
     case 'charge':
       return attackProblem(b, actor, a);
     case 'move':
-      if (!moveSlot(actor)) return 'no action left to move with';
-      return actor.band === (a.toward ? 'melee' : 'far') ? 'can’t move further that way' : null;
+    case 'cover':
+    case 'take-spot':
+      return moveWhyNot(b, actor, a);
     case 'withdraw':
       return engaged(b, actor) ? null : 'not in melee';
-    case 'cover':
-      if (actor.moveUsed) return 'the Move action is spent';
-      return actor.band === 'melee' ? 'no cover in melee' : actor.cover ? 'already in cover' : null;
     case 'total-defense':
       return null;
     case 'reload':
@@ -154,18 +155,6 @@ export function whyNot(b: Battle, a: Action): string | null {
       return drone.weapons.some((w) => aim(b, drone, w, target).ok)
         ? null
         : 'the drone has no gun that reaches';
-    }
-  }
-}
-
-/** 2.4.4 Run: leaving melee without a Fighting Withdrawal draws a free attack from each foe there. */
-function leaveMelee(b: Battle, rng: Rng, c: Combatant): void {
-  if (!engaged(b, c) || c.withdrawn) return;
-  for (const foe of foesOf(b, c).filter((f) => isUp(f) && f.band === 'melee')) {
-    const weapon = foe.weapons.find((w) => w.melee);
-    if (weapon && isUp(c)) {
-      b.log.push(`${foe.name} strikes at ${c.name} as they pull back.`);
-      attack(b, rng, foe, weapon, c);
     }
   }
 }
@@ -213,6 +202,14 @@ export function act(b: Battle, rng: Rng, a: Action): string | null {
     gearAct(b, actor, a);
     return null;
   }
+  if (isTeamAction(a)) {
+    teamAct(b, rng, actor, a);
+    return null;
+  }
+  if (isFireAction(a)) {
+    fireAct(b, rng, actor, a);
+    return null;
+  }
   const target = 'target' in a ? (find(b, a.target) as Combatant) : actor;
   switch (a.kind) {
     case 'attack': {
@@ -231,35 +228,22 @@ export function act(b: Battle, rng: Rng, a: Action): string | null {
       actor.mainUsed = true;
       actor.moveUsed = true;
       actor.band = 'melee';
-      actor.cover = false;
+      leaveSpot(actor);
       actor.charging = true;
       target.band = 'melee';
-      target.cover = false;
+      leaveSpot(target);
       b.log.push(`${actor.name} charges.`);
       attack(b, rng, actor, actor.weapons[a.weapon] as CombatWeapon, target, { charge: true });
       break;
-    case 'move': {
-      if (moveSlot(actor) === 'move') actor.moveUsed = true;
-      else actor.mainUsed = true;
-      // A spirit's Mislead can turn a foe's advance into a retreat (6.2.8).
-      const toward = a.toward && !misled(b, rng, actor);
-      if (!toward) leaveMelee(b, rng, actor);
-      if (isUp(actor)) {
-        actor.band = step(actor.band, toward);
-        actor.cover = false;
-        b.log.push(`${actor.name} moves ${toward ? 'in' : 'back'} to ${actor.band} range.`);
-      }
+    case 'move':
+    case 'cover':
+    case 'take-spot':
+      moveAct(b, rng, actor, a);
       break;
-    }
     case 'withdraw':
       actor.mainUsed = true;
       actor.withdrawn = true;
       b.log.push(`${actor.name} makes a fighting withdrawal.`);
-      break;
-    case 'cover':
-      actor.moveUsed = true;
-      actor.cover = true;
-      b.log.push(`${actor.name} takes cover.`);
       break;
     case 'total-defense':
       actor.mainUsed = true;

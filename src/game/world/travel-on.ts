@@ -3,7 +3,7 @@
 // until the party arrives or something needs the player: an encounter, a member hurt, strained,
 // or slain, a quest changing, the rations or water running out, a pickup too heavy to carry, or a
 // week on the road.
-import { hexKey } from '../../rules/hex.ts';
+import { hexKey, type Hex } from '../../rules/hex.ts';
 import type { GameData } from '../character/context.ts';
 import { stillLaden, TOO_LADEN } from './party-load.ts';
 import { suggestPlan } from './plans.ts';
@@ -63,13 +63,15 @@ export function travelOn(
   w: World,
   data: GameData,
   limit = TRAVEL_LIMIT,
+  /** Gains each hex entered over every quarter, in order. */
+  trail?: Hex[],
 ): { quarters: number; stop: string } {
   if (!w.destination) return { quarters: 0, stop: 'Pick a hex to travel to first.' };
   if (stillLaden(w, data)) return { quarters: 0, stop: TOO_LADEN };
   const target = hexKey(w.destination);
   for (let quarters = 0; quarters < limit;) {
     const before = snapshot(w);
-    if (!passQuarter(w, data, suggestPlan(w, data))) {
+    if (!passQuarter(w, data, suggestPlan(w, data), trail)) {
       return { quarters, stop: "The party can't travel on now." };
     }
     quarters += 1;

@@ -1,5 +1,5 @@
 // The fight screen's combatants as pixel art (docs/presentation-plan.md, V8): each slot's figure
-// (figure-view.ts) filled into a 32 by 32 frame, shown at twice that, with the same ramps, black
+// (figure-view.ts) filled into a 32 by 32 frame, doubled where it fits, with the same ramps, black
 // outline, and lit rim as the dungeon's sprites. The party is pale as bone and its foes rust red,
 // both lit from the upper left; each stands on a soft shadow, and a fallen one lies in a longer
 // one. Everything outside the figure and its shadow is left clear.
@@ -30,7 +30,7 @@ const SIZE = { width: PORTRAIT, height: PORTRAIT };
 export const portraitSprite = (figure: FigureView, down: boolean, side: FieldSide): Sprite =>
   figureSprite(
     figure,
-    { x: 0, y: 0, size: PORTRAIT, light: FIGHT_LIGHT, mirror: false },
+    { x: 0, y: 0, size: PORTRAIT, light: FIGHT_LIGHT, mirror: false, fight: true },
     side === 'far' ? LOOKS.enemy : LOOKS.party,
     1,
     SIZE,

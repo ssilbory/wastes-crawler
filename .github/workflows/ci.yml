@@ -37,15 +37,15 @@ jobs:
       - run: pnpm test:coverage
       - run: pnpm sim --fights 100
 
-  # Alongside the checks: the build played end to end, half on each of two machines, and published
-  # from main by the first.
+  # Alongside the checks: the build played end to end, a third on each of three machines, and
+  # published from main by the first.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     # Playwright's own image carries Chromium and the libraries it runs on, so nothing comes from
     # apt. Its version must match @playwright/test in package.json: bump the two together.
     container:

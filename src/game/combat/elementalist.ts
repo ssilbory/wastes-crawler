@@ -53,7 +53,7 @@ export function elementalistEffect(
         say(b, `${target.name} stiffens, slowed but not stilled.`);
       } else {
         target.status = 'out';
-        target.spellbound = true;
+        Object.assign(target, { spellbound: true, petrified: true });
         say(b, `${target.name} is turned to stone.`);
       }
       return true;

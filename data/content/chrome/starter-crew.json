@@ -17,7 +17,7 @@
       { "kind": "armor", "id": "street-leathers", "quantity": 1 },
       { "kind": "gear", "id": "ammunition-per-round", "quantity": 40 }
     ],
-    "freeItem": { "kind": "weapon", "id": "rifle" }
+    "issued": "combat-rifle"
   },
   {
     "id": "starter-ives",

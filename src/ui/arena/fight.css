@@ -66,11 +66,12 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  border-left: 2px solid var(--gold);
+  padding-left: 2px;
 }
 
 .slot-stack > .slot + .slot {
-  min-height: 0;
-  margin-left: 8px;
+  margin-left: 4px;
 }
 
 .slot.empty {
@@ -80,9 +81,8 @@
 
 .slot-name {
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  text-wrap: balance;
 }
 
 .slot-stats {
@@ -259,14 +259,8 @@
   position: relative;
 }
 
-/* Room at the right of a slot for its combatant's silhouette (fight-fx.css), behind the text. */
 .slot > :not(.figure, .fx, .strike-mark) {
   position: relative;
-}
-
-.slot:has(> .figure) {
-  min-height: 70px;
-  padding-right: 58px;
 }
 
 .slot-name,

@@ -11,6 +11,7 @@ export interface AmbientFrame {
   ripple: string;
   wake: string;
   lamps: string;
+  embers: string;
 }
 
 // One step per eighth of a second. Each path is visible for 1/32 of the loop in pixel-view.css.
@@ -31,7 +32,7 @@ function drift(scene: Frame, light: LightView, seed: number, frames: AmbientFram
       const y = Math.round(y0 - t * (7 + (n % 9)));
       if (x < 0 || x >= width || y < 0 || y >= height) return;
       const i = y * width + x;
-      if (!field.surface[i]) return;
+      if (!field.surface[i] || field.surface[i] === SURFACE.coals) return;
       const beam = 1 - Math.abs((2 * x) / width - 1);
       const lit =
         beam * (1 - darkness(light, scene.depth[i] as number)) + (field.intensity[i] as number);
@@ -85,6 +86,32 @@ function ripple(
   }
 }
 
+/** Let a few sparks rise from exposed coals, clipped to the ochre recess above them. */
+function sparks(scene: Frame, seed: number, i: number, frames: AmbientFrame[]) {
+  const { width, field } = scene;
+  const x0 = i % width;
+  if (field?.surface[i] !== SURFACE.coals || x0 % 5 || field.surface[i - width] === SURFACE.coals)
+    return;
+  const y0 = Math.floor(i / width);
+  const depth = scene.depth[i] as number;
+  const lift = 34 / (1 + depth);
+  const offset = Math.floor(noise(seed, i) * STEPS);
+  frames.forEach((frame, step) => {
+    const age = (step + offset) % (STEPS / 2);
+    if (age >= 11) return;
+    const x = x0 + Math.round(Math.sin(age * 0.6 + offset) * lift * 0.09);
+    const y = y0 - 1 - Math.round((age * lift) / 11);
+    if (x < 0 || x >= width || y < 0) return;
+    const j = y * width + x;
+    if (
+      field.surface[j] === SURFACE.backdrop &&
+      scene.mat[j] === MAT.ochre &&
+      Math.abs((scene.depth[j] as number) - depth) < 0.3
+    )
+      frame.embers += dash(x, y);
+  });
+}
+
 /** Trace a single connected indicator in horizontal runs, even where two lamps share a row. */
 function lamp(pixels: Set<number>, start: number, width: number) {
   const pending = [start];
@@ -112,12 +139,14 @@ export function environment(scene: Frame, light: LightView, seed: number): Ambie
     ripple: '',
     wake: '',
     lamps: '',
+    embers: '',
   }));
   drift(scene, light, seed, frames);
   const water: number[] = [];
   const signals = new Set<number>();
   for (let i = 0; i < scene.mat.length; i++) {
     if (litWater(scene, light, i)) water.push(i);
+    if (scene.mat[i] === MAT.flame) sparks(scene, seed, i, frames);
     if (scene.mat[i] === MAT.signal) signals.add(i);
   }
   ripple(scene, light, water, seed, frames);

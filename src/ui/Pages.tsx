@@ -22,13 +22,32 @@ export function Pages(props: {
   foot?: ComponentChildren;
   /** What the text is about: a change goes back to the first page. */
   of?: string | undefined;
+  /** Stays with a focused control that the text's own changes carry to another page. */
+  follow?: boolean;
   children: ComponentChildren;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLDivElement>(null);
   const ruler = useRef<HTMLSpanElement>(null);
   const [at, setAt] = useState({ page: 0, count: 1, step: 0 });
-  const turn = (page: number) => setAt((old) => ({ ...old, page }));
+  /** Whether the reader has just turned the page, which `follow` must not undo. */
+  const turned = useRef(false);
+  const turn = (page: number) => {
+    // A control in the text would keep the focus while out of sight on the page left behind.
+    if (page !== at.page && text.current?.contains(document.activeElement))
+      box.current?.focus({ preventScroll: true });
+    turned.current = true;
+    setAt((old) => ({ ...old, page }));
+  };
+  /** The page a focused control in the text is on. */
+  const focused = (step: number): number | null => {
+    const el = document.activeElement;
+    if (!box.current || !text.current?.contains(el)) return null;
+    const { left } = (el as Element).getBoundingClientRect();
+    return Math.floor(
+      (left - box.current.getBoundingClientRect().left + box.current.scrollLeft) / step,
+    );
+  };
 
   const measure = () => {
     if (!box.current || !text.current) return;
@@ -37,11 +56,14 @@ export function Pages(props: {
     const gap = parseFloat(getComputedStyle(text.current).columnGap);
     if (!step) return;
     const count = columnCount(text.current.scrollWidth, step - gap, gap);
-    setAt((old) =>
-      old.count === count && old.step === step
+    const on = props.follow && !turned.current ? focused(step) : null;
+    turned.current = false;
+    setAt((old) => {
+      const page = on ?? samePlace(old.page, old.count, count);
+      return old.count === count && old.step === step && old.page === page
         ? old
-        : { page: samePlace(old.page, old.count, count), count, step },
-    );
+        : { page, count, step };
+    });
   };
   useLayoutEffect(measure);
   useLayoutEffect(() => {
@@ -73,16 +95,17 @@ export function Pages(props: {
     if (!el) return;
     const to = pageScrolledTo(el.scrollLeft - at.page * at.step, at.step, at.page, at.count);
     el.scrollLeft = to * at.step;
-    if (to !== at.page) turn(to);
+    if (to === at.page) return;
+    // As in turn(), but a control that scrolled itself into sight keeps the focus.
+    if ((focused(at.step) ?? to) !== to) el.focus({ preventScroll: true });
+    turned.current = true;
+    setAt((old) => ({ ...old, page: to }));
   };
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.defaultPrevented || (e.target as HTMLElement).closest(TYPING)) return;
     const to = pageForKey(e.key, at.page, at.count);
     if (to === null) return;
     e.preventDefault();
-    // A control in the text would keep the focus while out of sight on the page left behind.
-    if (to !== at.page && text.current?.contains(document.activeElement))
-      box.current?.focus({ preventScroll: true });
     turn(to);
   };
   const swipe = useSwipe((drag) => {

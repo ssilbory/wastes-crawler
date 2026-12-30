@@ -1,6 +1,7 @@
 // One quarter day on the overland map (docs/rules-adaptation.md, Overland travel): the party hikes
 // or camps, then the wandering encounter checks; time moves on once any encounter is settled.
 import type { BattleResult } from '../combat/battle.ts';
+import type { Hex } from '../../rules/hex.ts';
 import { isDark } from '../../rules/overland.ts';
 import type { GameData } from '../character/context.ts';
 import { camp, hike } from './activities.ts';
@@ -20,13 +21,19 @@ export function isDarkNow(w: World, data: GameData): boolean {
 }
 
 /** Plays a quarter; returns false if an encounter or a pickup must be settled first. */
-export function passQuarter(w: World, data: GameData, plan: QuarterPlan): boolean {
+export function passQuarter(
+  w: World,
+  data: GameData,
+  plan: QuarterPlan,
+  /** Gains each hex a hike enters, in order. */
+  trail?: Hex[],
+): boolean {
   if (w.encounter || w.coach || w.dungeon || ladenReason(w, data)) return false;
   const dark = isDarkNow(w, data);
   let extra: number;
   let watcher;
   if (plan.kind === 'hike') {
-    extra = hike(w, data, plan.leader, dark);
+    extra = hike(w, data, plan.leader, dark, trail);
     watcher = alive(w).find((m) => m.id === plan.watcher);
   } else ({ extraChecks: extra, watcher } = camp(w, data, plan.activities));
   // A quest's fixed encounter met on the way stops the quarter, like any other.

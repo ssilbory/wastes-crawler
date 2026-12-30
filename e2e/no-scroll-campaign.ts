@@ -13,6 +13,12 @@ const ROWS: Record<string, string | RegExp> = {
   Doc: /^Mod Jin Park/,
 };
 
+/** Three kept vehicles: a car with a mod, a driver, and riders, a towed motorcycle, and a wreck. */
+const FLEET = `
+  const kept = (uid, model, hp, driver, riders, mods = []) => ({ uid, model, hp, fuel: 2, fault: true, driver, riders, fittings: [], weapons: [], mods, backlog: {} });
+  w.fleet = [kept('vehicle-1', 'car', 9, w.crew[1].id, [w.crew[2].id, w.crew[3].id], ['engine-1']), kept('vehicle-2', 'motorcycle', 10, null, []), kept('vehicle-3', 'car', 0, null, [])];
+`;
+
 /** A list, its first row, and the row that has the most to show. */
 async function walkList(page: Page, within: Page | Locator, where: string, row?: string | RegExp) {
   await expectNoScroll(page, where);
@@ -38,25 +44,16 @@ async function walkTabs(page: Page, tabs: readonly string[]) {
   }
 }
 
-/** A car with a mod and a motorcycle kept beside the rig, both towed. */
-const FLEET = `
-  const bare = { hp: 30, fuel: 5, fault: false, driver: null, riders: [], fittings: [], weapons: [], backlog: {} };
-  w.fleet = [
-    { ...bare, uid: 'vehicle-1', model: 'car', mods: ['engine-1'] },
-    { ...bare, uid: 'vehicle-2', model: 'motorcycle', hp: 10, mods: [] },
-  ];
-`;
-
 /** The garage's vehicle picker, a kept car's mods, and the kept vehicles' list. */
 async function walkFleetGarage(page: Page) {
   await editWorld(page, FLEET);
   await toScreen(page, /^Crew and rig/);
   await openTab(page, 'Garage');
   const pick = page.getByRole('combobox', { name: 'Vehicle to work on' });
-  await pick.selectOption({ label: 'Car · towed' });
+  await pick.selectOption({ label: 'Car 1 · driven' });
   await walkList(page, page, 'Garage tab, a kept car', /^Build: Chassis I/);
-  await page.getByRole('button', { name: 'Vehicles · 2', exact: true }).click();
-  await walkList(page, page, 'Garage tab, the kept vehicles', /^Motorcycle/);
+  await page.getByRole('button', { name: 'Vehicles · 3', exact: true }).click();
+  await walkList(page, page, 'Vehicles on the Garage tab', /^Car · 9\/30 HP · driven/);
 }
 
 /** The town and crew pages with sixteen crew and over 80 items, then the bar with six. */
@@ -70,7 +67,6 @@ export async function walkCampaign(page: Page): Promise<void> {
   await expectNoScroll(page, 'Trade tab, selling');
   await toScreen(page, /^Crew and rig/);
   await walkTabs(page, CREW_TABS);
-  await walkFleetGarage(page);
   await openTab(page, 'Crew');
   await walkList(page, page, 'a guard on the Crew tab', /^Wilhelmina Castellanos-Stroud, guard/);
   await page.getByRole('button', { name: /^Crew 19, \d+ hurt/ }).click();
@@ -84,6 +80,7 @@ export async function walkCampaign(page: Page): Promise<void> {
     await expectNoScroll(page, 'the road log');
     await page.keyboard.press('Escape');
   }
+  await walkFleetGarage(page);
   await editWorld(page, 'w.crew.length = 6; w.enlisted.length = 6;');
   await toScreen(page, /^Crew and rig/);
   await expectNoScroll(page, 'the crew page with six');

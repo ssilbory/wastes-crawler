@@ -39,7 +39,7 @@ export interface InventoryEntry {
   location: ItemLocation;
   /** Sized for a small people (docs/rules-adaptation.md, Small armor). */
   small?: true | undefined;
-  /** Barding for a centaur's horse half. */
+  /** Barding for a centaur's beast half. */
   barding?: true | undefined;
   /** A crafted item's tier (SRD 2.8.1); normal items have none. */
   quality?: Quality | undefined;

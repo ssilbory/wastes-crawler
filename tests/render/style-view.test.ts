@@ -8,6 +8,7 @@ import type { World } from '../../src/game/world/types.ts';
 import { FACINGS, type Cell, type Facing } from '../../src/rules/grid.ts';
 import { inQuad, type Quad } from '../../src/render/dungeon-quad.ts';
 import { dungeonView, viewPanels, type Panel } from '../../src/render/dungeon-view.ts';
+import { lampsOf } from '../../src/render/dungeon-lamps.ts';
 import { drawSurface, newFrame } from '../../src/render/pixel/frame.ts';
 import { emptyMask } from '../../src/render/pixel/mask.ts';
 import { MAT, type Mat } from '../../src/render/pixel/palette.ts';
@@ -94,6 +95,46 @@ describe('styled dungeons (src/render/style-view.ts)', () => {
     }
   });
 
+  it.each(STYLES)('keeps %s wall details at the same end through a right turn', (style) => {
+    const east = (facing: Facing) =>
+      dungeonView(at('old-barrow', facing, { x: 1, y: 4 }), data).find(
+        (p) => p.seed === '1,4:e',
+      ) as Panel;
+    const side = east('n');
+    const front = east('e');
+    expect(side.key).toContain('right-');
+    expect(front.key).toContain('front-');
+    // Compare the two projections at equal size, with the near edge first on the right.
+    const right = stylePanel(style, { ...side, quad: [UNIT[1], UNIT[0], UNIT[3], UNIT[2]] }, 0);
+    const ahead = stylePanel(style, { ...front, quad: UNIT }, 1);
+    expect(right.detail).toEqual(ahead.detail);
+    expect(right.trim).toEqual(ahead.trim);
+    expect(right.accent).toEqual(ahead.accent);
+    const [a, b] = [newFrame(64, 64), newFrame(64, 64)];
+    drawSurface(a, right);
+    drawSurface(b, ahead);
+    expect(a.mat).toEqual(b.mat);
+    expect(a.depth[0]).toBeGreaterThan(a.depth[63] as number);
+  });
+
+  it('keeps the first turn and its unlit bones fixed to the Barrow room', () => {
+    const w = at('old-barrow', 'w', { x: 1, y: 2 });
+    const plain = dungeonView(w, data);
+    const west = styledView(w, data);
+    const pile = (panels: Panel[]) => panels.find((p) => p.furniture?.kind === 'bones')?.furniture;
+    const bones = pile(west);
+    expect(bones).toMatchObject({ depth: 1, lateral: 0 });
+    expect(bones?.parts.length).toBeGreaterThan(pile(plain)?.parts.length ?? 0);
+    expect(lampsOf(west)).toEqual([]);
+    expect(pile(stylePanels('keep', plain, 'w'))).toEqual(pile(plain));
+    const s = w.dungeon as DungeonState;
+    s.facing = 'e';
+    expect(pile(styledView(w, data))).toBeUndefined();
+    s.facing = 'w';
+    expect(styledView(w, data)).toEqual(west);
+    expect(pixels(styledView(w, data))).toEqual(pixels(west));
+  });
+
   it('leaves traps, dug holes, darkness, stairs, and furniture as they were', () => {
     const parsed = parseLevelMap(['+-+-+-+', '|< T .|', '+ + + +', '|. . >|', '+-+-+-+']);
     if (!parsed.ok) throw new Error('no map');
@@ -119,6 +160,43 @@ describe('styled dungeons (src/render/style-view.ts)', () => {
     }
   });
 
+  it.each(['n', 's'] as const)('keeps both approaches legible facing %s', (facing) => {
+    const parsed = parseLevelMap([
+      '+-+-+-+',
+      '|. . .|',
+      '+ + + +',
+      '|< T >|',
+      '+ + + +',
+      '|. . .|',
+      '+-+-+-+',
+    ]);
+    if (!parsed.ok) throw new Error('no map');
+    const panels = viewPanels(
+      parsed.map,
+      { x: 1, y: facing === 'n' ? 2 : 0 },
+      facing,
+      (c, side) => (c.y === 1 && side === facing ? 'door' : parsed.map.edge(c, side)),
+      () => ({ effect: 'damage', disarmed: false }),
+      () => null,
+      () => false,
+      (c) => (c.x === 0 && c.y === 1 ? { kind: 'item', title: 'Quest item', figures: [] } : null),
+    );
+    for (const kind of ['trap', 'up', 'down', 'door', 'occupant'])
+      expect(panels.some((p) => p.kind === kind)).toBe(true);
+    for (const style of STYLES) {
+      const styled = stylePanels(style, panels, facing);
+      expect(lampsOf(styled)).toEqual([]);
+      panels.forEach((p, i) => {
+        if (!RESTYLED.has(p.kind)) expect(styled[i]).toBe(p);
+        if (p.kind === 'door') {
+          expect(styled[i]?.leaf).toBe(p.leaf);
+          expect(styled[i]?.frame).toBe(p.frame);
+          expect(styled[i]?.trim).toBeUndefined();
+        }
+      });
+    }
+  });
+
   it.each(STYLES)('gives each wall of a %s square its own stones', (style) => {
     const wall = (seed: string): Panel => ({
       ...(dungeonView(at(firstOf(style), 'n'), data).find((p) => p.kind === 'wall') as Panel),
@@ -126,7 +204,7 @@ describe('styled dungeons (src/render/style-view.ts)', () => {
       seed,
     });
     const [n, e] = [stylePanel(style, wall('3,4:n'), 0), stylePanel(style, wall('3,4:e'), 0)];
-    expect([n.detail, n.accent]).not.toEqual([e.detail, e.accent]);
+    expect([n.detail, n.accent, n.trim]).not.toEqual([e.detail, e.accent, e.trim]);
     const [a, b] = [newFrame(64, 64), newFrame(64, 64)];
     drawSurface(a, n);
     drawSurface(b, e);

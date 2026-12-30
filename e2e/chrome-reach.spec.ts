@@ -50,7 +50,9 @@ async function expectFightInView(page: Page, field: Locator) {
   await expect(page.getByRole('group', { name: 'Acting' })).toBeInViewport({ ratio: 1 });
   await expect(field).toBeInViewport();
   const log = page.getByRole('region', { name: 'Fight log' });
-  await expect(log.or(page.getByRole('button', { name: 'Log', exact: true }))).toBeInViewport({
+  await expect(
+    log.or(page.getByRole('button', { name: 'Log', exact: true })).first(),
+  ).toBeInViewport({
     ratio: 1,
   });
 }
@@ -97,7 +99,7 @@ test('picks the last of many weapons and keeps it in hand', async ({ page }) => 
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('combobox', { name: 'Starting range' }).selectOption('melee');
   await page.getByRole('button', { name: 'Fight' }).click();
-  const field = page.getByRole('region', { name: 'Your crew' });
+  const field = page.getByRole('group', { name: 'The fight' });
   await expectFightInView(page, field);
   const orders = page.getByRole('region', { name: "Rook's orders" });
   const row = orders.getByRole('group', { name: 'Weapon' });
@@ -110,8 +112,8 @@ test('picks the last of many weapons and keeps it in hand', async ({ page }) => 
   const fists = row.getByRole('button', { name: 'Unarmed Attack' });
   await expect(fists).toHaveAttribute('aria-pressed', 'true');
   await expectFightInView(page, field);
-  await orders.getByRole('group', { name: 'Attack' }).getByRole('button').first().click();
-  await expect(orders).toContainText('Main spent');
+  await orders.getByRole('button', { name: /^Strike: Unarmed Attack/ }).click();
+  await expect(page.getByRole('group', { name: 'Acting' }).getByTitle(/^Main spent/)).toBeVisible();
   await expect(fists).toHaveAttribute('aria-pressed', 'true');
   await expectFightInView(page, field);
 });
@@ -120,7 +122,7 @@ test('reaches Run, Fight, and the orders on a landscape phone', async ({ page })
   await page.setViewportSize({ width: 844, height: 390 });
   await seed(page, [ROOK]);
   // A fixed seed: three gang members on motorcycles wait at 10,12, and all three catch the rig.
-  await page.goto('/#/chrome/wastes/seed/rig-2275');
+  await page.goto('/#/chrome/wastes/seed/rig-1294');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
   await page.locator('[data-hex="10,12"]').click();
@@ -141,7 +143,9 @@ test('reaches Run, Fight, and the orders on a landscape phone', async ({ page })
   const bail = turn.getByRole('button', { name: 'Bail out of The Rig' });
   await expect(bail).toBeInViewport({ ratio: 1 });
   await bail.click();
-  await expect(turn).toContainText('Move spent');
+  // Out from behind the wheel with the Move spent, Rook has nothing left, and the turn ends.
+  await expect(bail).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/round 2$/);
 });
 
 test('keeps the screen tabs in view with a crew of sixteen on a small phone', async ({ page }) => {

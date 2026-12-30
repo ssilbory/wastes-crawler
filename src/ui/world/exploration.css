@@ -56,11 +56,6 @@
   gap: 5px;
 }
 
-.world-left:has(> .pop-out > [aria-label='Encounter']) .exploration-journal {
-  position: relative;
-  z-index: 21;
-}
-
 .exploration-feedback {
   position: relative;
   grid-area: 1 / 1;
@@ -131,6 +126,14 @@
 .exploration button.map-preview {
   position: absolute;
   z-index: 1;
+  top: 0;
+  right: 0;
+  width: max(44px, min(168px, 31cqw, 100cqh));
+  padding: 3px;
+  background: rgb(24 26 29 / 80%);
+}
+
+.wastes-exploration button.map-preview {
   top: calc((100cqh - var(--scene-width) * 3 / 4) / 2 + var(--minimap-gap));
   /* Use the open space beside the view when it fits. On narrow screens, overlay its corner. */
   right: max(
@@ -138,12 +141,10 @@
     calc((100cqw - var(--scene-width)) / 2 - var(--minimap-width) - var(--minimap-gap))
   );
   width: var(--minimap-width);
-  padding: 3px;
-  background: rgb(24 26 29 / 80%);
 }
 
 .exploration .map-preview .automap {
-  max-height: 150px;
+  max-height: max(34px, min(150px, 100cqh - 10px));
   background: transparent;
 }
 
@@ -155,13 +156,9 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* The minimap draws a dozen squares in under 170px, so its glyphs go up a size to stay legible. */
+/* The minimap draws a dozen squares in under 170px, so its marks stand out against translucent squares. */
 .exploration .automap.mini .seen {
   fill-opacity: 0.7;
-}
-
-.exploration .automap.mini .mark text {
-  font-size: 13px;
 }
 
 .exploration .pop-out:has(.dungeon-map) .pop-out-card {
@@ -316,5 +313,40 @@
 
   .exploration-party .party-strip .chip {
     white-space: nowrap;
+  }
+}
+
+/* Leave the entrance visible above long exit labels on short phones. */
+@media (orientation: landscape) and (max-height: 380px) {
+  .exploration:not(.wastes-exploration) .dungeon-controls :is(.moves, .actions) button {
+    min-height: 44px;
+    padding: 2px 4px;
+    font-size: min(0.95rem, 2.55vw);
+  }
+}
+
+/* Under the smallest windows it is made for, 320 by 568 and 568 by 320, the page scrolls. */
+@media (max-height: 319px), (orientation: portrait) and (max-height: 567px) {
+  .world.exploration:not(.wastes-exploration) {
+    overflow-y: auto;
+  }
+}
+
+/* Where the window is too short for everything, the view gives way first, then the party's cards
+   (PartyFooter.tsx). */
+@media (max-width: 760px), (orientation: landscape) and (max-height: 600px) {
+  .world.exploration:not(.wastes-exploration, :has(.encounter)) {
+    > .world-main {
+      min-height: auto;
+    }
+
+    .map-wrap {
+      contain: size;
+      min-height: 3.4rem;
+    }
+
+    .dungeon-main {
+      min-height: 3.2rem;
+    }
   }
 }

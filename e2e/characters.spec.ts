@@ -1,6 +1,7 @@
 import { readJournal } from './journal.ts';
 import { expect, test } from '@playwright/test';
-import { startAtBarrow } from './barrow.ts';
+import { edit, startAtBarrow } from './barrow.ts';
+import { gear, line, openLine } from './inventory.ts';
 
 test('opens the selected party member from exploration and from inventory', async ({ page }) => {
   await startAtBarrow(page);
@@ -35,6 +36,12 @@ test('sets out with the starter party and sorts gear on the inventory screen', a
   await page.getByRole('textbox', { name: 'Seed (optional)' }).fill('characters-e2e');
   await page.getByRole('button', { name: 'Start a new world' }).click();
   await page.getByRole('button', { name: 'Begin the journey' }).click();
+  await expect(page.getByRole('group', { name: 'Overland map' })).toBeVisible();
+  await edit(
+    page,
+    `save.members.find((m) => m.character.name === 'Marsan').character.inventory
+       .push({ id: 'torch', quantity: 6, location: 'stowed' });`,
+  );
 
   await page.getByRole('button', { name: 'Menu' }).click();
   await page
@@ -46,29 +53,33 @@ test('sets out with the starter party and sorts gear on the inventory screen', a
   // Gear has a screen of its own, opened on the member whose sheet was showing.
   await page.getByRole('button', { name: 'Inventory' }).click();
   await expect(page.getByRole('tab', { name: 'Marsan' })).toHaveAttribute('aria-selected', 'true');
-  const gear = page.getByRole('region', { name: 'Inventory' });
-  await expect(gear).toContainText(/Readied \d+\/\d+, Stowed \d+\/\d+/);
-  const dagger = gear.getByRole('group', { name: 'Dagger' });
-  await expect(dagger).toContainText('(enc 1)');
+  await expect(gear(page)).toContainText(/\d+ of \d+, \d+ free/);
+  const dagger = line(page, 'Dagger');
+  await expect(dagger).toContainText('Load 1');
   // Weapons show their fighting numbers, as armor does.
   await expect(dagger).toContainText('1d4 damage');
-  // Arming Drop and then moving the line disarms it, so the drop can't land on another line.
-  await dagger.getByRole('button', { name: 'Drop' }).click();
-  await expect(dagger.getByRole('button', { name: 'Drop for good' })).toBeVisible();
-  await dagger.getByRole('combobox', { name: 'Where Dagger is carried' }).selectOption('stowed');
-  await expect(gear.getByRole('button', { name: 'Drop for good' })).toHaveCount(0);
-  await expect(dagger.getByRole('combobox', { name: 'Where Dagger is carried' })).toHaveValue(
-    'stowed',
-  );
+  // Arming Drop and then moving part of the stack disarms it: the rest stays open, and asks again.
+  await openLine(page, 'Torch');
+  const torches = line(page, 'Torch').first();
+  await torches.getByRole('spinbutton').fill('2');
+  await torches.getByRole('button', { name: 'Drop', exact: true }).click();
+  await expect(torches.getByRole('button', { name: 'Drop 2 for good' })).toBeVisible();
+  await torches.getByRole('button', { name: 'Ready', exact: true }).click();
+  const rest = line(page, 'Torch').filter({ has: page.getByRole('spinbutton') });
+  await expect(rest).toContainText('× 4');
+  await expect(rest.getByRole('button', { name: 'Drop', exact: true })).toBeVisible();
+  await expect(gear(page).getByRole('button', { name: /for good$/ })).toHaveCount(0);
+  await openLine(page, 'Dagger');
   await page.screenshot({ path: testInfo.outputPath('characters.png'), fullPage: true });
   await dagger.getByRole('button', { name: 'Drop' }).click();
   await dagger.getByRole('button', { name: 'Drop for good' }).click();
-  await expect(gear.getByRole('group', { name: 'Dagger' })).toHaveCount(0);
+  await expect(dagger).toHaveCount(0);
   // A crafter in town breaks gear down at the workshop; the fraction waits in the stash (Salvage).
-  const spear = gear.getByRole('group', { name: 'Spear, Light' });
+  const spear = line(page, 'Spear, Light');
+  await openLine(page, 'Spear, Light');
   await spear.getByRole('button', { name: 'Salvage (0.25 wood each)' }).click();
   await spear.getByRole('button', { name: /breaks it down$/ }).click();
-  await expect(gear.getByRole('group', { name: 'Spear, Light' })).toHaveCount(0);
+  await expect(spear).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Stash' })).toContainText('0.25 wood');
   await page.getByRole('button', { name: 'Back to the map' }).click();
   await expect(page.getByRole('group', { name: 'Overland map' })).toBeVisible();

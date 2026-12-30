@@ -132,7 +132,9 @@ test('pops up the outcome when a brew fails at the workshop', async ({ page }) =
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
   await page.getByRole('tab', { name: 'Workshop' }).click();
   await page.getByRole('button', { name: 'Work a day and sleep at the inn' }).click();
-  const failure = page.getByRole('status', { name: 'Crafting failed' });
+  const line = page.getByRole('button', { name: 'Crafting failed' });
+  await line.click();
+  const failure = page.getByRole('group', { name: 'Crafting failed' });
   await expect(failure).toContainText('spoils in the pot; the reagents are lost.');
   await failure.getByRole('button', { name: 'Dismiss' }).click();
   await expect(failure).toHaveCount(0);

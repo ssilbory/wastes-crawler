@@ -10,11 +10,6 @@
   image-rendering: pixelated;
 }
 
-.slot:has(> .figure.pixel) {
-  min-height: 72px;
-  padding-right: 70px;
-}
-
 /* A slot is a well in the plate: dark along the top and left, lit along the bottom and right. */
 .slot {
   border: none;

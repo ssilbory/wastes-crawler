@@ -3,11 +3,12 @@
 import { z } from 'zod';
 import { IdSchema } from '../common.ts';
 import { RideSchema } from './hideouts.ts';
+import { GroupCountSchema } from './wastes-foes.ts';
 import { FindsSchema } from './wastes-stash.ts';
 
 export const EncounterSchema = z.strictObject({
   entry: z.int().min(0),
-  count: z.int().min(1),
+  ...GroupCountSchema.shape,
   hostile: z.boolean(),
   /** Seen coming by a scout: the fight opens at far range. */
   scouted: z.boolean(),
@@ -19,6 +20,8 @@ export const EncounterSchema = z.strictObject({
   ambush: z.enum(['spotted', 'surprised']).optional(),
   /** Whose it is while the crew is split; missing means the party's. */
   group: z.enum(['party', 'rig']).optional(),
+  /** A vehicle raid: the held camp driven into, whose defenders these are (Vehicle raids). */
+  raid: IdSchema.optional(),
 });
 export type Encounter = z.infer<typeof EncounterSchema>;
 
@@ -27,6 +30,8 @@ export const RigNightSchema = z.strictObject({
   event: z.enum(['quiet', 'attacked', 'robbed']),
   /** The map's table line that came, or null when none fought. */
   entry: z.int().min(0).nullable(),
+  /** How many came, where a group did. */
+  came: GroupCountSchema.optional(),
   /** How a fight went for guards alone at the rig: which of them died, and which ran, by name. */
   guards: z
     .strictObject({

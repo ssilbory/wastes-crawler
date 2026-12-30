@@ -18,6 +18,13 @@ const elk = content.mountRules.mounts.find((t) => t.id === 'riding-elk') as Moun
 describe('mount content (docs/rules-adaptation.md, Mounts)', () => {
   it('has the riding, war, and pack mounts at SRD prices and loads', () => {
     expect(mountReferenceErrors(srd, content)).toEqual([]);
+    expect(content.mountRules.mounts.map((t) => t.figure)).toEqual([
+      'elk',
+      'aurochs',
+      'goat',
+      'boar',
+      'bison',
+    ]);
     expect(
       content.mountRules.mounts.map((t) => [t.id, t.role, t.price, t.loadRidden, t.loadUnridden]),
     ).toEqual([
@@ -57,9 +64,9 @@ describe('mount content (docs/rules-adaptation.md, Mounts)', () => {
   it('rides companions that are real monsters, each listed once', () => {
     const rules = content.mountRules;
     const companionMounts = [
-      { monster: 'herd-beast', riderSizes: ['small' as const] },
-      { monster: 'herd-beast', riderSizes: ['small' as const] },
-      { monster: 'pegasus', riderSizes: ['small' as const] },
+      { monster: 'herd-beast', figure: 'aurochs' as const, riderSizes: ['small' as const] },
+      { monster: 'herd-beast', figure: 'aurochs' as const, riderSizes: ['small' as const] },
+      { monster: 'pegasus', figure: 'elk' as const, riderSizes: ['small' as const] },
     ];
     expect(
       mountReferenceErrors(srd, { ...content, mountRules: { ...rules, companionMounts } }),

@@ -7,6 +7,7 @@ import type { Rng } from '../../../rules/rng.ts';
 import { syncJobs } from '../jobs/progress.ts';
 import { meet, rollEncounter } from './meetings.ts';
 import { route, viewOf } from './map.ts';
+import { without } from './losses.ts';
 import { canFieldFix } from './repairs.ts';
 import { passSteps } from './infection.ts';
 import { payFor, type Payment } from './money.ts';
@@ -18,7 +19,7 @@ import { needsRig, onFoot, partyVehicle, walking } from './party.ts';
 import { burnHex, hexShort } from './convoy-fuel.ts';
 import { driven, rigFleet, theVehicle, towProblem } from './fleet.ts';
 import { blocked, passDay } from './day.ts';
-import { rigBarred } from './hideouts.ts';
+import { heldAt, rigBarred } from './hideouts.ts';
 import { spendNight } from './night.ts';
 
 export type { Payment } from './money.ts';
@@ -37,7 +38,7 @@ export function paceOf(ctx: WastesContext, w: WastesWorld) {
 }
 
 /** What stops the vehicles of the group being played from driving, or null. */
-function rigStopped(ctx: WastesContext, w: WastesWorld): string | null {
+export function rigStopped(ctx: WastesContext, w: WastesWorld): string | null {
   const v = partyVehicle(w);
   if (v && onFoot(w)) {
     if (v.hp === 0) return `${theVehicle(ctx, v)} is disabled: leave it behind to go on on foot`;
@@ -80,11 +81,13 @@ export function step(ctx: WastesContext, w: WastesWorld, to: Hex, rng: Rng): str
   const key = hexKey(to);
   const scouted = key in w.scouted;
   const entry = scouted ? (w.scouted[key] as number) : rollEncounter(ctx, w, to, rng);
-  w.scouted = Object.fromEntries(Object.entries(w.scouted).filter(([k]) => k !== key));
+  const seen = w.scoutedGroups[key];
+  w.scouted = without(w.scouted, key);
+  w.scoutedGroups = without(w.scoutedGroups, key);
   const site = view.site(to);
   if (site) addLog(w, `The ${who} reaches ${site.name}.`);
   syncJobs(ctx, w, rng);
-  if (entry >= 0) meet(ctx, w, entry, scouted, rng);
+  if (entry >= 0) meet(ctx, w, entry, scouted, rng, undefined, seen);
   return null;
 }
 
@@ -117,10 +120,13 @@ export function driveTo(
   const barred = afoot ? null : rigBarred(ctx, w, to);
   if (barred) return barred;
   const view = viewOf(ctx.content, w.map);
-  // Vehicles go round the camps the crew knows of.
+  // Vehicles go round the camps the crew knows of, but for one a party's vehicle drives up to.
   const open = afoot
     ? view
-    : { ...view, passable: (h: Hex) => view.passable(h) && !rigBarred(ctx, w, h) };
+    : {
+        ...view,
+        passable: (h: Hex) => view.passable(h) && (hexKey(h) === hexKey(to) || !heldAt(ctx, w, h)),
+      };
   const path = route(open, w.position, to, paceOf(ctx, w));
   if (!path) return 'there’s no way there';
   for (const h of path) {
@@ -154,6 +160,7 @@ export function takeExit(ctx: WastesContext, w: WastesWorld, rng: Rng): string |
   w.map = exit.to.map;
   w.position = { col: exit.to.col, row: exit.to.row };
   w.scouted = {};
+  w.scoutedGroups = {};
   explore(w, ctx);
   addLog(w, `The rig takes ${exit.name}: ${viewOf(ctx.content, w.map).map.name}.`);
   syncJobs(ctx, w, rng);
@@ -188,11 +195,11 @@ export function refuel(
 }
 
 /**
- * How much fuel the rig lacks for the cheapest passable neighbor it can't reach, or 0 when it can
- * reach them all. A highway hex in reach doesn't hide the shortfall for open ground beside it.
+ * How much fuel the vehicles of the group being played lack for the cheapest passable neighbor
+ * they can't reach, or 0 when they can reach them all. A highway hex in reach doesn't hide the shortfall for open ground beside it.
  */
 export function fuelShortfall(ctx: WastesContext, w: WastesWorld): number {
-  if (onFoot(w) || rigStopped(ctx, w)) return 0;
+  if (walking(w) || rigStopped(ctx, w)) return 0;
   const view = viewOf(ctx.content, w.map);
   const travel = ctx.content.travel;
   const missing = neighbors(w.position)
@@ -204,15 +211,16 @@ export function fuelShortfall(ctx: WastesContext, w: WastesWorld): number {
 
 /** Sam's call (Fuel): spend the day finding enough fuel for one neighboring hex. */
 export function scavengeFuel(ctx: WastesContext, w: WastesWorld, rng: Rng): string | null {
-  const stop = blocked(w) ?? needsRig(w);
+  const v = onFoot(w) ? partyVehicle(w) : null;
+  const stop = blocked(w) ?? (v ? null : needsRig(w));
   if (stop) return stop;
   const missing = fuelShortfall(ctx, w);
-  if (missing === 0) return 'the rig is not stranded for fuel';
+  if (missing === 0) return `${v ? theVehicle(ctx, v) : 'the rig'} is not stranded for fuel`;
   passDay(ctx, w, rng);
   if (!w.over) {
     // The jerrycans first, where any vehicle short of fuel can draw on it.
-    const found = storeFuel(ctx, w, missing, rigFleet(w).some(driven) ? 'spare' : 'fuel');
-    addLog(w, `The crew spends the day scavenging and finds ${found} fuel.`);
+    const found = storeFuel(ctx, w, missing, !v && rigFleet(w).some(driven) ? 'spare' : 'fuel');
+    addLog(w, `The ${v ? 'party' : 'crew'} spends the day scavenging and finds ${found} fuel.`);
   }
   return null;
 }

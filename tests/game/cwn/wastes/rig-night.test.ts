@@ -5,6 +5,7 @@ import { passDay } from '../../../../src/game/cwn/wastes/day.ts';
 import { passBy } from '../../../../src/game/cwn/wastes/encounters.ts';
 import { spendNight } from '../../../../src/game/cwn/wastes/night.ts';
 import { passDays } from '../../../../src/game/cwn/wastes/rig-fights.ts';
+import { rigNight } from '../../../../src/game/cwn/wastes/rig-night.ts';
 import { driveOff, run } from '../../../../src/game/cwn/wastes/road.ts';
 import { scriptedThen } from '../../../helpers/scripted-rng.ts';
 import {
@@ -115,6 +116,20 @@ describe('a night at the parked rig', () => {
     });
     expect(w.log).toContain('Thieves strip the rig of 14.5 fuel, 45 bullets, and 5 scrap.');
     expect(w.encounter).toBeNull();
+  });
+
+  it('keeps a night’s trouble, dated, for the player to see after quiet nights', () => {
+    const w = splitCrew([]);
+    const a = away(w);
+    const robbed = { event: 'robbed', entry: null, fuel: 1, bullets: 2, scrap: 3 } as const;
+    a.lastNight = { ...robbed };
+    w.day = 4;
+    rigNight(calm, w, a, dice());
+    expect(a.trouble).toEqual({ ...robbed, day: 3 });
+    expect(a.lastNight?.event).toBe('quiet');
+    w.day = 5;
+    rigNight(calm, w, a, dice());
+    expect(a.trouble).toEqual({ ...robbed, day: 3 });
   });
 
   it('is safe at a gate, a settlement, or a crawl site', () => {

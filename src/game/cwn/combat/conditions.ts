@@ -4,7 +4,7 @@
 import { roll } from '../../../rules/dice.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { aim, attack, hurt, isUp } from './attack.ts';
-import { flee } from './harm.ts';
+import { flee, staysPut } from './harm.ts';
 import type { Battle, Combatant } from './types.ts';
 import { magicSave } from './arts.ts';
 
@@ -87,7 +87,7 @@ function compelled(b: Battle, rng: Rng, c: Combatant): boolean {
     b.log.push(
       flee(c)
         ? `${c.name} turns and runs.`
-        : `${c.name} won’t run, but loses the turn fighting it.`,
+        : staysPut(c, `${c.name} won’t run, but loses the turn fighting it.`),
     );
     return true;
   }

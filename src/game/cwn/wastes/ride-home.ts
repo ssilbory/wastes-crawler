@@ -3,8 +3,8 @@ import type { Away, Ride, WastesWorld } from '../../../data/schemas/cwn/index.ts
 import { fuelPerHex } from '../../../rules/cwn/raids.ts';
 import { hexKey, type Hex } from '../../../rules/hex.ts';
 import type { Rng } from '../../../rules/rng.ts';
-import { rideName, rigBarred } from './hideouts.ts';
-import { modelOf } from './fleet.ts';
+import { heldAt, rideName } from './hideouts.ts';
+import { modelOf, theVehicle } from './fleet.ts';
 import { partyVehicle } from './party.ts';
 import { passSteps } from './infection.ts';
 import { rejoinRig } from './leave.ts';
@@ -29,7 +29,7 @@ export function rideNeeds(
   if (!ride || !w.away) return null;
   const { travel } = ctx.content;
   const view = viewOf(ctx.content, w.map);
-  const open = { ...view, passable: (h: Hex) => view.passable(h) && !rigBarred(ctx, w, h) };
+  const open = { ...view, passable: (h: Hex) => view.passable(h) && !heldAt(ctx, w, h) };
   const path = route(open, w.position, w.away.rigAt, travel);
   const by = partyVehicle(w) ?? ride;
   const tank = ctx.content.fuel.tankUnits[modelOf(ctx, by).size];
@@ -42,6 +42,9 @@ export function driveProblem(ctx: WastesContext, w: WastesWorld): string | null 
   const needs = rideNeeds(ctx, w);
   if (!needs) return 'the party has no vehicle';
   if (w.crawl?.fight) return 'deal with the foes first';
+  const v = partyVehicle(w);
+  if (v?.hp === 0) return `${theVehicle(ctx, v)} is disabled and can’t tow it`;
+  if (v && !v.driver) return `the party needs someone at the wheel of ${theVehicle(ctx, v)}`;
   if (!needs.path) return 'there’s no way to the rig that keeps clear of the camps';
   if (needs.need <= needs.have + 1e-9) return null;
   const reach = Math.floor((needs.have + 1e-9) / needs.burn);

@@ -13,7 +13,7 @@
 }
 
 /* The pixel icons stand in for the vector ones; these stay for their names and the keyboard. */
-.hex-map.pixel:not([data-west-up]) .hex use {
+.hex-map.pixel:not([data-west-up]) .hex .place-icon {
   opacity: 0;
 }
 
@@ -33,24 +33,21 @@
   fill-opacity: 0.16;
 }
 
-.hex-map.pixel .hex.route .hit,
-.hex-map.pixel .hex.destination .hit,
+:is(.hex-map, .key-icon).pixel .hex.route .hit,
+:is(.hex-map, .key-icon).pixel .hex.destination .hit,
 .hex-map.pixel .hex.quest .hit {
   stroke-linejoin: miter;
   shape-rendering: crispEdges;
 }
 
-.hex-map.pixel .hex.route .hit {
+:is(.hex-map, .key-icon).pixel .hex.route .hit {
   stroke: #ffcf6a;
   stroke-dasharray: 2 2;
 }
 
-.hex-map.pixel .hex.destination .hit {
+:is(.hex-map, .key-icon).pixel .hex.destination .hit {
   stroke: #ff6a4a;
-}
-
-.hex-map.pixel .hex.quest .hit {
-  stroke: #c58aff;
+  stroke-dasharray: none;
 }
 
 .hex-map.pixel .scale-bar .backing {

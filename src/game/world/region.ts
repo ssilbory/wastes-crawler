@@ -5,6 +5,7 @@ import {
   type Danger,
   type Region,
   type RegionExit,
+  type RegionWeather,
   type Site,
   type Terrain,
 } from '../../data/schemas/index.ts';
@@ -24,6 +25,7 @@ export interface RegionMap {
   dangerAt: (h: Hex) => Danger;
   siteAt: (h: Hex) => Site | undefined;
   exits: RegionExit[];
+  weather: RegionWeather | undefined;
   exitAt: (h: Hex) => RegionExit | undefined;
   /** The wandering encounter table for a hex: the region's for its terrain, or the terrain's. */
   tableAt: (h: Hex) => string;
@@ -106,6 +108,7 @@ export function regionMapOf(terrains: readonly Terrain[], r: Region): RegionMap 
     dangerAt,
     siteAt: (h) => r.sites.find((s) => s.col === h.col && s.row === h.row),
     exits: r.exits,
+    weather: r.weather,
     exitAt: (h) => r.exits.find((e) => e.col === h.col && e.row === h.row),
     tableAt: (h) => r.encounters[terrainAt(h).id] ?? terrainAt(h).encounters,
     costOf: (h) => (inBounds(h) ? moveCost(terrainAt(h).movement, dangerAt(h) === 'road') : null),

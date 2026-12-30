@@ -3,7 +3,7 @@
 // pending encounter's foes in front of all. shade.ts lights it.
 import type { Panel } from '../dungeon-panel.ts';
 import type { PortraitFigure } from '../encounter-portrait.ts';
-import { LightField, castShadow, scatter } from './light-field.ts';
+import { LightField, castShadow, groundFoe, scatter } from './light-field.ts';
 import { drawSurface, newFrame, type Frame } from './frame.ts';
 import {
   drawSprite,
@@ -40,8 +40,10 @@ export function renderScene(
   for (const foe of foes) {
     if (foe.motion !== 'hover') {
       // The illustrated overlay aligns the feet to the box bottom. Sprites stand at 46 of 48.
-      if (illustrated) castShadow(f, field, foe.x + foe.size / 2, foe.y + foe.size, foe.size);
-      else shadow(foe);
+      const cx = foe.x + foe.size / 2;
+      const feet = foe.y + (illustrated ? foe.size : (foe.size * 46) / 48);
+      castShadow(f, field, cx, feet, foe.size);
+      if (foe.campaign === 'fantasy') groundFoe(f, field, cx, feet, foe.size);
     }
     if (!illustrated) drawSprite(f, foeSprite(foe, f), raster);
   }

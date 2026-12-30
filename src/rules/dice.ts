@@ -20,6 +20,10 @@ export function roll(rng: Rng, expr: Dice): DiceRoll {
   return { total: dice.reduce((a, b) => a + b, 0) + expr.modifier, dice };
 }
 
+export function minRoll(expr: Dice): number {
+  return expr.count + expr.modifier;
+}
+
 export function maxRoll(expr: Dice): number {
   return expr.count * expr.sides + expr.modifier;
 }

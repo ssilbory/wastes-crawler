@@ -23,7 +23,7 @@ export function captiveProblems(cwn: CwnData, w: WastesContent): string[] {
     seen.add(c.id);
     if (!cwn.npcs.some((n) => n.id === c.npc)) problems.push(`${at}: unknown npc ${c.npc}`);
     const held = lines.filter((l) => l.e.captive === c.id);
-    if (held.length === 0) problems.push(`${at}: no one holds them`);
+    if (!held.some((l) => l.e.weight > 0)) problems.push(`${at}: no one holds them`);
     for (const { map } of held)
       if (!map.sites.some((s) => s.id === c.destination && s.kind !== 'crawl'))
         problems.push(`${at}: ${c.destination} is no settlement on ${map.id}`);

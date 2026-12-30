@@ -44,10 +44,16 @@ import crawl from '../../data/content/chrome/crawl.json';
 import ladder from '../../data/content/chrome/ladder.json';
 import jobs from '../../data/content/chrome/jobs.json';
 import networks from '../../data/content/chrome/networks.json';
+import figures from '../../data/content/chrome/figures.json';
+import fightGrounds from '../../data/content/chrome/fight-grounds.json';
+import foeRoles from '../../data/content/chrome/foe-roles.json';
 import starterCrew from '../../data/content/chrome/starter-crew.json';
 import { StarterCrewSchema, type StarterCrew } from './schemas/cwn/starter-crew.ts';
 import {
+  ChromeFiguresSchema,
   CrawlContentSchema,
+  FightGroundsSchema,
+  FoeRolesSchema,
   JobsContentSchema,
   LadderContentSchema,
   NetworkContentSchema,
@@ -58,7 +64,10 @@ import {
   VehicleRulesSchema,
   MagicRulesSchema,
   WastesContentSchema,
+  type ChromeFigures,
   type CrawlContent,
+  type FightGrounds,
+  type FoeRoles,
   type JobsContent,
   type LadderContent,
   type NetworkContent,
@@ -186,6 +195,17 @@ export function loadCrawl(): CrawlContent {
   return parseShipped(CrawlContentSchema, SHIPPED_CRAWL) as CrawlContent;
 }
 
+/** How everyone in a fight on foot is drawn (data/content/chrome/figures.json). */
+export const loadChromeFigures = (): ChromeFigures =>
+  parseShipped(ChromeFiguresSchema, figures) as ChromeFigures;
+
+/** The cover on the ground of a fight on foot (data/content/chrome/fight-grounds.json). */
+export const loadFightGrounds = (): FightGrounds =>
+  parseShipped(FightGroundsSchema, fightGrounds) as FightGrounds;
+
+/** How foes fight on foot (data/content/chrome/foe-roles.json). */
+export const loadFoeRoles = (): FoeRoles => parseShipped(FoeRolesSchema, foeRoles) as FoeRoles;
+
 /** Each world's boss ladder (data/content/chrome/ladder.json and magic-world.json). */
 export const SHIPPED_LADDER: unknown = { ...ladder, magic: magicWorld.ladder };
 
@@ -210,6 +230,11 @@ export function loadNetworks(): NetworkContent {
   return parseShipped(NetworkContentSchema, SHIPPED_NETWORKS) as NetworkContent;
 }
 
-export function loadStarterCrew(): StarterCrew {
-  return StarterCrewSchema.parse(starterCrew);
+/** The ready-made crew (data/content/chrome/starter-crew.json), issued only weapons there are. */
+export function loadStarterCrew(shipped: unknown = starterCrew): StarterCrew {
+  const crew = StarterCrewSchema.parse(shipped);
+  for (const { name, issued } of crew)
+    if (issued !== undefined && !weapons.some((w) => w.id === issued))
+      throw new Error(`Starter ${name}: unknown weapon ${issued}`);
+  return crew;
 }

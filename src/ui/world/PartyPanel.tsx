@@ -5,11 +5,23 @@ import { data } from '../builder/data.ts';
 import { findDisease } from '../../game/world/ailing.ts';
 import { hpLevel } from '../../render/hp-level.ts';
 import type { Character } from '../../data/schemas/index.ts';
+import { CharacterPortrait, conditionOf } from './CharacterPortrait.tsx';
+
+/** The longest card's numbers in characters, which set how many cards share a row on a phone. */
+const longestNumbers = (members: Member[]) =>
+  Math.max(
+    ...members.map(({ character: c }) => {
+      const strain = `${c.strain.value}/${characterSheet(c, data).strainMax}`;
+      const text = `HP ${c.hp.current}/${c.hp.max} · Str ${strain}`;
+      // Digits are wide: past six, each counts for two.
+      return text.length + Math.max(0, text.replace(/\D/g, '').length - 6);
+    }),
+  );
 
 const percent = (c: Character) => Math.round((Math.max(0, c.hp.current) / c.hp.max) * 100);
 
-function tags(m: Member): string[] {
-  // Dead and Frail are in the card's first line, not chips under it.
+/** Its conditions but for Dead and Frail, which are in the card's first line. */
+export function tags(m: Member): string[] {
   if (m.dead) return [];
   return [
     m.reviving && 'unconscious',
@@ -38,7 +50,7 @@ export function PartyPanel(props: {
   return (
     <section class={strip ? 'party-panel party-strip' : 'panel party-panel'} aria-label="Party">
       <h2 class={strip ? 'sr-only' : undefined}>Party</h2>
-      <ul>
+      <ul style={strip ? { '--numbers': longestNumbers(props.members) } : undefined}>
         {props.members.map((m) => {
           const c = m.character;
           const conditions = tags(m);
@@ -54,6 +66,7 @@ export function PartyPanel(props: {
               class={m.dead ? 'gone' : undefined}
               title={strip ? details.join(' · ') : undefined}
             >
+              <CharacterPortrait character={c} now={conditionOf(m)} />
               <span class="member-head">
                 <strong>{c.name}</strong>
                 <span class="slot-stats">
@@ -84,6 +97,11 @@ export function PartyPanel(props: {
                       {t}
                     </span>
                   ))}
+                </span>
+              )}
+              {strip && !m.dead && (m.frail || conditions.length > 0) && (
+                <span class="face-mark" aria-hidden="true">
+                  !
                 </span>
               )}
               {props.onMember && (

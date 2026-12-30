@@ -14,6 +14,7 @@ import { daysText } from '../../game/world/wording.ts';
 import type { World } from '../../game/world/types.ts';
 import { crowns } from '../../render/town-view.ts';
 import { data } from '../builder/data.ts';
+import { GearIcon } from '../world/ItemIcon.tsx';
 import type { Act } from './TownScreen.tsx';
 import { priceHere } from '../../game/world/town-prices.ts';
 
@@ -68,7 +69,7 @@ export function AlchemistTab(props: { world: World; act: Act }) {
         <ul>
           {stock.map(([id, n]) => (
             <li key={id}>
-              {name(id)} ({n} left){' '}
+              <GearIcon of={id} /> {name(id)} ({n} left){' '}
               <button type="button" onClick={() => props.act(() => buyPotion(w, data, id, m.id))}>
                 Buy ({crowns(priceHere(w, data, stockListed(data, id)))})
               </button>
@@ -80,7 +81,7 @@ export function AlchemistTab(props: { world: World; act: Act }) {
         <h2>Brew to order</h2>
         <p class="hint">Ready in {daysText(data.content.alchemy.brewDays)}, to collect here.</p>
         <label>
-          Potion{' '}
+          Potion <GearIcon of={ware} />{' '}
           <select value={ware} onChange={(e) => setItem((e.target as HTMLSelectElement).value)}>
             {brews.map((id) => (
               <option key={id} value={id}>
@@ -108,7 +109,7 @@ export function AlchemistTab(props: { world: World; act: Act }) {
         <ul>
           {orders.map(({ o, i }) => (
             <li key={i}>
-              {o.doses} × {name(o.item)}
+              <GearIcon of={o.item} /> {o.doses} × {name(o.item)}
               {w.day < o.readyDay ? `, ready in ${daysText(o.readyDay - w.day)}` : ', ready'}{' '}
               {w.day >= o.readyDay && (
                 <button

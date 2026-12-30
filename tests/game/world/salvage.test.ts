@@ -194,8 +194,12 @@ describe('the inventory and stash views', () => {
     expect(inventoryView(w, data, snag.id)?.salvager).toEqual({
       why: "Salvage needs crafting tools or a town's workshop.",
     });
-    expect(stashView(w, data).scrap).toBeNull();
+    const scrap = () => stashView(w, data).lines.filter((l) => l.key.startsWith('scrap'));
+    expect(scrap()).toEqual([]);
     w.scrap = { wood: 0.5, metal: 0.75 };
-    expect(stashView(w, data).scrap).toBe('0.75 metal, 0.5 wood');
+    expect(scrap().map((l) => [l.name, l.load, l.leave])).toEqual([
+      ['0.75 metal scrap', 0, null],
+      ['0.5 wood scrap', 0, null],
+    ]);
   });
 });

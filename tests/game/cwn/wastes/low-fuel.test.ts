@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+import type { WastesWorld } from '../../../../src/data/schemas/cwn/index.ts';
+import { leaveRig } from '../../../../src/game/cwn/wastes/leave.ts';
 import { lowFuel, nearestPump } from '../../../../src/game/cwn/wastes/low-fuel.ts';
 import { route, stepsFrom, viewOf } from '../../../../src/game/cwn/wastes/map.ts';
 import { newWastesWorld } from '../../../../src/game/cwn/wastes/world.ts';
@@ -6,7 +8,7 @@ import { lowFuelWarning } from '../../../../src/render/wastes-info.ts';
 import { hexSteps } from '../../../../src/rules/cwn/wastes.ts';
 import { hexKey } from '../../../../src/rules/hex.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
-import { ctx, operator, tiny, tinyCtx } from './helpers.ts';
+import { ctx, kept, operator, tiny, tinyCtx } from './helpers.ts';
 
 /** A new game with every hex of the City Edge seen. */
 const fresh = () => {
@@ -94,4 +96,19 @@ it('counts only pumps the crew has seen', () => {
   w.explored['city-edge'] = ['16,12'];
   expect(nearestPump(ctx, w)).toBeNull();
   expect(lowFuelWarning(ctx, w)).toBeNull();
+});
+
+it('counts the driven kept vehicles’ tanks, and a party’s own vehicle', () => {
+  const w = fresh();
+  w.crew.push(operator('b'));
+  w.position = { col: 16, row: 12 };
+  w.rig.fuel = 10;
+  w.rig.spare = 0;
+  w.fleet = [{ ...kept({ model: 'car', hp: 30, fuel: 0, fault: false }), driver: 'b' }];
+  expect(lowFuel(ctx, w)).toMatchObject({ carried: 10, short: 1.25 });
+  (w.fleet[0] as WastesWorld['fleet'][number]).fuel = 5;
+  expect(lowFuel(ctx, w)).toBeNull();
+  expect(leaveRig(ctx, w, { stay: ['a'], vehicle: 'vehicle-1' })).toBeNull();
+  (w.fleet[0] as WastesWorld['fleet'][number]).fuel = 1;
+  expect(lowFuel(ctx, w)).toMatchObject({ need: 1.25, carried: 1, short: 0.25 });
 });

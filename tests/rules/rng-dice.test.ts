@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { maxRoll, roll, rollDice, rollDie } from '../../src/rules/dice.ts';
+import { maxRoll, minRoll, roll, rollDice, rollDie } from '../../src/rules/dice.ts';
 import { createRng, rngFromState } from '../../src/rules/rng.ts';
 import { scriptedRng } from '../helpers/scripted-rng.ts';
 
@@ -102,5 +102,6 @@ describe('dice', () => {
     expect(rollDie(scriptedRng([20]), 20)).toBe(20);
     expect(rollDice(scriptedRng([1, 2, 3]), 3, 4)).toEqual([1, 2, 3]);
     expect(maxRoll({ count: 10, sides: 6, modifier: -10 })).toBe(50);
+    expect(minRoll({ count: 10, sides: 6, modifier: -2 })).toBe(8);
   });
 });

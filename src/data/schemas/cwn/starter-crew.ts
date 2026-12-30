@@ -28,7 +28,9 @@ export const StarterCrewSchema = z
         cyber: z.array(IdSchema),
         programs: z.array(IdSchema),
         bought: z.array(OperatorItemSchema),
-        freeItem: OperatorItemBaseSchema.omit({ quantity: true }),
+        freeItem: OperatorItemBaseSchema.omit({ quantity: true }).optional(),
+        /** A weapon in place of the free item, whatever it costs (docs/rules-adaptation.md, The rig). */
+        issued: IdSchema.optional(),
         /** Which games the starter joins: only with magic off, only with it on, or both if absent. */
         setting: z.enum(['plain', 'magic']).optional(),
         /** Made with magic (a Spellcaster or Summoner), so the starter needs magic on. */
@@ -38,6 +40,9 @@ export const StarterCrewSchema = z
       })
       .refine((s) => !s.magic || s.setting === 'magic', {
         message: 'a starter made with magic joins only games with magic on',
+      })
+      .refine((s) => (s.freeItem === undefined) !== (s.issued === undefined), {
+        message: 'a starter has a free item or an issued weapon, and not both',
       }),
   )
   .min(1);

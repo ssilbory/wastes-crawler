@@ -105,7 +105,8 @@ describe('the rig and a known camp', () => {
     w.rig.fuel = 50;
     expect(rigBarred(ctx, w, jackals)).toBeNull();
     w.leads = [JACKALS];
-    const why = "the rig can’t drive into the Chrome Jackals' camp: park it and go on foot";
+    const why =
+      "travel won’t take the rig into the Chrome Jackals' camp: park it and go on foot, or drive in from beside it";
     expect(rigBarred(ctx, w, jackals)).toBe(why);
     expect(driveTo(ctx, w, jackals, createRng('d'))).toBe(why);
     w.position = { col: 15, row: 4 };
@@ -127,7 +128,7 @@ describe('the rig and a known camp', () => {
   it('lets the party walk in', () => {
     const w = byCamp();
     w.position = { ...(w.away?.rigAt as { col: number; row: number }) };
-    expect(step(ctx, w, jackals, createRng('d'))).not.toMatch(/can’t drive into/);
+    expect(step(ctx, w, jackals, createRng('d'))).not.toMatch(/won’t take the rig into/);
   });
 });
 

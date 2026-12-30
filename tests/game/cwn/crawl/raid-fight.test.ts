@@ -10,12 +10,13 @@ import {
   rollRide,
   winRaid,
 } from '../../../../src/game/cwn/crawl/raid-fight.ts';
+import { raidCamp } from '../../../../src/game/cwn/crawl/raid-camp.ts';
 import { bunkAt, raiseAlert } from '../../../../src/game/cwn/crawl/raid.ts';
 import { readWastesSlot, wastesWorldText } from '../../../../src/game/cwn/wastes/save.ts';
 import { createRng } from '../../../../src/rules/rng.ts';
 import { scriptedThen } from '../../../helpers/scripted-rng.ts';
 import { ctx } from '../wastes/helpers.ts';
-import { campOf, crawlOf, featuresOf, JACKALS, raidOf, raiding } from './raid-helpers.ts';
+import { byCamp, campOf, crawlOf, featuresOf, JACKALS, raidOf, raiding } from './raid-helpers.ts';
 
 const rng = () => createRng('raid-fight');
 const s = (faces: number[]) => scriptedThen(faces, rng());
@@ -92,6 +93,8 @@ describe('a reload in the middle of the camp’s fight', () => {
       b.waves?.map((x) => [x.round, ids(x.combatants)]),
     );
     expect(again.runner).toEqual(b.runner);
+    expect(b.ground?.place).toBe('tunnel');
+    expect(again.ground).toEqual(b.ground);
   });
 });
 
@@ -199,6 +202,24 @@ describe('fights in a raid', () => {
     finish(w, b, [foe(1), foe(2), foe(3)]);
     expect(w.hideouts[JACKALS]).toEqual({ taken: true, defendersLeft: 0, ran: true });
     expect([raidOf(w).runnerAt, raidOf(w).ride]).toEqual([null, null]);
+  });
+
+  it('pay no vehicle wrecked in an earlier vehicle raid, and send no runner for it', () => {
+    const w = byCamp();
+    w.hideouts[JACKALS] = { taken: false, defendersLeft: 4, ran: false, wrecked: true };
+    expect(raidCamp(ctx, w)).toBeNull();
+    raidOf(w).alert = 2;
+    raiseAlert(ctx, w, 'A shot.');
+    const b = beginCrawlFight(ctx, w, rng());
+    expect(b.runner).toBeUndefined();
+    finish(w, b, [foe(0), foe(1), foe(2), foe(3)]);
+    expect(w.hideouts[JACKALS]).toEqual({
+      taken: true,
+      defendersLeft: 0,
+      ran: false,
+      wrecked: true,
+    });
+    expect(raidOf(w).ride).toBeNull();
   });
 
   it('lost on foot, the party is beaten and the raid over', () => {

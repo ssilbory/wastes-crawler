@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import { raidCamp } from '../../game/cwn/crawl/raid-camp.ts';
 import { enterSite } from '../../game/cwn/crawl/walk.ts';
@@ -9,8 +10,9 @@ import {
 } from '../../game/cwn/wastes/hideouts.ts';
 import { searchForScrap, searchProblem } from '../../game/cwn/wastes/foot-search.ts';
 import { viewOf } from '../../game/cwn/wastes/map.ts';
+import { campsInReach } from '../../game/cwn/wastes/drive-in.ts';
 import { leaveRide } from '../../game/cwn/wastes/ride-home.ts';
-import { needsRig } from '../../game/cwn/wastes/party.ts';
+import { needsRig, walking } from '../../game/cwn/wastes/party.ts';
 import { scout, scouts } from '../../game/cwn/wastes/scout.ts';
 import { siteHere } from '../../game/cwn/wastes/sites.ts';
 import { takeExit, type Payment } from '../../game/cwn/wastes/travel.ts';
@@ -27,11 +29,12 @@ import { FreedPrompt } from './FreedPrompt.tsx';
 import { rigReason } from '../../render/split-view.ts';
 import { BackInRig } from './RigPopup.tsx';
 import { CampPopup } from './CampPopup.tsx';
+import { DriveInCard } from './DriveInCard.tsx';
 import { CampaignWindowPopup } from './CampaignWindows.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 
-export type MapPopup = 'here' | 'camp' | 'leads' | 'legend' | 'log' | 'hex';
+export type MapPopup = 'here' | 'camp' | 'leads' | 'legend' | 'log' | 'hex' | 'drive';
 
 /** The terrains on this map, with their swatches, and what the map's marks mean. */
 function Legend(props: { ctx: WastesContext; world: WastesWorld }) {
@@ -66,8 +69,8 @@ function Legend(props: { ctx: WastesContext; world: WastesWorld }) {
 }
 
 /**
- * What can be done on the crew's hex: a town, a site, fuel, a highway off the map, a scout, and
- * leaving the rig or getting back in.
+ * What can be done on the crew's hex: a town, a site, a camp beside it to drive into, fuel, a
+ * highway off the map, a scout, and leaving the rig or getting back in.
  */
 function HereActions(props: {
   ctx: WastesContext;
@@ -77,8 +80,11 @@ function HereActions(props: {
   onPay: (p: Payment) => void;
   onTown: (() => void) | null;
   onLeave: () => void;
+  onDrive: () => void;
 }) {
   const { ctx, world, act } = props;
+  const [units, setUnits] = useState('1');
+  const [barter, setBarter] = useState('1');
   const parked = needsRig(world) !== null;
   const here = siteHere(ctx, world);
   const exit = viewOf(ctx.content, world.map).exit(world.position);
@@ -101,6 +107,11 @@ function HereActions(props: {
         {camp && (
           <button type="button" onClick={() => act((w) => raidCamp(ctx, w))}>
             Raid the camp
+          </button>
+        )}
+        {!walking(world) && campsInReach(ctx, world).length > 0 && (
+          <button type="button" aria-haspopup="dialog" onClick={props.onDrive}>
+            Drive in…
           </button>
         )}
         {camp && !waitProblem(ctx, world) && (
@@ -172,10 +183,12 @@ function HereActions(props: {
           credits={here.services.credits}
           payment={props.pay}
           onPayment={props.onPay}
+          units={units}
+          onUnits={setUnits}
           play={act}
         />
       )}
-      <FuelBarter ctx={ctx} world={world} play={act} />
+      <FuelBarter ctx={ctx} world={world} units={barter} onUnits={setBarter} play={act} />
     </>
   );
 }
@@ -219,6 +232,8 @@ export function WastesMapCards(
     onPay: (p: Payment) => void;
     onTown: (() => void) | null;
     onLeave: () => void;
+    /** Opens the card for driving into a camp. */
+    onDrive: () => void;
     /** The picked hex in words. */
     hex: { title: string; lines: readonly string[] };
   },
@@ -237,6 +252,8 @@ export function WastesMapCards(
         {lines(props.hex.lines)}
       </PagedCard>
     );
+  if (open === 'drive')
+    return <DriveInCard ctx={ctx} world={world} play={play} onClose={onClose} />;
   if (open !== 'here') return null;
   return (
     <PagedCard label="Here" onClose={onClose}>
@@ -260,6 +277,7 @@ export function WastesMapCards(
           onClose();
           props.onLeave();
         }}
+        onDrive={props.onDrive}
       />
     </PagedCard>
   );

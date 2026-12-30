@@ -1,7 +1,10 @@
 import {
   loadCwnSrd,
+  loadChromeFigures,
   loadCyberRules,
   loadDroneRules,
+  loadFightGrounds,
+  loadFoeRoles,
   loadMagicRules,
   loadModRules,
   loadVehicleRules,
@@ -29,6 +32,8 @@ export const chromeRules: ChromeRules = {
   vehicles: loadVehicleRules(),
   magic: loadMagicRules(),
   mods: loadModRules(),
+  grounds: loadFightGrounds(),
+  roles: loadFoeRoles(),
 };
 
 export const ATTRIBUTE_NAMES: Record<Attribute, string> = {
@@ -71,6 +76,8 @@ export { dollars } from '../../render/money-text.ts';
 export const wastes = loadWastes();
 export const crawlContent = loadCrawl();
 export const ladderContent = loadLadder();
+/** How everyone in a fight on foot is drawn (data/content/chrome/figures.json). */
+export const figures = loadChromeFigures();
 export const networkContent = loadNetworks();
 /** The shipped starter crew (data/content/chrome/starter-crew.json). */
 export const starterCrew = loadStarterCrew();

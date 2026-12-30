@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { partyLoad } from '../../src/game/world/party-load.ts';
+import { componentIcon } from '../../src/render/item-view.ts';
 import { ladenView, stashView, weightText } from '../../src/render/stash-view.ts';
 import { data, world } from '../game/world/helpers.ts';
 
@@ -10,22 +11,63 @@ describe('the party stash', () => {
     w.rations = 0;
     expect(stashView(w, data)).toEqual({
       purse: `${w.purse} crowns`,
-      loot: 'none',
-      components: [],
-      scrap: null,
+      lines: [],
       weight: 'Weighs 0 Stowed items',
-      dice: [],
-      parts: [],
     });
     const [a, b] = data.content.components;
     if (!a || !b) throw new Error('two components needed');
-    Object.assign(w, { loot: [{ count: 2, sides: 6 }], components: { [a.id]: 2, [b.id]: 1 } });
+    Object.assign(w, {
+      loot: [
+        { count: 2, sides: 6 },
+        { count: 1, sides: 8 },
+      ],
+      components: { [a.id]: 2, [b.id]: 1, 'lost-part': 1 },
+    });
     const view = stashView(w, data);
-    expect(view.loot).toBe('2d6');
-    expect(view.components).toEqual([`${a.name} ×2`, b.name].sort());
-    expect(view.weight).toBe('Weighs 3.5 Stowed items');
-    expect(view.dice).toEqual([{ sides: 6, label: 'd6' }]);
-    expect(view.parts.map((p) => p.id).sort()).toEqual([a.id, b.id].sort());
+    expect(view.weight).toBe('Weighs 5 Stowed items');
+    const loot = view.lines.slice(0, 2);
+    expect(loot).toEqual([
+      {
+        key: 'd6',
+        name: 'd6 loot dice',
+        icon: 'die',
+        count: 2,
+        load: 2,
+        leave: { sides: 6, one: 'a d6' },
+      },
+      {
+        key: 'd8',
+        name: 'd8 loot die',
+        icon: 'die',
+        count: 1,
+        load: 1,
+        leave: { sides: 8, one: 'a d8' },
+      },
+    ]);
+    const parts = view.lines.slice(2);
+    expect(parts.map((l) => l.name)).toEqual([a.name, b.name, 'lost-part'].sort());
+    expect(parts.find((l) => l.key === a.id)).toMatchObject({
+      icon: componentIcon(a.type),
+      count: 2,
+      load: 1,
+      leave: { component: a.id, one: a.name.toLowerCase() },
+    });
+    // A component the content has lost still shows, and can be left.
+    expect(parts.find((l) => l.key === 'lost-part')).toMatchObject({ icon: 'sack', load: 0.5 });
+  });
+
+  it('shows the rations’ weight as a line that can’t be left', () => {
+    const w = world();
+    w.loot = [{ count: 1, sides: 6 }];
+    w.rations = 12;
+    expect(stashView(w, data).lines[1]).toEqual({
+      key: 'rations',
+      name: 'Rations (d12 left)',
+      icon: 'rations',
+      count: 1,
+      load: 4,
+      leave: null,
+    });
   });
 
   it('says how far past its limits the party is', () => {

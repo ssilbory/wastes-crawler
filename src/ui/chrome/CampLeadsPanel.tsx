@@ -18,7 +18,7 @@ export function CampLeadsPanel(props: {
       <ListDetail
         label="Raider camps"
         items={leadRows(ctx, world)}
-        note="A bought lead puts the camp on the map. The rig can't drive into one: park it nearby and go on foot, best by night."
+        note="A bought lead puts the camp on the map. Park the rig nearby and go on foot, best by night, or drive in from beside it."
         text={(r) => (
           <>
             <p>{r.detail}</p>

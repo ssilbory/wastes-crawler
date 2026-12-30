@@ -1,5 +1,7 @@
 import type { World } from '../../game/world/types.ts';
 import { setDefaultAction } from '../../game/world/members.ts';
+import { lightView } from '../../render/dungeon-light.ts';
+import { useSettings } from '../settings-store.ts';
 import { knownFoes } from '../../render/bestiary-view.ts';
 import { FightScreen } from '../arena/FightScreen.tsx';
 import { data } from '../builder/data.ts';
@@ -19,8 +21,16 @@ export function WorldFight(props: {
   onDone: () => void;
 }) {
   const { world: w, fight } = props;
+  const { flicker } = useSettings();
+  const encounter = fight.back === 'map' && !fight.aftermath;
+  const outdoors = encounter && !w.dungeon;
+  const fire = encounter && w.dungeon && lightView(w, data)?.flicker;
   return (
-    <div class="arena">
+    <div
+      class="arena"
+      data-air={outdoors ? 'dust' : fire ? 'fire' : undefined}
+      data-flicker={fire ? flicker : undefined}
+    >
       <FightScreen
         createBattle={() => fight.battle.battle}
         presets={fight.battle.memberIds.map(

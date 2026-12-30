@@ -44,6 +44,7 @@ export interface CyberState {
   baseAc: number | null;
   traumaTarget: number;
   ignoresFirstShock: boolean;
+  blocksGunfire: boolean;
   /** Fearless: the percentage maximum HP changes by. */
   maxHpPercent: number;
   /** Stressed: the change to the lowest modifier and its floor, if any. */
@@ -76,6 +77,7 @@ export function cyberState(
   let baseAc: number | null = null;
   let traumaTarget = 0;
   let ignoresFirstShock = false;
+  let blocksGunfire = false;
   let strainMax = base.con + race.strainMax;
   let allowance = 0;
 
@@ -115,6 +117,7 @@ export function cyberState(
       baseAc = Math.max(baseAc ?? 0, effect.baseAc + modded((r) => r.baseAc));
     traumaTarget += effect?.traumaTarget ?? 0;
     ignoresFirstShock ||= effect?.ignoresFirstShock === true;
+    blocksGunfire ||= effect?.blocksGunfire === true;
     if (effect?.strainCapacity !== undefined)
       strainMax = Math.max(strainMax, effect.strainCapacity + race.strainMax);
     if (effect?.strainAllowance !== undefined) {
@@ -178,6 +181,7 @@ export function cyberState(
     baseAc,
     traumaTarget,
     ignoresFirstShock,
+    blocksGunfire,
     maxHpPercent,
     lowestModifier,
     cost,

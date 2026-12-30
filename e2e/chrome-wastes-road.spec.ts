@@ -124,7 +124,7 @@ test('scavenges one hex of fuel when stranded and drives out', async ({ page }) 
   const scavenge = page.getByRole('button', { name: 'Scavenge fuel' });
   await scavenge.click();
   await expect(page.getByRole('heading', { name: 'The City Edge: day 2' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Fuel 1.3/30 + 0.0');
+  await expect(page.getByRole('region', { name: 'Status' })).toContainText('Fuel 1.2/30 + 0.0');
   await page.locator('[data-hex="3,12"]').click();
   await page.getByRole('button', { name: 'Drive today only' }).click();
   await expect(page.getByRole('region', { name: 'Hex' })).toContainText('The rig is here.');
@@ -162,18 +162,18 @@ test('buys a road map at Gate Nine and saves the route to Rustwater', async ({ p
   await expect(destination).toHaveAttribute('aria-label', /Rustwater/);
 });
 
-test('meets feral roaches on the highway and fights them on foot', async ({ page }) => {
+test('meets street thugs on the highway and fights them on foot', async ({ page }) => {
   await page.addInitScript((roster) => {
     localStorage.setItem('wastes-crawler.chrome.operators', roster);
   }, ROSTER);
-  // A fixed seed: three feral roaches wait at 8,12.
-  await page.goto('/#/chrome/wastes/seed/road-1003');
+  // A fixed seed: three street thugs wait at 9,12.
+  await page.goto('/#/chrome/wastes/seed/road-254');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
   await page.locator('[data-hex="10,12"]').click();
   await page.getByRole('button', { name: 'Drive today only' }).click();
   const encounter = page.getByRole('group', { name: 'Encounter' });
-  await expect(encounter).toContainText('3 × Feral Roach come at the rig on foot.');
+  await expect(encounter).toContainText('3 × Unaffiliated Street Thug come at the rig on foot.');
   // Before choosing, the fight on foot and from the rig are each weighed by trial fights.
   await expect(encounter).toContainText(
     /On foot, (looks easy|risky|looks hard|deadly): the crew wins \d+% of trial fights, and someone goes down in \d+%\./,
@@ -190,7 +190,7 @@ test('meets feral roaches on the highway and fights them on foot', async ({ page
   await page.getByRole('button', { name: 'Back to the road' }).click();
   await expect(page.getByRole('heading', { name: 'The City Edge: day 1' })).toBeVisible();
   await expectRoadLog(page, /The crew wins|The crew is lost in the wastes\./);
-  // The roaches go on the Known foes list; their numbers show once the crew has beaten one.
+  // The thugs go on the Known foes list; their numbers show once the crew has beaten one.
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page
     .getByRole('navigation', { name: 'Windows' })
@@ -198,8 +198,8 @@ test('meets feral roaches on the highway and fights them on foot', async ({ page
     .click();
   const foes = page.getByRole('dialog', { name: 'Known foes' });
   await expect(foes.getByRole('option')).toHaveCount(1);
-  await expect(await pickRow(page, /^Feral Roach/, foes)).toContainText(
-    /Met 1 time, beaten 0\s*Beat one to learn its numbers\.|Met 1 time, beaten 1\s*HP 8, AC 13, Trauma Target 6, Bite \+2 for 1d2, Morale 6/,
+  await expect(await pickRow(page, /^Unaffiliated Street Thug/, foes)).toContainText(
+    /Met 1 time, beaten 0\s*Beat one to learn its numbers\.|Met 1 time, beaten 1\s*HP 5, AC 10, Trauma Target 6, Heavy Pistol \+1 for 1d8, Knife \+1 for 1d4, Morale 7/,
   );
   await foes.getByRole('button', { name: 'Close', exact: true }).click();
 });
@@ -228,7 +228,7 @@ test('outruns bikers on the highway', async ({ page }) => {
     localStorage.setItem('wastes-crawler.chrome.operators', roster);
   }, ROSTER);
   // A fixed seed: a gang member on a motorcycle waits on the way to 10,12, and the rig outruns it.
-  await page.goto('/#/chrome/wastes/seed/rig-824');
+  await page.goto('/#/chrome/wastes/seed/rig-2053');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
   await page.locator('[data-hex="10,12"]').click();
@@ -256,7 +256,7 @@ test('is caught by bikers and fights from the rig', async ({ page }, testInfo) =
     localStorage.setItem('wastes-crawler.chrome.operators', roster);
   }, ROSTER);
   // A fixed seed: three gang members on motorcycles wait at 10,12, and all three catch the rig.
-  await page.goto('/#/chrome/wastes/seed/rig-2275');
+  await page.goto('/#/chrome/wastes/seed/rig-1294');
   await page.getByRole('checkbox', { name: 'Rook' }).check();
   await page.getByRole('button', { name: 'Roll out' }).click();
   await page.locator('[data-hex="10,12"]').click();

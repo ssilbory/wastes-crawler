@@ -5,9 +5,9 @@
 import type {
   CrawlFeature,
   CrawlLevel,
+  CrawlLine,
   CrawlProfile,
   CrawlSite,
-  WastesEncounter,
 } from '../../../data/schemas/cwn/index.ts';
 import type { Facing } from '../../../data/schemas/index.ts';
 import { weightedPick } from '../../../rules/cwn/wastes.ts';
@@ -65,13 +65,13 @@ function level(rng: Rng, site: CrawlSite, p: CrawlProfile, index: number): Crawl
   const place = (n: number, make: (at: Cell) => CrawlFeature) => {
     for (let i = 0; i < n && free.length > 0; i++) features.push(make(takeCell(rng, free)));
   };
-  const group = (): WastesEncounter =>
+  const group = (): CrawlLine =>
     p.groups[
       weightedPick(
         rng,
         p.groups.map((g) => g.weight),
       )
-    ] as WastesEncounter;
+    ] as CrawlLine;
   place(p.foes, (at) => ({ kind: 'foes', at, foes: group() }));
   place(p.caches, (at) => ({ kind: 'cache', at, loot: p.loot }));
   place(p.safes, (at) => ({
@@ -90,13 +90,15 @@ function level(rng: Rng, site: CrawlSite, p: CrawlProfile, index: number): Crawl
     features.push({ kind: 'boss', at: cellOf(free.at(-1) as string), rung: p.boss });
   // A raider camp's vehicle takes the farthest square left the same way.
   else if (last && p.vehicle) features.push({ kind: 'vehicle', at: cellOf(free.at(-1) as string) });
+  // Foes come first on the list, so a place in it past `keep` is one of theirs to drop.
+  const { keep = p.foes } = p;
   const glyphs = new Map([[`${up.x},${up.y}`, '<']]);
   if (down) glyphs.set(`${down.x},${down.y}`, '>');
   return {
     id: `level-${index + 1}`,
     name: `${site.name}, level ${index + 1}`,
     rows: render(edges, w, h, glyphs),
-    features,
+    features: features.filter((f, i) => f.kind !== 'foes' || i < keep),
     locks,
   };
 }
@@ -105,4 +107,29 @@ function level(rng: Rng, site: CrawlSite, p: CrawlProfile, index: number): Crawl
 export function generateLevels(site: CrawlSite, p: CrawlProfile, seed: string): CrawlLevel[] {
   const rng = createRng(`${site.id}:${seed}`);
   return Array.from({ length: p.levels }, (_, i) => level(rng, site, p, i));
+}
+
+/** How many stockings of a site stay drawn. */
+const KEPT = 4;
+const drawn = new WeakMap<CrawlProfile, Map<string, readonly CrawlLevel[]>>();
+
+/** Shuts a level against changes, all but the content's own foes and loot in it. */
+function shut(l: CrawlLevel): CrawlLevel {
+  for (const x of [...l.features, ...l.locks]) {
+    Object.freeze(x.at);
+    Object.freeze(x);
+  }
+  for (const list of [l.rows, l.features, l.locks]) Object.freeze(list);
+  return Object.freeze(l);
+}
+
+/** generateLevels, drawn once for a profile and seed and shared, so read only. */
+export function drawnLevels(site: CrawlSite, p: CrawlProfile, seed: string): readonly CrawlLevel[] {
+  const known = drawn.get(p) ?? new Map<string, readonly CrawlLevel[]>();
+  drawn.set(p, known);
+  const key = JSON.stringify([site.id, site.name, seed]);
+  const levels = known.get(key) ?? Object.freeze(generateLevels(site, p, seed).map(shut));
+  known.set(key, levels);
+  if (known.size > KEPT) known.delete(known.keys().next().value as string);
+  return levels;
 }

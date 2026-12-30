@@ -1,0 +1,125 @@
+/* The fight from the side (FootScene.tsx): a canvas of whole pixels, two of the screen's to one of
+   its own, with everything that is read or pressed over it. */
+.foot-scene {
+  position: relative;
+  grid-area: field;
+  overflow: hidden;
+  background: #1a1720;
+  box-shadow: var(--px-frame);
+}
+
+.foot-scene canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+.foot-band {
+  position: absolute;
+  bottom: 2px;
+  font-family: var(--font-term);
+  font-size: 1.13rem;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  color: #cbb9a4;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.foot-band-melee {
+  color: #ff9a86;
+}
+
+/* The last step's numbers rise off the figure, under its plate. */
+.foot-numbers {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--foot-art) * 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.foot-numbers .float {
+  position: static;
+  padding: 0 4px;
+  font-size: 1.7rem;
+  white-space: nowrap;
+  background: rgb(15 12 10 / 80%);
+}
+
+/* No more of them than the figure is tall. */
+.foot-scene-mid .float:nth-last-child(n + 4),
+.foot-scene-small .float:nth-last-child(n + 3) {
+  display: none;
+}
+
+.foot-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.foot-tracer-far {
+  stroke: #ff9d3f;
+  stroke-width: 3;
+  opacity: 0.38;
+}
+
+.foot-tracer {
+  stroke: #ffb14f;
+  stroke-width: 6;
+}
+
+.foot-tracer-hot {
+  stroke: #fff6cf;
+  stroke-width: 3;
+}
+
+.foot-swing {
+  fill: #fff6cf;
+  stroke: #ffb14f;
+  stroke-width: 3;
+}
+
+.foot-damage {
+  position: absolute;
+  font-family: var(--font-term);
+  line-height: 1;
+  color: #ff7a68;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow:
+    3px 3px 0 #000,
+    -2px 0 0 #000,
+    0 -2px 0 #000,
+    2px 0 0 #000;
+}
+
+.foot-damage-miss,
+.foot-damage-turned {
+  color: var(--ink);
+}
+
+.foot-lines-fade {
+  animation: foot-fade 0.7s ease-in forwards;
+}
+
+@keyframes foot-fade {
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foot-lines-fade {
+    display: none;
+  }
+}

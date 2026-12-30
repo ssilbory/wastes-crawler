@@ -1,11 +1,12 @@
 import type { Page } from '@playwright/test';
 import { build } from 'vite';
 import { seedRoster } from './chrome-fighters.ts';
+import { untold } from './settings.ts';
 
 /** The harness page, built once for each worker that opens it. */
 let built: Promise<string> | undefined;
 
-async function pack(): Promise<string> {
+export async function pack(input: string): Promise<string> {
   const out = await build({
     configFile: false,
     logLevel: 'error',
@@ -14,7 +15,7 @@ async function pack(): Promise<string> {
       write: false,
       assetsInlineLimit: Infinity,
       cssCodeSplit: false,
-      rollupOptions: { input: 'e2e/harness/fight.tsx', output: { codeSplitting: false } },
+      rollupOptions: { input, output: { codeSplitting: false } },
     },
   });
   const files = [out].flat().flatMap((b) => ('output' in b ? b.output : []));
@@ -29,9 +30,17 @@ async function pack(): Promise<string> {
     <body><script type="module">${js.replaceAll('</script', '<\\/script')}</script></body></html>`;
 }
 
-/** Opens a fight of harness/fight.tsx: one with foes still to come, or machines to hack. */
-export async function openFight(page: Page, kind: 'waves' | 'machines', operators: object[]) {
-  built ??= pack();
+/** Opens a fight of harness/fight.tsx: foes still to come, on foot or with a vehicle
+ * among them, machines to hack, a crowd, every team move in force, or pins and covering fire.
+ * The foes' turn isn't told unless `told`. */
+export async function openFight(
+  page: Page,
+  kind: 'waves' | 'wheels' | 'machines' | 'crowd' | 'teams' | 'pins',
+  operators: object[],
+  told = false,
+) {
+  if (!told) await untold(page);
+  built ??= pack('e2e/harness/fight.tsx');
   const body = await built;
   await seedRoster(page, operators);
   await page.route('**/fight-harness', (route) =>

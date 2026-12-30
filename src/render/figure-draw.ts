@@ -1,9 +1,10 @@
 // A fight slot's figure as drawing data: its parts and its transform (docs/presentation-plan.md,
 // V3). Ties the figure chosen in figure-view.ts to the art in figure-art.ts and monster-art.ts.
 import { VIEW_WIDTH } from './dungeon-geometry.ts';
+import { fighterParts } from './fighter-art.ts';
 import { figureTransform, personParts, type Part } from './figure-art.ts';
 import type { FigureView } from './figure-view.ts';
-import { monsterParts, UPRIGHT } from './monster-art.ts';
+import { monsterParts, PROFILE, UPRIGHT } from './monster-art.ts';
 
 /**
  * How far, in a piece's 48-unit box, its body is shifted against itself to find its lit and
@@ -41,19 +42,32 @@ export interface FigureDrawing {
 }
 
 /**
- * A figure's parts, transform, and relief. `mirror` turns a beast to face right (one standing
- * upright faces the viewer and is left as it is); its light turns with it.
+ * A figure's parts, transform, and relief. `mirror` turns one drawn from the side to face right (one
+ * that faces the viewer is left as it is); its light turns with it.
  */
 export function drawFigure(
   v: FigureView,
   down: boolean,
-  light = FIGHT_LIGHT,
-  mirror = false,
+  {
+    light = FIGHT_LIGHT,
+    mirror = false,
+    fight = false,
+  }: {
+    light?: Relief;
+    mirror?: boolean;
+    fight?: boolean;
+  } = {},
 ): FigureDrawing {
-  const parts = v.kind === 'person' ? personParts(v) : monsterParts(v.shape);
+  const parts = fight
+    ? fighterParts(v)
+    : v.kind === 'person'
+      ? personParts(v)
+      : monsterParts(v.shape);
   const upright = v.kind === 'person' || UPRIGHT.has(v.shape);
-  const turned = mirror && !upright;
-  const transform = figureTransform(v, down, upright);
+  const turned = mirror && (!upright || (v.kind === 'monster' && PROFILE.has(v.shape)));
+  // A small rider still sits on a full-size mount.
+  const mounted = fight && v.kind === 'person' && v.mount && !down;
+  const transform = mounted ? '' : figureTransform(v, down, upright);
   return {
     parts,
     transform: turned ? `translate(48,0) scale(-1,1) ${transform}` : transform,

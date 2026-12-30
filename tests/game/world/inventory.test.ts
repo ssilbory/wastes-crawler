@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { putLine } from '../../../src/game/character/stacks.ts';
 import { dropGear, giveGear, moveGear } from '../../../src/game/world/inventory.ts';
-import { inventoryView, loadText } from '../../../src/render/inventory-view.ts';
+import { giftChoices, inventoryView } from '../../../src/render/inventory-view.ts';
 import { below } from '../dungeon/helpers.ts';
 import { data, encounter, member, world } from './helpers.ts';
 
@@ -185,7 +185,11 @@ describe('the inventory view', () => {
       quantity: 1,
       encumbrance: 1,
     });
-    expect(v?.others.map((o) => o.name)).toEqual(['Grukk', 'Lirael', 'Fizzwick']);
+    expect(giftChoices(w, data, snag.id, 0, 1).map((o) => o.name)).toEqual([
+      'Grukk',
+      'Lirael',
+      'Fizzwick',
+    ]);
     expect(v).toMatchObject({ blocked: null, costsTurn: false });
     expect(inventoryView(w, data, 'nobody')).toBeNull();
     w.encounter = encounter([['thug-or-militia']]);
@@ -230,14 +234,68 @@ describe('the inventory view', () => {
     ]);
   });
 
-  it('reads out the load against its limits', () => {
-    const load = { readied: 3, stowed: 8, readiedLimit: 5, stowedLimit: 10, excess: 0 };
-    expect(loadText({ ...load, state: 'ok' })).toBe('Readied 3/5, Stowed 8/10');
-    expect(loadText({ ...load, excess: 2, state: 'overloaded' })).toBe(
-      'Readied 3/5, Stowed 8/10. Overloaded by 2',
+  it('tells what is made to be worn, whoever it fits', () => {
+    const w = world();
+    const snag = member(w, 'Snag');
+    const ids = ['great-armor', 'small-shield', 'clothes-fine', 'torch', 'rations-one-week'];
+    const inventory = [...ids, 'dagger', 'scroll', 'lost-thing'].map((id) => ({
+      id,
+      quantity: 1,
+      location: 'stowed' as const,
+    }));
+    snag.character = { ...snag.character, inventory };
+    const wearable = inventoryView(w, data, snag.id)?.lines.filter((l) => l.wearable);
+    expect(wearable?.map((l) => l.index)).toEqual([0, 1, 2]);
+    // Anything else is refused as worn; what doesn't fit is refused for its size.
+    for (const index of [3, 4, 5])
+      expect(moveGear(w, data, snag.id, index, 'worn', 1)).toMatchObject({
+        reason: expect.stringContaining("can't be worn"),
+      });
+  });
+
+  it('shows each place in order, with the bars and the stash’s share', () => {
+    const w = world();
+    w.rations = 0;
+    w.loot = [{ count: 2, sides: 6 }];
+    const snag = member(w, 'Snag');
+    // Only Snag can carry the loot.
+    w.members = [snag];
+    snag.character = {
+      ...snag.character,
+      inventory: [
+        { id: 'crowbar', quantity: 1, location: 'stowed' },
+        { id: 'large-shield', quantity: 1, location: 'worn' },
+        { id: 'dagger', quantity: 1, location: 'stowed' },
+        { id: 'spear-light', quantity: 1, location: 'readied' },
+      ],
+    };
+    const v = inventoryView(w, data, snag.id);
+    expect(v?.lines.map((l) => l.index)).toEqual([0, 1, 2, 3]);
+    expect(v?.places.map((p) => [p.location, p.lines.map((l) => l.index)])).toEqual([
+      ['worn', [1]],
+      ['readied', [3]],
+      ['stowed', [2, 0]],
+    ]);
+    expect(v?.stash).toBe(2);
+    expect(v?.places.map((p) => p.bar?.note)).toEqual([
+      undefined,
+      'Includes 1 worn',
+      'Includes 2 of the party stash',
+    ]);
+    expect(v?.places[2]?.bar?.text).toBe(
+      `4 of ${v?.load.stowedLimit}, ${Number(v?.load.stowedLimit) - 4} free`,
     );
-    expect(loadText({ ...load, excess: 9, state: 'too-heavy' })).toBe(
-      'Readied 3/5, Stowed 8/10. Too heavy to move by 9',
-    );
+    expect(v?.over).toBeNull();
+    const many = (location: 'readied' | 'stowed', over: number, limit: number | undefined) => ({
+      id: 'crowbar',
+      quantity: Number(limit) + over,
+      location,
+    });
+    w.loot = [];
+    snag.character = {
+      ...snag.character,
+      inventory: [many('readied', 1, v?.load.readiedLimit), many('stowed', 1, v?.load.stowedLimit)],
+    };
+    expect(inventoryView(w, data, snag.id)?.over).toBe('Overloaded by 2 in all');
   });
 });

@@ -18,7 +18,8 @@ import { alive, cureFrailty, note, setHp } from './members.ts';
 import type { Member, World } from './types.ts';
 import { currentTown, FULL_RATIONS, priceHere, spend, townHere } from './town-prices.ts';
 
-export type TownResult = { ok: true } | { ok: false; reason: string };
+/** `note` tells of something done only in part, as in the Journal. */
+export type TownResult = { ok: true; note?: string } | { ok: false; reason: string };
 
 const OK: TownResult = { ok: true };
 const no = (reason: string): TownResult => ({ ok: false, reason });

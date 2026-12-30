@@ -62,8 +62,69 @@
   gap: 6px;
 }
 
+.slot-pick {
+  display: grid;
+  min-width: 0;
+}
+
 .formation-slots select {
   min-width: 0;
+}
+
+.slot-chosen,
+.row-shield {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .slot-pick > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .slot-pick > select {
+    height: 100%;
+    color: transparent;
+  }
+
+  .slot-pick option {
+    color: var(--ink);
+  }
+
+  .slot-chosen {
+    display: block;
+    align-self: center;
+    padding: 6px 24px 6px 9px;
+    font-size: 0.9rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+  }
+
+  .slot-chosen b {
+    color: var(--gold);
+  }
+}
+
+/* In forced colors the menu shows its own text, not the name laid over it. */
+@media (max-width: 760px) and (forced-colors: active) {
+  .slot-pick > select {
+    color: FieldText;
+  }
+
+  .slot-chosen {
+    display: none;
+  }
+}
+
+@media (max-width: 500px) {
+  .formation-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .row-shield {
+    display: inline;
+  }
 }
 
 .chips,
