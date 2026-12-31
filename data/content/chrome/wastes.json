@@ -4552,7 +4552,8 @@
   },
   "fleet": {
     "repairPerHp": 50,
-    "mendPercent": 5
+    "mendPercent": 5,
+    "models": ["motorcycle", "car", "truck"]
   },
   "guards": [
     {

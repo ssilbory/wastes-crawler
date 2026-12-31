@@ -48,7 +48,7 @@ export function nextUid(w: Pick<WastesWorld, 'fleet'>): string {
   return `vehicle-${Math.max(0, ...n) + 1}`;
 }
 
-/** A stolen vehicle joins the fleet at the rig, with no driver: towed until it has one. */
+/** A vehicle joins the fleet at the rig, with no driver: towed until it has one. */
 export function addRide(w: WastesWorld, ride: Ride): FleetVehicle {
   const v: FleetVehicle = {
     ...ride,
@@ -93,6 +93,16 @@ export const rigHands = (w: Pick<WastesWorld, 'away' | 'crew' | 'fleet'>): Opera
   return rigCrew(w).filter((o) => !seated.has(o.id));
 };
 
+/** How many kept vehicles with the rig are towed, and how many run under their own power. */
+export function convoyTow(w: Pick<WastesWorld, 'away' | 'fleet'>): {
+  towed: number;
+  drivers: number;
+} {
+  const fleet = rigFleet(w);
+  const drivers = fleet.filter(driven).length;
+  return { towed: fleet.length - drivers, drivers };
+}
+
 /**
  * Why the convoy can't move, or null: no one at the rig's wheel, or more vehicles with no driver
  * than it can tow.
@@ -101,11 +111,10 @@ export function towProblem(ctx: WastesContext, w: WastesWorld): string | null {
   if (onFoot(w)) return null;
   if (rigHands(w).length === 0)
     return 'no one is at the rig’s wheel: take someone out of a kept vehicle';
-  const fleet = rigFleet(w);
-  const towed = fleet.filter((v) => !driven(v)).length;
-  const drivers = fleet.length - towed;
+  const { towed, drivers } = convoyTow(w);
   if (overTow(towed, drivers) === 0) return null;
-  const why = fleet.some(brokenDownOf) ? 'have no driver or have broken down' : 'have no driver';
+  const broken = rigFleet(w).some(brokenDownOf);
+  const why = broken ? 'have no driver or have broken down' : 'have no driver';
   return `${towed} vehicles ${why} and the convoy can tow ${towRoom(drivers)}: give one a driver, leave one behind, or sell one at a garage`;
 }
 

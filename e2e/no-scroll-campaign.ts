@@ -52,14 +52,14 @@ async function walkTabs(page: Page, tabs: readonly string[]) {
   }
 }
 
-/** The popup that says what a change to a vehicle loses, opened and closed. */
-async function walkWarning(page: Page, row: RegExp, button: string) {
+/** The popup that says what a change to a vehicle, or a new one, means, opened and closed. */
+async function walkWarning(page: Page, row: RegExp, button: string, title = button, keep = 'Keep') {
   const detail = await pickRow(page, row);
   await detail.getByRole('button', { name: button, exact: true }).click();
-  const popup = page.getByRole('dialog', { name: new RegExp(`^${button}`) });
+  const popup = page.getByRole('dialog', { name: new RegExp(`^${title}`) });
   await expect(popup).toBeVisible();
   await expectNoScroll(page, `the warning for ${String(row)}`);
-  await popup.getByRole('button', { name: 'Keep' }).click();
+  await popup.getByRole('button', { name: keep }).click();
   await expect(popup).toHaveCount(0);
 }
 
@@ -83,6 +83,32 @@ async function walkFleetGarage(page: Page) {
   await garageView(page, 'Vehicles');
   await walkList(page, page, 'Vehicles on the Garage tab', /^Car 1 · 9\/30 HP · driven/);
   await walkList(page, page, 'a broken-down vehicle', /^Motorcycle · 10\/10 HP · broken down/);
+  await walkList(page, page, 'a car for sale', /^For sale: Car/);
+  await page.getByRole('combobox', { name: 'Pay the garage in' }).selectOption('credits');
+  await walkList(page, page, 'a truck refused', /^For sale: Truck · \$11,250 · credits/);
+}
+
+/** The garage's vehicles for sale with none kept, then bought by one operator who is towing one. */
+export async function walkVehicleSale(page: Page): Promise<void> {
+  await openHeavyCampaign(page, 16);
+  const open = async (change: string) => {
+    await editWorld(page, change);
+    await toScreen(page, /^Crew and rig/);
+    await openTab(page, 'Garage');
+    await garageView(page, 'Vehicles');
+  };
+  await open('w.fleet = [];');
+  await walkList(page, page, 'vehicles for sale with none kept', /^For sale: Truck/);
+  await open(
+    "w.crew.length = 1; w.enlisted.length = 1; w.fleet = [{ uid: 'vehicle-1', model: 'car', hp: 0, fuel: 2, fault: true }];",
+  );
+  const bike = /^For sale: Motorcycle/;
+  await walkWarning(page, bike, 'Buy: New Motorcycle', 'Buy a new', 'Don’t buy it');
+  const detail = await pickRow(page, bike);
+  await detail.getByRole('button', { name: 'Buy: New Motorcycle' }).click();
+  await page.getByRole('button', { name: 'Buy it for $1,500' }).click();
+  await expect(page.getByRole('combobox', { name: 'Driver: Motorcycle' })).toBeInViewport();
+  await expectNoScroll(page, 'the bought motorcycle');
 }
 
 /** The town and crew pages with sixteen crew and over 80 items, then the bar with six. */
@@ -109,10 +135,15 @@ export async function walkCampaign(page: Page): Promise<void> {
     await expectNoScroll(page, 'the road log');
     await page.keyboard.press('Escape');
   }
-  await walkFleetGarage(page);
   await editWorld(page, 'w.crew.length = 6; w.enlisted.length = 6;');
   await toScreen(page, /^Crew and rig/);
   await expectNoScroll(page, 'the crew page with six');
+}
+
+/** The garage with sixteen crew and three kept vehicles. */
+export async function walkGarage(page: Page): Promise<void> {
+  await openHeavyCampaign(page, 16);
+  await walkFleetGarage(page);
 }
 
 /** The sheets of a hacker with a full pack and of a caster with twelve spirits. */

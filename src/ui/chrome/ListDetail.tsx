@@ -27,8 +27,11 @@ export function ListDetail<T extends Row>(props: {
   /** Said of every row alike, after its text. */
   note?: ComponentChildren;
   empty?: ComponentChildren;
-  /** Picks this row and moves focus to it, each time the object changes. */
-  show?: { key: string } | null | undefined;
+  /**
+   * Picks this row and moves focus to it, each time the object changes; with `open`, a small box
+   * shows it in full.
+   */
+  show?: { key: string; open?: boolean } | null | undefined;
 }) {
   const { items, show } = props;
   const [pick, setPick] = useState<{ key: string | null; at: number }>({ key: null, at: 0 });
@@ -65,9 +68,11 @@ export function ListDetail<T extends Row>(props: {
   }, []);
   useEffect(() => {
     if (!show || !keys.includes(show.key)) return;
-    setOpened(null);
+    const opens = single && show.open === true;
+    setOpened(opens ? show.key : null);
     choose(show.key);
-    pager.current?.show(show.key, true);
+    pager.current?.show(show.key, !opens);
+    if (opens) pane.current?.querySelector<HTMLElement>('.pages-box')?.focus();
   }, [show]);
   // Keeps the place current, for when the picked row goes.
   useLayoutEffect(() => {
@@ -95,6 +100,7 @@ export function ListDetail<T extends Row>(props: {
     const next =
       same && pane.current?.querySelector<HTMLElement>('.list-detail-actions button:enabled');
     if (next) next.focus();
+    else if (open) pane.current?.querySelector<HTMLElement>('.pages-box')?.focus();
     else if (picked) pager.current?.show(picked.key, true);
     else box.current?.querySelector<HTMLElement>('.pager')?.focus();
   });

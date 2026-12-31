@@ -32,11 +32,13 @@ export const FleetVehicleSchema = z.strictObject({
 });
 export type FleetVehicle = z.infer<typeof FleetVehicleSchema>;
 
-/** What a garage charges for a kept vehicle (Sam's calls, 2026-12-20). */
+/** What a garage charges for a kept vehicle, and the new ones it sells (Sam's calls, 2026-12-20). */
 export const FleetRulesSchema = z.strictObject({
   /** Dollars a hit point repaired, before the map's markup: a quarter of 3.9.1's $200. */
   repairPerHp: z.int().min(1),
   /** Mending the fault: this percent of the model's list price. */
   mendPercent: z.int().min(1).max(100),
+  /** The SRD models every garage sells, new and bare, at list price (3.9.0). */
+  models: z.array(IdSchema).min(1),
 });
 export type FleetRules = z.infer<typeof FleetRulesSchema>;

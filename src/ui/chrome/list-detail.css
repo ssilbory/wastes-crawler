@@ -108,3 +108,15 @@
     padding-top: 4px;
   }
 }
+
+/* On a phone on its side, a name and the control under it share the first page in large text. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .list-detail-pane {
+    padding: 2px 4px;
+
+    & h3,
+    & .fleet-seat {
+      margin-block: 0;
+    }
+  }
+}

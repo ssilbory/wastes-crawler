@@ -14,9 +14,11 @@ export function WarnButton(
     warning: string | null;
     /** The popup's heading. */
     heading: string;
+    /** The popup's button that does nothing. */
+    keep?: string;
   },
 ) {
-  const { warning, heading, ...rest } = props;
+  const { warning, heading, keep = 'Keep', ...rest } = props;
   const [asking, setAsking] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   if (warning === null) return <ConfirmButton {...rest} />;
@@ -56,7 +58,7 @@ export function WarnButton(
                   {rest.confirm}
                 </button>
                 <button type="button" onClick={() => setAsking(false)}>
-                  Keep
+                  {keep}
                 </button>
               </div>
             }

@@ -228,7 +228,7 @@ export const WastesContentSchema = z.strictObject({
   groups: GroupRulesSchema,
   /** Raids on raider camps. */
   raids: RaidRulesSchema,
-  /** What garages charge for kept vehicles. */
+  /** What garages charge for kept vehicles, and the new ones they sell. */
   fleet: FleetRulesSchema,
   /** The encounter panel's threat readout (Sam's call, Threat readout). */
   threat: z.strictObject({

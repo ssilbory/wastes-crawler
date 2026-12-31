@@ -7,6 +7,27 @@ import type { WastesContext } from './world.ts';
 
 export type Payment = 'bullets' | 'scrap' | 'credits';
 
+/** How many bullets or units of scrap a dollar price comes to, rounded up. */
+const unitsFor = (ctx: WastesContext, dollars: number, pay: 'bullets' | 'scrap'): number =>
+  Math.ceil(dollars / ctx.content.currency[pay === 'bullets' ? 'bullet' : 'scrap']);
+
+/** Why the group being played can't pay a dollar price this way, or null. */
+export function shortProblem(
+  ctx: WastesContext,
+  w: WastesWorld,
+  dollars: number,
+  pay: Payment,
+): string | null {
+  if (pay === 'credits') {
+    const cash = present(w).reduce((s, o) => s + o.cash, 0);
+    return cash < dollars ? `that's $${dollars}, and the crew has $${cash}` : null;
+  }
+  const need = unitsFor(ctx, dollars, pay);
+  const held = pay === 'bullets' ? ammo(w).bullets : pack(w).scrap;
+  if (held >= need) return null;
+  return `that's ${need} ${pay}, and the ${onFoot(w) ? 'party carries' : 'rig holds'} ${held}`;
+}
+
 /** Pays a dollar price, or says why the crew can't. */
 export function payFor(
   ctx: WastesContext,
@@ -14,10 +35,10 @@ export function payFor(
   dollars: number,
   pay: Payment,
 ): string | null {
+  const short = shortProblem(ctx, w, dollars, pay);
+  if (short) return short;
   if (pay === 'credits') {
     const payers = present(w);
-    const cash = payers.reduce((s, o) => s + o.cash, 0);
-    if (cash < dollars) return `that's $${dollars}, and the crew has $${cash}`;
     let owed = dollars;
     w.crew = w.crew.map((o) => {
       if (!payers.includes(o)) return o;
@@ -27,12 +48,7 @@ export function payFor(
     });
     return null;
   }
-  const price = ctx.content.currency[pay === 'bullets' ? 'bullet' : 'scrap'];
-  const need = Math.ceil(dollars / price);
-  const held = pay === 'bullets' ? ammo(w).bullets : pack(w).scrap;
-  if (held < need)
-    return `that's ${need} ${pay}, and the ${onFoot(w) ? 'party carries' : 'rig holds'} ${held}`;
-  gain(w, pay, -need);
+  gain(w, pay, -unitsFor(ctx, dollars, pay));
   return null;
 }
 
