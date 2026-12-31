@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createRng } from '../src/rules/rng.ts';
+import { WORLD_KEY } from './barrow.ts';
 import { beginWith } from './inventory.ts';
+import { FIVE_NOTICES } from './no-scroll-overlays.ts';
 import { largeText } from './settings.ts';
 import { audit } from './walk/audit.ts';
 
@@ -104,7 +106,11 @@ test('opens and closes by keyboard, and is read out once', async ({ page }) => {
   await opener(page).focus();
   await page.keyboard.press('Enter');
   await expect(opener(page)).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('.toast-all')).toBeVisible();
+  // The list is a log, so the keyboard can scroll it, then its buttons.
+  const all = page.getByRole('group', { name: 'Notices', exact: true });
+  await expect(all).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(all).toBeFocused();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(page.locator('.toasts')).toHaveCount(0);
@@ -195,6 +201,37 @@ test('gives the place back when the notice that has it runs out', async ({ page 
   await page.clock.runFor(11_000);
   await expect(line(page)).toHaveCount(0);
   await expect(back).toBeFocused();
+});
+
+test('scrolls by key underground, and only then leaves the party its keys', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await beginWith(
+    page,
+    `${FIVE_NOTICES} save.position = { col: 5, row: 10 }; save.visited.push('5,10');`,
+  );
+  await button(page, 'Camp for the quarter').click();
+  await opener(page).click();
+  await button(page, 'Enter The Old Barrow').evaluate((el) => (el as HTMLElement).click());
+  await expect(page.getByRole('img', { name: 'Dungeon view' })).toBeVisible();
+  const party = () =>
+    page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}').dungeon, WORLD_KEY);
+  const all = page.locator('.toast-all');
+  if (!(await all.count())) await opener(page).click();
+  const start = await party();
+  expect(start).toBeTruthy();
+  const top = () => all.evaluate((el) => el.scrollTop);
+  await all.focus();
+  for (const key of ['ArrowDown', ' ', 'End']) {
+    await all.evaluate((el) => (el.scrollTop = 0));
+    await page.keyboard.press(key);
+    await expect.poll(top, key).toBeGreaterThan(0);
+  }
+  for (const key of ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home']) await page.keyboard.press(key);
+  expect(await party()).toEqual(start);
+  await page.keyboard.press('Escape');
+  await expect(all).toHaveCount(0);
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(party).not.toEqual(start);
 });
 
 test('Escape closes the open list and nothing under it', async ({ page }) => {

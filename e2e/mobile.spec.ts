@@ -1,6 +1,7 @@
 import { devices, expect, test, type Page, type Locator } from '@playwright/test';
 import { swipeUp } from './touch.ts';
 import { ROSTER } from './chrome-wastes-world.ts';
+import { openSheetTab } from './party-sheets.ts';
 import { importAndOpen } from './wizard.ts';
 import { closeWindow, openWindow } from './windows.ts';
 
@@ -111,6 +112,7 @@ test.describe('on a phone', () => {
   test('taps ⓘ to read a spell, with its in-game line', async ({ page }) => {
     await importAndOpen(page, 'tools/sim/parties/starter/fizzwick.json', 'Fizzwick');
     const sheet = page.getByTestId('character-sheet');
+    await openSheetTab(page, 'Magic');
     await sheet.getByRole('button', { name: 'About The Coruscating Coffin' }).tap();
     const dialog = page.getByRole('dialog', { name: 'The Coruscating Coffin' });
     await expect(dialog).toContainText('In game: 1d8 per caster level to one enemy');
@@ -480,6 +482,7 @@ test.describe('on a phone', () => {
 test('keeps hover text, not ⓘ buttons, with a mouse', async ({ page }) => {
   await importAndOpen(page, 'tools/sim/parties/starter/fizzwick.json', 'Fizzwick');
   const sheet = page.getByTestId('character-sheet');
+  await openSheetTab(page, 'Magic');
   await expect(sheet.getByText('The Coruscating Coffin')).toHaveAttribute('title', /In game:/);
   await expect(sheet.getByRole('button', { name: /^About / })).toHaveCount(0);
 });

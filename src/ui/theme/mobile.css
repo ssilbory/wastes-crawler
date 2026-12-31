@@ -50,8 +50,6 @@
   .app-menu-list {
     top: calc(100% + 4px);
     max-height: calc(100dvh - 72px);
-    max-width: calc(100vw - 28px);
-    overscroll-behavior-y: contain;
   }
 
   .arena-setup {
@@ -297,20 +295,6 @@
     min-height: max(44px, 2.8rem);
   }
 
-  /* Formation, inventory, and characters: panels stack and the screen scrolls. */
-  .sub-screen {
-    flex: none;
-  }
-
-  .sub-screen > * {
-    max-height: none;
-    overflow: visible;
-  }
-
-  .characters .sheet.final {
-    columns: 1;
-  }
-
   /* A fight on a phone: one column that scrolls as a whole, so the party is never hidden under the
      commands, and rows with no one in them fold away. */
   .arena:has(> .fight) {
@@ -340,11 +324,6 @@
 
   .fight .slots {
     grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  }
-
-  /* Party screens: the sheet and its panels in one column (layout.css). */
-  .sub-screen {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   /* The fight field and its side panel in one column (fight.css). */
@@ -379,11 +358,6 @@
   .wizard:not(.chrome-builder) .wizard-body > * {
     overflow: visible;
     max-height: none;
-  }
-
-  /* A character sheet popup takes nearly the whole screen (builder.css). */
-  .sheet-dialog.sheet-popup {
-    inset: 8px;
   }
 
   /* Help, About, and Settings: the topic tabs in a row above the topic, or a select (frame.css). */

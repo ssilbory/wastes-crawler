@@ -1,0 +1,95 @@
+/* The characters, formation, and inventory screens: a bar, then panels that fill the rest of the
+   window. Loaded after mobile.css: they fit their window at every size. */
+.world:is(.characters, .formation-screen, .inventory-screen) {
+  overflow: hidden;
+}
+
+.world:is(.characters, .inventory-screen) > .world-bar .tabs-fit {
+  flex: 1 1 9rem;
+}
+
+.sub-screen {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* The slots and the party side by side, and each no taller than it needs. */
+.formation-screen .sub-screen:not(.panel-fill) {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: start;
+}
+
+.formation-screen .panel {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+}
+
+.formation-screen .picker-row {
+  break-inside: avoid;
+}
+
+/* Lines of slots rather than a grid, which a page would cut through. */
+.formation-screen .formation-slots {
+  display: block;
+  margin-right: -6px;
+}
+
+.formation-screen .slot-pick {
+  display: inline-grid;
+  width: calc(25% - 6px);
+  margin: 0 6px 6px 0;
+  vertical-align: top;
+}
+
+@media (max-width: 500px) {
+  .formation-screen .slot-pick {
+    width: calc(50% - 6px);
+  }
+}
+
+/* Behind a tab on a phone, which says the same. */
+.formation-screen .panel-fill :is(h2, h3) {
+  display: none;
+}
+
+/* Blocks, which break between pages in every browser. */
+.formation-screen .party-panel ul {
+  display: block;
+}
+
+.formation-screen .party-panel li {
+  /* Holds the hidden words for screen readers, which Safari would else lay out past the page. */
+  position: relative;
+  margin-bottom: 6px;
+  break-inside: avoid;
+}
+
+/* A short window gives the height to what the screen shows. */
+@media (max-height: 600px) {
+  .world:is(.characters, .formation-screen, .inventory-screen) > .world-bar {
+    min-height: 0;
+  }
+
+  .formation-screen .panel {
+    padding-block: 4px;
+  }
+
+  .formation-screen .party-panel .pages {
+    --page-columns: auto 17rem;
+  }
+
+  .formation-screen .pages-foot {
+    padding-top: 4px;
+  }
+}

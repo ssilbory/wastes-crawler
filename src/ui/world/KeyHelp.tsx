@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { KeyRow } from '../../render/key-help.ts';
 import { useKeys } from '../keys.ts';
-import { SheetDialog } from './SheetDialog.tsx';
+import { Pages } from '../Pages.tsx';
+import { Popup } from '../Popup.tsx';
 
 /** A Keys button, and `?` (again to close), for the list of keys this screen answers to (render/key-help.ts). */
 export function KeyHelp(props: { rows: readonly KeyRow[] }) {
@@ -33,26 +34,34 @@ export function KeyHelp(props: { rows: readonly KeyRow[] }) {
         Keys
       </button>
       {open && (
-        <SheetDialog title="Keys" onClose={() => setOpen(false)}>
-          <table class="key-help">
-            <thead>
-              <tr>
-                <th scope="col">Key</th>
-                <th scope="col">Does</th>
-              </tr>
-            </thead>
-            <tbody>
-              {props.rows.map((r) => (
-                <tr key={r.keys + r.does}>
-                  <td>
-                    <kbd>{r.keys}</kbd>
-                  </td>
-                  <td>{r.does}</td>
+        <Popup
+          size="screen"
+          class="keys-sheet"
+          label="Keys"
+          title="Keys"
+          onClose={() => setOpen(false)}
+        >
+          <Pages label="The keys">
+            <table class="key-help">
+              <thead>
+                <tr>
+                  <th scope="col">Key</th>
+                  <th scope="col">Does</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </SheetDialog>
+              </thead>
+              <tbody>
+                {props.rows.map((r) => (
+                  <tr key={r.keys + r.does}>
+                    <td>
+                      <kbd>{r.keys}</kbd>
+                    </td>
+                    <td>{r.does}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Pages>
+        </Popup>
       )}
     </>
   );

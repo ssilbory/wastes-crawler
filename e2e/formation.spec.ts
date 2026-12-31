@@ -63,9 +63,14 @@ async function readable(page: Page, panel: string, names: string[]) {
       const text = document.createRange();
       text.selectNodeContents(name);
       const [box, ink] = [slot.getBoundingClientRect(), text.getBoundingClientRect()];
+      // Placed in its own row, since the rows can fall on two pages.
+      const row = slot.closest('.picker-row') as HTMLElement;
+      const rows = [...document.querySelectorAll('.picker-row')];
+      const from = row.getBoundingClientRect();
       return {
         name: name.innerText.trim(),
-        at: [Math.round(box.left), Math.round(box.top)] as const,
+        at: [Math.round(box.left - from.left), Math.round(box.top - from.top)] as const,
+        row: rows.indexOf(row),
         whole:
           ink.left >= box.left && ink.right <= box.right - 20 && ink.height <= box.height + 0.5,
         tall: (slot.querySelector('select') as HTMLElement).offsetHeight,
@@ -76,7 +81,7 @@ async function readable(page: Page, panel: string, names: string[]) {
   for (const s of seen) expect(s).toMatchObject({ whole: true });
   for (const s of seen) expect(s.tall).toBeGreaterThanOrEqual(43);
   expect(new Set(seen.map((s) => s.at[0])).size).toBe(2);
-  expect(new Set(seen.map((s) => s.at[1])).size).toBe(4);
+  expect(new Set(seen.map((s) => `${s.row}: ${s.at[1]}`)).size).toBe(4);
   await expect(page.getByText('each shielded by its number in front')).toBeVisible();
 }
 

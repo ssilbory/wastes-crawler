@@ -6,6 +6,8 @@ import { FIGHT_WALKS } from './no-scroll-fights.ts';
 import { walkInventory } from './no-scroll-inventory.ts';
 import { walkMounts } from './no-scroll-mounts.ts';
 import { walkNetwork } from './no-scroll-net.ts';
+import { walkChromeMenu, walkHint, walkMenus } from './no-scroll-overlays.ts';
+import { walkCharacters, walkFormation } from './no-scroll-sheets.ts';
 import { walkSplit } from './no-scroll-split.ts';
 import { walkCrawl, walkMap } from './no-scroll-wastes.ts';
 import { expectNoScroll, expectNoScrollPaged } from './no-scroll.ts';
@@ -122,6 +124,13 @@ const WALKS: Record<string, (page: Page) => Promise<void>> = {
   },
   inventory: walkInventory,
   mounts: walkMounts,
+  // The menu, with the keys and the notices; Chrome's menu; every sheet of a heavy party; its places
+  // with a dose of Tabula Rasa; and what a touch on an ⓘ opens.
+  'app-menu': walkMenus,
+  'chrome-menu': walkChromeMenu,
+  'characters-screen': walkCharacters,
+  formation: walkFormation,
+  'hint-sheet': walkHint,
   // One journey for the title, the introduction, and the full journal.
   title: async (page) => {
     await open(page, 'title');
@@ -191,6 +200,7 @@ test('lists the screens left to convert in order, and none that is done', () => 
     ...Object.keys(WALKS),
     ...['chrome-camp-plan', 'chrome-chase', 'chrome-crew', 'chrome-ending', 'chrome-level-up'],
     ...['chrome-map-popups', 'chrome-operator-sheet', 'intro', 'journal'],
+    ...['keys-sheet', 'sheet-popup', 'tabula-rasa', 'toasts'],
   ];
   expect(left.filter((id) => done.includes(id))).toEqual([]);
 });

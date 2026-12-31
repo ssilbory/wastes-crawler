@@ -3,6 +3,8 @@ import { useEffect, useState } from 'preact/hooks';
 /** The phone layout's width (src/ui/theme/mobile.css). */
 export const PHONE = '(max-width: 760px)';
 export const PHONE_LANDSCAPE = '(orientation: landscape) and (max-height: 600px)';
+/** A phone either way up. */
+export const PHONE_ANY = `${PHONE}, (max-height: 500px)`;
 /** Where a town pins its slim bar: a phone's width, or a wider touch screen on its side. */
 export const SLIM_TOWN = `${PHONE}, ${PHONE_LANDSCAPE} and (pointer: coarse)`;
 

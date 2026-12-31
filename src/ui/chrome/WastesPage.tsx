@@ -6,7 +6,7 @@ import { LogWindow } from '../LogWindow.tsx';
 import { Tabs, panelProps } from '../tabs.tsx';
 import { CampaignWindowPopup } from './CampaignWindows.tsx';
 import { onPhone, useFightLayout } from './fight-layout.ts';
-import { KeptPanels } from './KeptPanels.tsx';
+import { KeptPanels } from '../KeptPanels.tsx';
 import './wastes-page.css';
 
 /**

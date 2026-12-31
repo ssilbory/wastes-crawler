@@ -97,7 +97,9 @@ function useNoticeFocus() {
 export function Toasts(props: { alerts: Alerts; oneLine: boolean }) {
   const { shown, news, dismiss } = props.alerts;
   const focus = useNoticeFocus();
-  const all = shown.map((a) => <Toast key={a.id} alert={a} onDismiss={() => dismiss(a.id)} />);
+  const all = shown.map((a) => (
+    <Toast key={a.id} alert={a} own={!props.oneLine} onDismiss={() => dismiss(a.id)} />
+  ));
   return (
     <>
       {/* Read out here alone, so closing or opening a notice doesn't read it again. */}
@@ -118,7 +120,7 @@ export function Toasts(props: { alerts: Alerts; oneLine: boolean }) {
   );
 }
 
-/** The newest notice in a line, and how many more there are; pressed, it opens them all. */
+/** The newest notice in a line, and how many more there are; pressed, it opens them all, as a log. */
 function ToastLine(
   props: Alerts & { focus: ReturnType<typeof useNoticeFocus>; children: ComponentChildren },
 ) {
@@ -181,7 +183,11 @@ function ToastLine(
           </button>
         )}
       </div>
-      {open && <div class="toast-all">{props.children}</div>}
+      {open && (
+        <div class="toast-all" role="group" aria-label="Notices" data-scrolls="log" tabIndex={0}>
+          {props.children}
+        </div>
+      )}
     </div>
   );
 }
@@ -207,7 +213,8 @@ function Timer(props: { onEnd: () => void }) {
   return null;
 }
 
-function Toast(props: { alert: Shown; onDismiss: () => void }) {
+/** A notice in full. The strain ones scroll in a window of their own, if it stands by itself. */
+function Toast(props: { alert: Shown; own: boolean; onDismiss: () => void }) {
   const { alert } = props;
   const entries = alert.entries;
   return (
@@ -219,7 +226,14 @@ function Toast(props: { alert: Shown; onDismiss: () => void }) {
         <h3>{alert.title}</h3>
         {alert.text && <p>{alert.text}</p>}
         {entries && (
-          <ul class="toast-entries">
+          <ul
+            class="toast-entries"
+            {...(props.own && {
+              'aria-label': `${alert.title} notices`,
+              'data-scrolls': 'log',
+              tabIndex: 0,
+            })}
+          >
             {entries.map((e, i) => (
               <li key={entries.length - i}>
                 <strong>{e.title}</strong> {e.text}

@@ -19,7 +19,7 @@ import { magicRows, type MagicRow } from '../../render/kit-rows.ts';
 import { elsewhereNote } from '../../render/split-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { Graced } from './GracedPanel.tsx';
-import { KeptPanels } from './KeptPanels.tsx';
+import { KeptPanels } from '../KeptPanels.tsx';
 import { ListDetail, lines } from './ListDetail.tsx';
 import { Mage } from './MagePanel.tsx';
 import { Summoner } from './SummonerPanel.tsx';

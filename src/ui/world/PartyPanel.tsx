@@ -5,6 +5,7 @@ import { data } from '../builder/data.ts';
 import { findDisease } from '../../game/world/ailing.ts';
 import { hpLevel } from '../../render/hp-level.ts';
 import type { Character } from '../../data/schemas/index.ts';
+import { Pages } from '../Pages.tsx';
 import { CharacterPortrait, conditionOf } from './CharacterPortrait.tsx';
 
 /** The longest card's numbers in characters, which set how many cards share a row on a phone. */
@@ -39,7 +40,7 @@ export function tags(m: Member): string[] {
  * Each member's health, strain, and conditions, kept to one line where it can be (Sam's call):
  * strain reads Str, Frail is a big F beside it, and Dead stands in for the numbers. As a `strip` it runs across the status bar, one
  * small card a member, so it stays on screen while the rest scrolls (party-strip.css); the level
- * line moves into each card's hover text there.
+ * line moves into each card's hover text there. In full it is cut into pages.
  */
 export function PartyPanel(props: {
   members: Member[];
@@ -47,8 +48,8 @@ export function PartyPanel(props: {
   onMember?: (id: string) => void;
 }) {
   const strip = props.strip === true;
-  return (
-    <section class={strip ? 'party-panel party-strip' : 'panel party-panel'} aria-label="Party">
+  const party = (
+    <>
       <h2 class={strip ? 'sr-only' : undefined}>Party</h2>
       <ul style={strip ? { '--numbers': longestNumbers(props.members) } : undefined}>
         {props.members.map((m) => {
@@ -116,6 +117,11 @@ export function PartyPanel(props: {
           );
         })}
       </ul>
+    </>
+  );
+  return (
+    <section class={strip ? 'party-panel party-strip' : 'panel party-panel'} aria-label="Party">
+      {strip ? party : <Pages label="The party">{party}</Pages>}
     </section>
   );
 }

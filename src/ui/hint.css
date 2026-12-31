@@ -41,19 +41,23 @@
   left: 8px;
   right: 8px;
   bottom: 8px;
+  display: flex;
+  flex-direction: column;
   max-width: 40rem;
-  max-height: 60dvh;
+  /* Most of a short window, which would else show a few lines to a page. */
+  max-height: max(60dvh, min(24rem, 100dvh - 16px));
   margin: 0 auto;
-  overflow-y: auto;
   box-shadow:
     var(--bevel-out),
     0 -6px 24px rgb(0 0 0 / 60%);
 }
 
 .hint-sheet h3 {
-  margin-top: 0;
+  flex: none;
+  margin: 0 0 4px;
 }
 
 .hint-sheet p {
+  margin: 0;
   white-space: pre-line;
 }

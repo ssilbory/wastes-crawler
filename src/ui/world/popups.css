@@ -215,13 +215,23 @@
 }
 
 .key-help {
-  border-collapse: collapse;
+  --row-columns: minmax(6rem, 2fr) 5fr;
+}
+
+.key-help tr {
+  align-items: start;
 }
 
 .key-help :is(th, td) {
   padding: 4px 12px 4px 0;
   text-align: left;
-  vertical-align: top;
+}
+
+/* A phone on its side has the width for two columns of keys. */
+@media (max-height: 600px) {
+  .keys-sheet .pages {
+    --page-columns: auto 20rem;
+  }
 }
 
 .world .log-head h3 {

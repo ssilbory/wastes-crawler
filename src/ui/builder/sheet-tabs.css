@@ -1,0 +1,41 @@
+/* A character's sheet in tabs (SheetTabs.tsx), on the characters screen and in a popup. */
+.character-tabs {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.character-tabs > .tabs-fit {
+  flex: none;
+}
+
+/* As many columns to a page as the width holds. */
+.character-tabs .pages {
+  --page-columns: auto 19rem;
+  --row-columns: 1fr 3rem 3rem;
+}
+
+.character-tabs :is(.stats, .saves) {
+  break-inside: avoid;
+}
+
+.character-tabs :is(.skills, .forms > li > ul) > li {
+  break-inside: avoid;
+}
+
+.character-tabs .stats {
+  margin-top: 8px;
+}
+
+@media (max-height: 600px) {
+  .character-tabs {
+    gap: 4px;
+  }
+
+  .character-tabs .pages-foot {
+    padding-top: 4px;
+  }
+}

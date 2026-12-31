@@ -1,5 +1,6 @@
 import { readJournal } from './journal.ts';
 import { expect, test } from '@playwright/test';
+import { pickTab } from './no-scroll.ts';
 import { openWindow } from './windows.ts';
 
 // Tabula Rasa (docs/rules-adaptation.md, Potions: Tabula Rasa): Snag, at 3rd level's XP, drinks
@@ -41,8 +42,24 @@ test('drinks Tabula Rasa: picks made anew, the dose gone, and the XP kept', asyn
   await expect(dialog).toContainText('Background: Raider');
   const begin = dialog.getByRole('button', { name: 'Drink and begin anew' });
   await expect(begin).toBeDisabled();
-  // Closing keeps the dose.
+  const missing = dialog.getByText(/^Still needed/);
+  await expect(missing).toHaveText('Still needed: Background, Foci, Free skill.');
+  // A stray press on the dim keeps it open. Closing keeps the dose.
+  await page.mouse.click(4, 4);
+  await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toHaveCount(0);
+  const drink = potions
+    .getByRole('group', { name: 'Tabula Rasa' })
+    .getByRole('button', { name: 'Drink' })
+    .first();
+  await expect(drink).toBeFocused();
+  // So does Escape, which closes the popup and not the window under it.
+  await page.keyboard.press('Enter');
+  await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(drink).toBeFocused();
   await expect(potions.getByRole('group', { name: 'Tabula Rasa' })).toBeVisible();
 
   await potions
@@ -52,14 +69,26 @@ test('drinks Tabula Rasa: picks made anew, the dose gone, and the XP kept', asyn
     .click();
   await dialog.getByRole('combobox', { name: 'Learning pick 1' }).selectOption({ index: 2 });
   await dialog.getByRole('combobox', { name: 'Learning pick 2' }).selectOption({ index: 3 });
+  const tabs = dialog.locator('.tabs-fit');
+  await pickTab(tabs, 'Foci');
   // Snag's own picks again: Alert, Armsmaster, and Lucky.
   await dialog.getByRole('combobox', { name: 'Racial focus' }).selectOption({ label: 'Alert' });
   await dialog
     .getByRole('combobox', { name: 'Combat focus' })
     .selectOption({ label: 'Armsmaster' });
   await dialog.getByRole('combobox', { name: 'Any focus' }).selectOption({ label: 'Lucky' });
+  await expect(missing).toHaveText('Still needed: Free skill.');
+  await pickTab(tabs, 'Free skill');
   await dialog.getByRole('combobox', { name: 'Free skill' }).selectOption({ label: 'Notice' });
   await expect(begin).toBeEnabled();
+  await expect(missing).toHaveCount(0);
+  // Each tab keeps its picks while another shows.
+  await pickTab(tabs, 'Foci');
+  await expect(
+    dialog.getByRole('combobox', { name: 'Any focus' }).locator('option:checked'),
+  ).toHaveText('Lucky');
+  await pickTab(tabs, 'Preview');
+  await expect(dialog.getByRole('complementary')).toContainText('Notice');
   await begin.click();
   await expect(dialog).toHaveCount(0);
   expect(await readJournal(page)).toContain('Snag drinks Tabula Rasa, and is 1st level again');

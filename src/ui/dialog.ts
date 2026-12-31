@@ -18,13 +18,19 @@ export function useDialog(opts: {
   returnTo?: HTMLElement | null | undefined;
   onEscape?: (() => void) | undefined;
   trap?: boolean;
+  /** The opener was in view: Safari's own scroll to the focus would turn to another page. */
+  openerInView?: boolean;
 }): void {
-  const { box, focus, returnTo, onEscape, trap = false } = opts;
+  const { box, focus, returnTo, onEscape, trap = false, openerInView = false } = opts;
   // Before paint, so Escape works the moment the dialog shows.
   useLayoutEffect(() => {
     const self = {};
     stack.push(self);
     const opener = returnTo ?? (document.activeElement as HTMLElement | null);
+    const giveBack = () => {
+      const paged = openerInView && opener !== null && turnTo(opener);
+      opener?.focus({ preventScroll: paged });
+    };
     (focus?.current ?? box.current)?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (stack.at(-1) !== self) return;
@@ -35,13 +41,27 @@ export function useDialog(opts: {
     return () => {
       removeEventListener('keydown', onKey);
       stack.splice(stack.indexOf(self), 1);
-      opener?.focus();
+      giveBack();
       // The page behind stops being inert later in this same commit, and only then takes the focus.
       queueMicrotask(() => {
-        if (document.activeElement === document.body) opener?.focus();
+        if (document.activeElement === document.body) giveBack();
       });
     };
-  }, [box, focus, returnTo, onEscape, trap]);
+  }, [box, focus, returnTo, onEscape, trap, openerInView]);
+}
+
+/**
+ * Turns the pages (Pages.tsx) an element is in to its own, if they were cut anew since it showed;
+ * false if it is in none. By its place, since Safari's own scrolling can miss it.
+ */
+function turnTo(el: HTMLElement): boolean {
+  const pages = el.closest('[data-scrolls="pages"]');
+  if (!pages) return false;
+  const at = el.getBoundingClientRect();
+  const box = pages.getBoundingClientRect();
+  if (at.right > box.right) pages.scrollLeft += at.right - box.right;
+  else if (at.left < box.left) pages.scrollLeft += at.left - box.left;
+  return true;
 }
 
 /** Not all can take focus: the ⓘ buttons are hidden with a mouse, and the page buttons with one page. */

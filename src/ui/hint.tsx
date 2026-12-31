@@ -6,6 +6,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useDialog } from './dialog.ts';
+import { Pages } from './Pages.tsx';
 
 interface Shown {
   title: string;
@@ -125,15 +126,16 @@ export function HintSheet() {
 const hide = () => show(null);
 
 /**
- * The open sheet: Close takes focus, Tab stays inside, and Escape, Close, or a press that begins
- * and ends on the dim around it closes it, handing focus back to its ⓘ button.
+ * The open sheet, cut into pages if the text runs long: Close takes focus, Tab stays inside, and
+ * Escape, Close, or a press that begins and ends on the dim around it closes it, handing focus back
+ * to its ⓘ button.
  */
 function HintBox(props: Shown) {
   const box = useRef<HTMLElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   /** Whether the press began on the dim, so a drag out of the sheet doesn't close it. */
   const pressedOutside = useRef(false);
-  useDialog({ box, focus: close, onEscape: hide, trap: true });
+  useDialog({ box, focus: close, onEscape: hide, trap: true, openerInView: true });
   return (
     <div
       class="hint-sheet-backdrop"
@@ -150,10 +152,16 @@ function HintBox(props: Shown) {
         aria-label={props.title}
       >
         <h3>{props.title}</h3>
-        <p>{props.text}</p>
-        <button type="button" ref={close} onClick={hide}>
-          Close
-        </button>
+        <Pages
+          label="Description"
+          foot={
+            <button type="button" ref={close} onClick={hide}>
+              Close
+            </button>
+          }
+        >
+          <p>{props.text}</p>
+        </Pages>
       </section>
     </div>
   );

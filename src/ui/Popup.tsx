@@ -6,8 +6,8 @@ import './popup.css';
 /**
  * Every popup. A `card` sits over its positioned parent only, dims it, and has no title bar: it
  * waits for an answer. A `screen` covers the window with a title, Close, and a footer; Close,
- * Escape, or a press that begins and ends on the dim around it closes it. Either takes focus on
- * opening, keeps Tab inside, and gives focus back on closing.
+ * Escape, or (unless `dimCloses` is off) a press that begins and ends on the dim around it closes
+ * it. Either takes focus on opening, keeps Tab inside, and gives focus back on closing.
  */
 export function Popup(props: {
   size: 'card' | 'screen';
@@ -22,8 +22,8 @@ export function Popup(props: {
   /** Where focus goes back to on closing; whatever had focus, if not given. */
   returnTo?: HTMLElement | null | undefined;
   footer?: ComponentChildren;
-  /** The whole sheet scrolls: for content that isn't cut into pages yet. */
-  scrolls?: boolean | undefined;
+  /** Off for a `screen` holding picks that a stray press on the dim would lose. */
+  dimCloses?: boolean | undefined;
   /** Added to a `screen`'s sheet. */
   class?: string | undefined;
   children: ComponentChildren;
@@ -55,18 +55,18 @@ export function Popup(props: {
         </div>
       </div>
     );
-  const kind = props.scrolls ? 'scrolls' : 'paged';
   return (
     <div
       class="sheet-dialog-backdrop"
       onMouseDown={(e) => (pressedOutside.current = e.target === e.currentTarget)}
       onClick={(e) => {
-        if (pressedOutside.current && e.target === e.currentTarget) props.onClose?.();
+        const outside = pressedOutside.current && e.target === e.currentTarget;
+        if (outside && props.dimCloses !== false) props.onClose?.();
       }}
     >
       <section
         ref={box}
-        class={`sheet-dialog panel ${kind} ${props.class ?? ''}`.trim()}
+        class={`sheet-dialog panel paged ${props.class ?? ''}`.trim()}
         role="dialog"
         aria-modal="true"
         aria-label={props.label}

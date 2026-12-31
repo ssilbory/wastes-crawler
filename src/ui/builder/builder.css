@@ -226,9 +226,3 @@ fieldset.picks legend {
   gap: 8px;
   margin: 8px 0;
 }
-
-.sheet-dialog.sheet-popup {
-  inset: 16px;
-  max-width: 1100px;
-  max-height: none;
-}

@@ -12,7 +12,7 @@ import { Pages } from '../Pages.tsx';
 import { Popup } from '../Popup.tsx';
 import { Tabs, panelProps } from '../tabs.tsx';
 import { CampMods } from './CampMods.tsx';
-import { KeptPanels } from './KeptPanels.tsx';
+import { KeptPanels } from '../KeptPanels.tsx';
 import './wastes-page.css';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;

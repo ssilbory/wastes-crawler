@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useRef } from 'preact/hooks';
+import './panel-fill.css';
 
 /**
  * One panel of several at a time. A panel once shown stays, hidden, so what was typed, picked, or
