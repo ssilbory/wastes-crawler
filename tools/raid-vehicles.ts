@@ -27,6 +27,18 @@ export interface VehiclePlan {
   cars: CarPlan[];
 }
 
+/** The rigs --compare sets side by side: the stock one, and it refitted (Refits). */
+export const RIGS: readonly { name: string; drop: string; fit: string }[] = [
+  { name: 'Stock', drop: '', fit: '' },
+  { name: 'Armor Plating', drop: 'living-quarters', fit: 'armor-plating' },
+  { name: 'Extra Durability', drop: 'living-quarters', fit: 'extra-durability' },
+  {
+    name: 'Both',
+    drop: 'living-quarters,offroad-package',
+    fit: 'armor-plating,extra-durability',
+  },
+];
+
 const ids = (list: string) => list.split(',').filter(Boolean);
 
 /** Reads the options: ids with commas between, and cars as "car", "car:3", or "car:3:rifle+rifle". */

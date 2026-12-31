@@ -1,13 +1,19 @@
 // A vehicle raid (docs/rules-adaptation.md, Vehicle raids): the crew drives onto a held camp's hex
 // and fights those who come out on the road (vendor/cwn-srd/ 2.4.8 vehicle combat, 5.2.1 each
 // wave's Morale).
-import type { Hideout, WastesRide, WastesWorld } from '../../../data/schemas/cwn/index.ts';
+import type {
+  CwnWeapon,
+  Hideout,
+  WastesRide,
+  WastesWorld,
+} from '../../../data/schemas/cwn/index.ts';
 import type { Band } from '../../../rules/cwn/bands.ts';
 import { driveWaves } from '../../../rules/cwn/raids.ts';
 import type { Rng } from '../../../rules/rng.ts';
 import { takeLoot } from '../crawl/act.ts';
 import { award } from '../crawl/ladder.ts';
 import { handOver } from '../crawl/raid-fight.ts';
+import { withHeavyWeapon } from '../combat/foes.ts';
 import { isUp } from '../combat/harm.ts';
 import { startBattle } from '../combat/round.ts';
 import type { Battle, Combatant } from '../combat/types.ts';
@@ -22,9 +28,34 @@ import { footFoes, riders } from './road-fight.ts';
 import { salvage, spoils } from './spoils.ts';
 import { addLog, explore, type WastesContext } from './world.ts';
 
+/** The camp's vehicle with the driver alone, and how the `pool` who come out split over it. */
+function camped(ctx: WastesContext, h: Hideout, pool: number, parked: boolean) {
+  const ride: WastesRide = { model: h.vehicle, fittings: [], weapons: [], crew: 1 };
+  const { crew, name } = vehicleStats(ctx.data, ctx.rules.vehicles, ride);
+  return { ride, name, ...driveWaves(pool, parked ? crew : 0, driveOf(ctx, h)) };
+}
+
+/**
+ * The heavy weapon the camp turns on vehicles, and how many of the `pool` who come out carry it
+ * (Sam's call): the first on foot, and only as many as there are. Null when no one does.
+ */
+export function heavyCarried(
+  ctx: WastesContext,
+  h: Hideout,
+  pool: number,
+  parked = true,
+): { weapon: CwnWeapon; count: number } | null {
+  const { heavy } = driveOf(ctx, h);
+  if (!heavy) return null;
+  const weapon = ctx.data.weapons.find((w) => w.id === heavy.weapon) as CwnWeapon;
+  const count = Math.min(heavy.count, pool - camped(ctx, h, pool, parked).aboard);
+  return count > 0 ? { weapon, count } : null;
+}
+
 /**
  * The `pool` who come out in waves, by the camp's numbers: its vehicle, if it's still parked, and
- * the first wave in round 1, the rest on foot; no runner.
+ * the first wave in round 1, the rest on foot; no runner. The first on foot carry the camp's heavy
+ * weapons.
  */
 export function drivePlan(
   ctx: WastesContext,
@@ -33,15 +64,19 @@ export function drivePlan(
   band: Band = 'close',
   parked = true,
 ): BattlePlan & Required<Pick<BattlePlan, 'waves'>> {
-  const ride: WastesRide = { model: h.vehicle, fittings: [], weapons: [], crew: 1 };
-  const stats = vehicleStats(ctx.data, ctx.rules.vehicles, ride);
-  const { aboard, foot } = driveWaves(pool, parked ? stats.crew : 0, driveOf(ctx, h));
+  const { ride, name, aboard, foot } = camped(ctx, h, pool, parked);
   if (pool === 0) return { waves: [] };
   const car = aboard > 0 ? riders(ctx, h.foes, { ...ride, crew: aboard }, 1, band) : [];
-  if (car[0]) car[0].name = stats.name;
+  if (car[0]) car[0].name = name;
+  const heavy = heavyCarried(ctx, h, pool, parked);
+  const lastArmed = aboard + (heavy?.count ?? 0);
   let from = aboard;
   const later = foot.map(({ round, count }) => {
-    const combatants = footFoes(ctx, h.foes, count, band, from);
+    const combatants = Array.from({ length: count }, (_, i) => from + i).flatMap((i) => {
+      const group = footFoes(ctx, h.foes, 1, band, i);
+      if (!heavy || i >= lastArmed) return group;
+      return group.map((c) => (c.spirit ? c : withHeavyWeapon(c, heavy.weapon)));
+    });
     from += count;
     return { round, combatants };
   });
