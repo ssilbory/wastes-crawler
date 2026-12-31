@@ -89,7 +89,8 @@ async function walkFleetGarage(page: Page) {
 }
 
 /** The garage's vehicles for sale with none kept, then bought by one operator who is towing one. */
-async function walkVehicleSale(page: Page) {
+export async function walkVehicleSale(page: Page): Promise<void> {
+  await openHeavyCampaign(page, 16);
   const open = async (change: string) => {
     await editWorld(page, change);
     await toScreen(page, /^Crew and rig/);
@@ -134,11 +135,15 @@ export async function walkCampaign(page: Page): Promise<void> {
     await expectNoScroll(page, 'the road log');
     await page.keyboard.press('Escape');
   }
-  await walkFleetGarage(page);
   await editWorld(page, 'w.crew.length = 6; w.enlisted.length = 6;');
   await toScreen(page, /^Crew and rig/);
   await expectNoScroll(page, 'the crew page with six');
-  await walkVehicleSale(page);
+}
+
+/** The garage with sixteen crew and three kept vehicles. */
+export async function walkGarage(page: Page): Promise<void> {
+  await openHeavyCampaign(page, 16);
+  await walkFleetGarage(page);
 }
 
 /** The sheets of a hacker with a full pack and of a caster with twelve spirits. */
