@@ -82,11 +82,21 @@ export async function walkMap(page: Page): Promise<void> {
     .getByRole('button', { name: 'Drive in…' })
     .click();
   const driveIn = page.getByRole('dialog', { name: 'Drive in' });
-  await expect(driveIn).toBeVisible();
+  await expect(driveIn).toContainText('Two of them carry anti-materiel rifles');
   await expectNoScroll(page, 'the Drive in card');
   await expect(driveIn.getByText(/the crew wins \d+%/)).toBeAttached({ timeout: 20_000 });
   await expectNoScroll(page, 'the Drive in card, its odds weighed');
   await page.keyboard.press('Escape');
+
+  // Driven in: the camp's encounter card, the longest there is.
+  await editWorld(
+    page,
+    "w.encounter = { entry: 0, count: 17, hostile: true, scouted: false, caught: true, raid: 'saltmen-fort' };",
+  );
+  const chase = page.getByRole('region', { name: 'Chase' });
+  await expect(chase).toContainText('Two of them carry anti-materiel rifles');
+  await expect(page.getByText(/the crew wins \d+%/).first()).toBeAttached({ timeout: 20_000 });
+  await expectNoScroll(page, 'a camp driven into');
 }
 
 const BOSS = `

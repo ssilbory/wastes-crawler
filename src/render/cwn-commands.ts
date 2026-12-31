@@ -58,6 +58,12 @@ function burstText({ damage, shock }: NonNullable<CombatWeapon['shockBurst']>, w
 export const targets = (b: Battle) =>
   b.combatants.filter((x) => x.side === 'enemy' && isUp(x) && !x.aboard);
 
+/** "Veteran Gang Bruiser 2 (close, anti-materiel rifle)": where a target is, and a heavy weapon. */
+export function targetLabel(c: Combatant): string {
+  const heavy = c.kind === 'npc' ? c.weapons.find((w) => w.heavy) : undefined;
+  return `${c.name} (${c.band}${heavy ? `, ${heavy.name.toLowerCase()}` : ''})`;
+}
+
 /** The dying on an operator's side, for first aid. */
 export const dyingOf = (b: Battle, c: Combatant) =>
   b.combatants.filter((x) => x.side === c.side && x.status === 'mortal');

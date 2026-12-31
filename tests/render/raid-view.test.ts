@@ -4,7 +4,7 @@ import { newWastesWorld } from '../../src/game/cwn/wastes/world.ts';
 import { driveInRows, driveLine, leadRows, raidDo } from '../../src/render/raid-view.ts';
 import { createRng } from '../../src/rules/rng.ts';
 import { scriptedThen } from '../helpers/scripted-rng.ts';
-import { byCamp, featuresOf, JACKALS, raiding } from '../game/cwn/crawl/raid-helpers.ts';
+import { byCamp, campOf, featuresOf, JACKALS, raiding } from '../game/cwn/crawl/raid-helpers.ts';
 import { limited } from '../game/cwn/wastes/drive-in-helpers.ts';
 import { ctx, kept, operator } from '../game/cwn/wastes/helpers.ts';
 import { away } from '../game/cwn/wastes/split-helpers.ts';
@@ -120,7 +120,7 @@ describe('driving into a camp', () => {
     expect(driveInRows(ctx, w)[0]?.detail).toMatch(/^At 12,9, with an APC parked and about /);
     w.encounter = { entry: 0, count: 19, hostile: true, scouted: false, caught: true };
     w.encounter.raid = 'saltmen-fort';
-    expect(raidDo(ctx, w)).toMatch(/in waves, the first of them in their APC\.$/);
+    expect(raidDo(ctx, w)).toMatch(/in waves, the first of them in their APC\. Two of them /);
   });
 
   it('says about how many come out where some stay back, as roughly as how many hold it', () => {
@@ -131,6 +131,38 @@ describe('driving into a camp', () => {
     expect(Math.abs(come - 6)).toBeLessThanOrEqual(1);
     w.hideouts[JACKALS] = { taken: false, defendersLeft: 6, ran: false };
     expect(told()).toHaveLength(1);
+  });
+
+  it('warns of the rifles that will be turned on the vehicles, as many as will be there', () => {
+    const w = beside();
+    const SAINTS = 'rust-saints-yard';
+    const { col, row } = campOf(SAINTS).hideout;
+    Object.assign(w, { position: { col, row }, leads: [SAINTS] });
+    const two = 'Two of them carry anti-materiel rifles, which punch through a vehicle’s armor.';
+    const one =
+      'One of them carries an anti-materiel rifle, which punches through a vehicle’s armor.';
+    const told = (count: number, by = ctx) => {
+      w.encounter = { entry: 0, count, hostile: true, scouted: false, caught: true };
+      w.encounter.raid = SAINTS;
+      const card = raidDo(by, w) as string;
+      w.encounter = null;
+      w.hideouts = { [SAINTS]: { taken: false, defendersLeft: count, ran: false } };
+      return [driveInRows(by, w)[0]?.detail as string, card];
+    };
+    for (const text of told(5)) expect(text.endsWith(`. ${two}`), text).toBe(true);
+    for (const text of told(2)) expect(text.endsWith(`. ${one}`), text).toBe(true);
+    // The last one left drives the car.
+    for (const text of told(1)) expect(text).not.toMatch(/rifle/);
+    const guns = (count: number) => {
+      const heavy = { weapon: 'hvy-machine-gun', count };
+      const maps = ctx.content.maps.map((m) => ({
+        ...m,
+        hideouts: m.hideouts.map((h) => (h.drive ? { ...h, drive: { ...h.drive, heavy } } : h)),
+      }));
+      return { ...ctx, content: { ...ctx.content, maps } };
+    };
+    expect(told(5, guns(3))[1]).toMatch(/3 of them carry hvy machine guns, which punch /);
+    expect(told(5, guns(1))[1]).toMatch(/One of them carries a hvy machine gun, which punches /);
   });
 
   it('names no one going in where nothing the group has can drive', () => {
@@ -184,7 +216,7 @@ describe('driving into a camp', () => {
     );
     w.encounter = { ...w.encounter, count: 13, raid: 'mallrats-hideout' };
     expect(raidDo(ctx, w)).toMatch(
-      /^come at the rig from the Mallrats' hideout in waves, the first of them in their car\.$/,
+      /^come at the rig from the Mallrats' hideout in waves, the first of them in their car\. Two of them carry /,
     );
   });
 });

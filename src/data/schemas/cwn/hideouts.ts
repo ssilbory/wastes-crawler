@@ -14,6 +14,8 @@ export const DriveSchema = z.strictObject({
   waveEvery: z.int().min(1),
   /** The most defenders who come out in one raid; all of them if not given. */
   out: z.int().min(1).optional(),
+  /** A heavy weapon, and how many of those on foot carry it, the first to come out first. */
+  heavy: z.strictObject({ weapon: IdSchema, count: z.int().min(1) }).optional(),
 });
 export type Drive = z.infer<typeof DriveSchema>;
 

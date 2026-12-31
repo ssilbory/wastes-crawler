@@ -90,6 +90,41 @@ export function npcCombatant(data: CwnData, npc: Npc, index: number, band: Band)
   };
 }
 
+/** A gun as the SRD lists it, at the hit bonus of whoever fires it. */
+const gunLine = (w: CwnWeapon, hit: number): CombatWeapon => ({
+  id: w.id,
+  name: w.name,
+  melee: false,
+  hit,
+  damage: w.damage as CombatWeapon['damage'],
+  damageBonus: 0,
+  shockBonus: 0,
+  shock: null,
+  trauma: w.trauma,
+  traumaBonus: 0,
+  vsMachines: w.vsMachines,
+  heavy: w.category === 'heavy' || w.category === 'vehicle',
+  mounted: false,
+  nonLethal: w.nonLethal,
+  range: w.range,
+  twoHanded: twoHandedGun(w),
+  burst: w.burst,
+  ...suppressing(w),
+  magazine: w.magazine,
+  loaded: w.magazine,
+  quickReload: w.quickReload,
+});
+
+/**
+ * A foe with a heavy weapon besides its own (Sam's call: Vehicle raids), at its bonus to shoot, or
+ * to attack if it has no other. It's dug in, so fires from a rest, at the weapon's full numbers
+ * (vendor/cwn-srd/ 3.4.4 "¶").
+ */
+export const withHeavyWeapon = (foe: Combatant, weapon: CwnWeapon): Combatant => ({
+  ...foe,
+  weapons: [gunLine(weapon, foe.gunnery), ...foe.weapons],
+});
+
 /**
  * An NPC riding with the crew: unarmed, and, being named, mortally wounded at 0 HP like an operator
  * (2.5.1.1). Their skill bonus is for getting clear of a vehicle (2.3.2).
@@ -191,29 +226,7 @@ export function machineCombatant(
     weapons: [
       ...machine.weapons
         .map((id) => data.weapons.find((w) => w.id === id) as CwnWeapon)
-        .map((w) => ({
-          id: w.id,
-          name: w.name,
-          melee: false,
-          hit,
-          damage: w.damage as CombatWeapon['damage'],
-          damageBonus: 0,
-          shockBonus: 0,
-          shock: null,
-          trauma: w.trauma,
-          traumaBonus: 0,
-          vsMachines: w.vsMachines,
-          heavy: w.category === 'heavy' || w.category === 'vehicle',
-          mounted: false,
-          nonLethal: w.nonLethal,
-          range: w.range,
-          twoHanded: false,
-          burst: w.burst,
-          ...suppressing(w),
-          magazine: w.magazine,
-          loaded: w.magazine,
-          quickReload: false,
-        })),
+        .map((w) => ({ ...gunLine(w, hit), twoHanded: false, quickReload: false })),
       ...(machine.melee ? [machineMelee(machine.melee, hit)] : []),
     ],
     attacksPerAction: 1,

@@ -108,6 +108,58 @@ describe('the camps check', () => {
     ]);
   });
 
+  it('flags heavy weapons no one could turn on a vehicle, or that everyone would carry', () => {
+    const drive = { aboard: 1, waveSize: 2, waveEvery: 2 };
+    const heavy = (weapon: string, count = 1) => ({ ...drive, heavy: { weapon, count } });
+    const problemsWith = (own: Hideout['drive']) =>
+      hideoutProblems(
+        cwn,
+        withCamps(first.hideouts.map((h) => (h.id === camp.id ? { ...h, drive: own } : h))),
+        crawl,
+      );
+    const at = `${first.id}/${camp.id}`;
+    expect(problemsWith(heavy('anti-materiel-rifle', camp.defenders - 1))).toEqual([]);
+    expect(problemsWith(heavy('blunderbuss'))).toEqual([`${at}: unknown heavy weapon blunderbuss`]);
+    expect(problemsWith(heavy('rifle'))).toEqual([
+      `${at}: rifle isn't a heavy weapon`,
+      `${at}: rifle isn't made to hurt vehicles`,
+    ]);
+    expect(problemsWith(heavy('grnd-launcher'))).toEqual([
+      `${at}: grnd-launcher has no damage or range to shoot`,
+      `${at}: grnd-launcher isn't made to hurt vehicles`,
+    ]);
+    const everyone = `${at}: everyone who comes out would carry the anti-materiel-rifle`;
+    expect(problemsWith(heavy('anti-materiel-rifle', camp.defenders))).toEqual([everyone]);
+    expect(problemsWith({ ...heavy('anti-materiel-rifle', 4), out: 4 })).toEqual([everyone]);
+  });
+
+  it('checks each depth’s own heavy weapons against the camps that go by them', () => {
+    const armed = (count: number) => ({
+      aboard: 1,
+      waveSize: 2,
+      waveEvery: 2,
+      heavy: { weapon: 'anti-materiel-rifle', count },
+    });
+    const plain = w.raids.drive.plain.map((d, depth) => (depth === 0 ? armed(50) : d));
+    const raids = { ...w.raids, drive: { plain, magic: [armed(50)] } };
+    // Every shipped camp has its own numbers, so no one goes by these.
+    expect(hideoutProblems(cwn, { ...w, raids }, crawl)).toEqual([]);
+    const maps = w.maps.map((m) => ({
+      ...m,
+      hideouts: m.hideouts.map((h) => ({ ...h, drive: undefined })),
+    }));
+    const over = 'everyone who comes out would carry the anti-materiel-rifle';
+    expect(hideoutProblems(cwn, { ...w, raids, maps }, crawl)).toEqual([
+      `raids/plain/0: ${over}`,
+      `raids/magic/0: ${over}`,
+    ]);
+    const bad = { ...armed(1), heavy: { weapon: 'blunderbuss', count: 1 } };
+    const unknown = { ...w.raids, drive: { plain: [bad], magic: w.raids.drive.magic } };
+    expect(hideoutProblems(cwn, { ...w, raids: unknown }, crawl)).toEqual([
+      'raids/plain/0: unknown heavy weapon blunderbuss',
+    ]);
+  });
+
   it('counts goods at the trade post’s price, and components and cyber as nothing', () => {
     const rifle = cwn.weapons.find((x) => (x.cost ?? 0) > 0) as { id: string; cost: number };
     expect(

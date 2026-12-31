@@ -1840,7 +1840,13 @@
           },
           "defenders": 9,
           "vehicle": "motorcycle",
-          "drive": { "aboard": 1, "waveSize": 2, "waveEvery": 3 },
+          "drive": {
+            "aboard": 1,
+            "waveSize": 1,
+            "waveEvery": 2,
+            "out": 8,
+            "heavy": { "weapon": "anti-materiel-rifle", "count": 2 }
+          },
           "lead": 100,
           "loot": {
             "bullets": {
@@ -1963,7 +1969,13 @@
           },
           "defenders": 9,
           "vehicle": "car",
-          "drive": { "aboard": 5, "waveSize": 1, "waveEvery": 2 },
+          "drive": {
+            "aboard": 5,
+            "waveSize": 1,
+            "waveEvery": 4,
+            "out": 7,
+            "heavy": { "weapon": "anti-materiel-rifle", "count": 2 }
+          },
           "lead": 100,
           "loot": {
             "bullets": {
@@ -2086,7 +2098,12 @@
           },
           "defenders": 9,
           "vehicle": "car",
-          "drive": { "aboard": 1, "waveSize": 4, "waveEvery": 2 },
+          "drive": {
+            "aboard": 1,
+            "waveSize": 3,
+            "waveEvery": 2,
+            "heavy": { "weapon": "anti-materiel-rifle", "count": 2 }
+          },
           "lead": 100,
           "loot": {
             "bullets": {
@@ -3174,7 +3191,12 @@
           },
           "defenders": 10,
           "vehicle": "car",
-          "drive": { "aboard": 4, "waveSize": 2, "waveEvery": 2 },
+          "drive": {
+            "aboard": 4,
+            "waveSize": 1,
+            "waveEvery": 2,
+            "heavy": { "weapon": "anti-materiel-rifle", "count": 2 }
+          },
           "lead": 200,
           "loot": {
             "bullets": {
@@ -3297,7 +3319,13 @@
           },
           "defenders": 10,
           "vehicle": "truck",
-          "drive": { "aboard": 2, "waveSize": 2, "waveEvery": 4, "out": 7 },
+          "drive": {
+            "aboard": 2,
+            "waveSize": 1,
+            "waveEvery": 4,
+            "out": 5,
+            "heavy": { "weapon": "anti-materiel-rifle", "count": 2 }
+          },
           "lead": 200,
           "loot": {
             "bullets": {
@@ -3420,7 +3448,12 @@
           },
           "defenders": 10,
           "vehicle": "car",
-          "drive": { "aboard": 4, "waveSize": 2, "waveEvery": 2 },
+          "drive": {
+            "aboard": 4,
+            "waveSize": 1,
+            "waveEvery": 2,
+            "heavy": { "weapon": "anti-materiel-rifle", "count": 2 }
+          },
           "lead": 200,
           "loot": {
             "bullets": {
@@ -4547,7 +4580,13 @@
           },
           "defenders": 14,
           "vehicle": "truck",
-          "drive": { "aboard": 2, "waveSize": 2, "waveEvery": 3, "out": 10 },
+          "drive": {
+            "aboard": 2,
+            "waveSize": 2,
+            "waveEvery": 4,
+            "out": 8,
+            "heavy": { "weapon": "anti-materiel-rifle", "count": 2 }
+          },
           "lead": 300,
           "loot": {
             "bullets": {
@@ -4674,7 +4713,13 @@
           },
           "defenders": 14,
           "vehicle": "truck",
-          "drive": { "aboard": 2, "waveSize": 2, "waveEvery": 3, "out": 10 },
+          "drive": {
+            "aboard": 2,
+            "waveSize": 2,
+            "waveEvery": 4,
+            "out": 8,
+            "heavy": { "weapon": "anti-materiel-rifle", "count": 2 }
+          },
           "lead": 300,
           "loot": {
             "bullets": {
@@ -4801,7 +4846,12 @@
           },
           "defenders": 14,
           "vehicle": "apc",
-          "drive": { "aboard": 6, "waveSize": 6, "waveEvery": 3 },
+          "drive": {
+            "aboard": 6,
+            "waveSize": 3,
+            "waveEvery": 2,
+            "heavy": { "weapon": "anti-materiel-rifle", "count": 2 }
+          },
           "lead": 300,
           "loot": {
             "bullets": {

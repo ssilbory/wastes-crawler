@@ -1,13 +1,15 @@
 // Raider camps in words: leads, the drive to the rig, and driving in (rules-adaptation.md).
 import type { Hideout, WastesWorld } from '../data/schemas/cwn/index.ts';
 import { campsInReach, driveInCost, driveInProblem } from '../game/cwn/wastes/drive-in.ts';
+import { midSentence } from '../game/cwn/wastes/chassis.ts';
 import { rigFights } from '../game/cwn/wastes/party-side.ts';
 import { fightVehicles } from './fleet-view.ts';
 import { rideNeeds } from '../game/cwn/wastes/ride-home.ts';
 import { raidedCamp } from '../game/cwn/wastes/meetings.ts';
-import { drivePlan } from '../game/cwn/wastes/vehicle-raid.ts';
+import { drivePlan, heavyCarried } from '../game/cwn/wastes/vehicle-raid.ts';
 import {
   campName,
+  comingOut,
   comingTold,
   defendersTold,
   hideoutState,
@@ -82,6 +84,18 @@ export function leadRows(ctx: WastesContext, w: WastesWorld): LeadRow[] {
   });
 }
 
+/** " Two of them carry anti-materiel rifles, which punch through a vehicle’s armor.", or nothing. */
+function heavyLine(ctx: WastesContext, w: WastesWorld, h: Hideout, pool: number): string {
+  const heavy = heavyCarried(ctx, h, pool, vehicleLeft(hideoutState(w, h)));
+  if (!heavy) return '';
+  const gun = midSentence(heavy.weapon.name);
+  const carry =
+    heavy.count === 1
+      ? `One of them carries ${/^[aeiou]/.test(gun) ? 'an' : 'a'} ${gun}, which punches`
+      : `${heavy.count === 2 ? 'Two' : heavy.count} of them carry ${gun}s, which punch`;
+  return ` ${carry} through a vehicle’s armor.`;
+}
+
 /** What a camp driven into does, on the encounter card, or null for a meeting on the road. */
 export function raidDo(ctx: WastesContext, w: WastesWorld): string | null {
   const enc = w.encounter;
@@ -92,13 +106,14 @@ export function raidDo(ctx: WastesContext, w: WastesWorld): string | null {
   const first = parked ? `, the first of them in their ${vehicle}` : '';
   const { waves } = drivePlan(ctx, camp, enc.count, 'close', parked);
   const how = waves.length > 1 ? 'in waves' : 'all at once';
-  return `come at the ${w.away ? 'party' : 'rig'} from ${campName(camp)} ${how}${first}.`;
+  const heavy = heavyLine(ctx, w, camp, enc.count);
+  return `come at the ${w.away ? 'party' : 'rig'} from ${campName(camp)} ${how}${first}.${heavy}`;
 }
 
 export interface DriveInRow {
   key: string;
   name: string;
-  /** Where it is, what's parked there, and about how many hold it and come out. */
+  /** Where it is, what's parked there, about how many hold it and come out, and their rifles. */
   detail: string;
   /** Which of the crew's vehicles go in, or null when none can. */
   who: string | null;
@@ -125,7 +140,7 @@ export function driveInRows(ctx: WastesContext, w: WastesWorld): DriveInRow[] {
     return {
       key: h.id,
       name: h.name,
-      detail: `${campDetail(ctx, w, h)} ${come}`,
+      detail: `${campDetail(ctx, w, h)} ${come}${heavyLine(ctx, w, h, comingOut(ctx, w, h))}`,
       who: fightVehicles(ctx, w) ?? (rigFights(w) ? 'The rig goes in alone.' : null),
       cost: why ? null : costLine(ctx, w, h),
       problem: why && sentence(why),

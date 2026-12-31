@@ -1,7 +1,13 @@
 import { castWhyNot } from '../../game/cwn/combat/casting.ts';
 import type { Action } from '../../game/cwn/combat/actions.ts';
 import type { Battle, Combatant } from '../../game/cwn/combat/types.ts';
-import { dyingOf, targets, type Command, type Weapon } from '../../render/cwn-commands.ts';
+import {
+  dyingOf,
+  targetLabel,
+  targets,
+  type Command,
+  type Weapon,
+} from '../../render/cwn-commands.ts';
 import { canHack } from '../../render/cwn-hacking.ts';
 import { Select } from '../builder/Field.tsx';
 import { panelProps, Tabs } from '../tabs.tsx';
@@ -94,7 +100,7 @@ export function BattleOrders(props: {
           <Select
             label="Target"
             value={props.target?.id ?? ''}
-            options={targets(b).map((f) => ({ value: f.id, label: `${f.name} (${f.band})` }))}
+            options={targets(b).map((f) => ({ value: f.id, label: targetLabel(f) }))}
             onChange={props.onTarget}
           />
         )}
