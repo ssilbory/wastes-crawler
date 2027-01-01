@@ -3,7 +3,7 @@ import { buyLead } from '../../game/cwn/wastes/hideouts.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { leadRows } from '../../render/raid-view.ts';
 import type { Rng } from '../../rules/rng.ts';
-import { ListDetail } from './ListDetail.tsx';
+import { ListDetail } from '../ListDetail.tsx';
 
 /** Leads to the raider camps on this map, bought in bullets and then scrap (Sam's calls, Raider camps). */
 export function CampLeadsPanel(props: {

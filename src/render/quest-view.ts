@@ -136,15 +136,18 @@ export function questStatus(w: World, data: GameData, id: string): string {
   if (st.status === 'done') return 'Done.';
   if (st.status === 'failed') return 'Failed.';
   if (st.status === 'ready') return `Done: return to ${payerPlace(data, q)} for the reward.`;
-  return `${currentStep(w, data, id)?.text ?? ''}${deadlineText(q.deadlineDays, w.day - st.acceptedDay)}`;
+  const left = questDeadline(w, data, id);
+  return `${currentStep(w, data, id)?.text ?? ''}${left ? ` ${left}.` : ''}`;
 }
 
 /**
- * Days left on a quest: it fails at the end of the day the count reaches 0, so that day reads as
- * the last (Sam's call, docs/rules-adaptation.md, Quests).
+ * Days left on a taken quest, or null without a limit: it fails at the end of the day the count
+ * reaches 0, so that day reads as the last (Sam's call, docs/rules-adaptation.md, Quests).
  */
-function deadlineText(deadlineDays: number | undefined, spent: number): string {
-  if (deadlineDays === undefined) return '';
-  const left = deadlineDays - spent;
-  return left <= 0 ? ' Last day.' : ` ${left} ${left === 1 ? 'day' : 'days'} left.`;
+export function questDeadline(w: World, data: GameData, id: string): string | null {
+  const { deadlineDays } = questOf(data, id);
+  const st = w.quests[id];
+  if (deadlineDays === undefined || !st) return null;
+  const left = deadlineDays - (w.day - st.acceptedDay);
+  return left <= 0 ? 'Last day' : `${left} ${left === 1 ? 'day' : 'days'} left`;
 }

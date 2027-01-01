@@ -1,7 +1,7 @@
 import type { WastesWorld } from '../../data/schemas/cwn/index.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { upkeepView } from '../../render/mod-view.ts';
-import { ListDetail } from './ListDetail.tsx';
+import { ListDetail } from '../ListDetail.tsx';
 import './mod-bench.css';
 
 /** Who keeps up the crew's mods and how many more they could, and what's lapsed (CWN 2.8.3). */

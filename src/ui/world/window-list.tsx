@@ -16,6 +16,7 @@ import { MountsPanel } from './MountsPanel.tsx';
 import { NecromancyPanel } from './NecromancyPanel.tsx';
 import { NpcPanel } from './NpcPanel.tsx';
 import { PactPanel } from './PactPanel.tsx';
+import { PanelPages } from './PanelPages.tsx';
 import type { PartyScreen } from './PartyButtons.tsx';
 import { PotionPanel } from './PotionPanel.tsx';
 import { ProjectsPanel } from './ProjectsPanel.tsx';
@@ -55,10 +56,9 @@ function Idle(props: { world: World; kind: IdleKind; label: string }) {
   const line = idleLine(props.world, data, props.kind);
   if (!line) return null;
   return (
-    <section class="panel" aria-label={props.label}>
-      <h3>{props.label}</h3>
+    <PanelPages label={props.label}>
       <p class="hint">{line}</p>
-    </section>
+    </PanelPages>
   );
 }
 
@@ -225,8 +225,7 @@ export const WINDOWS: {
     label: 'Save',
     on: ALL,
     body: (p) => (
-      <section class="panel" aria-label="Save">
-        <h3>Save</h3>
+      <PanelPages label="Save">
         <p class="hint">The game saves itself in this browser after every step.</p>
         <div class="actions">
           <button type="button" class="secondary" onClick={p.onExport}>
@@ -238,7 +237,7 @@ export const WINDOWS: {
             </ConfirmButton>
           )}
         </div>
-      </section>
+      </PanelPages>
     ),
   },
 ];

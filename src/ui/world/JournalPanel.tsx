@@ -6,39 +6,40 @@ import { data } from '../builder/data.ts';
 import { LogWindow } from '../LogWindow.tsx';
 import { Popup } from '../Popup.tsx';
 
+/** Where the warlord to go for next holds out, or that all have fallen; null where there are none. */
+function warlordLead(w: World): string | null {
+  const warlords = warlordViews(w, data);
+  if (warlords.length === 0) return null;
+  const lead = warlords.find((lord) => !lord.fallen);
+  return lead
+    ? `${lead.name} holds ${lead.stronghold} in ${lead.map}. Defeat the warlord there to scatter their warband.`
+    : 'All the Wastes warlords have fallen.';
+}
+
+/** Opens the journal; the screen holds whether it is open, so it stays so as its bar changes. */
+export function JournalButton(props: { onOpen: () => void }) {
+  return (
+    <button type="button" class="exploration-journal" aria-haspopup="dialog" onClick={props.onOpen}>
+      Journal
+    </button>
+  );
+}
+
+/** The whole journey log over a game screen, with the warlord to go for next. */
+export function JourneyLog(props: { world: World; onClose: () => void }) {
+  return <FullLog log={props.world.log} lead={warlordLead(props.world)} onClose={props.onClose} />;
+}
+
 /**
  * The journey log, newest line first, so it reads from the top of its scrolling strip. A screen
  * reader hears each new line as it lands: lines are keyed by their place in the whole log, so the
  * ones already shown stay put as the window slides. Full log opens the whole of it, to search.
  */
-export function JournalPanel(props: { world: World; lines?: number; compact?: boolean }) {
-  const warlords = warlordViews(props.world, data);
-  const lead = warlords.find((lord) => !lord.fallen);
+export function JournalPanel(props: { world: World; lines: number }) {
+  const lead = warlordLead(props.world);
   const log = props.world.log;
-  const first = Math.max(0, log.length - (props.lines ?? 60));
+  const first = Math.max(0, log.length - props.lines);
   const [full, setFull] = useState(false);
-  if (props.compact) {
-    return (
-      <>
-        <button type="button" class="exploration-journal" onClick={() => setFull(true)}>
-          Journal
-        </button>
-        {full && (
-          <FullLog
-            log={log}
-            lead={
-              warlords.length === 0
-                ? undefined
-                : lead
-                  ? `${lead.name} holds ${lead.stronghold} in ${lead.map}. Defeat the warlord there to scatter their warband.`
-                  : 'All the Wastes warlords have fallen.'
-            }
-            onClose={() => setFull(false)}
-          />
-        )}
-      </>
-    );
-  }
   return (
     <>
       <section class="panel log" aria-label="Journey log">
@@ -48,12 +49,10 @@ export function JournalPanel(props: { world: World; lines?: number; compact?: bo
             Full log
           </button>
         </div>
-        {warlords.length > 0 && (
+        {lead && (
           <p aria-label="Campaign lead">
             <strong>Warlord lead. </strong>
-            {lead
-              ? `${lead.name} holds ${lead.stronghold} in ${lead.map}. Defeat the warlord there to scatter their warband.`
-              : 'All the Wastes warlords have fallen.'}
+            {lead}
           </p>
         )}
         <ol role="log" aria-live="polite">
@@ -70,11 +69,7 @@ export function JournalPanel(props: { world: World; lines?: number; compact?: bo
 }
 
 /** The whole journey log, newest first, narrowed by a filter and a search. */
-function FullLog(props: {
-  log: readonly string[];
-  lead?: string | undefined;
-  onClose: () => void;
-}) {
+function FullLog(props: { log: readonly string[]; lead?: string | null; onClose: () => void }) {
   const [filter, setFilter] = useState<LogFilter>('all');
   const [text, setText] = useState('');
   const lines = filterLog(props.log, filter, text);

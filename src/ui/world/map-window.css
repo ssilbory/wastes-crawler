@@ -6,12 +6,98 @@
   border-radius: 0;
 }
 
-.map-window .pop-out-card .panel {
-  border-color: var(--accent);
+/* As tall as it needs, and past that its panel turns by pages. */
+.map-window > .pop-out-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  & > [data-window]:not([hidden]) {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  & .panel {
+    border-color: var(--accent);
+  }
+}
+
+.map-window > .pop-out-card:has(> [data-window='mounts']:not([hidden])) {
+  width: min(46rem, 100%);
+}
+
+[data-window='mounts'] > .mounts-panel {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* A list takes all the height there is, so it doesn't change with the row picked. */
+.map-window > .pop-out-card:has(> [data-window]:not([hidden]) > .panel-list) {
+  width: min(56rem, 100%);
+  height: 100%;
+
+  & > [data-window]:not([hidden]) {
+    flex: 1 1 0;
+  }
+}
+
+.panel-pages.panel-list {
+  flex: 1 1 0;
+}
+
+.panel-list-note {
+  margin-left: 8px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+/* A quest to abandon is not the choice the window waits on. */
+.panel-list .list-detail-actions > .secondary:first-child {
+  color: var(--muted);
+  font-weight: 400;
+  background: transparent;
+  box-shadow: none;
+}
+
+.pager-row .gone {
+  opacity: 0.6;
 }
 
 .map-window-foot {
   display: flex;
+  flex: none;
   justify-content: flex-end;
   margin-top: 8px;
+}
+
+/* On a small screen it takes the whole window, with Close beside the heading. */
+@media (max-width: 760px), (max-height: 600px) {
+  .pop-out.map-window {
+    padding: 4px;
+  }
+
+  .map-window .panel {
+    padding: 6px 8px;
+  }
+
+  .map-window .panel > :is(h2, h3):first-child {
+    min-height: 44px;
+    margin-bottom: 2px;
+    padding-right: 5rem;
+  }
+
+  /* A phone held upright gives the longer texts more of its height than the list. */
+  .panel-list .list-detail.over {
+    grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .map-window-foot {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    margin: 0;
+  }
 }

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { editWorld, pickRow } from './campaign-saves.ts';
+import { editWorld } from './campaign-saves.ts';
+import { pickRow } from './rows.ts';
 import { seedRoster, TWELVE } from './chrome-fighters.ts';
 import { hereAction } from './chrome-wastes-world.ts';
 

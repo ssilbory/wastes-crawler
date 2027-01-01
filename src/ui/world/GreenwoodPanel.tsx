@@ -5,6 +5,7 @@ import type { World } from '../../game/world/types.ts';
 import { greenwoodView } from '../../render/greenwood-view.ts';
 import { data } from '../builder/data.ts';
 import { spellName } from '../builder/MagicStep.tsx';
+import { PanelPages } from './PanelPages.tsx';
 
 /** Rouse the Sapling and Call the Elder Tree for the party's Elementalists. */
 export function GreenwoodPanel(props: { world: World; onChange: () => void }) {
@@ -18,8 +19,7 @@ export function GreenwoodPanel(props: { world: World; onChange: () => void }) {
     props.onChange();
   };
   return (
-    <section class="panel" aria-label="Greenwood">
-      <h3>Greenwood</h3>
+    <PanelPages label="Greenwood" message={message}>
       {casters.map((c) => (
         <div key={c.id} class="parley" role="group" aria-label={c.name}>
           <p>
@@ -43,7 +43,6 @@ export function GreenwoodPanel(props: { world: World; onChange: () => void }) {
           ))}
         </div>
       ))}
-      {message && <p class="bump">{message}</p>}
-    </section>
+    </PanelPages>
   );
 }

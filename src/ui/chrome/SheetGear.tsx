@@ -6,7 +6,7 @@ import { gearRows } from '../../render/sheet-rows.ts';
 import type { Act } from './CharacterDialog.tsx';
 import { dollars, wastesCtx as ctx } from './data.ts';
 import { InventoryTile, itemIcon } from './InventoryTile.tsx';
-import { ListDetail, lines } from './ListDetail.tsx';
+import { ListDetail, lines } from '../ListDetail.tsx';
 
 /** What an operator wears, has plugged in, and carries. */
 export function SheetGear(props: { operator: Operator; world: WastesWorld; act: Act }) {

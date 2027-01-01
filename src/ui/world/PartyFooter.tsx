@@ -5,14 +5,13 @@ import { PartyPanel } from './PartyPanel.tsx';
 
 /** The least height the dungeon view keeps before the party gives way to it, in pixels. */
 const LEAST_VIEW = 80;
-/** The most of the window the party takes beside an encounter's choices. */
-const MOST_BY_ENCOUNTER = 0.24;
+/** The most of the window the party takes beside a card that waits for an answer. */
+const MOST_BY_CARD = 0.24;
 
 /** Whether the party's full cards leave the rest of the screen too little room. */
 function crowded(footer: HTMLElement, screen: HTMLElement): boolean {
   if (!matchMedia(`${PHONE}, ${PHONE_LANDSCAPE}`).matches) return false;
-  if (screen.querySelector('.encounter'))
-    return footer.offsetHeight > innerHeight * MOST_BY_ENCOUNTER;
+  if (screen.querySelector('.paged-card')) return footer.offsetHeight > innerHeight * MOST_BY_CARD;
   const view = screen.querySelector<HTMLElement>('.dungeon-main');
   return (
     screen.scrollHeight > screen.clientHeight + 1 || (!!view && view.offsetHeight < LEAST_VIEW)

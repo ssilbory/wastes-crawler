@@ -4,7 +4,7 @@ import { campName } from '../../game/cwn/wastes/hideouts.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { driveInRows } from '../../render/raid-view.ts';
 import type { Rng } from '../../rules/rng.ts';
-import { PagedCard } from './PagedCard.tsx';
+import { PagedCard } from '../PagedCard.tsx';
 import { ThreatLines } from './ThreatLines.tsx';
 import { useWastesThreat } from './useWastesThreat.ts';
 

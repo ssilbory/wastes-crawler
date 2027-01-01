@@ -4,6 +4,7 @@ import type { Member, World } from '../../game/world/types.ts';
 import { potionView, usable } from '../../render/potion-view.ts';
 import { data } from '../builder/data.ts';
 import { TabulaRasaDialog } from './TabulaRasaDialog.tsx';
+import { PanelPages } from './PanelPages.tsx';
 
 /**
  * Potions out of combat: drink one or give it to another member (docs/rules-adaptation.md). Tabula
@@ -21,8 +22,7 @@ export function PotionPanel(props: { world: World; onChange: () => void }) {
   if (lines.length === 0) return null;
   return (
     <>
-      <section class="panel" aria-label="Potions">
-        <h3>Potions</h3>
+      <PanelPages label="Potions" message={message}>
         {lines.map((l) => (
           <div
             key={`${l.holder.id}/${l.potion.id}`}
@@ -70,8 +70,7 @@ export function PotionPanel(props: { world: World; onChange: () => void }) {
               ))}
           </div>
         ))}
-        {message && <p class="bump">{message}</p>}
-      </section>
+      </PanelPages>
       {slate && (
         <TabulaRasaDialog
           world={w}

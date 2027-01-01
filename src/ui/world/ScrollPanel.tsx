@@ -3,6 +3,7 @@ import { heldSpell } from '../../game/character/spell-items.ts';
 import { outsideScrolls, unrollScroll } from '../../game/world/scroll-reading.ts';
 import type { World } from '../../game/world/types.ts';
 import { data } from '../builder/data.ts';
+import { PanelPages } from './PanelPages.tsx';
 
 /**
  * Scrolls of spells cast outside fights (docs/rules-adaptation.md, Scrolls outside fights): read
@@ -17,15 +18,14 @@ export function ScrollPanel(props: { world: World; onChange: () => void }) {
   const scrolls = able.flatMap((m) => outsideScrolls(data, m).map((s) => ({ m, ...s })));
   if (held.length === 0 && scrolls.length === 0) return null;
   return (
-    <section class="panel" aria-label="Scrolls">
-      <h3>Scrolls</h3>
+    <PanelPages label="Scrolls" message={message}>
       {held.map((m) => (
         <p key={m.id} class="hint">
           {m.character.name} holds {heldSpell(data, (m.unrolled as { spell: string }).spell).name},
           read from a scroll, until the quarter ends.
         </p>
       ))}
-      <div class="actions">
+      <div class="button-lines">
         {scrolls.map(({ m, item, spell }) => (
           <button
             key={`${m.id}/${item}`}
@@ -40,7 +40,6 @@ export function ScrollPanel(props: { world: World; onChange: () => void }) {
           </button>
         ))}
       </div>
-      {message && <p class="bump">{message}</p>}
-    </section>
+    </PanelPages>
   );
 }

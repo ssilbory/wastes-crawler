@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { openTab, pickRow } from './campaign-saves.ts';
+import { openTab } from './campaign-saves.ts';
+import { pickRow } from './rows.ts';
 
 const pixels = (canvas: Locator) => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
 

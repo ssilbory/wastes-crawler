@@ -8,8 +8,8 @@ import { PopOut } from '../world/PopOut.tsx';
 import { CrawlActions, type CrawlPopup } from './CrawlActions.tsx';
 import { CrawlMap, crawlWindow, MapKey } from './CrawlMap.tsx';
 import { JackInPanel } from './JackInPanel.tsx';
-import { lines } from './ListDetail.tsx';
-import { PagedCard } from './PagedCard.tsx';
+import { lines } from '../ListDetail.tsx';
+import { PagedCard } from '../PagedCard.tsx';
 
 /** The cards over the crawl, one at a time: its map, the network, the notes, and the actions. */
 export function CrawlPopups(props: {

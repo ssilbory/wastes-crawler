@@ -11,6 +11,7 @@ import { necromancyView } from '../../render/necromancy-view.ts';
 import { data } from '../builder/data.ts';
 import { Boneshaping } from './Boneshaping.tsx';
 import { SkullQuery } from './SkullQuery.tsx';
+import { PanelPages } from './PanelPages.tsx';
 
 /**
  * Raise Corpse, Raise Grave Knight, Command the Dead, Query the Skull, and Boneshaper for the
@@ -27,8 +28,7 @@ export function NecromancyPanel(props: { world: World; onChange: () => void }) {
     props.onChange();
   };
   return (
-    <section class="panel" aria-label="Necromancy">
-      <h3>Necromancy</h3>
+    <PanelPages label="Necromancy" message={message}>
       <p class="hint">
         {view.corpses === 0
           ? 'No corpses lie here.'
@@ -78,7 +78,6 @@ export function NecromancyPanel(props: { world: World; onChange: () => void }) {
           <Boneshaping world={w} caster={c} run={run} />
         </div>
       ))}
-      {message && <p class="bump">{message}</p>}
-    </section>
+    </PanelPages>
   );
 }

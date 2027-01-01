@@ -14,6 +14,7 @@ import { companionsView, type BeastmasterView } from '../../render/companions-vi
 import { data } from '../builder/data.ts';
 import { ConfirmButton } from '../confirm.tsx';
 import { HintButton } from '../hint.tsx';
+import { PanelPages } from './PanelPages.tsx';
 
 const CHOSEN =
   "The only companion this Beastmaster will ever bind; it can't truly die while they live, and shares their vitality and mind.";
@@ -171,12 +172,10 @@ export function CompanionsPanel(props: { world: World; onChange: () => void }) {
     props.onChange();
   };
   return (
-    <section class="panel" aria-label="Companions">
-      <h3>Companions</h3>
+    <PanelPages label="Companions" message={message}>
       {views.map((v) => (
         <Beastmaster key={v.id} world={w} view={v} run={run} />
       ))}
-      {message && <p class="bump">{message}</p>}
-    </section>
+    </PanelPages>
   );
 }

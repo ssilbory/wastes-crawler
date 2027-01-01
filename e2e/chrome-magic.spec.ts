@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { give, more, pass, stopClock } from './chrome-turns.ts';
-import { openTab, pickRow } from './campaign-saves.ts';
+import { openTab } from './campaign-saves.ts';
+import { pickRow } from './rows.ts';
 import { checkStreetMotion } from './street-life.ts';
 
 // Chrome Wastes magic (phases 8a to 8g): the Graced, spells, summoning, magic items, the magical

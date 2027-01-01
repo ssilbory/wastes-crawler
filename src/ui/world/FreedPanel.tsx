@@ -8,7 +8,7 @@ import { townName } from '../../render/quest-view.ts';
 import { data } from '../builder/data.ts';
 import { ConfirmButton } from '../confirm.tsx';
 import { parting, role } from './NpcPanel.tsx';
-import { PopOut } from './PopOut.tsx';
+import { PagedCard } from '../PagedCard.tsx';
 
 /** Whether a freed captive waits on room in the party, once the encounter is over. */
 export const freedOpen = (w: World): boolean => !w.encounter && w.freedCaptive !== null;
@@ -29,51 +29,53 @@ export function FreedPopOut(props: { world: World; onChange: () => void }) {
     props.onChange();
   };
   return (
-    <PopOut label="A freed captive" modal>
-      <section class="panel" aria-label="A freed captive">
-        <h3>{name} is free</h3>
-        <p>
-          {name} would travel with the party to {townName(data, c.destination)}, but it has no room
-          for another NPC.
-        </p>
-        {npcRoom(w, false) ? (
-          <div class="actions">
-            <button type="button" onClick={() => run(() => takeFreed(w, data))}>
-              Take them along
-            </button>
-          </div>
-        ) : (
-          <ul class="tavern-list">
-            {w.npcs.map((n) => (
-              <li key={n.id}>
-                <span>
-                  <strong>{n.name}</strong> {role(w, n)}
-                </span>
-                <ConfirmButton
-                  label={`${parting(n)} ${n.name} to make room`}
-                  confirm={`${parting(n)} for good`}
-                  onConfirm={() => run(() => makeRoomForFreed(w, data, n.id))}
-                >
-                  {parting(n)} to make room
-                </ConfirmButton>
-              </li>
-            ))}
-          </ul>
-        )}
+    <PagedCard
+      class="panel"
+      label="A freed captive"
+      heading={`${name} is free`}
+      alert={message}
+      follow
+      foot={
+        <button
+          type="button"
+          class="secondary"
+          onClick={() => {
+            partWithFreed(w, data);
+            props.onChange();
+          }}
+        >
+          Let them go their own way
+        </button>
+      }
+    >
+      <p>
+        {name} would travel with the party to {townName(data, c.destination)}, but it has no room
+        for another NPC.
+      </p>
+      {npcRoom(w, false) ? (
         <div class="actions">
-          <button
-            type="button"
-            class="secondary"
-            onClick={() => {
-              partWithFreed(w, data);
-              props.onChange();
-            }}
-          >
-            Let them go their own way
+          <button type="button" onClick={() => run(() => takeFreed(w, data))}>
+            Take them along
           </button>
         </div>
-        {message && <p class="hint">{message}</p>}
-      </section>
-    </PopOut>
+      ) : (
+        <ul class="tavern-list">
+          {w.npcs.map((n) => (
+            <li key={n.id}>
+              <span>
+                <strong>{n.name}</strong> {role(w, n)}
+              </span>
+              <ConfirmButton
+                label={`${parting(n)} ${n.name} to make room`}
+                confirm={`${parting(n)} for good`}
+                onConfirm={() => run(() => makeRoomForFreed(w, data, n.id))}
+              >
+                {parting(n)} to make room
+              </ConfirmButton>
+            </li>
+          ))}
+        </ul>
+      )}
+    </PagedCard>
   );
 }

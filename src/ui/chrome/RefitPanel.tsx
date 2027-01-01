@@ -10,7 +10,7 @@ import type { Rng } from '../../rules/rng.ts';
 import { ConfirmButton } from '../confirm.tsx';
 import { cueDone } from '../sound.ts';
 import { WarnButton } from '../WarnButton.tsx';
-import { ListDetail, lines } from './ListDetail.tsx';
+import { ListDetail, lines } from '../ListDetail.tsx';
 import './refit.css';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;

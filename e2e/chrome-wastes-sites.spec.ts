@@ -1,7 +1,8 @@
 import { checkAtmosphere } from './atmosphere.ts';
 import { checkStreetMotion } from './street-life.ts';
 import { expect, test } from '@playwright/test';
-import { openTab, pickRow } from './campaign-saves.ts';
+import { openTab } from './campaign-saves.ts';
+import { pickRow } from './rows.ts';
 import { inWindow } from './windows.ts';
 import { expectRoadLog, hereAction, makeCamp, ROSTER } from './chrome-wastes-world.ts';
 

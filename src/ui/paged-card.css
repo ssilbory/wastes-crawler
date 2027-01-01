@@ -1,4 +1,4 @@
-/* A card cut into pages (PagedCard.tsx, EncounterPanel.tsx, FreedPrompt.tsx): no taller than the
+/* A card cut into pages (PagedCard.tsx, chrome/EncounterPanel.tsx): no taller than the
    view under it, with its buttons along the foot. */
 .pop-out-card:has(> .paged-card) {
   display: flex;
@@ -26,6 +26,11 @@
     margin: 0;
   }
 
+  /* In place before its words are, so they are read out, but taking no gap of its own. */
+  & > .card-note:empty {
+    position: absolute;
+  }
+
   & p {
     margin: 4px 0;
   }
@@ -37,6 +42,13 @@
 
   & .pages-foot .actions {
     margin: 0;
+  }
+
+  /* No stronger than one class, so a screen's own row of buttons keeps its gap. */
+  & :where(.pages-foot) .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
   /* Buttons with none of them first choice, as the first of .actions is. */
@@ -57,21 +69,21 @@
 
 /* A phone on its side: the buttons stand beside the words of who attacks, not under them. */
 @media (orientation: landscape) and (max-height: 600px) {
-  .encounter-dock .pop-out-card:has(> .paged-card) {
+  .wastes-exploration .encounter-dock .pop-out-card:has(> .paged-card) {
     width: 100%;
   }
 
-  .encounter-dock .paged-card > .pages {
+  .wastes-exploration .encounter-dock .paged-card > .pages {
     flex-direction: row;
     align-items: center;
   }
 
-  .encounter-dock .paged-card .pages-box {
+  .wastes-exploration .encounter-dock .paged-card .pages-box {
     flex: 1 1 0;
     max-height: 100%;
   }
 
-  .encounter-dock .paged-card .pages-foot {
+  .wastes-exploration .encounter-dock .paged-card .pages-foot {
     padding-top: 0;
   }
 }

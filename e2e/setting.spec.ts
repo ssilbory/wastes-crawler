@@ -131,7 +131,10 @@ test('fights its share of an assault on Cinderhold after a night at the inn', as
   await nightAtTheInn(page);
   const alarm = page.getByRole('alert');
   await expect(alarm).toContainText("Grisk's Warhost's Beastman Warband storms the gates!");
-  await alarm.getByRole('button', { name: 'To the gates' }).click();
+  await page
+    .getByRole('dialog', { name: 'To arms' })
+    .getByRole('button', { name: 'To the gates' })
+    .click();
   const panel = page.getByRole('region', { name: 'Encounter' });
   await expect(panel).toContainText('storms the gates!');
   await expect(panel.getByRole('button', { name: 'Fight' })).toBeVisible();

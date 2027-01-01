@@ -22,7 +22,7 @@ import { play as playSound } from '../sound.ts';
 import { DungeonControls } from '../world/DungeonControls.tsx';
 import { DungeonView } from '../world/DungeonView.tsx';
 import { Pages } from '../Pages.tsx';
-import './paged-card.css';
+import '../paged-card.css';
 import { PopOut } from '../world/PopOut.tsx';
 import { useWalk } from '../world/useWalk.ts';
 import { CampaignWindowPopup } from './CampaignWindows.tsx';

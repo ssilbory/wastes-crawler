@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { garageView, openHeavyCampaign, openTab, pickRow, toScreen } from './campaign-saves.ts';
+import { garageView, openHeavyCampaign, openTab, toScreen } from './campaign-saves.ts';
+import { pickRow } from './rows.ts';
 import { expectNoScroll, expectNoScrollPaged } from './no-scroll.ts';
 import { makeCamp, ROSTER } from './chrome-wastes-world.ts';
 

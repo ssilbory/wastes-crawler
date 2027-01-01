@@ -4,7 +4,7 @@ import type { TownResult } from '../../game/world/services.ts';
 import type { World } from '../../game/world/types.ts';
 import { deadOffer, type DeadOffer } from '../../render/dead-view.ts';
 import { data } from '../builder/data.ts';
-import { PopOut } from './PopOut.tsx';
+import { PagedCard } from '../PagedCard.tsx';
 import { SkullQuery } from './SkullQuery.tsx';
 
 /** The corpses the party has answered about, by place, day, and how many lay there then. */
@@ -66,80 +66,79 @@ export function DeadPopOut(props: {
     props.onChange();
   };
   return (
-    <PopOut label="The dead" modal>
-      <section class="panel" aria-label="The dead">
-        <h3>The dead</h3>
-        <p class="hint">
-          {offer.corpses === 1 ? 'A corpse lies here.' : `${offer.corpses} corpses lie here.`} They
-          can be put to use before the party moves on.
-        </p>
-        {open.length > 1 && (
-          <div class="actions" role="radiogroup" aria-label="What becomes of the dead">
-            <button
-              type="button"
-              role="radio"
-              aria-checked={choice === 'query'}
-              class={choice === 'query' ? undefined : 'secondary'}
-              onClick={() => setPicked('query')}
-            >
-              Question the dead
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={choice === 'raise'}
-              class={choice === 'raise' ? undefined : 'secondary'}
-              onClick={() => setPicked('raise')}
-            >
-              Raise the dead
-            </button>
-          </div>
-        )}
-        {choice === 'query' &&
-          offer.query.map((c) => (
-            <div key={c.id} class="parley" role="group" aria-label={c.name}>
-              <p>
-                <strong>{c.name}</strong>: {c.left}
-              </p>
-              <SkullQuery world={w} caster={c} run={run} />
-            </div>
-          ))}
-        {choice === 'raise' &&
-          offer.raise.map(({ caster: c, corpse, knight }) => (
-            <div key={c.id} class="parley" role="group" aria-label={c.name}>
-              <p>
-                <strong>{c.name}</strong>: {c.left}
-              </p>
-              {corpse && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => run(() => raiseCorpse(w, data, c.id, 'zombie'))}
-                  >
-                    Raise a zombie
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => run(() => raiseCorpse(w, data, c.id, 'skeleton'))}
-                  >
-                    Raise a skeleton
-                  </button>
-                </>
-              )}
-              {knight && (
-                <button type="button" onClick={() => run(() => raiseGraveKnight(w, data, c.id))}>
-                  Raise a Grave Knight
-                </button>
-              )}
-            </div>
-          ))}
-        {message && <p class="bump">{message}</p>}
-        <div class="actions">
-          <button type="button" class="secondary" onClick={dismiss}>
-            Not now
+    <PagedCard
+      class="panel"
+      label="The dead"
+      alert={message}
+      follow
+      foot={
+        <button type="button" class="secondary" onClick={dismiss}>
+          Not now
+        </button>
+      }
+    >
+      <p class="hint">
+        {offer.corpses === 1 ? 'A corpse lies here.' : `${offer.corpses} corpses lie here.`} They
+        can be put to use before the party moves on.
+      </p>
+      {open.length > 1 && (
+        <div class="tabs" role="radiogroup" aria-label="What becomes of the dead">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={choice === 'query'}
+            onClick={() => setPicked('query')}
+          >
+            Question the dead
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={choice === 'raise'}
+            onClick={() => setPicked('raise')}
+          >
+            Raise the dead
           </button>
         </div>
-      </section>
-    </PopOut>
+      )}
+      {choice === 'query' &&
+        offer.query.map((c) => (
+          <div key={c.id} class="parley" role="group" aria-label={c.name}>
+            <p>
+              <strong>{c.name}</strong>: {c.left}
+            </p>
+            <SkullQuery world={w} caster={c} run={run} />
+          </div>
+        ))}
+      {choice === 'raise' &&
+        offer.raise.map(({ caster: c, corpse, knight }) => (
+          <div key={c.id} class="parley" role="group" aria-label={c.name}>
+            <p>
+              <strong>{c.name}</strong>: {c.left}
+            </p>
+            {corpse && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => run(() => raiseCorpse(w, data, c.id, 'zombie'))}
+                >
+                  Raise a zombie
+                </button>
+                <button
+                  type="button"
+                  onClick={() => run(() => raiseCorpse(w, data, c.id, 'skeleton'))}
+                >
+                  Raise a skeleton
+                </button>
+              </>
+            )}
+            {knight && (
+              <button type="button" onClick={() => run(() => raiseGraveKnight(w, data, c.id))}>
+                Raise a Grave Knight
+              </button>
+            )}
+          </div>
+        ))}
+    </PagedCard>
   );
 }

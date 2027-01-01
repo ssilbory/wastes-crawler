@@ -3,6 +3,7 @@ import type { TownResult } from '../../game/world/services.ts';
 import type { World } from '../../game/world/types.ts';
 import { castersOf, HIGH_ROAD, highRoads, openHighRoad } from '../../game/world/waygates.ts';
 import { data } from '../builder/data.ts';
+import { PanelPages } from './PanelPages.tsx';
 
 /** Open the High Road to a town the party has visited, for each caster with it prepared. */
 export function HighRoadPanel(props: { world: World; onChange: () => void }) {
@@ -20,8 +21,7 @@ export function HighRoadPanel(props: { world: World; onChange: () => void }) {
     props.onChange();
   };
   return (
-    <section class="panel" aria-label="High Road">
-      <h3>Open the High Road</h3>
+    <PanelPages label="High Road" heading="Open the High Road" message={message}>
       {casters.map((m) => (
         <div key={m.id} class="parley" role="group" aria-label={m.character.name}>
           <p>
@@ -38,7 +38,6 @@ export function HighRoadPanel(props: { world: World; onChange: () => void }) {
           ))}
         </div>
       ))}
-      {message && <p class="bump">{message}</p>}
-    </section>
+    </PanelPages>
   );
 }

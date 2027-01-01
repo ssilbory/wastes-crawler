@@ -7,7 +7,7 @@ import { ConfirmButton } from '../confirm.tsx';
 import type { Act } from './CharacterDialog.tsx';
 import { wastesCtx as ctx } from './data.ts';
 import { InventoryTile } from './InventoryTile.tsx';
-import { ListDetail, lines } from './ListDetail.tsx';
+import { ListDetail, lines } from '../ListDetail.tsx';
 
 const PLACE_NAMES = { stick: 'memory stick', deck: 'deck', rig: 'rig library' };
 

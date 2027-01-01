@@ -18,7 +18,7 @@ import { Pages } from '../Pages.tsx';
 import { PopOut } from '../world/PopOut.tsx';
 import { ThreatLines } from './ThreatLines.tsx';
 import { useWastesThreat } from './useWastesThreat.ts';
-import './paged-card.css';
+import '../paged-card.css';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 

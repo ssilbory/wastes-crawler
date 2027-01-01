@@ -1,5 +1,6 @@
 import { devices, expect, test, type Page } from '@playwright/test';
-import { openHeavyCampaign, openTab, pickRow, toScreen } from './campaign-saves.ts';
+import { openHeavyCampaign, openTab, toScreen } from './campaign-saves.ts';
+import { pickRow } from './rows.ts';
 import { hereAction, ROSTER } from './chrome-wastes-world.ts';
 import { swipeAcross } from './touch.ts';
 

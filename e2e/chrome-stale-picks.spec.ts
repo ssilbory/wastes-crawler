@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { createRng } from '../src/rules/rng.ts';
-import { editWorld, openHeavyCampaign, openTab, pickRow, toScreen } from './campaign-saves.ts';
+import { editWorld, openHeavyCampaign, openTab, toScreen } from './campaign-saves.ts';
+import { pickRow } from './rows.ts';
 
 // What was picked on a town page can go while the page stays open.
 test('moves on from a row that was sold and a syndrome the patient now has', async ({ page }) => {

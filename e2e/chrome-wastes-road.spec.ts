@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openTab, pickRow } from './campaign-saves.ts';
+import { openTab } from './campaign-saves.ts';
+import { pickRow } from './rows.ts';
 import { expectRoadLog, hereAction, makeCamp, ROSTER } from './chrome-wastes-world.ts';
 
 // Chrome Wastes on the road: driving, road maps, encounters, and chases.

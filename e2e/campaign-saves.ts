@@ -132,23 +132,3 @@ export async function openSheet(page: Page, who: string, tab?: string): Promise<
   if (tab) await openTab(page, tab, sheet);
   return sheet;
 }
-
-/** Picks a row of the list showing, turning pages to reach it, and gives its detail. */
-export async function pickRow(
-  page: Page,
-  name: string | RegExp,
-  within: Page | Locator = page,
-): Promise<Locator> {
-  const list = within.locator('.list-detail:visible');
-  await expect(list).toBeVisible();
-  const back = within.getByRole('button', { name: 'Back to the list' });
-  if (await back.isVisible()) await back.click();
-  const row = list.getByRole('option', { name });
-  const next = list.locator('.pager').getByRole('button', { name: 'Next' });
-  const prev = list.locator('.pager').getByRole('button', { name: 'Prev' });
-  for (const way of [next, prev])
-    while (!(await row.count()) && (await way.getAttribute('aria-disabled')) === 'false')
-      await way.click();
-  await row.first().click();
-  return within.locator('.list-detail-pane:visible');
-}

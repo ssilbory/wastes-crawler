@@ -1,6 +1,7 @@
 import { checkStreetMotion } from './street-life.ts';
 import { expect, test } from '@playwright/test';
-import { openTab, pickRow } from './campaign-saves.ts';
+import { openTab } from './campaign-saves.ts';
+import { pickRow } from './rows.ts';
 import { expectRoadLog, hereAction, makeCamp, ROSTER } from './chrome-wastes-world.ts';
 
 // Chrome Wastes save slots, setting out, and building the rig.

@@ -4,7 +4,7 @@ import { transfer } from '../../game/cwn/wastes/transfers.ts';
 import { giveRows, takers } from '../../render/program-rows.ts';
 import type { Act } from './CharacterDialog.tsx';
 import { wastesCtx as ctx } from './data.ts';
-import { ListDetail, lines } from './ListDetail.tsx';
+import { ListDetail, lines } from '../ListDetail.tsx';
 
 /** Handing one thing or program at a time to another of the crew. */
 export function SheetGive(props: { operator: Operator; world: WastesWorld; act: Act }) {

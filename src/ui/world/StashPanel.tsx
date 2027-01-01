@@ -5,22 +5,12 @@ import { stashView, type StashLine } from '../../render/stash-view.ts';
 import { data } from '../builder/data.ts';
 import { ConfirmButton } from '../confirm.tsx';
 import { PlaceMark } from './ItemIcon.tsx';
-import { ItemLine, useOpenLine, type OpenLine } from './ItemLine.tsx';
+import { ItemLine, type OpenLine } from './ItemLine.tsx';
 
 /**
  * The purse, loot dice, and components the party carries in common, what they weigh, and leaving
  * some behind (docs/rules-adaptation.md, Party stash).
  */
-export function StashPanel(props: { world: World; onChange: () => void }) {
-  const lines = useOpenLine();
-  return (
-    <section ref={lines.box} class="panel stash-panel" aria-label="Stash" tabIndex={-1}>
-      <StashLines {...props} lines={lines} />
-    </section>
-  );
-}
-
-/** The stash's heading and lines, for a list that also holds other lines. */
 export function StashLines(props: { world: World; lines: OpenLine; onChange: () => void }) {
   const { world: w, lines } = props;
   const view = stashView(w, data);

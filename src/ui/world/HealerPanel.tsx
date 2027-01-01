@@ -3,20 +3,21 @@ import { reviveFallen } from '../../game/world/healer.ts';
 import type { World } from '../../game/world/types.ts';
 import { healerView, leavingWarning, reviveOffered } from '../../render/healer-view.ts';
 import { data } from '../builder/data.ts';
-import { PopOut } from './PopOut.tsx';
+import { PagedCard } from '../PagedCard.tsx';
+import { PanelPages } from './PanelPages.tsx';
 
-/**
- * Revive the Fallen for the party's Healers, in the aftermath of a fight (Phase 14d). With
- * `onLeave`, it is the popup asking before the party moves on, and can be waved away.
- */
-export function HealerPanel(props: { world: World; onChange: () => void; onLeave?: () => void }) {
-  const w = props.world;
-  const [message, setMessage] = useState<string | null>(null);
-  const view = healerView(w, data);
-  if (!view || w.encounter) return null;
+type HealerView = NonNullable<ReturnType<typeof healerView>>;
+
+/** Who can revive whom, for the window and the popup alike. */
+function Healers(props: {
+  world: World;
+  view: HealerView;
+  onMessage: (text: string | null) => void;
+  onChange: () => void;
+}) {
+  const { world: w, view } = props;
   return (
-    <section class="panel" aria-label="Revive the Fallen">
-      <h3>Revive the Fallen</h3>
+    <>
       <p class="hint">The slain can be revived here, before the party moves on or rests.</p>
       {view.healers.map((h) => (
         <div key={h.id} class="parley" role="group" aria-label={h.name}>
@@ -31,7 +32,7 @@ export function HealerPanel(props: { world: World; onChange: () => void; onLeave
               disabled={!!h.unable}
               onClick={() => {
                 const r = reviveFallen(w, data, h.id, f.id);
-                setMessage(r.ok ? null : r.reason);
+                props.onMessage(r.ok ? null : r.reason);
                 props.onChange();
               }}
             >
@@ -40,18 +41,19 @@ export function HealerPanel(props: { world: World; onChange: () => void; onLeave
           ))}
         </div>
       ))}
-      {message && <p class="bump">{message}</p>}
-      {props.onLeave && (
-        <>
-          <p class="bump">{leavingWarning(view)}</p>
-          <div class="actions">
-            <button type="button" class="secondary" onClick={props.onLeave}>
-              Not now
-            </button>
-          </div>
-        </>
-      )}
-    </section>
+    </>
+  );
+}
+
+/** Revive the Fallen for the party's Healers, in the aftermath of a fight (Phase 14d). */
+export function HealerPanel(props: { world: World; onChange: () => void }) {
+  const [message, setMessage] = useState<string | null>(null);
+  const view = healerView(props.world, data);
+  if (!view || props.world.encounter) return null;
+  return (
+    <PanelPages label="Revive the Fallen" message={message}>
+      <Healers {...props} view={view} onMessage={setMessage} />
+    </PanelPages>
   );
 }
 
@@ -66,11 +68,25 @@ export function useReviveAsk(w: World): { open: boolean; dismiss: () => void } {
   return { open, dismiss: () => setWaved(w.fallen) };
 }
 
-/** The popup that asks, over the view, before the party moves on. */
+/** The popup that asks, over the view, before the party moves on; it can be waved away. */
 export function RevivePopOut(props: { world: World; onChange: () => void; onLeave: () => void }) {
+  const [message, setMessage] = useState<string | null>(null);
+  const view = healerView(props.world, data);
+  if (!view) return null;
   return (
-    <PopOut label="Revive the Fallen" modal>
-      <HealerPanel world={props.world} onChange={props.onChange} onLeave={props.onLeave} />
-    </PopOut>
+    <PagedCard
+      class="panel"
+      label="Revive the Fallen"
+      alert={message}
+      follow
+      foot={
+        <button type="button" class="secondary" onClick={props.onLeave}>
+          Not now
+        </button>
+      }
+    >
+      <p class="bump">{leavingWarning(view)}</p>
+      <Healers {...props} view={view} onMessage={setMessage} />
+    </PagedCard>
   );
 }

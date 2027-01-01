@@ -54,7 +54,7 @@ export function useDialog(opts: {
  * Turns the pages (Pages.tsx) an element is in to its own, if they were cut anew since it showed;
  * false if it is in none. By its place, since Safari's own scrolling can miss it.
  */
-function turnTo(el: HTMLElement): boolean {
+export function turnTo(el: HTMLElement): boolean {
   const pages = el.closest('[data-scrolls="pages"]');
   if (!pages) return false;
   const at = el.getBoundingClientRect();

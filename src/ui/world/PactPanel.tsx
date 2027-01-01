@@ -5,6 +5,7 @@ import type { TownResult } from '../../game/world/services.ts';
 import type { World } from '../../game/world/types.ts';
 import { castersOf } from '../../game/world/waygates.ts';
 import { data } from '../builder/data.ts';
+import { PanelPages } from './PanelPages.tsx';
 
 /** Pact of Stone and Sea on a living member, and the pacts in force. */
 export function PactPanel(props: { world: World; onChange: () => void }) {
@@ -26,11 +27,10 @@ export function PactPanel(props: { world: World; onChange: () => void }) {
     props.onChange();
   };
   return (
-    <section class="panel" aria-label="Pact of Stone and Sea">
-      <h3>Pact of Stone and Sea</h3>
+    <PanelPages label="Pact of Stone and Sea" message={message}>
       {pacted.length > 0 && <p class="hint">Pacted: {pacted.join(', ')}.</p>}
       {!w.encounter && casters.length > 0 && (
-        <>
+        <div class="button-lines">
           <label>
             Pact{' '}
             <select value={target} onChange={(e) => setTarget(e.currentTarget.value)}>
@@ -60,9 +60,8 @@ export function PactPanel(props: { world: World; onChange: () => void }) {
               {m.character.name}: seal the pact
             </button>
           ))}
-        </>
+        </div>
       )}
-      {message && <p class="bump">{message}</p>}
-    </section>
+    </PanelPages>
   );
 }

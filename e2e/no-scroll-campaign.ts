@@ -1,13 +1,7 @@
-import { expect, type Locator, type Page } from '@playwright/test';
-import {
-  editWorld,
-  garageView,
-  openHeavyCampaign,
-  openTab,
-  pickRow,
-  toScreen,
-} from './campaign-saves.ts';
+import { expect, type Page } from '@playwright/test';
+import { editWorld, garageView, openHeavyCampaign, openTab, toScreen } from './campaign-saves.ts';
 import { expectNoScroll } from './no-scroll.ts';
+import { pickRow, walkList } from './rows.ts';
 import { openWindow } from './windows.ts';
 
 const CREW_TABS = ['Crew', 'Magic', 'Hacking', 'Rig', 'Garage', 'Drones', 'Upkeep'];
@@ -26,22 +20,6 @@ const FLEET = `
   w.fleet = [kept('vehicle-1', 'car', 9, w.crew[1].id, [w.crew[2].id, w.crew[3].id], ['engine-1']), kept('vehicle-2', 'motorcycle', 10, w.crew[6].id, [], ['engine-1'], { 'engine-1': 9 }), kept('vehicle-3', 'car', 0, null, [])];
   w.stash.parts = ['rocket-launcher', 'rocket-launcher', 'rifle'].map((id) => ({ kind: 'weapon', id }));
 `;
-
-/** A list, its first row, and the row that has the most to show. */
-async function walkList(page: Page, within: Page | Locator, where: string, row?: string | RegExp) {
-  await expectNoScroll(page, where);
-  const back = within.getByRole('button', { name: 'Back to the list' });
-  const alone = (await within.locator('.list-detail.one:visible').count()) > 0;
-  if (alone) {
-    await within.locator('.list-detail:visible').getByRole('option').first().click();
-    await expectNoScroll(page, `${where}, its first row`);
-    await back.click();
-  }
-  if (!row) return;
-  await pickRow(page, row, within);
-  await expectNoScroll(page, `${where}, ${String(row)}`);
-  if (alone) await back.click();
-}
 
 async function walkTabs(page: Page, tabs: readonly string[]) {
   for (const tab of tabs) {

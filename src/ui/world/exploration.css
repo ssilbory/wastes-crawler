@@ -189,17 +189,6 @@
   fill: rgb(166 171 178 / 24%);
 }
 
-.exploration-popup {
-  background: var(--panel);
-  padding: 8px;
-  display: grid;
-  gap: 8px;
-}
-
-.exploration-popup > button {
-  justify-self: end;
-}
-
 .exploration-party .party-strip ul {
   grid-template-columns: repeat(auto-fit, minmax(min(10rem, 30%), 1fr));
 }

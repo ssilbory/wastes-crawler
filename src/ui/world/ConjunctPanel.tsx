@@ -4,6 +4,7 @@ import { infusable, infuse, VISCERA } from '../../game/world/sorcery.ts';
 import type { World } from '../../game/world/types.ts';
 import { castersOf } from '../../game/world/waygates.ts';
 import { data } from '../builder/data.ts';
+import { PanelPages } from './PanelPages.tsx';
 
 /** Conjunct the Vital Viscera outside fights: hit points to a hurt member from a hale one. */
 export function ConjunctPanel(props: { world: World; onChange: () => void }) {
@@ -18,8 +19,7 @@ export function ConjunctPanel(props: { world: World; onChange: () => void }) {
     props.onChange();
   };
   return (
-    <section class="panel" aria-label="Conjunct the Vital Viscera">
-      <h3>Conjunct the Vital Viscera</h3>
+    <PanelPages label="Conjunct the Vital Viscera" message={message}>
       {casters.map((m) => (
         <div key={m.id} class="parley" role="group" aria-label={m.character.name}>
           <p>
@@ -32,7 +32,6 @@ export function ConjunctPanel(props: { world: World; onChange: () => void }) {
           ))}
         </div>
       ))}
-      {message && <p class="bump">{message}</p>}
-    </section>
+    </PanelPages>
   );
 }
