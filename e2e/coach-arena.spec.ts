@@ -1,5 +1,6 @@
 import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
+import { pickRow } from './rows.ts';
 
 // Phase 6d: coaches between towns and the town arenas, in the browser; the rules behind them are
 // covered by unit tests.
@@ -68,11 +69,8 @@ test('fights a bout in the town arena for the prize', async ({ page }, testInfo)
   await start(page, 'arena-e2e');
   await page.getByRole('tab', { name: 'Arena' }).click();
   const card = page.getByRole('region', { name: 'Arena' });
-  await card
-    .getByRole('listitem')
-    .filter({ hasText: 'Two pit fighters' })
-    .getByRole('button')
-    .click();
+  const bout = await pickRow(page, /^Two pit fighters/, card);
+  await bout.getByRole('button', { name: /^Fight/ }).click();
   await page.getByRole('button', { name: 'Auto-resolve' }).click();
   await expect(page.getByRole('status')).toBeVisible();
   const party = page.locator('.near .strike-mark');

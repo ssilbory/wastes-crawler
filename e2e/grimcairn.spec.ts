@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import defaults from '../data/content/settings-defaults.json' with { type: 'json' };
 import { edit, WORLD_KEY } from './barrow.ts';
+import { goTo, openTown } from './town-tabs.ts';
 
 test.use({ hasTouch: true, reducedMotion: 'reduce' });
 
@@ -23,7 +24,6 @@ for (const graphics of ['pixel', 'vector']) {
       );
     }
     const heading = await visitGrimcairn(page);
-    const inn = page.getByRole('tab', { name: 'Inn and healer' });
     await expect(heading).toBeVisible();
     const scene = heading.locator('svg[aria-hidden="true"]');
     await expect(scene).toHaveAttribute('viewBox', '0 0 320 72');
@@ -46,21 +46,20 @@ for (const graphics of ['pixel', 'vector']) {
     ] as const) {
       await page.setViewportSize({ width, height });
       await expect(heading).toBeInViewport({ ratio: 1 });
-      await expect(inn).toBeInViewport({ ratio: 1 });
+      await expect(openTown(page)).toBeInViewport({ ratio: 1 });
+      await goTo(page, 'Town');
       if (width === 320 && graphics === 'pixel')
         await expect(page.locator('.town-panorama')).toHaveScreenshot('grimcairn-phone.png');
       await page.screenshot({ path: info.outputPath('town-' + width + '.png') });
     }
-    await inn.tap();
+    await goTo(page, 'Inn and healer', 'Inn');
     const stay = page.getByRole('button', { name: /^Stay the night/ });
-    // Place the button below the sticky party strip with room under its bottom edge.
-    await stay.evaluate((el) => {
-      el.scrollIntoView({ block: 'end' });
-      el.closest('.town')?.scrollBy(0, 16);
-    });
     await expect(stay).toBeInViewport({ ratio: 1 });
     await stay.tap({ trial: true });
     await page.screenshot({ path: info.outputPath('inn.png') });
+    await page.setViewportSize({ width: 1280, height: 720 });
+    const inn = page.getByRole('tab', { name: 'Inn and healer' });
+    await inn.tap();
     await inn.press('ArrowRight');
     await expect(page.getByRole('tab', { name: 'Shop', exact: true })).toBeFocused();
   });
@@ -122,6 +121,7 @@ test('the pilgrim climbs through drifting mist and returns with a different part
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   expect(await frame(0)).toEqual(low);
   await page.setViewportSize({ width: 320, height: 568 });
+  await goTo(page, 'Town');
   await frame(960);
   await expect(pilgrim).toBeInViewport({ ratio: 1 });
   const name = await heading.locator('span').evaluate((el) => el.getBoundingClientRect().right);

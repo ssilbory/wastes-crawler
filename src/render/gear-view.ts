@@ -7,6 +7,10 @@ import type { GameData } from '../game/character/context.ts';
 
 const ATTRIBUTES = { str: 'Str', dex: 'Dex', con: 'Con', int: 'Int', wis: 'Wis', cha: 'Cha' };
 
+/** What a potion or a magic device does, in the game's words; null for other gear. */
+export const itemText = (item: CatalogItem): string | null =>
+  item.kind === 'potion' ? item.potion.text : item.kind === 'device' ? item.device.text : null;
+
 /** An inventory line's fighting numbers, with a magic bonus; null for gear that has none. */
 export const lineStats = (data: GameData, item: CatalogItem | undefined, bonus = 0) =>
   item ? itemStats(data, item, bonus) : null;

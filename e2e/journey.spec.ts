@@ -3,6 +3,7 @@ import { edit, WORLD_KEY } from './barrow.ts';
 import { readJournal } from './journal.ts';
 import { audit } from './walk/audit.ts';
 import { windowNames } from './windows.ts';
+import { collectReward, goTo, openQuest } from './town-tabs.ts';
 
 // One short trip on the smallest phone: town, road, fight, dungeon, a reload partway, and home for
 // the reward (docs/presentation-plan.md, F8a). e2e/walk/ walks the whole campaign at every size.
@@ -77,10 +78,12 @@ test('makes a whole trip on a small phone, with a reload partway', async ({ page
   await clear(page, 'the map');
 
   await press(page, 'Visit Rubblegate');
+  await clear(page, 'the town');
+  await openQuest(page, /^The Raider Camp/);
   await press(page, 'Take on The Raider Camp');
   await clear(page, 'a quest taken');
   expect((await save(page)).quests['bandit-camp']?.status).toBe('active');
-  await page.getByRole('tab', { name: 'Inn and healer' }).click();
+  await goTo(page, 'Inn and healer', 'Inn');
   const before = (await save(page)).purse;
   await press(page, /^Stay the night/);
   expect((await save(page)).purse).toBeLessThan(before);
@@ -143,7 +146,7 @@ test('makes a whole trip on a small phone, with a reload partway', async ({ page
   );
   await press(page, 'Visit Rubblegate');
   const [poor] = [await save(page)];
-  await press(page, 'Collect the reward');
+  await collectReward(page);
   await clear(page, 'the reward');
   const rich = await save(page);
   expect(rich.quests['bandit-camp']?.status).toBe('done');

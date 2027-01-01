@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { closeWindow, inWindow, openWindow } from './windows.ts';
+import { openQuest } from './town-tabs.ts';
 
 // Phase 12d: crafter's notes are sold to a warlord's agent, advancing the warlord's clock, and once
 // the warlord is dead the party decides the Seal of Command's fate at Elder Gorvash.
@@ -62,13 +63,11 @@ test('destroys the Seal of Command, and the epilogue follows', async ({ page }, 
      save.authority = ['seal-of-command'];`,
   );
   await page.getByRole('button', { name: 'Visit Cinderhold' }).click();
-  const seal = page
-    .getByRole('region', { name: 'Elder Gorvash' })
-    .getByRole('group', { name: 'The Seal of Command' });
+  const seal = await openQuest(page, /^The Seal of Command · Elder Gorvash/);
   await expect(seal).toContainText('What becomes of it?');
   await page.screenshot({ path: testInfo.outputPath('seal-choice.png'), fullPage: true });
   await seal.getByRole('button', { name: 'Destroy the seal' }).click();
-  await expect(seal).toHaveCount(0);
+  await expect(page.getByRole('option', { name: /^The Seal of Command/ })).toHaveCount(0);
   await inWindow(page, 'Orders and sieges', (orders) =>
     expect(orders).toContainText("The seal cracks in Cinderhold's forge fire."),
   );

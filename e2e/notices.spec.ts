@@ -5,6 +5,7 @@ import { beginWith } from './inventory.ts';
 import { FIVE_NOTICES } from './no-scroll-overlays.ts';
 import { largeText } from './settings.ts';
 import { audit } from './walk/audit.ts';
+import { collectReward } from './town-tabs.ts';
 
 // Presentation F8a: where a full notice would cover a button, one line stands for them all.
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -59,7 +60,7 @@ for (const [width, height, large] of SIZES)
     await button(page, 'Visit Rubblegate').click();
     await one('the town');
     for (const reward of ['one reward', 'two rewards']) {
-      await button(page, 'Collect the reward').first().click();
+      await collectReward(page);
       await one(reward);
     }
     // The last to come, and how many more there are, all in the one line.
@@ -89,7 +90,7 @@ test.describe('by touch', () => {
       `${PAID} for (const m of save.members.slice(1)) Object.assign(m, { sleepless: true, hungry: true });`,
     );
     await button(page, 'Visit Rubblegate').click();
-    await button(page, 'Collect the reward').first().click();
+    await collectReward(page);
     await expect(line(page)).toBeVisible();
     expect(await audit(page)).toEqual([]);
   });
@@ -135,7 +136,7 @@ async function three(page: Page) {
   await page.getByRole('button', { name: /\(3,8\)/ }).click();
   await button(page, 'Hike for the quarter').click();
   await button(page, 'Visit Rubblegate').click();
-  for (let i = 0; i < 2; i++) await button(page, 'Collect the reward').first().click();
+  for (let i = 0; i < 2; i++) await collectReward(page);
   await button(page, 'Back to the map').focus();
 }
 /** Tabs into the notices, from wherever the keyboard is. */
@@ -194,7 +195,7 @@ test('gives the place back when the notice that has it runs out', async ({ page 
   await page.setViewportSize({ width: 320, height: 568 });
   await beginWith(page, `${PAID} save.position = { col: 3, row: 8 };`);
   await button(page, 'Visit Rubblegate').click();
-  await button(page, 'Collect the reward').first().click();
+  await collectReward(page);
   const back = button(page, 'Back to the map');
   await back.focus();
   await opener(page).evaluate((el) => (el as HTMLElement).focus());

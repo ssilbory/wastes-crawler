@@ -1,57 +1,303 @@
-.town-tabs {
+/* The town never scrolls (TownScreen.tsx): its bar, its tabs, the panel they open, and along the
+   foot its last answer and the journal. */
+.town-body {
+  display: grid;
+  flex: 1 1 0;
+  grid-template:
+    'head' auto
+    'main' minmax(0, 1fr)
+    'foot' auto / minmax(0, 1fr);
+  gap: 8px;
+  min-height: 0;
+}
+
+.town-head {
   display: flex;
+  grid-area: head;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.town-head .tabs-fit > select {
+  max-width: 24rem;
+}
+
+.town-main {
+  display: flex;
+  grid-area: main;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.town-tab:not([hidden]) {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.town-panel {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 8px 10px;
+}
+
+/* Boxes to tick, as many to a line as fit. */
+.town-panel .checks > label {
+  display: inline-block;
+  width: 20rem;
+  max-width: 100%;
+  padding: 3px 0 3px 1.5em;
+  text-indent: -1.5em;
+  vertical-align: top;
+}
+
+.town-tab .mounts-panel {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+/* A list takes all the height there is, so its rows are as many on every row's turn. */
+.town-panel:has(> .list-detail) {
+  flex: 1 1 0;
+}
+
+.town-panel-head {
+  display: flex;
+  flex: none;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+
+  & > h3 {
+    margin: 0;
+  }
+
+  & label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  & p {
+    margin: 0;
+  }
+}
+
+.town-foot {
+  display: grid;
+  grid-area: foot;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
-}
 
-/* A short landscape window can fit the desktop columns but run out of
-   height above the journal. Let the header scroll away in that case. */
-@media (min-width: 761px) {
-  .town:has(.town-panorama) {
-    overflow-y: auto;
-  }
-
-  .town:has(.town-panorama) .world-main {
-    min-height: 19rem;
+  & p {
+    margin: 0;
   }
 }
 
+/* The answer is beside the journal's heading, or a phone's Journal button. */
 .town-message {
-  min-height: 1.4em;
-  margin: 0;
+  flex: 1 1 0;
+  min-width: 0;
   font-weight: 600;
   color: var(--accent-hi);
 }
 
-/* The open tab fills the main view and scrolls inside itself when it is long. */
-.town-main {
-  min-height: 0;
-  overflow-y: auto;
+.journal-strip {
+  padding: 6px 8px 8px;
+
+  & .log-window {
+    gap: 4px;
+  }
+
+  & ol {
+    font-size: 0.9rem;
+  }
+
+  & li {
+    color: var(--muted);
+  }
+
+  & li:first-child {
+    color: var(--ink);
+  }
+}
+
+/* The filter shares a row with Prev and Next at every size: the bar above leaves less height. */
+.town-panel .list-detail .pager {
   display: grid;
-  gap: 10px;
-  align-content: start;
-  padding-right: 2px;
+  grid-template:
+    'filter nav' auto
+    'rows rows' minmax(0, 1fr) / minmax(0, 1fr) auto;
+
+  & > .pager-filter {
+    grid-area: filter;
+  }
+
+  & > :is(.pager-rows, .pager-empty) {
+    grid-area: rows;
+  }
+
+  & > .page-nav {
+    grid-area: nav;
+
+    &.single {
+      display: none;
+    }
+  }
 }
 
-.healer {
-  width: 100%;
-  border-collapse: collapse;
+/* The pixel theme draws a fieldset's frame as a shadow, which a page would cut through. */
+.town-panel .pages-text fieldset {
+  margin-top: 8px;
+  box-shadow: none;
 }
 
-.healer th,
-.healer td {
-  text-align: left;
-  padding: 4px 6px;
-  border-top: 1px solid var(--line);
+/* A form's choices turn with the pages, a line of them at a time. */
+.town-panel .pages-text .button-lines {
+  break-inside: auto;
+
+  &:first-child {
+    margin-top: 0;
+  }
 }
 
-.healer .actions {
-  display: flex;
+/* Blocks, which break between pages in every browser. */
+.town-panel .pages-text .field {
+  flex-direction: row;
   flex-wrap: wrap;
-  gap: 4px;
+  align-items: center;
+  gap: 8px;
+
+  & > input {
+    flex: 1 1 10rem;
+    width: 0;
+    min-width: 0;
+    max-width: 24rem;
+  }
 }
 
-.pack,
+/* The tab above says the same where there is less room. */
+@media (max-width: 760px), (max-height: 600px) {
+  .town-panel-head > h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-width: 760px), (max-height: 500px) {
+  .town-panel-head > label {
+    flex: 1 1 8rem;
+
+    & > select {
+      flex: 1 1 0;
+      width: 0;
+      min-width: 0;
+    }
+  }
+}
+
+/* A phone has a Journal button in place of the log, beside the answer. */
+@media (max-width: 760px), (max-height: 500px) {
+  .town-body {
+    gap: 6px;
+  }
+
+  .town-head .tabs-fit > select {
+    max-width: none;
+  }
+
+  .town-panel {
+    padding: 6px 8px;
+  }
+
+  .town-tab:not([hidden]) {
+    gap: 6px;
+  }
+
+  .town-foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Kept for a screen reader, which hears only what changes in something already there. */
+  .town-message:empty {
+    position: absolute;
+  }
+
+  .town-foot > .exploration-journal {
+    grid-column: 2;
+  }
+}
+
+/* Upright, a place and what it has on offer share a row, as two selects. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .town-body:has(.town-tab:not([hidden]) > .tabs-fit) {
+    & > .town-head {
+      z-index: 1;
+      width: calc(50% - 3px);
+    }
+
+    & > .town-main {
+      grid-row: head / main;
+    }
+
+    .town-tab > .tabs-fit {
+      width: calc(50% - 3px);
+      margin-left: auto;
+    }
+  }
+}
+
+/* Two choices to a row, each saying enough without its word. */
+@media (max-width: 400px) {
+  .town-panel-head:has(> label ~ label) > label > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .town-panel-head:has(> label ~ label) > label {
+    flex-basis: 6rem;
+  }
+}
+
+/* On its side, the tabs, the answer and the Journal button stand beside the panel. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .town-body {
+    grid-template:
+      'head main' auto
+      'foot main' minmax(0, 1fr) / clamp(8rem, 28vw, 15rem) minmax(0, 1fr);
+  }
+
+  .town-foot {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .town-foot > .exploration-journal {
+    grid-row: 2;
+    grid-column: 1;
+  }
+}
+
 .tavern-list {
   list-style: none;
   padding: 0;
@@ -60,7 +306,6 @@
   gap: 6px;
 }
 
-.pack li,
 .tavern-list li {
   display: flex;
   flex-wrap: wrap;
@@ -68,107 +313,14 @@
   align-items: center;
 }
 
-.pack li > span,
 .tavern-list li > span {
   margin-right: auto;
-}
-
-.level-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  background: rgb(0 0 0 / 60%);
-}
-
-.level-dialog {
-  position: absolute;
-  inset: 16px;
-  max-width: 760px;
-  margin: 0 auto;
-  overflow-y: auto;
-  box-shadow:
-    var(--bevel-out),
-    0 6px 24px rgb(0 0 0 / 60%);
-}
-
-.level-dialog .pick {
-  margin: 6px 0;
-}
-
-.level-dialog fieldset {
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  margin: 8px 0;
-}
-
-.level-steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-  padding: 0;
-  list-style-position: inside;
-}
-
-.level-steps li {
-  opacity: 0.7;
-}
-
-.level-steps [aria-current='step'] {
-  font-weight: bold;
-  opacity: 1;
-}
-
-.level-nav {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.spend-columns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  align-items: flex-start;
-}
-
-.spend-table td {
-  padding: 1px 6px;
-}
-
-.spend-table .spend {
-  min-width: 52px;
 }
 
 label.check {
   display: block;
 }
 
-.quest-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 10px;
-}
-
-.quest-list li {
-  display: grid;
-  gap: 2px;
-  justify-items: start;
-}
-
-/* Long option text, such as a weapon's stats, never pushes a select or its column past the grid. */
-.town-main {
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .panel select {
   max-width: 100%;
-}
-
-/* The fallen party's notice above the town tabs (TownScreen.tsx). */
-.party-lost {
-  margin: 0 14px;
 }

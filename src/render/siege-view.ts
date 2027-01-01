@@ -89,3 +89,10 @@ export const sideChoices = (w: World, data: GameData): SideChoice[] =>
     besiegers: factionOf(data, s.attacker).name,
     holder: factionOf(data, s.defender).name,
   }));
+
+/** What the party can do about a siege of the town it stands in, or its holders; null for nothing. */
+export function siegeDue(w: World, data: GameData): string | null {
+  if (w.encounter || w.members.length === 0) return null;
+  if (sideChoices(w, data).length > 0) return 'a side to take';
+  return stormView(w, data) ? 'holders to storm' : null;
+}

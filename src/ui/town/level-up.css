@@ -1,0 +1,117 @@
+/* Level-up (LevelUpDialog.tsx): its steps, each one's picks cut into pages, and the step's buttons. */
+.sheet-dialog.level-up {
+  max-width: 60rem;
+}
+
+.level-up > .popup-body {
+  gap: 8px;
+}
+
+.level-steps {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+  padding: 0;
+  list-style-position: inside;
+}
+
+.level-steps li {
+  opacity: 0.7;
+}
+
+.level-steps [aria-current='step'] {
+  font-weight: bold;
+  opacity: 1;
+}
+
+.level-screen {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+
+  & .pages {
+    --page-columns: auto 20rem;
+    --row-columns: 1fr 3.5rem 4.5rem;
+  }
+
+  & fieldset {
+    min-width: 0;
+    margin: 8px 0 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  & :is(.check-row, .form-shape > *) {
+    break-inside: avoid;
+  }
+
+  & .pick {
+    margin: 6px 0;
+  }
+
+  & table {
+    margin-top: 8px;
+  }
+
+  & td {
+    padding: 1px 6px;
+
+    /* The attributes have no column of their own for a score. */
+    &:last-child {
+      grid-column: -2;
+    }
+  }
+
+  & .spend {
+    min-width: 52px;
+    white-space: nowrap;
+  }
+
+  & select {
+    max-width: 100%;
+  }
+}
+
+.level-up .popup-foot {
+  align-items: center;
+}
+
+.level-left {
+  flex: 1 1 10rem;
+
+  & > :is(p, ul) {
+    margin: 0;
+  }
+
+  & > ul {
+    padding-left: 1.2em;
+    color: var(--muted);
+  }
+}
+
+/* Only the step the player is on, where there is no room for them all. */
+@media (max-width: 760px), (max-height: 600px) {
+  .level-up > .popup-body {
+    gap: 4px;
+  }
+
+  .level-steps li:not([aria-current='step']) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .level-screen .pages-text > h3 {
+    display: none;
+  }
+
+  .level-up :is(.pages-foot, .popup-foot) {
+    padding-top: 4px;
+  }
+}

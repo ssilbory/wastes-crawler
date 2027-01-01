@@ -1,5 +1,7 @@
 import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
+import { pickRow } from './rows.ts';
+import { goTo } from './town-tabs.ts';
 
 // Phase 10: crafting. Fizzwick (Craft-0 and the Artisan focus) builds gear at Rubblegate's workshop,
 // and stays behind to finish a mastercrafted weapon. The rules are unit tested.
@@ -34,7 +36,7 @@ async function start(page: Page) {
   await page.reload();
   await page.getByRole('button', { name: 'Continue journey' }).click();
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
-  await page.getByRole('tab', { name: 'Workshop' }).click();
+  await goTo(page, 'Workshop', 'Make');
 }
 
 test('builds a crowbar in a day, then leaves the crafter to finish a mastercrafted spear', async ({
@@ -45,12 +47,15 @@ test('builds a crowbar in a day, then leaves the crafter to finish a mastercraft
   await make.getByRole('combobox', { name: 'Make' }).selectOption({ label: 'Crowbar' });
   await make.getByRole('button', { name: /^Start \(4 crowns, 1 day\)$/ }).click();
   expect(await readJournal(page)).toContain('Fizzwick starts on a Crowbar: 1 day of work.');
+  await goTo(page, 'Workshop', 'Under way');
   await page.getByRole('button', { name: 'Work a day and sleep at the inn' }).click();
   expect(await readJournal(page)).toContain('Fizzwick finishes the Crowbar.');
+  await goTo(page, 'Workshop', 'Make');
 
   await make.getByRole('combobox', { name: 'Make' }).selectOption({ label: 'Spear, Light' });
   await make.getByRole('combobox', { name: 'Quality' }).selectOption('mastercrafted');
   await make.getByRole('button', { name: /^Start \(50 crowns, 14 days\)$/ }).click();
+  await goTo(page, 'Workshop', 'Under way');
   const underway = page.getByRole('region', { name: 'Under way' });
   await expect(underway).toContainText('Fizzwick: mastercrafted Spear, Light, 14 days left');
   await page.screenshot({ path: testInfo.outputPath('workshop.png'), fullPage: true });
@@ -58,10 +63,10 @@ test('builds a crowbar in a day, then leaves the crafter to finish a mastercraft
   await expect(underway).toContainText('at the workshop in Rubblegate');
   expect(await readJournal(page)).toContain('Fizzwick stays at the workshop in Rubblegate');
 
-  await page.getByRole('tab', { name: 'Shop', exact: true }).click();
+  await goTo(page, 'Shop', 'Pack');
   await expect(page.getByRole('region', { name: "Snag's pack" })).toBeVisible();
-  await page.getByRole('tab', { name: 'Tavern' }).click();
-  const tavern = page.locator('.tavern-list li', { hasText: 'Fizzwick' });
+  await goTo(page, 'Tavern', 'Party');
+  const tavern = await pickRow(page, /^Fizzwick · /);
   await tavern.getByRole('button', { name: 'Rejoin' }).click();
   await expect(page.locator('.town-message')).toContainText('still at work in the workshop');
 });
@@ -78,7 +83,7 @@ test('builds Customized onto a spear and keeps it maintained', async ({ page }, 
   await page.reload();
   await page.getByRole('button', { name: 'Continue journey' }).click();
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
-  await page.getByRole('tab', { name: 'Workshop' }).click();
+  await goTo(page, 'Workshop', 'Mods');
 
   const mods = page.getByRole('region', { name: 'Mods' });
   await mods
@@ -92,11 +97,14 @@ test('builds Customized onto a spear and keeps it maintained', async ({ page }, 
   expect(await readJournal(page)).toContain(
     "Fizzwick starts building Customized onto Snag's Spear, Light: 4 days",
   );
+  await goTo(page, 'Workshop', 'Upkeep');
   await expect(page.getByRole('region', { name: 'Components' })).toContainText('Cold iron ×1');
   await expect(page.locator('.world-bar')).toContainText('Loot: 2d6');
+  await goTo(page, 'Workshop', 'Under way');
   for (let i = 0; i < 4; i++)
     await page.getByRole('button', { name: 'Work a day and sleep at the inn' }).click();
   expect(await readJournal(page)).toContain('Fizzwick finishes Customized on the Spear, Light.');
+  await goTo(page, 'Workshop', 'Upkeep');
   const upkeep = page.getByRole('region', { name: 'Maintenance' });
   await expect(upkeep).toContainText('Fizzwick can maintain 4');
   await expect(upkeep).toContainText('Snag: Spear, Light (Customized, readied)');
@@ -130,7 +138,7 @@ test('pops up the outcome when a brew fails at the workshop', async ({ page }) =
      }];`,
   );
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
-  await page.getByRole('tab', { name: 'Workshop' }).click();
+  await goTo(page, 'Workshop', 'Under way');
   await page.getByRole('button', { name: 'Work a day and sleep at the inn' }).click();
   const line = page.getByRole('button', { name: 'Crafting failed' });
   await line.click();
@@ -155,7 +163,7 @@ test('builds a mod, keeps it up in camp, and commissions a magic sword', async (
      save.purse = 1000;`,
   );
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
-  await page.getByRole('tab', { name: 'Workshop' }).click();
+  await goTo(page, 'Workshop', 'Mods');
   const mods = page.getByRole('region', { name: 'Mods' });
   await mods
     .getByRole('combobox', { name: 'Item' })
@@ -165,6 +173,7 @@ test('builds a mod, keeps it up in camp, and commissions a magic sword', async (
   expect(await readJournal(page)).toContain(
     "Fizzwick starts building Razor Edge onto Snag's Spear, Light: 7 days",
   );
+  await goTo(page, 'Workshop', 'Under way');
   for (let i = 0; i < 7; i++)
     await page.getByRole('button', { name: 'Work a day and sleep at the inn' }).click();
   expect(await readJournal(page)).toContain('Fizzwick finishes Razor Edge on the Spear, Light.');
@@ -191,14 +200,14 @@ test('builds a mod, keeps it up in camp, and commissions a magic sword', async (
   expect(await readJournal(page)).not.toContain('stop working');
   await edit(page, `save.position = { col: 3, row: 8 };`);
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
-  await page.getByRole('tab', { name: 'Shop', exact: true }).click();
-  await expect(page.getByRole('region', { name: "Snag's pack" })).toContainText(
-    'Spear, Light (Razor Edge, readied)',
-  );
+  await goTo(page, 'Shop', 'Pack');
+  const snag = page.getByRole('region', { name: "Snag's pack" });
+  await expect(await pickRow(page, 'Spear, Light (Razor Edge, readied)', snag)).toBeVisible();
 
   // Hagen forges a +1 long sword from cold iron and ooze essence, ready a month later.
   await page.getByRole('tab', { name: 'Craftsman' }).click();
   await page.getByRole('button', { name: 'Call on Hagen the Smith' }).click();
+  await goTo(page, 'Craftsman', 'Commission');
   const jobs = page.getByRole('region', { name: 'Commissions' });
   await jobs.getByRole('combobox', { name: 'Item' }).selectOption({ label: 'Sword, Long' });
   await expect(
@@ -209,12 +218,16 @@ test('builds a mod, keeps it up in camp, and commissions a magic sword', async (
   expect(await readJournal(page)).toContain(
     'Hagen the Smith takes on a Sword, Long +1: ready in 30 days.',
   );
-  await expect(jobs).toContainText('Sword, Long +1: ready in 30 days');
+  await goTo(page, 'Craftsman', 'Ordered');
+  const ordered = page.getByRole('region', { name: 'Ordered' });
+  await pickRow(page, 'Sword, Long +1: ready in 30 days', ordered);
   await edit(page, `save.day += 30;`);
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
   await page.getByRole('tab', { name: 'Craftsman' }).click();
   await page.getByRole('button', { name: 'Call on Hagen the Smith' }).click();
-  await jobs.getByRole('button', { name: 'Collect for Snag' }).click();
+  await goTo(page, 'Craftsman', 'Ordered');
+  const ready = await pickRow(page, 'Sword, Long +1: ready', ordered);
+  await ready.getByRole('button', { name: 'Collect for Snag' }).click();
   expect(await readJournal(page)).toContain(
     'Snag collects the Sword, Long +1 from Hagen the Smith.',
   );
@@ -236,7 +249,7 @@ test('works on a town brew with only the alchemist’s kit on the road', async (
   await expect(activity).toHaveAccessibleDescription(/Start one in a settlement/);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
-  await page.getByRole('tab', { name: 'Workshop' }).click();
+  await goTo(page, 'Workshop', 'Brew');
   await page
     .getByRole('region', { name: 'Brew' })
     .getByRole('button', { name: /^Start/ })
@@ -269,7 +282,7 @@ test('describes the brew picked, before the party pays for it', async ({ page })
   await page.reload();
   await page.getByRole('button', { name: 'Continue journey' }).click();
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
-  await page.getByRole('tab', { name: 'Workshop' }).click();
+  await goTo(page, 'Workshop', 'Brew');
   const brew = page.getByRole('region', { name: 'Brew' });
   await expect(brew).toContainText('Healing Draught: A red, bitter draught that knits flesh');
   await brew.getByRole('combobox', { name: /^Brew(?!er)/ }).selectOption({ label: 'Waking Tonic' });
@@ -294,7 +307,9 @@ test('orders a scroll from a wizard, and prices a smith’s mastercrafted, modde
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
   await page.getByRole('tab', { name: 'Wizard' }).click();
   await page.getByRole('button', { name: 'Call on Ama Quill' }).click();
+  await goTo(page, 'Wizard', 'About');
   await expect(page.getByText(/A level 7 high magic wizard: spells up to level 4/)).toBeVisible();
+  await goTo(page, 'Wizard', 'To order');
   const order = page.getByRole('region', { name: 'Make to order' });
   await order
     .getByRole('combobox', { name: 'Spell' })
@@ -311,6 +326,7 @@ test('orders a scroll from a wizard, and prices a smith’s mastercrafted, modde
 
   await page.getByRole('tab', { name: 'Craftsman' }).click();
   await page.getByRole('button', { name: 'Call on Hagen the Smith' }).click();
+  await goTo(page, 'Craftsman', 'Commission');
   const jobs = page.getByRole('region', { name: 'Commissions' });
   await jobs.getByRole('combobox', { name: 'Item' }).selectOption({ label: 'Sword, Long' });
   await jobs.getByRole('checkbox', { name: 'Mastercrafted' }).check();

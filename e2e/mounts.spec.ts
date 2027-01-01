@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { choice, loadButton, riderButton } from './mounts.ts';
 import { closeWindow, inWindow, openWindow } from './windows.ts';
+import { pickRow } from './rows.ts';
+import { goTo } from './town-tabs.ts';
 
 // Mounts (docs/rules-adaptation.md, Mounts): bought at the stable, ridden, and loaded in the shop;
 // the rules behind them are covered by unit tests.
@@ -29,11 +31,8 @@ test('buys a riding goat, puts Snag on it, and loads it', async ({ page }, testI
   await startInRubblegate(page);
   await page.getByRole('tab', { name: 'Stable' }).click();
   const sale = page.getByRole('region', { name: 'Mounts for sale' });
-  await sale
-    .getByRole('listitem')
-    .filter({ hasText: 'Riding Goat' })
-    .getByRole('button', { name: /^Buy/ })
-    .click();
+  const goat = await pickRow(page, /^Riding Goat · /, sale);
+  await goat.getByRole('button', { name: /^Buy/ }).click();
   const mounts = await openWindow(page, 'Mounts');
   await expect(mounts).toContainText('Riding Goat');
   await expect(loadButton(mounts, 'Riding Goat')).toContainText('0 of 15, 15 free');
@@ -50,14 +49,17 @@ test('buys a riding goat, puts Snag on it, and loads it', async ({ page }, testI
   await page.screenshot({ path: testInfo.outputPath('mounts-stable.png'), fullPage: true });
   await closeWindow(page);
 
-  await page.getByRole('tab', { name: 'Shop', exact: true }).click();
+  await goTo(page, 'Shop', 'Pack');
   const pack = page.getByRole('region', { name: "Snag's pack" });
-  const line = pack.getByRole('listitem').first();
-  const item = (await line.locator('span').first().innerText()).split(' (')[0] as string;
-  await line
+  const first = pack.locator('.list-detail').getByRole('option').first();
+  const item = (await first.innerText()).split(' (')[0]?.trim() as string;
+  await first.click();
+  await pack
     .getByRole('combobox', { name: /^Give .* to$/ })
     .selectOption({ label: 'Riding Goat (mount)' });
-  await expect(page.getByRole('region', { name: "Riding Goat's load" })).toContainText(item);
+  await goTo(page, 'Shop', 'Loads');
+  const loads = page.getByRole('region', { name: 'Loads' });
+  await pickRow(page, `Riding Goat: ${item}`, loads);
 
   await page.getByRole('button', { name: 'Back to the map' }).click();
   await inWindow(page, 'Mounts', async (panel) => {
@@ -70,8 +72,8 @@ test('buys a riding goat, puts Snag on it, and loads it', async ({ page }, testI
 
   // Unloaded in the shop, it is no longer said to be loaded.
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
-  await page.getByRole('tab', { name: 'Shop', exact: true }).click();
-  await page.getByRole('region', { name: "Riding Goat's load" }).getByRole('button').click();
+  await goTo(page, 'Shop', 'Loads');
+  await loads.getByRole('button', { name: 'Give to Snag' }).click();
   await inWindow(page, 'Mounts', async (panel) => {
     await expect(loadButton(panel, 'Riding Goat')).toContainText('0 of 3, 3 free');
     await expect(panel.getByRole('alert')).toHaveCount(0);

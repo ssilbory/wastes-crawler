@@ -105,20 +105,22 @@ export function FreeFocusForm(props: {
   const [choice, setChoice] = useState<FocusChoice>({ id: '' });
   const needed = focusNeeds(c, choice);
   return (
-    <section class="panel" aria-label="Owed focus picks">
+    <section aria-label="Owed focus picks">
       <h3>Owed focus picks ({c.advancement.freeFoci})</h3>
       <p class="hint">A focus the game no longer offers was swapped for a free pick.</p>
       <FocusPicker label="Focus" character={c} choice={choice} onChange={setChoice} />
-      <button
-        type="button"
-        disabled={needed.length > 0}
-        onClick={() => {
-          props.onTake(choice);
-          setChoice({ id: '' });
-        }}
-      >
-        Take the focus
-      </button>
+      <div class="button-lines">
+        <button
+          type="button"
+          disabled={needed.length > 0}
+          onClick={() => {
+            props.onTake(choice);
+            setChoice({ id: '' });
+          }}
+        >
+          Take the focus
+        </button>
+      </div>
     </section>
   );
 }

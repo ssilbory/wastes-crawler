@@ -2,6 +2,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { createRng } from '../src/rules/rng.ts';
 import { WORLD_KEY } from './barrow.ts';
 import { beginWith } from './inventory.ts';
+import { goTo } from './town-tabs.ts';
 
 // Presentation F8b: one trip ends the same with motion or without, and with a reload before each step.
 const START = `
@@ -19,9 +20,9 @@ const press = (page: Page, name: string | RegExp) =>
 const saved = (page: Page) =>
   page.evaluate((key) => localStorage.getItem(key) as string, WORLD_KEY);
 
-async function inTown(page: Page, tab: string, deal: () => Promise<void>) {
+async function inTown(page: Page, tab: string, own: string, deal: () => Promise<void>) {
   await press(page, 'Visit Rubblegate');
-  await page.getByRole('tab', { name: tab, exact: true }).click();
+  await goTo(page, tab, own);
   await deal();
   await press(page, 'Back to the map');
 }
@@ -49,9 +50,12 @@ async function fight(page: Page) {
 /** Each step starts and ends on the map or in the dungeon, where a reload comes back to. */
 const STEPS: [string, (page: Page) => Promise<void>][] = [
   ['the fight', fight],
-  ['the inn', (page) => inTown(page, 'Inn and healer', () => press(page, /^Stay the night/))],
-  ['the tavern', (page) => inTown(page, 'Tavern', () => press(page, /^Buy a round/))],
-  ['the shop', (page) => inTown(page, 'Shop', () => press(page, 'Buy'))],
+  [
+    'the inn',
+    (page) => inTown(page, 'Inn and healer', 'Inn', () => press(page, /^Stay the night/)),
+  ],
+  ['the tavern', (page) => inTown(page, 'Tavern', 'Rumors', () => press(page, /^Buy a round/))],
+  ['the shop', (page) => inTown(page, 'Shop', 'Buy', () => press(page, 'Buy'))],
   ['the target', (page) => page.locator('[data-hex="5,10"]').click()],
   ['the hike', (page) => press(page, 'Hike for the quarter')],
   ['the road on', (page) => press(page, 'Travel on')],

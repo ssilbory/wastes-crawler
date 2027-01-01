@@ -25,11 +25,6 @@
   justify-items: center;
 }
 
-.dungeon .world-left > .log {
-  grid-column: 1;
-  grid-row: 2;
-}
-
 /* The map and the controls: the full height beside the view and the journal. */
 .dungeon-side {
   grid-column: 2;

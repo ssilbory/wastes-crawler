@@ -1,6 +1,9 @@
 import { checkStreetMotion } from './street-life.ts';
 import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
+import { saved } from './inventory.ts';
+import { pickRow } from './rows.ts';
+import { goTo, openTown } from './town-tabs.ts';
 
 // Phase 6a: the town hub. The inn, healer, shop, tavern, and training work in the browser; the
 // rules behind them are covered by unit tests.
@@ -30,48 +33,54 @@ const purse = async (page: Page) =>
 test('rests at the inn, shops, and changes the party at the tavern', async ({ page }, testInfo) => {
   await startInRubblegate(page);
   const start = await purse(page);
-  await page.getByRole('tab', { name: 'Inn and healer' }).click();
+  await goTo(page, 'Inn and healer', 'Inn');
   await page.getByRole('button', { name: /^Stay the night \(6 crowns\)$/ }).click();
   expect(await purse(page)).toBe(start - 6);
   expect(await readJournal(page)).toContain('The party stays the night at the inn in Rubblegate.');
 
-  await page.getByRole('tab', { name: 'Shop', exact: true }).click();
+  await goTo(page, 'Shop', 'Buy');
+  const shop = page.getByRole('region', { name: 'Buy', exact: true });
+  const message = page.locator('.town-message');
   // A lantern is a staple: every shop has one, whatever else it stocks this month.
-  await page.getByRole('combobox', { name: 'Item' }).selectOption({ label: 'Lantern (10 crowns)' });
-  await page.getByRole('button', { name: 'Buy', exact: true }).click();
-  const pack = page.getByRole('region', { name: "Snag's pack" });
-  await expect(pack).toContainText('Lantern (stowed)');
+  await pickRow(page, 'Lantern · 10 crowns', shop);
+  await shop.getByRole('button', { name: 'Buy', exact: true }).click();
+  await expect(message).toHaveText('Snag buys Lantern for 10 crowns.');
   expect(await purse(page)).toBe(start - 16);
-  await pack.getByRole('listitem').filter({ hasText: 'Lantern' }).getByRole('button').click();
-  await expect(pack).not.toContainText('Lantern');
+  await goTo(page, 'Shop', 'Pack');
+  const pack = page.getByRole('region', { name: "Snag's pack" });
+  const lantern = await pickRow(page, 'Lantern (stowed)', pack);
+  await lantern.getByRole('button', { name: /^Sell / }).click();
+  await expect.poll(() => saved(page, 'Snag')).not.toContain('lantern 1 stowed');
   expect(await purse(page)).toBe(start - 11);
   // Several of one thing in one purchase.
-  await page.getByRole('combobox', { name: 'Item' }).selectOption({ label: 'Torch (0.2 crowns)' });
-  await page.getByRole('spinbutton', { name: 'How many' }).fill('3');
-  await page.getByRole('button', { name: 'Buy', exact: true }).click();
-  await expect(pack).toContainText('Torch ×3 (stowed)');
+  await goTo(page, 'Shop', 'Buy');
+  await pickRow(page, 'Torch · 0.2 crowns', shop);
+  await shop.getByRole('spinbutton', { name: 'How many' }).fill('3');
+  await shop.getByRole('button', { name: 'Buy', exact: true }).click();
+  await expect(message).toHaveText('Snag buys Torch ×3 for 0.6 crowns.');
+  await goTo(page, 'Shop', 'Pack');
+  await pickRow(page, 'Torch ×3 (stowed)', pack);
   // Gear in use asks before it sells (Sam's ask).
   const before = await purse(page);
-  const inUse = pack
-    .getByRole('listitem')
-    .filter({ hasText: /\((worn|readied)\)/ })
-    .first();
+  const inUse = await pickRow(page, /\((worn|readied)\)/, pack);
   await inUse.getByRole('button', { name: /^Sell / }).click();
   await expect(inUse.getByRole('button', { name: 'Sell for good' })).toBeVisible();
   await inUse.getByRole('button', { name: 'Keep' }).click();
   expect(await purse(page)).toBe(before);
   await page.screenshot({ path: testInfo.outputPath('town-shop.png'), fullPage: true });
 
-  await page.getByRole('tab', { name: 'Tavern' }).click();
+  await goTo(page, 'Tavern', 'New faces');
   const faces = page.getByRole('region', { name: 'New faces' });
-  await faces.getByRole('listitem').filter({ hasText: 'Lirael' }).getByRole('button').click();
-  const party = page.getByRole('region', { name: 'In the party' });
-  await expect(party).toContainText('Lirael');
-  await party.getByRole('listitem').filter({ hasText: 'Grukk' }).getByRole('button').click();
-  const waiting = page.getByRole('region', { name: 'At the tavern' });
-  await expect(waiting).toContainText('Grukk');
-  await waiting.getByRole('button', { name: 'Rejoin' }).click();
-  await expect(party.getByRole('listitem')).toHaveCount(3);
+  await pickRow(page, 'Lirael', faces);
+  await faces.getByRole('button', { name: 'Recruit' }).click();
+  await goTo(page, 'Tavern', 'Party');
+  const people = page.locator('.town-tab:visible').getByRole('region', { name: 'Party' });
+  await pickRow(page, 'Lirael · in the party', people);
+  await pickRow(page, 'Grukk · in the party', people);
+  await people.getByRole('button', { name: 'Leave at the tavern' }).click();
+  await pickRow(page, 'Grukk · at the tavern', people);
+  await people.getByRole('button', { name: 'Rejoin' }).click();
+  await expect(people.getByRole('option', { name: /in the party$/ })).toHaveCount(3);
   await page.screenshot({ path: testInfo.outputPath('town-tavern.png'), fullPage: true });
 
   await page.getByRole('button', { name: 'Back to the map' }).click();
@@ -84,6 +93,7 @@ test('shows the Rubblegate gatehouse above the services', async ({ page }, testI
   await checkStreetMotion(heading, '.gate-walker');
   await expect(heading).toHaveScreenshot('rubblegate-desktop.png');
   await page.setViewportSize({ width: 390, height: 680 });
+  await goTo(page, 'Town');
   await expect(page.locator('.town-panorama')).toHaveScreenshot('rubblegate-phone.png');
   for (const [width, height] of [
     [320, 568],
@@ -92,12 +102,11 @@ test('shows the Rubblegate gatehouse above the services', async ({ page }, testI
   ] as const) {
     await page.setViewportSize({ width, height });
     await expect(heading).toBeInViewport({ ratio: 1 });
-    await expect(page.getByRole('tab', { name: 'Inn and healer' })).toBeInViewport();
+    await expect(openTown(page)).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: testInfo.outputPath(`rubblegate-${width}.png`) });
   }
-  await page.getByRole('tab', { name: 'Inn and healer' }).click();
+  await goTo(page, 'Inn and healer', 'Inn');
   const stay = page.getByRole('button', { name: /^Stay the night/ });
-  await stay.scrollIntoViewIfNeeded();
   await expect(stay).toBeInViewport({ ratio: 1 });
 });
 
@@ -188,19 +197,20 @@ test('levels up a character with XP to spend', async ({ page }, testInfo) => {
   const form = dialog.getByRole('region', { name: 'Foci' });
   // Nothing picked yet: the screen says what it needs and holds the button back.
   await expect(dialog.getByRole('list', { name: 'Still needed' })).toContainText('Choose a focus.');
-  await expect(dialog.getByRole('button', { name: 'Next' })).toBeDisabled();
+  const onward = dialog.getByRole('button', { name: 'On to skills' });
+  await expect(onward).toBeDisabled();
   // Each focus shows the level already held: Snag has Alert, not Die Hard.
   await expect(
     form.getByRole('combobox', { name: 'Focus (any)' }).locator('option', { hasText: 'Alert' }),
   ).toHaveText('Alert (level 1 now)');
   await form.getByRole('combobox', { name: 'Focus (any)' }).selectOption({ label: 'Die Hard' });
   await expect(dialog.getByRole('list', { name: 'Still needed' })).toHaveCount(0);
-  await dialog.getByRole('button', { name: 'Next' }).click();
+  await onward.click();
   // The skills screen spends the new level's points before the level is taken.
   const skills = dialog.getByRole('region', { name: 'Skills' });
-  await expect(skills).toContainText('Points left: 3 skill points');
+  await expect(dialog).toContainText('Points left: 3 skill points');
   await skills.getByRole('button', { name: 'Raise Lead' }).click();
-  await expect(skills).toContainText('Points left: 2 skill points');
+  await expect(dialog).toContainText('Points left: 2 skill points');
   await expect(skills).toContainText('Planned: Lead');
   // Each attribute to boost shows its score and modifier now.
   await expect(skills.getByRole('table', { name: 'Attributes' })).toContainText(
@@ -211,14 +221,13 @@ test('levels up a character with XP to spend', async ({ page }, testInfo) => {
   expect(await readJournal(page)).toMatch(/Snag reaches level 2/);
   const summary = dialog.getByRole('region', { name: 'Level up summary' });
   await expect(summary).toContainText('Skills: Lead-0.');
-  await summary.getByRole('button', { name: 'Done' }).click();
+  await dialog.getByRole('button', { name: 'Done' }).click();
   await expect(dialog).toHaveCount(0);
   // With no level ready, the popup opens straight on skills.
   await page.getByRole('button', { name: 'Spend skill points' }).click();
   await expect(page.getByRole('list', { name: 'Steps' })).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'Skills' })).toContainText(
-    'Points left: 2 skill points',
-  );
+  await expect(page.getByRole('region', { name: 'Skills' })).toBeVisible();
+  await expect(dialog).toContainText('Points left: 2 skill points');
 });
 
 test('prepares a newly learned spell and adds a beast form in the same level-up', async ({
@@ -242,12 +251,13 @@ test('prepares a newly learned spell and adds a beast form in the same level-up'
   await page.reload();
   await page.getByRole('button', { name: 'Continue journey' }).click();
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
-  await page.getByRole('tab', { name: 'Training' }).click();
+  await goTo(page, 'Training', 'Forms');
   const forms = page.getByRole('region', { name: 'Forms', exact: true });
   await forms.getByRole('textbox', { name: 'Form 1 name' }).fill('Grey Wolf');
+  await goTo(page, 'Training', 'Level');
   await page.getByRole('button', { name: 'Level up', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Level up Snag' });
-  const next = dialog.getByRole('button', { name: 'Next', exact: true });
+  const next = dialog.getByRole('button', { name: /^On to / });
   await dialog.getByRole('combobox', { name: 'Focus (any)' }).selectOption({ label: 'Die Hard' });
   await next.click();
   await dialog.getByRole('checkbox', { name: 'Feral Prowess', exact: true }).check();
@@ -274,11 +284,13 @@ test('prepares a newly learned spell and adds a beast form in the same level-up'
   await dialog.getByRole('checkbox', { name: 'Eyes of the Hawk', exact: true }).check();
   await dialog.getByRole('button', { name: 'Level up', exact: true }).click();
   await dialog.getByRole('button', { name: 'Done', exact: true }).click();
+  await goTo(page, 'Training', 'Spells');
   await expect(
     page
       .getByRole('region', { name: 'Prepared spells' })
       .getByRole('checkbox', { name: 'The Coruscating Coffin' }),
   ).toBeChecked();
+  await goTo(page, 'Training', 'Forms');
   await expect(forms.getByRole('textbox', { name: 'Form 1 name' })).toHaveValue('Grey Wolf');
   await expect(forms.getByRole('textbox', { name: 'Form 2 name' })).toHaveValue('Hawk');
   await expect(
@@ -309,8 +321,8 @@ test('plays the common room for the party’s lodging', async ({ page }) => {
 test('buys a round for a rumor, and the map marks the way down', async ({ page }, testInfo) => {
   await startInRubblegate(page);
   const start = await purse(page);
-  await page.getByRole('tab', { name: 'Tavern' }).click();
-  const rumors = page.getByRole('region', { name: 'Rumors' });
+  await goTo(page, 'Tavern', 'Rumors');
+  const rumors = page.getByRole('region', { name: 'Rumors' }).last();
   await rumors.getByRole('button', { name: /^Buy a round for a rumor \(10 crowns\)$/ }).click();
   expect(await purse(page)).toBe(start - 10);
   expect(await readJournal(page)).toContain('a regular tells of');
@@ -324,7 +336,7 @@ test('buys a round for a rumor, and the map marks the way down', async ({ page }
 test('buys a trade-route map, and the map shows the road to the next town', async ({ page }) => {
   await startInRubblegate(page);
   const start = await purse(page);
-  await page.getByRole('tab', { name: 'Tavern' }).click();
+  await goTo(page, 'Tavern', 'Rumors');
   const routes = page.getByRole('region', { name: 'Trade routes' });
   await routes.getByRole('button', { name: /^Buy a trade-route map \(3 crowns\)$/ }).click();
   expect(await purse(page)).toBe(start - 3);

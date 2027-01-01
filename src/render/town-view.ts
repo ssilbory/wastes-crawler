@@ -27,6 +27,10 @@ export function levelLine(data: GameData, c: Character): string {
   return `Level ${level} · XP ${c.xp} of ${xpForLevel(level + 1)}${ready}`;
 }
 
+/** What a modded line's maintenance has come to, or null for one kept up. */
+export const upkeepText = (data: GameData, entry: InventoryEntry): string | null =>
+  entry.upkeep ? (brokenEntry(data, entry) ? 'breaking down' : 'unmaintained') : null;
+
 /** "Crowbar ×2 (stowed)", with quality, mods, upkeep, size, and barding notes. */
 export function entryText(data: GameData, entry: InventoryEntry): string {
   const item = findItem(data, entry.id);
@@ -36,7 +40,7 @@ export function entryText(data: GameData, entry: InventoryEntry): string {
   const notes = [
     entry.quality,
     ...mods,
-    entry.upkeep && (brokenEntry(data, entry) ? 'breaking down' : 'unmaintained'),
+    upkeepText(data, entry),
     entry.small && 'small',
     entry.barding && 'barding',
     entry.die && `d${entry.die} left`,

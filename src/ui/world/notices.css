@@ -105,9 +105,7 @@
   max-height: none;
 }
 
-.world-stage.noticed:has(.exploration):not(
-    :has(:is(.map-window, .level-backdrop, .sheet-dialog-backdrop))
-  ) {
+.world-stage.noticed:has(.exploration):not(:has(:is(.map-window, .sheet-dialog-backdrop))) {
   display: contents;
 
   & ~ .toasts.one-line {

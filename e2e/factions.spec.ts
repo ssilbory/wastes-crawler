@@ -2,6 +2,7 @@ import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 import { pickRow } from './rows.ts';
 import { closeWindow, inWindow, openWindow } from './windows.ts';
+import { goTo, openQuest, townTabs } from './town-tabs.ts';
 
 // Phase 13: the Dark Lands' factions take a turn as each month begins; the party hears of them in
 // the Factions panel and the journal. Since Phase 23a a faction's attack on a settlement lays siege
@@ -25,7 +26,7 @@ async function edit(page: Page, change: string) {
 
 async function nightAtTheInn(page: Page) {
   await page.getByRole('button', { name: 'Visit Cinderhold' }).click();
-  await page.getByRole('tab', { name: 'Inn and healer' }).click();
+  await goTo(page, 'Inn and healer', 'Inn');
   await page.getByRole('button', { name: /Stay the night/ }).click();
   await page.getByRole('button', { name: 'Back to the map' }).click();
 }
@@ -123,8 +124,12 @@ test('storms a held settlement, with only its shop and inn open (Phase 23b)', as
      save.factions.warhost.assets.push({ uid: 'held1', asset: 'infantry', at: 'lanternfall', hp: 6 });`,
   );
   await page.getByRole('button', { name: 'Visit Lanternfall' }).click();
-  await expect(page.getByRole('tab')).toHaveCount(2);
-  await expect(page.getByRole('tab', { name: 'Inn and healer' })).toBeVisible();
+  await expect(townTabs(page).getByRole('tab')).toHaveText([
+    'Siege: holders to storm',
+    'Inn and healer',
+    'Shop',
+  ]);
+  await goTo(page, 'Siege');
   await expect(page.getByText("Held by Grisk's Warhost: shop and inn only")).toBeVisible();
   const storm = page.getByRole('region', { name: 'Storm the town' });
   // The base's guard stands beside the warband (Phase 23g), and 2 more for a level-1 party (23h).
@@ -152,7 +157,7 @@ test('waits free at an ally’s inn for a siege (Phase 23c)', async ({ page }) =
       visited: ['6,12'], position: { col: 6, row: 12 }, day: 25, purse: 100 });`,
   );
   await page.getByRole('button', { name: 'Visit Cinderhold' }).click();
-  await page.getByRole('tab', { name: 'Inn and healer' }).click();
+  await goTo(page, 'Inn and healer', 'Inn');
   await page.getByRole('button', { name: 'Wait for a siege (free)' }).click();
   expect(await readJournal(page)).toContain(
     "The party waits in Cinderhold for a siege, the Free Settlements' guests.",
@@ -176,6 +181,7 @@ test('picks a side in a rivals’ siege of a held settlement (Phase 23d)', async
        next: 35, camps: [], joined: false, pass: false, stock: 0, gate: null }];`,
   );
   await page.getByRole('button', { name: 'Visit Lanternfall' }).click();
+  await goTo(page, 'Siege');
   const sides = page.getByRole('region', { name: 'Take a side' });
   await expect(sides).toContainText(
     "The Dawnwall Bastion besieges the town, held by Grisk's Warhost.",
@@ -197,14 +203,12 @@ test('offers a quest to free a held settlement (Phase 23e)', async ({ page }) =>
      save.factions.warhost.bases.push({ at: 'lanternfall', hp: 2, max: 2 });`,
   );
   await page.getByRole('button', { name: 'Visit Cinderhold' }).click();
-  await page.getByRole('tab', { name: 'Quests' }).click();
-  const gorvash = page.getByRole('region', { name: 'Elder Gorvash' });
+  const gorvash = await openQuest(page, /^Free Lanternfall · Elder Gorvash/);
   await gorvash.getByRole('button', { name: 'Take on Free Lanternfall' }).click();
   await expect(gorvash).toContainText(
     "Free Lanternfall: storm it, or fight in the Free Settlements' siege of it.",
   );
   // Taken from Gorvash, it leaves Vashti's board.
-  await expect(
-    page.getByRole('region', { name: 'Vashti of the Pits' }).getByText('Free Lanternfall'),
-  ).toHaveCount(0);
+  await expect(page.getByRole('option', { name: /^Free Lanternfall/ })).toHaveCount(1);
+  await openQuest(page, /Vashti of the Pits/);
 });

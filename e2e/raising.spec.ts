@@ -1,5 +1,6 @@
 import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
+import { goTo, openQuest } from './town-tabs.ts';
 
 // Raising the dead: with a PC dead, Rubblegate's necromancer offers a quest whose only reward is
 // raising them, and her crypt's own price is halved. The offer and cooldown rules are unit tested.
@@ -55,14 +56,15 @@ test('the necromancer offers a raising quest, and its reward raises the dead', a
   );
 
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
-  const priest = page.getByRole('region', { name: 'Ysolde the Necromancer' });
+  const priest = await openQuest(page, /Ysolde the Necromancer/);
+  await expect(priest).toContainText('Ysolde the Necromancer:');
   await expect(priest).toContainText('Reward: one dead PC raised');
   await page.screenshot({ path: testInfo.outputPath('raising-offer.png'), fullPage: true });
   await priest.getByRole('button', { name: /^Take on / }).click();
   expect(await readJournal(page)).toContain('The party takes on');
 
   // A crypt raises for half the usual 125 crowns a level, and says what it leaves (Phase 20).
-  await page.getByRole('tab', { name: 'Inn and healer' }).click();
+  await goTo(page, 'Inn and healer', 'Crypt');
   const crypt = page.getByRole('region', { name: 'Crypt' });
   await expect(crypt).toContainText('Raise Snag (62.5 crowns)');
   await expect(crypt).toContainText('they return Half-Dead');
@@ -70,10 +72,8 @@ test('the necromancer offers a raising quest, and its reward raises the dead', a
   // Its step done, the quest's only reward is raising Snag.
   await edit(page, `for (const id in save.quests) save.quests[id].status = 'ready';`);
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
-  await page
-    .getByRole('region', { name: 'Ysolde the Necromancer' })
-    .getByRole('button', { name: 'Raise Snag' })
-    .click();
+  const done = await openQuest(page, /Ysolde the Necromancer/);
+  await done.getByRole('button', { name: 'Raise Snag' }).click();
   expect(await readJournal(page)).toContain('Ysolde the Necromancer raises Snag');
   expect(await readJournal(page)).toContain('Snag comes back Half-Dead.');
   await page.screenshot({ path: testInfo.outputPath('raising-done.png'), fullPage: true });

@@ -1,22 +1,22 @@
-/* The town on a phone held either way (TownBar.tsx): the bar pins the name, purse, loot and way
-   out, and the picture, the news and the party scroll with the page. */
+/* A phone's town bar (TownBar.tsx): the name, purse, loot and way out. */
 .world-bar.slim-bar {
-  position: sticky;
-  top: -8px;
-  z-index: 10;
   gap: 8px 6px;
 
   h1.date {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     font-size: 1.5rem;
   }
 
+  /* Its words take two lines before it takes a row of its own. */
   .bar-actions {
+    flex: 1 1 5.5rem;
+    justify-content: flex-end;
     order: 0;
   }
 
   .bar-go {
-    flex: none;
+    flex: 0 1 auto;
+    line-height: 1.1;
   }
 
   /* Under the ☰ button, and wrapped rather than cut: nothing here scrolls sideways. */
@@ -38,10 +38,56 @@
     overflow-wrap: anywhere;
   }
 
+  /* Running text on the smallest, a line or two in all. */
+  @media (max-width: 400px), (max-height: 340px) {
+    h1.date {
+      font-size: 1.3rem;
+    }
+
+    .bar-actions {
+      flex-basis: 5rem;
+    }
+
+    .bar-status {
+      display: block;
+      font-size: 0.85rem;
+    }
+
+    .bar-status > span {
+      display: inline;
+      padding: 0;
+      background: none;
+      border: 0;
+      box-shadow: none;
+    }
+
+    .bar-status > span + span {
+      margin-left: 0.8em;
+    }
+  }
+
+  @media (orientation: landscape) and (max-height: 340px) {
+    .bar-status {
+      text-align: right;
+    }
+
+    .bar-status > span {
+      display: block;
+    }
+  }
+
   /* On its side a phone has the width for one row, and little height for a second. */
   @media (orientation: landscape) and (max-height: 600px) {
+    flex-wrap: nowrap;
+
+    h1.date,
+    .bar-actions {
+      flex: none;
+    }
+
     .bar-status {
-      flex: 0 1 auto;
+      flex: 1 1 0;
+      justify-content: flex-end;
       margin-left: 0;
       order: 0;
     }
@@ -52,64 +98,53 @@
   }
 }
 
+/* The Town tab. */
 .town-front {
-  display: grid;
-  gap: 6px;
-
-  .town-skyline {
+  .town-skyline,
+  .town-panorama {
+    display: block;
     width: 100%;
+    max-width: 40rem;
     height: auto;
+    margin: 0 auto 8px;
   }
 
-  .town-news {
-    display: grid;
-    gap: 4px;
-    font-size: 0.9rem;
+  .town-news > span {
+    display: block;
+    margin-bottom: 4px;
+    break-inside: avoid;
   }
 
-  :is(.town-news, .exploration-party):empty {
-    display: none;
+  /* Safari would hang it under the page. */
+  .party-strip .sr-only {
+    top: 0;
   }
-}
 
-/* A town's answer stays in sight wherever its button was: last on the page, and held at the
-   window's foot until the page ends there. */
-.slim-bar ~ .town-message:not(:empty) {
-  position: sticky;
-  bottom: -10px;
-  z-index: 9;
-  order: 1;
-  padding: 6px 10px;
-  background: var(--panel);
-  border: 1px solid var(--bevel-lo);
-}
+  /* Blocks: a grid across short pages can hang Chromium. */
+  .party-strip ul {
+    display: block;
+    margin-right: -6px;
+  }
 
-/* The picture and the party side by side, so the town's tabs show under a sideways phone's bar. */
-@media (min-width: 500px) and (orientation: landscape) and (max-height: 600px) {
-  .town-front {
-    grid-template-columns: 2fr 3fr;
-    align-items: center;
+  .party-strip li {
+    display: inline-grid;
+    width: max(10rem, calc(50% - 6px));
+    max-width: calc(100% - 6px);
+    margin: 0 6px 6px 0;
+    vertical-align: top;
+    break-inside: avoid;
+  }
 
-    /* The page scrolls here, so a card's conditions needn't be cut to one line. */
-    .party-strip .conditions {
-      flex-wrap: wrap;
-      overflow: visible;
-    }
-
-    .town-news {
-      grid-column: 1 / -1;
-      order: 1;
-    }
-
-    .town-skyline:has(~ .exploration-party:empty) {
-      grid-column: 1 / -1;
-    }
+  .party-strip li > .member-head > :is(strong, .slot-stats) {
+    position: static;
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.25;
   }
 }
 
-/* Three cards to a row even in large text, or the party pushes the tabs off the screen. */
-@media (min-width: 500px) and (orientation: landscape) and (max-height: 340px) {
-  .town-front {
-    grid-template-columns: 1fr 2.2fr;
+@media (min-width: 761px) {
+  .town-front .party-strip li {
+    width: calc(33% - 6px);
   }
 }

@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { World } from '../../game/world/types.ts';
 import { filterLog, LOG_FILTERS, type LogFilter } from '../../render/log-view.ts';
@@ -31,40 +32,40 @@ export function JourneyLog(props: { world: World; onClose: () => void }) {
 }
 
 /**
- * The journey log, newest line first, so it reads from the top of its scrolling strip. A screen
- * reader hears each new line as it lands: lines are keyed by their place in the whole log, so the
- * ones already shown stay put as the window slides. Full log opens the whole of it, to search.
+ * The last of the journey log along a town's foot, newest line first, with the town's `answer` to
+ * what was just done beside its heading.
  */
-export function JournalPanel(props: { world: World; lines: number }) {
+export function JournalStrip(props: {
+  world: World;
+  answer: ComponentChildren;
+  onFull: () => void;
+}) {
+  const { log } = props.world;
   const lead = warlordLead(props.world);
-  const log = props.world.log;
-  const first = Math.max(0, log.length - props.lines);
-  const [full, setFull] = useState(false);
+  const first = Math.max(0, log.length - 30);
   return (
-    <>
-      <section class="panel log" aria-label="Journey log">
-        <div class="log-head">
-          <h3>Journal</h3>
-          <button type="button" class="secondary" onClick={() => setFull(true)}>
-            Full log
-          </button>
-        </div>
-        {lead && (
-          <p aria-label="Campaign lead">
-            <strong>Warlord lead. </strong>
-            {lead}
-          </p>
-        )}
-        <ol role="log" aria-live="polite">
-          {log
-            .slice(first)
-            .map((line, i) => <li key={first + i}>{line}</li>)
-            .reverse()}
-        </ol>
-      </section>
-      {/* Beside the strip, not in it, so the strip's styles stay its own. */}
-      {full && <FullLog log={log} onClose={() => setFull(false)} />}
-    </>
+    <div class="panel journal-strip">
+      <LogWindow
+        label="Journey log"
+        heading="Journal"
+        aside={props.answer}
+        newest="top"
+        rows={4}
+        lines={log
+          .slice(first)
+          .map((text, i) => ({ key: first + i, text }))
+          .reverse()}
+        tools={
+          lead && (
+            <p aria-label="Campaign lead">
+              <strong>Warlord lead. </strong>
+              {lead}
+            </p>
+          )
+        }
+        onFull={props.onFull}
+      />
+    </div>
   );
 }
 

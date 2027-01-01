@@ -160,7 +160,9 @@ export const tabNames = (tabs: Locator) => tabs.locator('.tabs-copy button').all
 /** Picks a tab in the row, the same way. `tabs` is its `.tabs-fit`. */
 export async function pickTab(tabs: Locator, name: string): Promise<void> {
   const list = tabs.locator(':scope > select');
-  const tab = tabs.getByRole('tab', { name, exact: true });
+  // By its text: what is due in a tab would come apart from its name in an accessible one.
+  const text = new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+  const tab = tabs.getByRole('tab').filter({ hasText: text });
   await expect(list.or(tab).first()).toBeVisible();
   // Whether the tabs fit is known only once the font is in.
   await settled(tabs.page());

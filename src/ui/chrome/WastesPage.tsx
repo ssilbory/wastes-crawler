@@ -6,6 +6,7 @@ import { LogWindow } from '../LogWindow.tsx';
 import { Tabs, panelProps } from '../tabs.tsx';
 import { CampaignWindowPopup } from './CampaignWindows.tsx';
 import { onPhone, useFightLayout } from './fight-layout.ts';
+import { dueTabs } from '../due-tabs.tsx';
 import { KeptPanels } from '../KeptPanels.tsx';
 import './wastes-page.css';
 
@@ -52,21 +53,7 @@ export function WastesPage<K extends string>(props: {
             selected={shown.key}
             onSelect={props.onTab}
             fallback="select"
-            tabs={tabs.map(({ key, label, due }) => ({
-              key,
-              text: due ? `${label}: ${due}` : label,
-              label: (
-                <>
-                  {label}
-                  {due && (
-                    <>
-                      <span class="due-dot" aria-hidden="true" />
-                      <span class="sr-only">: {due}</span>
-                    </>
-                  )}
-                </>
-              ),
-            }))}
+            tabs={dueTabs(tabs)}
           />
         )}
         {phone && (
