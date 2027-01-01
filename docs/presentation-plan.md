@@ -452,8 +452,8 @@ refusal shows on the animal's card. In a dungeon the mounts show as
 waiting at the entrance and can't change. A pack beast still can.
 
 The Mounts window never scrolls. Its cards turn by pages, and an open card
-breaks between its lines. The stable pages the same way on a tall, wide
-window and scrolls with the town elsewhere.
+breaks between its lines. The stable pages the same way, on a tab
+beside the market.
 
 ### F8a. Navigation and layout
 
@@ -467,8 +467,9 @@ No rule changed.
 - Closing the plan, or leaving a sheet, the Inventory or the Formation
   screen, puts the focus back on the button that opened it.
 - A search in the browser that turns a page stays on it.
-- A town's answer stays at the foot of a phone's window, whichever button
-  asked for it. Neither it nor the pinned bar covers the focused control.
+- A town's answer is always in sight: beside the journal's heading, or beside
+  a phone's Journal button, whichever button asked for it. Nothing covers the
+  focused control.
 - The title uses its sideways layout from 520 pixels wide, so Help,
   Settings and About are on the screen at 568 × 320. The line under each
   way to start is no longer cut, except in large text beside a saved game
@@ -486,8 +487,10 @@ Sam's picks from the pictures of that walk:
   readouts on the map and in a dungeon and has a row of its own at the
   foot elsewhere, so it covers no button. Escape closes the open list, and
   closing a notice keeps the keyboard's place.
-- A phone pins the town's name, purse, loot and Back to the map.
-  The picture, the news and the party scroll with the page.
+- A town never scrolls. Its name, purse, loot and Back to the map stay at the
+  top. In a window up to 760 pixels wide or 600 tall, the picture, the news
+  and the party have a Town tab of their own, the first. On a phone a Journal
+  button takes the place of the log.
 - Where the party's cards don't fit on the map, in a dungeon or beside an
   encounter, they become one row of faces with HP bars. A "!" marks a
   member with a condition, and their sheet names it. Eight cards on a
@@ -515,9 +518,9 @@ Sam's picks from F8b:
   the town it is bound for steps aside at once, before the party arrives.
   The town being left stays aside while the party travels and goes back when
   the trip ends.
-- A phone on its side pins the same town bar as an upright one, and shows
-  the picture and the party side by side under it. Over 760 pixels wide that
-  needs a touch screen (`SLIM_TOWN` in `src/ui/media.ts`), so a short
+- A phone on its side has the same town bar as an upright one, with the tabs,
+  the answer and the Journal button in a column on the left. Over 760 pixels
+  wide the slim bar needs a touch screen (`SLIM_TOWN` in `src/ui/media.ts`), so a short
   desktop window keeps Characters, Formation and Inventory in the bar.
 - The Predator Beastman has its own clawed figure.
 
