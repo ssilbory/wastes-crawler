@@ -16,12 +16,12 @@ export default defineConfig({
     // The built game registers a service worker; only e2e/mobile.spec.ts lets it run.
     serviceWorkers: 'block',
   },
-  // CI cuts the tests in four by count, in this order: each browser's layout walks land in one.
+  // CI runs each of these on machines of its own, named in .github/workflows/ci.yml.
   projects: [
     {
       name: 'webkit',
       testMatch: LAYOUT,
-      // One file takes WebKit 25 minutes on GitHub's machines, so its tests share the workers.
+      // One file holds nearly all of these, so its tests share the workers and CI's machines.
       fullyParallel: true,
       // The longest walks take it over 20 seconds on GitHub's machines.
       timeout: 60_000,
@@ -34,10 +34,15 @@ export default defineConfig({
         ...(executablePath ? { launchOptions: { executablePath } } : {}),
       },
     },
-    { name: 'firefox', testMatch: LAYOUT, use: { ...devices['Desktop Firefox'] } },
+    {
+      name: 'firefox',
+      testMatch: LAYOUT,
+      fullyParallel: true,
+      use: { ...devices['Desktop Firefox'] },
+    },
   ],
   webServer: {
-    // Each of CI's four machines builds before its tests, and the first one's build is published
+    // Each of CI's machines builds before its tests, and the first one's build is published
     // (.github/workflows/ci.yml).
     command: `${process.env.CI ? '' : 'pnpm build && '}pnpm preview --port ${port} --strictPort`,
     url: `http://localhost:${port}`,

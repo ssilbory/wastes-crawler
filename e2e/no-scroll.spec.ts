@@ -37,6 +37,8 @@ const { settings: DEFAULTS } = JSON.parse(
   readFileSync('data/content/settings-defaults.json', 'utf8'),
 );
 
+// Lets CI cut this file, the longest, between its machines.
+test.describe.configure({ mode: 'parallel' });
 test.beforeEach(({ page }) => steadyLoads(page));
 
 async function open(page: Page, route: string) {
