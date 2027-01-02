@@ -84,11 +84,10 @@ export const GAMEPLAY_TOPICS: readonly Topic[] = [
         <h2>Loot</h2>
         <p>
           Treasure is carried as loot dice (the Loot: readout, such as 2d6 + 1d10), rolled into
-          crowns when you sell. Sell it in town under Shop, or the traders on the Inn and healer
-          tab. Each town pays less once you've sold past what it can afford, and that resets
-          monthly. Each die weighs one item: porters, pack beasts, and mounts carry it first. If
-          nobody can carry it, the smallest dice are left behind. Hirelings take a share of loot
-          instead of wages.
+          crowns when you sell. Sell it in town under Shop. Each town pays less once you've sold
+          past what it can afford, and that resets monthly. Each die weighs one item: porters, pack
+          beasts, and mounts carry it first. If nobody can carry it, the smallest dice are left
+          behind. Hirelings take a share of loot instead of wages.
         </p>
         <p>
           A boss leaves its loot in a locked, trapped chest, and a ruin's vault is locked and

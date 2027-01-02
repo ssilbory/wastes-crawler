@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openWindow } from './windows.ts';
+import { openQuest } from './town-tabs.ts';
 
 // Phase 12 exit, in the browser: with Warlord Grisk dead, the party climbs out of his hold, turns
 // the quest in to Elder Gorvash, and keeps the Seal of Command. The whole campaign is played
@@ -56,12 +57,12 @@ test('climbs out of Grisk’s Hold, turns the warlord in, and keeps the seal', a
 
   await edit(page, `save.position = { col: 6, row: 12 }; save.visited.push('6,12');`);
   await page.getByRole('button', { name: 'Visit Cinderhold' }).click();
-  const elder = page.getByRole('region', { name: 'Elder Gorvash' });
-  await elder.getByRole('button', { name: 'Collect the reward' }).click();
+  const reward = await openQuest(page, /Elder Gorvash · done: reward due/);
+  await reward.getByRole('button', { name: 'Collect the reward' }).click();
   await expect(page.locator('.world-bar')).toContainText('Purse: 300 crowns');
-  const seal = elder.getByRole('group', { name: 'The Seal of Command' });
+  const seal = await openQuest(page, /^The Seal of Command · Elder Gorvash/);
   await seal.getByRole('button', { name: 'Keep it' }).click();
-  await expect(seal).toHaveCount(0);
+  await expect(page.getByRole('option', { name: /^The Seal of Command/ })).toHaveCount(0);
   const panel = await openWindow(page, 'Orders and sieges');
   await expect(panel).toContainText('The party keeps the seal.');
   await expect(panel).toContainText('lie 1 sets of crafter');

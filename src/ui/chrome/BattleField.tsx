@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { CombatArt, attacks } from './CombatArt.tsx';
+import { fitDensity } from '../fit-density.ts';
 import { useSettings } from '../settings-store.ts';
 import { nameParts, token } from '../../render/chip-name.ts';
 import { outOf, type FieldChip, type FieldSide } from '../../render/cwn-field.ts';
@@ -18,13 +19,13 @@ const BAND_NAME: Record<Band, string> = {
 const DENSITIES = ['full', 'compact', 'slim', 'name', 'token', 'tiny'];
 
 /** Draws the chips as full as lets every one of them show, whoever joins the fight. */
-function pack(field: HTMLElement) {
-  for (const density of DENSITIES) {
-    field.dataset.density = density;
-    const fits = field.scrollHeight <= field.clientHeight + 1;
-    if (fits && field.scrollWidth <= field.clientWidth + 1) return;
-  }
-}
+const pack = (field: HTMLElement) =>
+  fitDensity(
+    field,
+    'density',
+    DENSITIES,
+    (el) => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1,
+  );
 
 /** One combatant: a button when it can be picked (to act, or as the target). */
 function Chip(props: {

@@ -141,7 +141,7 @@ test('uses both map graphics options in Chrome Wastes', async ({ page }) => {
   const fit = zoom.getByRole('button', { name: 'Fit' });
   if (await fit.isEnabled()) await fit.click();
   await zoom.getByRole('button', { name: 'Zoom in' }).click();
-  await expect(zoom).toContainText('1.25×');
+  await expect(zoom).toContainText('1.2×');
 });
 
 test('tells the foes’ turn in Chrome fights on foot unless the setting is off', async ({

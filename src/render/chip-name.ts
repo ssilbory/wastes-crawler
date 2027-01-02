@@ -44,3 +44,17 @@ export function token(name: string): string {
   const initials = no !== '' && words.length > 1;
   return (initials ? words.map((w) => w.slice(0, 1)).join('') : stem.slice(0, 4).trim()) + no;
 }
+
+/** A monster's name and its place, all that tells matching foes apart: "Thug" and "[1-3]". */
+export function placeParts(label: string): { stem: string; place: string } {
+  const place = /(?<= )\[\d+-\d+\]$/.exec(label)?.[0] ?? '';
+  return { stem: label.slice(0, label.length - place.length).trimEnd(), place };
+}
+
+/** The name on a fighter's smallest card: two letters beside a place, such as "TM", or four. */
+export function fighterToken(label: string): string {
+  const { stem, place } = placeParts(label);
+  if (!place) return stem.slice(0, 4).trim();
+  const words = stem.split(/\s+/).filter((w) => /^\p{Lu}/u.test(w));
+  return (words.length > 1 ? words.map((w) => w.slice(0, 1)).join('') : stem).slice(0, 2);
+}

@@ -82,15 +82,15 @@ Overland travel: Route).
 
 ## V3: combat presentation (first slice)
 
-| Piece      | Where                                                    | What it does                                                                                                                                                                                                         |
-| ---------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hit chance | `src/rules/attacks.ts` (`hitChance`)                     | The exact chance of a hit: the d20 plus or minus a d6 per step of advantage, against the AC. Rolls nothing                                                                                                           |
-| Same roll  | `src/game/combat/attack.ts` (`attackInput`)              | The attack and the odds build their roll from one function, so the odds can't drift from the roll. `pnpm sim` output is unchanged                                                                                    |
-| Odds       | `src/render/fight-odds.ts`                               | Chance to hit, a hit's damage range (never under its Shock), and the Shock a miss still deals, with God Wills It, Flame Without End, Red Harvest, Smite the Wicked, and Call of the Tomb. Resistances aren't counted |
-| Blows      | `Battle.events` (`src/game/combat/types.ts`)             | Each weapon blow as a hit, Shock, miss, or a blow turned aside (shield, ward, Master of Bones, a Rider's guard), kept only when the battle keeps a log                                                               |
-| Numbers    | `src/render/fight-fx.ts`                                 | Numbers that float up off each slot after a batch of turns: each blow, and any other change in HP (spells, healing). Up to four a slot, and a flash: struck, healed, or missed                                       |
-| Turn order | same, and `src/ui/arena/TurnStrip.tsx`                   | The turns left this round, in order, whose turn it is first, then the next round                                                                                                                                     |
-| Drawing    | `src/ui/arena/Field.tsx`, `CommandMenu.tsx`, `fight.css` | The odds sit under each target in the menu and on the field, and in the target's accessible name. Without motion, the numbers stay put until the next batch                                                          |
+| Piece      | Where                                                                        | What it does                                                                                                                                                                                                         |
+| ---------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hit chance | `src/rules/attacks.ts` (`hitChance`)                                         | The exact chance of a hit: the d20 plus or minus a d6 per step of advantage, against the AC. Rolls nothing                                                                                                           |
+| Same roll  | `src/game/combat/attack.ts` (`attackInput`)                                  | The attack and the odds build their roll from one function, so the odds can't drift from the roll. `pnpm sim` output is unchanged                                                                                    |
+| Odds       | `src/render/fight-odds.ts`                                                   | Chance to hit, a hit's damage range (never under its Shock), and the Shock a miss still deals, with God Wills It, Flame Without End, Red Harvest, Smite the Wicked, and Call of the Tomb. Resistances aren't counted |
+| Blows      | `Battle.events` (`src/game/combat/types.ts`)                                 | Each weapon blow as a hit, Shock, miss, or a blow turned aside (shield, ward, Master of Bones, a Rider's guard), kept only when the battle keeps a log                                                               |
+| Numbers    | `src/render/fight-fx.ts`                                                     | Numbers that float up off each slot after a batch of turns: each blow, and any other change in HP (spells, healing). Up to four a slot, and a flash: struck, healed, or missed                                       |
+| Turn order | same, and `src/ui/arena/TurnStrip.tsx`                                       | The turns left this round, in order, whose turn it is first, then the next round                                                                                                                                     |
+| Drawing    | `src/ui/arena/Field.tsx`, `OrdersPanel.tsx`, `TargetPicker.tsx`, `fight.css` | The chance to hit sits on each target in the list and on the field. The full odds are over the list, and in the target's accessible name. Without motion, the numbers stay put until the next batch                  |
 
 Silhouettes, added next:
 
@@ -107,7 +107,7 @@ Reach and log filters, last of V3:
 | ----------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Reach       | `src/render/fight-reach.ts`, `Field.tsx`                   | On a turn awaiting a command, each foe the actor can strike is marked: "in reach" (solid edge) when a melee weapon gets there, "in range" (dashed) when only a missile does. Read from the same targeting the attacks use |
 | Log sides   | `Battle.acting` and `Battle.logSides` (`src/game/combat/`) | The side whose turn is playing, set when a turn begins and cleared between rounds and once the fight is settled; every log line keeps it. Nothing the rules read, and `pnpm sim` output is unchanged                      |
-| Log filters | `src/render/fight-log.ts`, `BattleLog` in `Field.tsx`      | All, or one side's turns, named after the sides. Lines from between turns (deaths from wounds, the end of a round) and after the fight show only under All                                                                |
+| Log filters | `src/render/fight-log.ts`, `FightLog.tsx`                  | All, or one side's turns, named after the sides. Lines from between turns (deaths from wounds, the end of a round) and after the fight show only under All                                                                |
 
 Reach marks instead of drawn lines: the field is laid out as a grid of slots, so a mark on each foe in reach says the same without measuring the page.
 
@@ -131,8 +131,16 @@ The linked cards keep separate HP bars, conditions and targets.
 A triangle beside the name marks the current turn. A pennant marks a
 party ally such as a hireling or companion. Names wrap so matching foes
 keep their row and column numbers visible. When space is tight, the
-portrait shrinks to 32 pixels or moves below the numbers so the HP bar,
-reach and attack odds have room.
+portrait shrinks so the HP bar, reach and attack odds have room.
+
+A fight never scrolls. The cards take the fullest of seven sizes that fits.
+The smaller ones shorten names to initials and a place, and show a "!" for
+any condition; the Fighters window gives everyone in full,
+with row and slot. On a phone's smallest cards, F and R mark where the front
+and rear rows start. Computers keep a
+picture of every fighter. Phones drop the pictures only in the largest fights.
+A crowded field leaves out fallen foes once their last hit has shown, and its
+heading counts them.
 
 ### F1c. Movement between blows
 
@@ -236,8 +244,14 @@ in that row and counts them without predicting saves or immunities.
 
 Use the action button or Enter to confirm. Back or Backspace cancels.
 A preview spends no turn, ammunition, item or magic. The game checks
-the action again before committing it. Turn order and formation changes
-keep their existing controls.
+the action again before committing it. Orders with nothing to preview,
+such as Hold and Change slot, commit on a press. On the smallest cards a tap
+on the field finds the choice in the list instead.
+
+Orders are on tabs: Fight, Spells, Arts and Items. Each turn starts on
+Fight. Number keys give the orders shown, and Up and Down change the weapon.
+Attack is always 1. It is greyed out, with the reason, when the weapon can
+strike no one.
 
 ### F4c. Resolved effects
 
@@ -246,7 +260,8 @@ the next command. Affected fighters light up briefly when motion is
 enabled. For a group, expand the counts to see each name and result.
 A fighter who saves and still takes damage counts in both categories.
 If more than four effects resolve together, show the first and the
-last three. The battle log stays available below.
+last three. The battle log stays available below. A phone shows both in the
+Log window.
 
 Each cast records visible HP changes, successful saves, sleep and
 wards before the next fighter acts. Turned blows identify a ward only
@@ -452,8 +467,8 @@ refusal shows on the animal's card. In a dungeon the mounts show as
 waiting at the entrance and can't change. A pack beast still can.
 
 The Mounts window never scrolls. Its cards turn by pages, and an open card
-breaks between its lines. The stable pages the same way on a tall, wide
-window and scrolls with the town elsewhere.
+breaks between its lines. The stable pages the same way, on a tab
+beside the market.
 
 ### F8a. Navigation and layout
 
@@ -467,8 +482,9 @@ No rule changed.
 - Closing the plan, or leaving a sheet, the Inventory or the Formation
   screen, puts the focus back on the button that opened it.
 - A search in the browser that turns a page stays on it.
-- A town's answer stays at the foot of a phone's window, whichever button
-  asked for it. Neither it nor the pinned bar covers the focused control.
+- A town's answer is always in sight: beside the journal's heading, or beside
+  a phone's Journal button, whichever button asked for it. Nothing covers the
+  focused control.
 - The title uses its sideways layout from 520 pixels wide, so Help,
   Settings and About are on the screen at 568 × 320. The line under each
   way to start is no longer cut, except in large text beside a saved game
@@ -486,15 +502,18 @@ Sam's picks from the pictures of that walk:
   readouts on the map and in a dungeon and has a row of its own at the
   foot elsewhere, so it covers no button. Escape closes the open list, and
   closing a notice keeps the keyboard's place.
-- A phone pins the town's name, purse, loot and Back to the map.
-  The picture, the news and the party scroll with the page.
+- A town never scrolls. Its name, purse, loot and Back to the map stay at the
+  top. In a window up to 760 pixels wide or 600 tall, the picture, the news
+  and the party have a Town tab of their own, the first. On a phone a Journal
+  button takes the place of the log.
 - Where the party's cards don't fit on the map, in a dungeon or beside an
   encounter, they become one row of faces with HP bars. A "!" marks a
   member with a condition, and their sheet names it. Eight cards on a
   320-pixel phone are 35 pixels wide. The map and dungeon page scrolls only
   in a window smaller than 320 × 568 upright or 568 × 320 sideways.
-- The newest line of the battle log also shows above the orders on an
-  upright phone.
+- The newest line of the battle log also shows beside the orders on a phone
+  held either way. Auto-resolve, Defaults for the round, the default action,
+  the Fighters window and Leave fight are behind More until the result.
 - The pack bison has its own fight figure, with a hump, short horns and
   packs.
 - Setup and the Formation screen show two slots to a line on a phone, with
@@ -515,9 +534,9 @@ Sam's picks from F8b:
   the town it is bound for steps aside at once, before the party arrives.
   The town being left stays aside while the party travels and goes back when
   the trip ends.
-- A phone on its side pins the same town bar as an upright one, and shows
-  the picture and the party side by side under it. Over 760 pixels wide that
-  needs a touch screen (`SLIM_TOWN` in `src/ui/media.ts`), so a short
+- A phone on its side has the same town bar as an upright one, with the tabs,
+  the answer and the Journal button in a column on the left. Over 760 pixels
+  wide the slim bar needs a touch screen (`SLIM_TOWN` in `src/ui/media.ts`), so a short
   desktop window keeps Characters, Formation and Inventory in the bar.
 - The Predator Beastman has its own clawed figure.
 
@@ -563,9 +582,9 @@ An audit of the stages against their exit criteria, and asks since:
 | Item                    | Where                                                                    | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ----------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Odds for every attack   | `src/game/combat/blast.ts`, `blastOdds` in `src/render/fight-odds.ts`    | Elemental Blast makes an attack roll too, so it shows its odds like a weapon; its roll moved to `blast.ts` so the odds and the roll share it, and it floats a hit or a miss                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Odds on hover           | `Field.tsx`, `CommandMenu.tsx`                                           | Each target's odds are also its tooltip                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Odds on hover           | `Field.tsx`, `TargetPicker.tsx`                                          | Each target's odds are also its tooltip                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | SRD citation            | `rules-adaptation.md`, Swapping                                          | Swapping notes that the SRD has no swap and that it builds on Run (2.4.4)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| Map zoom (Sam's ask)    | `src/render/map-zoom.ts`, `src/ui/world/ZoomFrame.tsx`                   | −, +, and Fit over the overland map and the map editor, and Ctrl with the wheel or a pinch about the pointer. Zoomed in, the map scrolls; zooming in from Fit closes in on the party                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Map zoom (Sam's ask)    | `src/render/map-zoom.ts`, `src/ui/world/ZoomFrame.tsx`                   | −, +, and Fit over the overland map and the map editor, and Ctrl with the wheel or a pinch about the pointer. Zoomed in, the map scrolls; the steps are 1, 1.2, 1.5, 2, 3 and 4, and each step in closes in on the party until the player moves the map                                                                                                                                                                                                                                                                                                                                  |
 | Side column (Sam's ask) | `MapScreen.tsx`, `DungeonScreen.tsx`, `layout.css`                       | First a column of quests, companions, and the like that minimized to a strip. Then (Sam's call) folded into the dock beside the main view: quests under the plan or the automap, the party and NPCs, then the panels of powers and places. The minimize went with the column. With no quest under way the quarter's plan says where to find one                                                                                                                                                                                                                                          |
 | Map opening (Sam's ask) | `knownBounds`, `fitZoom` in `src/render/map-zoom.ts`, `ZoomFrame.tsx`    | The overland opens as close in as shows every hex the party knows, with a few hexes of fog about them, centred on them; Fit still shows the whole map                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Map keys (Sam's ask)    | `src/render/map-cursor.ts`, `src/ui/world/map-keys.ts`                   | Every hex is a button named for what lies there, with one Tab stop among them (Sam's call): Tab to the map, the arrow keys move from hex to hex, and Enter picks one as a click would                                                                                                                                                                                                                                                                                                                                                                                                    |

@@ -140,28 +140,6 @@
   filter: saturate(0.4) sepia(0.25);
 }
 
-/* A two-way choice (pick or roll a background): the chosen one is lit, not the first. */
-.actions.choice-toggle > button:first-child,
-.actions.choice-toggle > button:first-child:hover:not(:disabled) {
-  color: var(--ink);
-  font-weight: normal;
-  background: var(--btn-top);
-  box-shadow:
-    var(--px-frame),
-    var(--px-bevel-out),
-    inset 0 calc(-2 * var(--px)) 0 0 var(--btn-bot);
-}
-.actions.choice-toggle > button[aria-pressed='true'],
-.actions.choice-toggle > button[aria-pressed='true']:hover:not(:disabled) {
-  color: var(--accent-ink);
-  font-weight: 600;
-  background: var(--accent);
-  box-shadow:
-    var(--px-frame),
-    inset var(--px) var(--px) 0 0 #ffd6a0,
-    inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 #7a4413;
-}
-
 /* Jobs on a giver's board and in the Contracts journal. */
 .job-list {
   list-style: none;

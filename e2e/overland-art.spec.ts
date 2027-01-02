@@ -119,6 +119,25 @@ test('picks a destination with the keyboard', async ({ page }) => {
   ).toBeEnabled();
 });
 
+test('keeps the party in view at every step in, until the map is moved', async ({ page }) => {
+  await startWorld(page);
+  const zoomed = page.locator('.map-wrap.zoom-scroll');
+  const closer = page.getByRole('button', { name: 'Zoom in' });
+  for (const from of ['opening', 'Fit']) {
+    if (from === 'Fit') await fit(page);
+    while (await closer.isEnabled()) {
+      await closer.click();
+      await partyInView(page);
+    }
+  }
+  await fit(page);
+  await closer.click();
+  await closer.click();
+  await zoomed.evaluate((el) => el.scrollTo(el.scrollWidth, el.scrollHeight));
+  await closer.click();
+  await expect(page.locator('.hex .party')).not.toBeInViewport();
+});
+
 // Sam's ask: zoom in and out on the overland map.
 test('zooms in on the party, scrolls, and fits the whole map again', async ({ page }, testInfo) => {
   await startWorld(page);
@@ -126,6 +145,8 @@ test('zooms in on the party, scrolls, and fits the whole map again', async ({ pa
   const frame = page.locator('.map-wrap.zoom-scroll');
   await fit(page);
   await expect(zoom.getByRole('button', { name: 'Zoom out' })).toBeDisabled();
+  await zoom.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(zoom).toContainText('1.2×');
   await zoom.getByRole('button', { name: 'Zoom in' }).click();
   await zoom.getByRole('button', { name: 'Zoom in' }).click();
   await expect(zoom).toContainText('2×');
@@ -178,11 +199,11 @@ test('stretches the overland map on its world axes and offers intermediate zoom 
   await fit(page);
   const zoom = page.getByRole('group', { name: 'Zoom' });
   await zoom.getByRole('button', { name: 'Zoom in' }).click();
-  await expect(zoom).toContainText('1.25×');
+  await expect(zoom).toContainText('1.2×');
   await zoom.getByRole('button', { name: 'Zoom in' }).click();
   await expect(zoom).toContainText('1.5×');
   await zoom.getByRole('button', { name: 'Zoom out' }).click();
-  await expect(zoom).toContainText('1.25×');
+  await expect(zoom).toContainText('1.2×');
 
   await page.setViewportSize({ width: 844, height: 390 });
   await expect(map).toHaveAttribute('data-west-up', 'true');

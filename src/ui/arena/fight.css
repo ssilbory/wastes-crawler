@@ -16,18 +16,6 @@
   color: var(--accent);
 }
 
-.fight-main {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.battlefield {
-  display: grid;
-  gap: 12px;
-}
-
 .side {
   padding: 8px;
 }
@@ -40,7 +28,7 @@
   margin: 4px 0;
 }
 
-/* One column per place in the row (--columns, set by Field.tsx); a phone refits them (mobile.css). */
+/* One column per place in the row (--columns, set by Field.tsx); field-density.css refits them. */
 .slots {
   display: grid;
   grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
@@ -120,76 +108,43 @@
   }
 }
 
-.fight-side {
-  display: grid;
-  gap: 12px;
-  align-content: start;
-}
-
-.commands {
-  padding: 8px;
-}
-
-.commands h3 {
-  margin: 0 0 6px;
-}
-
-.default-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.command-list,
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.choices p {
-  flex-basis: 100%;
-  margin: 0;
-}
-
-.cmd-group {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-/* The battle log, on the arena's and the overland's fight screens. */
-.fight .log {
-  padding: 8px;
-}
-
-.fight .log h3 {
-  margin: 0 0 4px;
-}
-
-.fight .log ol {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  max-height: 420px;
-  overflow-y: auto;
-  font-size: 0.85rem;
-}
-
-.fight .log li.new {
-  color: var(--accent);
-}
-
 /* Turn order (docs/presentation-plan.md, V3): the turns left this round, then the next round. */
 .turn-strip {
   display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 0.8rem;
+}
+
+/* One line: the turns with no room wrap out of sight. */
+.turns {
+  display: flex;
+  flex: 1 1 0;
   flex-wrap: wrap;
   gap: 4px;
+  height: calc(1lh + 8px);
+  min-width: 0;
+  margin: 0;
+  padding: 2px;
+  overflow: hidden;
   list-style: none;
-  padding: 0;
-  margin: 10px 0 0;
-  font-size: 0.8rem;
+}
+
+.turn-count {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.turn-arrow {
+  flex: none;
+  padding: 0 8px;
+}
+
+.turn-arrow[aria-disabled='true'] {
+  opacity: 0.45;
 }
 
 .turn {
@@ -197,6 +152,9 @@
   border: 1px solid var(--line);
   border-radius: 3px;
   background: var(--panel-sunk);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -240,18 +198,10 @@
 }
 
 /* Odds under a target (src/render/fight-odds.ts). */
-.slot .odds,
-.choices .odds {
+.slot .odds {
   color: var(--gold);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-}
-
-.choices button.with-odds {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
 }
 
 /* A slot holds its flash and floating numbers after a batch of turns (fight-fx.css). */
@@ -271,12 +221,10 @@
     0 0 2px var(--panel-sunk);
 }
 
-/* The log's filters by whose turn a line came in (src/render/fight-log.ts). */
 .log-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-bottom: 6px;
 }
 
 .log-filters button {

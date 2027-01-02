@@ -1,8 +1,7 @@
 /* Phones and touch screens. Loaded last so it overrides each screen's desktop layout, and every
    phone-width rule lives here, in the one 760px block below, rather than in each screen's file. A
    screen fits the window on a phone too, in tabs and pages, and only its logs scroll. The screens
-   that e2e/no-scroll-allow.ts lists may still be one column that scrolls, a town's under its
-   pinned bar (town-bar.css). */
+   that e2e/no-scroll-allow.ts lists may still be one column that scrolls. */
 
 /* Touch: no double-tap zoom delay on controls, and text fields at 16px so iOS doesn't zoom the
    page when one takes focus. */
@@ -98,17 +97,19 @@
     overflow: visible;
   }
 
-  /* The screen scrolls as a whole instead of fitting the window. */
-  .world {
+  /* The map and the dungeon fit 320 by 568, or that on its side; in less they scroll under the bar. */
+  .exploration {
     overflow-y: auto;
     overscroll-behavior: contain;
+
+    & > .world-bar {
+      position: sticky;
+      top: -8px;
+      z-index: 10;
+    }
   }
 
-  /* The bar, with the readouts and the party, stays on screen as the rest scrolls. */
   .world-bar {
-    position: sticky;
-    top: -8px;
-    z-index: 10;
     gap: 5px 6px;
   }
 
@@ -191,17 +192,9 @@
     display: contents;
   }
 
-  .world-main > .world-left > .log {
-    order: 1;
-  }
-
   .dock {
     overflow: visible;
     scrollbar-gutter: auto;
-  }
-
-  .world .log {
-    height: 12rem;
   }
 
   /* The overland map gets most of the screen; it scrolls inside its frame when zoomed in. */
@@ -228,8 +221,7 @@
   }
 
   .dungeon .world-main > .dock,
-  .dungeon .world-left > *,
-  .dungeon .world-left > .log {
+  .dungeon .world-left > * {
     grid-column: 1 / -1;
     grid-row: auto;
   }
@@ -293,42 +285,6 @@
 
   :where(.world:not(.wastes-exploration)) .dungeon-controls .actions button {
     min-height: max(44px, 2.8rem);
-  }
-
-  /* A fight on a phone: one column that scrolls as a whole, so the party is never hidden under the
-     commands, and rows with no one in them fold away. */
-  .arena:has(> .fight) {
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .arena > .fight,
-  .fight .fight-main {
-    flex: none;
-  }
-
-  .fight .battlefield,
-  .fight .fight-side {
-    overflow: visible;
-  }
-
-  .fight .field-row:not(:has(.slot:not(.empty))) {
-    display: none;
-  }
-
-  /* Empty places can't be picked, so they give their width to the filled ones, and the filled
-     ones wrap to the width instead of keeping the row's column count (fight.css). */
-  .fight .slot.empty {
-    display: none;
-  }
-
-  .fight .slots {
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  }
-
-  /* The fight field and its side panel in one column (fight.css). */
-  .fight-main {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   /* The builder wizard: steps above the step, not beside it (wizard.css). */

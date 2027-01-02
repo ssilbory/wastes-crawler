@@ -1,6 +1,7 @@
 import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 import { closeWindow, inWindow, openWindow } from './windows.ts';
+import { openQuest } from './town-tabs.ts';
 
 // The Phase 6 exit criterion (docs/plan.md): accept a quest in town, complete it on the hex map,
 // and collect the reward.
@@ -74,7 +75,7 @@ test('takes a quest in town, finishes it on the map, and collects the reward', a
   await page.getByRole('button', { name: 'Continue journey' }).click();
 
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
-  const reeve = page.getByRole('region', { name: 'Reeve Halda' });
+  const reeve = await openQuest(page, /^The Raider Camp · Reeve Halda/);
   await reeve.getByRole('button', { name: 'Take on The Raider Camp' }).click();
   await expect(reeve).toContainText('Break the raider camp in the forest at 6,12.');
   await page.screenshot({ path: testInfo.outputPath('quest-board.png'), fullPage: true });
@@ -92,6 +93,7 @@ test('takes a quest in town, finishes it on the map, and collects the reward', a
 
   await walk(page, '3,8', () => page.getByRole('button', { name: 'Visit Rubblegate' }).isVisible());
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
+  await openQuest(page, /^The Raider Camp · Reeve Halda · done: reward due/);
   await reeve.getByRole('button', { name: 'Collect the reward' }).click();
   expect(await readJournal(page)).toContain(
     'Reeve Halda pays for The Raider Camp: 60 crowns and 3 XP each.',

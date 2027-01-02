@@ -1,0 +1,307 @@
+/* The acting fighter's orders (OrdersPanel.tsx), the targets of the one picked (TargetPicker.tsx),
+   and the dying to tend (RescuePanel.tsx). Each fills a box of a set size, in pages. */
+.fight > :is(.commands, .rescue) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+}
+
+.fight > :is(.commands, .rescue):focus {
+  outline: none;
+}
+
+.orders-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+
+  & h3 {
+    flex: 1 1 0;
+    min-width: 6rem;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & .character-portrait {
+    flex: none;
+  }
+
+  & .default-button {
+    flex: 0 1 auto;
+  }
+
+  & .default-select {
+    flex: 1 0 100%;
+  }
+}
+
+:is(.orders-box, .orders-panel) {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.orders-box .orders-tabs {
+  margin: 0;
+}
+
+.orders-box .pick-line > button {
+  align-items: center;
+}
+
+/* As many buttons as fit, in one or two columns; the unseen ruler is the least one may be. */
+.order-pages {
+  --order-row: 2.5rem;
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  touch-action: pan-y pinch-zoom;
+}
+
+.order-pages.plain {
+  --order-width: 8rem;
+}
+
+.order-pages.costly {
+  --order-width: 15rem;
+}
+
+.order-pages.aims {
+  --order-row: 2.8rem;
+  --order-width: 12.5rem;
+}
+
+/* A whole row of targets, with a picture of each. */
+.order-pages.rows {
+  --order-row: 2.8rem;
+  --order-width: 100%;
+}
+
+.order-pages.choices {
+  --order-width: 13rem;
+}
+
+.order-pages.choices .order {
+  font-size: 0.85rem;
+}
+
+.order-ruler {
+  position: absolute;
+  width: var(--order-width);
+  height: var(--order-row);
+  visibility: hidden;
+}
+
+.order-grid {
+  display: grid;
+  flex: 1 1 0;
+  grid-template: repeat(var(--rows), var(--order-row)) / repeat(var(--columns), minmax(0, 1fr));
+  gap: 4px;
+  align-content: start;
+  min-height: 0;
+}
+
+.order-foot:not([hidden]) {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+
+  & > .page-nav {
+    gap: 6px;
+  }
+
+  & > .page-nav:only-child {
+    margin: 0 auto;
+  }
+}
+
+.order {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px 8px;
+  overflow: hidden;
+  line-height: 1.15;
+  text-align: left;
+
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  &.sought {
+    outline: 2px solid var(--accent);
+    outline-offset: -3px;
+  }
+}
+
+.order-text {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5em;
+  align-items: baseline;
+  min-width: 0;
+}
+
+/* Two lines at most, or one over its note or cost. */
+.order-name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.order-name:not(:only-child) {
+  -webkit-line-clamp: 1;
+}
+
+.order-note {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.order-cost {
+  color: var(--accent-hi);
+  font-size: 0.78rem;
+}
+
+/* A touch screen's buttons are 44px at least (mobile.css). */
+@media (pointer: coarse) {
+  .order-pages {
+    --order-row: max(44px, 2.5rem);
+  }
+
+  .order-pages:is(.aims, .rows) {
+    --order-row: max(44px, 2.7rem);
+  }
+}
+
+:is(.fight-tall, .fight-side) {
+  & > :is(.commands, .rescue) {
+    gap: 4px;
+    padding: 2px 4px;
+  }
+
+  & :is(.orders-box, .orders-panel, .order-pages) {
+    gap: 4px;
+  }
+
+  & .order-pages {
+    --order-row: 44px;
+  }
+
+  /* Two to a line on the narrowest phone, in large text too. */
+  & .order-pages:is(.plain, .aims) {
+    --order-width: 136px;
+  }
+
+  & .order-pages.choices {
+    --order-width: 15rem;
+  }
+
+  & .order {
+    font-size: min(1rem, 17px);
+  }
+
+  & .order-pages.choices .order {
+    font-size: 0.85rem;
+  }
+
+  & .orders-head {
+    flex-wrap: nowrap;
+  }
+
+  & .default-button {
+    max-width: 60%;
+    padding: 2px 8px;
+    font-size: 0.85rem;
+    line-height: 1.1;
+  }
+
+  & .order-foot {
+    gap: 4px;
+    font-size: min(0.95rem, 15px);
+
+    & button {
+      padding: 2px 8px;
+    }
+
+    & .page-nav {
+      gap: 4px;
+    }
+
+    & .page-nav span {
+      min-width: 0;
+    }
+  }
+}
+
+.rescue-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+
+  & > * {
+    margin: 0;
+  }
+}
+
+.rescue-heals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rescue-heals button {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+/* A phone shows the list or one patient, whose text needs the room. */
+:is(.fight-tall, .fight-side) > .rescue {
+  &:has(> .list-detail.one > .list-detail-pane) .hint {
+    display: none;
+  }
+
+  & .pages-foot {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 0;
+    padding-top: 4px;
+    font-size: min(0.95rem, 15px);
+  }
+
+  & .pages-foot button {
+    padding: 2px 8px;
+  }
+
+  & .page-nav {
+    gap: 6px;
+  }
+}
+
+.rescue > .rescue-foot {
+  flex: none;
+  margin: 0;
+}

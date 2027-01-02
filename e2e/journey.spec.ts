@@ -1,8 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { edit, WORLD_KEY } from './barrow.ts';
+import { attack, logLines, orders, pressBar, withLog } from './fight-orders.ts';
 import { readJournal } from './journal.ts';
 import { audit } from './walk/audit.ts';
 import { windowNames } from './windows.ts';
+import { collectReward, goTo, openQuest } from './town-tabs.ts';
 
 // One short trip on the smallest phone: town, road, fight, dungeon, a reload partway, and home for
 // the reward (docs/presentation-plan.md, F8a). e2e/walk/ walks the whole campaign at every size.
@@ -41,19 +43,21 @@ async function fight(page: Page, back: string) {
   // The party's own screens stay open to it, as on the road.
   expect(await windowNames(page)).toEqual(expect.arrayContaining(['Characters', 'Inventory']));
   await press(page, 'Fight');
-  const orders = page.getByRole('region', { name: 'Commands' });
   await expect(page.locator('.aim-choice')).toHaveCount(0);
-  await orders.locator('.cmd.attack').first().click();
+  await expect(orders(page)).toBeVisible();
+  await attack(page).click();
   await page.locator('.aim-choice').first().click();
   await clear(page, 'an order with its target');
-  const lines = page.getByRole('region', { name: 'Battle log' }).getByRole('listitem');
-  const before = await lines.allInnerTexts();
+  const before = await logLines(page);
   await page.locator('.aim-confirm').click();
-  await expect.poll(() => lines.count()).toBeGreaterThan(before.length);
+  await expect(page.locator('.aim-confirm')).toHaveCount(0);
+  const after = await logLines(page);
+  expect(after.length).toBeGreaterThan(before.length);
   // The newest line comes first.
-  expect((await lines.allInnerTexts()).slice(-before.length)).toEqual(before);
+  expect(after.slice(-before.length)).toEqual(before);
+  await withLog(page, () => clear(page, 'the log'));
   await clear(page, 'the result');
-  await press(page, 'Auto-resolve');
+  await pressBar(page, 'Auto-resolve');
   const done = page.getByRole('button', { name: back, exact: true });
   const heal = page.getByRole('button', { name: /^(Done healing|Keep trying Heal checks)$/ });
   await expect(done.or(heal).first()).toBeVisible();
@@ -77,10 +81,12 @@ test('makes a whole trip on a small phone, with a reload partway', async ({ page
   await clear(page, 'the map');
 
   await press(page, 'Visit Rubblegate');
+  await clear(page, 'the town');
+  await openQuest(page, /^The Raider Camp/);
   await press(page, 'Take on The Raider Camp');
   await clear(page, 'a quest taken');
   expect((await save(page)).quests['bandit-camp']?.status).toBe('active');
-  await page.getByRole('tab', { name: 'Inn and healer' }).click();
+  await goTo(page, 'Inn and healer', 'Inn');
   const before = (await save(page)).purse;
   await press(page, /^Stay the night/);
   expect((await save(page)).purse).toBeLessThan(before);
@@ -143,7 +149,7 @@ test('makes a whole trip on a small phone, with a reload partway', async ({ page
   );
   await press(page, 'Visit Rubblegate');
   const [poor] = [await save(page)];
-  await press(page, 'Collect the reward');
+  await collectReward(page);
   await clear(page, 'the reward');
   const rich = await save(page);
   expect(rich.quests['bandit-camp']?.status).toBe('done');

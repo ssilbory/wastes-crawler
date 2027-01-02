@@ -30,6 +30,16 @@ describe('key help', () => {
       'Enter',
       '?',
     ]);
+    expect(FIGHT_KEYS.map((r) => r.keys)).toEqual([
+      '1 to 9',
+      'Up or Down',
+      'Left or Right',
+      'Page Up or Page Down',
+      'Enter',
+      'Backspace',
+      'D',
+      '?',
+    ]);
     expect(FIGHT_KEYS.at(-1)).toEqual({ keys: '?', does: 'Show these keys' });
   });
 

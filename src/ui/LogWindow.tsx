@@ -18,6 +18,8 @@ export function LogWindow(props: {
   /** The region's name. */
   label: string;
   heading?: ComponentChildren;
+  /** Beside the heading. */
+  aside?: ComponentChildren;
   lines: readonly LogLine[];
   newest: 'top' | 'bottom';
   /** Its height, in lines of text. */
@@ -48,6 +50,7 @@ export function LogWindow(props: {
       {(heading || props.onFull) && (
         <div class="log-head">
           {heading && <h3>{heading}</h3>}
+          {props.aside}
           {props.onFull && (
             <button type="button" class="secondary" onClick={props.onFull}>
               Full log

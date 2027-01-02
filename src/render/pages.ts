@@ -83,10 +83,14 @@ export type PaneShape = 'beside' | 'over' | 'one';
 const BESIDE_REM = 34;
 const BESIDE_HIGH_REM = 16;
 const OVER_HIGH_REM = 24;
+/** So wide that the detail says most things in a line or two, and can be lower. */
+const WIDE_REM = 60;
+const WIDE_HIGH_REM = 11;
 
 /** How a list and its detail share a box this many pixels wide and high, `rem` pixels to a rem. */
 export function paneShape(width: number, height: number, rem: number): PaneShape {
-  if (width >= BESIDE_REM * rem) return height >= BESIDE_HIGH_REM * rem ? 'beside' : 'one';
+  const high = width >= WIDE_REM * rem ? WIDE_HIGH_REM : BESIDE_HIGH_REM;
+  if (width >= BESIDE_REM * rem) return height >= high * rem ? 'beside' : 'one';
   return height >= OVER_HIGH_REM * rem ? 'over' : 'one';
 }
 

@@ -3,6 +3,7 @@ import defaults from '../data/content/settings-defaults.json' with { type: 'json
 import { edit } from './barrow.ts';
 import { beginWith, PACKS } from './inventory.ts';
 import { audit } from './walk/audit.ts';
+import { goTo } from './town-tabs.ts';
 
 // Presentation F8a: what a player couldn't read or reach, or lost their place on, at the size it
 // failed. e2e/walk/ looks for more of the same over a whole campaign.
@@ -167,16 +168,15 @@ test('keeps a town’s answer in sight of the button that was pressed', async ({
   await beginWith(page, 'save.purse = 0;');
   await button(page, 'Visit Rubblegate').click();
   const message = page.locator('.town-message');
-  for (const [tab, buy] of [
-    ['Stable', /^Buy \(/],
-    ['Shop', /^Buy$/],
-    ['Workshop', /^Buy the workshop/],
+  for (const [tab, own, buy] of [
+    ['Stable', 'Buy', /^Buy \(/],
+    ['Shop', 'Buy', /^Buy$/],
+    ['Workshop', 'Under way', /^Buy the workshop/],
   ] as const) {
-    await page.getByRole('tab', { name: tab, exact: true }).click();
+    await goTo(page, tab, own);
     await expect(message).toBeEmpty();
-    if (tab === 'Shop')
-      await page.getByRole('combobox', { name: 'Item' }).selectOption({ index: 5 });
-    await page.getByRole('button', { name: buy }).last().click();
+    if (tab !== 'Workshop') await page.getByRole('option').last().click();
+    await page.getByRole('button', { name: buy }).click();
     await expect(message, tab).toContainText('crowns');
     await expect(message, tab).toBeInViewport({ ratio: 1 });
     expect(await audit(page), tab).toEqual([]);
@@ -189,7 +189,7 @@ for (const [width, height, size] of [
   [568, 320, 'normal'],
   [568, 320, 'large'],
 ] as const)
-  test(`never tabs to a town button under the bar or the answer at ${width}x${height}, ${size} text`, async ({
+  test(`never tabs to a town control out of sight at ${width}x${height}, ${size} text`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
@@ -197,34 +197,34 @@ for (const [width, height, size] of [
     await beginWith(page, 'save.purse = 0;');
     await button(page, 'Visit Rubblegate').click();
     const message = page.locator('.town-message');
-    /** What is pinned over the control in hand, and by how much. */
+    /** What hides any of the control in hand, if something does. */
     const hidden = () =>
       page.evaluate(() => {
         const el = document.activeElement as HTMLElement;
-        const bar = document.querySelector('.world-bar') as HTMLElement;
-        const answer = document.querySelector('.town-message') as HTMLElement;
-        if (!el.closest('.town') || el.matches('.town') || bar.contains(el)) return null;
-        const [at, top, foot] = [el, bar, answer].map((e) => e.getBoundingClientRect()) as [
-          DOMRect,
-          DOMRect,
-          DOMRect,
-        ];
-        const name = el.ariaLabel ?? el.textContent;
-        const over = getComputedStyle(bar).position === 'sticky' ? top.bottom - at.top : 0;
-        if (over > 1) return `the bar, ${Math.round(over)}px of ${name}`;
-        const under = answer.textContent ? at.bottom - foot.top : 0;
-        return under > 1 ? `the answer, ${Math.round(under)}px of ${name}` : null;
+        if (!el.closest('.town') || el.matches('.town')) return null;
+        const r = el.getBoundingClientRect();
+        const name = `${el.tagName} ${el.ariaLabel ?? el.textContent?.slice(0, 40)}`;
+        if (r.top < -1 || r.left < -1 || r.bottom > innerHeight + 1 || r.right > innerWidth + 1)
+          return `${name} is outside the window`;
+        const mid = r.left + r.width / 2;
+        for (const y of [r.top + 3, r.top + r.height / 2, r.bottom - 3]) {
+          const hit = document.elementFromPoint(mid, y);
+          if (hit && !el.contains(hit) && !hit.closest('label')?.contains(el))
+            return `${hit.className || hit.tagName} is over ${name}`;
+        }
+        return null;
       });
     for (const tab of ['Stable', 'Shop']) {
-      await page.getByRole('tab', { name: tab, exact: true }).click();
+      await goTo(page, tab, 'Buy');
       await expect(message).toBeEmpty();
-      const last = page.getByRole('button', { name: /^Buy( \(.*)?$/ }).last();
+      await page.getByRole('option').last().click();
+      const buy = page.getByRole('button', { name: /^Buy( \(.*)?$/ });
       const found: (string | null)[] = [];
       do {
         await page.keyboard.press('Tab');
         found.push(await hidden());
-      } while (!(await last.evaluate((el) => el === document.activeElement)));
-      // The answer comes up beside the button that asked for it, then stays for the rest.
+      } while (!(await buy.evaluate((el) => el === document.activeElement)));
+      // The answer comes up clear of the button that asked for it, then stays for the rest.
       await page.keyboard.press('Enter');
       await expect(message).toContainText('crowns');
       await expect.poll(hidden, tab).toBeNull();
@@ -243,11 +243,9 @@ test('has room for every town button beside an answer in large text', async ({ p
   await large(page);
   await beginWith(page, 'save.purse = 0;');
   await button(page, 'Visit Rubblegate').click();
-  await page.getByRole('tab', { name: 'Stable' }).click();
-  await page
-    .getByRole('button', { name: /^Buy \(/ })
-    .last()
-    .click();
+  await goTo(page, 'Stable', 'Buy');
+  await page.getByRole('option').last().click();
+  await page.getByRole('button', { name: /^Buy \(/ }).click();
   await expect(page.locator('.town-message')).toBeInViewport({ ratio: 1 });
   expect(await audit(page)).toEqual([]);
 });

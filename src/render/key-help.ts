@@ -45,11 +45,14 @@ export function dungeonKeys(settings: Pick<Settings, 'keys'>): KeyRow[] {
   ];
 }
 
-/** A fight's command keys (CommandMenu.tsx). */
+/** A fantasy fight's keys (OrdersPanel.tsx). */
 export const FIGHT_KEYS: readonly KeyRow[] = [
-  { keys: '1 to 9', does: 'Pick a command or preview a target' },
+  { keys: '1 to 9', does: 'Give a numbered order, or preview a target' },
+  { keys: 'Up or Down', does: 'Change weapon' },
+  { keys: 'Left or Right', does: 'Change the tab of orders' },
+  { keys: 'Page Up or Page Down', does: 'Turn the page of orders or targets' },
   { keys: 'Enter', does: 'Confirm the previewed target' },
-  { keys: 'Backspace', does: 'Back out of a command' },
+  { keys: 'Backspace', does: 'Back out of an order' },
   { keys: 'D', does: 'Take the default action' },
   HELP,
 ];

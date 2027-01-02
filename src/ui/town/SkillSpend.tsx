@@ -1,7 +1,6 @@
 import type { Attribute, Character } from '../../data/schemas/index.ts';
 import { spendPoints, type SpendStep, type TrainResult } from '../../game/character/training.ts';
 import { attributeLabel } from '../../render/attribute-view.ts';
-import { pointsText } from '../../render/town-view.ts';
 import { ATTRIBUTE_NAMES, data, skillName, skills } from '../builder/data.ts';
 
 const total = (c: Character) => c.advancement.skillPoints + c.advancement.quickPoints;
@@ -42,10 +41,9 @@ export function SkillSpend(props: {
   };
   return (
     <>
-      <p aria-live="polite">Points left: {pointsText(c)}</p>
       {props.steps.length > 0 && (
-        <div class="spend-plan">
-          <span>Planned: {props.steps.map(stepName).join(', ')}</span>{' '}
+        <div class="button-lines">
+          <p>Planned: {props.steps.map(stepName).join(', ')}</p>
           <button
             type="button"
             class="secondary"
@@ -58,29 +56,27 @@ export function SkillSpend(props: {
           </button>
         </div>
       )}
-      <div class="spend-columns">
-        <table class="spend-table" aria-label="Skills">
-          <tbody>
-            {skills.map((s) => (
-              <tr key={s.id}>
-                <td>{s.name}</td>
-                <td>{c.skills[s.id] ?? '-'}</td>
-                <td>{button({ kind: 'skill', id: s.id }, `Raise ${s.name}`)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <table class="spend-table" aria-label="Attributes">
-          <tbody>
-            {(Object.keys(ATTRIBUTE_NAMES) as Attribute[]).map((a) => (
-              <tr key={a}>
-                <td>{attributeLabel(data, c, a, ATTRIBUTE_NAMES[a])}</td>
-                <td>{button({ kind: 'attribute', id: a }, `Boost ${ATTRIBUTE_NAMES[a]}`)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <table class="spend-table" aria-label="Skills">
+        <tbody>
+          {skills.map((s) => (
+            <tr key={s.id}>
+              <td>{s.name}</td>
+              <td>{c.skills[s.id] ?? '-'}</td>
+              <td>{button({ kind: 'skill', id: s.id }, `Raise ${s.name}`)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <table class="spend-table" aria-label="Attributes">
+        <tbody>
+          {(Object.keys(ATTRIBUTE_NAMES) as Attribute[]).map((a) => (
+            <tr key={a}>
+              <td>{attributeLabel(data, c, a, ATTRIBUTE_NAMES[a])}</td>
+              <td>{button({ kind: 'attribute', id: a }, `Boost ${ATTRIBUTE_NAMES[a]}`)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </>
   );
 }

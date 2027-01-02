@@ -77,14 +77,22 @@ export function blastOdds(
 
 const percent = (p: number) => `${Math.round(p * 100)}%`;
 
+const oddsOf = (b: Battle, actor: Combatant, action: Action): AttackOdds | null =>
+  action.kind === 'attack'
+    ? attackOdds(b, actor, action)
+    : action.kind === 'cast'
+      ? blastOdds(b, actor, action)
+      : null;
+
+/** "55%" alone, for a card with no room for the rest; null for an action that isn't an attack. */
+export function oddsChance(b: Battle, actor: Combatant, action: Action): string | null {
+  const odds = oddsOf(b, actor, action);
+  return odds && percent(odds.chance);
+}
+
 /** "55% to hit, 3–10 damage, 2 Shock on a miss", or null for an action that isn't an attack. */
 export function oddsText(b: Battle, actor: Combatant, action: Action): string | null {
-  const odds =
-    action.kind === 'attack'
-      ? attackOdds(b, actor, action)
-      : action.kind === 'cast'
-        ? blastOdds(b, actor, action)
-        : null;
+  const odds = oddsOf(b, actor, action);
   if (!odds) return null;
   const damage = odds.min === odds.max ? `${odds.min}` : `${odds.min}–${odds.max}`;
   const shock = odds.shock > 0 ? `, ${odds.shock} Shock on a miss` : '';

@@ -10,13 +10,35 @@ import {
   refocus,
   revealScroll,
   stepZoom,
+  stillAt,
   viewCentre,
   ZOOMS,
 } from '../../src/render/map-zoom.ts';
 
 describe('map zoom', () => {
+  it('knows a map that stayed put from one that was moved, through a change of size', () => {
+    const box = {
+      left: 300,
+      top: 80,
+      width: 400,
+      height: 300,
+      scrollWidth: 1200,
+      scrollHeight: 900,
+    };
+    expect(stillAt({ left: 300, top: 80 }, box)).toBe(true);
+    expect(stillAt({ left: 340, top: 80 }, box)).toBe(false);
+    expect(stillAt({ left: 300, top: 20 }, box)).toBe(false);
+    // Its edges came in, and took the scroll with them.
+    const shrunk = { ...box, left: 200, top: 50, scrollWidth: 600, scrollHeight: 350 };
+    expect(stillAt({ left: 300, top: 80 }, shrunk)).toBe(true);
+    expect(stillAt({ left: 300, top: 80 }, { ...shrunk, left: 120 })).toBe(false);
+    expect(stillAt({ left: 300, top: 80 }, { ...shrunk, top: 10 })).toBe(false);
+  });
+
   it('steps through the levels, held at the ends', () => {
-    expect(stepZoom(1, 1)).toBe(1.5);
+    expect(stepZoom(1, 1)).toBe(1.2);
+    expect(stepZoom(1.2, 1)).toBe(1.5);
+    expect(stepZoom(1.5, -1)).toBe(1.2);
     expect(stepZoom(1.5, 1)).toBe(2);
     expect(stepZoom(4, 1)).toBe(4);
     expect(stepZoom(2, -1)).toBe(1.5);
@@ -28,9 +50,12 @@ describe('map zoom', () => {
     expect(ZOOMS[0]).toBe(1);
   });
 
-  it('adds a midpoint between each standard zoom level', () => {
-    for (const [i, zoom] of ZOOMS.entries()) {
-      const next = ZOOMS[i + 1];
+  it('keeps every standard level in the finer steps, with midpoints from 1.5 up', () => {
+    expect(stepZoom(1, 1, FINE_ZOOMS)).toBe(1.2);
+    expect(stepZoom(1.2, 1, FINE_ZOOMS)).toBe(1.5);
+    const upper = ZOOMS.filter((z) => z >= 1.5);
+    for (const [i, zoom] of upper.entries()) {
+      const next = upper[i + 1];
       if (next === undefined) break;
       const middle = (zoom + next) / 2;
       expect(stepZoom(zoom, 1, FINE_ZOOMS)).toBe(middle);
@@ -155,6 +180,7 @@ describe('map zoom', () => {
     // The whole height: zoomed 1.5 times the map is 300 tall, just the frame; 2 is too tall.
     expect(fitZoom({ x0: 0.4, y0: 0, x1: 0.5, y1: 1 }, frame, map)).toBe(1.5);
     // Too big for any zoom: Fit.
+    expect(fitZoom({ x0: 0.1, y0: 0.4, x1: 0.9, y1: 0.5 }, frame, map)).toBe(1.2);
     expect(fitZoom({ x0: 0, y0: 0, x1: 1, y1: 1 }, { width: 400, height: 100 }, map)).toBe(1);
   });
 

@@ -3,16 +3,13 @@
  * the screen, adds its walk to no-scroll.spec.ts, and takes its line out. `stopgap` names the
  * scrolling rules added only so nothing was out of reach meanwhile, to be deleted with it.
  *
- * 4 fantasy town, party screens, and windows.
- * 5 fantasy fights. 6 setup and editors in both games.
+ * 6 setup and editors in both games.
  *
  * One entry to a line, in order, so that pull requests side by side merge cleanly.
  */
 export const STILL_SCROLLS: Readonly<Record<string, { pr: number; stopgap?: readonly string[] }>> =
   {
-    'arena-fight': { pr: 5 },
     'arena-setup': { pr: 6 },
-    'arena-spectator': { pr: 5 },
     'builder-fantasy': { pr: 6 },
     'characters-list': { pr: 6 },
     'chrome-builder': { pr: 6 },
@@ -20,11 +17,7 @@ export const STILL_SCROLLS: Readonly<Record<string, { pr: number; stopgap?: read
     'chrome-operators': { pr: 6, stopgap: ['.builder.chrome-list'] },
     'chrome-save-slots': { pr: 6 },
     'chrome-skirmish-setup': { pr: 6, stopgap: ['.builder.chrome-list'] },
-    'fight-overland': { pr: 5 },
     'level-editor': { pr: 6 },
-    'level-up-fantasy': { pr: 4 },
     'map-editor': { pr: 6 },
-    'rescue-panel': { pr: 5 },
-    town: { pr: 4 },
     'world-start': { pr: 6 },
   };

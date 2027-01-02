@@ -23,6 +23,11 @@ export interface Choice {
   label: string;
   /** The combatant the choice targets, for highlighting it on the field. */
   targetId?: string;
+  /**
+   * What is used, where a command covers several things: a potion or a device, and its spell if it
+   * holds more than one. The label starts with them.
+   */
+  of?: { key: string; item: string; spell?: string };
   action: Action;
 }
 

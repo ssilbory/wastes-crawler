@@ -178,6 +178,6 @@ test('bars a Wastes village a warlord holds, leaving only the storm', async ({ p
   await page.getByRole('button', { name: 'Visit Dustwell' }).click();
   await expect(page.getByText("Held by The Scrap King's Riders: shut to the party")).toBeVisible();
   await expect(page.getByText('The gates are barred against the party.')).toBeVisible();
-  await expect(page.getByRole('tab')).toHaveCount(0);
+  await expect(page.getByRole('tab')).toHaveText(['Siege: holders to storm']);
   await expect(page.getByRole('region', { name: 'Storm the town' })).toBeVisible();
 });

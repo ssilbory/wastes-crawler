@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { InventoryEntry } from '../../game/character/items.ts';
+import { lineLabel, type InventoryEntry } from '../../game/character/items.ts';
 import { carriers, stowWith, type Carrier } from '../../game/world/loads.ts';
 import { giveItem } from '../../game/world/shop.ts';
 import type { Member, World } from '../../game/world/types.ts';
@@ -14,7 +14,10 @@ const CARRIER: Record<Carrier['kind'], string> = {
   mount: 'mount',
 };
 
-/** Hands one unit of a pack's line to another member or a porter, asking as the inventory does. */
+/**
+ * Hands one unit of a pack's line to another member or a porter, asking as the inventory does, and
+ * says who has it: the pack it goes to is out of sight.
+ */
 export function GiveSelect(props: {
   world: World;
   from: Member;
@@ -33,10 +36,16 @@ export function GiveSelect(props: {
   const others = w.members.filter((m) => !m.dead && m !== from);
   const porters = carriers(w, data);
   if (others.length + porters.length === 0) return null;
-  const give = (to: string) => props.act(() => giveItem(w, data, from.id, index, to));
+  const takes = (name: string) => () => `${name} takes ${lineLabel(data, props.entry)}.`;
+  const give = (to: string) =>
+    props.act(
+      () => giveItem(w, data, from.id, index, to),
+      takes(others.find((m) => m.id === to)?.character.name ?? ''),
+    );
   const pick = (to: string) => {
-    if (porters.some((p) => p.holder.id === to)) {
-      props.act(() => stowWith(w, data, from.id, index, to));
+    const porter = porters.find((p) => p.holder.id === to)?.holder;
+    if (porter) {
+      props.act(() => stowWith(w, data, from.id, index, to), takes(porter.name));
       return;
     }
     const question = giftChoices(w, data, from.id, index, 1).find((g) => g.id === to)?.ask;

@@ -16,7 +16,7 @@ import type { Rng } from '../../rules/rng.ts';
 import { LogWindow } from '../LogWindow.tsx';
 import { Popup } from '../Popup.tsx';
 import { panelProps, Tabs } from '../tabs.tsx';
-import { onPhone, useFightLayout } from './fight-layout.ts';
+import { onPhone, useFightLayout } from '../fight-layout.ts';
 import { NetDefenders } from './NetDefenders.tsx';
 import { NetHead } from './NetHead.tsx';
 import { NetMap } from './NetMap.tsx';

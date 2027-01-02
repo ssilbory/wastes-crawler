@@ -100,12 +100,21 @@ export const CONTROL_TOPICS: readonly Topic[] = [
         <h2>Fights</h2>
         <ul>
           <li>
-            Each character's turn opens a menu of commands: Attack, Magic, Defend, Aid, Gear, Move,
-            Other. Commands that need a target show the odds; pick one, or click the foe.
+            Each character's orders are in tabs: Fight, and Spells, Arts, and Items for those who
+            have them. Attack is always first; it is greyed out, and says why, while the weapon
+            picked can strike no one. An order that needs a target shows the odds: pick one, or the
+            foe on the field, then confirm it.
           </li>
           <li>
-            Keys: the number beside a command or target picks it, Backspace goes back, and D takes
-            the character's default action.
+            Keys: the number beside an order or target picks it, Up and Down change weapon, Left and
+            Right change tab, Page Up and Page Down turn pages, Backspace goes back, and D takes the
+            character's default action.
+          </li>
+          <li>
+            The bigger the fight, the less each fighter's card says; on the smallest, F and R mark
+            where the front and rear rows start. Fighters lists everyone in full, with their row and
+            slot. On a phone it is behind More, as are Auto-resolve, Defaults for the round, and the
+            default action; Log opens the whole log.
           </li>
           <li>
             Each character has a default action (Auto, Attack weakest, Total Defense, Repeat last

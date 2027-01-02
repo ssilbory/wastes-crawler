@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { fitName, nameParts, plateName, shorten, token } from '../../src/render/chip-name.ts';
+import {
+  fighterToken,
+  fitName,
+  nameParts,
+  placeParts,
+  plateName,
+  shorten,
+  token,
+} from '../../src/render/chip-name.ts';
 
 describe('names on a crowded field', () => {
   it('splits off whose it is and the number that tells one from the next', () => {
@@ -47,5 +55,24 @@ describe('names on a plate', () => {
     expect(fitName('Cannibal Zombie 3', within(20))).toBe('Cannibal Zombie 3');
     expect(fitName('Cannibal Zombie 3', within(9))).toBe('Zombie 3');
     expect(fitName('Cannibal Zombie 3', () => false)).toBe('Z… 3');
+  });
+});
+
+describe('names with a place in the ranks', () => {
+  it('splits the place off, all that tells matching foes apart', () => {
+    expect(placeParts('Thug or Militia [1-3]')).toEqual({
+      stem: 'Thug or Militia',
+      place: '[1-3]',
+    });
+    expect(placeParts('Snag')).toEqual({ stem: 'Snag', place: '' });
+    expect(placeParts('Odd [name]')).toEqual({ stem: 'Odd [name]', place: '' });
+  });
+
+  it('has two letters beside a place, or four of a name without one', () => {
+    expect(
+      ['Thug or Militia [1-3]', 'Manticore [2-1]', 'Ash [2-4]', 'Hroswitha', 'Al'].map(
+        fighterToken,
+      ),
+    ).toEqual(['TM', 'Ma', 'As', 'Hros', 'Al']);
   });
 });

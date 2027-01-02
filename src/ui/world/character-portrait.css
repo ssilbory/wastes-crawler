@@ -46,19 +46,6 @@
   margin: 1px;
 }
 
-/* The acting fighter (CommandMenu.tsx): no taller than the Keys button's row. */
-.commands .log-head:has(> .character-portrait) {
-  justify-content: flex-start;
-}
-
-.commands .character-portrait {
-  margin-block: -4px;
-}
-
-.commands .character-portrait ~ .key-help-toggle {
-  margin-left: auto;
-}
-
 /* The strip. A card's own width sets its layout, and the face never adds to the card's height. */
 .party-strip li:has(> .character-portrait) {
   container-type: inline-size;

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { WORLD_KEY } from './barrow.ts';
-import { at, hike, press, ready, saved, settled, traveler, zoomIn } from './trips.ts';
+import { at, hike, press, ready, saved, settled, traveler, zoomInTo } from './trips.ts';
 
 // Presentation F6c: lit windows after dark, and the Borderlands' mist at night and in the morning.
 const visited: string[] = [];
@@ -26,8 +26,7 @@ async function reopen(page: Page, change: object) {
 async function closeIn(page: Page) {
   const fit = page.getByRole('button', { name: 'Fit', exact: true });
   if (await fit.isEnabled()) await fit.click();
-  await zoomIn(page);
-  await zoomIn(page);
+  await zoomInTo(page, '2×');
   await page.mouse.move(0, 0);
 }
 

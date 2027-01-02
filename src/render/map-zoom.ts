@@ -3,10 +3,10 @@
 // applies it.
 
 /** Zoom levels, as multiples of the map fitted to its frame. 1 is the whole map. */
-export const ZOOMS = [1, 1.5, 2, 3, 4] as const;
+export const ZOOMS = [1, 1.2, 1.5, 2, 3, 4] as const;
 
-/** The standard levels and one midpoint between each pair. */
-export const FINE_ZOOMS = [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4] as const;
+/** The standard levels, and a midpoint between each pair from 1.5 up. */
+export const FINE_ZOOMS = [1, 1.2, 1.5, 1.75, 2, 2.5, 3, 3.5, 4] as const;
 
 /** Display space after stretching along world axes and then orienting the map. */
 export function mapDisplay(size: { width: number; height: number }, wide = false, westUp = false) {
@@ -75,6 +75,11 @@ export function refocus(
     top: clamp(focus.y * after.scrollHeight - fy * after.height, after.scrollHeight - after.height),
   };
 }
+
+/** Whether a map is still scrolled to `place`, or as near as its edges allow since it was resized. */
+export const stillAt = (place: { left: number; top: number }, box: ScrollBox): boolean =>
+  Math.abs(Math.min(place.left, box.scrollWidth - box.width) - box.left) <= 1 &&
+  Math.abs(Math.min(place.top, box.scrollHeight - box.height) - box.top) <= 1;
 
 /** The middle of what the frame shows, as a fraction of the content. */
 export const viewCentre = (box: ScrollBox) => ({

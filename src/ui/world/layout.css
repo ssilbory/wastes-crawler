@@ -1,6 +1,5 @@
 /* Screen layout shared by the overland map, dungeons, towns, and the party screens: a status bar
-   across the top and a stage that fills the rest of the window. The window never scrolls; a dock
-   or a long list scrolls inside itself when it runs out of room. */
+   across the top and a stage that fills the rest of the window. The window never scrolls. */
 .world {
   height: 100dvh;
   display: flex;
@@ -146,37 +145,6 @@
 
 .world .panel > :is(h2, h3):first-child {
   margin-top: 0;
-}
-
-/* The journal: a fixed strip under the main view, newest line on top. */
-.world .log {
-  display: flex;
-  flex-direction: column;
-  height: 8.5rem;
-  min-height: 0;
-  padding: 8px;
-}
-
-.world .log h3 {
-  margin: 0 0 4px;
-}
-
-.world .log ol {
-  flex: 1 1 auto;
-  min-height: 0;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  overflow-y: auto;
-  font-size: 0.9rem;
-}
-
-.world .log li:first-child {
-  color: var(--ink);
-}
-
-.world .log li {
-  color: var(--muted);
 }
 
 .party-panel .member-head {

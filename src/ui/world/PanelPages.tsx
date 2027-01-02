@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useRef } from 'preact/hooks';
+import { useDoubleClickGuard } from '../double-click.ts';
 import { Pages } from '../Pages.tsx';
 import '../panel-fill.css';
 
@@ -26,13 +26,6 @@ export function PanelPages(props: {
   );
 }
 
-/** What a click is on: the row in full and the button's words, less the sums that change in place. */
-function pressed(panel: HTMLElement, target: EventTarget | null): string {
-  const on = (target as Element).closest('button, [role="option"]');
-  const row = panel.querySelector('.list-detail-pane')?.getAttribute('aria-label');
-  return `${row}: ${on?.textContent?.replace(/\d+/g, '')}`;
-}
-
 /** A window's panel that holds a list, with the picked row in full beside it (ListDetail.tsx). */
 export function PanelList(props: {
   label: string;
@@ -41,18 +34,9 @@ export function PanelList(props: {
   message?: string | null;
   children: ComponentChildren;
 }) {
-  const first = useRef('');
+  const guard = useDoubleClickGuard();
   return (
-    <section
-      class="panel panel-pages panel-list"
-      aria-label={props.label}
-      onClickCapture={(e) => {
-        const now = pressed(e.currentTarget, e.target);
-        // A double click's second click (detail 2) never presses what the first one put there.
-        if (e.detail > 1 && now !== first.current) e.stopPropagation();
-        else first.current = now;
-      }}
-    >
+    <section class="panel panel-pages panel-list" aria-label={props.label} onClickCapture={guard}>
       <h3>
         {props.label} {props.head}
       </h3>

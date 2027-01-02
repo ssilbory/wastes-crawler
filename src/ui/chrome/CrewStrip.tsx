@@ -5,7 +5,7 @@ import { crewSummary, hudEveryone, stripFits } from '../../render/campaign-view.
 import { placeTag } from '../../render/split-view.ts';
 import { operatorLook } from '../../render/pixel/operator.ts';
 import { CrewPopup } from './CrewPopup.tsx';
-import { onPhone, useFightLayout } from './fight-layout.ts';
+import { onPhone, useFightLayout } from '../fight-layout.ts';
 import { cwn } from './data.ts';
 import { OperatorPortrait } from './OperatorPortrait.tsx';
 import type { OpenSheet } from './CharacterDialog.tsx';

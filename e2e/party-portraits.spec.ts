@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import defaults from '../data/content/settings-defaults.json' with { type: 'json' };
 import { edit } from './barrow.ts';
 import { pack } from './fight-harness.ts';
+import { attack, logLines } from './fight-orders.ts';
 import { line, openInventory, openLine } from './inventory.ts';
 
 // Presentation F7a: the same face on the strip, the sheet, the Formation screen and in a fight.
@@ -158,20 +159,17 @@ for (const [name, width, height] of [
     const known = [...faces].find(([who]) => who.toLowerCase() === first.toLowerCase());
     await expect(drawn).toHaveAttribute('aria-hidden', 'true');
     expect(await pixels(drawn)).toBe(known?.[1]);
-    await expect(orders.locator('.log-head')).toHaveScreenshot(`turn-${name}.png`);
+    await expect(orders.locator('.orders-head')).toHaveScreenshot(`turn-${name}.png`);
 
     // An order still shows whom it reaches, and its result.
-    const attack = page.locator('.cmd.attack').first();
-    await attack.scrollIntoViewIfNeeded();
-    await expect(attack).toBeInViewport({ ratio: 1 });
-    const lines = page.getByRole('region', { name: 'Battle log' }).getByRole('listitem');
-    const before = await lines.allTextContents();
-    await attack.click();
+    await expect(attack(page)).toBeInViewport({ ratio: 1 });
+    const before = await logLines(page);
+    await attack(page).click();
     await expect(page.locator('.far .target').first()).toBeVisible();
     await page.locator('.aim-choice').first().click();
     await page.locator('.aim-confirm').click();
-    await expect.poll(() => lines.allTextContents()).not.toEqual(before);
     await expect.poll(acting).not.toBe(first);
+    expect(await logLines(page)).not.toEqual(before);
     const next = await acting();
     const other = [...faces].find(([who]) => who.toLowerCase() === next.toLowerCase());
     expect(other).toBeDefined();
@@ -192,9 +190,9 @@ test('shows the acting fighter’s HP in the fight, not on their saved sheet', a
   /** The face once the fighter is at this share of their HP, seen after opening an order. */
   const at = async (share: number) => {
     await page.evaluate((detail) => dispatchEvent(new CustomEvent('wound', { detail })), share);
-    await page.locator('.cmd.attack').first().click();
+    await attack(page).click();
     await page.keyboard.press('Backspace');
-    await expect(page.locator('.cmd.attack').first()).toBeVisible();
+    await expect(attack(page)).toBeVisible();
     const { max, current } = await saved();
     expect(current).toBe(max);
     return pixels(drawn);

@@ -1,164 +1,151 @@
-import type { RaiserKind } from '../../data/schemas/index.ts';
-import { RAISING_MARK } from '../../game/world/raised.ts';
+import type { MissionGiver, RaiserKind } from '../../data/schemas/index.ts';
 import { isInstitutionId } from '../../game/world/institution-projects.ts';
+import { shrineHere } from '../../game/world/prayer.ts';
+import { RAISING_MARK } from '../../game/world/raised.ts';
 import {
   cureFrail,
   cureSickness,
-  healListed,
-  innListed,
   healerHeal,
+  innListed,
   raiseDead,
   raiseListed,
   raiserHere,
   stayAtInn,
+  type TownResult,
 } from '../../game/world/services.ts';
-import { shrineHere } from '../../game/world/prayer.ts';
-import { findDisease } from '../../game/world/ailing.ts';
+import { besieged } from '../../game/world/siege-state.ts';
+import { allyHosts, waitForSiege } from '../../game/world/siege-wait.ts';
+import { priceHere, townHere } from '../../game/world/town-prices.ts';
 import type { World } from '../../game/world/types.ts';
+import { patientRows, type Cure } from '../../render/people-rows.ts';
+import { subTabs } from '../../render/town-tabs.ts';
 import { crowns } from '../../render/town-view.ts';
 import { data } from '../builder/data.ts';
-import { SellLootForm } from './SellLootForm.tsx';
+import { lines, ListDetail } from '../ListDetail.tsx';
 import { PerformForm, PrayerForm } from './SkillServices.tsx';
+import { TabPanels, TownPages, TownPanel } from './TabPanels.tsx';
 import type { Act } from './TownScreen.tsx';
-import { priceHere, townHere } from '../../game/world/town-prices.ts';
-import { allyHosts, waitForSiege } from '../../game/world/siege-wait.ts';
-import { besieged } from '../../game/world/siege-state.ts';
 
 /** Where each kind of raiser works (Phase 14d adds the Blood Priest temple). */
 const RAISER_PLACE = { crypt: 'Crypt', mortuary: 'Mortuary', temple: 'Temple' } as const;
-/**
- * The inn, traders, healer, and raisers; a held settlement (Phase 23b) keeps only its inn.
- */
+
+const CURES: Record<Cure, (w: World, id: string) => TownResult> = {
+  heal: (w, id) => healerHeal(w, data, id),
+  frail: (w, id) => cureFrail(w, data, id),
+  poison: (w, id) => cureSickness(w, data, id, 'poison'),
+  disease: (w, id) => cureSickness(w, data, id, 'disease'),
+};
+
+/** The inn, healer, and raisers; a held settlement (Phase 23b) keeps only its inn. */
 export function ServicesTab(props: { world: World; act: Act; held?: boolean }) {
-  const w = props.world;
-  const price = (listed: number) => crowns(priceHere(w, data, listed));
-  const rules = data.content.townRules;
+  const { world: w, act } = props;
   const raiser = raiserHere(w, data);
   const shrine = shrineHere(w, data);
-  const dead = w.members.filter((m) => m.dead);
+  const open = !props.held;
+  return (
+    <TabPanels
+      id="services"
+      label="At the inn and the healer's"
+      tabs={subTabs({
+        inn: 'Inn',
+        healer: open && 'Healer',
+        raiser: open && raiser !== undefined && RAISER_PLACE[raiser.raises ?? 'mortuary'],
+        shrine:
+          open &&
+          shrine !== raiser &&
+          shrine !== undefined &&
+          RAISER_PLACE[shrine.raises ?? 'temple'],
+      })}
+      panel={(key) =>
+        ({
+          inn: () => <Inn world={w} act={act} />,
+          healer: () => (
+            <TownPanel label="Healer">
+              <ListDetail
+                label="The party"
+                items={patientRows(w, data)}
+                text={(i) => lines([i.text])}
+                actions={(i) =>
+                  i.cures.map(({ cure, label, price }) => (
+                    <button
+                      key={cure}
+                      type="button"
+                      onClick={() => act(() => CURES[cure](w, i.key))}
+                    >
+                      {label} ({crowns(price)})
+                    </button>
+                  ))
+                }
+              />
+            </TownPanel>
+          ),
+          raiser: () =>
+            raiser && <Raiser world={w} act={act} raiser={raiser} shrine={shrine === raiser} />,
+          shrine: () =>
+            shrine && (
+              <TownPages label={RAISER_PLACE[shrine.raises ?? 'temple']}>
+                <PrayerForm world={w} act={act} />
+              </TownPages>
+            ),
+        })[key]()
+      }
+    />
+  );
+}
+
+function Inn(props: { world: World; act: Act }) {
+  const { world: w, act } = props;
   // Waiting for a siege as the ally's guests (Phase 23c).
   const waitable = allyHosts(w, data) && !besieged(w, townHere(w, data).id);
   return (
-    <>
-      <section class="panel" aria-label="Inn">
-        <h2>Inn</h2>
-        <p class="hint">
-          A night's rest heals, clears strain and Broken, and restocks the rations. The party wakes
-          the next morning.
-        </p>
-        <button type="button" onClick={() => props.act(() => stayAtInn(w, data))}>
-          Stay the night ({price(innListed(w, data))})
+    <TownPages
+      label="Inn"
+      foot={
+        <button type="button" onClick={() => act(() => stayAtInn(w, data))}>
+          Stay the night ({crowns(priceHere(w, data, innListed(w, data)))})
         </button>
-        {waitable && (
-          <>
-            <p class="hint">
-              The Free Settlements put the party up free while it waits for a siege, its crafters
-              working, until a siege or other news of them comes, or a month turns.
-            </p>
-            <button type="button" onClick={() => props.act(() => waitForSiege(w, data))}>
+      }
+    >
+      <p class="hint">
+        A night's rest heals, clears strain and Broken, and restocks the rations. The party wakes
+        the next morning.
+      </p>
+      {waitable && (
+        <>
+          <p class="hint">
+            The Free Settlements put the party up free while it waits for a siege, its crafters
+            working, until a siege or other news of them comes, or a month turns.
+          </p>
+          <div class="button-lines">
+            <button type="button" onClick={() => act(() => waitForSiege(w, data))}>
               Wait for a siege (free)
             </button>
-          </>
-        )}
-        <PerformForm world={w} act={props.act} />
-      </section>
-      {!props.held && (
-        <>
-          <section class="panel" aria-label="Traders">
-            <h2>Traders</h2>
-            <SellLootForm world={w} act={props.act} />
-          </section>
-          <section class="panel" aria-label="Healer">
-            <h2>Healer</h2>
-            <table class="healer">
-              <tbody>
-                {w.members.map((m) => {
-                  const c = m.character;
-                  return (
-                    <tr key={m.id}>
-                      <th scope="row">{c.name}</th>
-                      <td>
-                        {m.dead
-                          ? 'dead'
-                          : [
-                              `HP ${c.hp.current}/${c.hp.max}`,
-                              m.frail && 'Frail',
-                              m.poisoned && 'Poisoned',
-                              m.disease && findDisease(data, m.disease.id).name,
-                            ]
-                              .filter(Boolean)
-                              .join(', ')}
-                      </td>
-                      <td class="actions">
-                        {!m.dead && c.hp.current < c.hp.max && (
-                          <button
-                            type="button"
-                            onClick={() => props.act(() => healerHeal(w, data, m.id))}
-                          >
-                            Heal ({price(healListed(data, m))})
-                          </button>
-                        )}
-                        {!m.dead && m.frail && (
-                          <button
-                            type="button"
-                            onClick={() => props.act(() => cureFrail(w, data, m.id))}
-                          >
-                            Cure Frailty ({price(rules.healer.cureFrail)})
-                          </button>
-                        )}
-                        {!m.dead && m.poisoned && (
-                          <button
-                            type="button"
-                            onClick={() => props.act(() => cureSickness(w, data, m.id, 'poison'))}
-                          >
-                            Cure poison ({price(rules.healer.curePoison)})
-                          </button>
-                        )}
-                        {!m.dead && m.disease && (
-                          <button
-                            type="button"
-                            onClick={() => props.act(() => cureSickness(w, data, m.id, 'disease'))}
-                          >
-                            Cure disease ({price(rules.healer.cureDisease)})
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </section>
-          {raiser && (
-            <section class="panel" aria-label={RAISER_PLACE[raiser.raises ?? 'mortuary']}>
-              <h2>{RAISER_PLACE[raiser.raises ?? 'mortuary']}</h2>
-              <p class="hint">{raiser.text}</p>
-              <p class="hint">{RAISING_MARK[raiser.raises as RaiserKind]}</p>
-              {shrine === raiser && <PrayerForm world={w} act={props.act} />}
-              {dead.length === 0 && <p class="hint">No one in the party is dead.</p>}
-              {dead.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => props.act(() => raiseDead(w, data, m.id))}
-                >
-                  Raise {m.character.name} (
-                  {price(
-                    raiseListed(data, m, raiser.raises as RaiserKind, isInstitutionId(raiser.id)),
-                  )}
-                  )
-                </button>
-              ))}
-            </section>
-          )}
-          {shrine && shrine !== raiser && (
-            <section class="panel" aria-label={RAISER_PLACE[shrine.raises ?? 'temple']}>
-              <h2>{RAISER_PLACE[shrine.raises ?? 'temple']}</h2>
-              <PrayerForm world={w} act={props.act} />
-            </section>
-          )}
+          </div>
         </>
       )}
-    </>
+      <PerformForm world={w} act={act} />
+    </TownPages>
+  );
+}
+
+function Raiser(props: { world: World; act: Act; raiser: MissionGiver; shrine: boolean }) {
+  const { world: w, act, raiser } = props;
+  const kind = raiser.raises as RaiserKind;
+  const dead = w.members.filter((m) => m.dead);
+  return (
+    <TownPages label={RAISER_PLACE[kind]}>
+      <p class="hint">{raiser.text}</p>
+      <p class="hint">{RAISING_MARK[kind]}</p>
+      {props.shrine && <PrayerForm world={w} act={act} />}
+      {dead.length === 0 && <p class="hint">No one in the party is dead.</p>}
+      <div class="button-lines">
+        {dead.map((m) => (
+          <button key={m.id} type="button" onClick={() => act(() => raiseDead(w, data, m.id))}>
+            Raise {m.character.name} (
+            {crowns(priceHere(w, data, raiseListed(data, m, kind, isInstitutionId(raiser.id))))})
+          </button>
+        ))}
+      </div>
+    </TownPages>
   );
 }

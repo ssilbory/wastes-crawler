@@ -1,13 +1,23 @@
 import { expect, test } from '@playwright/test';
 import { createRng } from '../src/rules/rng.ts';
 import { WORLD_KEY } from './barrow.ts';
-import { at, boar, hike, known, press, ready, saved, settled, traveler, zoomIn } from './trips.ts';
+import {
+  at,
+  boar,
+  hike,
+  known,
+  press,
+  ready,
+  saved,
+  settled,
+  traveler,
+  zoomInTo,
+} from './trips.ts';
 
 test('plays back a partial hike and leaves the route ahead on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await ready(page, { destination: at(7, 9) });
-  await zoomIn(page);
-  await zoomIn(page);
+  await zoomInTo(page, '2×');
   await hike(page);
   await page.mouse.move(0, 0);
   const after = await saved(page);
@@ -125,8 +135,7 @@ test('keeps a rider upright and under the names on the west-up chart', async ({ 
     mounts: [boar(0), boar(1)],
     rumors: ['old-barrow'],
   });
-  await zoomIn(page);
-  await zoomIn(page);
+  await zoomInTo(page, '2×');
   await hike(page);
   await page.mouse.move(0, 0);
   await expect(traveler(page)).toHaveAttribute('data-form', 'boar');

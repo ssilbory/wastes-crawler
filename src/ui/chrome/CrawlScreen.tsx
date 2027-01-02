@@ -30,7 +30,7 @@ import { CrawlActions, type CrawlPopup } from './CrawlActions.tsx';
 import { CrawlMap } from './CrawlMap.tsx';
 import { CrawlPopups } from './CrawlPopups.tsx';
 import { CrewStrip } from './CrewStrip.tsx';
-import { onPhone, useFightLayout } from './fight-layout.ts';
+import { onPhone, useFightLayout } from '../fight-layout.ts';
 import { networkHere } from './JackInPanel.tsx';
 import { NoteBox } from './NoteBox.tsx';
 import { Readouts } from './WastesReadouts.tsx';

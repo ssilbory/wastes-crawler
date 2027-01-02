@@ -35,6 +35,8 @@ import './ui/world/map-window.css';
 import './ui/theme/screens.css';
 import './ui/theme/frame.css';
 import './ui/theme/pixel.css';
+// After the theme's own first button of a row, which it unlights.
+import './ui/pick-row.css';
 // After the shared screen rules: the builder fits its window instead of scrolling.
 import './ui/builder/wizard.css';
 // The ⓘ descriptions' button and sheet (src/ui/hint.tsx), on every screen.
@@ -49,6 +51,10 @@ import './ui/world/inventory.css';
 import './ui/world/mounts.css';
 import './ui/world/notices.css';
 import './ui/world/party-faces.css';
+import './ui/arena/fight-screen.css';
+import './ui/arena/field-density.css';
+import './ui/arena/field-tokens.css';
+import './ui/arena/orders.css';
 import './ui/town/town-bar.css';
 
 watchInstallPrompt();

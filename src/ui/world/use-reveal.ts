@@ -39,11 +39,13 @@ function coversOf(el: HTMLElement): MapBounds[] {
 /**
  * Scrolls a zoomed map's own box to a mark outside it or under what lies over it. Any input stops
  * the scroll where it is, and reduced motion jumps. Nothing scrolls for the turn the map opened on.
+ * `onDone` hears of a scroll that ran its course.
  */
 export function useReveal(
   scroller: RefObject<HTMLElement>,
   reveal: Reveal | null | undefined,
   zoomed: boolean,
+  onDone: () => void,
 ) {
   const { turn = 0, held = false } = reveal ?? {};
   const seen = useRef(turn);
@@ -60,6 +62,7 @@ export function useReveal(
     };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       move(1);
+      onDone();
       return;
     }
     let start: number | undefined;
@@ -68,7 +71,10 @@ export function useReveal(
       const t = Math.min(1, (time - start) / SCROLL_MS);
       move(distanceAt(t));
       if (t < 1) id = requestAnimationFrame(tick);
-      else ignore();
+      else {
+        ignore();
+        onDone();
+      }
     });
     const ignore = onNewInput((e) => {
       // A pressed click can trail the very press that ended the trip.

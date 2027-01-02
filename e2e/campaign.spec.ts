@@ -1,5 +1,6 @@
 import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
+import { openQuest } from './town-tabs.ts';
 
 // Phase 12c: Elder Gorvash in Cinderhold starts the Command authority chain, which sends the party
 // into Ashgate Keep, where the bound garrison's first post challenges it in the gatehouse.
@@ -42,10 +43,10 @@ test('takes on the Ashgate Rolls and meets the gatehouse post', async ({ page },
   );
 
   await page.getByRole('button', { name: 'Visit Cinderhold' }).click();
-  const elder = page.getByRole('region', { name: 'Elder Gorvash' });
+  const elder = await openQuest(page, /^The Ashgate Rolls · Elder Gorvash/);
   await elder.getByRole('button', { name: 'Take on The Ashgate Rolls' }).click();
   await expect(elder).toContainText("Get down into Ashgate's undervaults.");
-  await expect(elder).toContainText('The Cull Records');
+  await openQuest(page, /^The Cull Records · Elder Gorvash/);
   await page.screenshot({ path: testInfo.outputPath('gorvash.png'), fullPage: true });
   await page.getByRole('button', { name: 'Back to the map' }).click();
 

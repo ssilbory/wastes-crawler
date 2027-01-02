@@ -4,6 +4,7 @@ import { playedTonight, playForLodging } from '../../game/world/perform.ts';
 import { pray, prayedToday, type Prayer } from '../../game/world/prayer.ts';
 import type { World } from '../../game/world/types.ts';
 import { data } from '../builder/data.ts';
+import { Choice, MemberChoice } from './Choice.tsx';
 import type { Act } from './TownScreen.tsx';
 
 const able = (w: World) => w.members.filter(awake);
@@ -12,22 +13,19 @@ const able = (w: World) => w.members.filter(awake);
 export function PerformForm(props: { world: World; act: Act }) {
   const w = props.world;
   const players = able(w);
-  const [who, setWho] = useState(players[0]?.id ?? '');
+  const [who, setWho] = useState('');
   const player = players.find((m) => m.id === who) ?? players[0];
   if (!player) return null;
   if (playedTonight(w)) return <p class="hint">The common room has had its show tonight.</p>;
   return (
-    <div class="perform" role="group" aria-label="Perform">
-      <label>
-        Performer{' '}
-        <select value={player.id} onChange={(e) => setWho((e.target as HTMLSelectElement).value)}>
-          {players.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.character.name} (Perform {m.character.skills.perform ?? '-'})
-            </option>
-          ))}
-        </select>
-      </label>{' '}
+    <div class="button-lines" role="group" aria-label="Perform">
+      <MemberChoice
+        label="Performer"
+        members={players}
+        value={player.id}
+        text={(m) => `${m.character.name} (Perform ${m.character.skills.perform ?? '-'})`}
+        onPick={setWho}
+      />
       <button type="button" onClick={() => props.act(() => playForLodging(w, data, player.id))}>
         Play for the party's lodging
       </button>
@@ -40,7 +38,7 @@ export function PrayerForm(props: { world: World; act: Act }) {
   const w = props.world;
   const ready = able(w).filter((m) => !prayedToday(w, m));
   const frail = w.members.filter((m) => !m.dead && m.frail);
-  const [who, setWho] = useState(ready[0]?.id ?? '');
+  const [who, setWho] = useState('');
   const [chosen, setPurpose] = useState('strain');
   // Once the chosen member's Frailty is gone, the prayer goes back to easing strain.
   const purpose = frail.some((m) => m.id === chosen) ? chosen : 'strain';
@@ -49,28 +47,23 @@ export function PrayerForm(props: { world: World; act: Act }) {
   const asked: Prayer =
     purpose === 'strain' ? { kind: 'strain' } : { kind: 'frailty', target: purpose };
   return (
-    <div class="prayer" role="group" aria-label="Pray">
-      <label>
-        Who prays{' '}
-        <select value={prayer.id} onChange={(e) => setWho((e.target as HTMLSelectElement).value)}>
-          {ready.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.character.name} (Pray {m.character.skills.pray ?? '-'})
-            </option>
-          ))}
-        </select>
-      </label>{' '}
-      <label>
-        For{' '}
-        <select value={purpose} onChange={(e) => setPurpose((e.target as HTMLSelectElement).value)}>
-          <option value="strain">Ease their own strain</option>
-          {frail.map((m) => (
-            <option key={m.id} value={m.id}>
-              Lift {m.character.name}'s Frailty
-            </option>
-          ))}
-        </select>
-      </label>{' '}
+    <div class="button-lines" role="group" aria-label="Pray" data-row={prayer.id}>
+      <MemberChoice
+        label="Who prays"
+        members={ready}
+        value={prayer.id}
+        text={(m) => `${m.character.name} (Pray ${m.character.skills.pray ?? '-'})`}
+        onPick={setWho}
+      />
+      <Choice
+        label="For"
+        value={purpose}
+        options={[
+          { value: 'strain', label: 'Ease their own strain' },
+          ...frail.map((m) => ({ value: m.id, label: `Lift ${m.character.name}'s Frailty` })),
+        ]}
+        onPick={setPurpose}
+      />
       <button type="button" onClick={() => props.act(() => pray(w, data, prayer.id, asked))}>
         Pray
       </button>
