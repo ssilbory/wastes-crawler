@@ -1,5 +1,6 @@
 import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
+import { pickRow } from './rows.ts';
 
 // Phase 9 exit: overspending in one town raises its prices, and reaching a town a month later
 // moves the party's crowns with the economic climate. The curves themselves are unit tested, and
@@ -44,13 +45,14 @@ test('overspending in Rubblegate raises its prices', async ({ page }, testInfo) 
   await start(page);
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
   await page.getByRole('tab', { name: 'Shop', exact: true }).click();
-  const item = page.getByRole('combobox', { name: 'Item' });
-  await expect(item.locator('option', { hasText: 'Lantern (10 crowns)' })).toHaveCount(1);
+  const stock = page.getByRole('region', { name: 'Buy', exact: true });
+  const lantern = () => pickRow(page, /^Lantern · /, stock);
+  await expect(await lantern()).toContainText('10 crowns');
   // Twice the town's spending threshold already spent this month: half again on every price.
   await edit(page, `save.towns.westhold = { spent: 3000, looted: 0, since: save.day };`);
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
   await page.getByRole('tab', { name: 'Shop', exact: true }).click();
-  await expect(item.locator('option', { hasText: 'Lantern (15 crowns)' })).toHaveCount(1);
+  await expect(await lantern()).toContainText('15 crowns');
   await page.screenshot({ path: testInfo.outputPath('economy-prices.png'), fullPage: true });
 });
 

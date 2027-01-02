@@ -1,128 +1,117 @@
 import { useState } from 'preact/hooks';
 import {
   alchemistHere,
-  brewsToOrder,
   alchemistState,
   buyPotion,
   collectBrew,
   orderBrew,
-  stockListed,
   visitAlchemist,
 } from '../../game/world/alchemists.ts';
-import { brewItem, reagentsListed } from '../../game/world/brewing.ts';
-import { daysText } from '../../game/world/wording.ts';
 import type { World } from '../../game/world/types.ts';
+import { daysText } from '../../game/world/wording.ts';
+import { brewOffers, brewOrderRows, potionStock } from '../../render/keeper-rows.ts';
+import { ordersTab, subTabs } from '../../render/town-tabs.ts';
 import { crowns } from '../../render/town-view.ts';
 import { data } from '../builder/data.ts';
+import { lines, ListDetail } from '../ListDetail.tsx';
 import { GearIcon } from '../world/ItemIcon.tsx';
+import { CallOn, NoOne, Ordered, useBuyer } from './Keepers.tsx';
+import { TabPanels, TownPages, TownPanel } from './TabPanels.tsx';
 import type { Act } from './TownScreen.tsx';
-import { priceHere } from '../../game/world/town-prices.ts';
 
-const name = (id: string) => brewItem(data, id).name;
 const DOSES = [1, 2, 3, 4];
 
 /** The town's alchemist (docs/rules-adaptation.md, Potions: Alchemists). */
 export function AlchemistTab(props: { world: World; act: Act }) {
-  const w = props.world;
+  const { world: w, act } = props;
   const a = alchemistHere(w, data);
-  const living = w.members.filter((m) => !m.dead);
-  const [who, setWho] = useState(living[0]?.id ?? '');
-  const [item, setItem] = useState(a?.wares[0] ?? '');
+  const { buyer: m, pick } = useBuyer(w);
   const [doses, setDoses] = useState(1);
-  if (!a) return <p class="hint">No alchemist works here.</p>;
+  if (!a) return <NoOne label="Alchemist">No alchemist works here.</NoOne>;
   const st = alchemistState(w, data, a);
-  const m = living.find((x) => x.id === who) ?? living[0];
-  if (!st || !m)
-    return (
-      <section class="panel" aria-label={a.name}>
-        <h2>{a.name}</h2>
-        <p class="hint">{a.text}</p>
-        <button type="button" onClick={() => props.act(() => visitAlchemist(w, data))}>
-          Call on {a.name}
-        </button>
-      </section>
-    );
-  const brews = brewsToOrder(w, data, a);
-  const ware = brews.includes(item) ? item : (a.wares[0] as string);
-  const orders = w.brewOrders.flatMap((o, i) => (o.alchemist === a.id ? [{ o, i }] : []));
-  const stock = Object.entries(st.stock);
+  if (!st || !m) return <CallOn keeper={a} onCall={() => act(() => visitAlchemist(w, data))} />;
+  const orders = brewOrderRows(w, data, a);
   return (
-    <>
-      <section class="panel" aria-label={a.name}>
-        <h2>{a.name}</h2>
-        <p class="hint">{a.text}</p>
-        <p>Alchemy-{a.alchemy}</p>
-        <label>
-          For{' '}
-          <select value={m.id} onChange={(e) => setWho((e.target as HTMLSelectElement).value)}>
-            {living.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.character.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      </section>
-      <section class="panel" aria-label="Potions for sale">
-        <h2>Potions for sale</h2>
-        {stock.length === 0 && <p class="hint">Nothing ready-made this month.</p>}
-        <ul>
-          {stock.map(([id, n]) => (
-            <li key={id}>
-              <GearIcon of={id} /> {name(id)} ({n} left){' '}
-              <button type="button" onClick={() => props.act(() => buyPotion(w, data, id, m.id))}>
-                Buy ({crowns(priceHere(w, data, stockListed(data, id)))})
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section class="panel" aria-label="Brew to order">
-        <h2>Brew to order</h2>
-        <p class="hint">Ready in {daysText(data.content.alchemy.brewDays)}, to collect here.</p>
-        <label>
-          Potion <GearIcon of={ware} />{' '}
-          <select value={ware} onChange={(e) => setItem((e.target as HTMLSelectElement).value)}>
-            {brews.map((id) => (
-              <option key={id} value={id}>
-                {name(id)}
-              </option>
-            ))}
-          </select>
-        </label>{' '}
-        <label>
-          Doses{' '}
-          <select
-            value={doses}
-            onChange={(e) => setDoses(Number((e.target as HTMLSelectElement).value))}
-          >
-            {DOSES.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </label>{' '}
-        <button type="button" onClick={() => props.act(() => orderBrew(w, data, ware, doses))}>
-          Order ({crowns(priceHere(w, data, reagentsListed(data, ware) * doses))})
-        </button>
-        <ul>
-          {orders.map(({ o, i }) => (
-            <li key={i}>
-              <GearIcon of={o.item} /> {o.doses} × {name(o.item)}
-              {w.day < o.readyDay ? `, ready in ${daysText(o.readyDay - w.day)}` : ', ready'}{' '}
-              {w.day >= o.readyDay && (
-                <button
-                  type="button"
-                  onClick={() => props.act(() => collectBrew(w, data, i, m.id))}
-                >
-                  Collect
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-    </>
+    <TabPanels
+      id="alchemist"
+      label="At the alchemist's"
+      tabs={[
+        ...subTabs({ sale: 'For sale', order: 'To order', about: 'About' }),
+        ...ordersTab(orders),
+      ]}
+      panel={(key) =>
+        ({
+          sale: () => (
+            <TownPanel label="Potions for sale" head={pick('For')}>
+              <ListDetail
+                label="Potions"
+                items={potionStock(w, data, a)}
+                empty="Nothing ready-made this month."
+                row={(i) => (
+                  <>
+                    <GearIcon of={i.key} /> {i.line}
+                  </>
+                )}
+                text={(i) => lines([i.text])}
+                actions={(i) => (
+                  <button type="button" onClick={() => act(() => buyPotion(w, data, i.key, m.id))}>
+                    Buy ({crowns(i.price)})
+                  </button>
+                )}
+              />
+            </TownPanel>
+          ),
+          order: () => (
+            <TownPanel
+              label="Brew to order"
+              head={
+                <label>
+                  <span>Doses</span>
+                  <select value={doses} onChange={(e) => setDoses(Number(e.currentTarget.value))}>
+                    {DOSES.map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              }
+            >
+              <ListDetail
+                label="Brews"
+                items={brewOffers(w, data, a, doses)}
+                row={(i) => (
+                  <>
+                    <GearIcon of={i.key} /> {i.line}
+                  </>
+                )}
+                text={(i) => lines([i.text])}
+                note={`Ready in ${daysText(data.content.alchemy.brewDays)}, to collect here.`}
+                actions={(i) => (
+                  <button type="button" onClick={() => act(() => orderBrew(w, data, i.key, doses))}>
+                    Order {doses > 1 && `${doses} `}({crowns(i.price)})
+                  </button>
+                )}
+              />
+            </TownPanel>
+          ),
+          about: () => (
+            <TownPages label={a.name}>
+              <p>{a.text}</p>
+              <p>Alchemy-{a.alchemy}</p>
+            </TownPages>
+          ),
+          orders: () => (
+            <Ordered
+              orders={orders}
+              buyer={m}
+              head={pick('For')}
+              icon={(o) => <GearIcon of={o.item} />}
+              onCollect={(i) => act(() => collectBrew(w, data, i, m.id))}
+            />
+          ),
+        })[key]()
+      }
+    />
   );
 }

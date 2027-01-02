@@ -1,5 +1,8 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { edit } from '../barrow.ts';
+import { pickTab, tabNames } from '../no-scroll.ts';
+import { pickRow } from '../rows.ts';
+import { goTo, openQuest, ownTabs, townTabs } from '../town-tabs.ts';
 import { PARTIES, equip, setUp, type PartyId } from './parties.ts';
 import type { Recorder } from './recorder.ts';
 
@@ -93,7 +96,6 @@ export async function meetParty(rec: Recorder, party: PartyId) {
 
 /** Presses a town's button, and checks that what the town says about it is in sight. */
 async function deal(rec: Recorder, what: Locator, as: string) {
-  await what.first().scrollIntoViewIfNeeded();
   await what.first().click();
   await rec.at(as);
   const message = rec.page.locator('.town-message');
@@ -111,22 +113,31 @@ async function deal(rec: Recorder, what: Locator, as: string) {
 export async function visitTown(rec: Recorder) {
   const { page } = rec;
   await button(page, 'Visit Rubblegate').click();
-  const tabs = page.getByRole('tablist', { name: 'Town' }).getByRole('tab');
-  const deals: Record<string, [string | RegExp, string]> = {
-    Quests: ['Take on The Raider Camp', 'quest-taken'],
-    Shop: ['Buy', 'shop-too-dear'],
-    'Inn and healer': [/^Stay the night/, 'inn-stayed'],
-    Tavern: [/^Buy a round/, 'rumor-bought'],
-    Stable: [/^Buy \(\d{4}/, 'stable-refused'],
+  const open = page.locator('.town-tab:visible');
+  /** By the tab, and the one of its own: the row to pick, the button, and the checkpoint. */
+  const deals: Record<string, [RegExp | null, string | RegExp, string]> = {
+    Quests: [/^The Raider Camp/, 'Take on The Raider Camp', 'quest-taken'],
+    'Shop Buy': [/^Torch/, 'Buy', 'shop-too-dear'],
+    'Inn and healer Inn': [null, /^Stay the night/, 'inn-stayed'],
+    'Tavern Rumors': [null, /^Buy a round/, 'rumor-bought'],
+    'Stable Buy': [/^War Boar/, /^Buy/, 'stable-refused'],
   };
-  for (const [i, name] of (await tabs.allInnerTexts()).entries()) {
-    await tabs.nth(i).click();
-    await rec.at(slug(name));
-    if (name === 'Shop') await page.getByRole('spinbutton', { name: 'How many' }).fill('999');
-    const [what, as] = deals[name] ?? [];
-    if (what && as) await deal(rec, button(page, what), as);
+  for (const tab of await tabNames(townTabs(page))) {
+    await pickTab(townTabs(page), tab);
+    await rec.at(slug(tab));
+    const own = await tabNames(ownTabs(page));
+    for (const name of own.length > 0 ? own : [null]) {
+      if (name) await pickTab(ownTabs(page), name);
+      const at = name ? `${tab} ${name}` : tab;
+      if (name) await rec.at(slug(at));
+      const [row, what, as] = deals[at] ?? [];
+      if (row) await pickRow(page, row, open);
+      if (at === 'Shop Buy') await open.getByRole('spinbutton', { name: 'How many' }).fill('999');
+      if (what && as) await deal(rec, button(page, what), as);
+    }
   }
-  await rec.returns(button(page, 'Full log'), 'journal', () => page.keyboard.press('Escape'));
+  const log = page.locator('.town-foot').getByRole('button', { name: /^(Journal|Full log)$/ });
+  await rec.returns(log, 'journal', () => page.keyboard.press('Escape'));
   await button(page, 'Back to the map').click();
 }
 
@@ -265,9 +276,9 @@ export async function goHome(rec: Recorder, party: PartyId) {
      save.members.find((m) => m.character.name === '${who}').character.xp = 3;`,
   );
   await button(page, 'Visit Rubblegate').click();
-  await page.getByRole('tab', { name: 'Quests' }).click();
+  await openQuest(page, /^The Raider Camp/);
   await deal(rec, button(page, 'Collect the reward'), 'reward');
-  await page.getByRole('tab', { name: 'Training' }).click();
+  await goTo(page, 'Training', 'Level');
   for (const name of [...PARTIES[party].members.filter((n) => n !== who), who]) {
     await page.getByRole('combobox', { name: 'Who' }).selectOption({ label: name });
     await rec.at(`training-${slug(name)}`);

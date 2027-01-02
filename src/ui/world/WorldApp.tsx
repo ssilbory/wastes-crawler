@@ -29,7 +29,9 @@ import {
   unreadable,
   type Slot,
 } from '../storage.ts';
-import { TownScreen, type Tab } from '../town/TownScreen.tsx';
+import type { TownTab } from '../../render/town-tabs.ts';
+import { SMALL_TOWN } from '../media.ts';
+import { TownScreen } from '../town/TownScreen.tsx';
 import { assess } from './assess.ts';
 import { MapScreen } from './MapScreen.tsx';
 import { DungeonScreen } from './DungeonScreen.tsx';
@@ -90,7 +92,7 @@ function WorldScreens(props: {
   /** Where a party screen returns to, and the member it opens on. */
   const [from, setFrom] = useState<'map' | 'town'>('map');
   const [member, setMember] = useState<string | undefined>(undefined);
-  const [townTab, setTownTab] = useState<Tab>('quests');
+  const [townTab, setTownTab] = useState<TownTab>('town');
   const leaving = useReturnFocus(!['start', 'intro', 'map', 'town'].includes(screen));
   const openFrom = (back: 'map' | 'town') => (next: PartyScreen, id?: string) => {
     leaving();
@@ -324,7 +326,11 @@ function WorldScreens(props: {
         enterDungeon(w, data);
         changed();
       }}
-      onTown={() => setScreen('town')}
+      onTown={() => {
+        // Only this tab has the town's warnings where its bar has no room for them.
+        if (matchMedia(SMALL_TOWN).matches) setTownTab('town');
+        setScreen('town');
+      }}
       onOpen={openFrom('map')}
       onLeave={leave}
       onExport={exportSave}

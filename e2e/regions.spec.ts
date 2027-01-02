@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { goTo } from './town-tabs.ts';
 
 // Phase 12a: the Borderlands lead by road into the Dark Lands, where Cinderhold has its own
 // craftsman and crypt.
@@ -49,6 +50,6 @@ test('takes the east road into the Dark Lands and visits Cinderhold', async ({
   await page.getByRole('button', { name: 'Visit Cinderhold' }).click();
   await page.getByRole('tab', { name: 'Craftsman' }).click();
   await expect(page.getByRole('heading', { name: 'Grashna Ironhand' })).toBeVisible();
-  await page.getByRole('tab', { name: 'Inn and healer' }).click();
+  await goTo(page, 'Inn and healer', 'Crypt');
   await expect(page.getByRole('region', { name: 'Crypt' })).toContainText('elf necromancer');
 });

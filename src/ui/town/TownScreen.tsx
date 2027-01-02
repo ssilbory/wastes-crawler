@@ -1,51 +1,48 @@
-import { useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { RosterEntry } from '../../game/character/roster.ts';
+import type { BoutStart } from '../../game/world/arena.ts';
 import type { TownResult } from '../../game/world/services.ts';
+import { townHere } from '../../game/world/town-prices.ts';
 import type { World } from '../../game/world/types.ts';
+import { heldText, shutView, siegeDue } from '../../render/siege-view.ts';
+import { shownTab, townTabs, type TownTab } from '../../render/town-tabs.ts';
 import { data } from '../builder/data.ts';
+import { useDoubleClickGuard } from '../double-click.ts';
+import { dueTabs } from '../due-tabs.tsx';
+import { KeptPanels } from '../KeptPanels.tsx';
+import { PHONE_ANY, SMALL_TOWN, useMedia } from '../media.ts';
+import { PagedCard } from '../PagedCard.tsx';
+import { panelProps, Tabs } from '../tabs.tsx';
+import { JournalButton, JournalStrip, JourneyLog } from '../world/JournalPanel.tsx';
 import type { PartyScreen } from '../world/PartyButtons.tsx';
-import { JournalPanel } from '../world/JournalPanel.tsx';
-import { usePinnedEdges } from './pinned-edges.ts';
-import { SidePanel } from './SidePanel.tsx';
-import { heldText, shutView, stormView } from '../../render/siege-view.ts';
-import { storm } from '../../game/world/storm.ts';
-import { TownBar } from './TownBar.tsx';
+import { ScreenWindows } from '../world/ScreenWindows.tsx';
+import { AlchemistTab } from './AlchemistTab.tsx';
+import { ArenaTab } from './ArenaTab.tsx';
+import { CraftsmanTab } from './CraftsmanTab.tsx';
 import { QuestsTab } from './QuestsTab.tsx';
 import { ServicesTab } from './ServicesTab.tsx';
 import { ShopTab } from './ShopTab.tsx';
+import { SiegeTab } from './SiegeTab.tsx';
 import { StableTab } from './StableTab.tsx';
 import { TavernTab } from './TavernTab.tsx';
+import { TownBar, TownFront } from './TownBar.tsx';
 import { TrainingTab } from './TrainingTab.tsx';
 import { TravelTab } from './TravelTab.tsx';
-import { WorkshopTab } from './WorkshopTab.tsx';
-import { CraftsmanTab } from './CraftsmanTab.tsx';
-import { AlchemistTab } from './AlchemistTab.tsx';
-import { ArenaTab } from './ArenaTab.tsx';
-import type { BoutStart } from '../../game/world/arena.ts';
-import { PagedCard } from '../PagedCard.tsx';
-import { ScreenWindows } from '../world/ScreenWindows.tsx';
-import { panelProps, Tabs } from '../tabs.tsx';
 import { WizardTab } from './WizardTab.tsx';
-import { townHere } from '../../game/world/town-prices.ts';
+import { WorkshopTab } from './WorkshopTab.tsx';
 
-const TABS = {
-  quests: 'Quests',
-  services: 'Inn and healer',
-  shop: 'Shop',
-  stable: 'Stable',
-  tavern: 'Tavern',
-  training: 'Training',
-  workshop: 'Workshop',
-  craftsman: 'Craftsman',
-  alchemist: 'Alchemist',
-  wizard: 'Wizard',
-  travel: 'Coaches',
-  arena: 'Arena',
-} as const;
-export type Tab = keyof typeof TABS;
+/**
+ * Runs a town action and shows its refusal, or a message when it has one: why a sale stopped short.
+ * `done` says what came of it where the open panel doesn't show it.
+ */
+export type Act = (action: () => TownResult | string, done?: () => string) => void;
 
-/** Runs a town action and shows its refusal, or a message when it has one: why a sale stopped short. */
-export type Act = (action: () => TownResult | string) => void;
+/** Where focus goes when a panel's button goes: its text, or its own tab. */
+const PANEL_TOP = '.town-tab .town-panel .pages-box';
+const OWN_TAB = '.town-head [role="tab"][tabindex="0"], .town-head select';
+
+const SHUT =
+  'The gates are barred against the party. Drive the holders out, or bring down the warlord who sent them.';
 
 /** The town hub (docs/rules-adaptation.md, Towns in Phase 6a). */
 export function TownScreen(props: {
@@ -59,65 +56,83 @@ export function TownScreen(props: {
   /** Back to the Overland's start screen. */
   onStart: () => void;
   /** The open tab, kept by the caller so it survives a trip to the party's screens. */
-  tab: Tab;
-  onTab: (tab: Tab) => void;
+  tab: TownTab;
+  onTab: (tab: TownTab) => void;
   onBout: (start: Extract<BoutStart, { ok: true }>) => void;
 }) {
   const w = props.world;
   const town = townHere(w, data);
-  // With the party lost (town.ts, wipe), the tavern is the one way on, until someone is recruited.
+  const [small, brief] = [useMedia(SMALL_TOWN), useMedia(PHONE_ANY)];
   const partyless = w.members.length === 0;
-  // A held settlement keeps only its shop and inn for the party (Sieges: A held settlement), or in
-  // a realm that shuts them, nothing at all (Sam's call: the Wastes).
   const held = heldText(w, data, town.id);
-  const shut = shutView(w, data, town.id);
-  const stormable = stormView(w, data);
-  const open = (t: Tab) =>
-    partyless ? t === 'tavern' : !held || (!shut && (t === 'shop' || t === 'services'));
-  // Shut out: no tab at all, only the way back out or the storm.
-  const shutOut = shut && !partyless;
-  const tab = partyless ? 'tavern' : open(props.tab) ? props.tab : 'services';
-  const tabs = (Object.keys(TABS) as Tab[]).filter(open);
+  const shut = shutView(w, data, town.id) ? SHUT : null;
+  const tabs = townTabs(
+    partyless ? 'lost' : shut ? 'shut' : held ? 'held' : 'open',
+    siegeDue(w, data),
+    small,
+  );
+  const tab = shownTab(tabs, props.tab);
   const [message, setMessage] = useState<string | null>(null);
-  const [page, bar, answer] = [
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLParagraphElement>(null),
-  ];
-  usePinnedEdges(page, bar, answer);
-  const act: Act = (action) => {
+  const [reading, setReading] = useState(false);
+  const guard = useDoubleClickGuard();
+  const body = useRef<HTMLDivElement>(null);
+  // Read before this render is drawn: what it removes or disables takes the focus with it.
+  const focused = body.current?.contains(document.activeElement) ?? false;
+  const before = useRef(tab);
+  useLayoutEffect(() => {
+    const turned = before.current !== tab;
+    before.current = tab;
+    const on = document.activeElement;
+    if (!focused || (on && on !== document.body && !on.matches(':disabled'))) return;
+    const tops = turned ? [] : (body.current?.querySelectorAll<HTMLElement>(PANEL_TOP) ?? []);
+    // A tab's own panels stay once seen, hidden, and so does a row not opened.
+    const next = [...tops].find((el) => !el.closest('[hidden]'));
+    (next ?? body.current?.querySelector<HTMLElement>(OWN_TAB))?.focus();
+  });
+  const act: Act = (action, done) => {
+    const last = w.log.at(-1);
     const r = action();
-    setMessage(typeof r === 'string' ? r : r.ok ? (r.note ?? null) : r.reason);
+    // Where the log is behind a button, what it says of the action is the answer.
+    const logged = brief && w.log.at(-1) !== last ? w.log.at(-1) : null;
+    setMessage(
+      typeof r === 'string' ? r : r.ok ? (r.note ?? done?.() ?? logged ?? null) : r.reason,
+    );
     props.onChange();
   };
+  const panel = (key: TownTab) => {
+    const panels: Record<TownTab, () => preact.JSX.Element | null> = {
+      town: () => <TownFront world={w} town={town} held={held} />,
+      siege: () => <SiegeTab world={w} act={act} shut={shut} />,
+      quests: () => <QuestsTab world={w} act={act} />,
+      services: () => <ServicesTab world={w} act={act} held={held !== null} />,
+      shop: () => <ShopTab world={w} act={act} />,
+      stable: () => <StableTab world={w} act={act} />,
+      tavern: () => <TavernTab world={w} roster={props.roster} act={act} />,
+      training: () => <TrainingTab world={w} act={act} />,
+      workshop: () => <WorkshopTab world={w} act={act} />,
+      craftsman: () => <CraftsmanTab world={w} act={act} />,
+      alchemist: () => <AlchemistTab world={w} act={act} />,
+      wizard: () => <WizardTab world={w} act={act} />,
+      travel: () => <TravelTab world={w} act={act} onBoard={props.onLeave} />,
+      arena: () => <ArenaTab world={w} act={act} onBout={props.onBout} />,
+    };
+    return panels[key]();
+  };
+  const answer = (
+    <p class="town-message" aria-live="polite">
+      {message}
+    </p>
+  );
   return (
-    <div ref={page} class="world town">
+    <div class="world town">
       <TownBar
-        bar={bar}
         world={w}
         town={town}
         held={held}
+        small={small}
         onOpen={props.onOpen}
         onLeave={props.onLeave}
       />
-      {partyless && (
-        <p class="errors party-lost" role="alert">
-          The party is lost. Gather a new one here at the tavern: recruit from the roster, or make
-          new characters.
-        </p>
-      )}
-      {!partyless && <SidePanel world={w} act={act} />}
-      {stormable && !partyless && !w.encounter && (
-        <section class="panel" aria-label="Storm the town">
-          <p class="hint">
-            The party can drive the holders out alone: next, {stormable.name} ({stormable.fighters}{' '}
-            {stormable.fighters === 1 ? 'fighter' : 'fighters'}).
-          </p>
-          <button type="button" class="create" onClick={() => act(() => storm(w, data))}>
-            Storm {stormable.name}
-          </button>
-        </section>
-      )}
       {w.encounter && (
         <PagedCard
           class="raid-alarm"
@@ -132,59 +147,60 @@ export function TownScreen(props: {
           <p role="alert">{w.encounter.text}</p>
         </PagedCard>
       )}
-      {!shutOut && (
-        <Tabs
-          id="town"
-          class="town-tabs"
-          label="Town"
-          tabs={tabs.map((t) => ({ key: t, label: TABS[t] }))}
-          selected={tab}
-          onSelect={(t) => {
-            props.onTab(t);
-            setMessage(null);
-          }}
-        />
+      {partyless && (
+        <p class="errors" role="alert">
+          The party is lost. Gather a new one here at the tavern: recruit from the roster, or make
+          new characters.
+        </p>
       )}
-      <p ref={answer} class="town-message" aria-live="polite">
-        {message}
-      </p>
-      <div class="world-main">
-        <div class="world-left">
-          {shutOut ? (
-            <p class="hint town-shut">
-              The gates are barred against the party. Drive the holders out, or bring down the
-              warlord who sent them.
-            </p>
-          ) : (
-            <div class="town-main" {...panelProps('town', tab)}>
-              {tab === 'quests' && <QuestsTab world={w} act={act} />}
-              {tab === 'services' && <ServicesTab world={w} act={act} held={held !== null} />}
-              {tab === 'shop' && <ShopTab world={w} act={act} />}
-              {tab === 'stable' && <StableTab world={w} act={act} />}
-              {tab === 'tavern' && <TavernTab world={w} roster={props.roster} act={act} />}
-              {tab === 'training' && <TrainingTab world={w} act={act} />}
-              {tab === 'workshop' && <WorkshopTab world={w} act={act} />}
-              {tab === 'craftsman' && <CraftsmanTab world={w} act={act} />}
-              {tab === 'alchemist' && <AlchemistTab world={w} act={act} />}
-              {tab === 'wizard' && <WizardTab world={w} act={act} />}
-              {tab === 'travel' && <TravelTab world={w} act={act} onBoard={props.onLeave} />}
-              {tab === 'arena' && <ArenaTab world={w} act={act} onBout={props.onBout} />}
-            </div>
+      <div ref={body} class="town-body">
+        <div class="town-head">
+          {tab && (
+            <Tabs
+              id="town"
+              label="Town"
+              fallback="select"
+              tabs={dueTabs(tabs)}
+              selected={tab}
+              onSelect={(t) => {
+                props.onTab(t);
+                setMessage(null);
+              }}
+            />
           )}
-          <JournalPanel world={w} lines={30} />
-          {/* The party's panels are windows from the ☰ menu (Sam's call). */}
-          <ScreenWindows
-            world={w}
-            screen="town"
-            inTown
-            reviving={false}
-            onChange={props.onChange}
-            onExport={props.onExport}
-            onOpen={partyless ? undefined : props.onOpen}
-            onStart={props.onStart}
-          />
+        </div>
+        {tab ? (
+          <div class="town-main" onClickCapture={guard} {...panelProps('town', tab)}>
+            <KeptPanels keys={tabs.map((t) => t.key)} shown={tab} panel={panel} class="town-tab" />
+          </div>
+        ) : (
+          <div class="town-main">
+            <p class="panel town-shut">{shut}</p>
+          </div>
+        )}
+        <div class="town-foot">
+          {brief ? (
+            <>
+              {answer}
+              <JournalButton onOpen={() => setReading(true)} />
+            </>
+          ) : (
+            <JournalStrip world={w} answer={answer} onFull={() => setReading(true)} />
+          )}
         </div>
       </div>
+      {reading && <JourneyLog world={w} onClose={() => setReading(false)} />}
+      {/* The party's panels are windows from the ☰ menu (Sam's call). */}
+      <ScreenWindows
+        world={w}
+        screen="town"
+        inTown
+        reviving={false}
+        onChange={props.onChange}
+        onExport={props.onExport}
+        onOpen={partyless ? undefined : props.onOpen}
+        onStart={props.onStart}
+      />
     </div>
   );
 }

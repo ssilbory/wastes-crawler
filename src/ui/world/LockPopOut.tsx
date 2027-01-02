@@ -5,6 +5,7 @@ import type { TownResult } from '../../game/world/services.ts';
 import type { World } from '../../game/world/types.ts';
 import { lockView, type LockAction } from '../../render/lock-view.ts';
 import { data } from '../builder/data.ts';
+import { useDoubleClickGuard } from '../double-click.ts';
 import { workResult } from './work-result.ts';
 import { LockArt } from './LockArt.tsx';
 import { PagedCard } from '../PagedCard.tsx';
@@ -31,6 +32,7 @@ export function LockPopOut(props: {
     setRefusal(refused);
     setResult(came);
   };
+  const guard = useDoubleClickGuard();
   const view = lockView(w, data);
   // Walking off it lets it pop out again on coming back.
   useEffect(() => {
@@ -72,7 +74,7 @@ export function LockPopOut(props: {
     >
       <LockArt kind={view.kind} />
       <p>{view.trap}</p>
-      <div class="button-lines">
+      <div class="button-lines" onClickCapture={guard}>
         {view.disarm && (
           <button
             type="button"

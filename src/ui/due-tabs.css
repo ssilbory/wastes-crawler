@@ -1,0 +1,14 @@
+/* Something to do on a tab that isn't open; its words are for screen readers. */
+.due-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  vertical-align: middle;
+  background: var(--accent-hi);
+}
+
+.tabs button[aria-selected='true'] .due-dot,
+button[aria-pressed='true'] .due-dot {
+  background: currentcolor;
+}

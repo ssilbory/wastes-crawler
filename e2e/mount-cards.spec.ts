@@ -13,12 +13,14 @@ import {
   riders,
 } from './mounts.ts';
 import { closeWindow, openWindow } from './windows.ts';
+import { pickRow } from './rows.ts';
+import { goTo } from './town-tabs.ts';
 
 // Presentation F7c: the party's animals as cards, in the Mounts window and at the stable.
 const stable = (page: Page) => page.getByRole('region', { name: "The party's mounts" });
 async function visitStable(page: Page) {
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
-  await page.getByRole('tab', { name: 'Stable' }).click();
+  await goTo(page, 'Stable', "The party's");
 }
 test.beforeEach(({ page }) => page.setViewportSize({ width: 1440, height: 1080 }));
 
@@ -243,11 +245,11 @@ test('starts a new animal closed, though it takes the id of one that was open', 
   await card(stable(page), 'Riding Elk')
     .getByRole('button', { name: /^Sell Riding Elk \(/ })
     .click();
-  await page
-    .getByRole('region', { name: 'Mounts for sale' })
-    .getByRole('button', { name: /^Buy/ })
-    .first()
-    .click();
+  await goTo(page, 'Stable', 'Buy');
+  const sale = page.getByRole('region', { name: 'Mounts for sale' });
+  const elk = await pickRow(page, /^Riding Elk · /, sale);
+  await elk.getByRole('button', { name: /^Buy/ }).click();
+  await goTo(page, 'Stable', "The party's");
   await expect(card(stable(page), 'Riding Elk')).toHaveCount(1);
   await openWindow(page, 'Mounts');
   await expect(loadButton(mounts, 'Riding Elk')).toHaveAttribute('aria-expanded', 'false');
@@ -304,7 +306,8 @@ test.describe('on a small phone in large text', () => {
     await closeWindow(page);
 
     await visitStable(page);
-    await riderButton(stable(page), 'Riding Elk 2').tap();
+    // By key: two taps this close and quick are a double one, which makes no choice.
+    await riderButton(stable(page), 'Riding Elk 2').press('Enter');
     await choice(stable(page), 'Riding Elk 2', 'Lashana').tap();
     await expect(riderButton(stable(page), 'War Boar')).toContainText('No rider');
     await expect.poll(() => shown(riderButton(stable(page), 'Riding Elk 2'))).toBe(true);

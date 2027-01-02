@@ -1,8 +1,7 @@
 /* Phones and touch screens. Loaded last so it overrides each screen's desktop layout, and every
    phone-width rule lives here, in the one 760px block below, rather than in each screen's file. A
    screen fits the window on a phone too, in tabs and pages, and only its logs scroll. The screens
-   that e2e/no-scroll-allow.ts lists may still be one column that scrolls, a town's under its
-   pinned bar (town-bar.css). */
+   that e2e/no-scroll-allow.ts lists may still be one column that scrolls. */
 
 /* Touch: no double-tap zoom delay on controls, and text fields at 16px so iOS doesn't zoom the
    page when one takes focus. */
@@ -98,17 +97,19 @@
     overflow: visible;
   }
 
-  /* The screen scrolls as a whole instead of fitting the window. */
-  .world {
+  /* The map and the dungeon fit 320 by 568, or that on its side; in less they scroll under the bar. */
+  .exploration {
     overflow-y: auto;
     overscroll-behavior: contain;
+
+    & > .world-bar {
+      position: sticky;
+      top: -8px;
+      z-index: 10;
+    }
   }
 
-  /* The bar, with the readouts and the party, stays on screen as the rest scrolls. */
   .world-bar {
-    position: sticky;
-    top: -8px;
-    z-index: 10;
     gap: 5px 6px;
   }
 
@@ -191,17 +192,9 @@
     display: contents;
   }
 
-  .world-main > .world-left > .log {
-    order: 1;
-  }
-
   .dock {
     overflow: visible;
     scrollbar-gutter: auto;
-  }
-
-  .world .log {
-    height: 12rem;
   }
 
   /* The overland map gets most of the screen; it scrolls inside its frame when zoomed in. */
@@ -228,8 +221,7 @@
   }
 
   .dungeon .world-main > .dock,
-  .dungeon .world-left > *,
-  .dungeon .world-left > .log {
+  .dungeon .world-left > * {
     grid-column: 1 / -1;
     grid-row: auto;
   }

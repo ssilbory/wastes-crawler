@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { pickRow } from './rows.ts';
+import { goTo, townTabs } from './town-tabs.ts';
 
 // Sam's call: a fallen party is lost for good, and the player gathers a new one at the tavern of
 // the last town visited (docs/rules-adaptation.md, Fallen party).
@@ -52,16 +54,20 @@ test('loses the party for good, then gathers a new one at the tavern', async ({ 
 
   // The tavern, and nothing else, until a new party is gathered.
   await expect(page.getByRole('alert').filter({ hasText: 'The party is lost.' })).toBeVisible();
-  await expect(page.getByRole('tab')).toHaveText(['Tavern']);
+  await expect(townTabs(page).getByRole('tab')).toHaveText(['Tavern']);
   await expect(page.getByRole('button', { name: 'Back to the map' })).toHaveCount(0);
+  await goTo(page, 'Tavern', 'Lost');
   const lost = page.getByRole('region', { name: 'Lost' });
   await expect(lost).toContainText('Snag, Grukk');
+  await goTo(page, 'Tavern', 'New faces');
   const newFaces = page.getByRole('region', { name: 'New faces' });
   await expect(newFaces.getByRole('button', { name: 'Make a new character' })).toBeVisible();
   // The lost can't come back; Lirael, never in this world, can join.
   await expect(newFaces).not.toContainText('Snag');
-  await newFaces.getByRole('listitem').filter({ hasText: 'Lirael' }).getByRole('button').click();
-  await expect(page.getByRole('region', { name: 'In the party' })).toContainText('Lirael');
+  const lirael = await pickRow(page, 'Lirael', newFaces);
+  await lirael.getByRole('button', { name: 'Recruit' }).click();
+  await goTo(page, 'Tavern', 'Party');
+  await pickRow(page, /^Lirael · in the party/);
   await expect(page.getByRole('button', { name: 'Back to the map' })).toBeVisible();
 });
 
@@ -76,7 +82,7 @@ test('goes from the tavern to make a character, and back to the journey', async 
   await page.getByRole('button', { name: 'Start a new world' }).click();
   await page.getByRole('button', { name: 'Begin the journey' }).click();
   await page.getByRole('button', { name: /Visit/ }).click();
-  await page.getByRole('tab', { name: 'Tavern' }).click();
+  await goTo(page, 'Tavern', 'New faces');
   await page.getByRole('button', { name: 'Make a new character' }).click();
   await expect(page).toHaveURL(/#\/builder\/new$/);
   await page.getByRole('button', { name: 'Back to characters' }).click();

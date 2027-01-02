@@ -1,6 +1,8 @@
 import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
 import { inWindow } from './windows.ts';
+import { pickRow } from './rows.ts';
+import { goTo } from './town-tabs.ts';
 
 // Phase 6c: hirelings, parley, and rescues in the browser; the rules behind them are covered by
 // unit tests.
@@ -41,7 +43,8 @@ async function edit(page: Page, change: string) {
 test('hires a guard at the tavern', async ({ page }) => {
   await start(page);
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
-  await page.getByRole('tab', { name: 'Tavern' }).click();
+  await goTo(page, 'Tavern', 'Hirelings');
+  await pickRow(page, /^Guard · a quarter share/);
   await page.getByRole('button', { name: 'Hire a Guard' }).click();
   await inWindow(page, 'NPCs', (npcs) => expect(npcs).toContainText('Aldo Guard, a quarter share'));
   await page.getByRole('button', { name: 'Back to the map' }).click();

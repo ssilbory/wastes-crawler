@@ -140,6 +140,7 @@ export function ListDetail<T extends Row>(props: {
           class="list-detail-pane"
           role="group"
           aria-label={picked.name}
+          data-row={picked.key}
           hidden={single && !open}
         >
           <Pages
@@ -164,6 +165,6 @@ export function ListDetail<T extends Row>(props: {
   );
 }
 
-/** A row's lines of text, a paragraph each. */
-export const lines = (text: readonly string[]) =>
+/** A row's lines of text, a paragraph each, less those with nothing to say. */
+export const lines = (text: readonly (string | false | null | undefined)[]) =>
   text.filter(Boolean).map((line, i) => <p key={i}>{line}</p>);

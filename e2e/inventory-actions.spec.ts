@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { edit, startAtBarrow } from './barrow.ts';
 import { beginWith, gear, head, line, openInventory, openLine, PACKS, saved } from './inventory.ts';
+import { pickRow } from './rows.ts';
+import { goTo } from './town-tabs.ts';
 
 // Presentation F7b: what can't be undone asks first, and the list keeps its place after a change.
 test.beforeEach(({ page }) => page.setViewportSize({ width: 1280, height: 720 }));
@@ -117,8 +119,10 @@ test('asks before a gift the party stash makes too heavy, for that one gift', as
 test('asks at the shop before the same gift', async ({ page }) => {
   await beginWith(page, LADEN);
   await page.getByRole('button', { name: 'Visit Rubblegate' }).click();
-  await page.getByRole('tab', { name: 'Shop', exact: true }).click();
+  await goTo(page, 'Shop', 'Pack');
+  await page.getByRole('combobox', { name: 'Whose' }).selectOption({ label: 'Gretar' });
   const pack = page.getByRole('region', { name: "Gretar's pack" });
+  await pickRow(page, /^Torch/, pack);
   const give = pack.getByRole('combobox', { name: 'Give torch to' });
   const before = await saved(page, 'Gretar');
   await give.selectOption({ label: 'Marsan' });

@@ -138,6 +138,8 @@ describe('a list and the picked row', () => {
   it('stand side by side, one over the other, or one at a time in a small box', () => {
     expect(paneShape(870, 440, 16)).toBe('beside');
     expect(paneShape(812, 175, 16)).toBe('one');
+    expect(paneShape(1230, 190, 16)).toBe('beside');
+    expect(paneShape(1230, 170, 16)).toBe('one');
     expect(paneShape(350, 500, 16)).toBe('over');
     expect(paneShape(290, 280, 16)).toBe('one');
     expect(paneShape(560, 300, 20)).toBe('one');
