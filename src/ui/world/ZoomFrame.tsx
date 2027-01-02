@@ -41,17 +41,25 @@ export function ZoomFrame(props: {
   const [zoom, setZoom] = useState(1);
   const levels = props.finerZoom ? FINE_ZOOMS : ZOOMS;
   const scroller = useRef<HTMLDivElement>(null);
-  const pending = useRef<{ before: ScrollBox; focus: { x: number; y: number }; centre: boolean }>(
-    null,
-  );
+  const pending = useRef<{
+    before: ScrollBox;
+    focus: { x: number; y: number };
+    centre: boolean;
+    hold: boolean;
+  }>(null);
+  // Where opening or closing in on `focus` left the map: while still there, a step aims at `focus`.
+  const held = useRef<{ left: number; top: number }>(null);
   const { panning, handlers } = usePan(scroller, Boolean(props.pan) && zoom > 1);
   useReveal(scroller, props.reveal, zoom > 1);
   const zoomTo = (next: number, at?: { x: number; y: number }, centre = at === undefined) => {
     const el = scroller.current;
     if (!el || next === zoom) return;
     const before = boxOf(el);
-    const focus = at ?? (zoom === 1 && props.focus ? props.focus : viewCentre(before));
-    pending.current = { before, focus, centre };
+    const still = held.current?.left === before.left && held.current.top === before.top;
+    const opening = at !== undefined && centre;
+    const hold = centre && Boolean(props.focus) && (opening || zoom === 1 || still);
+    const focus = at ?? (hold && props.focus ? props.focus : viewCentre(before));
+    pending.current = { before, focus, centre, hold };
     setZoom(next);
   };
   // Once the map has its new size, scroll so the focus is where it should be.
@@ -63,6 +71,7 @@ export function ZoomFrame(props: {
     const { left, top } = refocus(p.before, boxOf(el), p.focus, p.centre);
     el.scrollLeft = left;
     el.scrollTop = top;
+    held.current = p.hold ? { left: el.scrollLeft, top: el.scrollTop } : null;
   }, [zoom]);
   // On opening, close in on `start`: only then, so the player's own zoom is theirs after.
   useLayoutEffect(() => {

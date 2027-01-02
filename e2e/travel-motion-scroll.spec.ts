@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { at, hike, press, ready, settled, traveler, zoomIn } from './trips.ts';
+import { at, hike, press, ready, settled, traveler, zoomIn, zoomInTo } from './trips.ts';
 
 const WEST = { position: at(5, 9), destination: at(1, 7) };
 
@@ -30,8 +30,7 @@ const inView = (page: Page) =>
 async function west(page: Page, change: object = WEST) {
   await page.setViewportSize({ width: 568, height: 320 });
   await ready(page, change);
-  await zoomIn(page);
-  await zoomIn(page);
+  await zoomInTo(page, '2×');
   await page.mouse.move(0, 0);
   return scrolls(page);
 }
@@ -159,7 +158,8 @@ for (const input of ['wheel', 'pan', 'zoom', 'level', 'pick'] as const)
     await expect(traveler(page)).toHaveCount(0);
     const chosen = await scrolls(page);
     if (input !== 'pick' && input !== 'level') expect(chosen).not.toEqual(before);
-    expect(await inView(page)).toBe(false);
+    // Zooming closes in on the party, where the trip left them.
+    expect(await inView(page)).toBe(input === 'zoom');
     await page.clock.runFor(2000);
     expect(await scrolls(page)).toEqual(chosen);
   });
@@ -232,8 +232,7 @@ test('does not scroll for an old trip when the map turns or opens again', async 
   await expect(traveler(page)).toHaveCount(1);
   await page.setViewportSize({ width: 568, height: 320 });
   await expect(page.locator('.hex-map')).toHaveAttribute('data-west-up', 'true');
-  await zoomIn(page);
-  await zoomIn(page);
+  await zoomInTo(page, '2×');
   await page.locator('.map-wrap').evaluate((el) => el.scrollTo(0, 0));
   await page.clock.runFor(1000);
   expect(await scrolls(page)).toMatchObject({ left: 0, top: 0 });

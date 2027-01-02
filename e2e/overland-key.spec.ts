@@ -45,7 +45,7 @@ for (const graphics of ['pixel', 'vector']) {
       await expect(key).toBeFocused();
       await zoom.getByText('Fit', { exact: true }).click();
       await zoom.getByRole('button', { name: 'Zoom in' }).click();
-      await expect(zoom).toContainText('1.25×');
+      await expect(zoom).toContainText('1.2×');
       for (const [width, height] of [
         [320, 568],
         [568, 320],
