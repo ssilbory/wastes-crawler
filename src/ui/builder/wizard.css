@@ -118,7 +118,7 @@
   overflow-y: auto;
 }
 
-.builder :is(.done, .sheet-popup) .sheet.final {
+.builder .done .sheet.final {
   max-width: none;
   margin: 0 0 12px;
   columns: 3 300px;
@@ -126,10 +126,10 @@
   column-rule: 1px solid var(--line);
 }
 
-.builder :is(.done, .sheet-popup) .sheet.final > :is(h2, h3) {
+.builder .done .sheet.final > :is(h2, h3) {
   break-after: avoid;
 }
 
-.builder :is(.done, .sheet-popup) .sheet.final > :is(table, dl, ul, p) {
+.builder .done .sheet.final > :is(table, dl, ul, p) {
   break-inside: avoid;
 }

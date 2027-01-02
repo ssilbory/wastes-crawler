@@ -1,11 +1,12 @@
 import type { Page } from '@playwright/test';
+import { topLayer } from '../top-layer.ts';
 
 /**
  * What a player couldn't read or reach on the page as it stands, each named: a control no scroll
  * brings under the pointer, text cut off or run past its card, and a page wider than the window.
  * Unlike no-scroll.ts, it lets a screen scroll.
  */
-function problems(): string[] {
+function problems(layer: Element | Document): string[] {
   const found = new Set<string>();
   const words = (el: Element) =>
     (el.getAttribute('aria-label') ?? el.textContent ?? '')
@@ -24,13 +25,11 @@ function problems(): string[] {
     const r = el.getBoundingClientRect();
     return !!box && (r.left >= box.right || r.right <= box.left);
   };
-  // Only what is on top can be used: the ☰ menu, a sheet or window, a card, then the screen.
-  const last = (what: string) => [...document.querySelectorAll(what)].filter(shows).at(-1);
-  const top: ParentNode =
-    last('.app-menu-list') ??
-    last('.sheet-dialog-backdrop, .map-window') ??
-    last('.pop-out, [role="dialog"][aria-modal="true"]') ??
-    document;
+  // Only what is on top can be used: an open layer, a card, then the screen.
+  const card = [...document.querySelectorAll('.pop-out, [role="dialog"][aria-modal="true"]')]
+    .filter(shows)
+    .at(-1);
+  const top: ParentNode = layer === document ? (card ?? document) : layer;
   // Notices pass or can be dismissed, so what they cover for now is one problem of its own.
   const notices = document.querySelector<HTMLElement>('.toasts');
   const behind = [...top.querySelectorAll<HTMLElement>('button, select, input')].filter((el) => {
@@ -47,7 +46,7 @@ function problems(): string[] {
     return !!hit && !!notices?.contains(hit) && !notices.contains(el);
   });
   if (behind.length > 0) found.add(`covered by a notice: ${behind.map(words).join(', ')}`);
-  if (notices) notices.style.display = 'none';
+  if (notices && notices !== top) notices.style.display = 'none';
 
   const wide = document.documentElement.scrollWidth - innerWidth;
   if (wide > 1) found.add(`page is ${wide}px too wide`);
@@ -145,7 +144,8 @@ export async function audit(page: Page): Promise<string[]> {
     for (let i = 0; i < 3; i += 1) await new Promise((done) => requestAnimationFrame(done));
   });
   try {
-    return await page.evaluate(problems);
+    const top = await topLayer(page);
+    return await top.evaluate(problems);
   } finally {
     // `problems` hides the notices to see behind them.
     await page.evaluate(() =>

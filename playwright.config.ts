@@ -16,7 +16,7 @@ export default defineConfig({
     // The built game registers a service worker; only e2e/mobile.spec.ts lets it run.
     serviceWorkers: 'block',
   },
-  // CI cuts the tests in three by count, in this order: each browser's layout walks land in one.
+  // CI cuts the tests in four by count, in this order: each browser's layout walks land in one.
   projects: [
     {
       name: 'webkit',
@@ -37,7 +37,7 @@ export default defineConfig({
     { name: 'firefox', testMatch: LAYOUT, use: { ...devices['Desktop Firefox'] } },
   ],
   webServer: {
-    // Each of CI's three machines builds before its tests, and the first one's build is published
+    // Each of CI's four machines builds before its tests, and the first one's build is published
     // (.github/workflows/ci.yml).
     command: `${process.env.CI ? '' : 'pnpm build && '}pnpm preview --port ${port} --strictPort`,
     url: `http://localhost:${port}`,

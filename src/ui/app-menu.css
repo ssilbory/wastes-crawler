@@ -22,8 +22,12 @@
   position: absolute;
   top: 42px;
   left: 0;
-  display: grid;
-  min-width: 12rem;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: calc(var(--page-columns) * 12rem);
+  max-width: calc(100vw - 28px);
+  max-height: calc(100dvh - 66px);
   padding: 4px;
   background: var(--panel);
   border: 2px solid var(--bevel-lo);
@@ -31,9 +35,24 @@
   box-shadow:
     var(--bevel-out),
     0 8px 24px rgb(0 0 0 / 60%);
-  /* A screen's own menu (the overland map's windows) can run long; it scrolls inside itself. */
-  max-height: calc(100dvh - 66px);
-  overflow-y: auto;
+}
+
+/* No row of page buttons under a menu that shows whole. */
+.app-menu-list .pages-foot:has(> .page-nav.single) {
+  display: none;
+}
+
+.app-menu-list .pages-text {
+  padding: 0;
+}
+
+/* Blocks, which break between columns and pages in every browser. */
+.app-menu-list :is(a, .app-menu-pick, .app-menu-item) {
+  display: block;
+  width: 100%;
+  break-inside: avoid;
+  /* Inside the page, which clips what is past it. */
+  outline-offset: -2px;
 }
 
 .app-menu-list a,

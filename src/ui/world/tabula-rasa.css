@@ -1,0 +1,61 @@
+/* Tabula Rasa's popup (TabulaRasaDialog.tsx): tabs, and each one's picks cut into pages. */
+.sheet-dialog.tabula-rasa {
+  max-width: 60rem;
+  margin-inline: auto;
+}
+
+.tabula-rasa > .popup-body {
+  gap: 8px;
+}
+
+.tabula-rasa .tabs-fit {
+  flex: none;
+}
+
+.tabula-rasa .pages {
+  --page-columns: auto 22rem;
+  --row-columns: 1fr 3rem 3rem;
+}
+
+/* The pixel theme draws a fieldset's frame as a shadow. */
+.tabula-rasa .pages-text fieldset {
+  margin-top: 8px;
+  box-shadow: none;
+}
+
+/* The pages cut through a frame, and nothing in them can stick. */
+.tabula-rasa :is(.step, .sheet) {
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.tabula-rasa .pages-text > * + .step {
+  margin-top: 12px;
+}
+
+.tabula-rasa .picks > * {
+  break-inside: avoid;
+}
+
+.tabula-rasa .popup-foot {
+  align-items: center;
+
+  & > :is(p, ul) {
+    flex: 1 1 10rem;
+    margin: 0;
+  }
+}
+
+@media (max-height: 600px) {
+  .tabula-rasa > .popup-body {
+    gap: 4px;
+  }
+
+  .tabula-rasa :is(.pages-foot, .popup-foot) {
+    padding-top: 4px;
+  }
+}

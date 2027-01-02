@@ -13,7 +13,7 @@ import { Pages } from '../Pages.tsx';
 import { Popup } from '../Popup.tsx';
 import { Tabs, panelProps } from '../tabs.tsx';
 import { wastesCtx as ctx } from './data.ts';
-import { KeptPanels } from './KeptPanels.tsx';
+import { KeptPanels } from '../KeptPanels.tsx';
 import { ListDetail, lines } from './ListDetail.tsx';
 import { OperatorSheet, sheetOf } from './OperatorSheet.tsx';
 import { SheetDeck } from './SheetDeck.tsx';

@@ -57,17 +57,6 @@
   white-space: nowrap;
 }
 
-/* Every box between the page and the pager or pages that fill it. */
-:is(.wastes-page-side, .wastes-page-panel, .wastes-panel-fill),
-:is(.wastes-page-panel, .wastes-panel-fill) > div:not([hidden]) {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  min-height: 0;
-}
-
 .wastes-panel {
   display: flex;
   flex: 1 1 0;
@@ -168,26 +157,6 @@ button[aria-pressed='true'] .due-dot {
   & > * + * {
     margin-top: 8px;
   }
-}
-
-/* Without a frame, which a page would cut through. */
-:is(.wastes-page, .wastes-popup, .paged-card) .pages-text fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-:is(.wastes-page, .wastes-popup, .paged-card) .pages-text select {
-  max-width: 100%;
-}
-
-:is(.wastes-page, .wastes-popup, .paged-card) .pages-text .actions {
-  align-items: end;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 8px 0;
 }
 
 .camp-jobs,

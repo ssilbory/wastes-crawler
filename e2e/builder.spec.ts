@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { expectSameSheet } from './party-sheets.ts';
 import { importAndOpen, openStep } from './wizard.ts';
 
 const select = (page: Page, label: string, option: string) =>
@@ -76,7 +77,7 @@ test('builds, exports, and re-imports a Goblin Warrior', async ({ page }, testIn
 
   await importAndOpen(page, file, 'Snag');
   await expect(sheet).toBeVisible();
-  expect(await sheet.innerText()).toBe(before);
+  await expectSameSheet(page, before, 'Snag');
 });
 
 test('shows validation errors for a bad import', async ({ page }) => {

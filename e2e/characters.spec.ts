@@ -2,6 +2,7 @@ import { readJournal } from './journal.ts';
 import { expect, test } from '@playwright/test';
 import { edit, startAtBarrow } from './barrow.ts';
 import { gear, line, openLine } from './inventory.ts';
+import { openSheetTab } from './party-sheets.ts';
 
 test('opens the selected party member from exploration and from inventory', async ({ page }) => {
   await startAtBarrow(page);
@@ -109,9 +110,7 @@ test('manages characters on the Characters page, not the Overland start screen',
   await expect(page.getByRole('link', { name: 'Characters page' })).toBeVisible();
 });
 
-test('opens a sheet over the list, scrolls to its end, and closes it', async ({
-  page,
-}, testInfo) => {
+test('opens a sheet over the list, turns to its end, and closes it', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 900, height: 360 });
   await page.goto('/#/builder');
   const starters = ['snag', 'grukk', 'lirael', 'fizzwick'].map(
@@ -128,21 +127,25 @@ test('opens a sheet over the list, scrolls to its end, and closes it', async ({
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
   await page.screenshot({ path: testInfo.outputPath('sheet-popup.png') });
-  const last = dialog.locator('li').filter({ hasText: 'Die Hard' }).last();
-  await expect(last).not.toBeInViewport();
-  await last.scrollIntoViewIfNeeded();
-  await expect(last).toBeInViewport();
+  const last = dialog.getByText(/^Purse: /);
+  await expect(last).toHaveCount(0);
+  await openSheetTab(page, 'Gear');
+  await expect(last).toHaveCount(1);
+  await dialog.getByRole('group', { name: 'Gear', exact: true }).press('End');
+  await expect(last).toBeInViewport({ ratio: 1 });
 
   // Tab stays in the sheet, away from the list it covers.
-  for (const key of ['Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
+  const inside = () => dialog.evaluate((el) => el.contains(document.activeElement));
+  for (const key of [...Array(8).fill('Tab'), ...Array(8).fill('Shift+Tab')]) {
     await page.keyboard.press(key);
-    await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+    expect(await inside()).toBe(true);
   }
 
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(sheetButton).toBeFocused();
-  // A click on the dim around the sheet closes it too.
+  // A click on the dim around the sheet closes it too, in a window tall enough to show any.
+  await page.setViewportSize({ width: 900, height: 720 });
   await sheetButton.click();
   await page.mouse.click(4, 4);
   await expect(dialog).toHaveCount(0);

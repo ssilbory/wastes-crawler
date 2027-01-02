@@ -187,49 +187,6 @@
   justify-content: space-between;
 }
 
-/* Formation and Characters: one main panel with a narrower one beside it, each
-   scrolling on its own. */
-.sub-screen {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
-  gap: 10px;
-  align-items: start;
-  max-width: 1200px;
-  width: 100%;
-  margin: 0 auto;
-}
-
-.sub-screen > * {
-  max-height: 100%;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-/* The character sheet spreads across the screen in columns instead of running down it. */
-.characters .sub-screen {
-  grid-template-columns: minmax(0, 1fr);
-  max-width: none;
-  align-items: stretch;
-}
-
-.characters .sheet.final {
-  max-width: none;
-  margin: 0;
-  columns: 3 300px;
-  column-gap: 28px;
-  column-rule: 1px solid var(--line);
-}
-
-.characters .sheet.final > :is(h2, h3) {
-  break-after: avoid;
-}
-
-.characters .sheet.final > :is(table, dl, ul, p) {
-  break-inside: avoid;
-}
-
 .town-title {
   display: flex;
   align-items: center;

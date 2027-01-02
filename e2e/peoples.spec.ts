@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectSameSheet } from './party-sheets.ts';
 import { importAndOpen, openStep } from './wizard.ts';
 
 // The Phase 3b exit criterion (docs/plan.md): build a valid character of every people. Each one is
@@ -125,7 +126,7 @@ for (const c of CASES) {
     await (await download).saveAs(file);
     await importAndOpen(page, file, `${c.people} tester`);
     await expect(sheet).toBeVisible();
-    expect(await sheet.innerText()).toBe(before);
+    await expectSameSheet(page, before, `${c.people} tester`);
   });
 }
 

@@ -19,7 +19,7 @@ import type { Rng } from '../../rules/rng.ts';
 import { Select } from '../builder/Field.tsx';
 import { cueDone } from '../sound.ts';
 import { dollars } from './data.ts';
-import { KeptPanels } from './KeptPanels.tsx';
+import { KeptPanels } from '../KeptPanels.tsx';
 import { ListDetail, lines } from './ListDetail.tsx';
 import { PaySelect } from './PaySelect.tsx';
 import type { OpenSheet } from './CharacterDialog.tsx';

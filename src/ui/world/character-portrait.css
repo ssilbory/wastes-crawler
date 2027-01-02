@@ -7,7 +7,7 @@
   box-shadow: 0 0 0 1px var(--bevel-lo);
 }
 
-/* The sheet: the face beside the name (Sheet.tsx). */
+/* The sheet: the face beside the name (SheetTabs.tsx). */
 .character-heading {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

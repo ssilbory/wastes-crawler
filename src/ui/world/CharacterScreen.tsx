@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { World } from '../../game/world/types.ts';
 import { panelProps, Tabs } from '../tabs.tsx';
-import { CharacterSheet } from '../builder/Sheet.tsx';
+import { SheetTabs } from '../builder/SheetTabs.tsx';
 import { CharacterPortrait, conditionOf } from './CharacterPortrait.tsx';
 import { tags } from './PartyPanel.tsx';
 
@@ -28,6 +28,7 @@ export function CharacterScreen(props: {
           }))}
           selected={m?.id ?? ''}
           onSelect={setWho}
+          fallback="select"
         />
         <span class="bar-actions">
           {m && (
@@ -42,7 +43,8 @@ export function CharacterScreen(props: {
       </div>
       {m && (
         <div class="sub-screen" {...panelProps('character-members', m.id)}>
-          <CharacterSheet
+          <SheetTabs
+            class="panel"
             character={m.character}
             portrait={<CharacterPortrait character={m.character} now={conditionOf(m)} />}
             state={m.dead ? 'Dead' : [m.frail && 'Frail', ...tags(m)].filter(Boolean).join(' · ')}

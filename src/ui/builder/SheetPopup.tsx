@@ -1,8 +1,8 @@
 import type { Character } from '../../data/schemas/index.ts';
 import { Popup } from '../Popup.tsx';
-import { CharacterSheet } from './Sheet.tsx';
+import { SheetTabs } from './SheetTabs.tsx';
 
-/** A character's sheet over the character list, scrolling on its own. */
+/** A character's sheet over the character list. */
 export function SheetPopup(props: {
   character: Character;
   /** Where focus goes back to on closing; whatever had focus, if not given. */
@@ -12,13 +12,13 @@ export function SheetPopup(props: {
   return (
     <Popup
       size="screen"
-      scrolls
       class="sheet-popup"
       label={`${props.character.name}'s sheet`}
+      title={props.character.name}
       returnTo={props.returnTo}
       onClose={props.onClose}
     >
-      <CharacterSheet character={props.character} />
+      <SheetTabs character={props.character} named />
     </Popup>
   );
 }

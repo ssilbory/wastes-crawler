@@ -4,6 +4,10 @@ import { useEffect, useRef } from 'preact/hooks';
 export const CONTROLS =
   'button, a, summary, [role="button"], [role="tab"], [role="radio"], [role="checkbox"]';
 
+const SCROLLS = /^( |Arrow(Up|Down|Left|Right)|Page(Up|Down)|Home|End)$/;
+/** The box of a log that scrolls and takes the focus, not the buttons and filters above it. */
+const LOG = '[data-scrolls="log"][tabindex], [data-scrolls="log"] [tabindex]';
+
 /**
  * Whether a key press is the page's to take as a shortcut: not typed into a text field or select,
  * not a Ctrl, Cmd, or Alt chord, not already handled, and not while a modal dialog owns the
@@ -15,6 +19,7 @@ export function isShortcut(e: KeyboardEvent): boolean {
   const target = e.target as HTMLElement | null;
   if (target?.closest('input, select, textarea, [contenteditable]')) return false;
   if (document.querySelector('[aria-modal="true"]')) return false;
+  if (SCROLLS.test(e.key) && target?.closest(LOG)) return false;
   return !((e.key === ' ' || e.key === 'Enter') && target?.closest(CONTROLS));
 }
 
