@@ -1,5 +1,5 @@
-import { PHONE, useMedia } from '../media.ts';
-import { useSettings } from '../settings-store.ts';
+import { PHONE, useMedia } from './media.ts';
+import { useSettings } from './settings-store.ts';
 
 /**
  * How a Chrome fight fills its window (battle.css). `stacked`: the field, the orders under it, and

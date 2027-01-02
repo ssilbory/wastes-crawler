@@ -54,6 +54,7 @@ export function potionCommand(b: Battle, actor: Combatant): Command | null {
     potionTargets(b, actor, item).map((t) => ({
       label: t === actor ? lineLabel(b.data, e) : `${lineLabel(b.data, e)} to ${t.name}`,
       targetId: t.id,
+      of: { key: `${item}`, item: lineLabel(b.data, e) },
       action: { kind: 'potion', item, target: t.id },
     })),
   );

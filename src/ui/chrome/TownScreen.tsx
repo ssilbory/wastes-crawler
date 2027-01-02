@@ -8,7 +8,7 @@ import { townTabs, type TownTab } from '../../render/campaign-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { CampLeadsPanel } from './CampLeadsPanel.tsx';
 import { DocPanel } from './DocPanel.tsx';
-import { onPhone, useFightLayout } from './fight-layout.ts';
+import { onPhone, useFightLayout } from '../fight-layout.ts';
 import { GuardsPanel } from './GuardsPanel.tsx';
 import { JobBoard } from './JobBoard.tsx';
 import { RecruitPanel } from './RecruitPanel.tsx';

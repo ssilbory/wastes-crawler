@@ -12,6 +12,7 @@ import { reachOf } from '../../src/render/fight-reach.ts';
 import { createRng } from '../../src/rules/rng.ts';
 import { data } from '../../src/ui/builder/data.ts';
 import { Field } from '../../src/ui/arena/Field.tsx';
+import { useFightLayout } from '../../src/ui/fight-layout.ts';
 
 const party = [snag, grukk, lirael, fizzwick].map((file, i) => {
   const entry = importCharacter(JSON.stringify(file), data);
@@ -55,9 +56,9 @@ const activeId = archer.id;
 function Formation() {
   const [picked, pick] = useState('');
   return (
-    <div class="arena">
-      <div class="fight">
-        <div class="fight-main">
+    <div class="world-stage">
+      <div class="arena">
+        <div class={`fight fight-${useFightLayout()} fight-idle fight-watched`}>
           <Field
             near={sideView(battle, 'party')}
             far={sideView(battle, 'enemy')}
@@ -67,8 +68,8 @@ function Formation() {
             effects={undefined}
             onPick={pick}
           />
-          <output>{picked}</output>
         </div>
+        <output>{picked}</output>
       </div>
     </div>
   );

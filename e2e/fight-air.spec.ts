@@ -35,7 +35,7 @@ test('overland dust stops for reduced motion and does not capture a target tap',
   expect(await animation(page)).toBe('fight-dust');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await animation(page)).toBe('none');
-  await page.locator('button.cmd.attack').first().click();
+  await page.locator('.order.attack').first().click();
   await page.locator('.battlefield').screenshot({ path: testInfo.outputPath('dust-phone.png') });
   await page.locator('.far .target').first().tap();
   await expect(page.locator('.aim-confirm')).toBeInViewport({ ratio: 1 });

@@ -26,86 +26,106 @@
 }
 .fight .aim-choice {
   position: relative;
-  min-width: 0;
-  flex: 1 1 16rem;
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template: 1fr 1fr / auto auto minmax(0, 1fr);
+  gap: 0 8px;
   align-items: center;
-  gap: 2px 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px 6px;
+  overflow: hidden;
+  font-size: 0.85rem;
+  line-height: 1.2;
   text-align: left;
-  padding: 8px;
-  min-height: 54px;
 }
 .aim-choice .key-hint {
-  grid-area: 1 / 1;
+  grid-area: 1 / 1 / 3 / 2;
   margin: 0;
 }
 .aim-portraits {
-  grid-area: 1 / 2;
+  grid-area: 1 / 2 / 3 / 3;
   display: flex;
-  flex-wrap: wrap;
-  max-width: 128px;
+  max-width: 64px;
+  overflow: hidden;
   background: var(--panel-sunk);
   box-shadow: var(--bevel-in);
 }
 .fight .aim-portraits .figure {
   position: static;
+  flex: none;
   width: 32px;
   height: 32px;
   --figure: #e9d4aa;
 }
+/* A row of eight overlaps, so that every one of them shows. */
+.order-pages.rows .aim-portraits {
+  max-width: none;
+}
+.order-pages.rows .figure + .figure {
+  margin-left: -16px;
+}
 .aim-choice.foe .figure {
   --figure: #f39a76;
 }
-.aim-name {
-  grid-area: 1 / 3;
-  overflow-wrap: anywhere;
-}
-.aim-name small {
-  display: block;
-  color: #c9c0ac;
-  font-size: 0.82rem;
-}
-.aim-choice .odds {
-  grid-column: 2 / -1;
-  overflow-wrap: anywhere;
-}
-.fight .aim-bar {
+.aim-name,
+.aim-says {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px;
-  margin-top: 6px;
+  gap: 0 0.35em;
+  grid-column: 3;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.aim-name {
+  align-self: end;
+}
+/* The place wraps out of sight with no room for it: the name ends with it, and the bar has it. */
+.aim-says {
+  align-self: start;
+  flex-wrap: wrap;
+  height: 1lh;
+  font-size: 0.78rem;
+}
+.aim-stem,
+.aim-place {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.aim-place {
+  color: #c9c0ac;
+  font-size: inherit;
+}
+.aim-says > :is(.odds, .order-cost) {
+  flex: none;
+}
+.aim-says > .aim-place {
+  max-width: 100%;
+}
+.aim-says .odds {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+/* Two lines, kept, so that the targets under it stay put as one is picked. */
+.aim-bar {
+  flex: none;
+  min-height: calc(2lh + 6px);
+  padding: 2px 6px;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+  line-height: 1.25;
   background: var(--panel-raised);
-  box-shadow: var(--bevel-out);
   border-top: 2px solid #6cbdb8;
 }
-.aim-bar button {
-  min-height: 44px;
-}
-.aim-bar > div {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  max-height: 22dvh;
-  overflow: auto;
-  font-size: 0.9rem;
-}
 .aim-bar strong {
-  display: block;
+  margin-right: 0.5em;
   color: var(--gold);
 }
-@media (max-width: 760px) {
-  .fight .aim-bar {
-    position: sticky;
-    bottom: 0;
-    z-index: 4;
-    gap: 4px;
+:is(.fight-tall, .fight-side) {
+  & .aim-bar,
+  & .aim-choice {
+    font-size: min(0.85rem, 14px);
   }
-  .aim-bar button {
-    padding: 4px 8px;
-  }
-  .fight:has(.aim-bar) :is(.slot.target, .aim-choice) {
-    scroll-margin-bottom: 28dvh;
+  & .aim-says {
+    font-size: min(0.78rem, 12px);
   }
 }

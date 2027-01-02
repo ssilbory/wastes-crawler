@@ -1,290 +1,168 @@
-import { ResultStrip } from './ResultStrip.tsx';
-import { useEffect, useRef, useState } from 'preact/hooks';
-import type { DefaultPreset } from '../../data/schemas/index.ts';
-import { holdTurn, takeTurn, type BattleResult } from '../../game/combat/battle.ts';
-import { commandsFor, isLegal } from '../../game/combat/commands.ts';
-import type { Action, Battle, Combatant } from '../../game/combat/types.ts';
-import { outcomeText, roundsText, sideTitles, sideView } from '../../render/arena-view.ts';
-import { turnOrder } from '../../render/fight-fx.ts';
-import { oddsText } from '../../render/fight-odds.ts';
-import { reachOf } from '../../render/fight-reach.ts';
-import { roundDelay } from '../../game/settings.ts';
-import { data } from '../builder/data.ts';
-import { getSettings } from '../settings-store.ts';
-import { play } from '../sound.ts';
-import { fightTargets, targetAt, type FightTarget } from '../../render/fight-targets.ts';
-import { TargetBar, useTargetView } from './TargetPicker.tsx';
-import { CommandMenu } from './CommandMenu.tsx';
-import { RescuePanel } from './RescuePanel.tsx';
-import { TurnStrip } from './TurnStrip.tsx';
-import { BattleLog, Field } from './Field.tsx';
-import {
-  autoResolve,
-  batch,
-  nextCommand,
-  presetAction,
-  type Changes,
-  type Presets,
-} from './fight.ts';
+import { useState } from 'preact/hooks';
+import type { BattleResult } from '../../game/combat/battle.ts';
+import { outcomeText, roundsText, sideTitles } from '../../render/arena-view.ts';
 import type { KnownFoe } from '../../render/bestiary-view.ts';
-import { CharacterPortrait } from '../world/CharacterPortrait.tsx';
-import { KnownFoes } from '../world/KnownFoes.tsx';
-
-interface Session {
-  battle: Battle;
-  actor: Combatant | null;
-  changes: Changes;
-  result: BattleResult | null;
-}
-
-function begin(battle: Battle): Session {
-  let actor: Combatant | null = null;
-  const { changes, result } = batch(battle, () => (actor = nextCommand(battle)));
-  return { battle, actor, changes: { ...changes, logFrom: 0 }, result };
-}
+import { turnOrder } from '../../render/fight-fx.ts';
+import { reachOf } from '../../render/fight-reach.ts';
+import { FIGHT_KEYS } from '../../render/key-help.ts';
+import { onPhone, useFightLayout } from '../fight-layout.ts';
+import { useOrdersFocus } from '../use-orders-focus.ts';
+import { KeyHelp } from '../world/KeyHelp.tsx';
+import { Field } from './Field.tsx';
+import { FightBar } from './FightBar.tsx';
+import { BattleLog, FightNote, LiveLog } from './FightLog.tsx';
+import { FightersWindow } from './FightersWindow.tsx';
+import { DefaultSelect, OrdersPanel } from './OrdersPanel.tsx';
+import { RescuePanel } from './RescuePanel.tsx';
+import { ResultStrip } from './ResultStrip.tsx';
+import { TurnStrip } from './TurnStrip.tsx';
+import { useFightSession, type FightOptions } from './use-fight-session.ts';
 
 /**
- * A party fight with the command menu: the arena's, and the overland map's encounters. The battle
- * is created once; PC `pc-N` uses `presets[N]` as its default action.
+ * Where focus goes when what had it is gone: the orders, the dying to tend, or how it ended. Never
+ * a button, which a key still held would press.
  */
-export function FightScreen(props: {
-  createBattle: () => Battle;
-  presets: DefaultPreset[];
-  onPreset?: (index: number, preset: DefaultPreset) => void;
-  /** Whether the player may walk away mid-fight (the arena), or must see it through. */
-  canLeave: boolean;
-  doneLabel: string;
-  /** Monsters the party has named with Know, shown with their statistics. */
-  known?: KnownFoe[];
-  /** The XP a win earns, added to the end of the log once the party wins. */
-  xp?: Promise<string> | undefined;
-  /** No fight, only the dying to tend: a trap's fallen (trap-falls.ts). */
-  aftermath?: boolean;
-  onDone: (result: BattleResult | null) => void;
-}) {
-  const [session, setSession] = useState<Session>(() => begin(props.createBattle()));
-  const [selected, setSelected] = useState<string | null>(null);
-  const [aim, setAim] = useState<string | null>(null);
-  const [presets, setPresets] = useState<Record<string, DefaultPreset>>(() =>
-    Object.fromEntries(props.presets.map((preset, i) => [`pc-${i}`, preset])),
-  );
-  const last = useRef(new Map<string, Action>());
-  const p: Presets = { preset: (id) => presets[id] ?? 'auto', last: last.current };
-  const { battle: b, actor, changes, result } = session;
+const NEXT = ['.commands', '.rescue', '.result'];
 
-  const run = (fn: (actor: Combatant | null) => Combatant | null) => {
-    let next: Combatant | null = null;
-    const out = batch(b, () => (next = fn(actor)));
-    setAim(null);
-    setSelected(null);
-    setSession({ battle: b, actor: next, ...out });
-  };
-  const command = (a: Combatant, action: Action) => {
-    // Holding moves the turn later in the round instead of playing it (Holding).
-    if (action.kind === 'hold') holdTurn(b, a, action.after);
-    else {
-      last.current.set(a.id, action);
-      takeTurn(b, a, () => action);
-    }
-    return nextCommand(b);
-  };
-  const tend = (step: () => void) =>
-    run(() => {
-      step();
-      return null;
-    });
-  const choose = (action: Action) => run((a) => (a ? command(a, action) : null));
-  const useDefault = () => run((a) => (a ? command(a, presetAction(b, a, p)) : null));
-  const defaultsForRound = () =>
-    run((a) => {
-      const round = b.round;
-      let next = a;
-      while (next && b.round === round) next = command(next, presetAction(b, next, p));
-      return next;
-    });
-  // Auto-resolve plays out at the speed in the settings: all at once, or a round at a time.
-  const [autoPlaying, setAutoPlaying] = useState(false);
-  const [xpLine, setXpLine] = useState<string | null>(null);
-  // Clear the previous exchange even when the next order waits for a target or a timer.
-  const select = (key: string | null) => {
-    setAim(null);
-    setSelected(key);
-    setSession({ ...session, changes: { logFrom: changes.logFrom, ids: new Set() } });
-  };
-  const auto = () => {
-    if (roundDelay(data, getSettings()) > 0) {
-      select(null);
-      setAutoPlaying(true);
-      return;
-    }
-    run(() => {
-      autoResolve(b, p);
-      return null;
-    });
-  };
-  useEffect(() => {
-    if (!autoPlaying || b.outcome) return;
-    const timer = setTimeout(defaultsForRound, roundDelay(data, getSettings()));
-    return () => clearTimeout(timer);
-  });
-  useEffect(() => {
-    if (result) play(result.outcome === 'party' || result.battle.escaped ? 'win' : 'lose');
-    if (result?.outcome !== 'party' || !props.xp) return;
-    // The line lands only while this fight is on screen; a failed simulation just leaves it off.
-    let live = true;
-    props.xp
-      .then((line) => {
-        if (live) setXpLine(line);
-      })
-      .catch(() => undefined);
-    return () => {
-      live = false;
+/** A party fight with the player's orders: the arena's, and the overland map's encounters. */
+export function FightScreen(
+  props: FightOptions & {
+    /** Whether the player may walk away mid-fight (the arena), or must see it through. */
+    canLeave: boolean;
+    doneLabel: string;
+    /** Monsters the party has named with Know, shown with their statistics. */
+    known?: KnownFoe[];
+    /** No fight, only the dying to tend: a trap's fallen (trap-falls.ts). */
+    aftermath?: boolean;
+    onDone: (result: BattleResult | null) => void;
+  },
+) {
+  const fight = useFightSession(props);
+  const { battle: b, actor, changes, result, log } = fight;
+  const [fighters, setFighters] = useState(false);
+  const layout = useFightLayout();
+  const phone = onPhone(layout);
+  const screen = useOrdersFocus(NEXT, { whole: true });
+  const reach = actor && !result ? reachOf(b, actor) : undefined;
+  const ordering = actor !== null && !result;
+
+  const record = (sheet: boolean) => (
+    <>
+      <ResultStrip key={changes.logFrom} changes={changes} live={!phone} />
+      <BattleLog
+        lines={log}
+        from={changes.logFrom}
+        sides={b.logSides}
+        names={sideTitles(b)}
+        sheet={sheet}
+        live={!phone}
+      />
+    </>
+  );
+  const leave = (result || props.canLeave) && (
+    <button
+      type="button"
+      class={result ? 'fight-done' : 'secondary fight-done'}
+      onClick={() => props.onDone(result)}
+    >
+      {result ? props.doneLabel : 'Leave fight'}
+    </button>
+  );
+  const openFighters = (close: () => void) => (
+    <button
+      type="button"
+      class="secondary"
+      onClick={() => {
+        close();
+        setFighters(true);
+      }}
+    >
+      Fighters
+    </button>
+  );
+  const more = (close: () => void) => {
+    const closing = (act: () => void) => () => {
+      close();
+      act();
     };
-  }, [result]);
-
-  const commands = actor && !result ? commandsFor(b, actor) : [];
-  const current = commands.find((c) => c.key === selected);
-  const far = sideView(b, 'enemy');
-  const near = sideView(b, 'party');
-  const targets = current ? fightTargets(current, far, near) : [];
-  const preview = targets.find((t) => t.key === aim);
-  const main = useTargetView(preview);
-  const highlighted = new Set(preview?.fighters.map((f) => f.slot.id));
-  const targetIds = new Set(
-    targets.length
-      ? targets.flatMap((t) => t.fighters.map((f) => f.slot.id))
-      : current?.choices.flatMap((c) => (c.targetId ? [c.targetId] : [])),
-  );
-  function inspect(target: FightTarget) {
-    setAim(target.key);
-  }
-  function confirm() {
-    if (!actor || !preview) return;
-    // Recheck the exact action. A lost target must never transfer to another fighter.
-    if (!isLegal(b, actor, preview.choice.action)) return select(null);
-    choose(preview.choice.action);
-  }
-  const odds = (action: Action) => (actor ? oddsText(b, actor, action) : null);
-  const notes = new Map(
-    current?.choices.flatMap((c) => {
-      const text = c.targetId ? odds(c.action) : null;
-      return c.targetId && text ? [[c.targetId, text] as const] : [];
-    }),
-  );
-  const pickTarget = (id: string) => {
-    if (targets.length) {
-      if (highlighted.has(id)) return;
-      const match = targetAt(targets, preview, id);
-      if (match) inspect(match);
-      return;
-    }
-    const ch = current?.choices.find((c) => c.targetId === id);
-    if (ch) choose(ch.action);
-  };
-  const setPreset = (preset: DefaultPreset) => {
-    if (!actor) return;
-    setPresets({ ...presets, [actor.id]: preset });
-    // A companion under Mind Call (1.5.4) keeps its preset for this fight only.
-    if (actor.kind === 'pc') props.onPreset?.(Number(actor.id.slice('pc-'.length)), preset);
-  };
-
-  return (
-    <div class="fight">
-      <div class="fight-bar">
-        <span class="round">Round {Math.min(b.round, 100)}</span>
+    return (
+      <>
         {!b.outcome && (
           <>
-            <button type="button" onClick={defaultsForRound}>
+            <button type="button" onClick={closing(fight.defaultsForRound)}>
               Defaults for the round
             </button>
-            <button type="button" onClick={auto}>
+            <button type="button" onClick={closing(fight.auto)}>
               Auto-resolve
             </button>
           </>
         )}
-        {(result || props.canLeave) && (
-          <button
-            type="button"
-            class={result ? undefined : 'secondary'}
-            onClick={() => props.onDone(result)}
-          >
-            {result ? props.doneLabel : 'Leave fight'}
-          </button>
-        )}
-      </div>
-      {result && (
-        <p class="result" role="status">
+        {phone && ordering && <DefaultSelect preset={fight.preset} onPreset={fight.setPreset} />}
+        {openFighters(close)}
+        {!phone && !b.outcome && <KeyHelp rows={FIGHT_KEYS} />}
+        {leave}
+      </>
+    );
+  };
+
+  return (
+    <div
+      ref={(el) => {
+        screen.current = el;
+      }}
+      class={`fight fight-${layout}${result ? ' fight-idle' : ''}`}
+    >
+      <FightBar
+        round={b.round}
+        phone={phone}
+        more={result ? null : more}
+        log={phone && !result ? record(true) : null}
+      >
+        {phone && !b.outcome && <KeyHelp rows={FIGHT_KEYS} />}
+        {result && openFighters(() => {})}
+        {result && leave}
+      </FightBar>
+      {result ? (
+        <p class="result" role="status" tabIndex={-1}>
           {props.aftermath
             ? `${result.deaths === 0 ? 'The fallen live' : `${result.deaths} dead`}.`
             : `${outcomeText(b, result.outcome)} ${roundsText(result.rounds)}; ${
                 result.deaths === 0 ? 'no one died' : `${result.deaths} dead`
               }.`}
         </p>
+      ) : (
+        !b.outcome &&
+        !props.aftermath && (
+          <TurnStrip turns={turnOrder(b, actor?.id ?? null)} round={b.round} arrows={!phone} />
+        )
       )}
-      {!b.outcome && !props.aftermath && (
-        <TurnStrip turns={turnOrder(b, actor?.id ?? null)} round={b.round} />
-      )}
-      <div class="fight-main" ref={main}>
-        <Field
-          far={far}
-          near={near}
-          highlighted={highlighted}
-          onConfirm={confirm}
-          aiming={targets.length > 0}
-          activeId={actor?.id ?? null}
-          targetIds={targetIds}
-          changedIds={changes.ids}
-          effects={changes.effects}
-          batchKey={changes.logFrom}
-          notes={notes}
-          reach={actor && !current && !result ? reachOf(b, actor) : undefined}
-          onPick={pickTarget}
-          nearOnly={props.aftermath ?? false}
-        />
-        <div class="fight-side">
-          {actor && !result && (
-            <CommandMenu
-              actorName={actor.name}
-              latest={b.log?.at(-1)}
-              portrait={
-                actor.character && (
-                  <CharacterPortrait
-                    character={actor.character}
-                    now={{ ...actor, dead: actor.status === 'dead' }}
-                  />
-                )
-              }
-              commands={commands}
-              selected={selected}
-              targets={targets}
-              preview={preview}
-              onPreview={inspect}
-              onConfirm={confirm}
-              preset={p.preset(actor.id)}
-              onSelect={select}
-              onChoose={choose}
-              odds={odds}
-              onPreset={setPreset}
-              onDefault={useDefault}
-            />
-          )}
-          {b.outcome && !result && <RescuePanel battle={b} onTend={tend} />}
-          <KnownFoes foes={props.known ?? []} />
-          <ResultStrip key={changes.logFrom} changes={changes} />
-          <BattleLog
-            lines={[...(b.log ?? []), ...(xpLine ? [xpLine] : [])]}
-            from={changes.logFrom}
-            sides={b.logSides}
-            names={sideTitles(b)}
-          />
-        </div>
-      </div>
-      {current && targets.length > 0 && (
-        <TargetBar
-          label={current.label}
-          target={preview}
-          onBack={() => select(null)}
-          onConfirm={confirm}
+      <Field
+        far={fight.far}
+        near={fight.near}
+        highlighted={fight.highlighted}
+        onConfirm={fight.confirm}
+        aiming={fight.targets.length > 0}
+        activeId={actor?.id ?? null}
+        targetIds={fight.targetIds}
+        changedIds={changes.ids}
+        effects={changes.effects}
+        batchKey={changes.logFrom}
+        notes={fight.notes}
+        reach={fight.current ? undefined : reach}
+        onPick={fight.pickTarget}
+        nearOnly={props.aftermath ?? false}
+      />
+      {phone && <LiveLog lines={log} from={changes.logFrom} />}
+      {phone && !result && <FightNote lines={log} />}
+      {ordering && <OrdersPanel fight={fight} phone={phone} />}
+      {b.outcome && !result && <RescuePanel battle={b} onTend={fight.tend} />}
+      {(!phone || result) && <div class="fight-record">{record(false)}</div>}
+      {fighters && (
+        <FightersWindow
+          battle={b}
+          reach={reach}
+          known={props.known ?? []}
+          onClose={() => setFighters(false)}
         />
       )}
     </div>

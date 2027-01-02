@@ -7,7 +7,7 @@ import { reasonText, type Picked } from '../../../render/foot/foot-orders.ts';
 import { nextAim } from '../../../render/foot/foot-pick.ts';
 import { footFightKey } from '../../../render/key-help.ts';
 import { isShortcut } from '../../keys.ts';
-import { stepFrom } from '../PickRow.tsx';
+import { stepFrom } from '../../PickRow.tsx';
 import type { useFight } from '../use-fight.ts';
 
 /** The keys of a fight on foot (render/key-help.ts), for whoever acts now. */

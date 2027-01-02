@@ -11,7 +11,7 @@ import type { Rng } from '../../rules/rng.ts';
 import { data } from '../builder/data.ts';
 import { getSettings } from '../settings-store.ts';
 import { play as playSound } from '../sound.ts';
-import { stepFrom } from './PickRow.tsx';
+import { stepFrom } from '../PickRow.tsx';
 import { useTurnFlow } from './use-turn-flow.ts';
 
 /** Someone who tells the foes' turn after it is played, during which no orders are given. */

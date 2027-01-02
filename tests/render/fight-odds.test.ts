@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attackOdds, blastOdds, oddsText } from '../../src/render/fight-odds.ts';
+import { attackOdds, blastOdds, oddsChance, oddsText } from '../../src/render/fight-odds.ts';
 import { castMagic } from '../../src/game/combat/spells.ts';
 import { scriptedThen } from '../helpers/scripted-rng.ts';
 import { createRng } from '../../src/rules/rng.ts';
@@ -24,6 +24,8 @@ describe('fight odds (docs/presentation-plan.md, V3)', () => {
       shock: 5,
     });
     expect(oddsText(b, snag, attack(0))).toBe('55% to hit, 5–9 damage, 5 Shock on a miss');
+    expect(oddsChance(b, snag, attack(0))).toBe('55%');
+    expect(oddsChance(b, snag, { kind: 'wait' })).toBeNull();
     // Thrown with a foe in melee: -4, and no Shock.
     expect(oddsText(b, snag, attack(1))).toBe('35% to hit, 4–9 damage');
   });

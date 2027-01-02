@@ -37,7 +37,7 @@ test('fights a chosen party against chosen monsters', async ({ page }, testInfo)
   // One command by hand: the first attack, aimed by clicking a highlighted foe.
   const menu = page.getByRole('region', { name: 'Commands' });
   await expect(menu).toBeVisible();
-  await menu.locator('button.cmd.attack').first().click();
+  await menu.locator('.order.attack').first().click();
   await page
     .getByRole('button', { name: /^Target / })
     .first()
@@ -176,7 +176,7 @@ test('says what the fight still needs, and plays a turn from the keyboard', asyn
   const menu = page.getByRole('region', { name: 'Commands' });
   const actor = await menu.getByRole('heading').innerText();
   // The attack's number key opens its targets, Backspace goes back, and D takes the default.
-  const attack = menu.locator('button.cmd.attack').first();
+  const attack = menu.locator('.order.attack').first();
   const key = (await attack.getAttribute('aria-keyshortcuts')) ?? '';
   expect(key).toMatch(/^[1-9]$/);
   await page.keyboard.press(key);

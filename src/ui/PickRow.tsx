@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { shorten } from '../../render/chip-name.ts';
-import { pageOf, pageSize } from '../../render/pages.ts';
+import { shorten } from '../render/chip-name.ts';
+import { pageOf, pageSize } from '../render/pages.ts';
 
 /** A step along a list from the item picked, round from either end to the other. */
 export function stepFrom(keys: readonly string[], picked: string | null, by: number) {

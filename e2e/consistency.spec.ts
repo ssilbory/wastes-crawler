@@ -30,7 +30,7 @@ async function inTown(page: Page, tab: string, own: string, deal: () => Promise<
 /** An order by hand, then the rest of the fight and its aftermath. */
 async function fight(page: Page) {
   await press(page, 'Fight');
-  await page.locator('.cmd.attack').first().click();
+  await page.locator('.order.attack').first().click();
   await page.locator('.aim-choice').first().click();
   await page.locator('.aim-confirm').click();
   await press(page, 'Auto-resolve');

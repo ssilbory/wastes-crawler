@@ -1,5 +1,6 @@
 import defaults from '../data/content/settings-defaults.json' with { type: 'json' };
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { attack, findOrder, withLog } from './fight-orders.ts';
 
 // docs/presentation-plan.md, V3: the fight shows its odds before every attack, the turns left in
 // the round, and floats each blow off the slot it lands on.
@@ -51,10 +52,8 @@ test('shows the odds and turn order, and floats each blow', async ({ page }, tes
 
   // Picking an attack shows its odds on every target, in the menu and on the field.
   const menu = page.getByRole('region', { name: 'Commands' });
-  await menu.locator('button.cmd.attack').first().click();
-  await expect(menu.locator('.choices .odds').first()).toHaveText(
-    /^\d+% to hit, \d+(–\d+)? damage/,
-  );
+  await attack(page).click();
+  await expect(menu.locator('.aim-choice .odds').first()).toHaveText(/^\d+% to hit/);
   const target = page.getByRole('button', { name: /^Target .*% to hit/ }).first();
   await expect(target).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('fight-odds.png'), fullPage: true });
@@ -63,6 +62,7 @@ test('shows the odds and turn order, and floats each blow', async ({ page }, tes
   await target.click();
   await expect(target).toHaveAttribute('aria-pressed', 'true');
   await expect(menu.locator('.aim-choice').first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(menu.locator('.aim-bar')).toContainText(/\d+% to hit, \d+(–\d+)? damage/);
   await page.getByRole('button', { name: 'Attack', exact: true }).click();
   const snag = page.locator('.near .slot').filter({ hasText: 'Snag' });
   await expect(snag.locator('.strike-mark')).toHaveCSS('animation-delay', '0s');
@@ -99,14 +99,14 @@ test('keeps the archer marked when choosing a rear target on a phone', async ({
   await page.setViewportSize({ width: 320, height: 568 });
   await startFight(page);
   const menu = page.getByRole('region', { name: 'Commands' });
-  const wait = menu.getByRole('button', { name: /Wait$/ });
-  await wait.click();
-  await wait.click();
+  await (await findOrder(page, 'Fight', 'Wait')).click();
+  await (await findOrder(page, 'Fight', 'Wait')).click();
   const actor = page.locator('.battlefield [aria-current="step"] .slot-name');
   await expect(actor).toHaveText('Lirael');
   const rear = page.locator('.far .slot').filter({ hasText: 'Veteran Soldier' });
   await expect(rear.locator('.reach-tag')).toHaveText('in range');
-  await menu.locator('button.cmd.attack').filter({ hasText: /bow/i }).first().click();
+  await menu.getByRole('button', { name: /bow/i }).click();
+  await attack(page).click();
   await expect(actor).toHaveText('Lirael');
   await expect(rear.locator('.odds')).toContainText('% to hit');
   const overlaps = await page.locator('.far .target').evaluateAll((cards) =>
@@ -134,7 +134,7 @@ test('trades places with an ally, and holds a turn until after another', async (
 
   // Snag holds until after Grukk: Grukk acts now, and Snag's turn comes again right after.
   await menu.getByRole('button', { name: /Hold$/ }).click();
-  await expect(menu).toContainText('choose whose turn to wait for');
+  await expect(menu).toContainText('Choose whose turn to wait for');
   await menu.getByRole('button', { name: 'After Grukk' }).click();
   await expect(menu.getByRole('heading')).toHaveText('Grukk’s turn');
   await expect(strip.getByRole('listitem').nth(1)).toHaveText('Snag');
@@ -171,8 +171,7 @@ test('interrupts the last exchange when picking the next attack on a phone', asy
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(grukk.locator('.float:visible')).toHaveText(['miss']);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  const menu = page.getByRole('region', { name: 'Commands' });
-  await menu.locator('button.cmd.attack').first().click();
+  await attack(page).click();
   await page
     .getByRole('button', { name: /^Target / })
     .first()
@@ -187,7 +186,7 @@ test('interrupts the last exchange when picking the next attack on a phone', asy
   await expect(page.locator('.far .slot.gone:has(.float)')).toHaveCSS('opacity', '1');
   await expect(page.locator('.far .float.hit')).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: testInfo.outputPath('phone-results.png'), fullPage: true });
-  await menu.locator('button.cmd.attack').first().click();
+  await attack(page).click();
   await expect(page.locator('.slot .strike-mark, .slot .fx')).toHaveCount(0);
   await page.keyboard.press('Backspace');
   await expect(page.locator('.slot .strike-mark, .slot .fx')).toHaveCount(0);
@@ -221,8 +220,6 @@ test('shows the shield block before the second blow deals Shock', async ({ page 
   await expect(snag.locator('.float.shock')).toHaveCSS('animation-delay', '0.63s');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(snag.locator('.float:visible')).toHaveText(['-7 Shock']);
-  await expect(page.getByRole('region', { name: 'Battle log' })).toContainText(
-    "Snag's shield turns",
-  );
+  await withLog(page, (log) => expect(log).toContainText("Snag's shield turns"));
   await page.screenshot({ path: testInfo.outputPath('phone-shock.png') });
 });

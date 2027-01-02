@@ -1,0 +1,315 @@
+/* The field's cards (Slot.tsx), smaller by steps until every fighter shows (Field.tsx). The steps
+   are `data-cards`, the smallest three in field-tokens.css. */
+.battlefield {
+  overflow: hidden;
+  padding: 2px;
+}
+
+.field-sides,
+.side-rows {
+  display: grid;
+  gap: 8px;
+}
+
+.slot-says {
+  display: block;
+  min-height: 1rem;
+  line-height: 1rem;
+}
+
+.side-out,
+.side-tally {
+  display: none;
+}
+
+/* Past full, or on a phone, an empty place gives its room to the filled ones, which wrap to the width. */
+:is(.fight-tall, .fight-side) .battlefield,
+.battlefield:not([data-cards='full']) {
+  & .field-row:not(:has(.slot:not(.empty))),
+  & .slot.empty {
+    display: none;
+  }
+
+  & .slots {
+    grid-template-columns: repeat(auto-fit, minmax(var(--card, 9rem), 1fr));
+  }
+}
+
+/* Smaller than full: 32px pictures beside the words, and headings in less room. */
+.battlefield:is(
+  [data-cards='compact'],
+  [data-cards='slim'],
+  [data-cards='token'],
+  [data-cards='name'],
+  [data-cards='tiny']
+) {
+  & .field-sides,
+  & .side-rows {
+    gap: 4px;
+  }
+
+  & .side {
+    padding: 2px 5px 4px;
+  }
+
+  & .side h3 {
+    margin: 0 0 2px;
+    font-size: 0.8rem;
+    line-height: 1.1;
+  }
+
+  & .field-row {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    margin: 0;
+  }
+
+  & .row-name {
+    flex: none;
+    font-size: 10px;
+    line-height: 1;
+    writing-mode: vertical-rl;
+  }
+
+  & .slots {
+    flex: 1 1 auto;
+    gap: 3px;
+  }
+
+  & .slot {
+    gap: 1px;
+    min-height: 0;
+    padding: 3px 38px 3px 5px;
+    font-size: 0.76rem;
+    line-height: 1.15;
+  }
+
+  & .slot :is(.fighter-name, .hp-bar, .slot-stats, .slot-says, .odds, .reach-tag, .conditions) {
+    min-height: 0;
+    margin-right: 0;
+  }
+
+  & .slot .figure {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    height: 32px;
+    max-width: none;
+  }
+
+  & .slot .strike-mark {
+    top: 3px;
+    right: 3px;
+    bottom: auto;
+  }
+
+  & .slot .fx {
+    top: 0;
+    height: auto;
+  }
+
+  & .slot .float {
+    font-size: 1.1rem;
+  }
+
+  & .hp-bar {
+    height: 6px;
+  }
+
+  & .slot-stats {
+    gap: 0 0.5em;
+  }
+
+  & .slot-stack {
+    flex-direction: row;
+  }
+
+  & .slot-stack > .slot {
+    flex: 1 1 0;
+    margin-left: 0;
+  }
+}
+
+.battlefield[data-cards='compact'] {
+  --card: 9.5rem;
+
+  & .slot {
+    min-height: 40px;
+  }
+
+  & .slots:has(.slot-stack) {
+    --card: 16rem;
+  }
+
+  & .slot-says > * {
+    padding-block: 0;
+    line-height: inherit;
+  }
+}
+
+/* Kept with nothing to say, while there are orders to pick. */
+.fight:has(> .commands) .battlefield[data-cards='compact'] .far .slot-says {
+  height: 1rem;
+}
+
+/* Room kept for the turn's mark wherever a name can wrap, so that no card grows as the turn passes. */
+.fight:has(> .commands)
+  .battlefield:is([data-cards='full'], [data-cards='filled'], [data-cards='compact'])
+  .near {
+  & .fighter-name {
+    padding-left: 13px;
+  }
+
+  & .acting {
+    position: absolute;
+    left: 0;
+  }
+}
+
+/* A frame inside the card, so that picking an order never changes its height. */
+.battlefield:not([data-cards='full']) .slot.reach-ranged {
+  border: 1px solid transparent;
+  outline: 2px dashed color-mix(in srgb, var(--gold) 60%, var(--bevel-lo));
+  outline-offset: -2px;
+}
+
+/* Slim and smaller: the rows run on along a line, and the fallen foes go once seen to fall. */
+.battlefield:is(
+  [data-cards='slim'],
+  [data-cards='token'],
+  [data-cards='name'],
+  [data-cards='tiny']
+) {
+  & .side-rows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 6px;
+  }
+
+  & .field-row {
+    flex: var(--fighters) 1 calc(var(--fighters) * (var(--card) + 3px));
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  & .slots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  & .slots > .slot {
+    flex: 1 1 var(--card);
+    min-width: 0;
+  }
+
+  & .slots > .slot-stack {
+    flex: 2 2 calc(2 * var(--card));
+  }
+
+  & .far .slot.gone:not(.kept),
+  & .far .field-row:not(:has(.slot:is(:not(.empty, .gone), .kept))) {
+    display: none;
+  }
+
+  & .side-out {
+    display: inline;
+  }
+
+  & .fighter-name {
+    gap: 2px;
+    min-width: 0;
+  }
+
+  & .slot-name {
+    display: flex;
+    gap: 0.25em;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  & .name-stem {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  & .conditions,
+  & .stat-ac {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  & .slot:has(> .conditions) .slot-name::after {
+    color: var(--accent-hi);
+    content: '!' / '';
+  }
+
+  & .reach-tag {
+    padding: 0 2px;
+    background: none;
+  }
+
+  & .stat-word {
+    display: none;
+  }
+
+  & .slot-stats {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  /* Room for one result at a time. */
+  & .slot .float {
+    font-size: min(1rem, 16px);
+  }
+}
+
+/* A line under the bar for the numbers, and for the odds or the reach. */
+.battlefield[data-cards='slim'] {
+  --card: 7.6rem;
+
+  & .slot {
+    display: grid;
+    grid-template:
+      'name name' auto
+      'bar bar' auto
+      'stats says' auto / auto minmax(0, 1fr);
+    gap: 1px 4px;
+    align-content: start;
+    min-height: 38px;
+  }
+
+  & .fighter-name {
+    grid-area: name;
+    line-height: 1.3;
+  }
+
+  & .hp-bar {
+    grid-area: bar;
+  }
+
+  & .slot-stats {
+    grid-area: stats;
+  }
+
+  & .slot-says {
+    grid-area: says;
+    overflow: hidden;
+    font-size: 0.66rem;
+    line-height: inherit;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  & .slot-says .odds {
+    font-size: inherit;
+  }
+
+  & .odds-words {
+    display: none;
+  }
+}

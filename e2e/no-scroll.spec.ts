@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { STILL_SCROLLS } from './no-scroll-allow.ts';
+import { ARENA_WALKS } from './no-scroll-arena.ts';
 import { walkCampaign, walkGarage, walkVehicleSale, walkWindows } from './no-scroll-campaign.ts';
 import { FIGHT_WALKS } from './no-scroll-fights.ts';
 import { walkInventory } from './no-scroll-inventory.ts';
@@ -86,6 +87,7 @@ const WALKS: Record<string, (page: Page) => Promise<void>> = {
     await open(page, 'about');
     await walkTopics(page, 'about');
   },
+  ...ARENA_WALKS,
   ...FIGHT_WALKS,
   // One campaign for the town and crew pages, two for the garage, and one each for what opens over
   // them, the map with its popups, a crawl through to the ending, and a crew away from its rig.

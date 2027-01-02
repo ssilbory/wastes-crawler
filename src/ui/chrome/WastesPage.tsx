@@ -5,7 +5,7 @@ import type { PageTab } from '../../render/campaign-view.ts';
 import { LogWindow } from '../LogWindow.tsx';
 import { Tabs, panelProps } from '../tabs.tsx';
 import { CampaignWindowPopup } from './CampaignWindows.tsx';
-import { onPhone, useFightLayout } from './fight-layout.ts';
+import { onPhone, useFightLayout } from '../fight-layout.ts';
 import { dueTabs } from '../due-tabs.tsx';
 import { KeptPanels } from '../KeptPanels.tsx';
 import './wastes-page.css';

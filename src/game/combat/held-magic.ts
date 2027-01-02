@@ -85,10 +85,12 @@ function heldChoices(b: Battle, actor: Combatant, item: number): Choice[] {
           ...(a.target !== undefined ? { target: a.target } : {}),
           ...(a.row !== undefined ? { row: a.row } : {}),
         };
-        const label = many ? `${magicName(b, m.id)}: ${ch.label}` : ch.label;
+        const line = lineLabel(b.data, h.line);
+        const spell = magicName(b, m.id);
         return {
           ...ch,
-          label: label + spellStrainLabel(m),
+          label: `${line}: ${many ? `${spell}: ` : ''}${ch.label}${spellStrainLabel(m)}`,
+          of: { key: `${item}:${m.id}`, item: line, ...(many ? { spell } : {}) },
           action: { kind: 'invoke', item, spell: m.id, ...where },
         };
       }),
@@ -98,11 +100,8 @@ function heldChoices(b: Battle, actor: Combatant, item: number): Choice[] {
 
 /** The scrolls-and-devices command: one choice per readied item, spell, and target. */
 export function heldMagicCommand(b: Battle, actor: Combatant): Command | null {
-  const choices = (actor.character?.inventory ?? []).flatMap((e, item) =>
-    heldChoices(b, actor, item).map((ch) => ({
-      ...ch,
-      label: `${lineLabel(b.data, e)}: ${ch.label}`,
-    })),
+  const choices = (actor.character?.inventory ?? []).flatMap((_, item) =>
+    heldChoices(b, actor, item),
   );
   return choices.length > 0
     ? { key: 'invoke', group: 'magic', label: 'Scrolls and devices', choices }

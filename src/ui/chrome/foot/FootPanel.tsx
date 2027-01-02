@@ -7,7 +7,7 @@ import type { OrderRow } from '../../../render/foot/foot-orders.ts';
 import type { FootFighter } from '../../../render/foot/foot-view.ts';
 import { plateName } from '../../../render/chip-name.ts';
 import { hpLevel } from '../../../render/hp-level.ts';
-import { PickRow } from '../PickRow.tsx';
+import { PickRow } from '../../PickRow.tsx';
 import { CoverBadge } from './CoverBadge.tsx';
 import { OrderRows } from './OrderRows.tsx';
 import { PlanGlyph } from './PlanTag.tsx';

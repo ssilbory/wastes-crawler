@@ -44,6 +44,8 @@ export interface SideView {
   /** Front row first; null marks an empty slot. */
   rows: (SlotView | null)[][];
   rowNames: string[];
+  /** Two rows of four, whose fighters' names don't say where they stand. */
+  formation: boolean;
 }
 
 const STATUS_TAGS: Partial<Record<Combatant['status'], string>> = {
@@ -160,9 +162,12 @@ export function sideView(b: Battle, side: SideId): SideView {
       return slot;
     }),
   );
-  const rowNames = formation ? ['Front', 'Rear'] : ['Front', 'Second', 'Third'];
-  return { side, title: sideTitle(b, side), rows, rowNames };
+  return { side, title: sideTitle(b, side), rows, rowNames: rowNames(b, side), formation };
 }
+
+/** What each of a side's rows is called, front first. */
+export const rowNames = (b: Battle, side: SideId): string[] =>
+  b.layout[side] === 'formation' ? ['Front', 'Rear'] : ['Front', 'Second', 'Third'];
 
 const capitalize = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 

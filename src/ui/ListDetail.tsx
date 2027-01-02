@@ -91,14 +91,16 @@ export function ListDetail<T extends Row>(props: {
 
   // Read before this render is drawn: a button that it removes or disables takes the focus with it.
   const held = pane.current?.contains(document.activeElement) ?? false;
+  const inText = document.activeElement?.closest('.pages-text') != null;
   const before = useRef<string | undefined>(undefined);
   useLayoutEffect(() => {
     const same = before.current === picked?.key;
     before.current = picked?.key;
     const on = document.activeElement;
     if (!held || (on && on !== document.body && !on.matches(':disabled'))) return;
-    const next =
-      same && pane.current?.querySelector<HTMLElement>('.list-detail-actions button:enabled');
+    const button = (within: string) =>
+      pane.current?.querySelector<HTMLElement>(`${within} button:enabled`);
+    const next = same && ((inText && button('.pages-text')) || button('.list-detail-actions'));
     if (next) next.focus();
     else if (open) pane.current?.querySelector<HTMLElement>('.pages-box')?.focus();
     else if (picked) pager.current?.show(picked.key, true);

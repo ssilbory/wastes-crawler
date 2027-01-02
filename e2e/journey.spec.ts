@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { edit, WORLD_KEY } from './barrow.ts';
+import { attack, logLines, orders, pressBar, withLog } from './fight-orders.ts';
 import { readJournal } from './journal.ts';
 import { audit } from './walk/audit.ts';
 import { windowNames } from './windows.ts';
@@ -42,19 +43,21 @@ async function fight(page: Page, back: string) {
   // The party's own screens stay open to it, as on the road.
   expect(await windowNames(page)).toEqual(expect.arrayContaining(['Characters', 'Inventory']));
   await press(page, 'Fight');
-  const orders = page.getByRole('region', { name: 'Commands' });
   await expect(page.locator('.aim-choice')).toHaveCount(0);
-  await orders.locator('.cmd.attack').first().click();
+  await expect(orders(page)).toBeVisible();
+  await attack(page).click();
   await page.locator('.aim-choice').first().click();
   await clear(page, 'an order with its target');
-  const lines = page.getByRole('region', { name: 'Battle log' }).getByRole('listitem');
-  const before = await lines.allInnerTexts();
+  const before = await logLines(page);
   await page.locator('.aim-confirm').click();
-  await expect.poll(() => lines.count()).toBeGreaterThan(before.length);
+  await expect(page.locator('.aim-confirm')).toHaveCount(0);
+  const after = await logLines(page);
+  expect(after.length).toBeGreaterThan(before.length);
   // The newest line comes first.
-  expect((await lines.allInnerTexts()).slice(-before.length)).toEqual(before);
+  expect(after.slice(-before.length)).toEqual(before);
+  await withLog(page, () => clear(page, 'the log'));
   await clear(page, 'the result');
-  await press(page, 'Auto-resolve');
+  await pressBar(page, 'Auto-resolve');
   const done = page.getByRole('button', { name: back, exact: true });
   const heal = page.getByRole('button', { name: /^(Done healing|Keep trying Heal checks)$/ });
   await expect(done.or(heal).first()).toBeVisible();

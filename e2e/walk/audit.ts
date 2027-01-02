@@ -51,8 +51,11 @@ function problems(layer: Element | Document): string[] {
   const wide = document.documentElement.scrollWidth - innerWidth;
   if (wide > 1) found.add(`page is ${wide}px too wide`);
 
+  // A fight cuts these short on purpose: a count, the bar over the targets, and Fighters have the rest.
+  const short = '.turns, .aim-stem, .aim-place, .slot-name';
   for (const el of top.querySelectorAll<HTMLElement>('*')) {
     if (el.closest('svg, .sr-only, .tabs-copy, option, [aria-hidden="true"]')) continue;
+    if (el.closest(short)) continue;
     if (!shows(el) || turnedAway(el)) continue;
     const texts = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent?.trim());
     for (const text of texts) {
@@ -127,7 +130,8 @@ function problems(layer: Element | Document): string[] {
     else if (
       matchMedia('(pointer: coarse)').matches &&
       el.offsetHeight < 43 &&
-      el.matches('button, select')
+      // A fighter on the field is also in the list, at full size.
+      el.matches('button:not(.slot), select')
     )
       found.add(`only ${el.offsetHeight}px tall to tap: ${name(el)}`);
   }

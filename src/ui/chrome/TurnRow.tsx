@@ -1,6 +1,6 @@
 import { isFinished, type Actor } from '../../render/cwn-turn.ts';
 import { DoneButton, EndingSoon } from './DoneButton.tsx';
-import { PickRow } from './PickRow.tsx';
+import { PickRow } from '../PickRow.tsx';
 import type { TurnFlow } from './use-turn-flow.ts';
 
 /** What an operator has left this turn. */

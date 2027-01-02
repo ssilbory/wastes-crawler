@@ -107,50 +107,6 @@
   margin: 0 0 0 auto;
 }
 
-/* One line of buttons with one picked (PickRow.tsx): the crew, and an operator's weapons. The
-   least width decides how many show. */
-.pick-row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  max-width: calc(var(--picks) * 16rem + 6rem);
-}
-
-.pick-row .pick-line {
-  flex: 1 1 0;
-  gap: 4px;
-  min-width: 0;
-  margin: 0;
-}
-
-.pick-line > button {
-  display: flex;
-  flex: 1 1 0;
-  gap: 6px;
-  align-items: baseline;
-  justify-content: center;
-  min-width: 9.6rem;
-  padding: 5px 8px;
-}
-
-.pick-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pick-arrow {
-  flex: none;
-  padding: 5px 8px;
-}
-
-.pick-count {
-  flex: none;
-  font-size: 0.8rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-
 .battle-screen .sheet {
   position: static;
   max-width: none;

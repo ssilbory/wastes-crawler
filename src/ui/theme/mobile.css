@@ -287,42 +287,6 @@
     min-height: max(44px, 2.8rem);
   }
 
-  /* A fight on a phone: one column that scrolls as a whole, so the party is never hidden under the
-     commands, and rows with no one in them fold away. */
-  .arena:has(> .fight) {
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .arena > .fight,
-  .fight .fight-main {
-    flex: none;
-  }
-
-  .fight .battlefield,
-  .fight .fight-side {
-    overflow: visible;
-  }
-
-  .fight .field-row:not(:has(.slot:not(.empty))) {
-    display: none;
-  }
-
-  /* Empty places can't be picked, so they give their width to the filled ones, and the filled
-     ones wrap to the width instead of keeping the row's column count (fight.css). */
-  .fight .slot.empty {
-    display: none;
-  }
-
-  .fight .slots {
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  }
-
-  /* The fight field and its side panel in one column (fight.css). */
-  .fight-main {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   /* The builder wizard: steps above the step, not beside it (wizard.css). */
   .wizard-body {
     grid-template-columns: minmax(0, 1fr);

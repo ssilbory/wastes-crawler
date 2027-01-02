@@ -1,0 +1,240 @@
+/* A fight fits its window in one of the ways of fight-layout.ts: the field takes what the orders
+   and the rest leave it, and only the log scrolls. After mobile.css, as it sets its own sizes. */
+.arena:has(> .fight) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 8px max(10px, calc((100% - 1180px) / 2)) 10px;
+}
+
+.arena > .fight {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 8px 12px;
+  min-height: 0;
+}
+
+.fight > * {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+
+.fight > .fight-bar {
+  grid-area: bar;
+  flex-wrap: nowrap;
+  margin: 0;
+}
+
+.fight > :is(.turn-strip, .result) {
+  grid-area: turns;
+}
+
+.fight > .battlefield {
+  grid-area: field;
+}
+
+.fight > :is(.commands, .rescue) {
+  grid-area: orders;
+}
+
+.fight-record {
+  display: flex;
+  grid-area: log;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* A set height for the orders, so nothing moves as they change. */
+.fight-stacked {
+  --orders: 25.5rem;
+  grid-template:
+    'bar bar' auto
+    'turns turns' auto
+    'field orders' var(--orders)
+    'field log' minmax(0, 1fr) / minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.fight-stacked:has(> .rescue) {
+  --orders: minmax(0, 3fr);
+}
+
+.fight-split {
+  grid-template:
+    'bar bar' auto
+    'turns turns' auto
+    'field orders' minmax(0, 1fr)
+    'log orders' 6.2rem / minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.fight-split:not(.fight-idle) > .fight-record {
+  flex-direction: row;
+}
+
+.fight-split:not(.fight-idle) .log-window {
+  flex-basis: 0;
+}
+
+.fight-split:not(.fight-idle) .fight-results {
+  flex: 1 1 0;
+  max-height: none;
+}
+
+:is(.fight-stacked, .fight-split).fight-idle {
+  grid-template:
+    'bar bar' auto
+    'turns turns' auto
+    'field log' minmax(0, 1fr) / minmax(0, 3fr) minmax(0, 2fr);
+}
+
+/* A phone held upright: the field over the orders. */
+.fight-tall {
+  --orders: 290px;
+  --note-lines: 2;
+  grid-template:
+    'bar' auto
+    'turns' auto
+    'field' minmax(0, 1fr)
+    'note' auto
+    'orders' var(--orders) / minmax(0, 1fr);
+}
+
+@media (max-height: 530px) {
+  .fight-tall {
+    --orders: 245px;
+    --note-lines: 1;
+  }
+}
+
+@media (max-height: 580px) {
+  .world-stage.noticed .fight-tall {
+    --orders: 245px;
+    --note-lines: 1;
+  }
+}
+
+.fight-tall:has(> .rescue) {
+  --orders: minmax(0, 2.6fr);
+}
+
+/* Held sideways: the field beside the orders. */
+.fight-side {
+  --note-lines: 2;
+  grid-template:
+    'bar orders' auto
+    'turns orders' auto
+    'field orders' minmax(0, 1fr)
+    'note orders' auto / minmax(0, 46fr) minmax(0, 54fr);
+}
+
+/* No orders to give: a phone's field takes their room, or the log does once it is decided. */
+:is(.fight-tall, .fight-side).fight-watched {
+  grid-template:
+    'bar' auto
+    'turns' auto
+    'field' minmax(0, 1fr)
+    'note' auto / minmax(0, 1fr);
+}
+
+:is(.fight-tall, .fight-side) > .fight-record {
+  grid-area: orders;
+}
+
+.arena:has(> .fight-tall) {
+  padding: 8px 8px 6px;
+}
+
+.arena:has(> .fight-side) {
+  padding: 6px 8px;
+}
+
+:is(.fight-tall, .fight-side) {
+  gap: 4px 6px;
+
+  & > .fight-bar {
+    gap: 4px;
+    min-height: 0;
+    padding: 0 0 0 46px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  & .fight-bar .round {
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+
+  & .fight-bar button {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 2px 6px;
+    font-size: 0.85rem;
+    line-height: 1.1;
+  }
+
+  & .fight-bar .key-help-toggle {
+    display: none;
+  }
+
+  & > .turn-strip {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  & > .result {
+    font-size: 1.15rem;
+    line-height: 1.15;
+  }
+}
+
+/* The newest log line, its lines kept so that the field's height never changes. */
+.latest-result {
+  display: -webkit-box;
+  grid-area: note;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--note-lines);
+  min-height: calc(var(--note-lines) * 1lh);
+  padding-left: 6px;
+  border-left: 3px solid var(--accent);
+  font-size: min(0.82rem, 14px);
+  line-height: 1.25;
+  color: var(--accent);
+}
+
+.fight .log-window {
+  font-size: 0.85rem;
+}
+
+.fight .log-head {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+/* What More holds on a phone. */
+.fight-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.fight-more > * {
+  flex: 1 1 14rem;
+}
+
+.fight-more label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.fight-more select {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The log's own window: the last results over it. */
+.fight-log-sheet > .popup-body {
+  gap: 8px;
+}

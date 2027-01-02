@@ -5,23 +5,27 @@ import { pack } from './fight-harness.ts';
 let built: Promise<string> | undefined;
 
 async function checkCards(field: Locator) {
-  const clipped = await field.locator('.slot:not(.empty)').evaluateAll((cards) =>
-    cards
-      .filter((c) => {
-        const name = c.querySelector('.slot-name');
-        const width = (selector: string) =>
-          c.querySelector(selector)?.getBoundingClientRect().width ?? 0;
-        return (
-          !name ||
-          name.scrollWidth > name.clientWidth + 1 ||
-          c.scrollWidth > c.clientWidth + 1 ||
-          width('.fighter-name') < 44 ||
-          width('.hp-bar') < 30
-        );
-      })
-      .map((c) => c.getAttribute('data-slot')),
-  );
-  expect(clipped).toEqual([]);
+  const clipped = () =>
+    field.locator('.slot:not(.empty)').evaluateAll((cards) =>
+      cards
+        .filter((c) => {
+          const name = c.querySelector('.slot-name');
+          // The least of a card with a picture beside two letters and a place.
+          const small = c.closest('[data-cards="token"]') !== null;
+          const width = (selector: string) =>
+            c.querySelector(selector)?.getBoundingClientRect().width ?? 0;
+          return (
+            !name ||
+            name.scrollWidth > name.clientWidth + 1 ||
+            c.scrollWidth > c.clientWidth + 1 ||
+            width('.fighter-name') < (small ? 24 : 44) ||
+            width('.hp-bar') < (small ? 24 : 30)
+          );
+        })
+        .map((c) => c.getAttribute('data-slot')),
+    );
+  // The cards are sized within a frame of the window.
+  await expect.poll(clipped).toEqual([]);
 }
 
 test.use({ hasTouch: true });

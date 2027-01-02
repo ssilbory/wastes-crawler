@@ -5,7 +5,7 @@ import { attackers } from '../../../render/foot/beats.ts';
 import type { OperatorLook } from '../../../render/pixel/operator.ts';
 import { EndingSoon } from '../DoneButton.tsx';
 import { OperatorPortrait } from '../OperatorPortrait.tsx';
-import { PickRow } from '../PickRow.tsx';
+import { PickRow } from '../../PickRow.tsx';
 import { ActingPips } from '../TurnRow.tsx';
 import type { TurnFlow } from '../use-turn-flow.ts';
 import type { Telling } from './use-replay.ts';
