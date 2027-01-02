@@ -172,6 +172,25 @@ test('leaves the result unread for no key still held from the winning blow', asy
   await expect(page.locator('body')).toHaveAttribute('data-left');
 });
 
+test('spends one round of the dying on a double click, and one spell on the hurt', async ({
+  page,
+}) => {
+  await openCrowd(page, 'dying');
+  const first = page.locator('.rescue').getByRole('option').first();
+  await expect(first).toContainText('4 rounds left');
+  await page.getByRole('button', { name: 'Keep trying Heal checks' }).dblclick();
+  await expect(first).toContainText('3 rounds left');
+
+  await openCrowd(page, 'wounded');
+  const before = await logLines(page);
+  await page.locator('.rescue-heals button').first().dblclick();
+  const cast = (await logLines(page)).filter((l) => / uses | casts /.test(l)).length;
+  expect(cast - before.filter((l) => / uses | casts /.test(l)).length).toBe(1);
+  // One click is enough to be done.
+  await page.getByRole('button', { name: 'Done healing' }).click();
+  await expect(page.locator('.result')).toBeVisible();
+});
+
 test('settles on how many turns fit, whatever the width', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await openCrowd(page, 'crowd');

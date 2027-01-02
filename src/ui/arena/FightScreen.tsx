@@ -155,7 +155,7 @@ export function FightScreen(
       {phone && <LiveLog lines={log} from={changes.logFrom} />}
       {phone && !result && <FightNote lines={log} />}
       {ordering && <OrdersPanel fight={fight} phone={phone} />}
-      {b.outcome && !result && <RescuePanel battle={b} onTend={fight.tend} />}
+      {b.outcome && !result && <RescuePanel battle={b} turn={fight.turn} onTend={fight.tend} />}
       {(!phone || result) && <div class="fight-record">{record(false)}</div>}
       {fighters && (
         <FightersWindow

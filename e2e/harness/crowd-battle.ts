@@ -119,7 +119,7 @@ export function won(dying: boolean): Battle {
   for (const c of b.combatants) {
     if (c.side === 'enemy') Object.assign(c, { status: 'dead', hp: 0 });
     else if (['pc-1', 'pc-2', 'pc-4', 'pc-5'].includes(c.id))
-      Object.assign(c, dying ? { status: 'dying', hp: 0, fellRound: 10 } : { hp: 1 });
+      Object.assign(c, dying ? { status: 'dying', hp: 0, fellRound: 10 } : { hp: 1, maxHp: 60 });
   }
   b.outcome = 'party';
   return b;
