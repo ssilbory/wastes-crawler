@@ -40,10 +40,10 @@ export const zoomIn = (page: Page) => press(page, 'Zoom in');
 /** Zooms in, a step at a time, to the level the map shows as `level`, such as '2×'. */
 export async function zoomInTo(page: Page, level: string) {
   const shown = page.locator('.zoom-level');
-  await expect(async () => {
-    if ((await shown.textContent()) !== level) await zoomIn(page);
-    await expect(shown).toHaveText(level, { timeout: 100 });
-  }).toPass({ intervals: [0] });
+  for (let now = await shown.innerText(); now !== level; now = await shown.innerText()) {
+    await zoomIn(page);
+    await expect(shown).not.toHaveText(now);
+  }
 }
 export const traveler = (page: Page) => page.locator('.traveler');
 

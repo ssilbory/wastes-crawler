@@ -76,6 +76,11 @@ export function refocus(
   };
 }
 
+/** Whether a map is still scrolled to `place`, or as near as its edges allow since it was resized. */
+export const stillAt = (place: { left: number; top: number }, box: ScrollBox): boolean =>
+  Math.abs(Math.min(place.left, box.scrollWidth - box.width) - box.left) <= 1 &&
+  Math.abs(Math.min(place.top, box.scrollHeight - box.height) - box.top) <= 1;
+
 /** The middle of what the frame shows, as a fraction of the content. */
 export const viewCentre = (box: ScrollBox) => ({
   x: (box.left + box.width / 2) / box.scrollWidth,

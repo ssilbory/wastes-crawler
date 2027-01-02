@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { at, hike, press, ready, settled, traveler, zoomIn, zoomInTo } from './trips.ts';
+import { at, hike, known, press, ready, settled, traveler, zoomIn, zoomInTo } from './trips.ts';
 
 const WEST = { position: at(5, 9), destination: at(1, 7) };
 
@@ -221,6 +221,78 @@ test('jumps to the stop with reduced motion', async ({ page }) => {
   expect((await scrolls(page)).top).toBeLessThan(before.top);
   expect(await inView(page)).toBe(true);
 });
+
+/** Steps in to the closest level, and where the party is at each. */
+async function closer(page: Page) {
+  const button = page.getByRole('button', { name: 'Zoom in' });
+  const level = page.locator('.zoom-level');
+  const seen: boolean[] = [];
+  while (await button.isEnabled()) {
+    const now = await level.innerText();
+    await button.click();
+    await expect(level).not.toHaveText(now);
+    seen.push(await inView(page));
+  }
+  return seen;
+}
+
+// The party's stop is by the map's edge, far from the middle of what shows.
+const south: string[] = [];
+for (let col = 7; col < 16; col++) for (let row = 13; row < 18; row++) south.push(`${col},${row}`);
+const EDGE = { position: at(9, 17), destination: at(13, 17), visited: [...known, ...south] };
+
+for (const motion of ['reduce', 'no-preference'] as const)
+  test(`zooms in on the party where a trip's scroll left them, motion: ${motion}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    const before = await west(page, EDGE);
+    await hike(page);
+    await page.clock.runFor(2500);
+    await settled(page, '11,16');
+    expect(await scrolls(page)).not.toEqual(before);
+    expect(await closer(page)).toEqual([true, true]);
+  });
+
+test('zooms in on the party after the window shrank', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await ready(page, EDGE);
+  await zoomInTo(page, '2×');
+  const before = await scrolls(page);
+  // The smaller map has less to scroll, which moves it.
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await expect.poll(async () => (await scrolls(page)).top).not.toBe(before.top);
+  expect(await closer(page)).toEqual([true, true]);
+});
+
+for (const how of ['wheel', 'drag'] as const)
+  test(`keeps the player's own view on zooming in after a ${how}`, async ({ page }) => {
+    await west(page);
+    await hike(page);
+    await page.clock.runFor(2000);
+    await settled(page, '3,8');
+    const arrived = await scrolls(page);
+    await page.mouse.move(300, 200);
+    if (how === 'wheel') await page.mouse.wheel(0, 150);
+    else {
+      await page.mouse.down();
+      await page.mouse.move(300, 120);
+      await page.mouse.move(300, 50);
+      await page.mouse.up();
+    }
+    await expect.poll(async () => (await scrolls(page)).top).toBeGreaterThan(arrived.top + 100);
+    /** The middle of what shows, as a share of the map. */
+    const middle = () =>
+      page.locator('.map-wrap').evaluate((el) => ({
+        x: (el.scrollLeft + el.clientWidth / 2) / el.scrollWidth,
+        y: (el.scrollTop + el.clientHeight / 2) / el.scrollHeight,
+      }));
+    const own = await middle();
+    await closer(page);
+    const now = await middle();
+    expect(now.x).toBeCloseTo(own.x, 2);
+    expect(now.y).toBeCloseTo(own.y, 2);
+  });
 
 test('does not scroll for an old trip when the map turns or opens again', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });

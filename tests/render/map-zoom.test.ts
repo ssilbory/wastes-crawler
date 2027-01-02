@@ -10,11 +10,31 @@ import {
   refocus,
   revealScroll,
   stepZoom,
+  stillAt,
   viewCentre,
   ZOOMS,
 } from '../../src/render/map-zoom.ts';
 
 describe('map zoom', () => {
+  it('knows a map that stayed put from one that was moved, through a change of size', () => {
+    const box = {
+      left: 300,
+      top: 80,
+      width: 400,
+      height: 300,
+      scrollWidth: 1200,
+      scrollHeight: 900,
+    };
+    expect(stillAt({ left: 300, top: 80 }, box)).toBe(true);
+    expect(stillAt({ left: 340, top: 80 }, box)).toBe(false);
+    expect(stillAt({ left: 300, top: 20 }, box)).toBe(false);
+    // Its edges came in, and took the scroll with them.
+    const shrunk = { ...box, left: 200, top: 50, scrollWidth: 600, scrollHeight: 350 };
+    expect(stillAt({ left: 300, top: 80 }, shrunk)).toBe(true);
+    expect(stillAt({ left: 300, top: 80 }, { ...shrunk, left: 120 })).toBe(false);
+    expect(stillAt({ left: 300, top: 80 }, { ...shrunk, top: 10 })).toBe(false);
+  });
+
   it('steps through the levels, held at the ends', () => {
     expect(stepZoom(1, 1)).toBe(1.2);
     expect(stepZoom(1.2, 1)).toBe(1.5);
