@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useState } from 'preact/hooks';
-import { exitLabel, stairsHere, step, takeStairs, turnParty } from '../../game/dungeon/explore.ts';
+import { step, takeStairs, turnParty } from '../../game/dungeon/explore.ts';
 import { levelOf } from '../../game/dungeon/levels.ts';
 import type { World } from '../../game/world/types.ts';
 import { automap, automapDark } from '../../render/automap-view.ts';
@@ -19,26 +19,28 @@ import { SurrenderPopOut, surrenderOpen } from './SurrenderPanel.tsx';
 import { DeadPopOut, useDeadAsk } from './DeadAsk.tsx';
 import { ChoicePopOuts, ladenOpen } from './LadenPopOut.tsx';
 import type { PartyScreen } from './PartyButtons.tsx';
-import { JournalPanel } from './JournalPanel.tsx';
-import { PopOut } from './PopOut.tsx';
-import { CampPanel } from './CampPanel.tsx';
+import { JourneyLog, JournalButton } from './JournalPanel.tsx';
+import { CampPopOut } from './CampPanel.tsx';
+import { DungeonActions, DungeonActionsCard } from './DungeonActions.tsx';
 import { EncounterPanel } from './EncounterPanel.tsx';
 import { onSafeSquare } from '../../game/dungeon/time.ts';
 import { search } from '../../game/dungeon/secrets.ts';
-import { burrow, burrowers } from '../../game/dungeon/burrow.ts';
-import { castersOf, SIGIL, sigilEscape } from '../../game/world/waygates.ts';
+import { burrow } from '../../game/dungeon/burrow.ts';
+import { sigilEscape } from '../../game/world/waygates.ts';
 import { disarm, knownTrapAhead } from '../../game/dungeon/traps.ts';
 import type { TownResult } from '../../game/world/services.ts';
 import { actionForKey } from '../../game/settings.ts';
 import { getSettings } from '../settings-store.ts';
 import { isShortcut } from '../keys.ts';
-import { keysFor, MOVES } from './dungeon-keys.ts';
+import { MOVES } from './dungeon-keys.ts';
 import { play } from '../sound.ts';
-import { nearestStairs, walkPath, walkStep } from '../../game/dungeon/walk.ts';
+import { walkPath, walkStep } from '../../game/dungeon/walk.ts';
 import { useWalk } from './useWalk.ts';
 import { workResult } from './work-result.ts';
 import { KeyHelp } from './KeyHelp.tsx';
+import { dungeonActions, stairsLabel, type DungeonDeed } from '../../render/dungeon-actions.ts';
 import { dungeonKeys } from '../../render/key-help.ts';
+import { PHONE_ANY, useMedia } from '../media.ts';
 
 /**
  * First-person exploration with a movement pad and a minimap that expands in place.
@@ -61,10 +63,10 @@ export function DungeonScreen(props: {
   const deadOpen = dead.offer !== null && !revive.open && !surrenderOpen(w);
   const blocked = revive.open || surrenderOpen(w) || deadOpen;
   const s = w.dungeon as NonNullable<World['dungeon']>;
-  const [mapOpen, setMapOpen] = useState(false);
-  const [campOpen, setCampOpen] = useState(false);
-  const closeMap = useCallback(() => setMapOpen(false), []);
-  const closeCamp = useCallback(() => setCampOpen(false), []);
+  const few = useMedia(PHONE_ANY);
+  const [open, setOpen] = useState<'map' | 'camp' | 'actions' | null>(null);
+  const [logOpen, setLogOpen] = useState(false);
+  const close = useCallback(() => setOpen(null), []);
   const [bump, setBump] = useState<string | { result: string } | null>(null);
   // The view's motion after each move, numbered so the same motion twice plays twice.
   const [motion, setMotion] = useState<{ kind: Motion; n: number } | null>(null);
@@ -84,7 +86,7 @@ export function DungeonScreen(props: {
       if (!action) return;
       e.preventDefault();
       if (action === 'stairs') {
-        if (stairsLabel && !w.encounter) climb();
+        if (stairsLabel(w, data) && !w.encounter) climb();
       } else if (action === 'search') act(() => search(w, data));
       else move(MOVES[action]);
     };
@@ -117,29 +119,27 @@ export function DungeonScreen(props: {
       props.onChange();
     },
   );
-  const stairsAway = !w.encounter && !walk.walking ? nearestStairs(w, data) : null;
   const trap = knownTrapAhead(w, data);
   const { level } = levelOf(data, s.dungeon, s.level);
-  const stairs = stairsHere(w, data);
   const map = automap(w, data);
   const dark = automapDark(w, data);
   const canCamp =
     !w.encounter && !revive.open && !surrenderOpen(w) && !ladenOpen(w) && onSafeSquare(w, data);
-  // Lit on the way out, as Chrome's Back to the rig is (Sam's call, 2026-12-09).
-  const onExit = stairs !== undefined && 'surface' in stairs.to;
-  const stairsLabel = !stairs
-    ? null
-    : 'surface' in stairs.to
-      ? exitLabel(data, s.dungeon)
-      : `Take the stairs to ${levelOf(data, s.dungeon, stairs.to.level).level.name}`;
+  const actions = dungeonActions(w, data, { walking: walk.walking, canCamp });
+  const perform = (deed: DungeonDeed) => {
+    if (deed.kind === 'climb') climb();
+    else if (deed.kind === 'disarm') act(() => disarm(w, data), 'check');
+    else if (deed.kind === 'tread') act(() => step(w, data, 'forward', true), 'step');
+    else if (deed.kind === 'walk') walk.walkTo(deed.to);
+    else if (deed.kind === 'search') act(() => search(w, data));
+    else if (deed.kind === 'burrow') act(() => burrow(w, data, deed.by));
+    else if (deed.kind === 'sigil') act(() => sigilEscape(w, data, deed.by));
+    else setOpen('camp');
+  };
+  const openLog = () => setLogOpen(true);
   const light = lightView(w, data);
   const foes = w.encounter && light ? encounterPortrait(data, w.encounter.enemies) : [];
-  const tools = (
-    <>
-      <JournalPanel world={w} compact />
-      <KeyHelp rows={dungeonKeys(getSettings())} />
-    </>
-  );
+  const keys = <KeyHelp rows={dungeonKeys(getSettings())} />;
   return (
     <div class="world dungeon exploration">
       <DungeonReadouts world={w} trap={trap?.name ?? null} />
@@ -159,116 +159,71 @@ export function DungeonScreen(props: {
                 map={map}
                 at={s.at}
                 dark={dark}
-                open={mapOpen && !w.encounter}
-                onOpen={() => setMapOpen(true)}
+                open={open === 'map' && !w.encounter}
+                onOpen={() => setOpen('map')}
               />
             )}
           </div>
           <div class="dungeon-side">
             <DungeonControls bump={bump} onMove={move}>
-              {/*
-                The way to another level and a known trap ahead come first, above the rest of the
-                options (Sam's calls).
-              */}
-              {stairsLabel && !w.encounter && (
-                <button
-                  type="button"
-                  class={onExit ? 'create' : undefined}
-                  aria-keyshortcuts={keysFor('stairs')}
-                  onClick={climb}
-                >
-                  {stairsLabel}
-                </button>
-              )}
-              {trap && !w.encounter && (
-                <>
-                  <button type="button" onClick={() => act(() => disarm(w, data), 'check')}>
-                    Disarm the {trap.name} (1 turn)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => act(() => step(w, data, 'forward', true), 'step')}
-                  >
-                    Step onto the {trap.name}
-                  </button>
-                </>
-              )}
-              {stairsAway && (
-                <button type="button" onClick={() => walk.walkTo(stairsAway)}>
-                  Walk to the stairs
-                </button>
-              )}
               {!w.encounter && (
                 <>
-                  <button type="button" onClick={() => act(() => search(w, data))}>
-                    Search (1 turn)
-                  </button>
-                  {burrowers(w).map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => act(() => burrow(w, data, m.id))}
-                    >
-                      {m.character.name}: dig through the wall ahead (1 turn)
-                    </button>
-                  ))}
-                  {castersOf(w, SIGIL).map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => act(() => sigilEscape(w, data, m.id))}
-                    >
-                      {m.character.name}: escape to the surface with the Ochre Sigil
-                    </button>
-                  ))}
+                  <DungeonActions
+                    actions={actions}
+                    few={few}
+                    onDeed={perform}
+                    onMore={() => setOpen('actions')}
+                    onJournal={openLog}
+                  />
+                  {keys}
                 </>
               )}
-              {canCamp && (
-                <button type="button" onClick={() => setCampOpen(true)}>
-                  Camp
-                </button>
-              )}
-              {!w.encounter && tools}
             </DungeonControls>
           </div>
-          {map && mapOpen && !w.encounter && (
+          {map && open === 'map' && !w.encounter && (
             <DungeonMapPopOut
               map={map}
               levelName={level.name}
               at={s.at}
               dark={dark}
-              onClose={closeMap}
+              onClose={close}
               distance={(cell) => walkPath(w, data, cell)?.length ?? Infinity}
               onPick={walk.walkTo}
             />
           )}
-          {canCamp && campOpen && (
-            <PopOut label="Camp" modal onEscape={closeCamp}>
-              <div class="exploration-popup">
-                <CampPanel
-                  world={w}
-                  onChange={() => {
-                    closeCamp();
-                    props.onChange();
-                  }}
-                />
-                <button type="button" onClick={closeCamp}>
-                  Close
-                </button>
-              </div>
-            </PopOut>
+          {open === 'actions' && few && !w.encounter && (
+            <DungeonActionsCard
+              actions={actions}
+              onDeed={perform}
+              onJournal={openLog}
+              onClose={close}
+            />
+          )}
+          {canCamp && open === 'camp' && (
+            <CampPopOut
+              world={w}
+              onChange={() => {
+                close();
+                props.onChange();
+              }}
+              onClose={close}
+            />
           )}
           {w.encounter && (
-            <PopOut label="Encounter" docked>
-              <EncounterPanel
-                tools={tools}
-                behind={light ? w.encounter.enemies.flat().length - foes.length : 0}
-                world={w}
-                onFight={props.onFight}
-                onLeave={props.onLeave}
-                onChange={props.onChange}
-              />
-            </PopOut>
+            <EncounterPanel
+              docked
+              tools={
+                <>
+                  <JournalButton onOpen={openLog} />
+                  {keys}
+                </>
+              }
+              behind={light ? w.encounter.enemies.flat().length - foes.length : 0}
+              world={w}
+              onFight={props.onFight}
+              onLeave={props.onLeave}
+              onChange={props.onChange}
+            />
           )}
           {revive.open && (
             <RevivePopOut world={w} onChange={props.onChange} onLeave={revive.dismiss} />
@@ -296,6 +251,7 @@ export function DungeonScreen(props: {
           />
         </div>
       </div>
+      {logOpen && <JourneyLog world={w} onClose={() => setLogOpen(false)} />}
       <PartyFooter members={w.members} onMember={(id) => props.onOpen('character', id)} />
     </div>
   );

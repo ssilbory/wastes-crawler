@@ -4,7 +4,7 @@ import { needsRig } from '../../game/cwn/wastes/party.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { rigReason } from '../../render/split-view.ts';
 import type { Rng } from '../../rules/rng.ts';
-import { ListDetail } from './ListDetail.tsx';
+import { ListDetail } from '../ListDetail.tsx';
 
 /** Roster operators who may join the game under way here (Sam's calls, Joining a game). */
 export function RecruitPanel(props: {

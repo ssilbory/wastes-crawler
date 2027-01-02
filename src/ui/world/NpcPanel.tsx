@@ -9,6 +9,7 @@ import { shareText } from '../../game/world/wording.ts';
 import { townName } from '../../render/quest-view.ts';
 import { data } from '../builder/data.ts';
 import { ConfirmButton } from '../confirm.tsx';
+import { PanelPages } from './PanelPages.tsx';
 
 function escortTo(questId: string): string {
   const step = data.content.quests.find((q) => q.id === questId)?.objectives[0];
@@ -72,10 +73,15 @@ export function NpcPanel(props: { world: World; onChange: () => void }) {
   const by = medics.find((h) => h.id === healer) ?? medics[0];
   const to = hurt.find((p) => p.id === patient) ?? hurt[0];
   return (
-    <section class="panel npc-panel" aria-label="NPCs">
-      <h3>
-        NPCs ({w.npcs.length}/{MAX_NPCS})
-      </h3>
+    <PanelPages
+      label="NPCs"
+      heading={
+        <>
+          NPCs ({w.npcs.length}/{MAX_NPCS})
+        </>
+      }
+      message={message}
+    >
       {w.npcs.length === 0 && <p class="hint">Hire help at a tavern, or rescue captives.</p>}
       <ul class="tavern-list">
         {w.npcs.map((n) => (
@@ -96,7 +102,7 @@ export function NpcPanel(props: { world: World; onChange: () => void }) {
         ))}
       </ul>
       {by && to && !w.encounter && (
-        <div class="first-aid" role="group" aria-label="First aid">
+        <div class="button-lines" role="group" aria-label="First aid">
           <label>
             Healer{' '}
             <select
@@ -128,8 +134,7 @@ export function NpcPanel(props: { world: World; onChange: () => void }) {
           </button>
         </div>
       )}
-      {message && <p class="hint">{message}</p>}
-    </section>
+    </PanelPages>
   );
 }
 

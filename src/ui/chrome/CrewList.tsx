@@ -14,7 +14,7 @@ import type { Rng } from '../../rules/rng.ts';
 import { ConfirmButton } from '../confirm.tsx';
 import { GuardActions, GuardText } from './GuardEntry.tsx';
 import { LevelUpDialog } from './LevelUpDialog.tsx';
-import { ListDetail } from './ListDetail.tsx';
+import { ListDetail } from '../ListDetail.tsx';
 import type { OpenSheet } from './CharacterDialog.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;

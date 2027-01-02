@@ -30,13 +30,11 @@
   grid-row: 2;
 }
 
-/* The map and the controls: the full height beside the view and the journal, scrolling inside
-   itself only in a window too short for both. */
+/* The map and the controls: the full height beside the view and the journal. */
 .dungeon-side {
   grid-column: 2;
   grid-row: 1 / span 2;
   min-height: 0;
-  overflow-y: auto;
   display: grid;
   align-content: start;
   gap: 8px;

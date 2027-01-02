@@ -4,7 +4,7 @@ import { aboard } from '../../game/cwn/wastes/passengers.ts';
 import { rigStats, type WastesContext } from '../../game/cwn/wastes/world.ts';
 import { hireRows, payTime, wageText } from '../../render/guard-view.ts';
 import type { Rng } from '../../rules/rng.ts';
-import { ListDetail } from './ListDetail.tsx';
+import { ListDetail } from '../ListDetail.tsx';
 
 /** Guards for hire by the day here (Sam's calls, Hired guards), and what the crew's cost a day. */
 export function GuardsPanel(props: {

@@ -465,6 +465,8 @@ test.describe('on a phone', () => {
     await expect(page.locator('.world-bar')).not.toContainText('step 2 of 12');
     await expect(expanded).toHaveCount(0);
 
+    // On a phone the dungeon's journal is behind Actions.
+    await page.getByRole('button', { name: 'Actions', exact: true }).tap();
     await page.getByRole('button', { name: 'Journal', exact: true }).tap();
     await expect(page.getByRole('dialog', { name: 'Journey log' })).toBeVisible();
     expect(

@@ -43,7 +43,14 @@ export async function lookAbout(rec: Recorder) {
   const escape = () => page.keyboard.press('Escape');
   const key = button(page, 'Key');
   if (await key.count()) await rec.returns(key, 'map-key', escape);
-  await rec.returns(button(page, 'Journal'), 'journal', escape);
+  const actions = button(page, 'Actions');
+  // On a phone the dungeon's journal is behind Actions, which has the focus back once it closes.
+  const viaActions = async () => {
+    await button(page, 'Journal').click();
+    await rec.at('journal');
+  };
+  if (await actions.count()) await rec.returns(actions, 'actions', escape, viaActions);
+  else await rec.returns(button(page, 'Journal'), 'journal', escape);
   await button(page, 'Menu').click();
   await rec.at('menu');
   const names = await page
@@ -219,7 +226,13 @@ export async function delve(rec: Recorder) {
     `save.chests = []; save.encounter = null;
      Object.assign(save.dungeon, { level: 'barrow-lower', at: { x: 1, y: 1 } });`,
   );
-  await rec.returns(button(page, 'Camp'), 'camp', escape);
+  const actions = button(page, 'Actions');
+  const camp = async () => {
+    await button(page, 'Camp').click();
+    await rec.at('camp');
+  };
+  if (await actions.count()) await rec.returns(actions, 'actions-camp', escape, camp);
+  else await rec.returns(button(page, 'Camp'), 'camp', escape);
 }
 
 /** Meets the dead in the barrow straight after a reload. */

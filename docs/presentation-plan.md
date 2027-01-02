@@ -224,7 +224,7 @@ Sam’s choices for the fantasy map apply to both graphics modes.
   The minimap leaves out furniture and plain floor.
 - The key lists known places with their symbols and directions from the
   party. On phones, Key opens the list beside the selected details.
-  Choosing a place brings it into view. Party returns to the party.
+  Choosing a place brings it into view. The key turns by pages. Party returns to the party.
 
 ### F4b. Preview fight targets
 
@@ -476,6 +476,7 @@ No rule changed.
 - At 340 pixels tall or less, the map's zoom buttons share one row when
   the party takes two.
 - The dungeon's buttons are at least 44 pixels tall on a phone.
+- On a phone the dungeon keeps its likeliest actions in the bar. Actions opens the rest, with the Journal.
 
 Sam's picks from the pictures of that walk:
 
@@ -783,7 +784,7 @@ up light from nearby lamps. Shadows sit at floor level. Flying drones hover, gro
 machines stand still and other creatures breathe. Reduced motion holds them still.
 
 The encounter dialog sits below the scene in place of the movement pad. Long choices
-scroll within the dialog. The journal or road log and the crawl's network controls
+turn by pages, and Fight stays in view. The journal or road log and the crawl's network controls
 remain available. The minimap and crawl notes return when the encounter closes.
 
 ### V10b: Dungeon lighting

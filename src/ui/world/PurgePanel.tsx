@@ -3,6 +3,7 @@ import { purgeFrailty, purgeSickness } from '../../game/world/purge.ts';
 import type { World } from '../../game/world/types.ts';
 import { purgeView } from '../../render/purge-view.ts';
 import { data } from '../builder/data.ts';
+import { PanelPages } from './PanelPages.tsx';
 
 /** Purge Ailment for the party's Healers out of combat: Frailty, poison, and disease. */
 export function PurgePanel(props: { world: World; onChange: () => void }) {
@@ -12,8 +13,7 @@ export function PurgePanel(props: { world: World; onChange: () => void }) {
   if (!view || w.encounter) return null;
   const rules = data.content.skillRules.purgeAilment;
   return (
-    <section class="panel" aria-label="Purge Ailment">
-      <h3>Purge Ailment</h3>
+    <PanelPages label="Purge Ailment" message={message}>
       <p class="hint">
         Effort for the day cures an ally of a poison or a disease; some diseases need a Heal check
         first. Lifting Frailty takes a Heal check against {rules.difficulty} and 1 System Strain,
@@ -45,7 +45,6 @@ export function PurgePanel(props: { world: World; onChange: () => void }) {
           ))}
         </div>
       ))}
-      {message && <p class="bump">{message}</p>}
-    </section>
+    </PanelPages>
   );
 }

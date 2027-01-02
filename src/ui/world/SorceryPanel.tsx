@@ -6,6 +6,7 @@ import type { TownResult } from '../../game/world/services.ts';
 import type { World } from '../../game/world/types.ts';
 import { sorceryView } from '../../render/sorcery-view.ts';
 import { data } from '../builder/data.ts';
+import { PanelPages } from './PanelPages.tsx';
 
 /** High Magic cast outside fights: disguise, palanquin, arcane sight, and the stone spells. */
 export function SorceryPanel(props: { world: World; onChange: () => void }) {
@@ -21,8 +22,7 @@ export function SorceryPanel(props: { world: World; onChange: () => void }) {
     props.onChange();
   };
   return (
-    <section class="panel" aria-label="High Magic">
-      <h3>High Magic</h3>
+    <PanelPages label="High Magic" message={message}>
       {view.status.map((line) => (
         <p key={line} class="hint">
           {line}
@@ -64,7 +64,6 @@ export function SorceryPanel(props: { world: World; onChange: () => void }) {
           ))}
         </div>
       ))}
-      {message && <p class="bump">{message}</p>}
-    </section>
+    </PanelPages>
   );
 }

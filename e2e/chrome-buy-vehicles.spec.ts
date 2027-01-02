@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { editWorld, garageView, openTab, pickRow, toScreen } from './campaign-saves.ts';
+import { editWorld, garageView, openTab, toScreen } from './campaign-saves.ts';
+import { pickRow } from './rows.ts';
 import { JIN, PLAIN, seedRoster } from './chrome-fighters.ts';
 import { expectRoadLog } from './chrome-wastes-world.ts';
 import { expectNoScroll } from './no-scroll.ts';

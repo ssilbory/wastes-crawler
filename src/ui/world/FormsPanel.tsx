@@ -5,6 +5,7 @@ import type { World } from '../../game/world/types.ts';
 import { formsView } from '../../render/forms-view.ts';
 import { data } from '../builder/data.ts';
 import { HintButton } from '../hint.tsx';
+import { PanelPages } from './PanelPages.tsx';
 
 /** Change Form outside a fight, for the party's Skinshifters. */
 export function FormsPanel(props: { world: World; onChange: () => void }) {
@@ -18,8 +19,7 @@ export function FormsPanel(props: { world: World; onChange: () => void }) {
     props.onChange();
   };
   return (
-    <section class="panel" aria-label="Forms">
-      <h3>Forms</h3>
+    <PanelPages label="Forms" message={message}>
       {shifters.map((s) => (
         <div key={s.id} class="parley" role="group" aria-label={s.name}>
           <p>
@@ -44,7 +44,6 @@ export function FormsPanel(props: { world: World; onChange: () => void }) {
           )}
         </div>
       ))}
-      {message && <p class="bump">{message}</p>}
-    </section>
+    </PanelPages>
   );
 }

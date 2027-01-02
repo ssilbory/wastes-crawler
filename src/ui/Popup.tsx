@@ -36,7 +36,14 @@ export function Popup(props: {
   onClose.current = props.onClose;
   // One function for life: useDialog moves the focus again whenever it gets a new one.
   const onEscape = useCallback(() => onClose.current?.(), []);
-  useDialog({ box, focus: close, returnTo: props.returnTo, onEscape, trap: true });
+  useDialog({
+    box,
+    focus: close,
+    returnTo: props.returnTo,
+    onEscape,
+    trap: true,
+    openerInView: true,
+  });
   const footer = props.footer && <div class="popup-foot">{props.footer}</div>;
 
   if (props.size === 'card')

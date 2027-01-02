@@ -3,6 +3,7 @@ import { campBrew } from '../../game/world/crafting.ts';
 import type { Activity, Member, QuarterPlan, World } from '../../game/world/types.ts';
 import { projectText } from '../../render/crafting-view.ts';
 import { data } from '../builder/data.ts';
+import { PagedCard } from '../PagedCard.tsx';
 import { SAVES_LINK, usePersisted } from '../pwa.ts';
 
 const ACTIVITIES: Record<Activity, string> = {
@@ -47,8 +48,8 @@ function MemberSelect(props: {
   );
 }
 
-/** The plan for the coming quarter, prefilled with the suggestion. */
-export function QuarterPanel(props: {
+/** The plan for the coming quarter, over the map, prefilled with the suggestion. */
+export function QuarterPopOut(props: {
   world: World;
   members: Member[];
   /** Wilderness Guides who can lead the way. */
@@ -70,15 +71,19 @@ export function QuarterPanel(props: {
   travelled: string | null;
   onHike: () => void;
   onCamp: () => void;
+  onClose: () => void;
 }) {
   const { plan } = props;
   const people = props.members.map((m) => ({ id: m.id, name: m.character.name }));
   const [persisted] = usePersisted();
   return (
-    <section class="panel quarter-panel" aria-label="Quarter plan">
-      <div class="quarter-head">
-        <h2>This quarter</h2>
-        {/* Up top so it never moves as the plan below grows or shrinks. */}
+    <PagedCard
+      class="panel quarter-panel"
+      label="Quarter plan"
+      heading="This quarter"
+      onClose={props.onClose}
+      follow
+      foot={
         <button
           type="button"
           class="create"
@@ -87,8 +92,9 @@ export function QuarterPanel(props: {
         >
           {plan.kind === 'hike' ? 'Hike' : 'Camp'} for the quarter
         </button>
-      </div>
-      <div class="actions">
+      }
+    >
+      <div class="button-lines">
         {props.canHike && (
           <button type="button" aria-keyshortcuts="G" onClick={props.onTravel}>
             Travel on
@@ -209,6 +215,6 @@ export function QuarterPanel(props: {
           })}
         </div>
       )}
-    </section>
+    </PagedCard>
   );
 }

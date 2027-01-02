@@ -37,15 +37,21 @@ jobs:
       - run: pnpm test:coverage
       - run: pnpm sim --fights 100
 
-  # Alongside the checks: the build played end to end, a quarter on each of four machines, and
-  # published from main by the first.
+  # Alongside the checks: the build played end to end in each browser, on more machines the longer
+  # it takes, and published from main by the first. A project missing here isn't tested.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        include:
+          - { browser: webkit, shard: 1, of: 3 }
+          - { browser: webkit, shard: 2, of: 3 }
+          - { browser: webkit, shard: 3, of: 3 }
+          - { browser: firefox, shard: 1, of: 1 }
+          - { browser: chromium, shard: 1, of: 2 }
+          - { browser: chromium, shard: 2, of: 2 }
     # Playwright's own image carries Chromium and the libraries it runs on, so nothing comes from
     # apt. Its version must match @playwright/test in package.json: bump the two together.
     container:
@@ -60,15 +66,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: pnpm test:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - run: pnpm test:e2e --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/${{ matrix.of }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: e2e-results-${{ matrix.shard }}
+          name: e2e-results-${{ matrix.browser }}-${{ matrix.shard }}
           path: test-results/
           if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
-        if: github.ref == 'refs/heads/main' && matrix.shard == 1
+        if: github.ref == 'refs/heads/main' && strategy.job-index == 0
         with:
           path: dist
 

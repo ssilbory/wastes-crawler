@@ -8,7 +8,7 @@ import { absentNote } from '../../render/split-view.ts';
 import { docRows, type DocRow } from '../../render/service-rows.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { CyberMods } from './CyberMods.tsx';
-import { ListDetail, lines } from './ListDetail.tsx';
+import { ListDetail, lines } from '../ListDetail.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 

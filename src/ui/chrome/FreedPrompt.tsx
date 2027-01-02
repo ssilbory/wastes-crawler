@@ -11,7 +11,8 @@ import { seatFree } from '../../game/cwn/wastes/passengers.ts';
 import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { makeRoomLabel } from '../../render/passenger-view.ts';
 import type { Rng } from '../../rules/rng.ts';
-import { PagedCard } from './PagedCard.tsx';
+import { PagedCard } from '../PagedCard.tsx';
+import './wastes-page.css';
 import { PassengerEntry } from './PassengerEntry.tsx';
 
 /**

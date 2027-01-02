@@ -19,7 +19,7 @@ import { cueDone } from '../sound.ts';
 import { panelProps, Tabs } from '../tabs.tsx';
 import { AceModPicker } from './AceMod.tsx';
 import { FleetPanel } from './FleetPanel.tsx';
-import { ListDetail, lines } from './ListDetail.tsx';
+import { ListDetail, lines } from '../ListDetail.tsx';
 import { InstalledVehicle } from './RigView.tsx';
 import { PaySelect } from './PaySelect.tsx';
 import { RefitPanel } from './RefitPanel.tsx';

@@ -154,7 +154,7 @@
   }
 }
 
-/* Reserve the middle row for the decision and keep long lists of actions scrollable. */
+/* The middle row is for the decision, whose words turn by pages past its share. */
 .exploration.dungeon .world-left:has(> .encounter-dock) {
   grid-template-rows: minmax(0, 1fr) fit-content(48%) auto;
 }
@@ -173,7 +173,7 @@
 }
 
 .exploration .world-left:has(> .encounter-dock) :is(.moves, .map-preview, .crawl-notes),
-.encounter-dock .encounter-body > h2 {
+.encounter-dock .encounter > h2 {
   display: none;
 }
 
@@ -190,6 +190,10 @@
 .encounter-dock .encounter p,
 .encounter-dock .pop-out-card .actions {
   margin: 3px 0;
+}
+
+.encounter-dock .encounter .pages-foot {
+  padding-top: 1px;
 }
 
 @media (orientation: landscape) and (max-height: 440px) {

@@ -18,7 +18,7 @@ import { cueDone } from '../sound.ts';
 import { Tabs, panelProps } from '../tabs.tsx';
 import { dollars } from './data.ts';
 import { KeptPanels } from '../KeptPanels.tsx';
-import { ListDetail, lines } from './ListDetail.tsx';
+import { ListDetail, lines } from '../ListDetail.tsx';
 import { PaySelect } from './PaySelect.tsx';
 import type { OpenSheet } from './CharacterDialog.tsx';
 

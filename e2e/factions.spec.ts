@@ -1,5 +1,6 @@
 import { readJournal } from './journal.ts';
 import { expect, test, type Page } from '@playwright/test';
+import { pickRow } from './rows.ts';
 import { closeWindow, inWindow, openWindow } from './windows.ts';
 
 // Phase 13: the Dark Lands' factions take a turn as each month begins; the party hears of them in
@@ -60,8 +61,8 @@ test('follows the factions month by month, and hears of a Bastion siege', async 
   );
 
   const factions = await openWindow(page, 'Factions');
-  await expect(factions.locator('summary')).toHaveCount(4);
-  await factions.getByText("Grisk's Warhost").click();
+  await expect(factions.getByRole('option')).toHaveCount(4);
+  await pickRow(page, /^Grisk's Warhost/, factions);
   await expect(factions).toContainText(
     "Grisk's Hold: Base of Influence (20 of 20), Beastman Warband (6 of 6)",
   );
@@ -101,7 +102,9 @@ test('follows the factions month by month, and hears of a Bastion siege', async 
   ).toHaveCount(1);
 });
 
-test('storms a held settlement, with only its shop and inn open (Phase 23b)', async ({ page }) => {
+test('storms a held settlement, with only its shop and inn open (Phase 23b)', async ({
+  page,
+}, testInfo) => {
   await startWorld(page);
   await edit(
     page,
@@ -132,6 +135,13 @@ test('storms a held settlement, with only its shop and inn open (Phase 23b)', as
     .getByRole('button', { name: "Storm Grisk's Warhost's Beastman Warband and the guard" })
     .click();
   await expect(page.getByRole('heading', { name: 'To arms' })).toBeVisible();
+  // Its one answer stays in view on the smallest phone, and leads out to the fight.
+  await page.setViewportSize({ width: 320, height: 568 });
+  const gates = page.getByRole('dialog', { name: 'To arms' }).getByRole('button');
+  await expect(gates).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: testInfo.outputPath('to-arms.png') });
+  await gates.click();
+  await expect(page.getByRole('region', { name: 'Encounter' })).toBeVisible();
 });
 
 test('waits free at an ally’s inn for a siege (Phase 23c)', async ({ page }) => {

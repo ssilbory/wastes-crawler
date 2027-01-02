@@ -4,7 +4,7 @@ import type { WastesContext } from '../../game/cwn/wastes/world.ts';
 import { guardNote } from '../../render/guard-view.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { ConfirmButton } from '../confirm.tsx';
-import { lines } from './ListDetail.tsx';
+import { lines } from '../ListDetail.tsx';
 
 type Play = (fn: (w: WastesWorld, rng: Rng) => string | null) => void;
 

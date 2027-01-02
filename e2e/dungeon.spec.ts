@@ -314,7 +314,10 @@ test('delves to the stairs and back with fights, a trap, a camp, and a rescue', 
   await expect(bar).toContainText('The Lower Barrow');
   await go(page, 'w');
   await page.getByRole('button', { name: 'Camp', exact: true }).click();
-  await page.getByRole('region', { name: 'Camp' }).getByRole('button').click();
+  await page
+    .getByRole('region', { name: 'Camp' })
+    .getByRole('button', { name: 'Camp for the quarter' })
+    .click();
   expect(await readJournal(page)).toContain('The party camps.');
   await settle(page);
   await page.screenshot({ path: testInfo.outputPath('delve-camp.png'), fullPage: true });

@@ -16,7 +16,7 @@ import type { Rng } from '../../rules/rng.ts';
 import { PHONE_LANDSCAPE, useMedia } from '../media.ts';
 import { useSettings } from '../settings-store.ts';
 import { HexMap, HEX_SIZE } from '../world/HexMap.tsx';
-import { PopOut } from '../world/PopOut.tsx';
+import { PagedCard } from '../PagedCard.tsx';
 import { ZoomFrame } from '../world/ZoomFrame.tsx';
 import { ChaseScreen } from './ChaseScreen.tsx';
 import { CrewStrip } from './CrewStrip.tsx';
@@ -243,13 +243,14 @@ export function WastesMapScreen(props: {
             <EncounterPanel ctx={ctx} world={world} play={play} onFight={props.onFight} />
           )}
           {world.over && (
-            <PopOut label="Game over">
-              <div class="exploration-popup">
-                <h2>The end of the road</h2>
-                <p>The crew is lost in the wastes.</p>
-                <a href="#/chrome/wastes">Overland saves</a>
-              </div>
-            </PopOut>
+            <PagedCard
+              label="Game over"
+              heading="The end of the road"
+              modal={false}
+              foot={<a href="#/chrome/wastes">Overland saves</a>}
+            >
+              <p>The crew is lost in the wastes.</p>
+            </PagedCard>
           )}
           <WastesMapCards
             ctx={ctx}

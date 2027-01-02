@@ -11,7 +11,7 @@ import { saleRows, type SaleRow } from '../../render/vehicle-sale-rows.ts';
 import type { Rng } from '../../rules/rng.ts';
 import { cueDone } from '../sound.ts';
 import { WarnButton } from '../WarnButton.tsx';
-import { ListDetail, lines } from './ListDetail.tsx';
+import { ListDetail, lines } from '../ListDetail.tsx';
 import { BuyVehicle, VehicleForSale } from './VehicleForSale.tsx';
 import './fleet.css';
 

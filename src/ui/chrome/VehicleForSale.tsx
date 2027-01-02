@@ -1,6 +1,6 @@
 import type { SaleRow } from '../../render/vehicle-sale-rows.ts';
 import { WarnButton } from '../WarnButton.tsx';
-import { lines } from './ListDetail.tsx';
+import { lines } from '../ListDetail.tsx';
 import './refit.css';
 
 /** A new vehicle a garage sells: why it can't be bought, its numbers, and what it is. */

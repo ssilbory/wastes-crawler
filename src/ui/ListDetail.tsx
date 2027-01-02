@@ -1,8 +1,8 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { paneShape, placeOf, rowColumns, type PaneShape } from '../../render/pages.ts';
-import { Pager, type PagerHandle } from '../Pager.tsx';
-import { Pages } from '../Pages.tsx';
+import { paneShape, placeOf, rowColumns, type PaneShape } from '../render/pages.ts';
+import { Pager, type PagerHandle } from './Pager.tsx';
+import { Pages } from './Pages.tsx';
 import './list-detail.css';
 
 interface Row {

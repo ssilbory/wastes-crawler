@@ -47,17 +47,18 @@
   min-height: 0;
 }
 .fantasy-map .map-key {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   min-height: 0;
-  overflow: auto;
   background: var(--panel-sunk);
   padding: 4px;
-  display: grid;
-  gap: 4px;
-  align-content: start;
-  grid-auto-rows: max-content;
-  grid-template-columns: minmax(0, 1fr);
+}
+.fantasy-map .page-nav.single {
+  display: none;
 }
 .fantasy-map .map-key h3 {
+  flex: none;
   margin: 3px 5px;
   font-size: 1rem;
   color: var(--gold);
@@ -67,7 +68,10 @@
   min-height: 44px;
   padding: 4px 8px;
 }
-.fantasy-map .map-key button {
+.fantasy-map .map-key .pages-text button {
+  display: block;
+  width: 100%;
+  margin-bottom: 4px;
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -90,11 +94,20 @@
   padding: 6px 9px;
   min-height: 3.6rem;
 }
-.fantasy-map .map-info > div {
-  max-height: 5rem;
-  overflow: auto;
+.fantasy-map .map-place {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  max-height: 7rem;
   line-height: 1.25;
+}
+/* Text alone, so it needs no room for a button's frame. */
+.fantasy-map .map-place .pages-text {
+  margin: 0;
+  padding: 0;
+  column-gap: 0;
 }
 .fantasy-map .place-name {
   display: flex;
@@ -117,11 +130,13 @@
   text-align: center;
   color: #9bf0ae;
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 600px) {
   .exploration .pop-out:has(.fantasy-map) {
     position: fixed;
     padding: 3px;
   }
+}
+@media (max-width: 760px) {
   .exploration .dungeon-map.fantasy-map {
     grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
     gap: 5px;
@@ -138,18 +153,14 @@
     gap: 4px;
     padding: 4px;
   }
-  .fantasy-map .map-info > div {
-    max-height: 4.8rem;
-  }
 }
 @media (orientation: portrait) and (max-width: 760px) {
   .fantasy-map .map-info {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .fantasy-map .map-info > div {
+  .fantasy-map .map-place {
     grid-area: 1 / 1 / 3 / 2;
-    max-height: 6rem;
   }
 }
 @media (orientation: landscape) and (max-width: 760px) {
@@ -163,7 +174,7 @@
     justify-content: center;
     padding: 8px;
   }
-  .fantasy-map .map-info > div {
+  .fantasy-map .map-place {
     max-height: none;
     flex: 0 1 auto;
   }

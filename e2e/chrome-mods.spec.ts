@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openTab, pickRow } from './campaign-saves.ts';
+import { openTab } from './campaign-saves.ts';
+import { pickRow } from './rows.ts';
 import type { WastesWorld } from '../src/data/schemas/cwn/index.ts';
 import { expectRoadLog, ROSTER } from './chrome-wastes-world.ts';
 

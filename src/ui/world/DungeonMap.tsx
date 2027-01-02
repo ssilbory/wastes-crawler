@@ -4,7 +4,9 @@ import { mapPlaces, type MapPlace } from '../../render/automap-places.ts';
 import type { Automap as AutomapData } from '../../render/automap-view.ts';
 import { automapWindow } from '../../render/automap-window.ts';
 import { cellKey, type Cell } from '../../rules/grid.ts';
+import { turnTo } from '../dialog.ts';
 import { PHONE, useMedia } from '../media.ts';
+import { Pages } from '../Pages.tsx';
 import { Automap } from './Automap.tsx';
 import { MapSymbol } from './MapSymbol.tsx';
 import { PopOut } from './PopOut.tsx';
@@ -74,8 +76,8 @@ export function DungeonMapPopOut(props: {
 
   useLayoutEffect(() => {
     const current = list.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
-    if (browsing) current?.focus();
-    current?.scrollIntoView({ block: 'nearest' });
+    if (browsing) current?.focus({ preventScroll: true });
+    if (current) turnTo(current);
   }, [selected, phone, keyOpen]);
 
   function select(key: string) {
@@ -117,20 +119,22 @@ export function DungeonMapPopOut(props: {
             {(!phone || browsing) && (
               <div class="map-key" ref={list} role="group" aria-label="Map key">
                 <h3>Map key</h3>
-                <button type="button" aria-pressed={!active} onClick={() => select('')}>
-                  <span class="party-key">▲</span> Party
-                </button>
-                {places.map((p) => (
-                  <button
-                    type="button"
-                    key={p.key}
-                    aria-pressed={selected === p.key}
-                    onClick={() => select(p.key)}
-                  >
-                    <PlaceName place={p} />
-                    <small>{wayTo(at, p)}</small>
+                <Pages label="Places" follow>
+                  <button type="button" aria-pressed={!active} onClick={() => select('')}>
+                    <span class="party-key">▲</span> Party
                   </button>
-                ))}
+                  {places.map((p) => (
+                    <button
+                      type="button"
+                      key={p.key}
+                      aria-pressed={selected === p.key}
+                      onClick={() => select(p.key)}
+                    >
+                      <PlaceName place={p} />
+                      <small>{wayTo(at, p)}</small>
+                    </button>
+                  ))}
+                </Pages>
               </div>
             )}
             <div class="map-info">
@@ -144,22 +148,26 @@ export function DungeonMapPopOut(props: {
                   {browsing ? 'Map' : 'Key'}
                 </button>
               )}
-              <div aria-live="polite" tabIndex={0}>
-                {active ? (
-                  <>
-                    <PlaceName place={active} />
-                    <small>
-                      {here ? 'You are here' : wayTo(at, active)}
-                      {!known ? ' · Unexplored' : !here && !walkable ? ' · No known way' : ''}
-                    </small>
-                  </>
-                ) : (
-                  <span>
-                    {browsing
-                      ? 'Choose a place to inspect.'
-                      : 'Inspect a mark or tap explored floor to walk.'}
-                  </span>
-                )}
+              <div class="map-place">
+                <Pages label="The place picked" of={selected}>
+                  <div aria-live="polite">
+                    {active ? (
+                      <>
+                        <PlaceName place={active} />
+                        <small>
+                          {here ? 'You are here' : wayTo(at, active)}
+                          {!known ? ' · Unexplored' : !here && !walkable ? ' · No known way' : ''}
+                        </small>
+                      </>
+                    ) : (
+                      <span>
+                        {browsing
+                          ? 'Choose a place to inspect.'
+                          : 'Inspect a mark or tap explored floor to walk.'}
+                      </span>
+                    )}
+                  </div>
+                </Pages>
               </div>
               {!browsing && walkable && (
                 <button type="button" class="create" onClick={() => walk(active)}>

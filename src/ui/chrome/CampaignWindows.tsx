@@ -7,7 +7,7 @@ import { ConfirmButton } from '../confirm.tsx';
 import { LogWindow } from '../LogWindow.tsx';
 import { Popup } from '../Popup.tsx';
 import { wastesCtx as ctx } from './data.ts';
-import { ListDetail, lines } from './ListDetail.tsx';
+import { ListDetail, lines } from '../ListDetail.tsx';
 
 export type CampaignWindow = 'Contracts' | 'Leads' | 'Known foes' | 'Road log';
 

@@ -9,6 +9,7 @@ function topmost(): Element | Document {
     '.app-menu:has(.app-menu-list)',
     '.sheet-dialog-backdrop',
     '.map-window',
+    '.pop-out:has(.fantasy-map)',
     '.hint-sheet-backdrop',
     '.toasts:has(.toast-all)',
   ].join(', ');

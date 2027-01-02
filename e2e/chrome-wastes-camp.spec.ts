@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createRng } from '../src/rules/rng.ts';
-import { openTab, pickRow } from './campaign-saves.ts';
+import { openTab } from './campaign-saves.ts';
+import { pickRow } from './rows.ts';
 import { expectRoadLog, makeCamp, ROSTER } from './chrome-wastes-world.ts';
 
 // Chrome Wastes camp (docs/rules-adaptation.md, Chrome Wastes: Camp): a job for each operator,

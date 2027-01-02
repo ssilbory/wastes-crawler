@@ -4,39 +4,53 @@ import { ladenView } from '../../render/stash-view.ts';
 import { data } from '../builder/data.ts';
 import { FreedPopOut, freedOpen } from './FreedPanel.tsx';
 import { LockPopOut } from './LockPopOut.tsx';
-import { PopOut } from './PopOut.tsx';
-import { StashPanel } from './StashPanel.tsx';
+import { PagedCard } from '../PagedCard.tsx';
+import { useOpenLine } from './ItemLine.tsx';
+import { StashLines } from './StashPanel.tsx';
 
 /** Whether a pickup waits on the party to choose what to leave, once the encounter is over. */
 export const ladenOpen = (w: World): boolean => !w.encounter && ladenView(w, data) !== null;
 
 /** Too laden (docs/rules-adaptation.md, Party stash): choose what to leave before moving on. */
 export function LadenPopOut(props: { world: World; hidden: boolean; onChange: () => void }) {
-  const w = props.world;
-  const view = ladenView(w, data);
-  if (!view || props.hidden || w.encounter) return null;
+  const view = ladenView(props.world, data);
+  if (!view || props.hidden || props.world.encounter) return null;
+  return <LadenCard world={props.world} view={view} onChange={props.onChange} />;
+}
+
+/** Apart, so each pickup starts with every line closed. */
+function LadenCard(props: {
+  world: World;
+  view: NonNullable<ReturnType<typeof ladenView>>;
+  onChange: () => void;
+}) {
+  const { world: w, view } = props;
+  const lines = useOpenLine();
   return (
-    <PopOut label="Too laden" modal>
-      <section class="panel" aria-label="Too laden">
-        <h3>Too laden</h3>
-        <p>
-          {view.over} The party picked up {view.fresh}. Choose what to leave behind, old or new,
-          before moving on.
-        </p>
-        <StashPanel world={w} onChange={props.onChange} />
-        <div class="actions">
-          <button
-            type="button"
-            onClick={() => {
-              leaveNewSmallest(w, data);
-              props.onChange();
-            }}
-          >
-            Leave the smallest new ones
-          </button>
-        </div>
+    <PagedCard
+      class="panel"
+      label="Too laden"
+      follow
+      foot={
+        <button
+          type="button"
+          onClick={() => {
+            leaveNewSmallest(w, data);
+            props.onChange();
+          }}
+        >
+          Leave the smallest new ones
+        </button>
+      }
+    >
+      <p>
+        {view.over} The party picked up {view.fresh}. Choose what to leave behind, old or new,
+        before moving on.
+      </p>
+      <section ref={lines.box} aria-label="Stash" tabIndex={-1}>
+        <StashLines world={w} lines={lines} onChange={props.onChange} />
       </section>
-    </PopOut>
+    </PagedCard>
   );
 }
 

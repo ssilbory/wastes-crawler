@@ -15,7 +15,19 @@ test('keeps lock results in the prompt on failure and by the pad after opening',
   const lock = page.getByRole('dialog', { name: 'A locked chest' });
   const pick = lock.getByRole('button', { name: /Pick the lock/ });
   await pick.click();
-  await expect(lock).toContainText("can't pick the chest's lock.");
+  const told = lock.getByRole('status');
+  await expect(told).toContainText("can't pick the chest's lock.");
+  await expect(lock.getByRole('alert')).toHaveCount(0);
+  await edit(
+    page,
+    `save.encounter=null; Object.assign(save.chests.at(-1), {difficulty:1, trapState:'noticed',
+    trap:{name:'spring blade',save:'evasion',effect:{kind:'damage',dice:{count:1,sides:2,modifier:0}}}});`,
+  );
+  await expect(told).toBeEmpty();
+  await lock.getByRole('button', { name: /^Disarm the trap/ }).click();
+  await expect(told).toContainText('disarms');
+  await expect(lock.getByRole('alert')).toHaveCount(0);
+  await expect(lock.getByRole('button', { name: /^Disarm the trap/ })).toHaveCount(0);
   // Keep the hit small so rescue does not replace the controls.
   await edit(
     page,

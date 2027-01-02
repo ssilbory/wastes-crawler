@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openSheet, openTab, pickRow } from './campaign-saves.ts';
+import { openSheet, openTab } from './campaign-saves.ts';
+import { pickRow } from './rows.ts';
 import { more } from './chrome-turns.ts';
 import { hereAction } from './chrome-wastes-world.ts';
 

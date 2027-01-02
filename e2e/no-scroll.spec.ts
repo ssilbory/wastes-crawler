@@ -7,9 +7,11 @@ import { walkInventory } from './no-scroll-inventory.ts';
 import { walkMounts } from './no-scroll-mounts.ts';
 import { walkNetwork } from './no-scroll-net.ts';
 import { walkChromeMenu, walkHint, walkMenus } from './no-scroll-overlays.ts';
+import { walkDungeon, walkMeetings, walkPlans } from './no-scroll-popups.ts';
 import { walkCharacters, walkFormation } from './no-scroll-sheets.ts';
 import { walkSplit } from './no-scroll-split.ts';
 import { walkCrawl, walkMap } from './no-scroll-wastes.ts';
+import { walkNews, walkTasks, walkPowers } from './no-scroll-windows.ts';
 import { expectNoScroll, expectNoScrollPaged } from './no-scroll.ts';
 import { steadyLoads } from './steady-loads.ts';
 
@@ -35,6 +37,8 @@ const { settings: DEFAULTS } = JSON.parse(
   readFileSync('data/content/settings-defaults.json', 'utf8'),
 );
 
+// Lets CI cut this file, the longest, between its machines.
+test.describe.configure({ mode: 'parallel' });
 test.beforeEach(({ page }) => steadyLoads(page));
 
 async function open(page: Page, route: string) {
@@ -124,6 +128,18 @@ const WALKS: Record<string, (page: Page) => Promise<void>> = {
   },
   inventory: walkInventory,
   mounts: walkMounts,
+  // The windows with a list of a party deep in its campaign, then the powers of one in trouble.
+  'windows-tasks': walkTasks,
+  'windows-news': walkNews,
+  'windows-magic': walkPowers('magic'),
+  'windows-gifts': walkPowers('gifts'),
+  'windows-doses': walkPowers('doses'),
+  'windows-cures': walkPowers('cures'),
+  // Foes, the freed and the surrendered; the asks before moving on, with the map's own actions; and
+  // the dungeon with its popups.
+  'fantasy-popups': walkMeetings,
+  'overland-map': walkPlans,
+  dungeon: walkDungeon,
   // The menu, with the keys and the notices; Chrome's menu; every sheet of a heavy party; its places
   // with a dose of Tabula Rasa; and what a touch on an ⓘ opens.
   'app-menu': walkMenus,

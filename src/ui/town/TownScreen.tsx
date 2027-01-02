@@ -22,7 +22,7 @@ import { CraftsmanTab } from './CraftsmanTab.tsx';
 import { AlchemistTab } from './AlchemistTab.tsx';
 import { ArenaTab } from './ArenaTab.tsx';
 import type { BoutStart } from '../../game/world/arena.ts';
-import { PopOut } from '../world/PopOut.tsx';
+import { PagedCard } from '../PagedCard.tsx';
 import { ScreenWindows } from '../world/ScreenWindows.tsx';
 import { panelProps, Tabs } from '../tabs.tsx';
 import { WizardTab } from './WizardTab.tsx';
@@ -119,15 +119,18 @@ export function TownScreen(props: {
         </section>
       )}
       {w.encounter && (
-        <PopOut label="To arms">
-          <div class="raid-alarm" role="alert">
-            <h2>To arms</h2>
-            <p>{w.encounter.text}</p>
+        <PagedCard
+          class="raid-alarm"
+          label="To arms"
+          modal={false}
+          foot={
             <button type="button" class="create" onClick={props.onLeave}>
               To the gates
             </button>
-          </div>
-        </PopOut>
+          }
+        >
+          <p role="alert">{w.encounter.text}</p>
+        </PagedCard>
       )}
       {!shutOut && (
         <Tabs

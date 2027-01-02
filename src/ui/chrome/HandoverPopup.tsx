@@ -1,6 +1,6 @@
 import { Pages } from '../Pages.tsx';
 import { Popup } from '../Popup.tsx';
-import { lines } from './ListDetail.tsx';
+import { lines } from '../ListDetail.tsx';
 import './wastes-page.css';
 
 /** Play has moved to the rig, after the party on foot was lost or beaten. */
